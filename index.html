@@ -124,6 +124,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 #pcWeapons,#pcAdvice{font-size:12px}
 
 .entry-panel{margin:18px 0;padding:20px;background:#fff;border:1px solid #dce5ef;border-top:4px solid #c92d3a;border-radius:15px;box-shadow:0 8px 24px #08264b12}
+.entry-panel[hidden]{display:none!important}
+.entry-panel:not([hidden]){display:block}
 .entry-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.entry-head h3{margin:0;color:#08264b}.entry-head p{margin:6px 0 15px;color:#66758a;font-size:13px}
 .close-entry{background:#edf2f7;color:#08264b;padding:8px 12px}.entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 .entry-panel label{display:block;font-size:13px;font-weight:700;color:#19375e}.entry-panel input:not([type=checkbox]),.entry-panel select,.entry-panel textarea{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}
