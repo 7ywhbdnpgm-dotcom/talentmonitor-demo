@@ -304,6 +304,7 @@ document.getElementById('pcName').textContent=d.name;document.getElementById('pc
 const radarVals=['tactisch','techniek','snelheid','fysiek','mentaliteit'].map(k=>Number(d[k]));const cx=170,cy=137,r=108;const radarPts=radarVals.map((v,i)=>{const a=(-90+i*72)*Math.PI/180;const rr=r*(v/4);return `${(cx+rr*Math.cos(a)).toFixed(1)},${(cy+rr*Math.sin(a)).toFixed(1)}`;});document.getElementById('pcRadarShape').setAttribute('points',radarPts.join(' '));document.getElementById('pcRadarDots').innerHTML=radarPts.map(pt=>{const [x,y]=pt.split(',');return `<circle cx="${x}" cy="${y}" r="6"/>`;}).join('');document.getElementById('pcRadarValues').innerHTML=radarVals.map((v,i)=>{const a=(-90+i*72)*Math.PI/180;const rr=r*(v/4);const x=cx+rr*Math.cos(a)*0.82;const y=cy+rr*Math.sin(a)*0.82;return `<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle">${v}</text>`;}).join('');
 document.getElementById('pcAverage').textContent=d.average.replace('.',',');document.getElementById('pcFinal').textContent=d.final;
 const psMap={1:60,2:80,3:90,4:95};const psVals=radarVals.map(v=>psMap[v]);const psAvg=Math.round(psVals.reduce((a,b)=>a+b,0)/psVals.length);let psStatus=psAvg>=95?'TALENT++':psAvg>=90?'TALENT':psAvg>=85?'POTENTIEEL':psAvg>=75?'OP NIVEAU':'ONDER NIVEAU';document.getElementById('psAverage').textContent=psAvg;document.getElementById('psStatus').textContent=psStatus;['Snelheid','Techniek','Tactisch','Fysiek','Mentaliteit'].forEach(k=>{const val=psMap[d[k.toLowerCase()]];document.getElementById('ps'+k).textContent=val;document.getElementById('psBar'+k).style.width=val+'%';});
+ document.getElementById('playerCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 // 70 fictieve spelers: één of meer voorbeeldbeoordelingen voor ieder aangeleverd team.
 (function(){
@@ -367,7 +368,22 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
   tr.dataset.team=team;tr.dataset.type=type;tr.dataset.scout=scout;tr.dataset.score=type==='Speler'?score:'—';tr.dataset.name=subject;tr.dataset.average=average;tr.dataset.search=('SP-'+String(i).padStart(4,'0')+' '+subject+' '+scout+' '+team).toLowerCase();
   tr.innerHTML='<td class="form-id">SP-'+String(i).padStart(4,'0')+'</td><td>'+dateText+'</td><td><span class="type-chip">'+type+'</span></td><td>'+team+'</td><td></td><td>'+scout+'</td><td>'+(type==='Speler'?score+' / 4':'—')+'</td><td><span class="pill talent">Ingediend</span></td>';
   tr.cells[4].textContent=subject;
-  tr.addEventListener('click',()=>{document.querySelectorAll('#submissionRows tr').forEach(r=>r.classList.remove('selected'));tr.classList.add('selected');document.getElementById('submissionDetail').classList.add('open');document.getElementById('submissionDetailText').textContent='Formulier '+tr.cells[0].textContent+' · '+type+' · '+subject+' · Team '+team+' · '+dateText+' · Scout: '+scout+' · Score scout: '+(type==='Speler'?score+'/4':'niet van toepassing')+' · Gemiddelde spelerkwaliteiten: '+(type==='Speler'?average+'/4':'niet van toepassing');});
+  tr.dataset.tactisch=qualities[0];tr.dataset.techniek=qualities[1];tr.dataset.snelheid=qualities[2];tr.dataset.fysiek=qualities[3];tr.dataset.mentaliteit=qualities[4];tr.dataset.position=['Middenvelder','Verdediger','Aanvaller','Keeper'][i%4];tr.dataset.final=score;tr.dataset.status=score===4?'Top talent':score===3?'Potentie':score===2?'Ontwikkelpunt':'Extra begeleiding';tr.dataset.scout=scout;tr.dataset.weapons='Voorbeeldkwaliteiten';tr.dataset.advice='Vervolgadvies bespreken';tr.dataset.follow='Opnieuw beoordelen';tr.dataset.bio=['Normaal','Vroegrijp','Laatrijp'][i%3];tr.dataset.notes='Fictieve demo-beoordeling voor het testen van het spelersdossier.';
+  tr.addEventListener('click',()=>{
+   document.querySelectorAll('#submissionRows tr').forEach(r=>r.classList.remove('selected'));
+   tr.classList.add('selected');
+   document.getElementById('submissionDetail').classList.add('open');
+   document.getElementById('submissionDetailText').textContent='Formulier '+tr.cells[0].textContent+' · '+type+' · '+subject+' · Team '+team+' · '+dateText+' · Scout: '+scout+' · Score scout: '+(type==='Speler'?score+'/4':'niet van toepassing')+' · Gemiddelde spelerkwaliteiten: '+(type==='Speler'?average+'/4':'niet van toepassing');
+   if(type==='Speler'){
+    const detailRow=document.createElement('tr');
+    Object.keys(tr.dataset).forEach(key=>detailRow.dataset[key]=tr.dataset[key]);
+    detailRow.dataset.name=name;detailRow.dataset.team=team;detailRow.dataset.average=average;detailRow.dataset.final=score;detailRow.dataset.status=tr.dataset.status;
+    showDetail(detailRow);
+    document.getElementById('playerCard').scrollIntoView({behavior:'smooth',block:'start'});
+   } else {
+    document.getElementById('playerCard').hidden=true;
+   }
+  });
   body.appendChild(tr);
  }
  const apply=()=>{const team=document.getElementById('subTeam').value,age=document.getElementById('subAgeCategory').value,type=document.getElementById('subType').value,scout=document.getElementById('subScout').value,q=document.getElementById('subSearch').value.toLowerCase();let n=0;const rows=[...document.querySelectorAll('#submissionRows tr:not(.empty-result)')];rows.forEach(r=>{const ok=(team==='Alle teams'||r.dataset.team===team)&&(age==='Alle'||r.dataset.team.startsWith(age+'-'))&&(type==='Alle categorieën'||r.dataset.type===type)&&(scout==='Alle scouts'||r.dataset.scout===scout)&&r.dataset.search.includes(q);r.hidden=!ok;if(ok)n++;});let empty=document.querySelector('#submissionRows .empty-result');if(!n){if(!empty){empty=document.createElement('tr');empty.className='empty-result';empty.innerHTML='<td colspan="8" style="text-align:center;padding:24px;color:#718096"></td>';document.getElementById('submissionRows').appendChild(empty);}empty.hidden=false;const hasTeams=rows.some(r=>r.dataset.team.startsWith(age+'-'));empty.querySelector('td').textContent=age!=='Alle'&&!hasTeams?'Voor '+age+' zijn nog geen teams geregistreerd in de aangeleverde teamlijst.':'Geen formulieren gevonden met deze filters.';}else if(empty){empty.hidden=true;}document.getElementById('submissionCount').textContent=n+' formulieren';document.getElementById('submissionDetail').classList.remove('open');};
