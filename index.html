@@ -295,12 +295,37 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 .dev-help{margin:-5px 0 12px;color:#718096;font-size:13px}
 .dev-point b{display:block;margin-bottom:10px}.dev-choice-placeholder{min-height:44px;padding:12px;border:1px dashed #b9c5d5;border-radius:9px;color:#8a96a8;font-size:13px;background:#fff}
 @media(min-width:700px){.dev-quality-grid,.dev-points-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Professionele spelersontwikkelkaart */
+.development-dossier{margin:18px 0;padding:22px;border:1px solid #dce4ef;border-radius:20px;background:#fff;color:#10294d;box-shadow:0 8px 26px rgba(16,41,77,.06)}
+.dev-dossier-head{align-items:center}
+.dev-dossier-head h3{font-size:28px;letter-spacing:-.4px}
+.dev-dossier-head>div{min-width:0}
+#devPlayerMeta{font-size:15px}
+#devHeadAdvice{display:inline-block;margin:0;padding:10px 15px;border-radius:12px;background:#fff4d6;border:1px solid #e8c65c;color:#72520c;font-size:18px;font-weight:800}
+.dev-section h4{display:flex;align-items:center;gap:9px}
+.dev-section h4:before{content:"";display:inline-block;width:5px;height:19px;border-radius:4px;background:#c5223b}
+.dev-weapons{border-left:4px solid #d4ad37}
+.dev-points-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dev-point{background:#f7f9fc;border-color:#e0e7f0;break-inside:avoid;page-break-inside:avoid}
+.dev-choice-placeholder{color:#8793a5}
+.dev-dossier-footer{margin-top:22px;padding-top:12px;border-top:1px solid #e3e9f1;display:flex;justify-content:space-between;color:#7a8798;font-size:11px;letter-spacing:.5px}
 @media print{
+ @page{size:A4 portrait;margin:13mm}
+ html,body{width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
+ body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  body *{visibility:hidden!important}
  #developmentDossier,#developmentDossier *{visibility:visible!important}
- #developmentDossier{display:block!important;position:absolute;left:0;top:0;width:100%;margin:0;padding:10mm;border:0;box-shadow:none}
- .dev-pdf{display:none!important}
- @page{size:A4 portrait;margin:12mm}
+ #developmentDossier{display:block!important;position:static!important;inset:auto!important;float:none!important;transform:none!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+ #developmentDossier .dev-dossier-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;padding:0 0 15px!important;margin:0 0 18px!important;border-bottom:3px solid #c5223b!important;break-inside:avoid;page-break-inside:avoid}
+ #developmentDossier .dev-dossier-head h3{font-size:25px!important;margin:3px 0!important}
+ #developmentDossier .dev-kicker{font-size:10px!important;letter-spacing:1.5px!important}
+ #developmentDossier .dev-section{display:block!important;margin:17px 0!important;break-inside:avoid;page-break-inside:avoid}
+ #developmentDossier .dev-section h4{font-size:16px!important;margin:0 0 10px!important}
+ #developmentDossier .dev-quality-grid,#developmentDossier .dev-points-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #developmentDossier .dev-point,#developmentDossier .dev-quality-grid>div{break-inside:avoid;page-break-inside:avoid;padding:12px!important}
+ #developmentDossier .dev-choice-placeholder{min-height:40px!important}
+ #developmentDossier .dev-pdf{display:none!important}
+ #developmentDossier .dev-dossier-footer{display:flex!important}
 }
 .head-advice-display-cell{font-weight:700;color:#10294d;min-width:140px;}
 </style></head>
@@ -389,6 +414,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
   <div class="dev-point"><b>Mentaliteit</b><div class="dev-choice-placeholder">Keuzes worden later toegevoegd</div></div>
   <div class="dev-point"><b>Voetbalslimheid</b><div class="dev-choice-placeholder">Keuzes worden later toegevoegd</div></div>
  </div></div>
+ <div class="dev-dossier-footer"><span>SV PARKHOUT · ONTDEKKEN • ONTWIKKELEN • DOORGROEIEN</span><span>VERTROUWELIJK · SPELERSONTWIKKELING</span></div>
 </div>
  
 </div>
@@ -956,6 +982,10 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
 function printDevelopmentDossier(){
  const dossier=document.getElementById('developmentDossier');
  if(!dossier||dossier.hidden){alert('Selecteer eerst een speler in Talentontwikkeling.');return;}
+ document.body.classList.add('printing-development');
+ const cleanup=()=>document.body.classList.remove('printing-development');
+ window.addEventListener('afterprint',cleanup,{once:true});
+ window.setTimeout(()=>{if(!window.matchMedia('print').matches)cleanup();},1200);
  window.print();
 }
 </script>
