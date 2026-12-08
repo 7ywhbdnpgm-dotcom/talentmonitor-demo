@@ -738,8 +738,18 @@ function enforceTalentDevelopmentFilter(){
  const rows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];
  let count=0;
  rows.forEach(row=>{
-  const advice=String(row.getAttribute('data-head-advice')||row.dataset.headAdvice||'').trim().toLocaleLowerCase('nl-NL');
-  const show=row.dataset.type==='Speler'&&String(row.getAttribute('data-head-advice')||row.dataset.headAdvice||'').split(' | ').some(value=>allowed.has(value.trim().toLocaleLowerCase('nl-NL')));
+  const rawAdvice=String(row.getAttribute('data-head-advice')||row.dataset.headAdvice||'').trim();
+  const show=row.dataset.type==='Speler'&&rawAdvice.split(' | ').some(value=>allowed.has(value.trim().toLocaleLowerCase('nl-NL')));
+  // Zorg dat de kolom Advies hoofdscout altijd de echte hoofdscoutkeuze toont.
+  // Bij oudere rijen ontbreekt deze cel en schoof Status visueel één kolom op.
+  let adviceCell=row.querySelector('.head-advice-cell');
+  if(!adviceCell){
+   adviceCell=document.createElement('td');
+   adviceCell.className='head-advice-cell';
+   const statusCell=row.lastElementChild;
+   row.insertBefore(adviceCell,statusCell||null);
+  }
+  adviceCell.textContent=rawAdvice||'Nog geen advies';
   row.hidden=!show;row.style.display=show?'':'none';
   if(show)count++;
  });
