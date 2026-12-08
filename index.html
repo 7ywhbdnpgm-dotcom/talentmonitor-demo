@@ -732,6 +732,21 @@ function applyAllFilters(){
  document.getElementById('submissionDetail').classList.remove('open');
  updateTalentKpiCounts();
 }
+function enforceTalentDevelopmentFilter(){
+ if(document.body.dataset.activePage!=='development')return;
+ const allowed=new Set(['speler met potentie','talent','top talent']);
+ const rows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];
+ let count=0;
+ rows.forEach(row=>{
+  const advice=String(row.getAttribute('data-head-advice')||row.dataset.headAdvice||'').trim().toLocaleLowerCase('nl-NL');
+  const show=row.dataset.type==='Speler'&&allowed.has(advice);
+  row.hidden=!show;row.style.display=show?'':'none';
+  if(show)count++;
+ });
+ const empty=document.querySelector('#rows .empty-result');
+ if(empty){empty.hidden=count!==0;empty.style.display=count?'none':'';if(!count)empty.querySelector('td').textContent='Geen spelers met advies Speler met potentie, Talent of Top talent gevonden.';}
+ const countEl=document.getElementById('count');if(countEl)countEl.textContent=count+' talentontwikkelspelers';
+}
 function syncTeamOptions(){
  const age=document.getElementById('ageCategory').value;
  const sel=document.getElementById('team');
@@ -922,7 +937,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
   set(intro,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['dashboard','reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();window.scrollTo({top:0,behavior:'auto'});
+  document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  nav.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
  const rows=document.getElementById('rows'); /* spelerselectie wordt op dezelfde tab getoond */
