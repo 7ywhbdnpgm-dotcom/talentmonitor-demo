@@ -264,6 +264,21 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 /* Forceer verbergen van de formulierenlijst zolang de inklapper dicht is */
 .submissions-collapse:not([open])>#allSubmissions{display:none!important}
 .submissions-collapse[open]>#allSubmissions{display:block!important}
+
+/* Professionele kleurcodering spelerskwaliteiten 1 t/m 4 */
+.quality-score{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 12px;padding:17px 18px 15px 20px;border:1px solid #e3eaf2;border-left:5px solid var(--score-color,#cbd5e1);border-radius:16px;background:linear-gradient(145deg,#fff,#f7f9fc);box-shadow:0 3px 12px #102b4b0d;transition:background .2s,border-color .2s}
+.quality-score span{font-size:14px;font-weight:750;color:#193454}
+.quality-score strong{font-size:25px;font-weight:850;color:var(--score-color,#193454);font-variant-numeric:tabular-nums}
+.quality-score i{grid-column:1/-1;height:9px;background:#e8edf3;border-radius:20px;overflow:hidden}
+.quality-score i em{display:block;height:100%;width:0;background:var(--score-color,#2b6cb0);border-radius:20px;transition:width .25s,background .25s}
+.quality-score[data-score="1"]{--score-color:#dc2626;background:#fff7f7}
+.quality-score[data-score="2"]{--score-color:#f28c28;background:#fff9f1}
+.quality-score[data-score="3"]{--score-color:#84bd55;background:#f7fbf2}
+.quality-score[data-score="4"]{--score-color:#16834a;background:#f1faf4}
+.quality-score:before{content:"";position:absolute;right:14px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--score-color,#cbd5e1);box-shadow:0 0 0 4px color-mix(in srgb,var(--score-color) 15%,transparent)}
+.quality-summary{border:1px solid #dfe8f3;border-radius:16px;background:linear-gradient(135deg,#edf4fc,#f8fbff);padding:17px 18px}
+.quality-summary strong{font-size:21px;color:#102f57;font-variant-numeric:tabular-nums}
+@media(max-width:540px){.quality-score{padding:15px 16px}.quality-score span{font-size:14px}.quality-score strong{font-size:24px}}
 </style></head>
 <body>
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b>2027–2028</b></div></div></header>
@@ -661,4 +676,29 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  });
  applyAllFilters();
 })();
-</script></body></html>
+</script>
+<script>
+(function(){
+ const ids=['metricTactisch','metricTechniek','metricSnelheid','metricFysiek','metricMentaliteit'];
+ function paintQualityScores(){
+  ids.forEach(function(id){
+   const value=document.getElementById(id);
+   if(!value) return;
+   const card=value.closest('.quality-score');
+   if(!card) return;
+   const score=parseInt(value.textContent,10);
+   if(score>=1&&score<=4){
+    card.dataset.score=String(score);
+    const fill=card.querySelector('i em');
+    if(fill){fill.style.width=(score*25)+'%';}
+   }
+  });
+ }
+ const host=document.getElementById('selectedPlayerMetrics');
+ if(host){new MutationObserver(paintQualityScores).observe(host,{subtree:true,childList:true,characterData:true,attributes:true});}
+ document.addEventListener('click',function(){setTimeout(paintQualityScores,80);});
+ document.addEventListener('input',function(){setTimeout(paintQualityScores,80);});
+ paintQualityScores();
+})();
+</script>
+</body></html>
