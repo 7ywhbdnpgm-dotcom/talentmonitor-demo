@@ -700,7 +700,7 @@ function applyAllFilters(){
  const scout=document.getElementById('scout').value;
  const q=(document.getElementById('globalSearch').value||'').trim().toLowerCase();
  const headAdvice=document.getElementById('headAdviceFilter')?.value||'Alle';
- const matches=(r)=> (document.body.dataset.activePage!=='development' || (r.dataset.type==='Speler' && ['speler met potentie','talent','top talent'].includes(String(r.dataset.headAdvice||'').trim().toLocaleLowerCase('nl-NL')))) && (type==='Alle'||r.dataset.type===type) &&
+ const matches=(r)=> (document.body.dataset.activePage!=='development' || (r.dataset.type==='Speler' && String(r.dataset.headAdvice||'').split(' | ').some(value=>['speler met potentie','talent','top talent'].includes(value.trim().toLocaleLowerCase('nl-NL'))))) && (type==='Alle'||r.dataset.type===type) &&
    (age==='Alle'||r.dataset.team.startsWith(age+'-')) &&
    (team==='Alle'||r.dataset.team===team) &&
    (scout==='Alle'||r.dataset.scout===scout) &&
@@ -739,7 +739,7 @@ function enforceTalentDevelopmentFilter(){
  let count=0;
  rows.forEach(row=>{
   const advice=String(row.getAttribute('data-head-advice')||row.dataset.headAdvice||'').trim().toLocaleLowerCase('nl-NL');
-  const show=row.dataset.type==='Speler'&&allowed.has(advice);
+  const show=row.dataset.type==='Speler'&&String(row.getAttribute('data-head-advice')||row.dataset.headAdvice||'').split(' | ').some(value=>allowed.has(value.trim().toLocaleLowerCase('nl-NL')));
   row.hidden=!show;row.style.display=show?'':'none';
   if(show)count++;
  });
