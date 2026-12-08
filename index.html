@@ -424,7 +424,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
     <div class="pc-info"><h4>⚡ Wapens</h4><p id="pcWeapons">Nog invullen</p></div>
     <div class="pc-info"><h4>▥ Advies scout</h4><p id="pcAdvice">Nog invullen</p></div>
     <div class="pc-info"><h4>◎ Volgen</h4><p id="pcFollow">Nog invullen</p></div>
-    <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><p id="pcHeadAdvice">Nog ingevuld door hoofdscout</p></div>
+    <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><select id="pcHeadAdviceSelect" aria-label="Advies hoofdscout" onchange="updateHeadScoutAdvice(this.value)" style="width:100%;padding:12px;border:1px solid #d6b85d;border-radius:10px;background:#fff;font-size:15px;color:#10294d"><option value="">Selecteer definitief oordeel</option><option>Speler met potentie</option><option>Keeper met Potentie</option><option>Talent</option><option>Meer uitdaging nodig</option><option>NPP</option><option>Stage hoger team</option><option>BVO kandidaat</option><option>Top talent</option><option>Volgen</option><option>Speelt op niveau</option><option>Advies lager niveau</option><option>Gedrag teamstaf bespreken</option><option>Problemen in het team</option><option>Selectie kandidaat</option></select><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
     <div class="pc-report"><h4>Opmerkingen / verslag</h4><p id="pcReport">Verslag wordt zichtbaar zodra de scout dit bij de beoordeling invult.</p></div>
     <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
     <div class="pc-info pc-next"><h4>▣ Vervolgstappen</h4><p id="pcNext">Nog invullen</p></div>
@@ -477,6 +477,14 @@ function backToPlayerList(){
 }
 document.getElementById('mobileBack')?.addEventListener('click',backToPlayerList);
 
+function updateHeadScoutAdvice(value){
+ const row=document.querySelector('#rows tr.selected');
+ if(!row) return;
+ row.dataset.headAdvice=value;
+ const display=document.getElementById('pcHeadAdvice');
+ if(display) display.textContent=value||'Nog geen definitief oordeel';
+ applyAllFilters();
+}
 function showDetail(row){
  if(!row || !row.dataset || !row.dataset.name) return;
  document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));
@@ -503,7 +511,9 @@ function showDetail(row){
  setText('pcStatus',d.status);
  setText('pcWeapons',d.weapons);
  setText('pcAdvice',d.advice);
- setText('pcHeadAdvice',d.headAdvice);
+ setText('pcHeadAdvice',d.headAdvice,'Nog geen definitief oordeel');
+ const headSelect=document.getElementById('pcHeadAdviceSelect');
+ if(headSelect) headSelect.value=d.headAdvice||'';
  setText('pcFollow',d.follow);
  setText('pcBio',d.bio);
  setText('pcReport',d.notes,'Geen opmerkingen ingevuld');
