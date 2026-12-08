@@ -1000,96 +1000,112 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
 async function saveDevelopmentImage(){
  const dossier=document.getElementById('developmentDossier');
  if(!dossier||dossier.hidden){alert('Selecteer eerst een speler in Talentontwikkeling.');return;}
- // Maak een echte PNG-afbeelding op één A4-achtige portretpagina.
  const W=1240,H=1754,canvas=document.createElement('canvas');
  canvas.width=W;canvas.height=H;
  const ctx=canvas.getContext('2d');
- const navy='#10294d',red='#be2238',gold='#cda436',muted='#718096',pale='#f4f7fb',line='#dce4ef';
- ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
- const margin=82,usable=W-margin*2;
+ const C={navy:'#071b43',navy2:'#102e68',blue:'#1760b8',red:'#d51f35',gold:'#ffd21f',white:'#ffffff',ink:'#10294d',muted:'#687991',pale:'#f2f6fc',line:'#b9cce6',green:'#15834c',lime:'#65b82e',orange:'#e88a22'};
+ const margin=58,usable=W-margin*2,gap=18;
  const value=id=>{const el=document.getElementById(id);return (el&&el.textContent.trim())||'Nog niet ingevuld';};
- const rounded=(x,y,w,h,r,fill,stroke)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}};
- const wrap=(text,x,y,maxWidth,lineHeight,font,color,weight='normal')=>{
-  ctx.font=weight+' '+font+'px Arial, sans-serif';ctx.fillStyle=color;
-  const words=String(text||'Nog niet ingevuld').split(/\s+/);let lineText='',yy=y;
-  for(const word of words){const test=lineText?lineText+' '+word:word;if(ctx.measureText(test).width>maxWidth&&lineText){ctx.fillText(lineText,x,yy);yy+=lineHeight;lineText=word;}else lineText=test;}
-  if(lineText)ctx.fillText(lineText,x,yy);
-  return yy-y+lineHeight;
+ const rounded=(x,y,w,h,r,fill,stroke=C.line,lw=2)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}};
+ const text=(str,x,y,size,color,weight='normal',align='left')=>{ctx.font=weight+' '+size+'px Arial,sans-serif';ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(String(str),x,y);ctx.textAlign='left';};
+ const wrap=(str,x,y,maxWidth,lineHeight,size,color,weight='normal',maxLines=3)=>{
+  ctx.font=weight+' '+size+'px Arial,sans-serif';ctx.fillStyle=color;const words=String(str||'Nog niet ingevuld').split(/\s+/);let line='',yy=y,n=0;
+  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,yy);yy+=lineHeight;line=word;n++;if(n>=maxLines-1)break;}else line=test;}
+  if(line){ctx.fillText(line,x,yy);n++;}
+  return n*lineHeight;
  };
- // Kopbalk
- rounded(margin,54,usable,220,24,navy);
- ctx.fillStyle='#ffffff';ctx.font='bold 27px Arial';ctx.fillText('SV PARKHOUT  |  TALENTONTWIKKELING',margin+42,112);
- ctx.fillStyle='#e9c65a';ctx.font='bold 54px Arial';ctx.fillText(value('devPlayerName'),margin+42,184);
- ctx.fillStyle='#ffffff';ctx.font='28px Arial';ctx.fillText(value('devPlayerMeta'),margin+42,232);
- // Compact spinnenweb met de vijf behaalde Playerscore-scores (schaal 1 t/m 4).
  const scoreFrom=id=>{const el=document.getElementById(id);const m=el&&el.textContent.match(/[1-4]/);return m?Number(m[0]):0;};
- const radarScores=[
-  {label:'Tactisch',value:scoreFrom('metricTactisch')},
-  {label:'Techniek',value:scoreFrom('metricTechniek')},
-  {label:'Snelheid',value:scoreFrom('metricSnelheid')},
-  {label:'Fysiek',value:scoreFrom('metricFysiek')},
-  {label:'Mentaliteit',value:scoreFrom('metricMentaliteit')}
+ const scores=[
+  {label:'TACTISCH',value:scoreFrom('metricTactisch')},
+  {label:'TECHNIEK',value:scoreFrom('metricTechniek')},
+  {label:'SNELHEID',value:scoreFrom('metricSnelheid')},
+  {label:'FYSIEK',value:scoreFrom('metricFysiek')},
+  {label:'MENTALITEIT',value:scoreFrom('metricMentaliteit')}
  ];
- const cx=margin+usable-178,cy=164,rr=76;
+ const scoreColor=v=>v>=4?C.green:v===3?C.lime:v===2?C.orange:C.red;
+ // Achtergrond en Parkhout-infographic kop
+ ctx.fillStyle='#edf2fa';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=C.navy;ctx.fillRect(0,0,W,300);
+ ctx.fillStyle=C.red;ctx.beginPath();ctx.moveTo(W-190,0);ctx.lineTo(W-105,0);ctx.lineTo(W-250,300);ctx.lineTo(W-335,300);ctx.closePath();ctx.fill();
+ ctx.fillStyle=C.blue;ctx.beginPath();ctx.moveTo(W-100,0);ctx.lineTo(W-55,0);ctx.lineTo(W-200,300);ctx.lineTo(W-245,300);ctx.closePath();ctx.fill();
+ ctx.fillStyle=C.gold;ctx.fillRect(0,286,W,14);
+ text('SV PARKHOUT  ·  PARKYSCOUT',margin,62,27,C.white,'bold');
+ text('SPELERSONTWIKKELING',margin,112,22,C.gold,'bold');
+ wrap(value('devPlayerName'),margin,184,720,58,54,C.white,'bold',1);
+ text(value('devPlayerMeta'),margin,235,29,'#dbe7f8','normal');
+ rounded(margin,252,440,30,12,C.red,null);
+ text('PERSOONLIJK SPELERSPROFIEL',margin+18,274,16,C.white,'bold');
+ // Advies als opvallende tegel
+ const adviceX=margin,adviceY=332,adviceW=usable;
+ rounded(adviceX,adviceY,adviceW,116,18,'#fff8df','#e3bd24',3);
+ rounded(adviceX,adviceY,15,116,7,C.gold,null);
+ text('ADVIES HOOFDSCOUT',adviceX+36,adviceY+38,21,C.navy,'bold');
+ wrap(value('devHeadAdvice'),adviceX+36,adviceY+82,adviceW-70,32,31,'#8a5a00','bold',1);
+ // Score heading and vijf gekleurde scorekaarten
+ text('SCORES PER ONTWIKKELGEBIED',margin,510,27,C.navy,'bold');
+ text('Schaal 1 t/m 4',W-margin,510,18,C.muted,'normal','right');
+ const tileGap=14,tileW=(usable-tileGap*4)/5,tileY=532,tileH=158;
+ scores.forEach((item,index)=>{
+  const x=margin+index*(tileW+tileGap),col=scoreColor(item.value);
+  rounded(x,tileY,tileW,tileH,16,C.white,C.line,2);
+  rounded(x,tileY, tileW,12,6,col,null);
+  text(item.label,x+15,tileY+42,16,C.navy,'bold');
+  text(item.value?item.value+' / 4':'– / 4',x+15,tileY+94,36,col,'bold');
+  rounded(x+15,tileY+116,tileW-30,12,6,'#e5ebf3',null);
+  if(item.value){rounded(x+15,tileY+116,(tileW-30)*item.value/4,12,6,col,null);}
+ });
+ // Spinnenweb met dezelfde deelscores
+ const radarY=725,radarH=320,radarX=margin,radarW=usable*.43;
+ rounded(radarX,radarY,radarW,radarH,18,C.navy,null);
+ text('SCOREPROFIEL',radarX+25,radarY+38,21,C.gold,'bold');
+ const cx=radarX+radarW/2,cy=radarY+177,rr=104;
  ctx.save();ctx.translate(cx,cy);
  for(let level=1;level<=4;level++){
-  const pts=radarScores.map((_,idx)=>{const a=(-90+idx*72)*Math.PI/180,r=rr*level/4;return [Math.cos(a)*r,Math.sin(a)*r];});
-  ctx.beginPath();pts.forEach((p,idx)=>idx?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
-  ctx.strokeStyle=level===4?'#8291a8':'#536783';ctx.lineWidth=level===4?2:1;ctx.stroke();
+  const pts=scores.map((_,idx)=>{const a=(-90+idx*72)*Math.PI/180,r=rr*level/4;return [Math.cos(a)*r,Math.sin(a)*r];});
+  ctx.beginPath();pts.forEach((p,idx)=>idx?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.strokeStyle=level===4?'#9db4d5':'#3b5781';ctx.lineWidth=level===4?2:1;ctx.stroke();
  }
- radarScores.forEach((item,idx)=>{
-  const a=(-90+idx*72)*Math.PI/180;
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);ctx.strokeStyle='#536783';ctx.lineWidth=1;ctx.stroke();
- });
- const points=radarScores.map((item,idx)=>{const a=(-90+idx*72)*Math.PI/180,r=rr*(item.value/4);return [Math.cos(a)*r,Math.sin(a)*r];});
- ctx.beginPath();points.forEach((p,idx)=>idx?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
- ctx.fillStyle='rgba(233,198,90,.30)';ctx.strokeStyle='#e9c65a';ctx.lineWidth=4;ctx.fill();ctx.stroke();
- points.forEach((p,idx)=>{ctx.beginPath();ctx.arc(p[0],p[1],5,0,Math.PI*2);ctx.fillStyle='#e9c65a';ctx.fill();ctx.fillStyle='#ffffff';ctx.font='bold 17px Arial';ctx.textAlign='center';ctx.fillText(String(radarScores[idx].value||'–'),p[0]*1.18,p[1]*1.18+6);});
+ scores.forEach((item,idx)=>{const a=(-90+idx*72)*Math.PI/180;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);ctx.strokeStyle='#3b5781';ctx.stroke();});
+ const pts=scores.map((item,idx)=>{const a=(-90+idx*72)*Math.PI/180,r=rr*item.value/4;return [Math.cos(a)*r,Math.sin(a)*r];});
+ ctx.beginPath();pts.forEach((p,idx)=>idx?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle='rgba(255,210,31,.27)';ctx.strokeStyle=C.gold;ctx.lineWidth=4;ctx.fill();ctx.stroke();
+ pts.forEach((p,idx)=>{ctx.beginPath();ctx.arc(p[0],p[1],7,0,Math.PI*2);ctx.fillStyle=C.gold;ctx.fill();text(scores[idx].value||'–',p[0]*1.17,p[1]*1.17+7,17,C.white,'bold','center');});
  ctx.restore();
- ctx.fillStyle='#ffffff';ctx.font='bold 13px Arial';ctx.textAlign='center';
- ctx.fillText('TACTISCH',cx,70);
- ctx.fillText('TECHNIEK',cx+105,157);
- ctx.fillText('SNELHEID',cx+62,265);
- ctx.fillText('FYSIEK',cx-60,265);
- ctx.fillText('MENTALITEIT',cx-110,157);
- ctx.fillStyle='#e9c65a';ctx.font='bold 17px Arial';ctx.textAlign='center';ctx.fillText('SCORE 1–4',cx,286);ctx.textAlign='left';
- let y=330;
- const section=(title)=>{ctx.fillStyle=red;ctx.fillRect(margin,y-29,9,38);ctx.fillStyle=navy;ctx.font='bold 31px Arial';ctx.fillText(title,margin+28,y);y+=36;};
- section('ADVIES HOOFDSCOUT');
- rounded(margin,y,usable,110,18,'#fff7dc',gold);
- wrap(value('devHeadAdvice'),margin+30,y+66,usable-60,40,34,'#72500c','bold');y+=145;
- section('WAPENS / STERKE PUNTEN');
- rounded(margin,y,usable,110,18,pale,line);
- wrap(value('devWeapons'),margin+30,y+66,usable-60,38,31,navy,'bold');y+=145;
- section('ONTWIKKELPUNTEN');
- ctx.fillStyle=muted;ctx.font='22px Arial';ctx.fillText('Meerdere keuzes per onderdeel mogelijk',margin+28,y+2);y+=34;
- const areas=['Tactisch','Technisch','Fysiek','Snelheid','Mentaliteit','Voetbalslimheid'];
- const gap=22,colW=(usable-gap)/2,boxH=190;
- areas.forEach((area,index)=>{
-  const col=index%2,row=Math.floor(index/2),x=margin+col*(colW+gap),yy=y+row*(boxH+18);
-  rounded(x,yy,colW,boxH,18,pale,line);
-  ctx.fillStyle=navy;ctx.font='bold 29px Arial';ctx.fillText(area,x+26,yy+54);
-  ctx.strokeStyle='#c3cedc';ctx.setLineDash([8,7]);ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x+24,yy+78,colW-48,84,12);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle=muted;ctx.font='21px Arial';ctx.fillText('Ontwikkelkeuzes volgen',x+42,yy+128);
+ // Scoresleutel rechts van radar
+ const infoX=radarX+radarW+gap,infoW=usable-radarW-gap;
+ rounded(infoX,radarY,infoW,150,18,C.white,C.line,2);
+ text('WAPENS / STERKE PUNTEN',infoX+24,radarY+39,21,C.navy,'bold');
+ wrap(value('devWeapons'),infoX+24,radarY+83,infoW-48,31,25,C.ink,'bold',2);
+ rounded(infoX,radarY+168,infoW,152,18,C.white,C.line,2);
+ text('SCORELEGENDA',infoX+24,radarY+207,20,C.navy,'bold');
+ [['4 · Uitstekend',C.green],['3 · Goed',C.lime],['2 · Voldoende',C.orange],['1 · Ontwikkelpunt',C.red]].forEach((item,idx)=>{
+  const yy=radarY+239+idx*25;rounded(infoX+24,yy-15,15,15,4,item[1],null);text(item[0],infoX+50,yy,17,C.ink,'bold');
  });
- y+=3*(boxH+18)+22;
- ctx.strokeStyle=line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(margin,y);ctx.lineTo(W-margin,y);ctx.stroke();
- ctx.fillStyle=muted;ctx.font='bold 17px Arial';ctx.fillText('SV PARKHOUT  ·  ONTDEKKEN • ONTWIKKELEN • DOORGROEIEN',margin,y+42);
- ctx.textAlign='right';ctx.fillText('VERTROUWELIJK',W-margin,y+42);ctx.textAlign='left';
+ // Ontwikkelpunten: zes vakken, klaar voor latere meerkeuzevelden
+ const devY=1070;
+ text('ONTWIKKELPUNTEN',margin,devY,29,C.navy,'bold');
+ text('Per onderdeel ruimte voor meerdere ontwikkelkeuzes',margin,devY+31,18,C.muted);
+ const areas=['Tactisch','Technisch','Fysiek','Snelheid','Mentaliteit','Voetbalslimheid'];
+ const devGap=16,colW=(usable-devGap)/2,boxH=145,devStart=devY+55;
+ areas.forEach((area,index)=>{
+  const col=index%2,row=Math.floor(index/2),x=margin+col*(colW+devGap),yy=devStart+row*(boxH+14);
+  rounded(x,yy,colW,boxH,15,C.white,C.line,2);
+  rounded(x,yy,10,boxH,5,index%2?C.red:C.gold,null);
+  text(String(index+1).padStart(2,'0'),x+25,yy+35,16,C.red,'bold');
+  text(area.toUpperCase(),x+65,yy+36,21,C.navy,'bold');
+  ctx.setLineDash([7,6]);ctx.strokeStyle='#c4d1e2';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x+25,yy+56,colW-50,62,10);ctx.stroke();ctx.setLineDash([]);
+  text('Ontwikkelkeuzes volgen',x+42,yy+94,17,C.muted);
+ });
+ // Footerband
+ ctx.fillStyle=C.navy;ctx.fillRect(0,1682,W,72);
+ ctx.fillStyle=C.gold;ctx.fillRect(0,1682,W,8);
+ text('HERKENNEN  •  ONTWIKKELEN  •  BEGELEIDEN  •  DOORSTROMEN',margin,1727,20,C.white,'bold');
+ text('SV PARKHOUT',W-margin,1727,17,C.gold,'bold','right');
  const safeName=value('devPlayerName').replace(/[^a-z0-9 -]/gi,'').trim().replace(/ +/g,'_')||'Speler';
- const filename='SV_Parkhout_Ontwikkelplan_'+safeName+'.png';
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
  if(!blob){alert('De afbeelding kon niet worden gemaakt. Probeer opnieuw.');return;}
- const file=new File([blob],filename,{type:'image/png'});
- try{
-  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
-   await navigator.share({files:[file],title:'SV Parkhout spelersontwikkelplan'});
-   return;
-  }
- }catch(err){if(err&&err.name==='AbortError')return;}
- const url=URL.createObjectURL(blob),link=document.createElement('a');
- link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
- setTimeout(()=>URL.revokeObjectURL(url),30000);
+ const file=new File([blob], 'Parkyscout_'+safeName+'.png',{type:'image/png'});
+ try{if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:'Parkyscout spelersprofiel'});return;}}
+ catch(err){if(err&&err.name==='AbortError')return;}
+ const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=file.name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 
 document.addEventListener('change',event=>{
