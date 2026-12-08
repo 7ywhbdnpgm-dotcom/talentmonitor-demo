@@ -1306,29 +1306,65 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  };
  const grid=document.getElementById('devPointsGrid'),save=document.getElementById('saveDevChoices');
  if(!grid||!save)return;
- const keyForPlayer=()=> 'parkyscout_dev_choices_v1_'+(document.getElementById('devPlayerName')?.textContent||'onbekende-speler').trim().toLowerCase();
- const read=()=>{try{return JSON.parse(localStorage.getItem(keyForPlayer())||'{}')}catch(e){return{}}};
+ const playerKey=()=> (document.getElementById('devPlayerName')?.textContent||'onbekende-speler').trim().toLowerCase();
+ const choiceKey=()=> 'parkyscout_dev_choices_v1_'+playerKey();
+ const progressKey=()=> 'parkyscout_dev_progress_v1_'+playerKey();
+ const readJson=key=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return{}}};
+ const readChoices=()=>readJson(choiceKey());
+ const readProgress=()=>readJson(progressKey());
+ const status=document.getElementById('devChoicesStatus');
+ function updateOverall(){
+  const data=readChoices(),progress=readProgress();
+  let total=0,done=0;
+  Object.keys(data).forEach(category=>(data[category]||[]).forEach(label=>{total++;if(progress[category]?.[label])done++;}));
+  let host=document.getElementById('devOverallProgress');
+  if(!host){
+   host=document.createElement('div');host.id='devOverallProgress';host.className='dev-overall-progress';
+   const help=grid.parentElement.querySelector('.dev-help');if(help)help.insertAdjacentElement('afterend',host);else grid.before(host);
+  }
+  const pct=total?Math.round(done/total*100):0;
+  host.innerHTML='<div class="dev-overall-top"><strong>Voortgang ontwikkelpunten</strong><b>'+done+' van '+total+' afgerond · '+pct+'%</b></div><div class="dev-progress-track"><i style="width:'+pct+'%"></i></div>';
+ }
  function render(){
-  const saved=read();
+  const saved=readChoices(),progress=readProgress();
   grid.querySelectorAll('.dev-point').forEach(card=>{
    const category=card.dataset.devCategory,options=card.querySelector('.dev-choice-options'),selected=card.querySelector('.dev-selected-list');
    options.innerHTML='';
-   choices[category].forEach((label,index)=>{
+   (choices[category]||[]).forEach(label=>{
     const row=document.createElement('label');row.className='dev-choice-option';
     const input=document.createElement('input');input.type='checkbox';input.value=label;input.checked=(saved[category]||[]).includes(label);
     const span=document.createElement('span');span.textContent=label;row.append(input,span);options.appendChild(row);
    });
    const hasSaved=Object.prototype.hasOwnProperty.call(saved,category);
    options.hidden=hasSaved;selected.hidden=!hasSaved;selected.innerHTML='';
-   if(hasSaved){(saved[category]||[]).forEach(label=>{const chip=document.createElement('span');chip.className='dev-selected-chip';chip.textContent='✓ '+label;selected.appendChild(chip)});if(!(saved[category]||[]).length){const empty=document.createElement('span');empty.className='dev-choice-placeholder';empty.textContent='Geen ontwikkelpunten geselecteerd';selected.appendChild(empty)}}
+   if(hasSaved){
+    (saved[category]||[]).forEach(label=>{
+     const row=document.createElement('label');row.className='dev-progress-item'+(progress[category]?.[label]?' is-done':'');
+     const input=document.createElement('input');input.type='checkbox';input.checked=!!progress[category]?.[label];input.setAttribute('aria-label',label+' afgerond');
+     input.addEventListener('change',()=>{
+      const latest=readProgress();latest[category]=latest[category]||{};latest[category][label]=input.checked;
+      try{localStorage.setItem(progressKey(),JSON.stringify(latest));row.classList.toggle('is-done',input.checked);updateOverall();status.textContent='Voortgang automatisch opgeslagen.';}
+      catch(e){input.checked=!input.checked;status.textContent='Opslaan is niet gelukt in deze browser.';}
+     });
+     const text=document.createElement('span');text.textContent=label;
+     const state=document.createElement('small');state.textContent=input.checked?'Afgerond':'Nog bezig';
+     row.append(input,text,state);selected.appendChild(row);
+    });
+    if(!(saved[category]||[]).length){const empty=document.createElement('span');empty.className='dev-choice-placeholder';empty.textContent='Geen ontwikkelpunten geselecteerd';selected.appendChild(empty);}
+   }
   });
-  document.getElementById('devChoicesStatus').textContent='';
+  updateOverall();
  }
  save.addEventListener('click',()=>{
-  const data={};
-  grid.querySelectorAll('.dev-point').forEach(card=>{data[card.dataset.devCategory]=[...card.querySelectorAll('input:checked')].map(x=>x.value)});
-  try{localStorage.setItem(keyForPlayer(),JSON.stringify(data));render();document.getElementById('devChoicesStatus').textContent='✓ De geselecteerde ontwikkelpunten zijn opgeslagen.'}
-  catch(e){document.getElementById('devChoicesStatus').textContent='Opslaan is niet gelukt in deze browser.'}
+  const data={},oldProgress=readProgress();
+  grid.querySelectorAll('.dev-point').forEach(card=>{data[card.dataset.devCategory]=[...card.querySelectorAll('.dev-choice-options input:checked')].map(x=>x.value)});
+  try{
+   localStorage.setItem(choiceKey(),JSON.stringify(data));
+   const retained={};
+   Object.keys(data).forEach(category=>{retained[category]={};data[category].forEach(label=>{if(oldProgress[category]?.[label])retained[category][label]=true;});});
+   localStorage.setItem(progressKey(),JSON.stringify(retained));
+   render();status.textContent='✓ Keuzes opgeslagen. Vink afgeronde ontwikkelpunten hieronder af.';
+  }catch(e){status.textContent='Opslaan is niet gelukt in deze browser.';}
  });
  const observer=new MutationObserver(()=>render());
  const playerName=document.getElementById('devPlayerName');
@@ -1349,6 +1385,25 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   #developmentDossier .dev-selected-list{display:flex;flex-direction:column;align-items:stretch}
   #developmentDossier .dev-selected-chip{width:100%;white-space:normal;overflow-wrap:anywhere}
 }
+</style>
+
+
+<style>
+/* Voortgang per gekozen ontwikkelpunt */
+.dev-overall-progress{margin:14px 0 16px;padding:13px 14px;background:#eef4fc;border:1px solid #d8e4f3;border-radius:12px}
+.dev-overall-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#10294d;font-size:13px}
+.dev-overall-top b{color:#147347;font-size:12px}
+.dev-progress-track{height:9px;margin-top:9px;background:#d7e1ee;border-radius:20px;overflow:hidden}
+.dev-progress-track i{display:block;height:100%;background:#16834a;border-radius:20px;transition:width .2s}
+.dev-progress-item{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;padding:10px 11px;background:#f7faff;border:1px solid #dce7f4;border-radius:10px;color:#18385f;font-size:13px;line-height:1.35;cursor:pointer}
+.dev-progress-item input{width:18px;height:18px;margin:0;accent-color:#16834a}
+.dev-progress-item span{min-width:0;overflow-wrap:anywhere}
+.dev-progress-item small{font-size:10px;color:#78869a;white-space:nowrap}
+.dev-progress-item.is-done{background:#eaf7ef;border-color:#a8d7b8}
+.dev-progress-item.is-done span{text-decoration:line-through;color:#47745a}
+.dev-progress-item.is-done small{color:#167347;font-weight:800}
+@media(max-width:600px){.dev-overall-top{align-items:flex-start;flex-direction:column}.dev-progress-item{grid-template-columns:20px minmax(0,1fr);}.dev-progress-item small{grid-column:2}}
+@media print{.dev-overall-progress{break-inside:avoid}.dev-progress-item{break-inside:avoid}}
 </style>
 
 </body></html>
