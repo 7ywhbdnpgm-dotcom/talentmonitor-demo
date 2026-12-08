@@ -436,7 +436,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 
 <p class="notice">Prototype met fictieve voorbeeldgegevens. Scores zijn op de schaal 1–4. De gemiddelde score is het rekenkundig gemiddelde van tactisch, techniek, snelheid, fysiek en mentaliteit. De score scout wordt apart getoond en bepaalt de eindbeoordeling. Nog niet gekoppeld aan een database of accounts.</p>
 </main>
-<nav class="bottom"><a href="#"><b>▦</b>Dashboard</a><a href="#"><b>＋</b>Invoeren</a><a href="#"><b>◎</b>Beoordelingen</a><a href="#"><b>◉</b>Ontwikkeling</a></nav>
+<nav class="bottom app-nav"><a href="#scoutformulieren" data-page="forms"><b>＋</b>Scoutformulieren</a><a href="#dashboard" data-page="dashboard"><b>▦</b>Dashboard</a><a href="#beoordelingen" data-page="reviews"><b>◎</b>Beoordelingen</a><a href="#talentontwikkeling" data-page="development"><b>◉</b>Talentontwikkeling</a></nav>
 <script>
 const playerDetailHost=document.querySelector('.player-detail-host');
 const playerCardElement=document.getElementById('playerCard');
@@ -699,6 +699,67 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  document.addEventListener('click',function(){setTimeout(paintQualityScores,80);});
  document.addEventListener('input',function(){setTimeout(paintQualityScores,80);});
  paintQualityScores();
+})();
+</script>
+
+<style>
+.app-nav{z-index:1000;gap:clamp(8px,4vw,48px);justify-content:space-around}
+.app-nav a{flex:1;max-width:210px;padding:4px 2px;border-radius:10px}
+.app-nav a.active{background:#edf4fd;color:#082653;font-weight:800}
+.app-nav a b{font-size:20px}
+@media(max-width:540px){.app-nav{gap:2px;padding:7px 4px}.app-nav a{font-size:9px;line-height:1.2}.app-nav a b{font-size:18px}}
+</style>
+<script>
+(function(){
+ const nav=document.querySelector('.app-nav');
+ if(!nav)return;
+ const intro=document.querySelector('main>.intro');
+ const filters=document.querySelector('main>.filters');
+ const kpis=document.querySelector('main>.kpis');
+ const sect=document.querySelector('main>.sect');
+ const modules=document.querySelector('main>.modules');
+ const entry=document.getElementById('playerEntry');
+ const lower=document.querySelector('main>.lower');
+ const listPanel=lower?.querySelector(':scope>.panel:first-child');
+ const detailPanel=lower?.querySelector(':scope>.panel:nth-child(2)');
+ const submissions=document.getElementById('allSubmissions');
+ const card=document.getElementById('playerCard');
+ function showPage(page){
+  const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
+  set(intro,page==='dashboard');
+  set(filters,page==='dashboard');
+  set(kpis,page==='dashboard');
+  set(sect,page==='forms');
+  set(modules,page==='forms');
+  set(entry,page==='forms'&&!entry.hidden);
+  set(lower,page==='reviews'||page==='development','grid');
+  set(listPanel,page==='reviews');
+  set(detailPanel,page==='development');
+  set(submissions,page==='reviews');
+  set(card,page==='development'&&!card.hidden);
+  nav.querySelectorAll('a[data-page]').forEach(a=>{
+   const active=a.dataset.page===page;
+   a.classList.toggle('active',active);
+   if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+  document.body.dataset.activePage=page;
+  window.scrollTo({top:0,behavior:'auto'});
+ }
+ nav.addEventListener('click',function(e){
+  const a=e.target.closest('a[data-page]');
+  if(!a)return;
+  e.preventDefault();
+  showPage(a.dataset.page);
+  history.replaceState(null,'','#'+a.dataset.page);
+ });
+ const rows=document.getElementById('rows');
+ if(rows)rows.addEventListener('click',function(e){
+  if(e.target.closest('.name')||e.target.closest('tr')){
+   setTimeout(()=>showPage('development'),120);
+  }
+ });
+ window.showTalentPage=()=>showPage('development');
+ showPage('dashboard');
 })();
 </script>
 </body></html>
