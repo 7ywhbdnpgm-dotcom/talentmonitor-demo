@@ -570,7 +570,7 @@ if(playerRowsHost){
   const row=target.closest('tr');
   if(!row||row.hidden||row.classList.contains('empty-result')) return;
   showDetail(row);
-  if(typeof window.showTalentPage==='function') window.showTalentPage();
+  /* dossier blijft op de huidige tab zichtbaar */
  }
  playerRowsHost.addEventListener('click',function(e){
   const name=e.target.closest('.name');
@@ -744,12 +744,12 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
   saved[current]=read(); if(saved[page])write(saved[page]); current=page;
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
   set(intro,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
-  set(lower,['reviews','development'].includes(page),'grid');set(listPanel,['reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page==='development'&&!card.hidden);
+  set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['dashboard','reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,['dashboard','reviews','development'].includes(page)&&!card.hidden);
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.body.dataset.activePage=page;if(typeof window.applyAllFilters==='function')window.applyAllFilters();window.scrollTo({top:0,behavior:'auto'});
  }
  nav.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
- const rows=document.getElementById('rows'); if(rows)rows.addEventListener('click',e=>{if(e.target.closest('.name'))setTimeout(()=>showPage('development'),60);});
+ const rows=document.getElementById('rows'); /* spelerselectie wordt op dezelfde tab getoond */
  window.showTalentPage=()=>showPage('development');window.showTalentPageFromSelection=()=>showPage('development');showPage('dashboard');
 })();
 </script>
