@@ -302,6 +302,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
  .dev-pdf{display:none!important}
  @page{size:A4 portrait;margin:12mm}
 }
+.head-advice-display-cell{font-weight:700;color:#10294d;min-width:140px;}
 </style></head>
 <body>
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b>2027–2028</b></div></div></header>
@@ -750,6 +751,14 @@ function enforceTalentDevelopmentFilter(){
    row.insertBefore(adviceCell,statusCell||null);
   }
   adviceCell.textContent=rawAdvice||'Nog geen advies';
+  // In deze tab is het hoofdscoutadvies leidend: vervang de statusbadge
+  // (bijvoorbeeld Ontwikkelpunt of Potentie) door het advies uit Beoordelingen.
+  const statusCell=row.lastElementChild;
+  if(statusCell && statusCell!==adviceCell){
+   if(!row.dataset.originalStatusHtml)row.dataset.originalStatusHtml=statusCell.innerHTML;
+   statusCell.textContent=rawAdvice||'Nog geen advies';
+   statusCell.className='head-advice-display-cell';
+  }
   row.hidden=!show;row.style.display=show?'':'none';
   if(show)count++;
  });
@@ -947,7 +956,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
   set(intro,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['dashboard','reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
+  document.body.dataset.activePage=page;if(page!=='development'){document.querySelectorAll('#rows tr[data-original-status-html]').forEach(row=>{const cell=row.lastElementChild;if(cell){cell.innerHTML=row.dataset.originalStatusHtml;cell.className='';}delete row.dataset.originalStatusHtml;});}const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  nav.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
  const rows=document.getElementById('rows'); /* spelerselectie wordt op dezelfde tab getoond */
