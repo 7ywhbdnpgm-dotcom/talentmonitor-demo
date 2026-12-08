@@ -695,7 +695,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
   });
  }
  const host=document.getElementById('selectedPlayerMetrics');
- if(host){new MutationObserver(paintQualityScores).observe(host,{subtree:true,childList:true,characterData:true,attributes:true});}
+ if(host){new MutationObserver(paintQualityScores).observe(host,{subtree:true,childList:true,characterData:true});}
  document.addEventListener('click',function(){setTimeout(paintQualityScores,80);});
  document.addEventListener('input',function(){setTimeout(paintQualityScores,80);});
  paintQualityScores();
