@@ -734,55 +734,22 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
 </style>
 <script>
 (function(){
- const nav=document.querySelector('.app-nav');
- if(!nav)return;
- const intro=document.querySelector('main>.intro');
- const filters=document.querySelector('main>.filters');
- const kpis=document.querySelector('main>.kpis');
- const sect=document.querySelector('main>.sect');
- const modules=document.querySelector('main>.modules');
- const entry=document.getElementById('playerEntry');
- const lower=document.querySelector('main>.lower');
- const listPanel=lower?.querySelector(':scope>.panel:first-child');
- const detailPanel=lower?.querySelector(':scope>.panel:nth-child(2)');
- const submissions=document.getElementById('allSubmissions');
- const card=document.getElementById('playerCard');
+ const nav=document.querySelector('.app-nav'); if(!nav)return;
+ const intro=document.querySelector('main>.intro'),filters=document.querySelector('main>.filters'),kpis=document.querySelector('main>.kpis'),sect=document.querySelector('main>.sect'),modules=document.querySelector('main>.modules'),entry=document.getElementById('playerEntry'),lower=document.querySelector('main>.lower'),listPanel=lower?.querySelector(':scope>.panel:first-child'),detailPanel=lower?.querySelector(':scope>.panel:nth-child(2)'),submissions=document.getElementById('allSubmissions'),card=document.getElementById('playerCard');
+ const ids=['type','ageCategory','team','scout','period','globalSearch'],saved={dashboard:null,reviews:null,development:null}; let current='dashboard';
+ function read(){const x={};ids.forEach(id=>{const el=document.getElementById(id);if(el)x[id]=el.value;});return x;}
+ function write(x){if(!x)return;ids.forEach(id=>{const el=document.getElementById(id);if(el&&x[id]!==undefined)el.value=x[id];});const age=document.getElementById('ageCategory')?.value||'Alle',team=document.getElementById('team');if(team)Array.from(team.options).forEach((o,i)=>o.hidden=i!==0&&age!=='Alle'&&!o.value.startsWith(age+'-'));}
  function showPage(page){
+  saved[current]=read(); if(saved[page])write(saved[page]); current=page;
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
-  set(intro,page==='dashboard');
-  set(filters,page==='dashboard');
-  set(kpis,page==='dashboard');
-  set(sect,page==='forms');
-  set(modules,page==='forms');
-  set(entry,page==='forms'&&!entry.hidden);
-  set(lower,page==='reviews'||page==='development','grid');
-  set(listPanel,page==='reviews');
-  set(detailPanel,page==='development');
-  set(submissions,page==='reviews');
-  set(card,page==='development'&&!card.hidden);
-  nav.querySelectorAll('a[data-page]').forEach(a=>{
-   const active=a.dataset.page===page;
-   a.classList.toggle('active',active);
-   if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
-  });
-  document.body.dataset.activePage=page;
-  window.scrollTo({top:0,behavior:'auto'});
+  set(intro,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
+  set(lower,['reviews','development'].includes(page),'grid');set(listPanel,['reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page==='development'&&!card.hidden);
+  nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  document.body.dataset.activePage=page;if(typeof window.applyAllFilters==='function')window.applyAllFilters();window.scrollTo({top:0,behavior:'auto'});
  }
- nav.addEventListener('click',function(e){
-  const a=e.target.closest('a[data-page]');
-  if(!a)return;
-  e.preventDefault();
-  showPage(a.dataset.page);
-  history.replaceState(null,'','#'+a.dataset.page);
- });
- const rows=document.getElementById('rows');
- if(rows)rows.addEventListener('click',function(e){
-  if(e.target.closest('.name')||e.target.closest('tr')){
-   setTimeout(()=>showPage('development'),120);
-  }
- });
- window.showTalentPage=()=>showPage('development');
- showPage('dashboard');
+ nav.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
+ const rows=document.getElementById('rows'); if(rows)rows.addEventListener('click',e=>{if(e.target.closest('.name'))setTimeout(()=>showPage('development'),60);});
+ window.showTalentPage=()=>showPage('development');window.showTalentPageFromSelection=()=>showPage('development');showPage('dashboard');
 })();
 </script>
 </body></html>
