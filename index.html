@@ -371,18 +371,32 @@ function syncTeamOptions(){
 document.getElementById('ageCategory').addEventListener('change',syncTeamOptions);
 document.getElementById('globalSearch').addEventListener('input',applyAllFilters);
 
-function openPlayerForm(){const p=document.getElementById('playerEntry');p.hidden=false;p.scrollIntoView({behavior:'smooth',block:'start'});}
-function closePlayerForm(){document.getElementById('playerEntry').hidden=true;}
+function openPlayerForm(){const p=document.getElementById('playerEntry');p.hidden=false;p.style.display='';p.scrollIntoView({behavior:'smooth',block:'start'});}
+function closePlayerForm(){const p=document.getElementById('playerEntry');p.hidden=true;p.style.display='none';}
 document.getElementById('newPlayerForm').addEventListener('submit',function(e){
- e.preventDefault();const f=new FormData(this);const name=String(f.get('name')).trim(),team=String(f.get('team')).trim();
- const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];const vals=keys.map(k=>Number(f.get(k)));const avg=vals.reduce((a,b)=>a+b,0)/5;const final=Number(f.get('final'));
+ e.preventDefault();
+ const form=this, f=new FormData(form), name=String(f.get('name')||'').trim(), team=String(f.get('team')||'').trim();
+ if(!name||!team){alert('Vul minimaal de spelersnaam en het team in.');return;}
+ const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
+ const vals=keys.map(k=>Number(f.get(k))), avg=vals.reduce((a,b)=>a+b,0)/5, final=Number(f.get('final'));
  const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice');
  const status=selectedAdvice.find(x=>['Top talent','Talent','Speler met potentie','Kan hoger niveau aan','Speelt op juiste niveau'].includes(x))||'Beoordeeld';
- const row=document.createElement('tr');row.dataset.type='Speler';row.dataset.age=team.match(/^O\d+/)?.[0]||'Overig';row.dataset.team=team;row.dataset.scout=f.get('scout');row.dataset.name=name;row.dataset.position=f.get('position');keys.forEach((k,i)=>row.dataset[k]=vals[i]);row.dataset.average=avg.toFixed(1);row.dataset.final=final;row.dataset.status=status;row.dataset.weapons=selectedWeapons.join(' · ')||'Geen wapens geselecteerd';row.dataset.advice=selectedAdvice.join(' · ')||'Geen advies geselecteerd';row.dataset.follow=f.get('follow');row.dataset.bio=f.get('bio');row.dataset.notes=f.get('notes');
+ const row=document.createElement('tr');
+ Object.assign(row.dataset,{type:'Speler',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',bio:f.get('bio')||'',notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td><span class="score-main"></span></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[2].textContent=avg.toFixed(1).replace('.',',')+' / 4';row.querySelector('.score-main').textContent=final+' / 4';row.querySelector('.pill').textContent=status;
- document.getElementById('rows').prepend(row);row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.querySelector('.name').setAttribute('aria-label','Open spelersdossier '+name);applyAllFilters();showDetail(row);
- this.reset();closePlayerForm();document.getElementById('playerCard').scrollIntoView({behavior:'smooth',block:'start'});
+ row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
+ const tbody=document.getElementById('rows');tbody.prepend(row);
+ row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');
+ row.addEventListener('click',()=>showDetail(row));
+ // Toon direct de zojuist ingevoerde speler, ook als een eerder filter actief was.
+ row.hidden=false;row.style.display='';
+ document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));
+ form.reset();
+ closePlayerForm();
+ showDetail(row);
+ document.getElementById('count').textContent=tbody.querySelectorAll('tr:not(.empty-result)').length+' spelersbeoordelingen';
+ document.getElementById('playerCard').scrollIntoView({behavior:'smooth',block:'start'});
 });
 
 
