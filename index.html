@@ -870,7 +870,7 @@ function classifyAdvice(row,kind){
  const a=adviceValues(row);
  // Talent telt uitsluitend wanneer de gekozen advieswaarde exact "Talent" is.
  // "Top talent" en andere varianten worden bewust niet meegeteld.
- if(kind==='talent')return a.includes('talent');
+ if(kind==='talent')return String(row.dataset.headAdvice||'').trim().toLocaleLowerCase('nl-NL')==='talent';
  if(kind==='potential')return a.includes('speler met potentie')||a.includes('keeper met potentie')||String(row.dataset.status||'').toLowerCase()==='potentie';
  if(kind==='internalStage')return a.includes('npp')||a.includes('stage hoger team');
  if(kind==='bvoStage')return a.includes('bvo kandidaat');
