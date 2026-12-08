@@ -132,15 +132,26 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 @media(max-width:600px){.entry-grid,.choice-grid{grid-template-columns:1fr}.entry-panel{padding:14px}.entry-head{align-items:center}}
 
 #playerCard[hidden]{display:none!important}
+
+/* Centraal overzicht van alle inzendingen */
+.submissions{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 22px #0d2a520c}
+.sub-head{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.sub-head h3{margin:0}.sub-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.sub-count{background:#edf4fd;color:var(--navy);padding:8px 12px;border-radius:10px;font-weight:800;font-size:13px}
+.sub-filters{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:14px 18px;background:#fbfcfe;border-bottom:1px solid var(--line)}
+.sub-table-wrap{max-height:560px;overflow:auto}.sub-table-wrap table{min-width:760px}.sub-table-wrap tbody tr{cursor:pointer}.sub-table-wrap td{font-size:12px}.form-id{font-weight:800;color:var(--blue)}.type-chip{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf4fd;color:#17477e;font-size:10px;font-weight:800}
+.sub-detail{display:none;margin:14px 18px 18px;padding:14px;background:#f0f5fc;border-radius:12px}.sub-detail.open{display:block}.sub-detail h4{margin:0 0 8px;color:var(--navy)}.sub-detail p{margin:4px 0;font-size:13px}
+.demo-warning{font-size:11px;color:#8b5a08;background:#fff6df;padding:10px 14px;border-top:1px solid #f4e3b4}
+@media(max-width:650px){.sub-filters{grid-template-columns:1fr 1fr}.sub-head{align-items:flex-start}}
 </style></head>
 <body>
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b>2027–2028</b></div></div></header>
 <main>
-<div class="intro"><div><h2>Scoutingdashboard</h2><p>Centraal overzicht van beoordelingen, ontwikkeling en voortgang.</p></div><span class="demo">● Prototype · voorbeeldgegevens</span></div>
+<div class="intro"><div><h2>Scoutingdashboard</h2><p>Centraal overzicht van beoordelingen, ontwikkeling en voortgang.</p></div><span class="demo">● Interactieve demo · fictieve gegevens</span></div>
 <section class="filters">
 <div><label>Onderdeel</label><select id="type"><option>Alle</option><option>Speler</option><option>Team</option><option>Keeper</option><option>Staf</option></select></div>
-<div><label>Leeftijd</label><select id="age"><option>Alle</option><option>O19</option><option>O17</option><option>O16</option><option>O15</option><option>O14</option><option>O13</option><option>O12</option><option>O11</option></select></div>
-<div><label>Team</label><select id="team"><option>Alle</option><option>O13-1</option><option>O14-1</option><option>O15-1</option><option>O16-1</option></select></div>
+<div><label>Leeftijdscategorie</label><select id="ageCategory"><option value="Alle">Alle categorieën</option><option value="O8">O8</option><option value="O9">O9</option><option value="O10">O10</option><option value="O11">O11</option><option value="O12">O12</option><option value="O13">O13</option><option value="O14">O14</option><option value="O15">O15</option><option value="O16">O16</option><option value="O17">O17</option><option value="O18">O18</option><option value="O19">O19</option><option value="M11">M11</option><option value="M12">M12</option><option value="M13">M13</option><option value="M15">M15</option><option value="M17">M17</option><option value="M20">M20</option></select></div>
+<div><label>Team</label><select id="team"><option>Alle</option><option>O19-1</option><option>O19-2</option><option>O19-3</option><option>O19-4</option><option>O17-1</option><option>O17-2</option><option>O17-3</option><option>O17-4</option><option>O16-1</option><option>O16-2</option><option>O16-3</option><option>O16-4</option><option>O15-1</option><option>O15-2</option><option>O15-3</option><option>O15-4</option><option>O15-5</option><option>O15-6</option><option>O14-1</option><option>O14-2</option><option>O14-3</option><option>O14-4</option><option>O14-5</option><option>O14-6</option><option>O13-1</option><option>O13-2</option><option>O13-3</option><option>O13-4</option><option>O12-1</option><option>O12-2</option><option>O12-3</option><option>O12-4</option><option>O12-5</option><option>O12-6</option><option>O12-7</option><option>O11-1</option><option>O11-2</option><option>O11-3</option><option>O11-4</option><option>O11-5</option><option>O11-6</option><option>O11-7</option><option>O10-1</option><option>O10-2</option><option>O10-3</option><option>O10-4</option><option>O10-5</option><option>O10-6</option><option>O10-7</option><option>O10-8</option><option>O10-9</option><option>O9-1</option><option>O9-2</option><option>O9-3</option><option>O9-4</option><option>O9-5</option><option>O9-6</option><option>O9-7</option><option>O9-8</option><option>M20-1</option><option>M20-2</option><option>M17-1</option><option>M17-2</option><option>M15-1</option><option>M15-2</option><option>M13-1</option><option>M13-2</option><option>M12-1</option><option>M12-2</option><option>M11-1</option></select></div>
 <div><label>Scout</label><select id="scout"><option>Alle</option><option>Eef van de Meent</option><option>Anouk Valkenburg</option><option>Michel Klerk</option><option>Sander Walet</option></select></div>
 <div><label>Periode</label><select id="period"><option>Hele seizoen</option><option>Deze maand</option><option>Laatste 30 dagen</option></select></div>
 </section>
@@ -163,7 +174,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
  <form id="newPlayerForm">
   <div class="entry-grid">
    <label>Naam speler<input name="name" required placeholder="Naam speler"></label>
-   <label>Team<input name="team" required placeholder="Bijv. O14-2"></label>
+   <label>Team<select name="team" required><option value="">Selecteer team</option><option>O19-1</option><option>O19-2</option><option>O19-3</option><option>O19-4</option><option>O17-1</option><option>O17-2</option><option>O17-3</option><option>O17-4</option><option>O16-1</option><option>O16-2</option><option>O16-3</option><option>O16-4</option><option>O15-1</option><option>O15-2</option><option>O15-3</option><option>O15-4</option><option>O15-5</option><option>O15-6</option><option>O14-1</option><option>O14-2</option><option>O14-3</option><option>O14-4</option><option>O14-5</option><option>O14-6</option><option>O13-1</option><option>O13-2</option><option>O13-3</option><option>O13-4</option><option>O12-1</option><option>O12-2</option><option>O12-3</option><option>O12-4</option><option>O12-5</option><option>O12-6</option><option>O12-7</option><option>O11-1</option><option>O11-2</option><option>O11-3</option><option>O11-4</option><option>O11-5</option><option>O11-6</option><option>O11-7</option><option>O10-1</option><option>O10-2</option><option>O10-3</option><option>O10-4</option><option>O10-5</option><option>O10-6</option><option>O10-7</option><option>O10-8</option><option>O10-9</option><option>O9-1</option><option>O9-2</option><option>O9-3</option><option>O9-4</option><option>O9-5</option><option>O9-6</option><option>O9-7</option><option>O9-8</option><option>M20-1</option><option>M20-2</option><option>M17-1</option><option>M17-2</option><option>M15-1</option><option>M15-2</option><option>M13-1</option><option>M13-2</option><option>M12-1</option><option>M12-2</option><option>M11-1</option></select></label>
    <label>Positie<input name="position" placeholder="Bijv. Middenvelder / as"></label>
    <label>Naam scout<input name="scout" required placeholder="Naam scout"></label>
   </div>
@@ -182,11 +193,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 </section>
 
 <section class="lower">
-<div class="panel"><div class="panelhead"><h3>Spelersbeoordelingen</h3><small id="count">3 resultaten · klik op een speler</small></div><div class="tablewrap"><table><thead><tr><th>Speler</th><th>Team</th><th>Gemiddelde</th><th>Score scout</th><th>Status</th></tr></thead><tbody id="rows">
-<tr data-type="Speler" data-age="O13" data-team="O13-1" data-scout="Eef van de Meent" data-name="Alexandro la Gioia" data-tactisch="4" data-techniek="3" data-snelheid="4" data-fysiek="3" data-mentaliteit="4" data-average="3.6" data-final="4" data-status="Top talent" data-weapons="Hoge intensiteit · Technisch vaardig · Inzicht" data-advice="Speler kan een hoger niveau aan · Stage hoger team" ><td><span class="name">Alexandro la Gioia</span></td><td>O13-1</td><td>3,6 / 4</td><td><span class="score-main">4 / 4</span><br></td><td><span class="pill talent">Top talent</span></td></tr>
-<tr data-type="Speler" data-age="O14" data-team="O14-1" data-scout="Michel Klerk" data-name="Luca van Dijk" data-tactisch="3" data-techniek="3" data-snelheid="2" data-fysiek="3" data-mentaliteit="4" data-average="3.0" data-final="3" data-status="Potentie" data-weapons="Balvaardig · Goede passing · Spelinzicht" data-advice="Speler met potentie · Blijven volgen"><td><span class="name">Luca van Dijk</span></td><td>O14-1</td><td>3,0 / 4</td><td><span class="score-main">3 / 4</span><br></td><td><span class="pill potential">Potentie</span></td></tr>
-<tr data-type="Speler" data-age="O15" data-team="O15-1" data-scout="Sander Walet" data-name="Noah de Vries" data-tactisch="2" data-techniek="3" data-snelheid="3" data-fysiek="2" data-mentaliteit="3" data-average="2.6" data-final="2" data-status="Stage hoger team" data-weapons="Loopvermogen · Inzet · Snelheid" data-advice="Extra ontwikkelstap nodig · Opnieuw beoordelen"><td><span class="name">Noah de Vries</span></td><td>O15-1</td><td>2,6 / 4</td><td><span class="score-main">2 / 4</span><br></td><td><span class="pill stage">Stage hoger team</span></td></tr>
-</tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h3>Spelersbeoordelingen</h3><small id="count">3 resultaten · klik op een speler</small></div><div class="tablewrap"><table><thead><tr><th>Speler</th><th>Team</th><th>Gemiddelde</th><th>Score scout</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel"><div class="panelhead"><h3>Verdeling beoordelingen</h3><small>Voorbeeld</small></div><div class="bars">
 <div class="bar"><div class="barlabel"><span>Speler</span><b>68%</b></div><div class="track"><div class="fill" style="width:68%"></div></div></div>
 <div class="bar"><div class="barlabel"><span>Team</span><b>14%</b></div><div class="track"><div class="fill" style="width:14%"></div></div></div>
@@ -195,6 +202,21 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 </div></div>
 </section>
 
+
+
+<section class="submissions" id="allSubmissions">
+ <div class="sub-head"><div><h3>Alle scoutingformulieren</h3><p>Iedere inzending krijgt een eigen formuliernummer en een afzonderlijke regel.</p></div><div class="sub-count" id="submissionCount">160 fictieve formulieren</div></div>
+ <div class="sub-filters">
+   <div><label>Leeftijdscategorie</label><select id="subAgeCategory"><option value="Alle">Alle categorieën</option><option value="O8">O8</option><option value="O9">O9</option><option value="O10">O10</option><option value="O11">O11</option><option value="O12">O12</option><option value="O13">O13</option><option value="O14">O14</option><option value="O15">O15</option><option value="O16">O16</option><option value="O17">O17</option><option value="O18">O18</option><option value="O19">O19</option><option value="M11">M11</option><option value="M12">M12</option><option value="M13">M13</option><option value="M15">M15</option><option value="M17">M17</option><option value="M20">M20</option></select></div>
+ <div><label>Team</label><select id="subTeam"><option>Alle teams</option><option>O19-1</option><option>O19-2</option><option>O19-3</option><option>O19-4</option><option>O17-1</option><option>O17-2</option><option>O17-3</option><option>O17-4</option><option>O16-1</option><option>O16-2</option><option>O16-3</option><option>O16-4</option><option>O15-1</option><option>O15-2</option><option>O15-3</option><option>O15-4</option><option>O15-5</option><option>O15-6</option><option>O14-1</option><option>O14-2</option><option>O14-3</option><option>O14-4</option><option>O14-5</option><option>O14-6</option><option>O13-1</option><option>O13-2</option><option>O13-3</option><option>O13-4</option><option>O12-1</option><option>O12-2</option><option>O12-3</option><option>O12-4</option><option>O12-5</option><option>O12-6</option><option>O12-7</option><option>O11-1</option><option>O11-2</option><option>O11-3</option><option>O11-4</option><option>O11-5</option><option>O11-6</option><option>O11-7</option><option>O10-1</option><option>O10-2</option><option>O10-3</option><option>O10-4</option><option>O10-5</option><option>O10-6</option><option>O10-7</option><option>O10-8</option><option>O10-9</option><option>O9-1</option><option>O9-2</option><option>O9-3</option><option>O9-4</option><option>O9-5</option><option>O9-6</option><option>O9-7</option><option>O9-8</option><option>M20-1</option><option>M20-2</option><option>M17-1</option><option>M17-2</option><option>M15-1</option><option>M15-2</option><option>M13-1</option><option>M13-2</option><option>M12-1</option><option>M12-2</option><option>M11-1</option></select></div>
+  <div><label>Formuliercategorie</label><select id="subType"><option>Alle categorieën</option><option>Speler</option><option>Team</option><option>Keeper</option><option>Staf</option></select></div>
+  <div><label>Scout</label><select id="subScout"><option>Alle scouts</option><option>Eef van de Meent</option><option>Anouk Valkenburg</option><option>Michel Klerk</option><option>Sander Walet</option></select></div>
+  <div><label>Zoeken</label><input id="subSearch" type="search" placeholder="Formulier of naam zoeken" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></div>
+ </div>
+ <div class="sub-table-wrap"><table><thead><tr><th>Formuliernummer</th><th>Datum</th><th>Categorie</th><th>Team</th><th>Speler / onderwerp</th><th>Scout</th><th>Score scout</th><th>Status</th></tr></thead><tbody id="submissionRows"></tbody></table></div>
+ <div class="sub-detail" id="submissionDetail"><h4>Inzending openen</h4><p id="submissionDetailText"></p><p><strong>Let op:</strong> dit is een voorbeeldweergave. In de definitieve app opent hier het volledige ingevulde formulier.</p></div>
+ <div class="demo-warning">Voorbeeldweergave met 160 fictieve testinzendingen met spelersnamen en voorbeeldscores, verdeeld over de 70 aangeleverde teams. O8 en O18 staan als categorie in de dropdown, maar zijn nog niet aanwezig in de aangeleverde teamlijst. Dit zijn geen echte scoutinggegevens. De databasekoppeling en veilige opslag moeten nog worden ingericht.</div>
+</section>
 
 <section class="playercard" id="playerCard" hidden>
   <div class="pc-top">
@@ -283,9 +305,31 @@ const radarVals=['tactisch','techniek','snelheid','fysiek','mentaliteit'].map(k=
 document.getElementById('pcAverage').textContent=d.average.replace('.',',');document.getElementById('pcFinal').textContent=d.final;
 const psMap={1:60,2:80,3:90,4:95};const psVals=radarVals.map(v=>psMap[v]);const psAvg=Math.round(psVals.reduce((a,b)=>a+b,0)/psVals.length);let psStatus=psAvg>=95?'TALENT++':psAvg>=90?'TALENT':psAvg>=85?'POTENTIEEL':psAvg>=75?'OP NIVEAU':'ONDER NIVEAU';document.getElementById('psAverage').textContent=psAvg;document.getElementById('psStatus').textContent=psStatus;['Snelheid','Techniek','Tactisch','Fysiek','Mentaliteit'].forEach(k=>{const val=psMap[d[k.toLowerCase()]];document.getElementById('ps'+k).textContent=val;document.getElementById('psBar'+k).style.width=val+'%';});
 }
+// 70 fictieve spelers: één of meer voorbeeldbeoordelingen voor ieder aangeleverd team.
+(function(){
+ const teams=['O19-1','O19-2','O19-3','O19-4','O17-1','O17-2','O17-3','O17-4','O16-1','O16-2','O16-3','O16-4','O15-1','O15-2','O15-3','O15-4','O15-5','O15-6','O14-1','O14-2','O14-3','O14-4','O14-5','O14-6','O13-1','O13-2','O13-3','O13-4','O12-1','O12-2','O12-3','O12-4','O12-5','O12-6','O12-7','O11-1','O11-2','O11-3','O11-4','O11-5','O11-6','O11-7','O10-1','O10-2','O10-3','O10-4','O10-5','O10-6','O10-7','O10-8','O10-9','O9-1','O9-2','O9-3','O9-4','O9-5','O9-6','O9-7','O9-8','M20-1','M20-2','M17-1','M17-2','M15-1','M15-2','M13-1','M13-2','M12-1','M12-2','M11-1'];
+ const first=['Milan','Sem','Luca','Daan','Noah','Finn','Jesse','Levi','Sam','Thijs','Mees','Timo','Ruben','Jayden','Noud','Bram','Sven','Yari','Mats','Jules'];
+ const last=['Bakker','Visser','Smit','Meijer','de Jong','van Leeuwen','Bos','Vos','Peters','Mulder','Dekker','Kok','van Dijk','Willems','Jacobs','Vermeer','de Graaf','Kuiper','van den Berg','Jansen'];
+ const scouts=['Eef van de Meent','Anouk Valkenburg','Michel Klerk','Sander Walet'];
+ const tbody=document.getElementById('rows');
+ teams.forEach((team,i)=>{
+  const vals=[1+(i*3%4),1+(i*5+1)%4,1+(i*7+2)%4,1+(i*2+1)%4,1+(i*9+3)%4];
+  const avg=vals.reduce((a,b)=>a+b,0)/5, final=1+(i*7+2)%4;
+  const name=first[i%first.length]+' '+last[(i*7+3)%last.length];
+  const scout=scouts[i%scouts.length];
+  const status=final===4?'Top talent':final===3?'Potentie':final===2?'Ontwikkelpunt':'Extra begeleiding';
+  const tr=document.createElement('tr');
+  Object.assign(tr.dataset,{type:'Speler',age:team.match(/^O\d+/)?.[0]||team.match(/^M\d+/)?.[0],team,scout,name,position:['Middenvelder','Verdediger','Aanvaller','Keeper'][i%4],tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,weapons:['Snelheid · Hoge intensiteit','Technisch vaardig · Dribbel','Spelinzicht · Opbouwende kwaliteiten','Fysiek sterk · Kopkracht'][i%4],advice:['Blijven volgen','Speler kan een hoger niveau aan','Ontwikkelpunten bespreken','Stage hoger team'][i%4],follow:'Opnieuw beoordelen na 6 weken',bio:['Normaal','Vroegrijp','Laatrijp'][i%3],notes:'Fictieve demo-beoordeling voor het testen van filters en spelersdossier.'});
+  tr.innerHTML='<td><span class="name"></span></td><td></td><td></td><td><span class="score-main"></span></td><td><span class="pill"></span></td>';
+  tr.querySelector('.name').textContent=name;tr.children[1].textContent=team;tr.children[2].textContent=avg.toFixed(1).replace('.',',')+' / 4';tr.querySelector('.score-main').textContent=final+' / 4';tr.querySelector('.pill').textContent=status;tr.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
+  tbody.appendChild(tr);
+ });
+})();
 document.querySelectorAll('#rows tr').forEach(r=>r.addEventListener('click',()=>showDetail(r)));
-function filter(){let t=document.querySelector('#type').value,a=document.querySelector('#age').value,tm=document.querySelector('#team').value,s=document.querySelector('#scout').value,n=0,first=null;document.querySelectorAll('#rows tr').forEach(r=>{let ok=(t==='Alle'||r.dataset.type===t)&&(a==='Alle'||r.dataset.age===a)&&(tm==='Alle'||r.dataset.team===tm)&&(s==='Alle'||r.dataset.scout===s);r.hidden=!ok;if(ok){n++;if(!first)first=r}});document.querySelector('#count').textContent=n+' resultaten · klik op een speler';document.getElementById('playerCard').hidden=true;document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));}
-['type','age','team','scout','period'].forEach(id=>document.getElementById(id).addEventListener('change',filter));
+function filter(){let t=document.querySelector('#type').value,tm=document.querySelector('#team').value,age=document.querySelector('#ageCategory').value,s=document.querySelector('#scout').value,n=0;const rows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];rows.forEach(r=>{let ok=(t==='Alle'||r.dataset.type===t)&&(tm==='Alle'||r.dataset.team===tm)&&(age==='Alle'||r.dataset.team.startsWith(age+'-'))&&(s==='Alle'||r.dataset.scout===s);r.hidden=!ok;if(ok)n++;});let empty=document.querySelector('#rows .empty-result');if(!n){if(!empty){empty=document.createElement('tr');empty.className='empty-result';empty.innerHTML='<td colspan="5" style="text-align:center;padding:22px;color:#718096"></td>';document.querySelector('#rows').appendChild(empty);}empty.hidden=false;empty.querySelector('td').textContent=age!=='Alle'&&!rows.some(r=>r.dataset.team.startsWith(age+'-'))?'Voor deze leeftijdscategorie zijn nog geen teams of voorbeeldbeoordelingen beschikbaar.':'Geen beoordelingen gevonden met deze filters.';}else if(empty){empty.hidden=true;}document.querySelector('#count').textContent=n+' resultaten · klik op een speler';document.getElementById('playerCard').hidden=true;rows.forEach(r=>r.classList.remove('selected'));}
+['type','team','ageCategory','scout','period'].forEach(id=>document.getElementById(id).addEventListener('change',filter));
+function syncDashboardTeams(){const age=document.getElementById('ageCategory').value,sel=document.getElementById('team'),current=sel.value;Array.from(sel.options).forEach((o,i)=>{if(i===0){o.hidden=false;return;}o.hidden=age!=='Alle'&&!o.value.startsWith(age+'-');});if(age!=='Alle'&&current!=='Alle'&&!current.startsWith(age+'-'))sel.value='Alle';filter();}
+document.getElementById('ageCategory').addEventListener('change',syncDashboardTeams);
 
 function openPlayerForm(){const p=document.getElementById('playerEntry');p.hidden=false;p.scrollIntoView({behavior:'smooth',block:'start'});}
 function closePlayerForm(){document.getElementById('playerEntry').hidden=true;}
@@ -301,4 +345,33 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  this.reset();closePlayerForm();document.getElementById('playerCard').scrollIntoView({behavior:'smooth',block:'start'});
 });
 
+
+// 160 volledig fictieve testinzendingen, verspreid over alle 70 teams.
+(function(){
+ const types=['Speler','Team','Keeper','Staf'];
+ const scouts=['Eef van de Meent','Anouk Valkenburg','Michel Klerk','Sander Walet'];
+ const teams=['O19-1','O19-2','O19-3','O19-4','O17-1','O17-2','O17-3','O17-4','O16-1','O16-2','O16-3','O16-4','O15-1','O15-2','O15-3','O15-4','O15-5','O15-6','O14-1','O14-2','O14-3','O14-4','O14-5','O14-6','O13-1','O13-2','O13-3','O13-4','O12-1','O12-2','O12-3','O12-4','O12-5','O12-6','O12-7','O11-1','O11-2','O11-3','O11-4','O11-5','O11-6','O11-7','O10-1','O10-2','O10-3','O10-4','O10-5','O10-6','O10-7','O10-8','O10-9','O9-1','O9-2','O9-3','O9-4','O9-5','O9-6','O9-7','O9-8','M20-1','M20-2','M17-1','M17-2','M15-1','M15-2','M13-1','M13-2','M12-1','M12-2','M11-1'];
+ const first=['Milan','Sem','Luca','Daan','Noah','Finn','Jesse','Levi','Sam','Thijs','Mees','Timo','Ruben','Jayden','Noud','Bram','Sven','Yari','Mats','Jules','Ryan','Boaz','Morris','Kai','Adam','Teun','Stijn','Olivier','Luuk','Max'];
+ const last=['Bakker','Visser','Smit','Meijer','de Jong','van Leeuwen','Bos','Vos','Peters','Mulder','Dekker','Kok','van Dijk','Willems','Jacobs','Vermeer','de Graaf','Kuiper','van den Berg','Jansen'];
+ const body=document.getElementById('submissionRows');
+ for(let i=1;i<=160;i++){
+  const tr=document.createElement('tr');
+  const type=types[(i-1)%4], scout=scouts[(i-1)%4], team=teams[(i*11-1)%teams.length];
+  const date=new Date(2026,10,1+((i-1)%30));
+  const dateText=date.toLocaleDateString('nl-NL');
+  const score=1+((i*7+1)%4);
+  const name=first[(i*3-1)%first.length]+' '+last[(i*7+2)%last.length];
+  const subject=type==='Speler'?name:type==='Team'?team+' · teambeoordeling':type==='Keeper'?'Keeper '+name: 'Staf '+scout;
+  const qualities=[1+((i+1)%4),1+((i+2)%4),1+((i+3)%4),1+((i+4)%4),1+((i+5)%4)];
+  const average=(qualities.reduce((a,b)=>a+b,0)/5).toFixed(1);
+  tr.dataset.team=team;tr.dataset.type=type;tr.dataset.scout=scout;tr.dataset.score=type==='Speler'?score:'—';tr.dataset.name=subject;tr.dataset.average=average;tr.dataset.search=('SP-'+String(i).padStart(4,'0')+' '+subject+' '+scout+' '+team).toLowerCase();
+  tr.innerHTML='<td class="form-id">SP-'+String(i).padStart(4,'0')+'</td><td>'+dateText+'</td><td><span class="type-chip">'+type+'</span></td><td>'+team+'</td><td></td><td>'+scout+'</td><td>'+(type==='Speler'?score+' / 4':'—')+'</td><td><span class="pill talent">Ingediend</span></td>';
+  tr.cells[4].textContent=subject;
+  tr.addEventListener('click',()=>{document.querySelectorAll('#submissionRows tr').forEach(r=>r.classList.remove('selected'));tr.classList.add('selected');document.getElementById('submissionDetail').classList.add('open');document.getElementById('submissionDetailText').textContent='Formulier '+tr.cells[0].textContent+' · '+type+' · '+subject+' · Team '+team+' · '+dateText+' · Scout: '+scout+' · Score scout: '+(type==='Speler'?score+'/4':'niet van toepassing')+' · Gemiddelde spelerkwaliteiten: '+(type==='Speler'?average+'/4':'niet van toepassing');});
+  body.appendChild(tr);
+ }
+ const apply=()=>{const team=document.getElementById('subTeam').value,age=document.getElementById('subAgeCategory').value,type=document.getElementById('subType').value,scout=document.getElementById('subScout').value,q=document.getElementById('subSearch').value.toLowerCase();let n=0;const rows=[...document.querySelectorAll('#submissionRows tr:not(.empty-result)')];rows.forEach(r=>{const ok=(team==='Alle teams'||r.dataset.team===team)&&(age==='Alle'||r.dataset.team.startsWith(age+'-'))&&(type==='Alle categorieën'||r.dataset.type===type)&&(scout==='Alle scouts'||r.dataset.scout===scout)&&r.dataset.search.includes(q);r.hidden=!ok;if(ok)n++;});let empty=document.querySelector('#submissionRows .empty-result');if(!n){if(!empty){empty=document.createElement('tr');empty.className='empty-result';empty.innerHTML='<td colspan="8" style="text-align:center;padding:24px;color:#718096"></td>';document.getElementById('submissionRows').appendChild(empty);}empty.hidden=false;const hasTeams=rows.some(r=>r.dataset.team.startsWith(age+'-'));empty.querySelector('td').textContent=age!=='Alle'&&!hasTeams?'Voor '+age+' zijn nog geen teams geregistreerd in de aangeleverde teamlijst.':'Geen formulieren gevonden met deze filters.';}else if(empty){empty.hidden=true;}document.getElementById('submissionCount').textContent=n+' formulieren';document.getElementById('submissionDetail').classList.remove('open');};
+ ['subTeam','subAgeCategory','subType','subScout'].forEach(id=>document.getElementById(id).addEventListener('change',apply));
+ const syncSubTeams=()=>{const age=document.getElementById('subAgeCategory').value,sel=document.getElementById('subTeam'),current=sel.value;Array.from(sel.options).forEach((o,i)=>{if(i===0){o.hidden=false;return;}o.hidden=age!=='Alle'&&!o.value.startsWith(age+'-');});if(age!=='Alle'&&current!=='Alle teams'&&!current.startsWith(age+'-'))sel.value='Alle teams';apply();};document.getElementById('subAgeCategory').addEventListener('change',syncSubTeams);document.getElementById('subSearch').addEventListener('input',apply);apply();
+})();
 </script></body></html>
