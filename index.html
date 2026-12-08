@@ -1498,34 +1498,5 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 </style>
 
 
-<script>
-(function(){
- const rows=document.getElementById('rows');
- if(!rows)return;
- function addPlanButtons(){
-  rows.querySelectorAll('tr[data-name]').forEach(row=>{
-   if(row.querySelector('.development-plan-cell'))return;
-   const cell=document.createElement('td');cell.className='development-plan-cell';
-   const button=document.createElement('button');button.type='button';button.className='open-development-plan';button.textContent='Vul ontwikkelingsplan in';
-   button.setAttribute('aria-label','Vul ontwikkelingsplan in voor '+(row.dataset.name||'deze speler'));
-   cell.appendChild(button);row.appendChild(cell);
-  });
- }
- addPlanButtons();
- new MutationObserver(addPlanButtons).observe(rows,{childList:true});
- rows.addEventListener('click',event=>{
-  const button=event.target.closest('.open-development-plan');
-  if(!button)return;
-  event.preventDefault();event.stopPropagation();
-  const row=button.closest('tr');if(!row)return;
-  if(typeof window.showDetail==='function')window.showDetail(row);
-  if(typeof window.showTalentPage==='function')window.showTalentPage();
-  setTimeout(()=>{
-   const firstChoice=document.querySelector('#devPointsGrid .dev-choice-options input:not(:disabled)');
-   if(firstChoice){firstChoice.focus({preventScroll:true});firstChoice.closest('.dev-point')?.scrollIntoView({behavior:'smooth',block:'center'});}
-   else document.getElementById('devPointsGrid')?.scrollIntoView({behavior:'smooth',block:'start'});
-  },120);
- });
-})();
-</script>
+
 </body></html>
