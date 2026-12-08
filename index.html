@@ -492,16 +492,16 @@ function renderHeadAdviceChoices(values){
  const controls=document.createElement('div');controls.className='head-advice-controls';
  const edit=document.createElement('button');edit.type='button';edit.className='head-advice-edit';edit.textContent='✎ Bewerken';
  const done=document.createElement('button');done.type='button';done.className='head-advice-done';done.textContent='✓ Klaar';
- const options=document.createElement('div');options.className='head-advice-choices';options.hidden=true;
+ const options=document.createElement('div');options.className='head-advice-choices';options.style.display='none';
  headAdviceOptions.forEach(value=>{
   const label=document.createElement('label');label.className='head-advice-option';
   const input=document.createElement('input');input.type='checkbox';input.value=value;input.checked=chosen.includes(value);
   input.addEventListener('change',()=>{const current=Array.from(options.querySelectorAll('input:checked')).map(x=>x.value);updateHeadScoutAdvice(current);});
   const span=document.createElement('span');span.textContent=value;label.append(input,span);options.appendChild(label);
  });
- edit.addEventListener('click',()=>{options.hidden=false;edit.hidden=true;done.hidden=false;});
- done.hidden=true;
- done.addEventListener('click',()=>{options.hidden=true;edit.hidden=false;done.hidden=true;});
+ edit.addEventListener('click',()=>{options.style.display='grid';edit.style.display='none';done.style.display='inline-flex';});
+ done.style.display='none';
+ done.addEventListener('click',()=>{const current=Array.from(options.querySelectorAll('input:checked')).map(x=>x.value);updateHeadScoutAdvice(current);chips.innerHTML='';if(!current.length){const empty=document.createElement('span');empty.className='head-advice-empty';empty.textContent='Nog geen definitief oordeel';chips.appendChild(empty);}current.forEach(value=>{const chip=document.createElement('span');chip.className='head-advice-chip';chip.textContent=value;chips.appendChild(chip);});options.style.display='none';edit.style.display='inline-flex';done.style.display='none';});
  controls.append(edit,done);host.append(controls,options);
 }
 function updateHeadScoutAdvice(values){
