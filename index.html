@@ -471,14 +471,17 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
  <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true).catch(e=>{console.error(e);alert(&quot;Het voorbeeld kon niet worden gemaakt. Probeer opnieuw.&quot;)})">Voorbeeld bekijken</button></div>
  <div class="dev-section"><h4>Advies hoofdscout</h4><p id="devHeadAdvice"></p></div>
  <div class="dev-section"><h4>Wapens / sterke punten</h4><p id="devWeapons" class="dev-weapons">Nog geen wapens ingevuld</p></div>
- <div class="dev-section"><h4>Ontwikkelpunten</h4><p class="dev-help">Meerdere keuzes per onderdeel mogelijk. De keuzelijsten kunnen later worden toegevoegd.</p><div class="dev-points-grid">
-  <div class="dev-point"><b>Tactisch</b><div class="dev-choice-placeholder">Keuzes worden later toegevoegd</div></div>
-  <div class="dev-point"><b>Technisch</b><div class="dev-choice-placeholder">Keuzes worden later toegevoegd</div></div>
-  <div class="dev-point"><b>Fysiek</b><div class="dev-choice-placeholder">Keuzes worden later toegevoegd</div></div>
-  <div class="dev-point"><b>Snelheid</b><div class="dev-choice-placeholder">Keuzes worden later toegevoegd</div></div>
-  <div class="dev-point"><b>Mentaliteit</b><div class="dev-choice-placeholder">Keuzes worden later toegevoegd</div></div>
-  <div class="dev-point"><b>Voetbalslimheid</b><div class="dev-choice-placeholder">Keuzes worden later toegevoegd</div></div>
- </div></div>
+ <div class="dev-section"><h4>Ontwikkelpunten</h4><p class="dev-help">Selecteer per onderdeel één of meerdere ontwikkelpunten. Klik op ‘Keuzes opslaan’ om alleen de geselecteerde punten in het spelersoverzicht te tonen.</p>
+ <div class="dev-points-grid" id="devPointsGrid">
+  <div class="dev-point" data-dev-category="Tactisch"><b>Tactisch</b><div class="dev-choice-options"></div><div class="dev-selected-list" hidden></div></div>
+  <div class="dev-point" data-dev-category="Technisch"><b>Technisch</b><div class="dev-choice-options"></div><div class="dev-selected-list" hidden></div></div>
+  <div class="dev-point" data-dev-category="Fysiek"><b>Fysiek</b><div class="dev-choice-options"></div><div class="dev-selected-list" hidden></div></div>
+  <div class="dev-point" data-dev-category="Snelheid"><b>Snelheid</b><div class="dev-choice-options"></div><div class="dev-selected-list" hidden></div></div>
+  <div class="dev-point" data-dev-category="Mentaliteit"><b>Mentaliteit</b><div class="dev-choice-options"></div><div class="dev-selected-list" hidden></div></div>
+  <div class="dev-point" data-dev-category="Voetbalslimheid"><b>Voetbalslimheid</b><div class="dev-choice-options"></div><div class="dev-selected-list" hidden></div></div>
+ </div>
+ <div class="dev-choice-actions"><button type="button" id="saveDevChoices">✓ Keuzes opslaan</button><span id="devChoicesStatus" aria-live="polite"></span></div>
+</div>
  <div class="dev-dossier-footer"><span>SV PARKHOUT · ONTDEKKEN • ONTWIKKELEN • DOORGROEIEN</span><span>VERTROUWELIJK · SPELERSONTWIKKELING</span></div>
 </div>
  
@@ -1274,6 +1277,63 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   document.getElementById('teamMonitor').scrollIntoView({behavior:'smooth',block:'start'});
  });
  refresh();
+})();
+</script>
+
+<style>
+/* Interactieve ontwikkelpunten per speler */
+.dev-point{padding:15px!important}
+.dev-choice-options{display:grid;gap:7px;margin-top:12px}
+.dev-choice-option{display:flex;align-items:flex-start;gap:9px;padding:8px 9px;border:1px solid #e1e7f0;border-radius:9px;background:#fff;color:#34445c;font-size:13px;line-height:1.35;cursor:pointer}
+.dev-choice-option input{width:17px;height:17px;flex:0 0 17px;margin:1px 0 0;accent-color:#0b3470}
+.dev-choice-option:has(input:checked){background:#edf4ff;border-color:#8eadd8;color:#082653;font-weight:700}
+.dev-selected-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.dev-selected-chip{display:inline-flex;gap:6px;align-items:flex-start;padding:7px 9px;border-radius:8px;background:#eaf3ff;color:#123b70;font-size:12px;font-weight:700}
+.dev-choice-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.dev-choice-actions button{border:0;border-radius:10px;background:#082653;color:white;padding:11px 16px;font-weight:800;cursor:pointer}
+#devChoicesStatus{font-size:12px;color:#16734d;font-weight:700}
+@media print{.dev-choice-options,.dev-choice-actions{display:none!important}.dev-selected-list{display:flex!important}}
+</style>
+<script>
+(function(){
+ const choices={
+  "Tactisch":["Positiespel en positionering","Vrijlopen en aanspeelbaar worden","Diepte herkennen en benutten","Verdedigende positionering","Omschakeling van aanvallen naar verdedigen","Omschakeling van verdedigen naar aanvallen","Druk zetten op de tegenstander","Rugdekking en onderlinge samenwerking","Ruimte creëren en benutten","Spelen tussen de linies"],
+  "Technisch":["Eerste balaanname","Balcontrole onder druk","Passing over korte afstand","Passing over lange afstand","Passen en trappen met beide voeten","Dribbelen en passeren","Bal afschermen en beschermen","Afwerken op doel","Voorzet en eindpass","Koptechniek","Technische uitvoering op hoge snelheid"],
+  "Fysiek":["Lichaamskracht ontwikkelen","Duelkracht en duelkracht benutten","Rompstabiliteit","Balans en lichaamscontrole","Explosiviteit","Uithoudingsvermogen","Wendbaarheid","Coördinatie","Belastbaarheid","Lichaamscontrole in duels"],
+  "Snelheid":["Eerste meters (acceleratie)","Maximale loopsnelheid","Reactiesnelheid","Startsnelheid","Wendbaarheid op snelheid","Snelheid in de omschakeling","Herhaald sprintvermogen","Snelheid met bal","Diepteloopacties","Snelheid van handelen"],
+  "Mentaliteit":["Zelfvertrouwen","Winnaarsmentaliteit","Doorzettingsvermogen","Concentratie en focus","Omgaan met tegenslagen","Zelfstandigheid","Initiatief en verantwoordelijkheid","Discipline en trainingsmentaliteit","Coachbaarheid en leervermogen","Communicatie en coaching","Emotionele weerbaarheid","Wedstrijdmentaliteit"],
+  "Voetbalslimheid":["Scannen vóór balontvangst","Snelheid van besluitvorming","Spelinzicht","Anticiperen op spelsituaties","Herkennen van ruimtes","Keuzes maken onder druk","Vooruitdenken en situaties inschatten","Herkennen van kansen en risico's","Timing van acties","Aanpassingsvermogen tijdens wedstrijden","Herkennen van patronen bij tegenstanders","Effectief handelen in verschillende spelsituaties"]
+ };
+ const grid=document.getElementById('devPointsGrid'),save=document.getElementById('saveDevChoices');
+ if(!grid||!save)return;
+ const keyForPlayer=()=> 'parkyscout_dev_choices_v1_'+(document.getElementById('devPlayerName')?.textContent||'onbekende-speler').trim().toLowerCase();
+ const read=()=>{try{return JSON.parse(localStorage.getItem(keyForPlayer())||'{}')}catch(e){return{}}};
+ function render(){
+  const saved=read();
+  grid.querySelectorAll('.dev-point').forEach(card=>{
+   const category=card.dataset.devCategory,options=card.querySelector('.dev-choice-options'),selected=card.querySelector('.dev-selected-list');
+   options.innerHTML='';
+   choices[category].forEach((label,index)=>{
+    const row=document.createElement('label');row.className='dev-choice-option';
+    const input=document.createElement('input');input.type='checkbox';input.value=label;input.checked=(saved[category]||[]).includes(label);
+    const span=document.createElement('span');span.textContent=label;row.append(input,span);options.appendChild(row);
+   });
+   const hasSaved=Object.prototype.hasOwnProperty.call(saved,category);
+   options.hidden=hasSaved;selected.hidden=!hasSaved;selected.innerHTML='';
+   if(hasSaved){(saved[category]||[]).forEach(label=>{const chip=document.createElement('span');chip.className='dev-selected-chip';chip.textContent='✓ '+label;selected.appendChild(chip)});if(!(saved[category]||[]).length){const empty=document.createElement('span');empty.className='dev-choice-placeholder';empty.textContent='Geen ontwikkelpunten geselecteerd';selected.appendChild(empty)}}
+  });
+  document.getElementById('devChoicesStatus').textContent='';
+ }
+ save.addEventListener('click',()=>{
+  const data={};
+  grid.querySelectorAll('.dev-point').forEach(card=>{data[card.dataset.devCategory]=[...card.querySelectorAll('input:checked')].map(x=>x.value)});
+  try{localStorage.setItem(keyForPlayer(),JSON.stringify(data));render();document.getElementById('devChoicesStatus').textContent='✓ De geselecteerde ontwikkelpunten zijn opgeslagen.'}
+  catch(e){document.getElementById('devChoicesStatus').textContent='Opslaan is niet gelukt in deze browser.'}
+ });
+ const observer=new MutationObserver(()=>render());
+ const playerName=document.getElementById('devPlayerName');
+ if(playerName)observer.observe(playerName,{childList:true,characterData:true,subtree:true});
+ render();
 })();
 </script>
 </body></html>
