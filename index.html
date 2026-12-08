@@ -720,10 +720,14 @@ function classifyAdvice(row,kind){
  if(kind==='bvoStage')return a.includes('bvo kandidaat');
  return false;
 }
+function hasExactStandoutAdvice(row){
+ // Alleen de ene hoofdscout-advieswaarde "Speler met potentie" telt mee.
+ return String(row?.dataset?.headAdvice||'').trim().toLocaleLowerCase('nl-NL')==='speler met potentie';
+}
 function updateTalentKpiCounts(){
  const rows=uniquePlayerRows(getFilteredPlayerRows());
  const counts={talent:0,potential:0,internalStage:0,bvoStage:0,standout:0};
- rows.forEach(r=>Object.keys(counts).forEach(k=>{if(k==='standout' ? adviceValues(r).includes('speler met potentie') : classifyAdvice(r,k))counts[k]++;}));
+ rows.forEach(r=>Object.keys(counts).forEach(k=>{if(k==='standout' ? hasExactStandoutAdvice(r) : classifyAdvice(r,k))counts[k]++;}));
  const ids={talent:'kpiTalentCount',potential:'kpiPotentialCount',internalStage:'kpiInternalStageCount',bvoStage:'kpiBvoStageCount',standout:'kpiStandoutCount'};
  Object.entries(ids).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.textContent=counts[k];});
 }
@@ -737,7 +741,7 @@ function openKpiList(kind){
  }else{
   let matching=[];
   if(kind==='players')matching=uniquePlayerRows(visible);
-  else if(kind==='standout')matching=uniquePlayerRows(visible.filter(r=>adviceValues(r).includes('speler met potentie')));
+  else if(kind==='standout')matching=uniquePlayerRows(visible.filter(hasExactStandoutAdvice));
   else if(kind==='stages')matching=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,'internalStage')||classifyAdvice(r,'bvoStage')));
   else matching=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,kind)));
   const labels={players:'Unieke spelers',standout:'Opvallende spelers',stages:'Gestarte stages',talent:'Talent',potential:'Potentie',internalStage:'Interne stage',bvoStage:'BVO-stage'};
