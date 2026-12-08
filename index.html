@@ -347,7 +347,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 .entry-panel .scores-entry option[value="2"]{background:#ffedd5;color:#9a3412;font-weight:700}
 .entry-panel .scores-entry option[value="1"]{background:#fee2e2;color:#991b1b;font-weight:700}
 
-#developmentImagePreview[hidden]{display:none!important}
+#developmentImagePreview[hidden]{display:none!important}#developmentImagePreview:not([hidden]){display:flex!important}
 #developmentImagePreview{position:fixed;inset:0;z-index:100000;background:rgba(3,13,31,.88);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 #developmentImagePreview .preview-panel{width:min(100%,560px);max-height:94dvh;background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 70px rgba(0,0,0,.4)}
 #developmentImagePreview .preview-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#071b43;color:#fff;font-weight:800}
@@ -432,7 +432,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 <div class="quality-summary"><span>Gemiddelde score</span><strong id="selectedAverage">– / 4</strong><span>Score scout</span><strong id="selectedFinal">– / 4</strong></div>
 </div>
 <div id="developmentDossier" class="development-dossier" hidden>
- <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true)">Voorbeeld bekijken</button></div>
+ <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true).catch(e=>{console.error(e);alert(&quot;Het voorbeeld kon niet worden gemaakt. Probeer opnieuw.&quot;)})">Voorbeeld bekijken</button></div>
  <div class="dev-section"><h4>Advies hoofdscout</h4><p id="devHeadAdvice"></p></div>
  <div class="dev-section"><h4>Wapens / sterke punten</h4><p id="devWeapons" class="dev-weapons">Nog geen wapens ingevuld</p></div>
  <div class="dev-section"><h4>Ontwikkelpunten</h4><p class="dev-help">Meerdere keuzes per onderdeel mogelijk. De keuzelijsten kunnen later worden toegevoegd.</p><div class="dev-points-grid">
@@ -1120,6 +1120,8 @@ async function saveDevelopmentImage(previewOnly=false){
   const img=document.getElementById('developmentImagePreviewImg');
   img.src=URL.createObjectURL(blob);
   modal.hidden=false;
+  modal.removeAttribute('hidden');
+  modal.style.display='flex';
   document.body.classList.add('image-preview-open');
   return;
  }
@@ -1138,7 +1140,7 @@ function closeDevelopmentImagePreview(){
  const modal=document.getElementById('developmentImagePreview');
  const img=document.getElementById('developmentImagePreviewImg');
  if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);
- img.removeAttribute('src');modal.hidden=true;document.body.classList.remove('image-preview-open');
+ img.removeAttribute('src');modal.hidden=true;modal.style.display='none';document.body.classList.remove('image-preview-open');
 }
 
 document.addEventListener('change',event=>{
