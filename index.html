@@ -958,6 +958,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
 .app-nav a b{font-size:20px}
 @media(max-width:540px){.app-nav{gap:2px;padding:7px 4px}.app-nav a{font-size:9px;line-height:1.2}.app-nav a b{font-size:18px}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <script>
 (function(){
  const nav=document.querySelector('.app-nav'); if(!nav)return;
@@ -982,11 +983,48 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
 function printDevelopmentDossier(){
  const dossier=document.getElementById('developmentDossier');
  if(!dossier||dossier.hidden){alert('Selecteer eerst een speler in Talentontwikkeling.');return;}
- document.body.classList.add('printing-development');
- const cleanup=()=>document.body.classList.remove('printing-development');
- window.addEventListener('afterprint',cleanup,{once:true});
- window.setTimeout(()=>{if(!window.matchMedia('print').matches)cleanup();},1200);
- window.print();
+ if(!window.jspdf||!window.jspdf.jsPDF){
+  alert('De PDF-module is nog niet geladen. Controleer je internetverbinding en probeer opnieuw.');
+  return;
+ }
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+ const pageW=210, margin=16, usable=pageW-margin*2;
+ let y=18;
+ const navy=[16,41,77],red=[190,34,56],gold=[205,164,54],grey=[105,119,139],pale=[244,247,251];
+ const txt=(id,fallback)=>{const el=document.getElementById(id);return (el&&el.textContent.trim())||fallback;};
+ const line=(yy,color=[222,229,238])=>{doc.setDrawColor(...color);doc.setLineWidth(.35);doc.line(margin,yy,pageW-margin,yy);};
+ const section=(title)=>{y+=7;doc.setFillColor(...red);doc.roundedRect(margin,y-4,2,7,1,1,'F');doc.setTextColor(...navy);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(title,margin+6,y+1);y+=7;};
+ const wrapped=(value,x,yy,width,size=10,color=navy,bold=false)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(...color);const lines=doc.splitTextToSize(value||'Nog niet ingevuld',width);doc.text(lines,x,yy);return lines.length*size*.42+2;};
+ doc.setFillColor(...navy);doc.roundedRect(margin,12,usable,34,3,3,'F');
+ doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('SV PARKHOUT  |  TALENTONTWIKKELING',margin+7,20);
+ doc.setFontSize(20);doc.text(txt('devPlayerName','Spelersontwikkeloverzicht'),margin+7,30);
+ doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(235,240,248);doc.text(txt('devPlayerMeta','Team en positie'),margin+7,38);
+ y=56;
+ section('ADVIES HOOFDSCOUT');
+ const advice=txt('devHeadAdvice','Nog geen advies ingevuld');
+ doc.setFillColor(255,247,220);doc.setDrawColor(...gold);doc.roundedRect(margin,y,usable,17,2,2,'FD');
+ wrapped(advice,margin+5,y+10,usable-10,12,[112,79,12],true);y+=23;
+ section('WAPENS / STERKE PUNTEN');
+ const weapons=txt('devWeapons','Nog geen wapens ingevuld');
+ doc.setFillColor(...pale);doc.roundedRect(margin,y,usable,19,2,2,'F');
+ wrapped(weapons,margin+5,y+11,usable-10,11,navy,true);y+=24;
+ section('ONTWIKKELPUNTEN');
+ const areas=['Tactisch','Technisch','Fysiek','Snelheid','Mentaliteit','Voetbalslimheid'];
+ const gap=5, colW=(usable-gap)/2, boxH=27;
+ areas.forEach((area,index)=>{
+  const col=index%2,row=Math.floor(index/2),x=margin+col*(colW+gap),yy=y+row*(boxH+5);
+  doc.setFillColor(...pale);doc.setDrawColor(222,229,238);doc.roundedRect(x,yy,colW,boxH,2,2,'FD');
+  doc.setTextColor(...navy);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(area,x+5,yy+8);
+  doc.setTextColor(...grey);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('Keuzes worden later toegevoegd',x+5,yy+17);
+ });
+ y+=3*(boxH+5)+4;
+ line(y);
+ doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...grey);
+ doc.text('SV PARKHOUT  |  ONTDEKKEN • ONTWIKKELEN • DOORGROEIEN',margin,y+7);
+ doc.text('VERTROUWELIJK',pageW-margin,y+7,{align:'right'});
+ const safeName=txt('devPlayerName','Speler').replace(/[^a-z0-9 -]/gi,'').trim().replace(/ +/g,'_')||'Speler';
+ doc.save('SV_Parkhout_Ontwikkelplan_'+safeName+'.pdf');
 }
 </script>
 </body></html>
