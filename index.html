@@ -231,6 +231,24 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
  .pc-meta{grid-template-columns:1fr 1fr}
 }
 
+
+/* Op mobiel staan de geselecteerde naam en alle details direct onder elkaar */
+@media(max-width:650px){
+ .lower.mobile-selected #rows tr:not(.selected){display:none!important}
+ .lower.mobile-selected .player-detail-host{display:block!important;margin-top:12px}
+ .mobile-detail-bundle{display:block;width:100%;min-width:0}
+ .mobile-detail-bundle #playerCard{display:block!important;width:100%;margin:12px 0 0}
+ .lower.mobile-selected>.panel:first-child{display:block!important}
+ .lower.mobile-selected .tablewrap{overflow:visible}
+ .lower.mobile-selected .tablewrap table{min-width:0;width:100%}
+ .lower.mobile-selected .tablewrap th:not(:first-child),
+ .lower.mobile-selected .tablewrap td:not(:first-child){display:none}
+ .lower.mobile-selected .tablewrap th:first-child,
+ .lower.mobile-selected .tablewrap td:first-child{display:table-cell}
+ .lower.mobile-selected .tablewrap td:first-child{font-size:16px;padding:14px}
+ .lower.mobile-selected .tablewrap tr.selected{display:table-row!important}
+}
+
 </style></head>
 <body>
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b>2027–2028</b></div></div></header>
@@ -387,9 +405,31 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 </main>
 <nav class="bottom"><a href="#"><b>▦</b>Dashboard</a><a href="#"><b>＋</b>Invoeren</a><a href="#"><b>◎</b>Beoordelingen</a><a href="#"><b>◉</b>Ontwikkeling</a></nav>
 <script>
+const playerDetailHost=document.querySelector('.player-detail-host');
+const playerCardElement=document.getElementById('playerCard');
+const playerDetailPlaceholder=document.createComment('player detail original position');
+const playerCardPlaceholder=document.createComment('player card original position');
+if(playerDetailHost) playerDetailHost.parentNode.insertBefore(playerDetailPlaceholder,playerDetailHost);
+if(playerCardElement) playerCardElement.parentNode.insertBefore(playerCardPlaceholder,playerCardElement);
+const mobileDetailBundle=document.createElement('div');
+mobileDetailBundle.className='mobile-detail-bundle';
+function showMobilePlayerDetails(){
+ const panel=document.querySelector('.lower>.panel:first-child');
+ const tableWrap=panel?.querySelector('.tablewrap');
+ if(!tableWrap || !playerDetailHost || !playerCardElement) return;
+ tableWrap.insertAdjacentElement('afterend',mobileDetailBundle);
+ mobileDetailBundle.appendChild(playerDetailHost);
+ mobileDetailBundle.appendChild(playerCardElement);
+}
+function restoreDesktopPlayerDetails(){
+ if(playerDetailPlaceholder.parentNode) playerDetailPlaceholder.parentNode.insertBefore(playerDetailHost,playerDetailPlaceholder.nextSibling);
+ if(playerCardPlaceholder.parentNode) playerCardPlaceholder.parentNode.insertBefore(playerCardElement,playerCardPlaceholder.nextSibling);
+}
 function backToPlayerList(){
  const lower=document.querySelector('.lower');
  if(lower) lower.classList.remove('mobile-selected');
+ document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));
+ restoreDesktopPlayerDetails();
  const listPanel=document.querySelector('.lower>.panel:first-child');
  if(listPanel) listPanel.scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -400,7 +440,10 @@ function showDetail(row){
  document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));
  row.classList.add('selected');
  const lower=document.querySelector('.lower');
- if(lower && window.matchMedia('(max-width: 650px)').matches){lower.classList.add('mobile-selected');}
+ if(lower && window.matchMedia('(max-width: 650px)').matches){
+   lower.classList.add('mobile-selected');
+   showMobilePlayerDetails();
+ }
  const d=row.dataset;
  const card=document.getElementById('playerCard');
  card.hidden=false;
@@ -446,7 +489,7 @@ function showDetail(row){
  if(labels) labels.innerHTML=radarVals.map((v,i)=>{const a=(-90+i*72)*Math.PI/180;const rr=r*(v/4);const x=cx+rr*Math.cos(a)*.82;const y=cy+rr*Math.sin(a)*.82;return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle">'+v+'</text>';}).join('');
  setText('pcAverage',String(d.average||'0').replace('.',','));
  setText('pcFinal',d.final);
- if(window.matchMedia('(max-width: 650px)').matches){setTimeout(()=>{const host=document.querySelector('.player-detail-host');if(host)host.scrollIntoView({behavior:'smooth',block:'start'});},80);}
+
  const psMap={1:60,2:80,3:90,4:95};
  const psVals=radarVals.map(v=>psMap[v]);
  const psAvg=Math.round(psVals.reduce((a,b)=>a+b,0)/psVals.length);
