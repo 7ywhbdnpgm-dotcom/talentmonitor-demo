@@ -1041,44 +1041,44 @@ async function saveDevelopmentImage(){
  rounded(adviceX,adviceY,15,116,7,C.gold,null);
  text('ADVIES HOOFDSCOUT',adviceX+36,adviceY+38,21,C.navy,'bold');
  wrap(value('devHeadAdvice'),adviceX+36,adviceY+82,adviceW-70,32,31,'#8a5a00','bold',1);
- // Score heading and vijf gekleurde scorekaarten
- text('SCORES PER ONTWIKKELGEBIED',margin,510,27,C.navy,'bold');
- text('Schaal 1 t/m 4',W-margin,510,18,C.muted,'normal','right');
- const tileGap=14,tileW=(usable-tileGap*4)/5,tileY=532,tileH=158;
+ // Score per kwaliteit in de horizontale Parkyscout-balkstijl uit voorbeeld 2.
+ const scoreY=490;
+ text('SCORE PER KWALITEIT',margin,scoreY,30,C.white,'bold');
+ const scorePanelY=scoreY+22,scorePanelH=630;
+ rounded(margin,scorePanelY,usable,scorePanelH,20,C.navy,null);
+ const rowTop=scorePanelY+32,rowGap=100,labelW=250,barX=margin+labelW,barW=usable-labelW-125;
  scores.forEach((item,index)=>{
-  const x=margin+index*(tileW+tileGap),col=scoreColor(item.value);
-  rounded(x,tileY,tileW,tileH,16,C.white,C.line,2);
-  rounded(x,tileY, tileW,12,6,col,null);
-  text(item.label,x+15,tileY+42,16,C.navy,'bold');
-  text(item.value?item.value+' / 4':'– / 4',x+15,tileY+94,36,col,'bold');
-  rounded(x+15,tileY+116,tileW-30,12,6,'#e5ebf3',null);
-  if(item.value){rounded(x+15,tileY+116,(tileW-30)*item.value/4,12,6,col,null);}
+  const yy=rowTop+index*rowGap,col=scoreColor(item.value);
+  const icons=['▤','⚽','➤','✚','◉'];
+  text(icons[index],margin+27,yy+40,33,C.white,'bold');
+  text(item.label.charAt(0)+item.label.slice(1).toLowerCase(),margin+78,yy+39,23,C.white,'bold');
+  rounded(barX,yy+5,barW,27,13,'#263f66',null);
+  const fillWidth=item.value?barW*item.value/4:0;
+  if(fillWidth>0){
+   const grad=ctx.createLinearGradient(barX,0,barX+barW,0);
+   grad.addColorStop(0,'#ef4444');grad.addColorStop(.42,'#f59e0b');grad.addColorStop(.72,'#a3e635');grad.addColorStop(1,'#16a34a');
+   rounded(barX,yy+5,fillWidth,27,13,grad,null);
+  }
+  text(item.value?item.value.toFixed(1):'–',barX+barW/2,yy+27,17,C.white,'bold','center');
+  rounded(W-margin-88,yy-3,72,62,12,col,null);
+  text(item.value||'–',W-margin-52,yy+39,34,C.white,'bold','center');
  });
- // Spinnenweb met dezelfde deelscores
- const radarY=725,radarH=320,radarX=margin,radarW=usable*.43;
- rounded(radarX,radarY,radarW,radarH,18,C.navy,null);
- text('SCOREPROFIEL',radarX+25,radarY+38,21,C.gold,'bold');
- const cx=radarX+radarW/2,cy=radarY+177,rr=104;
- ctx.save();ctx.translate(cx,cy);
- for(let level=1;level<=4;level++){
-  const pts=scores.map((_,idx)=>{const a=(-90+idx*72)*Math.PI/180,r=rr*level/4;return [Math.cos(a)*r,Math.sin(a)*r];});
-  ctx.beginPath();pts.forEach((p,idx)=>idx?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.strokeStyle=level===4?'#9db4d5':'#3b5781';ctx.lineWidth=level===4?2:1;ctx.stroke();
- }
- scores.forEach((item,idx)=>{const a=(-90+idx*72)*Math.PI/180;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);ctx.strokeStyle='#3b5781';ctx.stroke();});
- const pts=scores.map((item,idx)=>{const a=(-90+idx*72)*Math.PI/180,r=rr*item.value/4;return [Math.cos(a)*r,Math.sin(a)*r];});
- ctx.beginPath();pts.forEach((p,idx)=>idx?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle='rgba(255,210,31,.27)';ctx.strokeStyle=C.gold;ctx.lineWidth=4;ctx.fill();ctx.stroke();
- pts.forEach((p,idx)=>{ctx.beginPath();ctx.arc(p[0],p[1],7,0,Math.PI*2);ctx.fillStyle=C.gold;ctx.fill();text(scores[idx].value||'–',p[0]*1.17,p[1]*1.17+7,17,C.white,'bold','center');});
- ctx.restore();
- // Scoresleutel rechts van radar
- const infoX=radarX+radarW+gap,infoW=usable-radarW-gap;
- rounded(infoX,radarY,infoW,150,18,C.white,C.line,2);
- text('WAPENS / STERKE PUNTEN',infoX+24,radarY+39,21,C.navy,'bold');
- wrap(value('devWeapons'),infoX+24,radarY+83,infoW-48,31,25,C.ink,'bold',2);
- rounded(infoX,radarY+168,infoW,152,18,C.white,C.line,2);
- text('SCORELEGENDA',infoX+24,radarY+207,20,C.navy,'bold');
- [['4 · Uitstekend',C.green],['3 · Goed',C.lime],['2 · Voldoende',C.orange],['1 · Ontwikkelpunt',C.red]].forEach((item,idx)=>{
-  const yy=radarY+239+idx*25;rounded(infoX+24,yy-15,15,15,4,item[1],null);text(item[0],infoX+50,yy,17,C.ink,'bold');
- });
+ const validScores=scores.filter(x=>x.value>0);
+ const average=validScores.length?validScores.reduce((sum,x)=>sum+x.value,0)/validScores.length:0;
+ const totalY=scorePanelY+rowTop-scorePanelY+5*rowGap+16;
+ const totalW=(usable-18)/2;
+ rounded(margin+9,scorePanelY+scorePanelH-116,totalW,98,15,'#174a9a','#2e69c3',2);
+ text('TOTAALSCORE',margin+28,scorePanelY+scorePanelH-77,19,C.white,'bold');
+ text(average?average.toFixed(1).replace('.',','):'–',margin+28,scorePanelY+scorePanelH-32,42,C.white,'bold');
+ text('(van 4)',margin+150,scorePanelY+scorePanelH-34,18,'#dbeafe');
+ rounded(margin+9+totalW+0,scorePanelY+scorePanelH-116,totalW,98,15,'#a71927','#e33a45',2);
+ text('SCOREONDERDELEN',margin+totalW+35,scorePanelY+scorePanelH-77,18,C.white,'bold');
+ text(validScores.length+' / 5',margin+totalW+35,scorePanelY+scorePanelH-32,38,C.white,'bold');
+ // Wapens in eigen Parkhout-paneel direct onder de scores
+ const weaponY=scorePanelY+scorePanelH+18;
+ rounded(margin,weaponY,usable,112,16,C.white,C.line,2);
+ text('WAPENS / STERKE PUNTEN',margin+25,weaponY+38,21,C.navy,'bold');
+ wrap(value('devWeapons'),margin+25,weaponY+78,usable-50,29,25,C.ink,'bold',1);
  // Ontwikkelpunten: zes vakken, klaar voor latere meerkeuzevelden
  const devY=1070;
  text('ONTWIKKELPUNTEN',margin,devY,29,C.navy,'bold');
