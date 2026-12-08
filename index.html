@@ -1069,7 +1069,8 @@ async function saveDevelopmentImage(previewOnly=false){
  const savedDev=readLocal('parkyscout_dev_choices_v1_'+playerKey);
  const savedProgress=readLocal('parkyscout_dev_progress_v1_'+playerKey);
  const devCounts=areas.map(area=>(savedDev[area]||[]).length);
- const devRowHeights=[0,1,2].map(row=>Math.max(112,66+Math.max(devCounts[row*2]||0,devCounts[row*2+1]||0)*42));
+ const devRowHeights=[0,1,2].map(row=>Math.max(112,80+Math.max(devCounts[row*2]||0,devCounts[row*2+1]||0)*50));
+ const devRowOffsets=[0,devRowHeights[0]+14,devRowHeights[0]+devRowHeights[1]+28];
  const devY=1250,devStart=devY+55,footerY=devStart+devRowHeights.reduce((sum,h)=>sum+h+14,0)+18;
  const H=Math.max(1754,footerY+100),canvas=document.createElement('canvas');
  canvas.width=W;canvas.height=H;
@@ -1156,7 +1157,7 @@ async function saveDevelopmentImage(previewOnly=false){
  text('Geselecteerde ontwikkelpunten en voortgang per onderdeel',margin,devY+31,18,C.muted);
  const devGap=16,colW=(usable-devGap)/2;
  areas.forEach((area,index)=>{
-  const col=index%2,row=Math.floor(index/2),x=margin+col*(colW+devGap),yy=devStart+devRowHeights[row],items=savedDev[area]||[],cardH=devRowHeights[row];
+  const col=index%2,row=Math.floor(index/2),x=margin+col*(colW+devGap),yy=devStart+devRowOffsets[row],items=savedDev[area]||[],cardH=devRowHeights[row];
   rounded(x,yy,colW,cardH,15,C.white,C.line,2);
   rounded(x,yy,10,cardH,5,index%2?C.red:C.gold,null);
   text(String(index+1).padStart(2,'0'),x+25,yy+32,16,C.red,'bold');
