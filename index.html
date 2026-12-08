@@ -1013,7 +1013,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
 <script>
 (function(){
  const nav=document.querySelector('.app-nav'); if(!nav)return;
- const intro=document.querySelector('main>.intro'),filters=document.querySelector('main>.filters'),kpis=document.querySelector('main>.kpis'),sect=document.querySelector('main>.sect'),modules=document.querySelector('main>.modules'),entry=document.getElementById('playerEntry'),lower=document.querySelector('main>.lower'),listPanel=lower?.querySelector(':scope>.panel:first-child'),detailPanel=lower?.querySelector(':scope>.panel:nth-child(2)'),submissions=document.getElementById('allSubmissions'),card=document.getElementById('playerCard');
+ const intro=document.querySelector('main>.intro'),filters=document.querySelector('main>.filters'),kpis=document.querySelector('main>.kpis'),sect=document.querySelector('main>.sect'),modules=document.querySelector('main>.modules'),entry=document.getElementById('playerEntry'),teamMonitor=document.getElementById('teamMonitor'),lower=document.querySelector('main>.lower'),listPanel=lower?.querySelector(':scope>.panel:first-child'),detailPanel=lower?.querySelector(':scope>.panel:nth-child(2)'),submissions=document.getElementById('allSubmissions'),card=document.getElementById('playerCard');
  const ids=['type','ageCategory','team','scout','headAdviceFilter','period','globalSearch'],saved={dashboard:null,reviews:null,development:null}; let current='dashboard';
  function read(){const x={};ids.forEach(id=>{const el=document.getElementById(id);if(el)x[id]=el.value;});return x;}
  const defaults={type:'Alle',ageCategory:'Alle',team:'Alle',scout:'Alle',headAdviceFilter:'Alle',period:'Hele seizoen',globalSearch:''}; saved.dashboard={...defaults}; saved.reviews={...defaults}; saved.development={...defaults};
@@ -1021,7 +1021,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  function showPage(page){
   saved[current]=read(); if(saved[page])write(saved[page]); current=page;
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
-  set(intro,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
+  set(intro,page==='dashboard');set(teamMonitor,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['dashboard','reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
