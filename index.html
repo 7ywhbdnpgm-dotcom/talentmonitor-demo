@@ -651,8 +651,8 @@ function openKpiList(kind){
  let items=[];
  if(kind==='teams'){title.textContent='Gescoute teams';items=[...new Set(visible.map(r=>r.dataset.team).filter(Boolean))].sort().map(v=>({name:v,meta:'Team'}));}
  else if(kind==='players'){title.textContent='Unieke spelers';const seen=new Set();items=visible.filter(r=>{const n=r.dataset.name;if(!n||seen.has(n))return false;seen.add(n);return true;}).map(r=>({name:r.dataset.name,meta:r.dataset.team}));}
- else if(kind==='standout'){title.textContent='Opvallende spelers';items=visible.filter(r=>/potentie|talent|stage|hoger niveau|vervolg/i.test([r.dataset.status,r.dataset.advice].join(' '))).map(r=>({name:r.dataset.name,meta:r.dataset.team+' · '+(r.dataset.status||'')}));}
- else{title.textContent='Gestarte stages';items=visible.filter(r=>/stage/i.test([r.dataset.advice,r.dataset.status,r.dataset.follow].join(' '))).map(r=>({name:r.dataset.name,meta:r.dataset.team+' · '+(r.dataset.advice||r.dataset.status||'Stage')}));}
+ else if(kind==='standout'){title.textContent='Opvallende spelers';items=visible.filter(r=>/potentie|talent|stage|hoger niveau|vervolg/i.test([r.dataset.headAdvice,r.dataset.status].join(' '))).map(r=>({name:r.dataset.name,meta:r.dataset.team+' · '+(r.dataset.status||'')}));}
+ else{title.textContent='Gestarte stages';items=visible.filter(r=>/stage|npp|bvo kandidaat/i.test([r.dataset.headAdvice,r.dataset.status].join(' '))).map(r=>({name:r.dataset.name,meta:r.dataset.team+' · '+(r.dataset.advice||r.dataset.status||'Stage')}));}
  const unique=new Map();items.forEach(x=>{const k=x.name+'|'+x.meta;if(!unique.has(k))unique.set(k,x);});items=[...unique.values()];
  list.innerHTML='';
  if(!items.length)list.textContent='Geen namen gevonden binnen de huidige filters.';
@@ -671,7 +671,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
  const vals=keys.map(k=>Number(f.get(k))), avg=vals.reduce((a,b)=>a+b,0)/5, final=Number(f.get('final'));
  const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice'),headAdvice=String(f.get('headAdvice')||'');
- const status=selectedAdvice.find(x=>['Top talent','Talent','Speler met potentie','Kan hoger niveau aan','Speelt op juiste niveau'].includes(x))||'Beoordeeld';
+ const status=(()=>{if(['Top talent','Talent'].includes(headAdvice))return 'Talent';if(['Speler met potentie','Keeper met Potentie'].includes(headAdvice))return 'Potentie';if(['Stage hoger team','NPP','BVO kandidaat'].includes(headAdvice))return 'Stage';if(headAdvice==='Advies lager niveau')return 'Advies lager niveau';if(headAdvice==='Meer uitdaging nodig')return 'Meer uitdaging';return headAdvice||'Beoordeeld';})();
  const row=document.createElement('tr');
  Object.assign(row.dataset,{type:'Speler',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',bio:f.get('bio')||'',notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
