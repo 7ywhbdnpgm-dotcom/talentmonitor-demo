@@ -712,7 +712,9 @@ function uniquePlayerRows(rows){
 function adviceValues(row){return String(row.dataset.headAdvice||'').split(' | ').map(x=>x.trim().toLowerCase()).filter(Boolean);}
 function classifyAdvice(row,kind){
  const a=adviceValues(row);
- if(kind==='talent')return a.includes('talent')||a.includes('top talent')||String(row.dataset.status||'').toLowerCase()==='top talent';
+ // Talent telt uitsluitend wanneer de gekozen advieswaarde exact "Talent" is.
+ // "Top talent" en andere varianten worden bewust niet meegeteld.
+ if(kind==='talent')return a.includes('talent');
  if(kind==='potential')return a.includes('speler met potentie')||a.includes('keeper met potentie')||String(row.dataset.status||'').toLowerCase()==='potentie';
  if(kind==='internalStage')return a.includes('npp')||a.includes('stage hoger team');
  if(kind==='bvoStage')return a.includes('bvo kandidaat');
@@ -729,18 +731,33 @@ function openKpiList(kind){
  const box=document.getElementById('kpiDrilldown'),title=document.getElementById('kpiDrillTitle'),list=document.getElementById('kpiDrillList');
  if(!box||!title||!list)return;
  const visible=getFilteredPlayerRows();let items=[];
- if(kind==='teams'){title.textContent='Gescoute teams';items=[...new Set(visible.map(r=>r.dataset.team).filter(Boolean))].sort().map(v=>({name:v,meta:'Team'}));}
- else if(kind==='players'){title.textContent='Unieke spelers';items=uniquePlayerRows(visible).map(r=>({name:r.dataset.name,meta:r.dataset.team}));}
- else if(kind==='standout'){title.textContent='Opvallende spelers';items=uniquePlayerRows(visible.filter(r=>/potentie|talent|stage|hoger niveau|vervolg/i.test([r.dataset.headAdvice,r.dataset.status].join(' ')))).map(r=>({name:r.dataset.name,meta:r.dataset.team+' · '+(r.dataset.status||'')}));}
- else if(kind==='stages'){title.textContent='Gestarte stages';items=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,'internalStage')||classifyAdvice(r,'bvoStage'))).map(r=>({name:r.dataset.name,meta:r.dataset.team+' · '+r.dataset.headAdvice}));}
- else {
-  const labels={talent:'Talent',potential:'Potentie',internalStage:'Interne stage',bvoStage:'BVO-stage'};
+ if(kind==='teams'){
+  title.textContent='Gescoute teams';
+  items=[...new Set(visible.map(r=>r.dataset.team).filter(Boolean))].sort().map(v=>({name:v,meta:'Team',row:null}));
+ }else{
+  let matching=[];
+  if(kind==='players')matching=uniquePlayerRows(visible);
+  else if(kind==='standout')matching=uniquePlayerRows(visible.filter(r=>/potentie|talent|stage|hoger niveau|vervolg/i.test([r.dataset.headAdvice,r.dataset.status].join(' '))));
+  else if(kind==='stages')matching=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,'internalStage')||classifyAdvice(r,'bvoStage')));
+  else matching=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,kind)));
+  const labels={players:'Unieke spelers',standout:'Opvallende spelers',stages:'Gestarte stages',talent:'Talent',potential:'Potentie',internalStage:'Interne stage',bvoStage:'BVO-stage'};
   title.textContent=labels[kind]||'Selectie';
-  items=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,kind))).map(r=>({name:r.dataset.name,meta:r.dataset.team+' · '+r.dataset.headAdvice}));
+  items=matching.map(r=>({name:r.dataset.name,meta:r.dataset.team+(r.dataset.headAdvice?' · '+r.dataset.headAdvice:''),row:r}));
  }
  list.innerHTML='';
  if(!items.length)list.textContent='Geen namen gevonden binnen de huidige filters en dit advies.';
- else items.forEach(x=>{const el=document.createElement('div');el.className='kpi-drill-item';const strong=document.createElement('strong');strong.textContent=x.name;const small=document.createElement('small');small.textContent=x.meta;el.append(strong,small);list.appendChild(el);});
+ else items.forEach(x=>{
+  const el=document.createElement('div');el.className='kpi-drill-item';
+  if(x.row){
+   el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label','Open spelerskaart van '+x.name);
+   el.style.cursor='pointer';
+   el.addEventListener('click',()=>{showDetail(x.row);document.getElementById('playerCard')?.scrollIntoView({behavior:'smooth',block:'start'});});
+   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(x.row);document.getElementById('playerCard')?.scrollIntoView({behavior:'smooth',block:'start'});}});
+  }
+  const strong=document.createElement('strong');strong.textContent=x.name;
+  const small=document.createElement('small');small.textContent=x.meta;
+  el.append(strong,small);list.appendChild(el);
+ });
  box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
