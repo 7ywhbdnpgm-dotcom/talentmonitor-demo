@@ -558,10 +558,33 @@ function showDetail(row){
  });
  }
 })();
-document.querySelectorAll('#rows .name').forEach(el=>{el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label','Open spelersdossier '+el.textContent);});
-document.querySelectorAll('#rows .name').forEach(el=>{el.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();const row=this.closest('tr');if(row&&!row.hidden)showDetail(row);});});
-document.getElementById('rows').addEventListener('click',function(e){const row=e.target.closest('tr');if(row&&!row.hidden&&!row.classList.contains('empty-result')){try{showDetail(row);}catch(err){const card=document.getElementById('playerCard');card.hidden=false;document.getElementById('detailName').textContent=row.dataset.name||'Spelersdossier';document.getElementById('detailMeta').textContent='Dossier kon niet volledig worden geladen: '+err.message;card.scrollIntoView({block:'start'});}}});
-document.getElementById('rows').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('name')){e.preventDefault();const row=e.target.closest('tr');if(row&&!row.hidden)showDetail(row);}});
+// Eén centrale klikafhandeling voorkomt dubbele updates en vastlopers.
+const playerRowsHost=document.getElementById('rows');
+if(playerRowsHost){
+ playerRowsHost.querySelectorAll('.name').forEach(el=>{
+  el.setAttribute('role','button');
+  el.setAttribute('tabindex','0');
+  el.setAttribute('aria-label','Open spelersdossier '+el.textContent);
+ });
+ function openSelectedPlayer(target){
+  const row=target.closest('tr');
+  if(!row||row.hidden||row.classList.contains('empty-result')) return;
+  showDetail(row);
+  if(typeof window.showTalentPage==='function') window.showTalentPage();
+ }
+ playerRowsHost.addEventListener('click',function(e){
+  const name=e.target.closest('.name');
+  if(!name) return;
+  e.preventDefault();
+  openSelectedPlayer(name);
+ });
+ playerRowsHost.addEventListener('keydown',function(e){
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('name')){
+   e.preventDefault();
+   openSelectedPlayer(e.target);
+  }
+ });
+}
 function applyAllFilters(){
  const type=document.getElementById('type').value;
  const age=document.getElementById('ageCategory').value;
