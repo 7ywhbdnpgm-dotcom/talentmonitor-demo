@@ -403,7 +403,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 <div class="quality-summary"><span>Gemiddelde score</span><strong id="selectedAverage">– / 4</strong><span>Score scout</span><strong id="selectedFinal">– / 4</strong></div>
 </div>
 <div id="developmentDossier" class="development-dossier" hidden>
- <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><button type="button" class="dev-pdf" onclick="printDevelopmentDossier()">↓ Afbeelding opslaan</button></div>
+ <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage()">↓ Afbeelding opslaan</button></div>
  <div class="dev-section"><h4>Advies hoofdscout</h4><p id="devHeadAdvice"></p></div>
  <div class="dev-section"><h4>Wapens / sterke punten</h4><p id="devWeapons" class="dev-weapons">Nog geen wapens ingevuld</p></div>
  <div class="dev-section"><h4>Ontwikkelpunten</h4><p class="dev-help">Meerdere keuzes per onderdeel mogelijk. De keuzelijsten kunnen later worden toegevoegd.</p><div class="dev-points-grid">
@@ -958,7 +958,6 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
 .app-nav a b{font-size:20px}
 @media(max-width:540px){.app-nav{gap:2px;padding:7px 4px}.app-nav a{font-size:9px;line-height:1.2}.app-nav a b{font-size:18px}}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <script>
 (function(){
  const nav=document.querySelector('.app-nav'); if(!nav)return;
@@ -980,7 +979,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  window.showTalentPage=()=>showPage('development');window.showTalentPageFromSelection=()=>showPage('development');showPage('dashboard');
 })();
 
-async function printDevelopmentDossier(){
+async function saveDevelopmentImage(){
  const dossier=document.getElementById('developmentDossier');
  if(!dossier||dossier.hidden){alert('Selecteer eerst een speler in Talentontwikkeling.');return;}
  // Maak een echte PNG-afbeelding op één A4-achtige portretpagina.
