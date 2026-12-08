@@ -1406,4 +1406,73 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 @media print{.dev-overall-progress{break-inside:avoid}.dev-progress-item{break-inside:avoid}}
 </style>
 
+
+<style>
+/* Professionele keuzevelden Talentontwikkeling */
+#developmentDossier .dev-point{
+  padding:18px!important;
+  border:1px solid #dce5f0!important;
+  border-radius:15px!important;
+  background:linear-gradient(180deg,#ffffff 0%,#f8fafd 100%)!important;
+  box-shadow:0 3px 12px rgba(8,38,83,.045);
+}
+#developmentDossier .dev-point>b{
+  display:flex;align-items:center;gap:9px;
+  margin:0 0 13px!important;
+  color:#082653;font-size:17px;font-weight:800;
+  letter-spacing:0;text-transform:none;
+}
+#developmentDossier .dev-choice-options{display:grid;grid-template-columns:1fr;gap:8px;margin-top:0}
+#developmentDossier .dev-choice-option{
+  display:flex;align-items:center;gap:11px;
+  width:100%;min-height:48px;padding:11px 13px;
+  border:1px solid #dce4ee;border-radius:11px;
+  background:#fff;color:#34445c;
+  font-family:inherit;font-size:14px;font-weight:600;
+  line-height:1.35;letter-spacing:0;text-transform:none;
+  cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s;
+}
+#developmentDossier .dev-choice-option span{
+  display:block;min-width:0;overflow-wrap:anywhere;
+  text-transform:none!important;letter-spacing:0!important;
+}
+#developmentDossier .dev-choice-option input{
+  appearance:none;-webkit-appearance:none;
+  display:grid;place-content:center;
+  width:20px;height:20px;flex:0 0 20px;margin:0;
+  border:1.8px solid #9aa9bc;border-radius:6px;background:#fff;
+}
+#developmentDossier .dev-choice-option input:checked{
+  border-color:#0b3470;background:#0b3470;
+}
+#developmentDossier .dev-choice-option input:checked:after{
+  content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;
+  transform:rotate(-45deg);margin-top:-2px;
+}
+#developmentDossier .dev-choice-option:has(input:checked){
+  border-color:#8eadd8;background:#edf4ff;color:#082653;
+  box-shadow:inset 3px 0 0 #1455a3;
+}
+#developmentDossier .dev-selected-list{display:grid;grid-template-columns:1fr;gap:8px;margin-top:0}
+#developmentDossier .dev-progress-item{
+  min-height:48px;padding:11px 13px;border-radius:11px;
+  background:#fff;border:1px solid #dce4ee;
+  font-size:14px;font-weight:600;line-height:1.35;
+}
+#developmentDossier .dev-progress-item.is-done{
+  background:#edf8f1;border-color:#b9dfc5;
+}
+#developmentDossier .dev-choice-actions button{
+  min-height:46px;padding:12px 18px;border-radius:11px;
+  box-shadow:0 3px 8px rgba(8,38,83,.15);
+}
+@media(min-width:700px){
+ #developmentDossier .dev-choice-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ #developmentDossier .dev-point{padding:15px!important}
+ #developmentDossier .dev-choice-option{font-size:14px;min-height:50px}
+}
+</style>
+
 </body></html>
