@@ -260,6 +260,10 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 .submissions-collapse #allSubmissions{margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
 @media(max-width:650px){.submissions-collapse{margin:14px 0 90px}.submissions-collapse>summary{padding:16px;font-size:15px}.submissions-collapse>summary small{font-size:11px}}
 
+
+/* Forceer verbergen van de formulierenlijst zolang de inklapper dicht is */
+.submissions-collapse:not([open])>#allSubmissions{display:none!important}
+.submissions-collapse[open]>#allSubmissions{display:block!important}
 </style></head>
 <body>
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b>2027–2028</b></div></div></header>
