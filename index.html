@@ -346,6 +346,17 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 .entry-panel .scores-entry option[value="3"]{background:#bbf7d0;color:#14532d;font-weight:700}
 .entry-panel .scores-entry option[value="2"]{background:#ffedd5;color:#9a3412;font-weight:700}
 .entry-panel .scores-entry option[value="1"]{background:#fee2e2;color:#991b1b;font-weight:700}
+
+#developmentImagePreview[hidden]{display:none!important}
+#developmentImagePreview{position:fixed;inset:0;z-index:100000;background:rgba(3,13,31,.88);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+#developmentImagePreview .preview-panel{width:min(100%,560px);max-height:94dvh;background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 70px rgba(0,0,0,.4)}
+#developmentImagePreview .preview-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#071b43;color:#fff;font-weight:800}
+#developmentImagePreview .preview-image-wrap{overflow:auto;background:#e8edf5;padding:10px;text-align:center}
+#developmentImagePreviewImg{display:block;width:100%;height:auto;max-height:70dvh;object-fit:contain;object-position:top;border-radius:6px}
+#developmentImagePreview .preview-actions{display:flex;gap:10px;padding:12px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#developmentImagePreview .preview-actions button{flex:1;min-height:48px;border:0;border-radius:12px;font-weight:800;font-size:15px}
+#developmentImagePreview .preview-save{background:#071b43;color:#fff}
+#developmentImagePreview .preview-close{background:#edf1f7;color:#10294d}
 </style></head>
 <body>
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b>2027–2028</b></div></div></header>
@@ -421,7 +432,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 <div class="quality-summary"><span>Gemiddelde score</span><strong id="selectedAverage">– / 4</strong><span>Score scout</span><strong id="selectedFinal">– / 4</strong></div>
 </div>
 <div id="developmentDossier" class="development-dossier" hidden>
- <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage()">↓ Afbeelding opslaan</button></div>
+ <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true)">Voorbeeld bekijken</button></div>
  <div class="dev-section"><h4>Advies hoofdscout</h4><p id="devHeadAdvice"></p></div>
  <div class="dev-section"><h4>Wapens / sterke punten</h4><p id="devWeapons" class="dev-weapons">Nog geen wapens ingevuld</p></div>
  <div class="dev-section"><h4>Ontwikkelpunten</h4><p class="dev-help">Meerdere keuzes per onderdeel mogelijk. De keuzelijsten kunnen later worden toegevoegd.</p><div class="dev-points-grid">
@@ -997,7 +1008,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  window.showTalentPage=()=>showPage('development');window.showTalentPageFromSelection=()=>showPage('development');showPage('dashboard');
 })();
 
-async function saveDevelopmentImage(){
+async function saveDevelopmentImage(previewOnly=false){
  const dossier=document.getElementById('developmentDossier');
  if(!dossier||dossier.hidden){alert('Selecteer eerst een speler in Talentontwikkeling.');return;}
  const W=1240,H=1754,canvas=document.createElement('canvas');
@@ -1103,9 +1114,31 @@ async function saveDevelopmentImage(){
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
  if(!blob){alert('De afbeelding kon niet worden gemaakt. Probeer opnieuw.');return;}
  const file=new File([blob], 'Parkyscout_'+safeName+'.png',{type:'image/png'});
+ if(previewOnly){
+  window.pendingDevelopmentImageFile=file;
+  const modal=document.getElementById('developmentImagePreview');
+  const img=document.getElementById('developmentImagePreviewImg');
+  img.src=URL.createObjectURL(blob);
+  modal.hidden=false;
+  document.body.classList.add('image-preview-open');
+  return;
+ }
  try{if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:'Parkyscout spelersprofiel'});return;}}
  catch(err){if(err&&err.name==='AbortError')return;}
  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=file.name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function downloadPreviewDevelopmentImage(){
+ const file=window.pendingDevelopmentImageFile;
+ if(!file){alert('Maak eerst een voorbeeld.');return;}
+ try{if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:'Parkyscout spelersprofiel'});return;}}
+ catch(err){if(err&&err.name==='AbortError')return;}
+ const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=file.name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function closeDevelopmentImagePreview(){
+ const modal=document.getElementById('developmentImagePreview');
+ const img=document.getElementById('developmentImagePreviewImg');
+ if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);
+ img.removeAttribute('src');modal.hidden=true;document.body.classList.remove('image-preview-open');
 }
 
 document.addEventListener('change',event=>{
@@ -1118,4 +1151,11 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  if(select.value)select.classList.add('score-selected-'+select.value);
 });
 </script>
+<div id="developmentImagePreview" hidden role="dialog" aria-modal="true" aria-label="Voorbeeld spelersoverzicht">
+ <div class="preview-panel">
+  <div class="preview-head"><span>Voorbeeld spelersoverzicht</span><button type="button" onclick="closeDevelopmentImagePreview()" aria-label="Sluiten" style="background:transparent;color:#fff;border:0;font-size:25px">×</button></div>
+  <div class="preview-image-wrap"><img id="developmentImagePreviewImg" alt="Voorbeeld van het Parkyscout spelersoverzicht"/></div>
+  <div class="preview-actions"><button type="button" class="preview-close" onclick="closeDevelopmentImagePreview()">Terug</button><button type="button" class="preview-save" onclick="downloadPreviewDevelopmentImage()">Afbeelding opslaan</button></div>
+ </div>
+</div>
 </body></html>
