@@ -389,36 +389,13 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 <div class="sect"><h3>Nieuwe beoordeling</h3><span>Open het gewenste formulier</span></div>
 <section class="modules">
 <div class="module"><div class="ico">👤</div><div><h4>Speler</h4><p>Spelersbeoordeling</p></div><button onclick="openPlayerForm()">Open</button></div>
-<div class="module"><div class="ico">👥</div><div><h4>Team</h4><p>Teambeoordeling</p></div><button type="button" onclick="openTeamForm()">Open</button></div>
+
 <div class="module"><div class="ico">🥅</div><div><h4>Keeper</h4><p>Keeperbeoordeling</p></div><button onclick="alert('Keepersformulier wordt later gekoppeld')">Open</button></div>
 <div class="module"><div class="ico">🧑‍🏫</div><div><h4>Staf</h4><p>Beoordeling teamstaf</p></div><button onclick="alert('Staf formulier wordt later gekoppeld')">Open</button></div>
 </section>
 
 <section class="panel team-monitor" id="teamMonitor">
- <div class="panelhead"><div><h3>Teambeoordelingen</h3><small>Voortgang per team en aantal bezoeken</small></div><button type="button" class="team-add-btn" onclick="openTeamForm()">+ Beoordeling toevoegen</button></div>
- <div class="team-kpis">
-  <div><small>Teams beoordeeld</small><strong id="teamsAssessedCount">0</strong></div>
-  <div><small>Nog niet beoordeeld</small><strong id="teamsNotAssessedCount">0</strong></div>
-  <div><small>Totaal aantal bezoeken</small><strong id="teamVisitsCount">0</strong></div>
- </div>
- <div class="team-table-wrap"><table class="team-table"><thead><tr><th>Team</th><th>Status</th><th>Aantal bezoeken</th><th>Laatste bezoek</th></tr></thead><tbody id="teamProgressRows"></tbody></table></div>
- <p class="team-footnote">Een team telt als beoordeeld zodra er minimaal één teambeoordeling is ingediend. Elk ingediend formulier telt als één bezoek.</p>
-</section>
-<section class="entry-panel" id="teamEntry" hidden>
- <div class="entry-head"><div><h3>Teambeoordeling</h3><p>Registreer ieder bezoek aan een team. Na indienen wordt het overzicht automatisch bijgewerkt.</p></div><button type="button" class="close-entry" onclick="closeTeamForm()">Sluiten</button></div>
- <form id="newTeamForm">
-  <div class="entry-grid">
-   <label>Team<select name="team" id="teamAssessmentTeam" required><option value="">Selecteer team</option></select></label>
-   <label>Datum bezoek<input type="date" name="visitDate" required></label>
-   <label>Naam scout<input name="scout" required placeholder="Naam scout"></label>
-   <label>Type beoordeling<select name="assessment" required><option value="">Selecteer beoordeling</option><option>Teambeoordeling</option><option>Herbeoordeling</option><option>Vervolgbezoek</option></select></label>
-   <label class="team-notes">Opmerkingen<textarea name="notes" rows="3" placeholder="Bijzonderheden of aandachtspunten (optioneel)"></textarea></label>
-  </div>
-  <div class="entry-actions"><button type="submit">Beoordeling opslaan</button></div>
- </form>
-</section>
-<section class="entry-panel" id="playerEntry" hidden>
- <div class="entry-head"><div><h3>Spelersformulier</h3><p>De scout selecteert hier de wapens en het advies. Deze keuzes verschijnen op de spelerskaart.</p></div><button type="button" class="close-entry" onclick="closePlayerForm()">Sluiten</button></div>
+ <div class="panelhead"><div><h3>Teambeoordelingen</h3><small>Voortgang per team en aantal bezoeken</smies. Deze keuzes verschijnen op de spelerskaart.</p></div><button type="button" class="close-entry" onclick="closePlayerForm()">Sluiten</button></div>
  <form id="newPlayerForm">
   <div class="entry-grid">
    <label>Naam speler<input name="name" required placeholder="Naam speler"></label>
@@ -1184,72 +1161,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   <div class="preview-actions"><button type="button" class="preview-close" onclick="closeDevelopmentImagePreview()">Terug</button><button type="button" class="preview-save" onclick="downloadPreviewDevelopmentImage()">Afbeelding opslaan</button></div>
  </div>
 </div>
-<style>
-.team-monitor{margin:18px 0;padding:16px;border:1px solid #dce5f1;border-radius:16px;background:#fff}
-.team-add-btn,.entry-actions button{border:0;border-radius:10px;background:#092653;color:#fff;padding:11px 15px;font-weight:800;cursor:pointer}
-.team-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.team-kpis>div{background:#f1f5fb;border-radius:12px;padding:13px}
-.team-kpis small{display:block;color:#63738b;font-size:12px;font-weight:700}
-.team-kpis strong{display:block;color:#082653;font-size:27px;margin-top:4px}
-.team-table-wrap{overflow-x:auto}.team-table{width:100%;border-collapse:collapse;min-width:470px}
-.team-table th,.team-table td{padding:10px 9px;border-bottom:1px solid #e8edf4;text-align:left;font-size:13px}
-.team-table th{color:#63738b;font-size:11px;text-transform:uppercase}
-.team-status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:800;background:#fff1e9;color:#a34a12}
-.team-status.done{background:#e8f6ee;color:#167342}
-.team-footnote{font-size:11px;color:#718096;margin:12px 0 0}
-#teamEntry{margin:14px 0}.team-notes{grid-column:1/-1}
-.entry-actions{display:flex;justify-content:flex-end;margin-top:14px}
-@media(max-width:560px){.team-kpis{gap:7px}.team-kpis>div{padding:10px 8px}.team-kpis small{font-size:10px}.team-kpis strong{font-size:23px}.team-add-btn{font-size:11px;padding:9px}}
-</style>
-<script>
-(function(){
- const storeKey='parkyscout_team_assessments_v1';
- const tbody=document.getElementById('submissionRows');
- const form=document.getElementById('newTeamForm');
- const teamSelect=document.getElementById('teamAssessmentTeam');
- const filterTeam=document.getElementById('team');
- if(!tbody||!form||!teamSelect||!filterTeam)return;
- const teams=[...filterTeam.options].map(o=>o.value).filter(v=>v&&v!=='Alle');
- teams.forEach(team=>{const option=document.createElement('option');option.value=team;option.textContent=team;teamSelect.appendChild(option);});
- function readSaved(){try{return JSON.parse(localStorage.getItem(storeKey)||'[]');}catch(e){return[];}}
- function writeSaved(items){try{localStorage.setItem(storeKey,JSON.stringify(items));}catch(e){alert('Opslaan in deze browser is niet gelukt. Controleer de browserinstellingen.');}}
- function dateLabel(value){if(!value)return'—';const p=value.split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:value;}
- function addSubmissionRow(item){
-  if(tbody.querySelector('[data-team-entry-id="'+item.id+'"]'))return;
-  const tr=document.createElement('tr');tr.dataset.type='Team';tr.dataset.team=item.team;tr.dataset.scout=item.scout;tr.dataset.name=item.team+' · '+item.assessment;tr.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();tr.dataset.teamEntryId=item.id;
-  const cells=[item.id,dateLabel(item.visitDate),'Team',item.team,item.team+' · '+item.assessment,item.scout,'—','Ingediend'];
-  cells.forEach((value,index)=>{const td=document.createElement('td');td.textContent=value;if(index===0)td.className='form-id';if(index===2){td.textContent='';const chip=document.createElement('span');chip.className='type-chip';chip.textContent='Team';td.appendChild(chip);}if(index===7){td.textContent='';const pill=document.createElement('span');pill.className='pill talent';pill.textContent='Ingediend';td.appendChild(pill);}tr.appendChild(td);});
-  tbody.prepend(tr);
- }
- function refresh(){
-  const saved=readSaved();saved.forEach(addSubmissionRow);
-  const rows=[...tbody.querySelectorAll('tr[data-type="Team"]')];
-  const counts={};teams.forEach(t=>counts[t]=[]);
-  rows.forEach(row=>{const t=row.dataset.team;if(counts[t])counts[t].push({date:row.cells[1]?.textContent||''});});
-  const assessed=teams.filter(t=>counts[t].length>0).length;
-  document.getElementById('teamsAssessedCount').textContent=assessed;
-  document.getElementById('teamsNotAssessedCount').textContent=teams.length-assessed;
-  document.getElementById('teamVisitsCount').textContent=rows.length;
-  const host=document.getElementById('teamProgressRows');host.innerHTML='';
-  teams.forEach(team=>{
-   const visits=counts[team],last=visits.length?visits.map(x=>x.date).sort((a,b)=>b.localeCompare(a,'nl')).at(0):'—';
-   const tr=document.createElement('tr');
-   [team,visits.length?'Beoordeeld':'Nog niet beoordeeld',String(visits.length),last].forEach((value,index)=>{
-    const td=document.createElement('td');if(index===1){const badge=document.createElement('span');badge.className='team-status'+(visits.length?' done':'');badge.textContent=value;td.appendChild(badge);}else td.textContent=value;tr.appendChild(td);
-   });host.appendChild(tr);
-  });
- }
- window.openTeamForm=function(){const panel=document.getElementById('teamEntry');panel.hidden=false;panel.style.display='';const date=form.elements.visitDate;if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);panel.scrollIntoView({behavior:'smooth',block:'start'});};
- window.closeTeamForm=function(){const panel=document.getElementById('teamEntry');panel.hidden=true;panel.style.display='none';};
- form.addEventListener('submit',function(e){
-  e.preventDefault();const f=new FormData(form);const item={id:'TM-'+Date.now().toString().slice(-8),team:String(f.get('team')||''),visitDate:String(f.get('visitDate')||''),scout:String(f.get('scout')||'').trim(),assessment:String(f.get('assessment')||''),notes:String(f.get('notes')||'').trim()};
-  if(!item.team||!item.visitDate||!item.scout||!item.assessment){alert('Vul alle verplichte velden in.');return;}
-  const saved=readSaved();saved.push(item);writeSaved(saved);addSubmissionRow(item);refresh();form.reset();closeTeamForm();
-  if(typeof applyAllFilters==='function')applyAllFilters();
-  document.getElementById('teamMonitor').scrollIntoView({behavior:'smooth',block:'start'});
- });
- refresh();
-})();
-</script>
+
+
 
 </body></html>
