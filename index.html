@@ -1003,6 +1003,32 @@ async function saveDevelopmentImage(){
  ctx.fillStyle='#ffffff';ctx.font='bold 27px Arial';ctx.fillText('SV PARKHOUT  |  TALENTONTWIKKELING',margin+42,112);
  ctx.fillStyle='#e9c65a';ctx.font='bold 54px Arial';ctx.fillText(value('devPlayerName'),margin+42,184);
  ctx.fillStyle='#ffffff';ctx.font='28px Arial';ctx.fillText(value('devPlayerMeta'),margin+42,232);
+ // Compact spinnenweb met de vijf behaalde Playerscore-scores (schaal 1 t/m 4).
+ const scoreFrom=id=>{const el=document.getElementById(id);const m=el&&el.textContent.match(/[1-4]/);return m?Number(m[0]):0;};
+ const radarScores=[
+  {label:'Tactisch',value:scoreFrom('metricTactisch')},
+  {label:'Techniek',value:scoreFrom('metricTechniek')},
+  {label:'Snelheid',value:scoreFrom('metricSnelheid')},
+  {label:'Fysiek',value:scoreFrom('metricFysiek')},
+  {label:'Mentaliteit',value:scoreFrom('metricMentaliteit')}
+ ];
+ const cx=margin+usable-178,cy=164,rr=76;
+ ctx.save();ctx.translate(cx,cy);
+ for(let level=1;level<=4;level++){
+  const pts=radarScores.map((_,idx)=>{const a=(-90+idx*72)*Math.PI/180,r=rr*level/4;return [Math.cos(a)*r,Math.sin(a)*r];});
+  ctx.beginPath();pts.forEach((p,idx)=>idx?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+  ctx.strokeStyle=level===4?'#8291a8':'#536783';ctx.lineWidth=level===4?2:1;ctx.stroke();
+ }
+ radarScores.forEach((item,idx)=>{
+  const a=(-90+idx*72)*Math.PI/180;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);ctx.strokeStyle='#536783';ctx.lineWidth=1;ctx.stroke();
+ });
+ const points=radarScores.map((item,idx)=>{const a=(-90+idx*72)*Math.PI/180,r=rr*(item.value/4);return [Math.cos(a)*r,Math.sin(a)*r];});
+ ctx.beginPath();points.forEach((p,idx)=>idx?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+ ctx.fillStyle='rgba(233,198,90,.30)';ctx.strokeStyle='#e9c65a';ctx.lineWidth=4;ctx.fill();ctx.stroke();
+ points.forEach((p,idx)=>{ctx.beginPath();ctx.arc(p[0],p[1],5,0,Math.PI*2);ctx.fillStyle='#e9c65a';ctx.fill();ctx.fillStyle='#ffffff';ctx.font='bold 17px Arial';ctx.textAlign='center';ctx.fillText(String(radarScores[idx].value||'–'),p[0]*1.18,p[1]*1.18+6);});
+ ctx.restore();
+ ctx.fillStyle='#e9c65a';ctx.font='bold 17px Arial';ctx.textAlign='center';ctx.fillText('SCORE 1–4',cx,264);ctx.textAlign='left';
  let y=330;
  const section=(title)=>{ctx.fillStyle=red;ctx.fillRect(margin,y-29,9,38);ctx.fillStyle=navy;ctx.font='bold 31px Arial';ctx.fillText(title,margin+28,y);y+=36;};
  section('ADVIES HOOFDSCOUT');
