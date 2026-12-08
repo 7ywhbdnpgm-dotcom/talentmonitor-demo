@@ -279,7 +279,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 .quality-summary{border:1px solid #dfe8f3;border-radius:16px;background:linear-gradient(135deg,#edf4fc,#f8fbff);padding:17px 18px}
 .quality-summary strong{font-size:21px;color:#102f57;font-variant-numeric:tabular-nums}
 @media(max-width:540px){.quality-score{padding:15px 16px}.quality-score span{font-size:14px}.quality-score strong{font-size:24px}}
-</style></head>
+.kpi-click{cursor:pointer;transition:transform .15s,box-shadow .15s}.kpi-click:hover,.kpi-click:focus{outline:2px solid var(--blue);transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,40,80,.12)}.kpi-drilldown{margin:18px 0;padding:18px}.kpi-drill-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:12px 0}.kpi-drill-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}.kpi-drill-item strong{color:var(--navy)}.kpi-drill-item small{color:var(--muted)}</style></head>
 <body>
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b>2027–2028</b></div></div></header>
 <main>
@@ -292,11 +292,16 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 <div><label>Periode</label><select id="period"><option>Hele seizoen</option><option>Deze maand</option><option>Laatste 30 dagen</option></select></div>
 <div><label>Zoeken</label><input id="globalSearch" type="search" oninput="applyAllFilters()" placeholder="Speler, formulier of scout" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></div>
 </section>
-<section class="kpis">
-<div class="card"><small>Gescoute teams</small><div class="num">12</div><div class="sub">Unieke teams in selectie</div></div>
-<div class="card"><small>Unieke spelers</small><div class="num">148</div><div class="sub">Spelers met beoordeling</div></div>
-<div class="card"><small>Opvallende spelers</small><div class="num">23</div><div class="sub">Met vervolgadvies</div></div>
-<div class="card"><small>Gestarte stages</small><div class="num">7</div><div class="sub">Interne en externe trajecten</div></div>
+<section class="kpis" id="dashboardKpis">
+<div class="card kpi-click" role="button" tabindex="0" data-kpi="teams"><small>Gescoute teams</small><div class="num">12</div><div class="sub">Unieke teams · klik voor namen</div></div>
+<div class="card kpi-click" role="button" tabindex="0" data-kpi="players"><small>Unieke spelers</small><div class="num">148</div><div class="sub">Spelers met beoordeling · klik voor namen</div></div>
+<div class="card kpi-click" role="button" tabindex="0" data-kpi="standout"><small>Opvallende spelers</small><div class="num">23</div><div class="sub">Met vervolgadvies · klik voor namen</div></div>
+<div class="card kpi-click" role="button" tabindex="0" data-kpi="stages"><small>Gestarte stages</small><div class="num">7</div><div class="sub">Interne en externe trajecten · klik voor namen</div></div>
+</section>
+<section class="panel kpi-drilldown" id="kpiDrilldown" hidden>
+<div class="panelhead"><h3 id="kpiDrillTitle">Selectie</h3><button type="button" id="closeKpiDrill" class="close-entry">Sluiten</button></div>
+<div id="kpiDrillList" class="kpi-drill-list"></div>
+<p class="entry-note">Overzicht op basis van beschikbare voorbeeldgegevens en de huidige dashboardfilters. De demo bevat fictieve gegevens.</p>
 </section>
 <div class="sect"><h3>Nieuwe beoordeling</h3><span>Open het gewenste formulier</span></div>
 <section class="modules">
@@ -632,6 +637,24 @@ function syncTeamOptions(){
 ['type','team','scout','period'].forEach(id=>document.getElementById(id).addEventListener('change',applyAllFilters));
 document.getElementById('ageCategory').addEventListener('change',syncTeamOptions);
 document.getElementById('globalSearch').addEventListener('input',applyAllFilters);
+
+function openKpiList(kind){
+ const box=document.getElementById('kpiDrilldown'),title=document.getElementById('kpiDrillTitle'),list=document.getElementById('kpiDrillList');
+ if(!box||!title||!list)return;
+ const visible=[...document.querySelectorAll('#rows tr:not(.empty-result)')].filter(r=>!r.hidden&&r.style.display!=='none');
+ let items=[];
+ if(kind==='teams'){title.textContent='Gescoute teams';items=[...new Set(visible.map(r=>r.dataset.team).filter(Boolean))].sort().map(v=>({name:v,meta:'Team'}));}
+ else if(kind==='players'){title.textContent='Unieke spelers';const seen=new Set();items=visible.filter(r=>{const n=r.dataset.name;if(!n||seen.has(n))return false;seen.add(n);return true;}).map(r=>({name:r.dataset.name,meta:r.dataset.team}));}
+ else if(kind==='standout'){title.textContent='Opvallende spelers';items=visible.filter(r=>/potentie|talent|stage|hoger niveau|vervolg/i.test([r.dataset.status,r.dataset.advice].join(' '))).map(r=>({name:r.dataset.name,meta:r.dataset.team+' · '+(r.dataset.status||'')}));}
+ else{title.textContent='Gestarte stages';items=visible.filter(r=>/stage/i.test([r.dataset.advice,r.dataset.status,r.dataset.follow].join(' '))).map(r=>({name:r.dataset.name,meta:r.dataset.team+' · '+(r.dataset.advice||r.dataset.status||'Stage')}));}
+ const unique=new Map();items.forEach(x=>{const k=x.name+'|'+x.meta;if(!unique.has(k))unique.set(k,x);});items=[...unique.values()];
+ list.innerHTML='';
+ if(!items.length)list.textContent='Geen namen gevonden binnen de huidige filters.';
+ else items.forEach(x=>{const el=document.createElement('div');el.className='kpi-drill-item';const strong=document.createElement('strong');strong.textContent=x.name;const small=document.createElement('small');small.textContent=x.meta;el.append(strong,small);list.appendChild(el);});
+ box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('#dashboardKpis [data-kpi]').forEach(card=>{card.addEventListener('click',()=>openKpiList(card.dataset.kpi));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKpiList(card.dataset.kpi);}});});
+document.getElementById('closeKpiDrill')?.addEventListener('click',()=>{document.getElementById('kpiDrilldown').hidden=true;});
 
 function openPlayerForm(){const p=document.getElementById('playerEntry');p.hidden=false;p.style.display='';p.scrollIntoView({behavior:'smooth',block:'start'});}
 function closePlayerForm(){const p=document.getElementById('playerEntry');p.hidden=true;p.style.display='none';}
