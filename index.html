@@ -297,7 +297,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 <section class="kpis" id="dashboardKpis">
 <div class="card kpi-click" role="button" tabindex="0" data-kpi="teams"><small>Gescoute teams</small><div class="num">12</div><div class="sub">Unieke teams · klik voor namen</div></div>
 <div class="card kpi-click" role="button" tabindex="0" data-kpi="players"><small>Unieke spelers</small><div class="num">148</div><div class="sub">Spelers met beoordeling · klik voor namen</div></div>
-<div class="card kpi-click" role="button" tabindex="0" data-kpi="standout"><small>Opvallende spelers</small><div class="num">23</div><div class="sub">Met vervolgadvies · klik voor namen</div></div>
+<div class="card kpi-click" role="button" tabindex="0" data-kpi="standout"><small>Opvallende spelers</small><div class="num" id="kpiStandoutCount">0</div><div class="sub">Advies hoofdscout: Speler met potentie · klik voor namen</div></div>
 <div class="card kpi-click" role="button" tabindex="0" data-kpi="stages"><small>Gestarte stages</small><div class="num">7</div><div class="sub">Interne en externe trajecten · klik voor namen</div></div>
 <div class="card kpi-click" role="button" tabindex="0" data-kpi="talent"><small>Talent</small><div class="num" id="kpiTalentCount">0</div><div class="sub">Spelers met advies Talent · klik voor namen</div></div>
 <div class="card kpi-click" role="button" tabindex="0" data-kpi="potential"><small>Potentie</small><div class="num" id="kpiPotentialCount">0</div><div class="sub">Spelers met potentie · klik voor namen</div></div>
@@ -722,9 +722,9 @@ function classifyAdvice(row,kind){
 }
 function updateTalentKpiCounts(){
  const rows=uniquePlayerRows(getFilteredPlayerRows());
- const counts={talent:0,potential:0,internalStage:0,bvoStage:0};
- rows.forEach(r=>Object.keys(counts).forEach(k=>{if(classifyAdvice(r,k))counts[k]++;}));
- const ids={talent:'kpiTalentCount',potential:'kpiPotentialCount',internalStage:'kpiInternalStageCount',bvoStage:'kpiBvoStageCount'};
+ const counts={talent:0,potential:0,internalStage:0,bvoStage:0,standout:0};
+ rows.forEach(r=>Object.keys(counts).forEach(k=>{if(k==='standout' ? adviceValues(r).includes('speler met potentie') : classifyAdvice(r,k))counts[k]++;}));
+ const ids={talent:'kpiTalentCount',potential:'kpiPotentialCount',internalStage:'kpiInternalStageCount',bvoStage:'kpiBvoStageCount',standout:'kpiStandoutCount'};
  Object.entries(ids).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.textContent=counts[k];});
 }
 function openKpiList(kind){
@@ -737,7 +737,7 @@ function openKpiList(kind){
  }else{
   let matching=[];
   if(kind==='players')matching=uniquePlayerRows(visible);
-  else if(kind==='standout')matching=uniquePlayerRows(visible.filter(r=>/potentie|talent|stage|hoger niveau|vervolg/i.test([r.dataset.headAdvice,r.dataset.status].join(' '))));
+  else if(kind==='standout')matching=uniquePlayerRows(visible.filter(r=>adviceValues(r).includes('speler met potentie')));
   else if(kind==='stages')matching=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,'internalStage')||classifyAdvice(r,'bvoStage')));
   else matching=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,kind)));
   const labels={players:'Unieke spelers',standout:'Opvallende spelers',stages:'Gestarte stages',talent:'Talent',potential:'Potentie',internalStage:'Interne stage',bvoStage:'BVO-stage'};
