@@ -280,7 +280,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 .quality-summary{border:1px solid #dfe8f3;border-radius:16px;background:linear-gradient(135deg,#edf4fc,#f8fbff);padding:17px 18px}
 .quality-summary strong{font-size:21px;color:#102f57;font-variant-numeric:tabular-nums}
 @media(max-width:540px){.quality-score{padding:15px 16px}.quality-score span{font-size:14px}.quality-score strong{font-size:24px}}
-.kpi-click{cursor:pointer;transition:transform .15s,box-shadow .15s}.kpi-click:hover,.kpi-click:focus{outline:2px solid var(--blue);transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,40,80,.12)}.kpi-drilldown{margin:18px 0;padding:18px}.kpi-drill-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:12px 0}.kpi-drill-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}.kpi-drill-item strong{color:var(--navy)}.kpi-drill-item small{color:var(--muted)}</style></head>
+.kpi-click{cursor:pointer;transition:transform .15s,box-shadow .15s}.kpi-click:hover,.kpi-click:focus{outline:2px solid var(--blue);transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,40,80,.12)}.kpi-drilldown{margin:18px 0;padding:18px}.kpi-drill-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:12px 0}.kpi-drill-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}.kpi-drill-item strong{color:var(--navy)}.kpi-drill-item small{color:var(--muted)}.head-advice-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.head-advice-option{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #d6b85d;border-radius:10px;background:#fff;color:#10294d;font-size:14px;line-height:1.3}.head-advice-option input{width:18px;height:18px;flex:0 0 18px;accent-color:#c49a20}.head-advice-option:has(input:checked){background:#fff8df;border-color:#c49a20;font-weight:700}@media(max-width:650px){.head-advice-choices{grid-template-columns:1fr}}</style></head>
 <body>
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b>2027–2028</b></div></div></header>
 <main>
@@ -424,7 +424,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
     <div class="pc-info"><h4>⚡ Wapens</h4><p id="pcWeapons">Nog invullen</p></div>
     <div class="pc-info"><h4>▥ Advies scout</h4><p id="pcAdvice">Nog invullen</p></div>
     <div class="pc-info"><h4>◎ Volgen</h4><p id="pcFollow">Nog invullen</p></div>
-    <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><select id="pcHeadAdviceSelect" aria-label="Advies hoofdscout, meerdere keuzes mogelijk" multiple size="6" onchange="updateHeadScoutAdvice(Array.from(this.selectedOptions).map(o=>o.value))" style="width:100%;min-height:150px;padding:10px;border:1px solid #d6b85d;border-radius:10px;background:#fff;font-size:15px;color:#10294d"><option>Speler met potentie</option><option>Keeper met Potentie</option><option>Talent</option><option>Meer uitdaging nodig</option><option>NPP</option><option>Stage hoger team</option><option>BVO kandidaat</option><option>Top talent</option><option>Volgen</option><option>Speelt op niveau</option><option>Advies lager niveau</option><option>Gedrag teamstaf bespreken</option><option>Problemen in het team</option><option>Selectie kandidaat</option></select><small id="headAdviceEditHint" style="display:block;margin-top:6px;color:#718096">Meerdere keuzes mogelijk. Alleen aanpasbaar in Beoordelingen.</small><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
+    <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><div id="pcHeadAdviceChoices" class="head-advice-choices" aria-label="Advies hoofdscout, meerdere keuzes mogelijk"></div><small id="headAdviceEditHint" style="display:block;margin-top:6px;color:#718096">Meerdere keuzes mogelijk. Alleen aanpasbaar in Beoordelingen.</small><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
     <div class="pc-report"><h4>Opmerkingen / verslag</h4><p id="pcReport">Verslag wordt zichtbaar zodra de scout dit bij de beoordeling invult.</p></div>
     <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
     <div class="pc-info pc-next"><h4>▣ Vervolgstappen</h4><p id="pcNext">Nog invullen</p></div>
@@ -477,25 +477,30 @@ function backToPlayerList(){
 }
 document.getElementById('mobileBack')?.addEventListener('click',backToPlayerList);
 
+const headAdviceOptions=['Speler met potentie','Keeper met Potentie','Talent','Meer uitdaging nodig','NPP','Stage hoger team','BVO kandidaat','Top talent','Volgen','Speelt op niveau','Advies lager niveau','Gedrag teamstaf bespreken','Problemen in het team','Selectie kandidaat'];
+function renderHeadAdviceChoices(values){
+ const host=document.getElementById('pcHeadAdviceChoices');if(!host)return;
+ const chosen=Array.isArray(values)?values:String(values||'').split(' | ').filter(Boolean);
+ host.innerHTML='';
+ headAdviceOptions.forEach((value,index)=>{
+  const label=document.createElement('label');label.className='head-advice-option';
+  const input=document.createElement('input');input.type='checkbox';input.value=value;input.checked=chosen.includes(value);input.disabled=document.body.dataset.activePage!=='reviews';
+  input.addEventListener('change',()=>{const current=Array.from(host.querySelectorAll('input:checked')).map(x=>x.value);updateHeadScoutAdvice(current);});
+  const span=document.createElement('span');span.textContent=value;
+  label.append(input,span);host.appendChild(label);
+ });
+}
 function updateHeadScoutAdvice(values){
  if(document.body.dataset.activePage!=='reviews')return;
- const row=document.querySelector('#rows tr.selected');
- if(!row)return;
- const selected=Array.isArray(values)?values:[values].filter(Boolean);
- const clean=[...new Set(selected.filter(Boolean))];
- const encoded=clean.join(' | ');
- row.dataset.headAdvice=encoded;
- row.dataset.status=clean.join(' · ')||'Nog beoordeeld';
+ const row=document.querySelector('#rows tr.selected');if(!row)return;
+ const clean=[...new Set((Array.isArray(values)?values:[values]).filter(Boolean))];
+ const encoded=clean.join(' | ');row.dataset.headAdvice=encoded;
  let cell=row.querySelector('.head-advice-cell');
  if(!cell){cell=document.createElement('td');cell.className='head-advice-cell';row.insertBefore(cell,row.lastElementChild);}
  cell.textContent=encoded||'Nog ingevuld';
- document.querySelectorAll('#submissionRows tr:not(.empty-result)').forEach(r=>{
-  if(r.dataset.name===row.dataset.name&&r.dataset.team===row.dataset.team)r.dataset.headAdvice=encoded;
- });
- const display=document.getElementById('pcHeadAdvice');
- if(display)display.textContent=encoded||'Nog geen definitief oordeel';
+ document.querySelectorAll('#submissionRows tr:not(.empty-result)').forEach(r=>{if(r.dataset.name===row.dataset.name&&r.dataset.team===row.dataset.team)r.dataset.headAdvice=encoded;});
+ const display=document.getElementById('pcHeadAdvice');if(display)display.textContent=encoded||'Nog geen definitief oordeel';
  try{const saved=JSON.parse(localStorage.getItem('parkhoutHeadScoutAdvice')||'{}');saved[row.dataset.name+'|'+row.dataset.team]=clean;localStorage.setItem('parkhoutHeadScoutAdvice',JSON.stringify(saved));}catch(e){}
- applyAllFilters();
 }
 function restoreHeadScoutAdvice(){
  try{const saved=JSON.parse(localStorage.getItem('parkhoutHeadScoutAdvice')||'{}');
@@ -504,8 +509,7 @@ function restoreHeadScoutAdvice(){
   if(Object.prototype.hasOwnProperty.call(saved,key)){
    const value=Array.isArray(saved[key])?saved[key]:String(saved[key]||'').split(' | ').filter(Boolean);
    row.dataset.headAdvice=value.join(' | ');
-   let cell=row.querySelector('.head-advice-cell');
-   if(!cell){cell=document.createElement('td');cell.className='head-advice-cell';row.insertBefore(cell,row.lastElementChild);}
+   let cell=row.querySelector('.head-advice-cell');if(!cell){cell=document.createElement('td');cell.className='head-advice-cell';row.insertBefore(cell,row.lastElementChild);}
    cell.textContent=row.dataset.headAdvice||'Nog ingevuld';
   }
  });}catch(e){}
@@ -538,8 +542,7 @@ function showDetail(row){
  setText('pcWeapons',d.weapons);
  setText('pcAdvice',d.advice);
  setText('pcHeadAdvice',d.headAdvice,'Nog geen definitief oordeel');
- const headSelect=document.getElementById('pcHeadAdviceSelect');
- if(headSelect){const chosen=String(d.headAdvice||'').split(' | ').filter(Boolean);Array.from(headSelect.options).forEach(o=>o.selected=chosen.includes(o.value));headSelect.disabled=document.body.dataset.activePage!=='reviews';}
+ renderHeadAdviceChoices(String(d.headAdvice||'').split(' | ').filter(Boolean));
  setText('pcFollow',d.follow);
  setText('pcBio',d.bio);
  setText('pcReport',d.notes,'Geen opmerkingen ingevuld');
@@ -812,7 +815,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
   set(intro,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['dashboard','reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,['dashboard','reviews','development'].includes(page)&&!card.hidden);
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  document.body.dataset.activePage=page;const headSelect=document.getElementById('pcHeadAdviceSelect');if(headSelect)headSelect.disabled=page!=='reviews';if(typeof window.applyAllFilters==='function')window.applyAllFilters();window.scrollTo({top:0,behavior:'auto'});
+  document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();window.scrollTo({top:0,behavior:'auto'});
  }
  nav.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
  const rows=document.getElementById('rows'); /* spelerselectie wordt op dezelfde tab getoond */
