@@ -1336,4 +1336,19 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  render();
 })();
 </script>
+
+<style>
+/* Mobiele weergave en verborgen keuzes correct afdwingen */
+.dev-choice-options[hidden],
+.dev-selected-list[hidden]{display:none!important}
+@media(max-width:600px){
+  #developmentDossier .dev-points-grid{grid-template-columns:minmax(0,1fr)!important}
+  #developmentDossier .dev-point{min-width:0;width:100%;overflow-wrap:anywhere}
+  #developmentDossier .dev-choice-option{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  #developmentDossier .dev-choice-option span{min-width:0;overflow-wrap:anywhere}
+  #developmentDossier .dev-selected-list{display:flex;flex-direction:column;align-items:stretch}
+  #developmentDossier .dev-selected-chip{width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+</style>
+
 </body></html>
