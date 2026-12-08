@@ -424,7 +424,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
     <div class="pc-info"><h4>⚡ Wapens</h4><p id="pcWeapons">Nog invullen</p></div>
     <div class="pc-info"><h4>▥ Advies scout</h4><p id="pcAdvice">Nog invullen</p></div>
     <div class="pc-info"><h4>◎ Volgen</h4><p id="pcFollow">Nog invullen</p></div>
-    <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><select id="pcHeadAdviceSelect" aria-label="Advies hoofdscout" onchange="updateHeadScoutAdvice(this.value)" style="width:100%;padding:12px;border:1px solid #d6b85d;border-radius:10px;background:#fff;font-size:15px;color:#10294d"><option value="">Selecteer definitief oordeel</option><option>Speler met potentie</option><option>Keeper met Potentie</option><option>Talent</option><option>Meer uitdaging nodig</option><option>NPP</option><option>Stage hoger team</option><option>BVO kandidaat</option><option>Top talent</option><option>Volgen</option><option>Speelt op niveau</option><option>Advies lager niveau</option><option>Gedrag teamstaf bespreken</option><option>Problemen in het team</option><option>Selectie kandidaat</option></select><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
+    <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><select id="pcHeadAdviceSelect" aria-label="Advies hoofdscout, meerdere keuzes mogelijk" multiple size="6" onchange="updateHeadScoutAdvice(Array.from(this.selectedOptions).map(o=>o.value))" style="width:100%;min-height:150px;padding:10px;border:1px solid #d6b85d;border-radius:10px;background:#fff;font-size:15px;color:#10294d"><option>Speler met potentie</option><option>Keeper met Potentie</option><option>Talent</option><option>Meer uitdaging nodig</option><option>NPP</option><option>Stage hoger team</option><option>BVO kandidaat</option><option>Top talent</option><option>Volgen</option><option>Speelt op niveau</option><option>Advies lager niveau</option><option>Gedrag teamstaf bespreken</option><option>Problemen in het team</option><option>Selectie kandidaat</option></select><small id="headAdviceEditHint" style="display:block;margin-top:6px;color:#718096">Meerdere keuzes mogelijk. Alleen aanpasbaar in Beoordelingen.</small><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
     <div class="pc-report"><h4>Opmerkingen / verslag</h4><p id="pcReport">Verslag wordt zichtbaar zodra de scout dit bij de beoordeling invult.</p></div>
     <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
     <div class="pc-info pc-next"><h4>▣ Vervolgstappen</h4><p id="pcNext">Nog invullen</p></div>
@@ -477,21 +477,24 @@ function backToPlayerList(){
 }
 document.getElementById('mobileBack')?.addEventListener('click',backToPlayerList);
 
-function updateHeadScoutAdvice(value){
+function updateHeadScoutAdvice(values){
+ if(document.body.dataset.activePage!=='reviews')return;
  const row=document.querySelector('#rows tr.selected');
- if(!row) return;
- const playerName=row.dataset.name, playerTeam=row.dataset.team;
- row.dataset.headAdvice=value;
- row.dataset.status=value||'Nog beoordeeld';
+ if(!row)return;
+ const selected=Array.isArray(values)?values:[values].filter(Boolean);
+ const clean=[...new Set(selected.filter(Boolean))];
+ const encoded=clean.join(' | ');
+ row.dataset.headAdvice=encoded;
+ row.dataset.status=clean.join(' · ')||'Nog beoordeeld';
  let cell=row.querySelector('.head-advice-cell');
  if(!cell){cell=document.createElement('td');cell.className='head-advice-cell';row.insertBefore(cell,row.lastElementChild);}
- cell.textContent=value||'Nog ingevuld';
+ cell.textContent=encoded||'Nog ingevuld';
  document.querySelectorAll('#submissionRows tr:not(.empty-result)').forEach(r=>{
-  if(r.dataset.name===playerName&&r.dataset.team===playerTeam)r.dataset.headAdvice=value;
+  if(r.dataset.name===row.dataset.name&&r.dataset.team===row.dataset.team)r.dataset.headAdvice=encoded;
  });
  const display=document.getElementById('pcHeadAdvice');
- if(display)display.textContent=value||'Nog geen definitief oordeel';
- try{const saved=JSON.parse(localStorage.getItem('parkhoutHeadScoutAdvice')||'{}');saved[playerName+'|'+playerTeam]=value;localStorage.setItem('parkhoutHeadScoutAdvice',JSON.stringify(saved));}catch(e){}
+ if(display)display.textContent=encoded||'Nog geen definitief oordeel';
+ try{const saved=JSON.parse(localStorage.getItem('parkhoutHeadScoutAdvice')||'{}');saved[row.dataset.name+'|'+row.dataset.team]=clean;localStorage.setItem('parkhoutHeadScoutAdvice',JSON.stringify(saved));}catch(e){}
  applyAllFilters();
 }
 function restoreHeadScoutAdvice(){
@@ -499,10 +502,11 @@ function restoreHeadScoutAdvice(){
  document.querySelectorAll('#rows tr[data-name]').forEach(row=>{
   const key=row.dataset.name+'|'+row.dataset.team;
   if(Object.prototype.hasOwnProperty.call(saved,key)){
-   row.dataset.headAdvice=saved[key];
+   const value=Array.isArray(saved[key])?saved[key]:String(saved[key]||'').split(' | ').filter(Boolean);
+   row.dataset.headAdvice=value.join(' | ');
    let cell=row.querySelector('.head-advice-cell');
    if(!cell){cell=document.createElement('td');cell.className='head-advice-cell';row.insertBefore(cell,row.lastElementChild);}
-   cell.textContent=saved[key]||'Nog ingevuld';
+   cell.textContent=row.dataset.headAdvice||'Nog ingevuld';
   }
  });}catch(e){}
 }
@@ -535,7 +539,7 @@ function showDetail(row){
  setText('pcAdvice',d.advice);
  setText('pcHeadAdvice',d.headAdvice,'Nog geen definitief oordeel');
  const headSelect=document.getElementById('pcHeadAdviceSelect');
- if(headSelect) headSelect.value=d.headAdvice||'';
+ if(headSelect){const chosen=String(d.headAdvice||'').split(' | ').filter(Boolean);Array.from(headSelect.options).forEach(o=>o.selected=chosen.includes(o.value));headSelect.disabled=document.body.dataset.activePage!=='reviews';}
  setText('pcFollow',d.follow);
  setText('pcBio',d.bio);
  setText('pcReport',d.notes,'Geen opmerkingen ingevuld');
@@ -638,7 +642,7 @@ function applyAllFilters(){
    (age==='Alle'||r.dataset.team.startsWith(age+'-')) &&
    (team==='Alle'||r.dataset.team===team) &&
    (scout==='Alle'||r.dataset.scout===scout) &&
-   (headAdvice==='Alle'||r.dataset.headAdvice===headAdvice) &&
+   (headAdvice==='Alle'||String(r.dataset.headAdvice||'').split(' | ').includes(headAdvice)) &&
    (!q||((r.dataset.search||[r.dataset.name,r.dataset.team,r.dataset.scout].join(' ')).toLowerCase().includes(q)));
  const playerRows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];
  let playerCount=0;
@@ -808,7 +812,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
   set(intro,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['dashboard','reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,['dashboard','reviews','development'].includes(page)&&!card.hidden);
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  document.body.dataset.activePage=page;if(typeof window.applyAllFilters==='function')window.applyAllFilters();window.scrollTo({top:0,behavior:'auto'});
+  document.body.dataset.activePage=page;const headSelect=document.getElementById('pcHeadAdviceSelect');if(headSelect)headSelect.disabled=page!=='reviews';if(typeof window.applyAllFilters==='function')window.applyAllFilters();window.scrollTo({top:0,behavior:'auto'});
  }
  nav.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
  const rows=document.getElementById('rows'); /* spelerselectie wordt op dezelfde tab getoond */
