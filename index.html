@@ -378,9 +378,6 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 </div>
 <div id="developmentDossier" class="development-dossier" hidden>
  <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><button type="button" class="dev-pdf" onclick="printDevelopmentDossier()">↓ PDF maken</button></div>
- <div class="dev-section"><h4>Huidige kwaliteiten</h4><div class="dev-quality-grid">
-  <div><span>Tactisch</span><strong id="devTactisch">–</strong></div><div><span>Technisch</span><strong id="devTechniek">–</strong></div><div><span>Fysiek</span><strong id="devFysiek">–</strong></div><div><span>Snelheid</span><strong id="devSnelheid">–</strong></div><div><span>Mentaliteit</span><strong id="devMentaliteit">–</strong></div><div><span>Voetbalslimheid</span><strong id="devVoetbalslimheid">Nog niet ingevuld</strong></div>
- </div></div>
  <div class="dev-section"><h4>Wapens / sterke punten</h4><p id="devWeapons" class="dev-weapons">Nog geen wapens ingevuld</p></div>
  <div class="dev-section"><h4>Ontwikkelpunten</h4><p class="dev-help">Meerdere keuzes per onderdeel mogelijk. De keuzelijsten kunnen later worden toegevoegd.</p><div class="dev-points-grid">
   <div class="dev-point"><b>Tactisch</b><div class="dev-choice-placeholder">Keuzes worden later toegevoegd</div></div>
@@ -585,7 +582,7 @@ function showDetail(row){
  if(dev){dev.hidden=document.body.dataset.activePage!=='development';
   const put=(id,value,fallback='Nog niet ingevuld')=>{const el=document.getElementById(id);if(el)el.textContent=value||fallback;};
   put('devPlayerName',d.name);put('devPlayerMeta',[d.team,d.position].filter(Boolean).join(' · '));
-  put('devTactisch',d.tactisch?d.tactisch+' / 4':'Nog niet ingevuld');put('devTechniek',d.techniek?d.techniek+' / 4':'Nog niet ingevuld');put('devFysiek',d.fysiek?d.fysiek+' / 4':'Nog niet ingevuld');put('devSnelheid',d.snelheid?d.snelheid+' / 4':'Nog niet ingevuld');put('devMentaliteit',d.mentaliteit?d.mentaliteit+' / 4':'Nog niet ingevuld');put('devVoetbalslimheid',d.voetbalslimheid||'Nog niet ingevuld');put('devWeapons',d.weapons,'Nog geen wapens ingevuld');put('devHeadAdvice',d.headAdvice,'Nog geen advies ingevuld');
+  put('devWeapons',d.weapons,'Nog geen wapens ingevuld');put('devHeadAdvice',d.headAdvice,'Nog geen advies ingevuld');
  }
  const card=document.getElementById('playerCard');
  if(card)card.hidden=document.body.dataset.activePage==='development';
@@ -703,7 +700,7 @@ function applyAllFilters(){
  const scout=document.getElementById('scout').value;
  const q=(document.getElementById('globalSearch').value||'').trim().toLowerCase();
  const headAdvice=document.getElementById('headAdviceFilter')?.value||'Alle';
- const matches=(r)=> (document.body.dataset.activePage!=='development' || (r.dataset.type==='Speler' && adviceValues(r).some(v=>['speler met potentie','talent','top talent'].includes(v)))) && (type==='Alle'||r.dataset.type===type) &&
+ const matches=(r)=> (document.body.dataset.activePage!=='development' || (r.dataset.type==='Speler' && ['speler met potentie','talent','top talent'].includes(String(r.dataset.headAdvice||'').trim().toLocaleLowerCase('nl-NL')))) && (type==='Alle'||r.dataset.type===type) &&
    (age==='Alle'||r.dataset.team.startsWith(age+'-')) &&
    (team==='Alle'||r.dataset.team===team) &&
    (scout==='Alle'||r.dataset.scout===scout) &&
