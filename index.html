@@ -394,21 +394,6 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14p
 <div class="module"><div class="ico">🧑‍🏫</div><div><h4>Staf</h4><p>Beoordeling teamstaf</p></div><button onclick="alert('Staf formulier wordt later gekoppeld')">Open</button></div>
 </section>
 
-<section class="panel scout-planner" id="scoutPlanner">
- <div class="panelhead"><div><h3>Scoutingplanning</h3><small>Plan teambezoeken en bewaak de opvolging</small></div><button type="button" class="team-add-btn" onclick="openPlanForm()">+ Bezoek plannen</button></div>
- <div class="plan-summary"><div><small>Gepland</small><strong id="planOpenCount">0</strong></div><div><small>Uitgevoerd</small><strong id="planDoneCount">0</strong></div><div><small>Komende 7 dagen</small><strong id="planWeekCount">0</strong></div></div>
- <div class="plan-form-wrap" id="planFormWrap" hidden>
-  <form id="newPlanForm" class="plan-form">
-   <label>Team<select name="team" id="planTeam" required><option value="">Selecteer team</option></select></label>
-   <label>Datum bezoek<input type="date" name="date" required></label>
-   <label>Scout<input name="scout" required placeholder="Naam scout"></label>
-   <label>Doel van bezoek<select name="purpose" required><option value="">Selecteer doel</option><option>Teambeoordeling</option><option>Spelers bekijken</option><option>Herbeoordeling</option><option>Vervolgbezoek</option></select></label>
-   <div class="plan-form-actions"><button type="submit">Planning opslaan</button><button type="button" class="plan-cancel" onclick="closePlanForm()">Annuleren</button></div>
-  </form>
- </div>
- <div class="plan-table-wrap"><table class="plan-table"><thead><tr><th>Datum</th><th>Team</th><th>Scout</th><th>Doel</th><th>Status</th><th>Actie</th></tr></thead><tbody id="planRows"></tbody></table></div>
- <p class="team-footnote">Planning wordt lokaal in deze browser bewaard. Een gepland bezoek wordt pas als uitgevoerd geteld na het handmatig afronden.</p>
-</section>
 <section class="panel team-monitor" id="teamMonitor">
  <div class="panelhead"><div><h3>Teambeoordelingen</h3><small>Voortgang per team en aantal bezoeken</small></div><button type="button" class="team-add-btn" onclick="openTeamForm()">+ Beoordeling toevoegen</button></div>
  <div class="team-kpis">
@@ -1266,60 +1251,5 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  refresh();
 })();
 </script>
-<style>
-.scout-planner{margin:18px 0;padding:16px;border:1px solid #dce5f1;border-radius:16px;background:#fff}
-.plan-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.plan-summary>div{background:#f1f5fb;border-radius:12px;padding:12px}
-.plan-summary small{display:block;color:#63738b;font-size:12px;font-weight:700}
-.plan-summary strong{display:block;color:#082653;font-size:25px;margin-top:3px}
-.plan-form-wrap{background:#f7f9fc;border:1px solid #e3eaf3;border-radius:12px;padding:13px;margin:12px 0}
-.plan-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.plan-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#33445d}
-.plan-form input,.plan-form select{width:100%;min-height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:9px;background:#fff;color:#152943}
-.plan-form-actions{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
-.plan-form-actions button,.plan-action{border:0;border-radius:9px;padding:9px 12px;background:#092653;color:#fff;font-weight:800;cursor:pointer}
-.plan-form-actions .plan-cancel{background:#e8edf4;color:#263a56}
-.plan-table-wrap{overflow-x:auto}.plan-table{width:100%;border-collapse:collapse;min-width:610px}
-.plan-table th,.plan-table td{padding:10px 8px;border-bottom:1px solid #e8edf4;text-align:left;font-size:12px}
-.plan-table th{color:#63738b;font-size:10px;text-transform:uppercase}
-.plan-status{display:inline-block;padding:5px 8px;border-radius:20px;background:#fff3dc;color:#925b08;font-size:10px;font-weight:800}
-.plan-status.done{background:#e8f6ee;color:#167342}
-.plan-action{font-size:10px;padding:7px 9px;margin-right:4px}
-.plan-action.delete{background:#fcebea;color:#a52b2b}
-.plan-empty{text-align:center;color:#718096;padding:18px!important}
-@media(max-width:560px){.plan-summary{gap:7px}.plan-summary>div{padding:9px 7px}.plan-summary small{font-size:10px}.plan-summary strong{font-size:22px}.plan-form{grid-template-columns:1fr}}
-</style>
-<script>
-(function(){
- const key='parkyscout_scout_planning_v1';
- const form=document.getElementById('newPlanForm'),teamSelect=document.getElementById('planTeam'),teamFilter=document.getElementById('team'),host=document.getElementById('planRows');
- if(!form||!teamSelect||!teamFilter||!host)return;
- [...teamFilter.options].map(o=>o.value).filter(v=>v&&v!=='Alle').forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;teamSelect.appendChild(o);});
- const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return[]}};
- const write=items=>{try{localStorage.setItem(key,JSON.stringify(items));return true}catch(e){alert('Opslaan in deze browser is niet gelukt.');return false}};
- const fmt=d=>{if(!d)return'—';const p=d.split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:d};
- window.openPlanForm=()=>{document.getElementById('planFormWrap').hidden=false;const d=form.elements.date;if(!d.value)d.value=new Date().toISOString().slice(0,10);document.getElementById('planFormWrap').scrollIntoView({behavior:'smooth',block:'center'});};
- window.closePlanForm=()=>{document.getElementById('planFormWrap').hidden=true;};
- function render(){
-  const items=read().sort((a,b)=>a.date.localeCompare(b.date)),today=new Date();today.setHours(0,0,0,0);
-  const end=new Date(today);end.setDate(end.getDate()+7);
-  document.getElementById('planOpenCount').textContent=items.filter(x=>!x.done).length;
-  document.getElementById('planDoneCount').textContent=items.filter(x=>x.done).length;
-  document.getElementById('planWeekCount').textContent=items.filter(x=>!x.done&&new Date(x.date+'T00:00:00')>=today&&new Date(x.date+'T00:00:00')<=end).length;
-  host.innerHTML='';
-  if(!items.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=6;td.className='plan-empty';td.textContent='Er zijn nog geen teambezoeken gepland.';tr.appendChild(td);host.appendChild(tr);return;}
-  items.forEach(item=>{
-   const tr=document.createElement('tr');
-   [fmt(item.date),item.team,item.scout,item.purpose].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
-   const status=document.createElement('td'),badge=document.createElement('span');badge.className='plan-status'+(item.done?' done':'');badge.textContent=item.done?'Uitgevoerd':'Gepland';status.appendChild(badge);tr.appendChild(status);
-   const actions=document.createElement('td');
-   const toggle=document.createElement('button');toggle.type='button';toggle.className='plan-action';toggle.textContent=item.done?'Terugzetten':'Afronden';toggle.addEventListener('click',()=>{const all=read(),x=all.find(y=>y.id===item.id);if(x){x.done=!x.done;write(all);render();}});
-   const del=document.createElement('button');del.type='button';del.className='plan-action delete';del.textContent='Verwijderen';del.addEventListener('click',()=>{if(confirm('Dit geplande bezoek verwijderen?')){write(read().filter(x=>x.id!==item.id));render();}});
-   actions.append(toggle,del);tr.appendChild(actions);host.appendChild(tr);
-  });
- }
- form.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(form),item={id:'PL-'+Date.now(),team:String(f.get('team')),date:String(f.get('date')),scout:String(f.get('scout')).trim(),purpose:String(f.get('purpose')),done:false};if(!item.team||!item.date||!item.scout||!item.purpose){alert('Vul alle verplichte velden in.');return;}const items=read();items.push(item);if(!write(items))return;form.reset();closePlanForm();render();});
- render();
-})();
-</script>
+
 </body></html>
