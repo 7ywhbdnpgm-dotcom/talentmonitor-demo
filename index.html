@@ -1080,19 +1080,19 @@ async function saveDevelopmentImage(){
  text('WAPENS / STERKE PUNTEN',margin+25,weaponY+38,21,C.navy,'bold');
  wrap(value('devWeapons'),margin+25,weaponY+78,usable-50,29,25,C.ink,'bold',1);
  // Ontwikkelpunten: zes vakken, klaar voor latere meerkeuzevelden
- const devY=1070;
+ const devY=1290;
  text('ONTWIKKELPUNTEN',margin,devY,29,C.navy,'bold');
  text('Per onderdeel ruimte voor meerdere ontwikkelkeuzes',margin,devY+31,18,C.muted);
  const areas=['Tactisch','Technisch','Fysiek','Snelheid','Mentaliteit','Voetbalslimheid'];
- const devGap=16,colW=(usable-devGap)/2,boxH=145,devStart=devY+55;
+ const devGap=16,colW=(usable-devGap)/2,boxH=95,devStart=devY+55;
  areas.forEach((area,index)=>{
-  const col=index%2,row=Math.floor(index/2),x=margin+col*(colW+devGap),yy=devStart+row*(boxH+14);
+  const col=index%2,row=Math.floor(index/2),x=margin+col*(colW+devGap),yy=devStart+row*(boxH+12);
   rounded(x,yy,colW,boxH,15,C.white,C.line,2);
   rounded(x,yy,10,boxH,5,index%2?C.red:C.gold,null);
   text(String(index+1).padStart(2,'0'),x+25,yy+35,16,C.red,'bold');
   text(area.toUpperCase(),x+65,yy+36,21,C.navy,'bold');
-  ctx.setLineDash([7,6]);ctx.strokeStyle='#c4d1e2';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x+25,yy+56,colW-50,62,10);ctx.stroke();ctx.setLineDash([]);
-  text('Ontwikkelkeuzes volgen',x+42,yy+94,17,C.muted);
+  ctx.setLineDash([7,6]);ctx.strokeStyle='#c4d1e2';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x+25,yy+48,colW-50,35,9);ctx.stroke();ctx.setLineDash([]);
+  text('Ontwikkelkeuzes volgen',x+42,yy+72,15,C.muted);
  });
  // Footerband
  ctx.fillStyle=C.navy;ctx.fillRect(0,1682,W,72);
