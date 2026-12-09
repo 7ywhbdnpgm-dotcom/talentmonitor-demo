@@ -1120,12 +1120,16 @@ async function saveDevelopmentImage(previewOnly=false){
  if(!dossier||dossier.hidden){alert('Selecteer eerst een speler in Talentontwikkeling.');return;}
  const W=1240;
  const areas=['Tactisch','Technisch','Fysiek','Snelheid','Mentaliteit','Voetbalslimheid'];
- const playerKey=(document.getElementById('devPlayerName')?.textContent||'onbekende-speler').trim().toLowerCase();
+ const playerName=(document.getElementById('devPlayerName')?.textContent||'onbekende-speler').trim().toLowerCase();
+ const playerTeam=(document.getElementById('devPlayerMeta')?.textContent||'').split('·')[0].trim().toLowerCase();
+ const playerKey=(playerName+'_'+playerTeam).replace(/[^a-z0-9]+/g,'_');
  const readLocal=key=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return{}}};
- const savedDev=readLocal('parkyscout_dev_choices_v1_'+playerKey);
- const savedProgress=readLocal('parkyscout_dev_progress_v1_'+playerKey);
+ const savedDev=localStorage.getItem('parkyscout_dev_choices_v1_'+playerKey)?readLocal('parkyscout_dev_choices_v1_'+playerKey):readLocal('parkyscout_dev_choices_v1_'+playerName);
+ const savedProgress=readLocal('parkyscout_dev_progress_v2_'+playerKey);
+ const progressValue=(area,label)=>{const v=savedProgress[area]?.[label];return v===true?100:Math.max(0,Math.min(100,Number(v)||0));};
+ const progressColor=p=>p>=100?'#08743b':p>=75?'#35a853':p>=50?'#9bdc91':p>=25?'#f39a32':'#df3342';
  const devCounts=areas.map(area=>(savedDev[area]||[]).length);
- const devRowHeights=[0,1,2].map(row=>Math.max(112,80+Math.max(devCounts[row*2]||0,devCounts[row*2+1]||0)*50));
+ const devRowHeights=[0,1,2].map(row=>Math.max(132,94+Math.max(devCounts[row*2]||0,devCounts[row*2+1]||0)*76));
  const devRowOffsets=[0,devRowHeights[0]+14,devRowHeights[0]+devRowHeights[1]+28];
  const devY=1250,devStart=devY+55,footerY=devStart+devRowHeights.reduce((sum,h)=>sum+h+14,0)+18;
  const H=Math.max(1754,footerY+100),canvas=document.createElement('canvas');
@@ -1221,15 +1225,17 @@ async function saveDevelopmentImage(previewOnly=false){
   if(!items.length){
    text('Geen ontwikkelpunten geselecteerd',x+25,yy+70,15,C.muted);
   }else{
-   const completed=items.filter(label=>!!savedProgress[area]?.[label]).length;
-   text(completed+'/'+items.length+' afgerond',x+colW-22,yy+32,13,C.green,'bold','right');
+   const avg=items.reduce((sum,label)=>sum+progressValue(area,label),0)/items.length;
+   text(Math.round(avg)+'% gemiddeld',x+colW-22,yy+32,13,progressColor(avg),'bold','right');
    let itemY=yy+62;
    items.forEach(label=>{
-    const done=!!savedProgress[area]?.[label];
-    rounded(x+25,itemY-14,17,17,4,done?C.green:C.white,done?C.green:C.line,2);
-    if(done){text('✓',x+28,itemY,13,C.white,'bold');}
-    const labelHeight=wrap(label,x+54,itemY, colW-88,19,15,done?'#47745a':C.ink,'bold',2);
-    itemY+=Math.max(29,labelHeight+9);
+    const pct=progressValue(area,label),color=progressColor(pct);
+    const labelHeight=wrap(label,x+25,itemY,colW-105,18,14,C.ink,'bold',2);
+    const barX=x+25,barY=itemY+Math.max(8,labelHeight-2),barW=colW-105;
+    rounded(barX,barY,barW,9,5,'#e1e8f1',null);
+    if(pct>0)rounded(barX,barY,barW*pct/100,9,5,color,null);
+    text(pct+'%',x+colW-23,barY+9,13,color,'bold','right');
+    itemY=barY+25;
    });
   }
  });
