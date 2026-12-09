@@ -785,7 +785,10 @@ function showDetail(row){
   const field=(label,value)=>'<div class="staff-detail-item"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>';
   const score=Number(d.overallScore)||0,scoreClass=({4:'team-score-4',3:'team-score-3',2:'team-score-2',1:'team-score-1'})[score]||'team-score-none';
   const scoreLabel=d.overallLabel||({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[score]||'Niet ingevuld');
-  panel.innerHTML='<div class="staff-detail-heading"><div><small>SV PARKHOUT · TEAMVERSLAG</small><h3>'+esc(d.team)+'</h3><p>'+esc(d.assessment)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+' · Scout: '+esc(d.scout)+'</p></div><span class="pill talent">Teambeoordeling</span></div><div class="staff-detail-grid">'+field('Voetbalkwaliteiten team',d.footballQuality)+field('Balans in het team',d.teamBalance)+field('Spelintelligentie en samenspel',d.gameIntelligence)+field('Opvallende speler gezien',d.notablePlayer)+'</div><div class="team-overall-result '+scoreClass+'"><span>Algehele beoordeling team</span><strong>'+esc(score?score+' - '+scoreLabel:scoreLabel)+'</strong></div><div class="staff-detail-notes"><h4>Opmerkingen</h4><p>'+esc(d.notes||'Geen opmerkingen ingevuld')+'</p></div>';
+  const norm=value=>String(value||'').toUpperCase().replace(/\\s+/g,'').replace(/[–—]/g,'-');
+  const linkedPlayers=[...document.querySelectorAll('#rows tr[data-name]')].filter(candidate=>['Speler','Keeper'].includes(candidate.dataset.type)&&norm(candidate.dataset.team)===norm(d.team)&&candidate.dataset.season===d.season);
+  const playerList=linkedPlayers.length?'<div class="staff-detail-notes"><h4>Spelers beoordeeld bij '+esc(d.team)+'</h4><ul class="team-linked-players">'+linkedPlayers.map(player=>'<li><strong>'+esc(player.dataset.name)+'</strong><span>'+esc(player.dataset.position||'')+'</span></li>').join('')+'</ul></div>':'<div class="staff-detail-notes"><h4>Spelers beoordeeld bij '+esc(d.team)+'</h4><p>Er zijn nog geen spelersbeoordelingen gekoppeld aan dit team in dit seizoen.</p></div>';
+  panel.innerHTML='<div class="staff-detail-heading"><div><small>SV PARKHOUT · TEAMVERSLAG</small><h3>'+esc(d.team)+'</h3><p>'+esc(d.assessment)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+' · Scout: '+esc(d.scout)+'</p></div><span class="pill talent">Teambeoordeling</span></div><div class="staff-detail-grid">'+field('Voetbalkwaliteiten team',d.footballQuality)+field('Balans in het team',d.teamBalance)+field('Spelintelligentie en samenspel',d.gameIntelligence)+field('Opvallende speler gezien',d.notablePlayer)+'</div><div class="team-overall-result '+scoreClass+'"><span>Algehele beoordeling team</span><strong>'+esc(score?score+' - '+scoreLabel:scoreLabel)+'</strong></div><div class="staff-detail-notes"><h4>Opmerkingen</h4><p>'+esc(d.notes||'Geen opmerkingen ingevuld')+'</p></div>'+playerList;
   panel.hidden=false;return;
  }
  if(row.dataset.type==='Staf'){
@@ -991,14 +994,12 @@ function applyAllFilters(){
  const searchedNames=q?[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>String(r.dataset.name||'').toLowerCase().includes(q)).map(r=>r.dataset.name):[];
  const historyNameSet=new Set(searchedNames);
  const normTeam=value=>String(value||'').toUpperCase().replace(/\\s+/g,'').replace(/[–—]/g,'-');
- const hasTeamAssessment=(teamName,seasonName)=>playerRows.some(candidate=>candidate.dataset.type==='Team'&&normTeam(candidate.dataset.team)===normTeam(teamName)&&candidate.dataset.season===seasonName&&String(candidate.dataset.assessment||'').trim()!=='');
- const isPlayerForAssessedTeam=r=>['Speler','Keeper'].includes(r.dataset.type)&&hasTeamAssessment(r.dataset.team,season);
  const matches=(r)=> (document.body.dataset.activePage!=='development' || (type==='Keeper' ? r.dataset.type==='Keeper' : (r.dataset.type==='Speler' && String(r.dataset.headAdvice||'').split(' | ').some(value=>['speler met potentie','talent','top talent'].includes(value.trim().toLocaleLowerCase('nl-NL')))))) &&
-   (type==='Alle'||r.dataset.type===type||(type==='Team'&&isPlayerForAssessedTeam(r))) &&
+   (type==='Alle'||r.dataset.type===type) &&
    (age==='Alle'||normTeam(r.dataset.team).startsWith(normTeam(age)+'-')) &&
    (team==='Alle'||normTeam(r.dataset.team)===normTeam(team)) &&
-   (scout==='Alle'||r.dataset.scout===scout||(type==='Team'&&isPlayerForAssessedTeam(r))) &&
-   ((type==='Team'&&isPlayerForAssessedTeam(r))||r.dataset.season===season||(q&&historyNameSet.has(r.dataset.name))) &&
+   (scout==='Alle'||r.dataset.scout===scout) &&
+   (r.dataset.season===season||(q&&historyNameSet.has(r.dataset.name))) &&
    (!q||((r.dataset.search||[r.dataset.name,r.dataset.team,r.dataset.scout].join(' ')).toLowerCase().includes(q)));
  const playerRows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];
  let playerCount=0;
@@ -2150,3 +2151,7 @@ body.staff-filter-view .player-detail-host .panelhead h3:after{content:"Stafbeoo
 body.staff-filter-view #playerDetailEmpty{display:none!important}
 body.staff-filter-view #staffDetailPanel[hidden]{display:none!important}
 </style>
+/* Teamfilter toont uitsluitend teams; spelers staan in het aangeklikte teamdossier. */
+.team-linked-players{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.team-linked-players li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px}
+.team-linked-players li span{color:#718096}
