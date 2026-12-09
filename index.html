@@ -932,7 +932,7 @@ function applyAllFilters(){
   });
  const searchedNames=q?[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>String(r.dataset.name||'').toLowerCase().includes(q)).map(r=>r.dataset.name):[];
  const historyNameSet=new Set(searchedNames);
- const matches=(r)=> (document.body.dataset.activePage!=='development' || (r.dataset.type==='Speler' && String(r.dataset.headAdvice||'').split(' | ').some(value=>['speler met potentie','talent','top talent'].includes(value.trim().toLocaleLowerCase('nl-NL'))))) && (type==='Alle'||r.dataset.type===type) &&
+ const matches=(r)=> (document.body.dataset.activePage!=='development' || (type==='Keeper' ? r.dataset.type==='Keeper' : (r.dataset.type==='Speler' && String(r.dataset.headAdvice||'').split(' | ').some(value=>['speler met potentie','talent','top talent'].includes(value.trim().toLocaleLowerCase('nl-NL')))))) && (type==='Alle'||r.dataset.type===type) &&
    (age==='Alle'||r.dataset.team.startsWith(age+'-')) &&
    (team==='Alle'||r.dataset.team===team) &&
    (scout==='Alle'||r.dataset.scout===scout) &&
@@ -967,25 +967,26 @@ function applyAllFilters(){
 function enforceTalentDevelopmentFilter(){
  if(document.body.dataset.activePage!=='development')return;
  const allowed=new Set(['speler met potentie','talent','top talent']);
+ const selectedType=document.getElementById('type')?.value||'Alle';
  const rows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];
  let count=0;
  rows.forEach(row=>{
   const rawAdvice=String(row.getAttribute('data-head-advice')||row.dataset.headAdvice||'').trim();
-  const show=row.dataset.type==='Speler'&&rawAdvice.split(' | ').some(value=>allowed.has(value.trim().toLocaleLowerCase('nl-NL')));
-  // De mobiele lijst toont vijf kolommen. Gebruik de zichtbare laatste kolom
-  // voor het hoofdscoutadvies; toon hier nooit de automatische talentstatus.
+  const isKeeper=row.dataset.type==='Keeper';
+  const hasPlayerTalent=row.dataset.type==='Speler'&&rawAdvice.split(' | ').some(value=>allowed.has(value.trim().toLocaleLowerCase('nl-NL')));
+  const show=selectedType==='Keeper'?isKeeper:(selectedType==='Speler'?hasPlayerTalent:(selectedType==='Alle'?(hasPlayerTalent||isKeeper):false));
   let displayCell=row.querySelector('.head-advice-cell');
   if(!displayCell)displayCell=row.lastElementChild;
   if(displayCell){
-   displayCell.textContent=rawAdvice||'Nog geen advies';
+   displayCell.textContent=isKeeper?(rawAdvice||'Keeperbeoordeling'):(rawAdvice||'Nog geen advies');
    displayCell.className='head-advice-display-cell';
   }
   row.hidden=!show;row.style.display=show?'':'none';
   if(show)count++;
  });
  const empty=document.querySelector('#rows .empty-result');
- if(empty){empty.hidden=count!==0;empty.style.display=count?'none':'';if(!count)empty.querySelector('td').textContent='Geen spelers met advies Speler met potentie, Talent of Top talent gevonden.';}
- const countEl=document.getElementById('count');if(countEl)countEl.textContent=count+' talentontwikkelspelers';
+ if(empty){empty.hidden=count!==0;empty.style.display=count?'none':'';if(!count)empty.querySelector('td').textContent=selectedType==='Keeper'?'Geen keeperbeoordelingen gevonden.':'Geen beoordelingen gevonden met deze filters.';}
+ const countEl=document.getElementById('count');if(countEl)countEl.textContent=count+(selectedType==='Keeper'?' keeperbeoordelingen':' talentontwikkelbeoordelingen');
 }
 function syncTeamOptions(){
  const age=document.getElementById('ageCategory').value;
