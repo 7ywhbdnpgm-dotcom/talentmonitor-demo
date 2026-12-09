@@ -990,7 +990,11 @@ function applyAllFilters(){
  playerRows.forEach(r=>{const ok=matches(r);r.hidden=!ok;r.style.display=ok?'':'none';if(ok)playerCount++;});
  let playerEmpty=document.querySelector('#rows .empty-result');
  if(!playerCount){if(!playerEmpty){playerEmpty=document.createElement('tr');playerEmpty.className='empty-result';playerEmpty.innerHTML='<td colspan="6" style="text-align:center;padding:22px;color:#718096"></td>';document.getElementById('rows').appendChild(playerEmpty);}playerEmpty.hidden=false;playerEmpty.style.display='';playerEmpty.querySelector('td').textContent='Geen spelersbeoordelingen gevonden met deze filters.';}else if(playerEmpty){playerEmpty.hidden=true;playerEmpty.style.display='none';}
- const isStaffView=type==='Staf';document.body.classList.toggle('staff-filter-view',isStaffView);const firstHeader=document.querySelector('.lower>.panel:first-child thead th');if(firstHeader)firstHeader.textContent=isStaffView?'STAF / TRAINER':'SPELER';const reviewTitle=document.getElementById('reviewListTitle');if(reviewTitle)reviewTitle.textContent=isStaffView?'Stafbeoordelingen':type==='Team'?'Teambeoordelingen':type==='Keeper'?'Keeperbeoordelingen':'Spelersbeoordelingen';document.getElementById('count').textContent=playerCount+(isStaffView?' stafbeoordelingen':type==='Team'?' teambeoordelingen':type==='Keeper'?' keeperbeoordelingen':' spelersbeoordelingen');
+ const isStaffView=type==='Staf';document.body.classList.toggle('staff-filter-view',isStaffView);
+ const firstHeader=document.querySelector('.lower>.panel:first-child thead th');
+ if(firstHeader)firstHeader.textContent=type==='Team'?'TEAM':isStaffView?'STAF / TRAINER':'SPELER';
+ const mobileBack=document.getElementById('mobileBack');
+ if(mobileBack)mobileBack.textContent=type==='Team'?'← Terug naar teams':'← Terug naar namen';const reviewTitle=document.getElementById('reviewListTitle');if(reviewTitle)reviewTitle.textContent=isStaffView?'Stafbeoordelingen':type==='Team'?'Teambeoordelingen':type==='Keeper'?'Keeperbeoordelingen':'Spelersbeoordelingen';document.getElementById('count').textContent=playerCount+(isStaffView?' stafbeoordelingen':type==='Team'?' teambeoordelingen':type==='Keeper'?' keeperbeoordelingen':' spelersbeoordelingen');
  // Verberg het spelersdossier alleen wanneer de huidige selectie niet meer
  // binnen de actieve filters valt. Een klik op een speler blijft dus zichtbaar.
  const selectedRow=document.querySelector('#rows tr.selected:not(.empty-result)');
