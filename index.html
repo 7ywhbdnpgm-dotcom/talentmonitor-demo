@@ -990,10 +990,12 @@ function applyAllFilters(){
   });
  const searchedNames=q?[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>String(r.dataset.name||'').toLowerCase().includes(q)).map(r=>r.dataset.name):[];
  const historyNameSet=new Set(searchedNames);
- const matches=(r)=> (document.body.dataset.activePage!=='development' || (type==='Keeper' ? r.dataset.type==='Keeper' : (r.dataset.type==='Speler' && String(r.dataset.headAdvice||'').split(' | ').some(value=>['speler met potentie','talent','top talent'].includes(value.trim().toLocaleLowerCase('nl-NL')))))) && (type==='Alle'||r.dataset.type===type) &&
+ const hasTeamAssessment=(teamName,seasonName)=>playerRows.some(candidate=>candidate.dataset.type==='Team'&&candidate.dataset.team===teamName&&candidate.dataset.season===seasonName&&candidate.dataset.assessment);
+ const matches=(r)=> (document.body.dataset.activePage!=='development' || (type==='Keeper' ? r.dataset.type==='Keeper' : (r.dataset.type==='Speler' && String(r.dataset.headAdvice||'').split(' | ').some(value=>['speler met potentie','talent','top talent'].includes(value.trim().toLocaleLowerCase('nl-NL')))))) &&
+   (type==='Alle'||r.dataset.type===type||(type==='Team'&&['Speler','Keeper'].includes(r.dataset.type)&&hasTeamAssessment(r.dataset.team,r.dataset.season))) &&
    (age==='Alle'||r.dataset.team.startsWith(age+'-')) &&
    (team==='Alle'||r.dataset.team===team) &&
-   (scout==='Alle'||r.dataset.scout===scout) &&
+   (scout==='Alle'||r.dataset.scout===scout|| (type==='Team'&&['Speler','Keeper'].includes(r.dataset.type))) &&
    (r.dataset.season===season || (q && historyNameSet.has(r.dataset.name))) &&
    (!q||((r.dataset.search||[r.dataset.name,r.dataset.team,r.dataset.scout].join(' ')).toLowerCase().includes(q)));
  const playerRows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];
@@ -1005,7 +1007,7 @@ function applyAllFilters(){
  const firstHeader=document.querySelector('.lower>.panel:first-child thead th');
  if(firstHeader)firstHeader.textContent=type==='Team'?'TEAM':isStaffView?'STAF / TRAINER':'SPELER';
  const mobileBack=document.getElementById('mobileBack');
- if(mobileBack)mobileBack.textContent=type==='Team'?'← Terug naar teams':'← Terug naar namen';const reviewTitle=document.getElementById('reviewListTitle');if(reviewTitle)reviewTitle.textContent=isStaffView?'Stafbeoordelingen':type==='Team'?'Teambeoordelingen':type==='Keeper'?'Keeperbeoordelingen':'Spelersbeoordelingen';document.getElementById('count').textContent=playerCount+(isStaffView?' stafbeoordelingen':type==='Team'?' teambeoordelingen':type==='Keeper'?' keeperbeoordelingen':' spelersbeoordelingen');
+ if(mobileBack)mobileBack.textContent=type==='Team'?'← Terug naar teams':'← Terug naar namen';const reviewTitle=document.getElementById('reviewListTitle');if(reviewTitle)reviewTitle.textContent=isStaffView?'Stafbeoordelingen':type==='Team'?'Teambeoordelingen':type==='Keeper'?'Keeperbeoordelingen':'Spelersbeoordelingen';document.getElementById('count').textContent=playerCount+(isStaffView?' stafbeoordelingen':type==='Team'?' team- en spelersbeoordelingen':type==='Keeper'?' keeperbeoordelingen':' spelersbeoordelingen');
  // Verberg het spelersdossier alleen wanneer de huidige selectie niet meer
  // binnen de actieve filters valt. Een klik op een speler blijft dus zichtbaar.
  const selectedRow=document.querySelector('#rows tr.selected:not(.empty-result)');
