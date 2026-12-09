@@ -1180,11 +1180,8 @@ async function saveDevelopmentImage(previewOnly=false){
   {label:'MENTALITEIT',value:scoreFrom('metricMentaliteit')}
  ];
  const scoreColor=v=>v>=4?C.green:v===3?C.lime:v===2?C.orange:C.red;
- // Door de club aangeleverde achtergrond voor de PDF-kaart.
- let bgLoaded=false;
- try{const bg=new Image();bg.src='./parkhout_pdf_bg.jpg';await new Promise((resolve,reject)=>{bg.onload=resolve;bg.onerror=reject;});ctx.drawImage(bg,0,0,W,H);bgLoaded=true;}catch(e){}
- if(!bgLoaded){ctx.fillStyle='#061b43';ctx.fillRect(0,0,W,H);}
- ctx.fillStyle='rgba(2,13,35,.38)';ctx.fillRect(0,0,W,H);
+ // Terug naar de rustige, goed leesbare donkerblauwe PDF-achtergrond.
+ const pdfBg=ctx.createLinearGradient(0,0,0,H);pdfBg.addColorStop(0,'#123b70');pdfBg.addColorStop(.42,'#071d42');pdfBg.addColorStop(1,'#020b20');ctx.fillStyle=pdfBg;ctx.fillRect(0,0,W,H);
  ctx.fillStyle='#d71935';ctx.fillRect(0,0,W,18);ctx.fillStyle='#ffffff';ctx.fillRect(0,18,W,7);
  text('SV PARKHOUT  ·  PARKYSCOUT',margin,62,27,C.white,'bold');
  text('SPELERSONTWIKKELING',margin,112,22,'#f02a43','bold');
@@ -1664,6 +1661,28 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 @media(max-width:380px){
  .pscard-scores{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pscard-scores>div>strong{min-width:30px;font-size:22px}
+}
+
+
+/* PS Card leesbaarheid: titel en clublogo vrijhouden, scoretegel compacter */
+.pscard-emblem{height:170px!important;margin:8px auto 10px!important}
+.ps-card-logo img{width:66%!important;max-width:245px!important;max-height:150px!important;margin:0 auto!important;object-fit:contain!important}
+.pscard-average{top:116px!important;left:8px!important;width:116px!important;min-width:0!important;padding:5px 7px!important;z-index:4}
+.pscard-average small{font-size:8px!important}
+.pscard-average strong{font-size:29px!important;line-height:1!important}
+.pscard-average b{font-size:10px!important;padding:4px 3px!important}
+.pscard-heading{position:relative;z-index:2;font-size:26px!important;letter-spacing:1.6px!important}
+.pscard-sub{position:relative;z-index:2;font-size:10px!important}
+.pscard-stars{margin:0 0 8px!important;font-size:20px!important}
+@media(max-width:540px){
+ .pscard-emblem{height:145px!important;margin:5px auto 8px!important}
+ .ps-card-logo img{width:65%!important;max-width:205px!important;max-height:128px!important}
+ .pscard-average{top:104px!important;left:7px!important;width:104px!important;padding:4px 6px!important}
+ .pscard-average small{font-size:7px!important}
+ .pscard-average strong{font-size:25px!important}
+ .pscard-average b{font-size:9px!important;padding:3px 2px!important}
+ .pscard-heading{font-size:23px!important}
+ .pscard-sub{font-size:9px!important}
 }
 
 </style>
