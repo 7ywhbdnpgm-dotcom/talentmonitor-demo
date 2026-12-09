@@ -1097,14 +1097,57 @@ function openStafForm(){
  panel.hidden=false;panel.style.display='';panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function closeStafForm(){const panel=document.getElementById('stafEntry');panel.hidden=true;panel.style.display='none';}
+function classifyStaffAssessment(data){
+ const negative=['Onvoldoende','Zorgwekkend'].includes(data.attitude) ||
+  String(data.positiveCoaching||'').includes('negatieve of afkeurende') ||
+  String(data.playerInteraction||'').startsWith('Onvoldoende') ||
+  String(data.tcFollowUp||'').startsWith('Ja');
+ return negative?'Negatief':'Positief';
+}
+function createStaffDashboardRow(data){
+ const status=data.status||classifyStaffAssessment(data),date=data.visitDate||'';
+ const row=document.createElement('tr');
+ Object.assign(row.dataset,{type:'Staf',visitDate:date,season:data.season||'2026-2027',team:data.team||'',age:String(data.team||'').split('-')[0],scout:data.scout||'',name:data.staffName||'Teamstaf',status,headAdvice:status,attitude:data.attitude||'',positiveCoaching:data.positiveCoaching||'',playerInteraction:data.playerInteraction||'',tcFollowUp:data.tcFollowUp||'',notes:data.notes||'',search:[data.staffName,data.team,data.scout,'staf',status].join(' ').toLowerCase()});
+ const dateText=date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—';
+ row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td>—</td><td><span class="score-main">—</span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
+ row.querySelector('.name').textContent=data.staffName||'Teamstaf';row.cells[1].textContent=data.team||'—';row.cells[2].textContent=dateText;row.cells[5].textContent=status;
+ const pill=row.querySelector('.pill');pill.textContent=status;pill.className='pill '+(status==='Positief'?'staff-positive':'staff-negative');
+ row.addEventListener('click',()=>{document.querySelectorAll('#rows tr').forEach(x=>x.classList.remove('selected'));row.classList.add('selected');});
+ return row;
+}
+function createStaffSubmissionRow(data){
+ const body=document.getElementById('submissionRows');if(!body)return;
+ const status=data.status||classifyStaffAssessment(data),date=data.visitDate||'';
+ const duplicate=[...body.querySelectorAll('tr[data-type="Staf"]')].some(r=>r.dataset.name===(data.staffName||'')&&r.dataset.team===(data.team||'')&&r.dataset.visitDate===date&&r.dataset.scout===(data.scout||''));
+ if(duplicate)return;
+ const formId=data.formId||('ST-'+String(Date.now()).slice(-6));
+ const dateText=date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—';
+ const tr=document.createElement('tr');Object.assign(tr.dataset,{type:'Staf',team:data.team||'',scout:data.scout||'',name:data.staffName||'Teamstaf',visitDate:date,season:data.season||'2026-2027',score:'—',status,search:[formId,data.staffName,data.team,data.scout,'staf',status].join(' ').toLowerCase()});
+ tr.innerHTML='<td class="form-id"></td><td></td><td><span class="type-chip">Staf</span></td><td></td><td></td><td></td><td>—</td><td><span class="pill"></span></td>';
+ tr.cells[0].textContent=formId;tr.cells[1].textContent=dateText;tr.cells[3].textContent=data.team||'—';tr.cells[4].textContent=data.staffName||'Teamstaf';tr.cells[5].textContent=data.scout||'—';
+ const pill=tr.querySelector('.pill');pill.textContent=status;pill.className='pill '+(status==='Positief'?'staff-positive':'staff-negative');body.prepend(tr);
+}
+function addStaffAssessment(data){
+ data.type='Staf';data.status=data.status||classifyStaffAssessment(data);
+ const tbody=document.getElementById('rows');
+ const duplicate=[...tbody.querySelectorAll('tr[data-type="Staf"]')].some(r=>r.dataset.name===(data.staffName||'')&&r.dataset.team===(data.team||'')&&r.dataset.visitDate===(data.visitDate||'')&&r.dataset.scout===(data.scout||''));
+ if(!duplicate)tbody.prepend(createStaffDashboardRow(data));
+ createStaffSubmissionRow(data);
+}
+function restoreStafAssessments(){
+ try{const saved=JSON.parse(localStorage.getItem(stafStorageKey)||'[]');if(Array.isArray(saved))saved.forEach(addStaffAssessment);}catch(error){console.warn('Stafbeoordelingen konden niet worden hersteld',error);}
+}
 document.getElementById('newStafForm').addEventListener('submit',function(e){
  e.preventDefault();const form=this,data=Object.fromEntries(new FormData(form).entries());
- data.type='Staf';data.createdAt=new Date().toISOString();
+ const d=new Date(data.visitDate+'T12:00:00'),year=d.getFullYear(),month=d.getMonth()+1,start=month>=7?year:year-1;
+ data.season=start+'-'+(start+1);data.type='Staf';data.status=classifyStaffAssessment(data);data.createdAt=new Date().toISOString();data.formId='ST-'+String(Date.now()).slice(-6);
  try{const saved=JSON.parse(localStorage.getItem(stafStorageKey)||'[]');saved.push(data);localStorage.setItem(stafStorageKey,JSON.stringify(saved));}
  catch(error){alert('Opslaan is niet gelukt. Controleer de opslagruimte van de browser.');return;}
- alert('Stafbeoordeling opgeslagen op dit apparaat.');
+ addStaffAssessment(data);applyAllFilters();
+ alert('Stafbeoordeling opgeslagen en toegevoegd aan Beoordelingen.');
  form.reset();closeStafForm();
 });
+restoreStafAssessments();
 function openKeeperForm(){const p=document.getElementById('keeperEntry');const date=p.querySelector('input[name="visitDate"]');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);p.hidden=false;p.style.display='';p.scrollIntoView({behavior:'smooth',block:'start'});}
 function closeKeeperForm(){const p=document.getElementById('keeperEntry');p.hidden=true;p.style.display='none';}
 const keeperStorageKey='parkhout_keeper_assessments_v1';
