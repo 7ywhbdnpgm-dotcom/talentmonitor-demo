@@ -2066,4 +2066,17 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 </style><style>
 body.staff-filter-view .lower>.panel:first-child thead th:nth-child(4),body.staff-filter-view .lower>.panel:first-child thead th:nth-child(5),body.staff-filter-view .lower>.panel:first-child thead th:nth-child(6),
 body.staff-filter-view #rows td:nth-child(4),body.staff-filter-view #rows td:nth-child(5),body.staff-filter-view #rows td:nth-child(6){display:none!important}
+</style><style>
+/* Staf heeft een eigen dossier; spelersscores en PS Card zijn dan niet van toepassing. */
+body.staff-filter-view #selectedPlayerMetrics,
+body.staff-filter-view #playerCard,
+body.staff-filter-view #playerHistory,
+body.staff-filter-view #developmentDossier,
+body.staff-filter-view #pcRadar,
+body.staff-filter-view .pc-radar,
+body.staff-filter-view .pscard-art{display:none!important}
+body.staff-filter-view .player-detail-host .panelhead h3{font-size:0}
+body.staff-filter-view .player-detail-host .panelhead h3:after{content:"Stafbeoordeling";font-size:20px}
+body.staff-filter-view #playerDetailEmpty{display:none!important}
+body.staff-filter-view #staffDetailPanel[hidden]{display:none!important}
 </style>
