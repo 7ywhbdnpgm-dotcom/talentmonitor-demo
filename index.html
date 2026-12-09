@@ -1578,14 +1578,16 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  if(!tbody||!form||!teamSelect||!filterTeam)return;
  const teams=[...filterTeam.options].map(o=>o.value).filter(v=>v&&v!=='Alle');
  teams.forEach(team=>{const option=document.createElement('option');option.value=team;option.textContent=team;teamSelect.appendChild(option);});
- function readSaved(){try{return JSON.parse(localStorage.getItem(storeKey)||'[]');}catch(e){return[];}}
- function writeSaved(items){try{localStorage.setItem(storeKey,JSON.stringify(items));}catch(e){alert('Opslaan in deze browser is niet gelukt. Controleer de browserinstellingen.');}}
- // Eenmalige testbeoordeling voor O17-1, zodat de melding 'team al bezocht' direct getest kan worden.
- const initialItems=readSaved();
- if(!initialItems.some(item=>item.team==='O17-1')){
-  initialItems.push({id:'TM-TEST-O17-1',team:'O17-1',visitDate:'2026-12-09',scout:'Testbeoordeling',assessment:'Teambeoordeling',notes:'Voorbeeldregistratie om de herbezoek-pop-up te testen.'});
-  writeSaved(initialItems);
+ function readSaved(){
+  try{
+   const items=JSON.parse(localStorage.getItem(storeKey)||'[]');
+   // Verwijder de oude fictieve testbeoordeling; alleen echte ingediende teamformulieren tellen.
+   const actual=Array.isArray(items)?items.filter(item=>item&&item.id!=='TM-TEST-O17-1'&&item.team&&item.visitDate&&item.scout&&item.assessment):[];
+   if(Array.isArray(items)&&actual.length!==items.length)localStorage.setItem(storeKey,JSON.stringify(actual));
+   return actual;
+  }catch(e){return[];}
  }
+ function writeSaved(items){try{localStorage.setItem(storeKey,JSON.stringify(items));}catch(e){alert('Opslaan in deze browser is niet gelukt. Controleer de browserinstellingen.');}}
  function dateLabel(value){if(!value)return'—';const p=value.split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:value;}
  function addSubmissionRow(item){
   if(tbody.querySelector('[data-team-entry-id="'+item.id+'"]'))return;
@@ -1599,10 +1601,9 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  const assessmentSelect=document.getElementById('teamAssessmentType');
  let promptedTeam='';
  function visitsFor(team){
-  const saved=readSaved().filter(x=>x.team===team);
-  const fromTable=[...tbody.querySelectorAll('tr[data-type="Team"]')].map(row=>({id:row.dataset.teamEntryId||row.cells[0]?.textContent,team:row.dataset.team,assessment:row.cells[4]?.textContent||'',visitDate:row.dataset.visitDate||''})).filter(x=>x.team===team);
-  const unique=new Map();[...saved,...fromTable].forEach(x=>unique.set(x.id||[x.team,x.visitDate,x.assessment].join('|'),x));
-  return [...unique.values()];
+  // De herhaalwaarschuwing baseert zich uitsluitend op daadwerkelijk opgeslagen teamformulieren.
+  // Een spelerformulier of andere dashboardregel mag nooit als teambezoek meetellen.
+  return readSaved().filter(x=>x.team===team&&x.id!=='TM-TEST-O17-1'&&x.visitDate&&x.scout&&x.assessment);
  }
  function showRepeatChoice(team,visits){
   const previous=visits.slice().sort((a,b)=>String(b.visitDate||'').localeCompare(String(a.visitDate||'')))[0];
