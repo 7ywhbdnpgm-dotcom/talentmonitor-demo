@@ -1286,7 +1286,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  function dateLabel(value){if(!value)return'—';const p=value.split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:value;}
  function addSubmissionRow(item){
   if(tbody.querySelector('[data-team-entry-id="'+item.id+'"]'))return;
-  const tr=document.createElement('tr');tr.dataset.type='Team';tr.dataset.team=item.team;tr.dataset.scout=item.scout;tr.dataset.name=item.team+' · '+item.assessment;tr.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();tr.dataset.teamEntryId=item.id;
+  const dateObj=new Date(item.visitDate+'T12:00:00');const seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1;const season=seasonStart+'-'+(seasonStart+1);const tr=document.createElement('tr');tr.dataset.visitDate=item.visitDate;tr.dataset.season=season;tr.dataset.type='Team';tr.dataset.team=item.team;tr.dataset.scout=item.scout;tr.dataset.name=item.team+' · '+item.assessment;tr.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();tr.dataset.teamEntryId=item.id;
   const cells=[item.id,dateLabel(item.visitDate),'Team',item.team,item.team+' · '+item.assessment,item.scout,'—','Ingediend'];
   cells.forEach((value,index)=>{const td=document.createElement('td');td.textContent=value;if(index===0)td.className='form-id';if(index===2){td.textContent='';const chip=document.createElement('span');chip.className='type-chip';chip.textContent='Team';td.appendChild(chip);}if(index===7){td.textContent='';const pill=document.createElement('span');pill.className='pill talent';pill.textContent='Ingediend';td.appendChild(pill);}tr.appendChild(td);});
   tbody.prepend(tr);
