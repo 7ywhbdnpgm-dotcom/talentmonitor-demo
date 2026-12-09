@@ -563,7 +563,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
             <strong id="psAverage">93</strong>
             <b id="psStatus">TALENT</b>
           </div>
-          <div class="pscard-stars">★ ★ ★</div>
+          <div class="pscard-stars" id="psStars">★★★</div>
           <div class="pscard-player">
             <strong id="psPlayerName">Alexandro la Gioia</strong>
             <div class="pscard-team"><span>TEAM</span><b id="psPlayerTeam">O13-1</b></div>
@@ -791,6 +791,8 @@ function showDetail(row){
  const psStatus=psAvg>=95?'TALENT++':psAvg>=90?'TALENT':psAvg>=85?'POTENTIEEL':psAvg>=75?'OP NIVEAU':'ONDER NIVEAU';
  setText('psAverage',psAvg);
  setText('psStatus',psStatus);
+ const starCount=psAvg>=90?4:psAvg>=81?3:psAvg>=71?2:psAvg>=60?1:0;
+ setText('psStars','★'.repeat(starCount));
  ['Snelheid','Techniek','Tactisch','Fysiek','Mentaliteit'].forEach(k=>{
    const val=Number(highest?.qualities?.[k.toLowerCase()])||psMap[Number(d[k.toLowerCase()])||1];
    const score=document.getElementById('ps'+k),bar=document.getElementById('psBar'+k);
@@ -1715,6 +1717,47 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  .pscard-average small{font-size:7px!important}
  .pscard-average strong{font-size:25px!important}
  .pscard-average b{font-size:9px!important}
+}
+
+
+/* PS Card: leesbaarheid en zichtbaarheid van alle vijf scores */
+.pscard-art{clip-path:none!important;border-radius:22px!important;padding:9px!important;overflow:visible!important}
+.pscard-inner{clip-path:none!important;border-radius:16px!important;min-height:0!important;height:auto!important;padding:18px 16px 24px!important;overflow:visible!important}
+.pscard-heading{display:block!important;position:relative!important;z-index:6!important;color:#fff!important;font-size:29px!important;line-height:1.2!important;text-align:center!important;margin:0 0 5px!important;padding:5px 0!important;letter-spacing:2px!important}
+.pscard-sub{display:block!important;position:relative!important;z-index:6!important;color:#fff!important;font-size:12px!important;line-height:1.3!important;text-align:center!important;margin:0 0 10px!important;letter-spacing:1.5px!important}
+.pscard-emblem{display:flex!important;height:142px!important;margin:0 auto 5px!important;overflow:visible!important}
+.ps-card-logo{display:flex!important;width:100%!important;align-items:center!important;justify-content:center!important}
+.ps-card-logo img{display:block!important;width:72%!important;max-width:230px!important;height:138px!important;max-height:138px!important;object-fit:contain!important}
+.pscard-average{position:relative!important;top:auto!important;left:auto!important;z-index:4!important;width:120px!important;min-width:0!important;margin:0 auto 7px!important;padding:5px 8px!important;text-align:center!important}
+.pscard-average small{font-size:8px!important}
+.pscard-average strong{font-size:27px!important;line-height:1.05!important}
+.pscard-average b{font-size:10px!important;padding:4px 3px!important}
+.pscard-stars{position:relative!important;z-index:3!important;margin:0 auto 10px!important;text-align:center!important;font-size:24px!important;letter-spacing:5px!important;min-height:28px}
+.pscard-player{position:relative!important;z-index:2!important;width:100%!important;box-sizing:border-box!important;overflow:visible!important;padding:10px 12px 14px!important}
+.pscard-scores{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 12px!important;width:100%!important;box-sizing:border-box!important}
+.pscard-scores>div{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important;overflow:visible!important}
+.pscard-scores>div>strong{display:block!important;flex:0 0 42px!important;min-width:42px!important;text-align:left!important;font-size:clamp(23px,6vw,32px)!important;line-height:1.1!important;color:#fff!important;white-space:nowrap!important;overflow:visible!important}
+.pscard-scores section{flex:1 1 auto!important;min-width:0!important;overflow:visible!important}
+.pscard-scores section>b{display:block!important;color:#ffc52c!important;font-size:13px!important}
+.pscard-scores i{display:block!important;width:100%!important;height:10px!important;overflow:hidden!important}
+.pscard-scores small{display:block!important;color:#fff!important;font-size:10px!important;white-space:normal!important;overflow:visible!important}
+.pscard-footer{display:block!important;text-align:center!important;color:#fff!important;margin-top:14px!important}
+@media(max-width:540px){
+ .pscard-art{padding:7px!important;border-radius:17px!important}
+ .pscard-inner{padding:14px 10px 18px!important;border-radius:12px!important}
+ .pscard-heading{font-size:25px!important}
+ .pscard-sub{font-size:10px!important}
+ .pscard-emblem{height:122px!important}
+ .ps-card-logo img{width:72%!important;height:118px!important;max-height:118px!important}
+ .pscard-average{width:108px!important;padding:4px 6px!important}
+ .pscard-average strong{font-size:24px!important}
+ .pscard-player{padding:8px 8px 12px!important}
+ .pscard-scores{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px 7px!important}
+ .pscard-scores>div{gap:5px!important}
+ .pscard-scores>div>strong{flex-basis:36px!important;min-width:36px!important;font-size:25px!important}
+ .pscard-scores section>b{font-size:12px!important}
+ .pscard-scores small{font-size:9px!important}
+ .pscard-footer{font-size:14px!important}
 }
 
 </style>
