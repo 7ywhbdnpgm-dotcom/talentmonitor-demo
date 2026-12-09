@@ -1438,13 +1438,25 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
      paint();controls.append(slider,value);row.append(title,controls);selected.appendChild(row);
     });
     if(!(saved[category]||[]).length){const empty=document.createElement('span');empty.className='dev-choice-placeholder';empty.textContent='Geen ontwikkelpunten geselecteerd';selected.appendChild(empty);}
+    const add=document.createElement('button');add.type='button';add.className='dev-add-point';add.textContent='+ Ontwikkelpunt toevoegen';
+    add.addEventListener('click',()=>{
+     options.hidden=false;
+     options.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=(saved[category]||[]).includes(input.value);});
+     add.hidden=true;
+     status.textContent='Selecteer één of meer extra ontwikkelpunten en klik daarna op Keuzes opslaan.';
+    });
+    selected.appendChild(add);
    }
   });
   updateOverall();
  }
  save.addEventListener('click',()=>{
   const data={},oldProgress=readProgress();
-  grid.querySelectorAll('.dev-point').forEach(card=>{data[card.dataset.devCategory]=[...card.querySelectorAll('.dev-choice-options input:checked')].map(x=>x.value)});
+  grid.querySelectorAll('.dev-point').forEach(card=>{
+   const category=card.dataset.devCategory,existing=readChoices()[category]||[];
+   const checked=[...card.querySelectorAll('.dev-choice-options input:checked')].map(x=>x.value);
+   data[category]=[...new Set([...existing,...checked])];
+  });
   try{
    localStorage.setItem(choiceKey(),JSON.stringify(data));
    const retained={};
@@ -1503,6 +1515,12 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 
 
 <style>
+/* Extra ontwikkelpunten toevoegen zonder bestaande voortgang te verliezen */
+.dev-add-point{justify-self:start;margin-top:8px;padding:9px 13px;border:1px dashed #1455a3;border-radius:9px;background:#edf4ff;color:#0b3470;font-size:12px;font-weight:800;cursor:pointer}
+.dev-add-point:hover{background:#dceaff}
+.dev-add-point[hidden]{display:none!important}
+#developmentDossier .dev-selected-list{grid-template-columns:1fr}
+#developmentDossier .dev-selected-list .dev-add-point{grid-column:1/-1}
 /* Professionele keuzevelden Talentontwikkeling */
 #developmentDossier .dev-point{
   padding:18px!important;
