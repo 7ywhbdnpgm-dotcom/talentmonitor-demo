@@ -452,6 +452,14 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
    <label>Datum bezoek<input type="date" name="visitDate" required></label>
    <label>Naam scout<input name="scout" required placeholder="Naam scout"></label>
    <label>Type beoordeling<select name="assessment" id="teamAssessmentType" required><option value="">Selecteer beoordeling</option><option>Teambeoordeling</option><option>Herbeoordeling</option><option>Team opnieuw bekeken</option><option>Vervolgbezoek</option></select></label>
+   <div class="team-assessment-fields">
+    <h4>Team beoordeling</h4>
+    <label>Voetbalkwaliteiten team<select name="footballQuality" required><option value="">Selecteer beoordeling</option><option>Uitstekend</option><option>Zeer goed</option><option>Goed</option><option>Gemiddeld</option><option>Onder niveau</option></select></label>
+    <label>Balans in het team<select name="teamBalance" required><option value="">Selecteer beoordeling</option><option>Zeer goed in balans</option><option>Goed in balans</option><option>Redelijk in balans</option><option>Onvoldoende balans</option><option>Sterk afhankelijk van enkele spelers</option></select></label>
+    <label>Spelintelligentie en samenspel<select name="gameIntelligence" required><option value="">Selecteer beoordeling</option><option>Uitstekend</option><option>Zeer goed</option><option>Goed</option><option>Gemiddeld</option><option>Onder niveau</option></select></label>
+    <label>Eindbeoordeling<select name="finalRating" required><option value="">Selecteer eindbeoordeling</option><option value="4">4 - Uitstekend</option><option value="3">3 - Goed</option><option value="2">2 - Voldoende</option><option value="1">1 - Matig</option></select></label>
+    <label>Heb je een opvallende speler gezien?<select name="notablePlayer" id="teamNotablePlayer" required><option value="">Selecteer</option><option value="Ja">Ja</option><option value="Nee">Nee</option></select></label>
+   </div>
    <label class="team-notes">Opmerkingen<textarea name="notes" rows="3" placeholder="Bijzonderheden of aandachtspunten (optioneel)"></textarea></label>
   </div>
   <div class="entry-actions"><button type="submit">Beoordeling opslaan</button></div>
@@ -1387,8 +1395,18 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  }
  window.openTeamForm=function(){const panel=document.getElementById('teamEntry');panel.hidden=false;panel.style.display='';const date=form.elements.visitDate;if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);panel.scrollIntoView({behavior:'smooth',block:'start'});};
  window.closeTeamForm=function(){const panel=document.getElementById('teamEntry');panel.hidden=true;panel.style.display='none';};
+
+ const notableSelect=document.getElementById('teamNotablePlayer');
+ notableSelect.addEventListener('change',()=>{
+  if(notableSelect.value!=='Ja')return;
+  const team=teamSelect.value;
+  const modal=document.createElement('div');modal.className='team-repeat-modal';modal.innerHTML='<div class="team-repeat-dialog" role="dialog" aria-modal="true"><h3>Opvallende speler gezien</h3><p>Je hebt aangegeven dat je een opvallende speler hebt gezien. Vul nu ook het spelersformulier in.</p><div class="team-repeat-actions"><button type="button" class="open-player-from-team">Vul spelersformulier in</button></div><button type="button" class="team-repeat-cancel">Later invullen</button></div>';
+  document.body.appendChild(modal);
+  modal.querySelector('.open-player-from-team').addEventListener('click',()=>{modal.remove();window.openPlayerForm();const playerTeam=document.querySelector('#newPlayerForm select[name="team"]');if(playerTeam&&team)playerTeam.value=team;});
+  modal.querySelector('.team-repeat-cancel').addEventListener('click',()=>modal.remove());
+ });
  form.addEventListener('submit',function(e){
-  e.preventDefault();const f=new FormData(form);const item={id:'TM-'+Date.now().toString().slice(-8),team:String(f.get('team')||''),visitDate:String(f.get('visitDate')||''),scout:String(f.get('scout')||'').trim(),assessment:String(f.get('assessment')||''),notes:String(f.get('notes')||'').trim()};
+  e.preventDefault();const f=new FormData(form);const item={id:'TM-'+Date.now().toString().slice(-8),team:String(f.get('team')||''),visitDate:String(f.get('visitDate')||''),scout:String(f.get('scout')||'').trim(),assessment:String(f.get('assessment')||''),footballQuality:String(f.get('footballQuality')||''),teamBalance:String(f.get('teamBalance')||''),gameIntelligence:String(f.get('gameIntelligence')||''),finalRating:String(f.get('finalRating')||''),notablePlayer:String(f.get('notablePlayer')||''),notes:String(f.get('notes')||'').trim()};
   if(!item.team||!item.visitDate||!item.scout||!item.assessment){alert('Vul alle verplichte velden in.');return;}
   const saved=readSaved();saved.push(item);writeSaved(saved);addSubmissionRow(item);refresh();form.reset();closeTeamForm();
   if(typeof applyAllFilters==='function')applyAllFilters();
@@ -1781,6 +1799,11 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 .team-repeat-actions button{border:0!important;border-radius:10px!important;padding:15px!important;background:#0b2b5b!important;color:#fff!important;font-weight:800!important;font-size:16px!important}
 .team-repeat-actions button+button{background:#d71935!important}
 .team-repeat-cancel{display:block!important;margin-left:auto!important;border:1px solid #cbd5e1!important;border-radius:9px!important;padding:10px 15px!important;background:#fff!important;color:#42526b!important}
+
+.team-assessment-fields{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:15px;border:1px solid #d71935;border-radius:12px;background:#f5f8fc}
+.team-assessment-fields h4{grid-column:1/-1;margin:0;color:#10294d;font-size:16px;text-transform:uppercase;letter-spacing:.5px}
+.team-assessment-fields label{min-width:0}
+@media(max-width:560px){.team-assessment-fields{grid-template-columns:1fr;padding:12px}}
 </style>
 
 
