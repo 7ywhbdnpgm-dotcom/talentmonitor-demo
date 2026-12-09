@@ -1194,10 +1194,10 @@ async function saveDevelopmentImage(previewOnly=false){
  text('PERSOONLIJK SPELERSPROFIEL',margin+18,274,16,C.white,'bold');
  // Advies als opvallende tegel
  const adviceX=margin,adviceY=332,adviceW=usable;
- rounded(adviceX,adviceY,adviceW,116,18,'#fff8df','#e3bd24',3);
- rounded(adviceX,adviceY,15,116,7,C.gold,null);
- text('ADVIES HOOFDSCOUT',adviceX+36,adviceY+38,21,C.navy,'bold');
- wrap(value('devHeadAdvice'),adviceX+36,adviceY+82,adviceW-70,32,31,'#8a5a00','bold',1);
+ rounded(adviceX,adviceY,adviceW,116,18,'rgba(3,15,39,.94)','#d71935',3);
+ rounded(adviceX,adviceY,15,116,7,'#d71935',null);
+ text('ADVIES HOOFDSCOUT',adviceX+36,adviceY+38,21,C.white,'bold');
+ wrap(value('devHeadAdvice'),adviceX+36,adviceY+82,adviceW-70,32,31,'#ef334b','bold',1);
  // PS CARD in plaats van de losse individuele scorebalken.
  const scoreY=490;
  text('PS CARD',margin,scoreY,34,C.white,'bold');
@@ -1224,31 +1224,31 @@ async function saveDevelopmentImage(previewOnly=false){
  text('SV PARKHOUT  ·  VIJF KWALITEITEN',margin+usable/2,scorePanelY+scorePanelH-25,15,C.white,'bold','center');
  // Ruimer Parkhout-paneel voor wapens en sterke punten
  const weaponY=scorePanelY+scorePanelH+18;
- rounded(margin,weaponY,usable,220,18,C.white,C.line,2);
- rounded(margin,weaponY,12,220,6,C.red,null);
- text('WAPENS / STERKE PUNTEN',margin+32,weaponY+46,25,C.navy,'bold');
- wrap(value('devWeapons'),margin+32,weaponY+94,usable-64,34,27,C.ink,'bold',4);
+ rounded(margin,weaponY,usable,220,18,'rgba(3,15,39,.94)','#d71935',2);
+ rounded(margin,weaponY,12,220,6,'#d71935',null);
+ text('WAPENS / STERKE PUNTEN',margin+32,weaponY+46,25,C.white,'bold');
+ wrap(value('devWeapons'),margin+32,weaponY+94,usable-64,34,27,C.white,'bold',4);
  // Ontwikkelpunten met de daadwerkelijk geselecteerde keuzes en afgevinkte voortgang.
- text('ONTWIKKELPUNTEN',margin,devY,29,C.navy,'bold');
- text('Geselecteerde ontwikkelpunten en voortgang per onderdeel',margin,devY+31,18,C.muted);
+ text('ONTWIKKELPUNTEN',margin,devY,29,C.white,'bold');
+ text('Geselecteerde ontwikkelpunten en voortgang per onderdeel',margin,devY+31,18,C.white);
  const devGap=16,colW=(usable-devGap)/2;
  areas.forEach((area,index)=>{
   const col=index%2,row=Math.floor(index/2),x=margin+col*(colW+devGap),yy=devStart+devRowOffsets[row],items=savedDev[area]||[],cardH=devRowHeights[row];
-  rounded(x,yy,colW,cardH,15,C.white,C.line,2);
-  rounded(x,yy,10,cardH,5,index%2?C.red:C.gold,null);
+  rounded(x,yy,colW,cardH,15,'rgba(3,15,39,.94)','#d71935',2);
+  rounded(x,yy,10,cardH,5,'#d71935',null);
   text(String(index+1).padStart(2,'0'),x+25,yy+32,16,C.red,'bold');
-  text(area.toUpperCase(),x+65,yy+33,20,C.navy,'bold');
+  text(area.toUpperCase(),x+65,yy+33,20,C.white,'bold');
   if(!items.length){
-   text('Geen ontwikkelpunten geselecteerd',x+25,yy+70,15,C.muted);
+   text('Geen ontwikkelpunten geselecteerd',x+25,yy+70,15,C.white);
   }else{
    const avg=items.reduce((sum,label)=>sum+progressValue(area,label),0)/items.length;
    text(Math.round(avg)+'% gemiddeld',x+colW-22,yy+32,13,progressColor(avg),'bold','right');
    let itemY=yy+62;
    items.forEach(label=>{
     const pct=progressValue(area,label),color=progressColor(pct);
-    const labelHeight=wrap(label,x+25,itemY,colW-105,18,14,C.ink,'bold',2);
+    const labelHeight=wrap(label,x+25,itemY,colW-105,18,14,C.white,'bold',2);
     const barX=x+25,barY=itemY+Math.max(8,labelHeight-2),barW=colW-105;
-    rounded(barX,barY,barW,9,5,'#e1e8f1',null);
+    rounded(barX,barY,barW,9,5,'#344b67',null);
     if(pct>0)rounded(barX,barY,barW*pct/100,9,5,color,null);
     text(pct+'%',x+colW-23,barY+9,13,color,'bold','right');
     itemY=barY+25;
@@ -1256,10 +1256,10 @@ async function saveDevelopmentImage(previewOnly=false){
   }
  });
  // Footerband
- ctx.fillStyle=C.navy;ctx.fillRect(0,footerY,W,72);
- ctx.fillStyle=C.gold;ctx.fillRect(0,footerY,W,8);
+ ctx.fillStyle='#06142e';ctx.fillRect(0,footerY,W,72);
+ ctx.fillStyle='#d71935';ctx.fillRect(0,footerY,W,8);
  text('HERKENNEN  •  ONTWIKKELEN  •  BEGELEIDEN  •  DOORSTROMEN',margin,footerY+45,20,C.white,'bold');
- text('SV PARKHOUT',W-margin,footerY+45,17,C.gold,'bold','right');
+ text('SV PARKHOUT',W-margin,footerY+45,17,'#ef334b','bold','right');
  const safeName=value('devPlayerName').replace(/[^a-z0-9 -]/gi,'').trim().replace(/ +/g,'_')||'Speler';
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
  if(!blob){alert('De afbeelding kon niet worden gemaakt. Probeer opnieuw.');return;}
