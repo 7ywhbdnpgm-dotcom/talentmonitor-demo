@@ -124,6 +124,31 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 .pscard-team,.pscard-position{flex-wrap:wrap}
 .pscard-position b{overflow-wrap:anywhere}
 .pscard-scores{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Definitieve PS Card: schildvorm en clubembleem, met vijf kwaliteiten */
+.pscard-art{max-width:390px;padding:10px;border-radius:0;clip-path:polygon(50% 0,61% 7%,77% 3%,91% 13%,100% 29%,96% 72%,86% 87%,50% 100%,14% 87%,4% 72%,0 29%,9% 13%,23% 3%,39% 7%);background:linear-gradient(135deg,#075be8 0%,#07152f 22%,#ed1737 48%,#07152f 72%,#075be8 100%);filter:drop-shadow(0 0 12px #e51d43)}
+.pscard-inner{clip-path:polygon(50% 0,61% 7%,77% 3%,91% 13%,100% 29%,96% 72%,86% 87%,50% 100%,14% 87%,4% 72%,0 29%,9% 13%,23% 3%,39% 7%);border-radius:0;min-height:650px;padding:20px 17px 34px;background-color:#06142e;background-blend-mode:normal}
+.pscard-heading{padding-top:8px;font-size:25px;letter-spacing:1.5px}
+.pscard-sub{font-size:11px;letter-spacing:1.5px}
+.pscard-emblem{display:flex!important;height:158px;margin:4px 0 8px;align-items:center;justify-content:center;overflow:visible}
+.ps-card-logo{display:block!important;width:100%;height:auto!important;min-height:0!important;max-width:100%;margin:0 auto;padding:0;overflow:visible!important}
+.ps-card-logo img{display:block;width:100%;max-height:155px;object-fit:contain;border-radius:0}
+.pscard-average{position:absolute;top:145px;left:13px;width:165px;min-width:0;margin:0;padding:8px 10px;z-index:3}
+.pscard-average strong{font-size:clamp(38px,8vw,48px)}
+.pscard-stars{position:relative;z-index:2;margin:0 0 10px}
+.pscard-player{position:relative;z-index:2;margin-top:0}
+.pscard-scores{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:540px){
+.pscard-art{max-width:100%;padding:8px}
+.pscard-inner{min-height:0;padding:17px 13px 30px}
+.pscard-emblem{height:138px;margin:2px 0 7px}
+.ps-card-logo img{max-height:135px}
+.pscard-average{top:128px;left:10px;width:145px;padding:6px 8px}
+.pscard-average strong{font-size:36px}
+.pscard-scores{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){.pscard-scores{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 @media(max-width:540px){
  .pscard-art{max-width:100%;box-sizing:border-box}
  .pscard-inner{padding:13px 10px 15px}
