@@ -435,7 +435,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 </section>
 <section class="kpis" id="dashboardKpis">
 <div class="card kpi-click" role="button" tabindex="0" data-kpi="teams"><small>Gescoute teams</small><div class="num">12</div><div class="sub">Unieke teams · klik voor namen</div></div>
-<div class="card kpi-click" role="button" tabindex="0" data-kpi="players"><small>Unieke spelers</small><div class="num">148</div><div class="sub">Spelers met beoordeling · klik voor namen</div></div>
+<div class="card kpi-click" role="button" tabindex="0" data-kpi="players"><small>Unieke spelers</small><div class="num" id="kpiPlayersCount">0</div><div class="sub">Unieke spelers met spelersbeoordeling · klik voor namen</div></div>
 <div class="card kpi-click" role="button" tabindex="0" data-kpi="standout"><small>Opvallende spelers</small><div class="num" id="kpiStandoutCount">0</div><div class="sub">Advies hoofdscout: Speler met potentie · klik voor namen</div></div>
 <div class="card kpi-click" role="button" tabindex="0" data-kpi="stages"><small>Gestarte stages</small><div class="num">7</div><div class="sub">Interne en externe trajecten · klik voor namen</div></div>
 <div class="card kpi-click" role="button" tabindex="0" data-kpi="talent"><small>Talent</small><div class="num" id="kpiTalentCount">0</div><div class="sub">Spelers met advies Talent · klik voor namen</div></div>
@@ -1083,9 +1083,11 @@ function hasExactStandoutAdvice(row){
  return String(row?.dataset?.headAdvice||'').trim().toLocaleLowerCase('nl-NL')==='speler met potentie';
 }
 function updateTalentKpiCounts(){
- const rows=uniquePlayerRows(getFilteredPlayerRows());
+ // De KPI Unieke spelers telt uitsluitend echte spelersbeoordelingen; teams, staf en keepers tellen niet mee.
+ const playerRows=uniquePlayerRows(getFilteredPlayerRows().filter(r=>r.dataset.type==='Speler'));
+ const playerCount=document.getElementById('kpiPlayersCount');if(playerCount)playerCount.textContent=playerRows.length;
  const counts={talent:0,potential:0,internalStage:0,bvoStage:0,standout:0};
- rows.forEach(r=>Object.keys(counts).forEach(k=>{if(k==='standout' ? hasExactStandoutAdvice(r) : classifyAdvice(r,k))counts[k]++;}));
+ playerRows.forEach(r=>Object.keys(counts).forEach(k=>{if(k==='standout' ? hasExactStandoutAdvice(r) : classifyAdvice(r,k))counts[k]++;}));
  const ids={talent:'kpiTalentCount',potential:'kpiPotentialCount',internalStage:'kpiInternalStageCount',bvoStage:'kpiBvoStageCount',standout:'kpiStandoutCount'};
  Object.entries(ids).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.textContent=counts[k];});
 }
@@ -1098,7 +1100,7 @@ function openKpiList(kind){
   items=[...new Set(visible.map(r=>r.dataset.team).filter(Boolean))].sort().map(v=>({name:v,meta:'Team',row:null}));
  }else{
   let matching=[];
-  if(kind==='players')matching=uniquePlayerRows(visible);
+  if(kind==='players')matching=uniquePlayerRows(visible.filter(r=>r.dataset.type==='Speler'));
   else if(kind==='standout')matching=uniquePlayerRows(visible.filter(hasExactStandoutAdvice));
   else if(kind==='stages')matching=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,'internalStage')||classifyAdvice(r,'bvoStage')));
   else matching=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,kind)));
