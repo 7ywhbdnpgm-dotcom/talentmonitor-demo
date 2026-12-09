@@ -453,9 +453,31 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 <div class="module"><div class="ico">👤</div><div><h4>Speler</h4><p>Spelersbeoordeling</p></div><button onclick="openPlayerForm()">Open</button></div>
 <div class="module"><div class="ico">👥</div><div><h4>Team</h4><p>Teambeoordeling</p></div><button type="button" onclick="openTeamForm()">Open</button></div>
 <div class="module"><div class="ico">🥅</div><div><h4>Keeper</h4><p>Keeperbeoordeling</p></div><button type="button" onclick="openKeeperForm()">Open</button></div>
-<div class="module"><div class="ico">🧑‍🏫</div><div><h4>Staf</h4><p>Beoordeling teamstaf</p></div><button onclick="alert('Staf formulier wordt later gekoppeld')">Open</button></div>
+<div class="module"><div class="ico">🧑‍🏫</div><div><h4>Staf</h4><p>Houding, gedrag en coaching</p></div><button type="button" onclick="openStafForm()">Open</button></div>
 </section>
 
+<section class="entry-panel" id="stafEntry" hidden>
+ <div class="entry-head"><div><h3>Stafbeoordeling</h3><p>Beoordeel de houding, het gedrag en de coaching van de teamstaf tijdens het scoutingbezoek.</p></div><button type="button" class="close-entry" onclick="closeStafForm()">Sluiten</button></div>
+ <form id="newStafForm">
+  <div class="entry-grid">
+   <label>Team<select name="team" id="stafAssessmentTeam" required><option value="">Selecteer team</option></select></label>
+   <label>Naam staflid / trainer<input name="staffName" required placeholder="Naam staflid of trainer"></label>
+   <label>Datum bezoek<input type="date" name="visitDate" required></label>
+   <label>Naam scout<input name="scout" required placeholder="Naam scout"></label>
+  </div>
+  <div class="team-assessment-fields staf-assessment-fields">
+   <h4>HOUDING, GEDRAG EN COACHING – SV PARKHOUT</h4>
+   <p class="team-assessment-intro">Beoordeel wat je tijdens de training of wedstrijd daadwerkelijk hebt waargenomen.</p>
+   <label>Houding en gedrag<select name="attitude" required><option value="">Selecteer beoordeling</option><option>Uitstekend</option><option>Goed</option><option>Voldoende</option><option>Onvoldoende</option><option>Zorgwekkend</option></select></label>
+   <label>Positief coachen<select name="positiveCoaching" required><option value="">Selecteer beoordeling</option><option>Stimuleert spelers op een positieve manier</option><option>Geeft opbouwende en duidelijke aanwijzingen</option><option>Benadrukt ontwikkeling en inzet</option><option>Coacht overwegend resultaatgericht</option><option>Gebruikt regelmatig negatieve of afkeurende coaching</option></select></label>
+   <label>Omgang met spelers<select name="playerInteraction" required><option value="">Selecteer beoordeling</option><option>Respectvol en motiverend</option><option>Betrokken en ondersteunend</option><option>Wisselend in benadering</option><option>Onvoldoende respectvol of ondersteunend</option></select></label>
+   <label>Moet de teamstaf door de TC worden aangesproken?<select name="tcFollowUp" required><option value="">Selecteer opvolging</option><option>Nee</option><option>Ja, aandachtspunt bespreken</option><option>Ja, formeel gesprek noodzakelijk</option></select></label>
+  </div>
+  <label class="wide-label">Opmerkingen / onderbouwing<textarea name="notes" rows="4" placeholder="Beschrijf concreet wat je hebt waargenomen en geef voorbeelden."></textarea></label>
+  <div class="entry-actions"><button type="submit">Stafbeoordeling opslaan</button></div>
+  <p class="entry-note">Invoer wordt op dit apparaat in de browser opgeslagen. Voor centrale opslag en delen met andere gebruikers is nog een databasekoppeling nodig.</p>
+ </form>
+</section>
 <section class="panel team-monitor" id="teamMonitor">
  <div class="panelhead"><div><h3>Teambeoordelingen</h3><small>Voortgang per team en aantal bezoeken</small></div></div>
  <div class="team-kpis">
@@ -1066,6 +1088,23 @@ document.querySelectorAll('#dashboardKpis [data-kpi]').forEach(card=>{card.addEv
 document.getElementById('closeKpiDrill')?.addEventListener('click',()=>{document.getElementById('kpiDrilldown').hidden=true;});
 
 
+const stafStorageKey='parkhout_staff_assessments_v1';
+function openStafForm(){
+ const panel=document.getElementById('stafEntry'),select=document.getElementById('stafAssessmentTeam');
+ const source=document.getElementById('teamAssessmentTeam')||document.getElementById('team');
+ if(select&&source){const current=select.value;select.innerHTML='<option value="">Selecteer team</option>';Array.from(source.options).forEach(o=>{if(o.value&&o.value!=='Alle'){const copy=o.cloneNode(true);select.appendChild(copy);}});if(current)select.value=current;}
+ const date=panel.querySelector('input[name="visitDate"]');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);
+ panel.hidden=false;panel.style.display='';panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeStafForm(){const panel=document.getElementById('stafEntry');panel.hidden=true;panel.style.display='none';}
+document.getElementById('newStafForm').addEventListener('submit',function(e){
+ e.preventDefault();const form=this,data=Object.fromEntries(new FormData(form).entries());
+ data.type='Staf';data.createdAt=new Date().toISOString();
+ try{const saved=JSON.parse(localStorage.getItem(stafStorageKey)||'[]');saved.push(data);localStorage.setItem(stafStorageKey,JSON.stringify(saved));}
+ catch(error){alert('Opslaan is niet gelukt. Controleer de opslagruimte van de browser.');return;}
+ alert('Stafbeoordeling opgeslagen op dit apparaat.');
+ form.reset();closeStafForm();
+});
 function openKeeperForm(){const p=document.getElementById('keeperEntry');const date=p.querySelector('input[name="visitDate"]');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);p.hidden=false;p.style.display='';p.scrollIntoView({behavior:'smooth',block:'start'});}
 function closeKeeperForm(){const p=document.getElementById('keeperEntry');p.hidden=true;p.style.display='none';}
 const keeperStorageKey='parkhout_keeper_assessments_v1';
