@@ -797,7 +797,7 @@ function applyAllFilters(){
    const dateText=r.cells[1]?.textContent||'';
    const parts=dateText.split('-');
    const year=parts.length===3?Number(parts[2]):2026;
-   r.dataset.season=year<=2027?'2026-2027':'2027-2028';
+   r.dataset.season=year<=2026?'2026-2027':'2027-2028';
   }
  });
  const type=document.getElementById('type').value;
