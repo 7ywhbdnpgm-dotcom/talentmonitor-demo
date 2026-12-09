@@ -451,7 +451,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
    <label>Team<select name="team" id="teamAssessmentTeam" required><option value="">Selecteer team</option></select></label>
    <label>Datum bezoek<input type="date" name="visitDate" required></label>
    <label>Naam scout<input name="scout" required placeholder="Naam scout"></label>
-   <label>Type beoordeling<select name="assessment" required><option value="">Selecteer beoordeling</option><option>Teambeoordeling</option><option>Herbeoordeling</option><option>Vervolgbezoek</option></select></label>
+   <label>Type beoordeling<select name="assessment" id="teamAssessmentType" required><option value="">Selecteer beoordeling</option><option>Teambeoordeling</option><option>Herbeoordeling</option><option>Team opnieuw bekeken</option><option>Vervolgbezoek</option></select></label>
    <label class="team-notes">Opmerkingen<textarea name="notes" rows="3" placeholder="Bijzonderheden of aandachtspunten (optioneel)"></textarea></label>
   </div>
   <div class="entry-actions"><button type="submit">Beoordeling opslaan</button></div>
@@ -1336,6 +1336,29 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   cells.forEach((value,index)=>{const td=document.createElement('td');td.textContent=value;if(index===0)td.className='form-id';if(index===2){td.textContent='';const chip=document.createElement('span');chip.className='type-chip';chip.textContent='Team';td.appendChild(chip);}if(index===7){td.textContent='';const pill=document.createElement('span');pill.className='pill talent';pill.textContent='Ingediend';td.appendChild(pill);}tr.appendChild(td);});
   tbody.prepend(tr);
  }
+
+ // Bij een eerder bezocht team krijgt de scout eerst een duidelijke keuze.
+ const assessmentSelect=document.getElementById('teamAssessmentType');
+ let promptedTeam='';
+ function visitsFor(team){
+  const saved=readSaved().filter(x=>x.team===team);
+  const fromTable=[...tbody.querySelectorAll('tr[data-type="Team"]')].map(row=>({id:row.dataset.teamEntryId||row.cells[0]?.textContent,team:row.dataset.team,assessment:row.cells[4]?.textContent||'',visitDate:row.dataset.visitDate||''})).filter(x=>x.team===team);
+  const unique=new Map();[...saved,...fromTable].forEach(x=>unique.set(x.id||[x.team,x.visitDate,x.assessment].join('|'),x));
+  return [...unique.values()];
+ }
+ function showRepeatChoice(team,visits){
+  const previous=visits.slice().sort((a,b)=>String(b.visitDate||'').localeCompare(String(a.visitDate||'')))[0];
+  const modal=document.createElement('div');modal.className='team-repeat-modal';modal.innerHTML='<div class="team-repeat-dialog" role="dialog" aria-modal="true" aria-labelledby="teamRepeatTitle"><h3 id="teamRepeatTitle">Dit team is al eerder bezocht</h3><p><strong>'+team.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</strong> heeft al '+visits.length+' geregistreerd(e) bezoek(en).'+(previous&&previous.visitDate?' Laatste bezoek: '+dateLabel(previous.visitDate)+'.':'')+'</p><p>Wat voor beoordeling wil je registreren?</p><div class="team-repeat-actions"><button type="button" data-choice="Herbeoordeling">Herbeoordeling</button><button type="button" data-choice="Team opnieuw bekeken">Team opnieuw bekeken</button></div><button type="button" class="team-repeat-cancel">Annuleren</button></div>';
+  document.body.appendChild(modal);
+  modal.querySelectorAll('[data-choice]').forEach(btn=>btn.addEventListener('click',()=>{assessmentSelect.value=btn.dataset.choice;modal.remove();promptedTeam=team;}));
+  modal.querySelector('.team-repeat-cancel').addEventListener('click',()=>{modal.remove();teamSelect.value='';assessmentSelect.value='';promptedTeam='';});
+ }
+ teamSelect.addEventListener('change',()=>{
+  const team=teamSelect.value;if(!team){promptedTeam='';return;}
+  const visits=visitsFor(team);
+  if(visits.length){promptedTeam='';assessmentSelect.value='';showRepeatChoice(team,visits);}
+  else{promptedTeam=team;assessmentSelect.value='Teambeoordeling';}
+ });
  function refresh(){
   const saved=readSaved();saved.forEach(addSubmissionRow);
   const rows=[...tbody.querySelectorAll('tr[data-type="Team"]')];
@@ -1741,6 +1764,17 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  .pscard-footer{font-size:14px!important}
 }
 
+
+<style>
+.team-repeat-modal{position:fixed;inset:0;z-index:99999;background:rgba(3,12,30,.76);display:flex;align-items:center;justify-content:center;padding:18px}
+.team-repeat-dialog{width:min(100%,440px);box-sizing:border-box;padding:24px;border-radius:18px;background:#fff;color:#10294d;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:6px solid #d71935}
+.team-repeat-dialog h3{margin:0 0 12px;color:#10294d;font-size:21px}
+.team-repeat-dialog p{line-height:1.5;margin:10px 0}
+.team-repeat-actions{display:grid;grid-template-columns:1fr;gap:10px;margin:20px 0 12px}
+.team-repeat-actions button{border:0;border-radius:10px;padding:14px;background:#0b2b5b;color:#fff;font-weight:800;font-size:15px}
+.team-repeat-actions button+button{background:#d71935}
+.team-repeat-cancel{display:block;margin-left:auto;border:1px solid #cbd5e1;border-radius:9px;padding:9px 14px;background:#fff;color:#42526b}
+</style>
 </style>
 
 
