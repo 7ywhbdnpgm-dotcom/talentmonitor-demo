@@ -458,7 +458,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
     <label>Voetbalkwaliteiten team<select name="footballQuality" required><option value="">Selecteer beoordeling</option><option>Uitstekend</option><option>Zeer goed</option><option>Goed</option><option>Gemiddeld</option><option>Onder niveau</option></select></label>
     <label>Balans in het team<select name="teamBalance" required><option value="">Selecteer beoordeling</option><option>Zeer goed in balans</option><option>Goed in balans</option><option>Redelijk in balans</option><option>Onvoldoende balans</option><option>Sterk afhankelijk van enkele spelers</option></select></label>
     <label>Spelintelligentie en samenspel<select name="gameIntelligence" required><option value="">Selecteer beoordeling</option><option>Uitstekend</option><option>Zeer goed</option><option>Goed</option><option>Gemiddeld</option><option>Onder niveau</option></select></label>
-    <label class="team-notable-toggle"><input type="checkbox" name="notablePlayer" id="teamNotablePlayer" value="Ja"> Heb je een opvallende speler gezien?</label>
+    <label class="team-notable-toggle">Heb je een opvallende speler gezien?<select name="notablePlayer" id="teamNotablePlayer" required><option value="">Selecteer</option><option value="Ja">Ja</option><option value="Nee">Nee</option></select></label>
    </div>
    <label class="team-notes">Opmerkingen<textarea name="notes" rows="3" placeholder="Bijzonderheden of aandachtspunten (optioneel)"></textarea></label>
   </div>
@@ -1398,7 +1398,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 
  const notableSelect=document.getElementById('teamNotablePlayer');
  notableSelect.addEventListener('change',()=>{
-  if(!notableSelect.checked)return;
+  if(notableSelect.value!=='Ja')return;
   const team=teamSelect.value;
   const modal=document.createElement('div');modal.className='team-repeat-modal';modal.innerHTML='<div class="team-repeat-dialog" role="dialog" aria-modal="true"><h3>Opvallende speler gezien</h3><p>Je hebt aangegeven dat je een opvallende speler hebt gezien. Vul nu ook het spelersformulier in.</p><div class="team-repeat-actions"><button type="button" class="open-player-from-team">Vul spelersformulier in</button></div><button type="button" class="team-repeat-cancel">Later invullen</button></div>';
   document.body.appendChild(modal);
@@ -1406,7 +1406,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   modal.querySelector('.team-repeat-cancel').addEventListener('click',()=>modal.remove());
  });
  form.addEventListener('submit',function(e){
-  e.preventDefault();const f=new FormData(form);const item={id:'TM-'+Date.now().toString().slice(-8),team:String(f.get('team')||''),visitDate:String(f.get('visitDate')||''),scout:String(f.get('scout')||'').trim(),assessment:String(f.get('assessment')||''),footballQuality:String(f.get('footballQuality')||''),teamBalance:String(f.get('teamBalance')||''),gameIntelligence:String(f.get('gameIntelligence')||''),notablePlayer:form.elements.notablePlayer.checked?'Ja':'Nee',notes:String(f.get('notes')||'').trim()};
+  e.preventDefault();const f=new FormData(form);const item={id:'TM-'+Date.now().toString().slice(-8),team:String(f.get('team')||''),visitDate:String(f.get('visitDate')||''),scout:String(f.get('scout')||'').trim(),assessment:String(f.get('assessment')||''),footballQuality:String(f.get('footballQuality')||''),teamBalance:String(f.get('teamBalance')||''),gameIntelligence:String(f.get('gameIntelligence')||''),notablePlayer:String(f.get('notablePlayer')||''),notes:String(f.get('notes')||'').trim()};
   if(!item.team||!item.visitDate||!item.scout||!item.assessment){alert('Vul alle verplichte velden in.');return;}
   const saved=readSaved();saved.push(item);writeSaved(saved);addSubmissionRow(item);refresh();form.reset();closeTeamForm();
   if(typeof applyAllFilters==='function')applyAllFilters();
@@ -1804,8 +1804,8 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 .team-assessment-fields h4{grid-column:1/-1;margin:0;color:#10294d;font-size:16px;text-transform:uppercase;letter-spacing:.5px}
 .team-assessment-intro{grid-column:1/-1;margin:-5px 0 2px;color:#52647d;font-size:12px}
 .team-assessment-fields label{min-width:0}
-.team-assessment-fields .team-notable-toggle{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #dce4ee;border-radius:10px;background:#fff;color:#34445c;font-size:13px;font-weight:600;text-transform:none}
-.team-notable-toggle input{width:18px;height:18px;accent-color:#0b3470;flex:0 0 18px;margin:0}
+.team-assessment-fields .team-notable-toggle{grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:11px 12px;border:1px solid #dce4ee;border-radius:10px;background:#fff;color:#34445c;font-size:13px;font-weight:600;text-transform:none}
+.team-notable-toggle select{width:100%;padding:10px;border:1px solid #dce4ee;border-radius:9px;background:#fff;color:#10294d;font:inherit}
 @media(max-width:560px){.team-assessment-fields{grid-template-columns:1fr;padding:12px}}
 </style>
 
