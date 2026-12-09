@@ -947,7 +947,7 @@ function openKpiList(kind){
 document.querySelectorAll('#dashboardKpis [data-kpi]').forEach(card=>{card.addEventListener('click',()=>openKpiList(card.dataset.kpi));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKpiList(card.dataset.kpi);}});});
 document.getElementById('closeKpiDrill')?.addEventListener('click',()=>{document.getElementById('kpiDrilldown').hidden=true;});
 
-function openPlayerForm(){const p=document.getElementById('playerEntry');p.hidden=false;p.style.display='';p.scrollIntoView({behavior:'smooth',block:'start'});}
+function openPlayerForm(){const p=document.getElementById('playerEntry');const date=p.querySelector('input[name="visitDate"]');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);p.hidden=false;p.style.display='';p.scrollIntoView({behavior:'smooth',block:'start'});}
 function closePlayerForm(){const p=document.getElementById('playerEntry');p.hidden=true;p.style.display='none';}
 document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  e.preventDefault();
