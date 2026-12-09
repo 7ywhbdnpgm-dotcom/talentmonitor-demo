@@ -504,6 +504,15 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
     <label>Spelintelligentie en samenspel<select name="gameIntelligence" required><option value="">Selecteer beoordeling</option><option>Uitstekend</option><option>Zeer goed</option><option>Goed</option><option>Gemiddeld</option><option>Onder niveau</option></select></label>
     <label class="team-notable-toggle">Heb je een opvallende speler gezien?<select name="notablePlayer" id="teamNotablePlayer" required><option value="">Selecteer</option><option value="Ja">Ja</option><option value="Nee">Nee</option></select></label>
    </div>
+   <label class="team-overall-rating">Algehele beoordeling team
+    <select name="overallScore" id="teamOverallScore" required>
+     <option value="">Selecteer totaaloordeel</option>
+     <option value="4">4 - Uitstekend</option>
+     <option value="3">3 - Goed</option>
+     <option value="2">2 - Voldoende</option>
+     <option value="1">1 - Onvoldoende</option>
+    </select>
+   </label>
    <label class="team-notes">Opmerkingen<textarea name="notes" rows="3" placeholder="Bijzonderheden of aandachtspunten (optioneel)"></textarea></label>
   </div>
   <div class="entry-actions"><button type="submit">Beoordeling opslaan</button></div>
@@ -774,7 +783,9 @@ function showDetail(row){
   if(!panel){panel=document.createElement('section');panel.id='teamDetailPanel';panel.className='staff-detail-panel';host.appendChild(panel);}
   const d=row.dataset,esc=value=>String(value||'Niet ingevuld').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const field=(label,value)=>'<div class="staff-detail-item"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>';
-  panel.innerHTML='<div class="staff-detail-heading"><div><small>SV PARKHOUT · TEAMVERSLAG</small><h3>'+esc(d.team)+'</h3><p>'+esc(d.assessment)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+' · Scout: '+esc(d.scout)+'</p></div><span class="pill talent">Teambeoordeling</span></div><div class="staff-detail-grid">'+field('Voetbalkwaliteiten team',d.footballQuality)+field('Balans in het team',d.teamBalance)+field('Spelintelligentie en samenspel',d.gameIntelligence)+field('Opvallende speler gezien',d.notablePlayer)+'</div><div class="staff-detail-notes"><h4>Opmerkingen</h4><p>'+esc(d.notes||'Geen opmerkingen ingevuld')+'</p></div>';
+  const score=Number(d.overallScore)||0,scoreClass=({4:'team-score-4',3:'team-score-3',2:'team-score-2',1:'team-score-1'})[score]||'team-score-none';
+  const scoreLabel=d.overallLabel||({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[score]||'Niet ingevuld');
+  panel.innerHTML='<div class="staff-detail-heading"><div><small>SV PARKHOUT · TEAMVERSLAG</small><h3>'+esc(d.team)+'</h3><p>'+esc(d.assessment)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+' · Scout: '+esc(d.scout)+'</p></div><span class="pill talent">Teambeoordeling</span></div><div class="staff-detail-grid">'+field('Voetbalkwaliteiten team',d.footballQuality)+field('Balans in het team',d.teamBalance)+field('Spelintelligentie en samenspel',d.gameIntelligence)+field('Opvallende speler gezien',d.notablePlayer)+'</div><div class="team-overall-result '+scoreClass+'"><span>Algehele beoordeling team</span><strong>'+esc(score?score+' - '+scoreLabel:scoreLabel)+'</strong></div><div class="staff-detail-notes"><h4>Opmerkingen</h4><p>'+esc(d.notes||'Geen opmerkingen ingevuld')+'</p></div>';
   panel.hidden=false;return;
  }
  if(row.dataset.type==='Staf'){
@@ -1580,6 +1591,23 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 .team-table th{color:#63738b;font-size:11px;text-transform:uppercase}
 .team-status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:800;background:#fff1e9;color:#a34a12}
 .team-status.done{background:#e8f6ee;color:#167342}
+.team-overall-rating{grid-column:1/-1}
+.team-overall-result{display:flex;flex-direction:column;gap:8px;margin-top:18px;padding:18px;border:1px solid #dce5ef;border-radius:14px;background:#f7f9fc}
+.team-overall-result span{font-size:13px;font-weight:700;color:#50627c}
+.team-overall-result strong{font-size:23px;color:#18345c}
+.team-score-4{background:#d9f0df!important;border-color:#1d7540!important;color:#145b30!important}
+.team-score-4 strong{color:#145b30!important}
+.team-score-3{background:#e8f6e9!important;border-color:#83c98e!important;color:#286b36!important}
+.team-score-3 strong{color:#286b36!important}
+.team-score-2{background:#f1faef!important;border-color:#b9dfb1!important;color:#477b3d!important}
+.team-score-2 strong{color:#477b3d!important}
+.team-score-1{background:#fde8e8!important;border-color:#dc5555!important;color:#a51f1f!important}
+.team-score-1 strong{color:#a51f1f!important}
+.team-overall-badge{display:inline-block;margin-top:4px;padding:4px 8px;border-radius:7px;font-size:11px;font-weight:800}
+.team-overall-badge.team-score-4{background:#d9f0df;color:#145b30}
+.team-overall-badge.team-score-3{background:#e8f6e9;color:#286b36}
+.team-overall-badge.team-score-2{background:#f1faef;color:#477b3d}
+.team-overall-badge.team-score-1{background:#fde8e8;color:#a51f1f}
 .team-footnote{font-size:11px;color:#718096;margin:12px 0 0}
 #teamEntry{margin:14px 0}.team-notes{grid-column:1/-1}
 .entry-actions{display:flex;justify-content:flex-end;margin-top:14px}
@@ -1618,9 +1646,11 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   if(reviewBody&&!reviewBody.querySelector('[data-team-entry-id="'+item.id+'"]')){
    const dateObj=new Date(item.visitDate+'T12:00:00');const seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1;
    const row=document.createElement('tr');row.dataset.teamEntryId=item.id;row.dataset.visitDate=item.visitDate;row.dataset.season=seasonStart+'-'+(seasonStart+1);row.dataset.type='Team';row.dataset.age=item.team.split('-')[0];row.dataset.team=item.team;row.dataset.scout=item.scout;row.dataset.name=item.team+' · '+item.assessment;row.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();
-   row.dataset.assessment=item.assessment||'';row.dataset.footballQuality=item.footballQuality||'';row.dataset.teamBalance=item.teamBalance||'';row.dataset.gameIntelligence=item.gameIntelligence||'';row.dataset.notablePlayer=item.notablePlayer||'';row.dataset.notes=item.notes||'';
+   row.dataset.assessment=item.assessment||'';row.dataset.footballQuality=item.footballQuality||'';row.dataset.teamBalance=item.teamBalance||'';row.dataset.gameIntelligence=item.gameIntelligence||'';row.dataset.notablePlayer=item.notablePlayer||'';row.dataset.overallScore=item.overallScore||'';row.dataset.overallLabel=item.overallLabel||({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[Number(item.overallScore)]||'');row.dataset.notes=item.notes||'';
+   const scoreClass=({4:'team-score-4',3:'team-score-3',2:'team-score-2',1:'team-score-1'})[Number(item.overallScore)]||'';
    const values=[item.team,item.team,dateLabel(item.visitDate),'—','—',item.assessment,'Team beoordeeld'];
    values.forEach((value,index)=>{const td=document.createElement('td');if(index===0){const name=document.createElement('span');name.className='name';name.textContent=value;td.appendChild(name);}else td.textContent=value;row.appendChild(td);});
+   if(item.overallScore){const score=document.createElement('span');score.className='team-overall-badge '+scoreClass;score.textContent=Number(item.overallScore)+' - '+(item.overallLabel||({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[Number(item.overallScore)]));row.children[5].appendChild(document.createTextNode(' · '));row.children[5].appendChild(score);}
    reviewBody.prepend(row);
   }
  }
@@ -1679,7 +1709,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   modal.querySelector('.team-repeat-cancel').addEventListener('click',()=>modal.remove());
  });
  form.addEventListener('submit',function(e){
-  e.preventDefault();const f=new FormData(form);const item={id:'TM-'+Date.now().toString().slice(-8),team:String(f.get('team')||''),visitDate:String(f.get('visitDate')||''),scout:String(f.get('scout')||'').trim(),assessment:String(f.get('assessment')||''),footballQuality:String(f.get('footballQuality')||''),teamBalance:String(f.get('teamBalance')||''),gameIntelligence:String(f.get('gameIntelligence')||''),notablePlayer:String(f.get('notablePlayer')||''),notes:String(f.get('notes')||'').trim()};
+  e.preventDefault();const f=new FormData(form);const item={id:'TM-'+Date.now().toString().slice(-8),team:String(f.get('team')||''),visitDate:String(f.get('visitDate')||''),scout:String(f.get('scout')||'').trim(),assessment:String(f.get('assessment')||''),footballQuality:String(f.get('footballQuality')||''),teamBalance:String(f.get('teamBalance')||''),gameIntelligence:String(f.get('gameIntelligence')||''),notablePlayer:String(f.get('notablePlayer')||''),overallScore:String(f.get('overallScore')||''),overallLabel:({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[Number(f.get('overallScore'))]||''),notes:String(f.get('notes')||'').trim()};
   if(!item.team||!item.visitDate||!item.scout||!item.assessment){alert('Vul alle verplichte velden in.');return;}
   const saved=readSaved();saved.push(item);writeSaved(saved);addSubmissionRow(item);refresh();form.reset();closeTeamForm();
   if(typeof applyAllFilters==='function')applyAllFilters();
