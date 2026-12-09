@@ -795,12 +795,12 @@ function applyAllFilters(){
  const team=document.getElementById('team').value;
  const scout=document.getElementById('scout').value;
  const q=(document.getElementById('globalSearch').value||'').trim().toLowerCase();
- const headAdvice=document.getElementById('headAdviceFilter')?.value||'Alle';
+ const season=document.getElementById('period')?.value||'2027-2028';
  const matches=(r)=> (document.body.dataset.activePage!=='development' || (r.dataset.type==='Speler' && String(r.dataset.headAdvice||'').split(' | ').some(value=>['speler met potentie','talent','top talent'].includes(value.trim().toLocaleLowerCase('nl-NL'))))) && (type==='Alle'||r.dataset.type===type) &&
    (age==='Alle'||r.dataset.team.startsWith(age+'-')) &&
    (team==='Alle'||r.dataset.team===team) &&
    (scout==='Alle'||r.dataset.scout===scout) &&
-   (headAdvice==='Alle'||String(r.dataset.headAdvice||'').split(' | ').includes(headAdvice)) &&
+   (r.dataset.season===season) &&
    (!q||((r.dataset.search||[r.dataset.name,r.dataset.team,r.dataset.scout].join(' ')).toLowerCase().includes(q)));
  const playerRows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];
  let playerCount=0;
