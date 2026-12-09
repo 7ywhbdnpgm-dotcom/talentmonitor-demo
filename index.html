@@ -159,6 +159,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 .demo-warning{font-size:11px;color:#8b5a08;background:#fff6df;padding:10px 14px;border-top:1px solid #f4e3b4}
 @media(max-width:650px){.sub-head{align-items:flex-start}}
 
+.player-history{padding:16px 18px;border-top:1px solid var(--line)}.history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:10px}.history-head h4{margin:0;color:var(--navy)}.history-head small{color:var(--muted);font-size:11px}.history-table-wrap{overflow-x:auto}.player-history table{width:100%;border-collapse:collapse;min-width:520px}.player-history th,.player-history td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:12px}.player-history th{color:var(--muted);font-weight:800}
 /* Geselecteerde speler in het rechter dashboardpaneel */
 .player-detail-host{min-width:0;overflow:hidden}
 .player-detail-empty{padding:24px 18px;color:#718096;font-size:13px;line-height:1.6}
@@ -461,6 +462,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Spelerskwaliteiten & scores</h3><small id="selectedPlayerTitle">Selecteer een speler</small><button type="button" class="mobile-back" id="mobileBack">← Terug naar namen</button></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
+<section id="playerHistory" class="player-history" hidden><div class="history-head"><h4>Ontwikkeling door de jaren heen</h4><small>Alle eerdere beoordelingen van deze speler</small></div><div class="history-table-wrap"><table><thead><tr><th>Datum</th><th>Seizoen</th><th>Team</th><th>Gemiddelde</th><th>Score scout</th><th>Scout</th></tr></thead><tbody id="playerHistoryRows"></tbody></table></div></section>
 <div id="selectedPlayerMetrics" class="selected-player-metrics" hidden>
 <div class="quality-score"><span>Tactisch</span><strong id="metricTactisch">–</strong><i><em id="barTactisch"></em></i></div>
 <div class="quality-score"><span>Techniek</span><strong id="metricTechniek">–</strong><i><em id="barTechniek"></em></i></div>
@@ -714,6 +716,17 @@ function showDetail(row){
  });
  setText('selectedAverage',String(d.average||'0').replace('.',',')+' / 4');
  setText('selectedFinal',d.final+' / 4');
+ const historyBox=document.getElementById('playerHistory'),historyRows=document.getElementById('playerHistoryRows');
+ if(historyBox&&historyRows){
+  const records=[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>r.dataset.name===d.name).sort((a,b)=>String(b.dataset.visitDate||'').localeCompare(String(a.dataset.visitDate||'')));
+  historyRows.innerHTML='';
+  records.forEach(record=>{
+   const rd=record.dataset,date=rd.visitDate?new Date(rd.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
+   const cells=[date,rd.season||'—',rd.team||'—',String(rd.average||'—').replace('.',',' )+' / 4',(rd.final||'—')+' / 4',rd.scout||'—'];
+   const tr=document.createElement('tr');cells.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td);});historyRows.appendChild(tr);
+  });
+  historyBox.hidden=records.length<2;
+ }
 
  const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
  const radarVals=keys.map(k=>Number(d[k])||1);
@@ -815,11 +828,13 @@ function applyAllFilters(){
    if(r.cells.length===6){const td=document.createElement('td');td.textContent=dateLabel(r.dataset.visitDate);r.insertBefore(td,r.cells[2]);}
    else if(r.cells.length>=7)r.cells[2].textContent=dateLabel(r.dataset.visitDate);
   });
+ const searchedNames=q?[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>String(r.dataset.name||'').toLowerCase().includes(q)).map(r=>r.dataset.name):[];
+ const historyNameSet=new Set(searchedNames);
  const matches=(r)=> (document.body.dataset.activePage!=='development' || (r.dataset.type==='Speler' && String(r.dataset.headAdvice||'').split(' | ').some(value=>['speler met potentie','talent','top talent'].includes(value.trim().toLocaleLowerCase('nl-NL'))))) && (type==='Alle'||r.dataset.type===type) &&
    (age==='Alle'||r.dataset.team.startsWith(age+'-')) &&
    (team==='Alle'||r.dataset.team===team) &&
    (scout==='Alle'||r.dataset.scout===scout) &&
-   (r.dataset.season===season) &&
+   (r.dataset.season===season || (q && historyNameSet.has(r.dataset.name))) &&
    (!q||((r.dataset.search||[r.dataset.name,r.dataset.team,r.dataset.scout].join(' ')).toLowerCase().includes(q)));
  const playerRows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];
  let playerCount=0;
