@@ -1075,11 +1075,27 @@ function createKeeperDashboardRow(data){
  row.querySelector('.name').textContent=data.name||'Onbekende keeper';row.children[1].textContent=data.team||'—';row.children[2].textContent=data.visitDate?new Date(data.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';row.children[3].textContent=(Number(data.average)||0).toFixed(2).replace('.',',')+' / 4';row.querySelector('.score-main').textContent=(data.final||'—')+' / 4';row.children[5].textContent=data.headAdvice||'Keeperbeoordeling';row.querySelector('.pill').textContent=data.status||'Beoordeeld';row.querySelector('.pill').className='pill '+(Number(data.final)>=3?'talent':Number(data.final)===2?'potential':'stage');
  row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));return row;
 }
+function addKeeperSubmissionRow(data){
+ const body=document.getElementById('submissionRows');if(!body)return;
+ const existing=[...body.querySelectorAll('tr[data-type="Keeper"]')].some(r=>r.dataset.name===data.name&&r.dataset.team===data.team&&r.dataset.visitDate===data.visitDate&&r.dataset.scout===data.scout);
+ if(existing)return;
+ const dateText=data.visitDate?new Date(data.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
+ const formId='KP-'+String(Date.now()).slice(-6);
+ const tr=document.createElement('tr');Object.assign(tr.dataset,{type:'Keeper',team:data.team||'',scout:data.scout||'',name:data.name||'',visitDate:data.visitDate||'',season:data.season||'',score:data.final||'—',average:data.average||'',search:[formId,data.name,data.team,data.scout,'keeper'].join(' ').toLowerCase()});
+ tr.innerHTML='<td class="form-id"></td><td></td><td><span class="type-chip">Keeper</span></td><td></td><td></td><td></td><td></td><td><span class="pill talent">Ingediend</span></td>';
+ tr.cells[0].textContent=formId;tr.cells[1].textContent=dateText;tr.cells[3].textContent=data.team||'—';tr.cells[4].textContent=data.name||'Onbekende keeper';tr.cells[5].textContent=data.scout||'—';tr.cells[6].textContent=(data.final||'—')+' / 4';
+ tr.addEventListener('click',()=>{body.querySelectorAll('tr').forEach(r=>r.classList.remove('selected'));tr.classList.add('selected');document.getElementById('submissionDetail').classList.add('open');document.getElementById('submissionDetailText').textContent='Keeperbeoordeling · '+(data.name||'')+' · Team '+(data.team||'')+' · '+dateText+' · Scout: '+(data.scout||'')+' · Score scout: '+(data.final||'—')+'/4 · Gemiddelde keeperkwaliteiten: '+(data.average||'—')+'/4';});
+ body.prepend(tr);
+}
 function persistKeeperAssessment(row){
  try{const saved=JSON.parse(localStorage.getItem(keeperStorageKey)||'[]');const data={...row.dataset};const key=x=>[x.name,x.team,x.visitDate,x.scout].join('|');const index=saved.findIndex(x=>key(x)===key(data));if(index>=0)saved[index]=data;else saved.push(data);localStorage.setItem(keeperStorageKey,JSON.stringify(saved));}catch(error){console.warn('Keeperbeoordeling kon niet lokaal worden opgeslagen',error);}
 }
 function restoreKeeperAssessments(){
- try{const saved=JSON.parse(localStorage.getItem(keeperStorageKey)||'[]');const tbody=document.getElementById('rows');if(!tbody||!Array.isArray(saved))return;saved.forEach(data=>{const exists=[...tbody.querySelectorAll('tr[data-type="Keeper"]')].some(row=>row.dataset.name===data.name&&row.dataset.team===data.team&&row.dataset.visitDate===data.visitDate&&row.dataset.scout===data.scout);if(!exists)tbody.appendChild(createKeeperDashboardRow(data));});}catch(error){console.warn('Eerder opgeslagen keeperbeoordelingen konden niet worden geladen',error);}
+ try{const saved=JSON.parse(localStorage.getItem(keeperStorageKey)||'[]');const tbody=document.getElementById('rows');if(!tbody||!Array.isArray(saved))return;saved.forEach(data=>{
+  const exists=[...tbody.querySelectorAll('tr[data-type="Keeper"]')].some(row=>row.dataset.name===data.name&&row.dataset.team===data.team&&row.dataset.visitDate===data.visitDate&&row.dataset.scout===data.scout);
+  if(!exists)tbody.appendChild(createKeeperDashboardRow(data));
+  addKeeperSubmissionRow(data);
+ });}catch(error){console.warn('Eerder opgeslagen keeperbeoordelingen konden niet worden geladen',error);}
 }
 document.getElementById('newKeeperForm').addEventListener('submit',function(e){
  e.preventDefault();
@@ -1097,7 +1113,7 @@ document.getElementById('newKeeperForm').addEventListener('submit',function(e){
  Object.assign(row.dataset,{visitDate,season,type:'Keeper',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:String(f.get('scout')||''),name,position:'Keeper',tactisch:general[0],techniek:general[1],snelheid:general[2],fysiek:general[3],mentaliteit:general[4],positioning:specific[0],handling:specific[1],reflexes:specific[2],oneOnOne:specific[3],distribution:specific[4],average:average.toFixed(2),final,status,headAdvice,weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',follow:String(f.get('follow')||''),bio:String(f.get('bio')||''),notes});
  row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[2].textContent=new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL');row.children[3].textContent=average.toFixed(2).replace('.',',')+' / 4';row.querySelector('.score-main').textContent=final+' / 4';row.children[5].textContent=headAdvice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
- const tbody=document.getElementById('rows');tbody.prepend(row);row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));persistKeeperAssessment(row);
+ const tbody=document.getElementById('rows');tbody.prepend(row);row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));persistKeeperAssessment(row);addKeeperSubmissionRow(row.dataset);
  row.hidden=false;row.style.display='';document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));form.reset();closeKeeperForm();showDetail(row);
  document.getElementById('count').textContent=tbody.querySelectorAll('tr:not(.empty-result)').length+' beoordelingen';document.getElementById('playerCard').scrollIntoView({behavior:'smooth',block:'start'});
 });
