@@ -962,7 +962,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  const row=document.createElement('tr');
  Object.assign(row.dataset,{visitDate,season,type:'Speler',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',bio:f.get('bio')||'',notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td>'+new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL')+'</td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
- row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].textContent=avg.toFixed(1).replace('.',',')+' / 4';row.querySelector('.score-main').textContent=final+' / 4';row.children[4].textContent=headAdvice;row.querySelector('.pill').textContent=status;
+ row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].textContent=avg.toFixed(1).replace('.',',')+' / 4';row.querySelector('.score-main').textContent=final+' / 4';row.children[5].textContent=headAdvice;row.querySelector('.pill').textContent=status;
  row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
  const tbody=document.getElementById('rows');tbody.prepend(row);
  row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');
