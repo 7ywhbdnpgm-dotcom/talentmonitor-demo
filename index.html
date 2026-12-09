@@ -1637,6 +1637,15 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 <script>
 (function(){
  const storeKey='parkyscout_team_assessments_v1';
+ // Eenmalige opschoning: verwijder alle eerder lokaal opgeslagen teambeoordelingen
+ // zodat uitsluitend de nieuwe, gecontroleerde voorbeeldset zichtbaar blijft.
+ const cleanupKey='parkyscout_team_assessments_cleanup_v2';
+ try{
+  if(localStorage.getItem(cleanupKey)!=='done'){
+   localStorage.removeItem(storeKey);
+   localStorage.setItem(cleanupKey,'done');
+  }
+ }catch(e){console.warn('Oude lokale teambeoordelingen konden niet automatisch worden opgeschoond',e);}
  const tbody=document.getElementById('submissionRows');
  const form=document.getElementById('newTeamForm');
  const teamSelect=document.getElementById('teamAssessmentTeam');
