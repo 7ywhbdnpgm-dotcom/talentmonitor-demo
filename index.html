@@ -398,6 +398,20 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 #developmentImagePreview .preview-close{background:#edf1f7;color:#10294d}
 </style>
 
+<style>
+.previous-standouts-overlay{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,12,30,.78);box-sizing:border-box}
+.previous-standouts-dialog{width:min(100%,520px);max-height:85vh;overflow:auto;box-sizing:border-box;padding:20px;border-radius:16px;background:#fff;color:#10294d;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:6px solid #1455a3}
+.previous-standouts-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.previous-standouts-head h3{margin:0;color:#082653;font-size:19px;line-height:1.3}
+.previous-standouts-close{flex:0 0 auto;border:0;border-radius:8px;padding:9px 12px;background:#1455a3;color:#fff;font-weight:800;cursor:pointer}
+.previous-standouts-intro{margin:10px 0 14px;color:#66758b;font-size:12px}
+.previous-standouts-list{display:grid;gap:8px}
+.previous-standouts-item{display:grid;gap:3px;padding:11px 12px;border:1px solid #dce5f0;border-radius:10px;background:#f7faff}
+.previous-standouts-item strong{color:#082653;font-size:14px}
+.previous-standouts-item span,.previous-standouts-item small{color:#66758b;font-size:11px}
+.previous-standouts-item small{color:#1455a3;font-weight:700}
+.previous-standouts-empty{padding:14px;border-radius:10px;background:#f3f6fb;color:#52647d;font-size:13px}
+</style>
 </head>
 <body>
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b>2027–2028</b></div></div></header>
@@ -1018,6 +1032,47 @@ document.getElementById('closeKpiDrill')?.addEventListener('click',()=>{document
 
 function openPlayerForm(){const p=document.getElementById('playerEntry');const date=p.querySelector('input[name="visitDate"]');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);p.hidden=false;p.style.display='';p.scrollIntoView({behavior:'smooth',block:'start'});}
 function closePlayerForm(){const p=document.getElementById('playerEntry');p.hidden=true;p.style.display='none';}
+function showPreviouslyAssessedStandouts(team){
+ const existing=document.getElementById('previousStandoutsModal');if(existing)existing.remove();
+ if(!team)return;
+ const standoutTerms=['speler met potentie','keeper met potentie','talent','top talent','bvo kandidaat','aanmelden bvo'];
+ const rows=[...document.querySelectorAll('#rows tr[data-name]')].filter(row=>{
+  if(row.dataset.type&&row.dataset.type!=='Speler')return false;
+  if(row.dataset.team!==team)return false;
+  const advice=String(row.dataset.headAdvice||row.dataset.advice||'').toLocaleLowerCase('nl-NL');
+  const status=String(row.dataset.status||'').toLocaleLowerCase('nl-NL');
+  if(!standoutTerms.some(term=>advice.includes(term)||status===term))return false;
+  let season=String(row.dataset.season||'');
+  const date=String(row.dataset.visitDate||'');
+  if(date){const d=new Date(date+'T12:00:00');if(!isNaN(d)){const y=d.getFullYear(),m=d.getMonth()+1;season=(m>=7?y:y-1)+'-'+((m>=7?y+1:y)).toString();}}
+  if(!['2026-2027','2027-2028'].includes(season))return false;
+  return true;
+ });
+ const modal=document.createElement('div');modal.id='previousStandoutsModal';modal.className='previous-standouts-overlay';
+ const dialog=document.createElement('div');dialog.className='previous-standouts-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','previousStandoutsTitle');
+ const header=document.createElement('div');header.className='previous-standouts-head';
+ const heading=document.createElement('h3');heading.id='previousStandoutsTitle';heading.textContent='Eerder beoordeelde opvallende spelers';
+ const close=document.createElement('button');close.type='button';close.className='previous-standouts-close';close.textContent='Sluiten';close.addEventListener('click',()=>modal.remove());
+ header.append(heading,close);dialog.appendChild(header);
+ const intro=document.createElement('p');intro.className='previous-standouts-intro';intro.textContent='Team: '+team+' · Seizoenen 2026-2027 en 2027-2028';dialog.appendChild(intro);
+ if(!rows.length){const empty=document.createElement('p');empty.className='previous-standouts-empty';empty.textContent='Voor dit team zijn in deze seizoenen geen eerder beoordeelde opvallende spelers gevonden.';dialog.appendChild(empty);}
+ else{
+  const list=document.createElement('div');list.className='previous-standouts-list';
+  rows.forEach(row=>{
+   const item=document.createElement('div');item.className='previous-standouts-item';
+   const name=document.createElement('strong');name.textContent=row.dataset.name||'Onbekende speler';
+   const meta=document.createElement('span');meta.textContent=(row.dataset.season||'')+' · '+(row.dataset.position||'Positie niet ingevuld');
+   const advice=document.createElement('small');advice.textContent=row.dataset.headAdvice||row.dataset.advice||row.dataset.status||'Opvallende speler';
+   item.append(name,meta,advice);list.appendChild(item);
+  });
+  dialog.appendChild(list);
+ }
+ modal.appendChild(dialog);modal.addEventListener('click',event=>{if(event.target===modal)modal.remove();});
+ document.addEventListener('keydown',function closeOnEscape(event){if(event.key==='Escape'&&document.getElementById('previousStandoutsModal')){modal.remove();document.removeEventListener('keydown',closeOnEscape);}});
+ document.body.appendChild(modal);
+}
+const playerTeamSelect=document.querySelector('#newPlayerForm select[name="team"]');
+if(playerTeamSelect)playerTeamSelect.addEventListener('change',()=>showPreviouslyAssessedStandouts(playerTeamSelect.value));
 document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  e.preventDefault();
  const form=this, f=new FormData(form), name=String(f.get('name')||'').trim(), team=String(f.get('team')||'').trim();
@@ -1402,7 +1457,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   const team=teamSelect.value;
   const modal=document.createElement('div');modal.className='team-repeat-modal';modal.innerHTML='<div class="team-repeat-dialog" role="dialog" aria-modal="true"><h3>Opvallende speler gezien</h3><p>Je hebt aangegeven dat je een opvallende speler hebt gezien. Vul nu ook het spelersformulier in.</p><div class="team-repeat-actions"><button type="button" class="open-player-from-team">Vul spelersformulier in</button></div><button type="button" class="team-repeat-cancel">Later invullen</button></div>';
   document.body.appendChild(modal);
-  modal.querySelector('.open-player-from-team').addEventListener('click',()=>{modal.remove();window.openPlayerForm();const playerTeam=document.querySelector('#newPlayerForm select[name="team"]');if(playerTeam&&team)playerTeam.value=team;});
+  modal.querySelector('.open-player-from-team').addEventListener('click',()=>{modal.remove();window.openPlayerForm();const playerTeam=document.querySelector('#newPlayerForm select[name="team"]');if(playerTeam&&team){playerTeam.value=team;playerTeam.dispatchEvent(new Event('change',{bubbles:true}));}});
   modal.querySelector('.team-repeat-cancel').addEventListener('click',()=>modal.remove());
  });
  form.addEventListener('submit',function(e){
