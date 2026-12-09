@@ -1328,6 +1328,12 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  teams.forEach(team=>{const option=document.createElement('option');option.value=team;option.textContent=team;teamSelect.appendChild(option);});
  function readSaved(){try{return JSON.parse(localStorage.getItem(storeKey)||'[]');}catch(e){return[];}}
  function writeSaved(items){try{localStorage.setItem(storeKey,JSON.stringify(items));}catch(e){alert('Opslaan in deze browser is niet gelukt. Controleer de browserinstellingen.');}}
+ // Eenmalige testbeoordeling voor O17-1, zodat de melding 'team al bezocht' direct getest kan worden.
+ const initialItems=readSaved();
+ if(!initialItems.some(item=>item.team==='O17-1')){
+  initialItems.push({id:'TM-TEST-O17-1',team:'O17-1',visitDate:'2026-12-09',scout:'Testbeoordeling',assessment:'Teambeoordeling',notes:'Voorbeeldregistratie om de herbezoek-pop-up te testen.'});
+  writeSaved(initialItems);
+ }
  function dateLabel(value){if(!value)return'—';const p=value.split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:value;}
  function addSubmissionRow(item){
   if(tbody.querySelector('[data-team-entry-id="'+item.id+'"]'))return;
