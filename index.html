@@ -764,6 +764,19 @@ function restoreHeadScoutAdvice(){
 restoreHeadScoutAdvice();
 function showDetail(row){
  if(!row || !row.dataset || !row.dataset.name) return;
+ if(row.dataset.type==='Team'){
+  document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));row.classList.add('selected');
+  const lower=document.querySelector('.lower');if(lower&&window.matchMedia('(max-width: 650px)').matches){lower.classList.add('mobile-selected');showMobilePlayerDetails();}
+  const host=document.querySelector('.player-detail-host');if(!host)return;
+  ['playerDetailEmpty','playerCard','selectedPlayerMetrics','playerHistory','developmentDossier'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+  const staffPanel=document.getElementById('staffDetailPanel');if(staffPanel)staffPanel.hidden=true;
+  let panel=document.getElementById('teamDetailPanel');
+  if(!panel){panel=document.createElement('section');panel.id='teamDetailPanel';panel.className='staff-detail-panel';host.appendChild(panel);}
+  const d=row.dataset,esc=value=>String(value||'Niet ingevuld').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const field=(label,value)=>'<div class="staff-detail-item"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>';
+  panel.innerHTML='<div class="staff-detail-heading"><div><small>SV PARKHOUT · TEAMVERSLAG</small><h3>'+esc(d.team)+'</h3><p>'+esc(d.assessment)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+' · Scout: '+esc(d.scout)+'</p></div><span class="pill talent">Teambeoordeling</span></div><div class="staff-detail-grid">'+field('Voetbalkwaliteiten team',d.footballQuality)+field('Balans in het team',d.teamBalance)+field('Spelintelligentie en samenspel',d.gameIntelligence)+field('Opvallende speler gezien',d.notablePlayer)+'</div><div class="staff-detail-notes"><h4>Opmerkingen</h4><p>'+esc(d.notes||'Geen opmerkingen ingevuld')+'</p></div>';
+  panel.hidden=false;return;
+ }
  if(row.dataset.type==='Staf'){
   document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));row.classList.add('selected');
   const lower=document.querySelector('.lower');if(lower&&window.matchMedia('(max-width: 650px)').matches){lower.classList.add('mobile-selected');showMobilePlayerDetails();}
@@ -1601,8 +1614,9 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   if(reviewBody&&!reviewBody.querySelector('[data-team-entry-id="'+item.id+'"]')){
    const dateObj=new Date(item.visitDate+'T12:00:00');const seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1;
    const row=document.createElement('tr');row.dataset.teamEntryId=item.id;row.dataset.visitDate=item.visitDate;row.dataset.season=seasonStart+'-'+(seasonStart+1);row.dataset.type='Team';row.dataset.age=item.team.split('-')[0];row.dataset.team=item.team;row.dataset.scout=item.scout;row.dataset.name=item.team+' · '+item.assessment;row.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();
+   row.dataset.assessment=item.assessment||'';row.dataset.footballQuality=item.footballQuality||'';row.dataset.teamBalance=item.teamBalance||'';row.dataset.gameIntelligence=item.gameIntelligence||'';row.dataset.notablePlayer=item.notablePlayer||'';row.dataset.notes=item.notes||'';
    const values=[item.team,item.team,dateLabel(item.visitDate),'—','—',item.assessment,'Team beoordeeld'];
-   values.forEach(value=>{const td=document.createElement('td');td.textContent=value;row.appendChild(td);});
+   values.forEach((value,index)=>{const td=document.createElement('td');if(index===0){const name=document.createElement('span');name.className='name';name.textContent=value;td.appendChild(name);}else td.textContent=value;row.appendChild(td);});
    reviewBody.prepend(row);
   }
  }
@@ -2079,6 +2093,13 @@ body.staff-filter-view .lower>.panel:first-child thead th:nth-child(4),body.staf
 body.staff-filter-view #rows td:nth-child(4),body.staff-filter-view #rows td:nth-child(5),body.staff-filter-view #rows td:nth-child(6){display:none!important}
 </style><style>
 /* Staf heeft een eigen dossier; spelersscores en PS Card zijn dan niet van toepassing. */
+body:has(#teamDetailPanel:not([hidden])) #selectedPlayerMetrics,
+body:has(#teamDetailPanel:not([hidden])) #playerCard,
+body:has(#teamDetailPanel:not([hidden])) #playerHistory,
+body:has(#teamDetailPanel:not([hidden])) #developmentDossier,
+body:has(#teamDetailPanel:not([hidden])) #pcRadar,
+body:has(#teamDetailPanel:not([hidden])) .pc-radar,
+body:has(#teamDetailPanel:not([hidden])) .pscard-art{display:none!important}
 body.staff-filter-view #selectedPlayerMetrics,
 body.staff-filter-view #playerCard,
 body.staff-filter-view #playerHistory,
