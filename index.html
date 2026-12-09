@@ -1611,6 +1611,70 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  #developmentDossier .dev-point{padding:15px!important}
  #developmentDossier .dev-choice-option{font-size:14px;min-height:50px}
 }
+
+/* PS CARD standaardlayout - dynamische velden blijven gekoppeld aan de speler */
+.pscard-art{
+  width:100%;max-width:430px;box-sizing:border-box;padding:11px;
+  clip-path:polygon(50% 0,62% 7%,78% 3%,92% 14%,100% 29%,97% 73%,86% 89%,50% 100%,14% 89%,3% 73%,0 29%,8% 14%,22% 3%,38% 7%);
+  border-radius:0;filter:drop-shadow(0 5px 15px #e31b3d88);
+  background:linear-gradient(135deg,#075be8 0%,#f01836 23%,#07142e 43%,#f01836 68%,#075be8 100%);
+}
+.pscard-inner{
+  position:relative;box-sizing:border-box;width:100%;min-height:0;height:auto;
+  padding:18px 17px 38px;clip-path:polygon(50% 0,62% 7%,78% 3%,92% 14%,100% 29%,97% 73%,86% 89%,50% 100%,14% 89%,3% 73%,0 29%,8% 14%,22% 3%,38% 7%);
+  border-radius:0;color:#fff;background:
+  linear-gradient(180deg,rgba(2,13,35,.18),rgba(2,13,35,.92) 36%,#020b20 100%),
+  radial-gradient(ellipse at 50% 18%,#174b8d 0%,#061a3a 62%,#020b20 100%);
+  overflow:visible;
+}
+.pscard-heading{text-align:center;font-size:clamp(23px,5vw,29px);font-weight:950;letter-spacing:1.6px;padding-top:5px}
+.pscard-sub{text-align:center;font-size:11px;letter-spacing:1.3px;color:#d9e7fa}
+.pscard-emblem{display:flex!important;align-items:center;justify-content:center;height:150px;margin:6px 0 7px;overflow:visible}
+.ps-card-logo{display:block!important;width:100%;height:auto!important;min-height:0!important;max-width:100%;margin:0 auto;padding:0;overflow:visible!important}
+.ps-card-logo img{display:block;width:100%;height:100%;max-height:150px;object-fit:contain;border-radius:0}
+.pscard-average{
+  position:absolute;top:145px;left:12px;z-index:4;width:170px;min-width:0;
+  margin:0;padding:8px 11px;text-align:center;border:2px solid #f4c33d;
+  border-radius:13px;background:#06142f;box-shadow:0 0 12px #f4c33d66;
+}
+.pscard-average small{font-size:10px;letter-spacing:.3px}
+.pscard-average strong{display:block;font-size:clamp(38px,8vw,51px);line-height:1;color:#ffc629}
+.pscard-average b{display:block;margin-top:3px;padding:5px 4px;border-radius:6px;background:#f4bd22;color:#06142f;font-size:clamp(12px,3vw,16px)}
+.pscard-stars{position:relative;z-index:2;margin:0 0 10px;text-align:center;color:#ffca32;font-size:23px;letter-spacing:3px;text-shadow:0 1px 5px #ffbd24}
+.pscard-player{position:relative;z-index:2;width:100%;box-sizing:border-box;padding:10px 12px 14px;background:rgba(3,14,37,.96);border:1px solid #ffffff8a;border-radius:13px}
+.pscard-player>strong{display:block;padding:7px 3px 11px;border-bottom:2px solid #fff;text-align:center;font-size:clamp(17px,4vw,25px);font-weight:900;letter-spacing:.6px;line-height:1.2;overflow-wrap:anywhere}
+.pscard-team{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff8a}
+.pscard-team span{padding:7px 10px;background:#d10e2d;color:white;font-size:13px;font-weight:900}
+.pscard-team b{font-size:clamp(17px,4vw,23px)}
+.pscard-position{display:flex;align-items:center;gap:15px;padding:8px 0;border-bottom:1px solid #ffffff8a}
+.pscard-position span{font-size:11px;font-weight:900}
+.pscard-position b{font-size:clamp(11px,2.7vw,14px);font-weight:800;overflow-wrap:anywhere}
+.pscard-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 15px;padding:12px 0 5px}
+.pscard-scores>div{display:flex;align-items:center;gap:8px;min-width:0}
+.pscard-scores>div>strong{min-width:40px;color:#fff;font-size:clamp(25px,6vw,34px);font-weight:900;line-height:1}
+.pscard-scores section{flex:1;min-width:0}
+.pscard-scores section>b{display:block;color:#ffc52c;font-size:13px;font-weight:950}
+.pscard-scores i{display:block;height:10px;border-radius:10px;background:#344b67;overflow:hidden}
+.pscard-scores em{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#73ed16,#20e85b)}
+.pscard-scores small{display:block;margin-top:4px;color:#fff;font-size:10px;font-weight:900}
+.pscard-footer{margin-top:11px;text-align:center;color:#fff;font-size:16px;font-weight:900;letter-spacing:1.2px}
+@media(max-width:540px){
+ .pscard-art{max-width:100%;padding:8px}
+ .pscard-inner{padding:15px 12px 32px}
+ .pscard-emblem{height:132px}
+ .ps-card-logo img{max-height:132px}
+ .pscard-average{top:126px;left:9px;width:145px;padding:6px 8px}
+ .pscard-average strong{font-size:36px}
+ .pscard-player{padding:8px 9px 12px}
+ .pscard-scores{gap:10px 8px}
+ .pscard-scores>div>strong{min-width:34px;font-size:25px}
+ .pscard-scores small{font-size:9px}
+}
+@media(max-width:380px){
+ .pscard-scores{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pscard-scores>div>strong{min-width:30px;font-size:22px}
+}
+
 </style>
 
 
