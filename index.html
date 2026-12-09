@@ -412,6 +412,14 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 .previous-standouts-item small{color:#1455a3;font-weight:700}
 .previous-standouts-empty{padding:14px;border-radius:10px;background:#f3f6fb;color:#52647d;font-size:13px}
 </style>
+<style>
+.keeper-qualities-report{margin-top:12px;padding:16px;border:1px solid #dce5f0;border-radius:14px;background:#fff}
+.keeper-qualities-report h4{margin:0 0 12px;color:#153765;font-size:15px;font-weight:800}
+.keeper-quality-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.keeper-quality-grid>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 11px;border-radius:9px;background:#f0f5ff;color:#203b63;font-size:13px}
+.keeper-quality-grid strong{flex:0 0 auto;color:#1455a3;font-size:14px}
+@media(max-width:520px){.keeper-quality-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b>2027–2028</b></div></div></header>
@@ -628,6 +636,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
     <div class="pc-info"><h4>◎ Volgen</h4><p id="pcFollow">Nog invullen</p></div>
     <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><div id="pcHeadAdviceChoices" class="head-advice-choices" aria-label="Advies hoofdscout, meerdere keuzes mogelijk"></div><small id="headAdviceEditHint" style="display:block;margin-top:6px;color:#718096">Meerdere keuzes mogelijk. Alleen aanpasbaar in Beoordelingen.</small><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
     <div class="pc-report"><h4>Opmerkingen / verslag</h4><p id="pcReport">Verslag wordt zichtbaar zodra de scout dit bij de beoordeling invult.</p></div>
+    <div class="pc-report keeper-qualities-report" id="pcKeeperQualities" hidden><h4>Specifieke keeperskwaliteiten</h4><div class="keeper-quality-grid"><div><span>Positiespel</span><strong id="pcKeeperPositioning">—</strong></div><div><span>Vangen en balcontrole</span><strong id="pcKeeperHandling">—</strong></div><div><span>Reflexen en reactiesnelheid</span><strong id="pcKeeperReflexes">—</strong></div><div><span>1-tegen-1 situaties</span><strong id="pcKeeperOneOnOne">—</strong></div><div><span>Uittrappen en voortzetting</span><strong id="pcKeeperDistribution">—</strong></div></div></div>
     <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
     <div class="pc-info pc-next"><h4>▣ Vervolgstappen</h4><p id="pcNext">Nog invullen</p></div>
   </div>
@@ -767,7 +776,15 @@ function showDetail(row){
  renderHeadAdviceChoices(String(d.headAdvice||'').split(' | ').filter(Boolean));
  setText('pcFollow',d.follow);
  setText('pcBio',d.bio);
- setText('pcReport',d.notes,'Geen opmerkingen ingevuld');
+ setText('pcReport',String(d.notes||'').replace(/\\s*\\|?\\s*Specifieke keeperskwaliteiten:.*$/,'').trim(),'Geen opmerkingen ingevuld');
+ const keeperPanel=document.getElementById('pcKeeperQualities');
+ if(keeperPanel){
+  const isKeeper=d.type==='Keeper';
+  keeperPanel.hidden=!isKeeper;
+  if(isKeeper){
+   [['pcKeeperPositioning','positioning'],['pcKeeperHandling','handling'],['pcKeeperReflexes','reflexes'],['pcKeeperOneOnOne','oneOnOne'],['pcKeeperDistribution','distribution']].forEach(([id,key])=>setText(id,d[key]+' / 4','Niet ingevuld'));
+  }
+ }
  setText('pcNext',d.advice);
  const metrics=document.getElementById('selectedPlayerMetrics');
  if(metrics) metrics.hidden=false;
@@ -1061,7 +1078,7 @@ document.getElementById('newKeeperForm').addEventListener('submit',function(e){
  const status=(()=>{if(advice.some(v=>['Top talent','Talent'].includes(v)))return 'Talent';if(advice.includes('Speler met potentie'))return 'Potentie';if(advice.includes('Aanmelden BVO (FC Utrecht)'))return 'Stage';if(advice.includes('Kan hoger niveau aan'))return 'Meer uitdaging';return 'Beoordeeld';})();
  const keeperLabels=['Positiespel','Vangen en balcontrole','Reflexen en reactiesnelheid','1-tegen-1 situaties','Uittrappen en voortzetting'];
  const keeperReport=keeperLabels.map((label,i)=>label+': '+specific[i]+'/4').join(' · ');
- const notes=[String(f.get('notes')||'').trim(),'Specifieke keeperskwaliteiten: '+keeperReport].filter(Boolean).join(' | ');
+ const notes=String(f.get('notes')||'').trim();
  const row=document.createElement('tr');
  Object.assign(row.dataset,{visitDate,season,type:'Keeper',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:String(f.get('scout')||''),name,position:'Keeper',tactisch:general[0],techniek:general[1],snelheid:general[2],fysiek:general[3],mentaliteit:general[4],positioning:specific[0],handling:specific[1],reflexes:specific[2],oneOnOne:specific[3],distribution:specific[4],average:average.toFixed(2),final,status,headAdvice,weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',follow:String(f.get('follow')||''),bio:String(f.get('bio')||''),notes});
  row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
