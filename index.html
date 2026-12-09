@@ -790,6 +790,16 @@ if(playerRowsHost){
  });
 }
 function applyAllFilters(){
+ // Koppel bestaande demo-gegevens aan hun seizoen. Nieuwe invoer krijgt later het seizoen uit de bezoekdatum.
+ document.querySelectorAll('#rows tr:not(.empty-result)').forEach(r=>{if(!r.dataset.season)r.dataset.season='2027-2028';});
+ document.querySelectorAll('#submissionRows tr:not(.empty-result)').forEach(r=>{
+  if(!r.dataset.season){
+   const dateText=r.cells[1]?.textContent||'';
+   const parts=dateText.split('-');
+   const year=parts.length===3?Number(parts[2]):2026;
+   r.dataset.season=year<=2027?'2026-2027':'2027-2028';
+  }
+ });
  const type=document.getElementById('type').value;
  const age=document.getElementById('ageCategory').value;
  const team=document.getElementById('team').value;
