@@ -990,13 +990,15 @@ function applyAllFilters(){
   });
  const searchedNames=q?[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>String(r.dataset.name||'').toLowerCase().includes(q)).map(r=>r.dataset.name):[];
  const historyNameSet=new Set(searchedNames);
- const hasTeamAssessment=(teamName,seasonName)=>playerRows.some(candidate=>candidate.dataset.type==='Team'&&candidate.dataset.team===teamName&&candidate.dataset.season===seasonName&&candidate.dataset.assessment);
+ const normTeam=value=>String(value||'').toUpperCase().replace(/\\s+/g,'').replace(/[–—]/g,'-');
+ const hasTeamAssessment=(teamName,seasonName)=>playerRows.some(candidate=>candidate.dataset.type==='Team'&&normTeam(candidate.dataset.team)===normTeam(teamName)&&candidate.dataset.season===seasonName&&String(candidate.dataset.assessment||'').trim()!=='');
+ const isPlayerForAssessedTeam=r=>['Speler','Keeper'].includes(r.dataset.type)&&hasTeamAssessment(r.dataset.team,season);
  const matches=(r)=> (document.body.dataset.activePage!=='development' || (type==='Keeper' ? r.dataset.type==='Keeper' : (r.dataset.type==='Speler' && String(r.dataset.headAdvice||'').split(' | ').some(value=>['speler met potentie','talent','top talent'].includes(value.trim().toLocaleLowerCase('nl-NL')))))) &&
-   (type==='Alle'||r.dataset.type===type||(type==='Team'&&['Speler','Keeper'].includes(r.dataset.type)&&hasTeamAssessment(r.dataset.team,r.dataset.season))) &&
-   (age==='Alle'||r.dataset.team.startsWith(age+'-')) &&
-   (team==='Alle'||r.dataset.team===team) &&
-   (scout==='Alle'||r.dataset.scout===scout|| (type==='Team'&&['Speler','Keeper'].includes(r.dataset.type))) &&
-   (r.dataset.season===season || (q && historyNameSet.has(r.dataset.name))) &&
+   (type==='Alle'||r.dataset.type===type||(type==='Team'&&isPlayerForAssessedTeam(r))) &&
+   (age==='Alle'||normTeam(r.dataset.team).startsWith(normTeam(age)+'-')) &&
+   (team==='Alle'||normTeam(r.dataset.team)===normTeam(team)) &&
+   (scout==='Alle'||r.dataset.scout===scout||(type==='Team'&&isPlayerForAssessedTeam(r))) &&
+   ((type==='Team'&&isPlayerForAssessedTeam(r))||r.dataset.season===season||(q&&historyNameSet.has(r.dataset.name))) &&
    (!q||((r.dataset.search||[r.dataset.name,r.dataset.team,r.dataset.scout].join(' ')).toLowerCase().includes(q)));
  const playerRows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];
  let playerCount=0;
