@@ -776,7 +776,7 @@ function showDetail(row){
  renderHeadAdviceChoices(String(d.headAdvice||'').split(' | ').filter(Boolean));
  setText('pcFollow',d.follow);
  setText('pcBio',d.bio);
- setText('pcReport',String(d.notes||'').replace(/\\s*\\|?\\s*Specifieke keeperskwaliteiten:.*$/,'').trim(),'Geen opmerkingen ingevuld');
+ setText('pcReport',String(d.notes||'').replace(/\s*\|?\s*Specifieke keeperskwaliteiten:.*$/,'').trim(),'Geen opmerkingen ingevuld');
  const keeperPanel=document.getElementById('pcKeeperQualities');
  if(keeperPanel){
   const isKeeper=d.type==='Keeper';
