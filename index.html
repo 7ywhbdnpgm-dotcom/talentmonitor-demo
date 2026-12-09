@@ -1195,30 +1195,39 @@ async function saveDevelopmentImage(previewOnly=false){
  rounded(adviceX,adviceY,15,116,7,'#d71935',null);
  text('ADVIES HOOFDSCOUT',adviceX+36,adviceY+38,21,C.white,'bold');
  wrap(value('devHeadAdvice'),adviceX+36,adviceY+82,adviceW-70,32,31,'#ef334b','bold',1);
- // PS CARD in plaats van de losse individuele scorebalken.
+ // Score per kwaliteit in de horizontale Parkyscout-balkstijl uit voorbeeld 2.
  const scoreY=490;
- text('PS CARD',margin,scoreY,34,C.white,'bold');
- text('SV PARKHOUT',margin+190,scoreY,18,'#ef334b','bold');
+ text('SCORE PER KWALITEIT',margin,scoreY,30,C.white,'bold');
  const scorePanelY=scoreY+22,scorePanelH=480;
- rounded(margin,scorePanelY,usable,scorePanelH,20,'rgba(3,15,39,.94)','#d71935',3);
+ rounded(margin,scorePanelY,usable,scorePanelH,20,C.navy,null);
+ const rowTop=scorePanelY+24,rowGap=68,labelW=250,barX=margin+labelW,barW=usable-labelW-115;
+ scores.forEach((item,index)=>{
+  const yy=rowTop+index*rowGap,col=scoreColor(item.value);
+  const icons=['▤','⚽','➤','✚','◉'];
+  text(icons[index],margin+27,yy+33,28,C.white,'bold');
+  text(item.label.charAt(0)+item.label.slice(1).toLowerCase(),margin+78,yy+32,21,C.white,'bold');
+  rounded(barX,yy+5,barW,22,11,'#263f66',null);
+  const fillWidth=item.value?barW*item.value/4:0;
+  if(fillWidth>0){
+   const grad=ctx.createLinearGradient(barX,0,barX+barW,0);
+   grad.addColorStop(0,'#ef4444');grad.addColorStop(.42,'#f59e0b');grad.addColorStop(.72,'#a3e635');grad.addColorStop(1,'#16a34a');
+   rounded(barX,yy+5,fillWidth,22,11,grad,null);
+  }
+  text(item.value?item.value.toFixed(1):'–',barX+barW/2,yy+22,15,C.white,'bold','center');
+  rounded(W-margin-82,yy,58,46,9,col,null);
+  text(item.value||'–',W-margin-53,yy+31,25,C.white,'bold','center');
+ });
  const validScores=scores.filter(x=>x.value>0);
  const average=validScores.length?validScores.reduce((sum,x)=>sum+x.value,0)/validScores.length:0;
- const status=average>=3.8?'TALENT++':average>=3.6?'TALENT':average>=3.4?'POTENTIEEL':average>=3?'OP NIVEAU':'ONDER NIVEAU';
- rounded(margin+24,scorePanelY+18,usable-48,86,14,'#071b3d','#d71935',2);
- text('GEMIDDELDE SCORE',margin+48,scorePanelY+48,16,C.white,'bold');
- text(average?average.toFixed(1).replace('.',','):'–',margin+48,scorePanelY+87,38,C.white,'bold');
- text(status,margin+usable-48,scorePanelY+70,23,'#ef334b','bold','right');
- const cardGap=18,cardW=(usable-48-cardGap)/2,cardH=105,cardStartY=scorePanelY+124;
- scores.forEach((item,index)=>{
-  const col=index%2,row=Math.floor(index/2),x=margin+24+col*(cardW+cardGap),yy=cardStartY+row*(cardH+13);
-  rounded(x,yy,cardW,cardH,12,'#0a234b','#d71935',2);
-  text(item.label.toUpperCase(),x+17,yy+30,17,C.white,'bold');
-  text(item.value?item.value.toFixed(1):'–',x+cardW-18,yy+37,28,'#ef334b','bold','right');
-  rounded(x+17,yy+57,cardW-34,12,6,'#344b67',null);
-  if(item.value>0)rounded(x+17,yy+57,(cardW-34)*Math.min(item.value,4)/4,12,6,'#d71935',null);
- });
- rounded(margin+24,scorePanelY+scorePanelH-45,usable-48,28,8,'#c8102e',null);
- text('SV PARKHOUT  ·  VIJF KWALITEITEN',margin+usable/2,scorePanelY+scorePanelH-25,15,C.white,'bold','center');
+ const totalY=scorePanelY+rowTop-scorePanelY+5*rowGap+16;
+ const totalW=(usable-18)/2;
+ rounded(margin+9,scorePanelY+scorePanelH-94,totalW,80,13,'#174a9a','#2e69c3',2);
+ text('TOTAALSCORE',margin+26,scorePanelY+scorePanelH-63,16,C.white,'bold');
+ text(average?average.toFixed(1).replace('.',','):'–',margin+26,scorePanelY+scorePanelH-24,34,C.white,'bold');
+ text('(van 4)',margin+132,scorePanelY+scorePanelH-25,15,'#dbeafe');
+ rounded(margin+9+totalW,scorePanelY+scorePanelH-94,totalW,80,13,'#a71927','#e33a45',2);
+ text('SCOREONDERDELEN',margin+totalW+30,scorePanelY+scorePanelH-63,16,C.white,'bold');
+ text(validScores.length+' / 5',margin+totalW+30,scorePanelY+scorePanelH-24,32,C.white,'bold');
  // Ruimer Parkhout-paneel voor wapens en sterke punten
  const weaponY=scorePanelY+scorePanelH+18;
  rounded(margin,weaponY,usable,220,18,'rgba(3,15,39,.94)','#d71935',2);
@@ -1683,6 +1692,29 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  .pscard-average b{font-size:9px!important;padding:3px 2px!important}
  .pscard-heading{font-size:23px!important}
  .pscard-sub{font-size:9px!important}
+}
+
+
+/* PS Card: titel en logo volledig zichtbaar; gemiddelde score compact onder het logo */
+.pscard-heading{position:relative!important;z-index:5!important;display:block!important;color:#fff!important;text-align:center!important;margin:0 0 5px!important}
+.pscard-sub{position:relative!important;z-index:5!important;display:block!important;color:#fff!important;text-align:center!important;margin-bottom:8px!important}
+.pscard-emblem{display:flex!important;position:relative!important;height:150px!important;margin:0 auto 5px!important;align-items:center!important;justify-content:center!important;overflow:visible!important}
+.ps-card-logo{display:flex!important;width:100%!important;max-width:100%!important;justify-content:center!important;align-items:center!important}
+.ps-card-logo img{display:block!important;width:72%!important;max-width:230px!important;height:145px!important;max-height:145px!important;object-fit:contain!important;margin:0 auto!important}
+.pscard-average{position:relative!important;top:auto!important;left:auto!important;z-index:4!important;width:132px!important;min-width:0!important;margin:0 auto 8px!important;padding:5px 8px!important;text-align:center!important}
+.pscard-average small{font-size:8px!important}
+.pscard-average strong{font-size:29px!important;line-height:1!important}
+.pscard-average b{font-size:10px!important;padding:3px 4px!important}
+.pscard-stars{position:relative!important;z-index:2!important;margin:0 auto 8px!important;font-size:19px!important;text-align:center!important}
+@media(max-width:540px){
+ .pscard-heading{font-size:23px!important}
+ .pscard-sub{font-size:9px!important}
+ .pscard-emblem{height:130px!important;margin-bottom:4px!important}
+ .ps-card-logo img{width:72%!important;max-width:195px!important;height:125px!important;max-height:125px!important}
+ .pscard-average{width:116px!important;padding:4px 6px!important;margin-bottom:6px!important}
+ .pscard-average small{font-size:7px!important}
+ .pscard-average strong{font-size:25px!important}
+ .pscard-average b{font-size:9px!important}
 }
 
 </style>
