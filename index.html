@@ -1590,11 +1590,21 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  function writeSaved(items){try{localStorage.setItem(storeKey,JSON.stringify(items));}catch(e){alert('Opslaan in deze browser is niet gelukt. Controleer de browserinstellingen.');}}
  function dateLabel(value){if(!value)return'—';const p=value.split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:value;}
  function addSubmissionRow(item){
-  if(tbody.querySelector('[data-team-entry-id="'+item.id+'"]'))return;
-  const dateObj=new Date(item.visitDate+'T12:00:00');const seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1;const season=seasonStart+'-'+(seasonStart+1);const tr=document.createElement('tr');tr.dataset.visitDate=item.visitDate;tr.dataset.season=season;tr.dataset.type='Team';tr.dataset.team=item.team;tr.dataset.scout=item.scout;tr.dataset.name=item.team+' · '+item.assessment;tr.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();tr.dataset.teamEntryId=item.id;
-  const cells=[item.id,dateLabel(item.visitDate),'Team',item.team,item.team+' · '+item.assessment,item.scout,'—','Ingediend'];
-  cells.forEach((value,index)=>{const td=document.createElement('td');td.textContent=value;if(index===0)td.className='form-id';if(index===2){td.textContent='';const chip=document.createElement('span');chip.className='type-chip';chip.textContent='Team';td.appendChild(chip);}if(index===7){td.textContent='';const pill=document.createElement('span');pill.className='pill talent';pill.textContent='Ingediend';td.appendChild(pill);}tr.appendChild(td);});
-  tbody.prepend(tr);
+  if(!tbody.querySelector('[data-team-entry-id="'+item.id+'"]')){
+   const dateObj=new Date(item.visitDate+'T12:00:00');const seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1;const season=seasonStart+'-'+(seasonStart+1);const tr=document.createElement('tr');tr.dataset.visitDate=item.visitDate;tr.dataset.season=season;tr.dataset.type='Team';tr.dataset.team=item.team;tr.dataset.scout=item.scout;tr.dataset.name=item.team+' · '+item.assessment;tr.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();tr.dataset.teamEntryId=item.id;
+   const cells=[item.id,dateLabel(item.visitDate),'Team',item.team,item.team+' · '+item.assessment,item.scout,'—','Ingediend'];
+   cells.forEach((value,index)=>{const td=document.createElement('td');td.textContent=value;if(index===0)td.className='form-id';if(index===2){td.textContent='';const chip=document.createElement('span');chip.className='type-chip';chip.textContent='Team';td.appendChild(chip);}if(index===7){td.textContent='';const pill=document.createElement('span');pill.className='pill talent';pill.textContent='Ingediend';td.appendChild(pill);}tr.appendChild(td);});
+   tbody.prepend(tr);
+  }
+  // Plaats teambeoordelingen ook in de hoofdtab Beoordelingen (#rows), niet alleen in de inzendhistorie.
+  const reviewBody=document.getElementById('rows');
+  if(reviewBody&&!reviewBody.querySelector('[data-team-entry-id="'+item.id+'"]')){
+   const dateObj=new Date(item.visitDate+'T12:00:00');const seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1;
+   const row=document.createElement('tr');row.dataset.teamEntryId=item.id;row.dataset.visitDate=item.visitDate;row.dataset.season=seasonStart+'-'+(seasonStart+1);row.dataset.type='Team';row.dataset.age=item.team.split('-')[0];row.dataset.team=item.team;row.dataset.scout=item.scout;row.dataset.name=item.team+' · '+item.assessment;row.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();
+   const values=[item.team,item.team,dateLabel(item.visitDate),'—','—',item.assessment,'Team beoordeeld'];
+   values.forEach(value=>{const td=document.createElement('td');td.textContent=value;row.appendChild(td);});
+   reviewBody.prepend(row);
+  }
  }
 
  // Bij een eerder bezocht team krijgt de scout eerst een duidelijke keuze.
