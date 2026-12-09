@@ -1184,7 +1184,7 @@ async function saveDevelopmentImage(previewOnly=false){
  let bgLoaded=false;
  try{const bg=new Image();bg.src='./parkhout_pdf_bg.jpg';await new Promise((resolve,reject)=>{bg.onload=resolve;bg.onerror=reject;});ctx.drawImage(bg,0,0,W,H);bgLoaded=true;}catch(e){}
  if(!bgLoaded){ctx.fillStyle='#061b43';ctx.fillRect(0,0,W,H);}
- ctx.fillStyle='rgba(2,13,35,.70)';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(2,13,35,.38)';ctx.fillRect(0,0,W,H);
  ctx.fillStyle='#d71935';ctx.fillRect(0,0,W,18);ctx.fillStyle='#ffffff';ctx.fillRect(0,18,W,7);
  text('SV PARKHOUT  ·  PARKYSCOUT',margin,62,27,C.white,'bold');
  text('SPELERSONTWIKKELING',margin,112,22,'#f02a43','bold');
@@ -1201,7 +1201,7 @@ async function saveDevelopmentImage(previewOnly=false){
  // PS CARD in plaats van de losse individuele scorebalken.
  const scoreY=490;
  text('PS CARD',margin,scoreY,34,C.white,'bold');
- text('INDIVIDUELE SCORE',margin+190,scoreY,18,'#ef334b','bold');
+ text('SV PARKHOUT',margin+190,scoreY,18,'#ef334b','bold');
  const scorePanelY=scoreY+22,scorePanelH=480;
  rounded(margin,scorePanelY,usable,scorePanelH,20,'rgba(3,15,39,.94)','#d71935',3);
  const validScores=scores.filter(x=>x.value>0);
