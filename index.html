@@ -2703,8 +2703,14 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   if(password.length<8){resetMessage.textContent='Gebruik minimaal 8 tekens.';return;}
   if(password!==confirm){resetMessage.textContent='De wachtwoorden zijn niet gelijk.';return;}
   resetButton.disabled=true;resetButton.textContent='Opslaan…';
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();
+  if(sessionError || !sessionData.session){
+   resetMessage.textContent='Geen geldige herstelverbinding gevonden. Open de meest recente herstelmail opnieuw. ('+(sessionError?.message||'Herstelsessie ontbreekt')+')';
+   resetButton.disabled=false;resetButton.textContent='Wachtwoord opslaan';
+   return;
+  }
   const {error}=await client.auth.updateUser({password});
-  if(error){resetMessage.textContent='Wachtwoord wijzigen is niet gelukt. Vraag een nieuwe herstelmail aan.';}
+  if(error){resetMessage.textContent='Wachtwoord wijzigen is niet gelukt: '+error.message;}
   else{
    await client.auth.signOut();
    resetForm.hidden=true;form.hidden=false;
