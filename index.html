@@ -810,7 +810,7 @@ function showDetail(row){
   const lower=document.querySelector('.lower');if(lower&&window.matchMedia('(max-width: 650px)').matches){lower.classList.add('mobile-selected');showMobilePlayerDetails();}
   document.body.classList.add('staff-detail-open');
   const host=document.querySelector('.player-detail-host');if(!host)return;
-  ['playerDetailEmpty','playerCard','selectedPlayerMetrics','playerHistory','developmentDossier','pcRadar'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+  ['playerDetailEmpty','playerCard','selectedPlayerMetrics','playerHistory','developmentDossier','pcRadar'].forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=true;el.style.display='none';}});
   let panel=document.getElementById('staffDetailPanel');
   if(!panel){panel=document.createElement('section');panel.id='staffDetailPanel';panel.className='staff-detail-panel';host.appendChild(panel);}
   const d=row.dataset;
@@ -2146,16 +2146,18 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 .team-linked-players{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
 .team-linked-players li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px}
 .team-linked-players li span{color:#718096}
-<style>
-body.staff-detail-open #selectedPlayerMetrics,
-body.staff-detail-open #playerCard,
-body.staff-detail-open #playerHistory,
-body.staff-detail-open #developmentDossier,
-body.staff-detail-open #pcRadar,
-body.staff-detail-open .pc-radar,
-body.staff-detail-open .pscard-art,
-body.staff-detail-open .average,
-body.staff-detail-open .score-summary{display:none!important}
-body.staff-detail-open #staffDetailPanel{display:block!important;margin-top:0}
-body.staff-detail-open .player-detail-host{padding-top:0}
-</style></style></body></html>
+
+/* Stafbeoordeling: toon uitsluitend het stafdossier, nooit spelersscores of PS Card */
+body.staff-detail-open .player-detail-host>.panelhead,
+body.staff-detail-open .player-detail-host>#playerDetailEmpty,
+body.staff-detail-open .player-detail-host>#playerHistory,
+body.staff-detail-open .player-detail-host>#selectedPlayerMetrics,
+body.staff-detail-open .player-detail-host>#developmentDossier,
+body.staff-detail-open .player-detail-host>#playerCard,
+body.staff-detail-open .player-detail-host>.playercard,
+body.staff-detail-open .player-detail-host .pc-radar-block,
+body.staff-detail-open .player-detail-host .pc-bottom,
+body.staff-detail-open .player-detail-host .pscard-art,
+body.staff-detail-open .player-detail-host .pc-radar{display:none!important}
+body.staff-detail-open .player-detail-host>#staffDetailPanel{display:block!important}
+</style></body></html>
