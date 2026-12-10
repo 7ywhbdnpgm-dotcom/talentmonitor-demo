@@ -2678,12 +2678,22 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  if(!window.supabase||!gate||!form)return;
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  window.parkyscoutSupabase=client;
- function showPasswordRecovery(){
+ function showPasswordRecovery(isInvite=false){
   gate.hidden=false;
   form.hidden=true;
   resetForm.hidden=false;
   userBar.style.display='none';
-  resetMessage.textContent='Herstel bevestigd. Stel hieronder je nieuwe wachtwoord in.';
+  const heading=resetForm.querySelector('h2');
+  const intro=resetForm.querySelector('p');
+  if(isInvite){
+   if(heading)heading.textContent='Account activeren';
+   if(intro)intro.textContent='Welkom bij de SV Parkhout Talentmonitor. Kies hieronder je persoonlijke wachtwoord.';
+   resetMessage.textContent='Uitnodiging bevestigd. Stel je wachtwoord in om je account te activeren.';
+  }else{
+   if(heading)heading.textContent='Nieuw wachtwoord instellen';
+   if(intro)intro.textContent='Kies een nieuw wachtwoord voor je Talentmonitor-account.';
+   resetMessage.textContent='Herstel bevestigd. Stel hieronder je nieuwe wachtwoord in.';
+  }
  }
  resetForm.addEventListener('submit',async function(e){
   e.preventDefault();
@@ -2735,17 +2745,19 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  });
  // Herken herstel-links expliciet. Supabase kan de herstelstatus al verwerken
  // voordat de normale sessiecontrole klaar is.
- const recoveryLink = new URLSearchParams(location.hash.slice(1)).get('type')==='recovery'
-  || new URLSearchParams(location.search).get('type')==='recovery';
+ const linkType=new URLSearchParams(location.hash.slice(1)).get('type')
+  || new URLSearchParams(location.search).get('type');
+ const recoveryLink=linkType==='recovery';
+ const inviteLink=linkType==='invite' || linkType==='signup';
  client.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY' || (recoveryLink && event==='INITIAL_SESSION')){
-   showPasswordRecovery();
+  if(event==='PASSWORD_RECOVERY' || ((recoveryLink||inviteLink) && event==='INITIAL_SESSION')){
+   showPasswordRecovery(inviteLink);
   }
   if(event==='SIGNED_OUT'){gate.hidden=false;userBar.style.display='none';}
  });
  client.auth.getSession().then(({data,error})=>{
   if(error){message.textContent='Kan de inlogsessie niet controleren.';gate.hidden=false;return;}
-  if(recoveryLink){showPasswordRecovery();return;}
+  if(recoveryLink||inviteLink){showPasswordRecovery(inviteLink);return;}
   applySession(data.session);
  });
 })();
