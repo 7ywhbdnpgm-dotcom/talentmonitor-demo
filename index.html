@@ -820,7 +820,12 @@ function showDetail(row){
   const notes=String(d.notes||'').trim();
   const status=String(d.status||'').trim();
   panel.innerHTML='<div class="staff-detail-heading"><div><small>SV PARKHOUT · STAFBEOORDELING</small><h3>'+esc(d.name)+'</h3><p>'+esc(d.team)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+'</p></div>'+(status?'<span class="pill '+(status==='Positief'?'staff-positive':'staff-negative')+'">'+esc(status)+'</span>':'')+'</div>'+(fields?'<div class="staff-detail-grid">'+fields+'</div>':'')+(notes?'<div class="staff-detail-notes"><h4>Opmerkingen / onderbouwing</h4><p>'+esc(notes)+'</p></div>':'');
-  panel.hidden=false;return;
+  // Stafbeoordeling gebruikt geen spelersdashboard: verberg alle andere directe onderdelen.
+  Array.from(host.children).forEach(child=>{
+   if(child!==panel){child.hidden=true;child.style.setProperty('display','none','important');}
+  });
+  panel.hidden=false;panel.style.setProperty('display','block','important');
+  return;
  }
  const staffPanel=document.getElementById('staffDetailPanel');if(staffPanel)staffPanel.hidden=true;
  const teamPanel=document.getElementById('teamDetailPanel');if(teamPanel)teamPanel.hidden=true;
