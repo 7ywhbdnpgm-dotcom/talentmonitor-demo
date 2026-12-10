@@ -809,7 +809,7 @@ const headAdviceOptions=['Speler met potentie','Keeper met Potentie','Talent','M
 function renderHeadAdviceChoices(values){
  const host=document.getElementById('pcHeadAdviceChoices');if(!host)return;
  const chosen=Array.isArray(values)?values:String(values||'').split(' | ').filter(Boolean);
- const panel=host.closest('.pc-head-advice');if(panel)panel.hidden=chosen.length===0;
+ const panel=host.closest('.pc-head-advice');if(panel)panel.hidden=false;
  host.innerHTML='';
  const readonly=document.body.dataset.activePage!=='reviews';
  host.className=readonly?'head-advice-choices head-advice-readonly':'head-advice-editor';
@@ -843,8 +843,10 @@ function updateHeadScoutAdvice(values){
  cell.textContent=encoded||row.dataset.advice||'Geen advies ingevuld';
  document.querySelectorAll('#submissionRows tr:not(.empty-result)').forEach(r=>{if(r.dataset.name===row.dataset.name&&r.dataset.team===row.dataset.team)r.dataset.headAdvice=encoded;});
  const display=document.getElementById('pcHeadAdvice');if(display)display.textContent=encoded||'Nog geen definitief oordeel';
- const panel=document.querySelector('.pc-head-advice');if(panel)panel.hidden=clean.length===0;
- renderHeadAdviceChoices(clean);
+ const panel=document.querySelector('.pc-head-advice');if(panel)panel.hidden=false;
+ const host=document.getElementById('pcHeadAdviceChoices');
+ const chips=host?.querySelector('.head-advice-selected');
+ if(chips){chips.innerHTML='';if(!clean.length){const empty=document.createElement('span');empty.className='head-advice-empty';empty.textContent='Nog geen definitief oordeel';chips.appendChild(empty);}clean.forEach(value=>{const chip=document.createElement('span');chip.className='head-advice-chip';chip.textContent=value;chips.appendChild(chip);});}
  try{const saved=JSON.parse(localStorage.getItem('parkhoutHeadScoutAdvice')||'{}');saved[row.dataset.name+'|'+row.dataset.team]=clean;localStorage.setItem('parkhoutHeadScoutAdvice',JSON.stringify(saved));}catch(e){}
 }
 function restoreHeadScoutAdvice(){
