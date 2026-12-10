@@ -444,7 +444,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 </head>
 <body>
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b id="headerSeasonLabel">2026–2027</b></div></div></header>
-<div id="homeBackBar" class="home-back-bar" hidden><button type="button" id="backToHomeButton">← Terug naar startpagina</button></div>
+<div id="homeBackBar" class="home-back-bar" style="display:none"><button type="button" id="backToHomeButton">← Terug naar startpagina</button></div>
 <main>
 <section id="homeScreen" class="home-screen">
  <div class="home-welcome"><div><small>SV PARKHOUT · TALENTMONITOR</small><h2>Welkom in de Talentmonitor</h2><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><span class="home-season">SEIZOEN <b id="homeSeasonLabel">2026–2027</b></span></div>
@@ -1498,7 +1498,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  const defaults={type:'Alle',ageCategory:'Alle',team:'Alle',scout:'Alle',period:'2026-2027',globalSearch:''}; saved.dashboard={...defaults}; saved.reviews={...defaults}; saved.development={...defaults};
  function write(x){if(!x)return;ids.forEach(id=>{const el=document.getElementById(id);if(el&&x[id]!==undefined)el.value=x[id];});const age=document.getElementById('ageCategory')?.value||'Alle',team=document.getElementById('team');if(team)Array.from(team.options).forEach((o,i)=>o.hidden=i!==0&&age!=='Alle'&&!o.value.startsWith(age+'-'));}
  function showPage(page){
-  saved[current]=read(); if(saved[page])write(saved[page]); current=page;
+  saved[current]=read(); if(saved[page])write(saved[page]); if(typeof updateSeasonLabels==='function')updateSeasonLabels(); current=page;
   // Teambeoordelingen mogen uitsluitend vanuit Scoutformulieren worden ingevuld.
   const teamEntryPanel=document.getElementById('teamEntry');
   if(teamEntryPanel){
