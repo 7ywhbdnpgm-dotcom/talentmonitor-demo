@@ -1159,7 +1159,7 @@ function enforceTalentDevelopmentFilter(){
  if(empty){empty.hidden=count!==0;empty.style.display=count?'none':'';if(!count)empty.querySelector('td').textContent=selectedType==='Keeper'?'Geen keeperbeoordelingen gevonden.':'Geen beoordelingen gevonden met deze filters.';}
  const countEl=document.getElementById('count');if(countEl)countEl.textContent=count+(selectedType==='Keeper'?' keeperbeoordelingen':' talentontwikkelbeoordelingen');
 }
-function teamAgeNumber(team){const m=String(team||'').match(/^O(\\d+)-/i);return m?Number(m[1]):null;}
+function teamAgeNumber(team){const m=String(team||'').match(/^O(\d+)-/i);return m?Number(m[1]):null;}
 function teamMatchesAgeGroup(team,group){
  const age=teamAgeNumber(team);if(age===null)return false;
  if(group==='onderbouw')return age>=8&&age<=12;
