@@ -2745,8 +2745,9 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  });
  // Herken herstel-links expliciet. Supabase kan de herstelstatus al verwerken
  // voordat de normale sessiecontrole klaar is.
- const linkType=new URLSearchParams(location.hash.slice(1)).get('type')
-  || new URLSearchParams(location.search).get('type');
+ const authParams=new URLSearchParams(location.hash.slice(1));
+ const linkType=authParams.get('type') || new URLSearchParams(location.search).get('type');
+ const authError=authParams.get('error_code') || new URLSearchParams(location.search).get('error_code');
  const recoveryLink=linkType==='recovery';
  const inviteLink=linkType==='invite' || linkType==='signup';
  client.auth.onAuthStateChange((event,session)=>{
@@ -2758,6 +2759,11 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  client.auth.getSession().then(({data,error})=>{
   if(error){message.textContent='Kan de inlogsessie niet controleren.';gate.hidden=false;return;}
   if(recoveryLink||inviteLink){showPasswordRecovery(inviteLink);return;}
+  if(authError==='otp_expired'){
+   gate.hidden=false;form.hidden=false;resetForm.hidden=true;
+   message.textContent='Deze uitnodigings- of herstel link is verlopen of al gebruikt. Vraag een nieuwe link aan.';
+   return;
+  }
   applySession(data.session);
  });
 })();
