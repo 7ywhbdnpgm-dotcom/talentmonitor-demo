@@ -2760,14 +2760,16 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  forgotButton.addEventListener('click',async function(){
   message.style.color='#a52828';
   message.textContent='';
-  const email=document.getElementById('parkyscoutLoginEmail').value.trim();
+  const emailInput=form.querySelector('input[type="email"]');
+  const email=String(emailInput?.value || '').trim();
   if(!email){
    message.textContent='Vul eerst je e-mailadres in. Daarna kun je een herstelmail aanvragen.';
-   document.getElementById('parkyscoutLoginEmail').focus();
+   emailInput?.focus();
    return;
   }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-   message.textContent='Vul een geldig e-mailadres in.';
+   message.textContent='Vul je volledige e-mailadres in, bijvoorbeeld naam@svparkhout.nl.';
+   emailInput?.focus();
    return;
   }
   forgotButton.disabled=true;
