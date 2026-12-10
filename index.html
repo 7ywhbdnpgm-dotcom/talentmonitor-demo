@@ -1534,7 +1534,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  const nav=document.querySelector('.app-nav'); if(!nav)return;
  const homeScreen=document.getElementById('homeScreen'),homeBackBar=document.getElementById('homeBackBar'),informationPage=document.getElementById('informationPage'),handoutsPage=document.getElementById('handoutsPage'),youthpolicyPage=document.getElementById('youthpolicyPage');
  const intro=document.querySelector('main>.intro'),filters=document.querySelector('main>.filters'),kpis=document.querySelector('main>.kpis'),sect=document.querySelector('main>.sect'),modules=document.querySelector('main>.modules'),entry=document.getElementById('playerEntry'),teamMonitor=document.getElementById('teamMonitor'),lower=document.querySelector('main>.lower'),listPanel=lower?.querySelector(':scope>.panel:first-child'),detailPanel=lower?.querySelector(':scope>.panel:nth-child(2)'),submissions=document.getElementById('allSubmissions'),card=document.getElementById('playerCard');
- const ids=['type','ageCategory','team','scout','period','globalSearch'],saved={dashboard:null,reviews:null,development:null}; let current='home';
+ const ids=['type','ageCategory','team','scout','period','globalSearch','teamAge'],saved={dashboard:null,reviews:null,development:null}; let current='home';
  function read(){const x={};ids.forEach(id=>{const el=document.getElementById(id);if(el)x[id]=el.value;});return x;}
  const defaults={type:'Alle',ageCategory:'Alle',team:'Alle',scout:'Alle',period:'2026-2027',globalSearch:''}; saved.dashboard={...defaults}; saved.reviews={...defaults}; saved.development={...defaults};
  function write(x){if(!x)return;ids.forEach(id=>{const el=document.getElementById(id);if(el&&x[id]!==undefined)el.value=x[id];});const age=document.getElementById('ageCategory')?.value||'Alle',team=document.getElementById('team');if(team)Array.from(team.options).forEach((o,i)=>o.hidden=i!==0&&age!=='Alle'&&!o.value.startsWith(age+'-'));}
@@ -1552,8 +1552,9 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
   set(homeScreen,page==='home');set(homeBackBar,page!=='home');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');
-  set(intro,page==='dashboard');set(teamMonitor,false);set(filters,['dashboard','reviews','development'].includes(page));filters?.classList.toggle('dashboard-season-only',page==='dashboard');set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
-  set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
+  set(intro,page==='dashboard'||page==='reviews');set(teamMonitor,false);set(filters,['dashboard','reviews','development'].includes(page));filters?.classList.toggle('dashboard-season-only',page==='dashboard');filters?.classList.toggle('reviews-original-filters',page==='reviews');set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
+  set(lower,['reviews','development'].includes(page),'grid');set(listPanel,['reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
+  ['dashboardProgress','dashboardAccordions','dashboardScoutsPanel'].forEach(id=>set(document.getElementById(id),page==='dashboard'));
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
@@ -2566,4 +2567,16 @@ body.staff-detail-open .player-detail-host>#staffDetailPanel{display:block!impor
 
 <style id="dashboard-age-filter-style">.filters.dashboard-season-only{grid-template-columns:repeat(2,minmax(0,1fr))}.filters.dashboard-season-only>div{display:none!important}.filters.dashboard-season-only>div:has(#period),.filters.dashboard-season-only>div:has(#team),.filters.dashboard-season-only>div:has(#scout),.filters.dashboard-season-only>div:has(#ageCategory),.filters.dashboard-season-only>div:has(#teamAge){display:block!important}@media(max-width:540px){.filters.dashboard-season-only{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 
+
+<style id="dashboard-reviews-separation">
+/* Houd het totaaloverzicht los van de nieuwe dashboardweergave */
+.filters.reviews-original-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.filters.reviews-original-filters>div{display:block!important}
+.filters.reviews-original-filters>div:has(#teamAge){display:none!important}
+body[data-active-page="reviews"] #dashboardProgress,
+body[data-active-page="reviews"] #dashboardAccordions,
+body[data-active-page="reviews"] #dashboardScoutsPanel,
+body[data-active-page="reviews"] #dashboardKpis{display:none!important}
+body[data-active-page="dashboard"] .lower{display:none!important}
+</style>
 </body></html>
