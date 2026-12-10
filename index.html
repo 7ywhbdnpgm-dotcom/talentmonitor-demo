@@ -472,6 +472,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 <div><label>Team</label><select id="team" onchange="applyAllFilters()"><option>Alle</option><option>O19-1</option><option>O19-2</option><option>O19-3</option><option>O19-4</option><option>O17-1</option><option>O17-2</option><option>O17-3</option><option>O17-4</option><option>O16-1</option><option>O16-2</option><option>O16-3</option><option>O16-4</option><option>O15-1</option><option>O15-2</option><option>O15-3</option><option>O15-4</option><option>O15-5</option><option>O15-6</option><option>O14-1</option><option>O14-2</option><option>O14-3</option><option>O14-4</option><option>O14-5</option><option>O14-6</option><option>O13-1</option><option>O13-2</option><option>O13-3</option><option>O13-4</option><option>O12-1</option><option>O12-2</option><option>O12-3</option><option>O12-4</option><option>O12-5</option><option>O12-6</option><option>O12-7</option><option>O11-1</option><option>O11-2</option><option>O11-3</option><option>O11-4</option><option>O11-5</option><option>O11-6</option><option>O11-7</option><option>O10-1</option><option>O10-2</option><option>O10-3</option><option>O10-4</option><option>O10-5</option><option>O10-6</option><option>O10-7</option><option>O10-8</option><option>O10-9</option><option>O9-1</option><option>O9-2</option><option>O9-3</option><option>O9-4</option><option>O9-5</option><option>O9-6</option><option>O9-7</option><option>O9-8</option><option>M20-1</option><option>M20-2</option><option>M17-1</option><option>M17-2</option><option>M15-1</option><option>M15-2</option><option>M13-1</option><option>M13-2</option><option>M12-1</option><option>M12-2</option><option>M11-1</option></select></div>
 <div><label>Scout</label><select id="scout" onchange="applyAllFilters()"><option>Alle</option><option>Eef van de Meent</option><option>Anouk Valkenburg</option><option>Michel Klerk</option><option>Sander Walet</option></select></div>
 <div><label>Leeftijdscategorie</label><select id="ageCategory" onchange="syncTeamOptions()"><option value="Alle">Alle categorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select></div>
+<div><label>Leeftijdscategorie team</label><select id="teamAge" onchange="syncTeamOptions()"><option value="Alle">Alle leeftijden</option><option value="O8">O8</option><option value="O9">O9</option><option value="O10">O10</option><option value="O11">O11</option><option value="O12">O12</option><option value="O13">O13</option><option value="O14">O14</option><option value="O15">O15</option><option value="O16">O16</option><option value="O17">O17</option><option value="O18">O18</option><option value="O19">O19</option></select></div>
 <div><label>Onderdeel</label><select id="type" onchange="applyAllFilters()"><option>Alle</option><option>Speler</option><option>Team</option><option>Keeper</option><option>Staf</option></select></div>
 <div><label>Zoeken</label><input id="globalSearch" type="search" oninput="applyAllFilters()" placeholder="Speler, formulier of scout" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></div>
 </section>
@@ -1099,6 +1100,7 @@ function applyAllFilters(){
  const matches=(r)=> (document.body.dataset.activePage!=='development' || (type==='Keeper' ? r.dataset.type==='Keeper' : (r.dataset.type==='Speler' && String(r.dataset.headAdvice||'').split(' | ').some(value=>['speler met potentie','talent','top talent'].includes(value.trim().toLocaleLowerCase('nl-NL')))))) &&
    (type==='Alle'||r.dataset.type===type) &&
    (age==='Alle'||teamMatchesAgeGroup(r.dataset.team,age)) &&
+   (document.getElementById('teamAge').value==='Alle'||teamAgeNumber(r.dataset.team)===Number(document.getElementById('teamAge').value.slice(1))) &&
    (team==='Alle'||normTeam(r.dataset.team)===normTeam(team)) &&
    (scout==='Alle'||r.dataset.scout===scout) &&
    (r.dataset.season===season||(q&&historyNameSet.has(r.dataset.name))) &&
@@ -1157,9 +1159,9 @@ function enforceTalentDevelopmentFilter(){
  if(empty){empty.hidden=count!==0;empty.style.display=count?'none':'';if(!count)empty.querySelector('td').textContent=selectedType==='Keeper'?'Geen keeperbeoordelingen gevonden.':'Geen beoordelingen gevonden met deze filters.';}
  const countEl=document.getElementById('count');if(countEl)countEl.textContent=count+(selectedType==='Keeper'?' keeperbeoordelingen':' talentontwikkelbeoordelingen');
 }
+function teamAgeNumber(team){const m=String(team||'').match(/^O(\\d+)-/i);return m?Number(m[1]):null;}
 function teamMatchesAgeGroup(team,group){
- const match=String(team||'').match(/^O(\d+)-/i);if(!match)return false;
- const age=Number(match[1]);
+ const age=teamAgeNumber(team);if(age===null)return false;
  if(group==='onderbouw')return age>=8&&age<=12;
  if(group==='middenbouw')return age>=13&&age<=15;
  if(group==='bovenbouw')return age>=16&&age<=19;
@@ -1167,12 +1169,17 @@ function teamMatchesAgeGroup(team,group){
 }
 function syncTeamOptions(){
  const group=document.getElementById('ageCategory').value;
+ const exactAge=document.getElementById('teamAge').value;
  const sel=document.getElementById('team'),current=sel.value;
- Array.from(sel.options).forEach((o,i)=>{o.hidden=i!==0&&group!=='Alle'&&!teamMatchesAgeGroup(o.value,group);});
- if(group!=='Alle'&&current!=='Alle'&&!teamMatchesAgeGroup(current,group))sel.value='Alle';
+ Array.from(sel.options).forEach((o,i)=>{
+  const groupOk=group==='Alle'||teamMatchesAgeGroup(o.value,group);
+  const ageOk=exactAge==='Alle'||teamAgeNumber(o.value)===Number(exactAge.slice(1));
+  o.hidden=i!==0&&!(groupOk&&ageOk);
+ });
+ if(current!=='Alle'&&(!teamMatchesAgeGroup(current,group)|| (exactAge!=='Alle'&&teamAgeNumber(current)!==Number(exactAge.slice(1)))))sel.value='Alle';
  applyAllFilters();
 }
-['type','team','scout','period'].forEach(id=>document.getElementById(id).addEventListener('change',applyAllFilters));
+['type','team','scout','period','teamAge'].forEach(id=>document.getElementById(id).addEventListener('change',applyAllFilters));
 document.getElementById('ageCategory').addEventListener('change',syncTeamOptions);
 document.getElementById('globalSearch').addEventListener('input',applyAllFilters);
 
@@ -1198,8 +1205,9 @@ function hasExactStandoutAdvice(row){
  return String(row?.dataset?.headAdvice||'').trim().toLocaleLowerCase('nl-NL')==='speler met potentie';
 }
 function updateTalentKpiCounts(){
+ const visible=[...document.querySelectorAll('#rows tr:not(.empty-result)')].filter(r=>!r.hidden&&r.style.display!=='none');
  const season=document.getElementById('period')?.value||'2026-2027';
- const visible=[...document.querySelectorAll('#rows tr:not(.empty-result)')].filter(r=>r.dataset.season===season),players=uniquePlayerRows(visible.filter(r=>r.dataset.type==='Speler'));
+ const players=uniquePlayerRows(visible.filter(r=>r.dataset.type==='Speler'));
  const put=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
  put('kpiPlayersCount',players.length);
  const counts={talent:0,potential:0,internalStage:0,bvoStage:0,npp:0};
@@ -1208,7 +1216,8 @@ function updateTalentKpiCounts(){
  put('kpiStaffCount',visible.filter(r=>r.dataset.type==='Staf').length);
  const assessedSet=new Set(visible.filter(r=>r.dataset.type==='Team').map(r=>r.dataset.team).filter(Boolean));
  put('kpiTeamsAssessed',assessedSet.size);
- const allTeams=[...document.querySelectorAll('#team option')].map(o=>o.value).filter(v=>v&&v!=='Alle');
+ const group=document.getElementById('ageCategory').value,exactAge=document.getElementById('teamAge').value;
+ const allTeams=[...document.querySelectorAll('#team option')].map(o=>o.value).filter(v=>v&&v!=='Alle'&&(group==='Alle'||teamMatchesAgeGroup(v,group))&&(exactAge==='Alle'||teamAgeNumber(v)===Number(exactAge.slice(1)))&&(document.getElementById('team').value==='Alle'||v===document.getElementById('team').value));
  const pct=allTeams.length?Math.round(assessedSet.size/allTeams.length*100):0;
  put('dashboardProgressPercent',pct+'%');put('dashboardProgressText',assessedSet.size+' van '+allTeams.length+' teams beoordeeld');
  const bar=document.getElementById('dashboardProgressBar');if(bar)bar.style.width=pct+'%';
@@ -1216,7 +1225,7 @@ function updateTalentKpiCounts(){
  const assessed=[...assessedSet].sort((a,b)=>a.localeCompare(b,'nl'));fill('dashAssessedList',assessed);fill('dashUnassessedList',allTeams.filter(t=>!assessedSet.has(t)));
  put('dashAssessedCount',assessed.length);put('dashUnassessedCount',allTeams.length-assessedSet.size);
  const scoutCounts={};
- [...document.querySelectorAll('#submissionRows tr:not(.empty-result)')].filter(r=>r.dataset.season===season).forEach(r=>{const n=(r.dataset.scout||'').trim();if(n)scoutCounts[n]=(scoutCounts[n]||0)+1;});
+ [...document.querySelectorAll('#submissionRows tr:not(.empty-result)')].filter(r=>!r.hidden&&r.style.display!=='none').forEach(r=>{const n=(r.dataset.scout||'').trim();if(n)scoutCounts[n]=(scoutCounts[n]||0)+1;});
  const allScouts=Object.entries(scoutCounts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'nl')).map(([name,n])=>({name,meta:n+' beoordelingen'}));
  fill('dashTopScoutsList',allScouts.slice(0,4));fill('dashAllScoutsList',allScouts);put('dashAllScoutsCount',allScouts.length);
 }
@@ -2554,13 +2563,7 @@ body.staff-detail-open .player-detail-host>#staffDetailPanel{display:block!impor
 @media(max-width:600px){.dashboard-collapse summary{min-height:52px;padding:14px;font-size:14px}.dashboard-list-item{align-items:flex-start}.dashboard-list-item small{white-space:nowrap}}
 </style>
 
-<style id="dashboard-filter-cleanup">
-.filters.dashboard-season-only{grid-template-columns:repeat(2,minmax(0,1fr))}
-.filters.dashboard-season-only>div{display:none!important}
-.filters.dashboard-season-only>div:has(#period),
-.filters.dashboard-season-only>div:has(#team),
-.filters.dashboard-season-only>div:has(#scout),
-.filters.dashboard-season-only>div:has(#ageCategory){display:block!important}
-@media(max-width:540px){.filters.dashboard-season-only{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
+
+<style id="dashboard-age-filter-style">.filters.dashboard-season-only{grid-template-columns:repeat(2,minmax(0,1fr))}.filters.dashboard-season-only>div{display:none!important}.filters.dashboard-season-only>div:has(#period),.filters.dashboard-season-only>div:has(#team),.filters.dashboard-season-only>div:has(#scout),.filters.dashboard-season-only>div:has(#ageCategory),.filters.dashboard-season-only>div:has(#teamAge){display:block!important}@media(max-width:540px){.filters.dashboard-season-only{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+
 </body></html>
