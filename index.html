@@ -1188,7 +1188,8 @@ function hasExactStandoutAdvice(row){
  return String(row?.dataset?.headAdvice||'').trim().toLocaleLowerCase('nl-NL')==='speler met potentie';
 }
 function updateTalentKpiCounts(){
- const visible=getFilteredPlayerRows(),players=uniquePlayerRows(visible.filter(r=>r.dataset.type==='Speler'));
+ const season=document.getElementById('period')?.value||'2026-2027';
+ const visible=[...document.querySelectorAll('#rows tr:not(.empty-result)')].filter(r=>r.dataset.season===season),players=uniquePlayerRows(visible.filter(r=>r.dataset.type==='Speler'));
  const put=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
  put('kpiPlayersCount',players.length);
  const counts={talent:0,potential:0,internalStage:0,bvoStage:0,npp:0};
@@ -1204,7 +1205,7 @@ function updateTalentKpiCounts(){
  const fill=(id,items)=>{const host=document.getElementById(id);if(!host)return;host.innerHTML='';if(!items.length){host.textContent='Geen gegevens voor dit seizoen.';return;}items.forEach(item=>{const d=document.createElement('div');d.className='dashboard-list-item';const strong=document.createElement('strong');strong.textContent=item.name||item;d.appendChild(strong);if(item.meta){const small=document.createElement('small');small.textContent=item.meta;d.appendChild(small);}host.appendChild(d);});};
  const assessed=[...assessedSet].sort((a,b)=>a.localeCompare(b,'nl'));fill('dashAssessedList',assessed);fill('dashUnassessedList',allTeams.filter(t=>!assessedSet.has(t)));
  put('dashAssessedCount',assessed.length);put('dashUnassessedCount',allTeams.length-assessed.length);
- const season=document.getElementById('period')?.value,scoutCounts={};
+ const scoutCounts={};
  [...document.querySelectorAll('#submissionRows tr')].filter(r=>r.dataset.season===season).forEach(r=>{const n=(r.dataset.scout||'').trim();if(n)scoutCounts[n]=(scoutCounts[n]||0)+1;});
  fill('dashTopScoutsList',Object.entries(scoutCounts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'nl')).slice(0,4).map(([name,n])=>({name,meta:n+' ingevulde formulieren'})));
  fill('dashNppPlayersList',players.filter(r=>classifyAdvice(r,'npp')).map(r=>({name:r.dataset.name,meta:r.dataset.team||''})));
@@ -1532,7 +1533,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
   set(homeScreen,page==='home');set(homeBackBar,page!=='home');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');
-  set(intro,page==='dashboard');set(teamMonitor,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));filters?.classList.toggle('dashboard-season-only',page==='dashboard');set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
+  set(intro,page==='dashboard');set(teamMonitor,false);set(filters,['dashboard','reviews','development'].includes(page));filters?.classList.toggle('dashboard-season-only',page==='dashboard');set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['dashboard','reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
