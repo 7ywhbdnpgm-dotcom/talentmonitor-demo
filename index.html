@@ -466,10 +466,11 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
   <p>Log in met je persoonlijke account om de Talentmonitor te openen.</p>
   <label for="parkyscoutLoginEmail">E-mailadres</label>
   <input id="parkyscoutLoginEmail" type="email" autocomplete="username" required placeholder="naam@svparkhout.nl">
-  <label for="parkyscoutLoginPassword">Wachtwoord</label>
+  <label id="parkyscoutPasswordLabel" for="parkyscoutLoginPassword">Wachtwoord</label>
   <input id="parkyscoutLoginPassword" type="password" autocomplete="current-password" required placeholder="Wachtwoord">
   <button id="parkyscoutLoginButton" type="submit">Inloggen</button>
   <button id="parkyscoutForgotPasswordButton" type="button" style="display:block;width:auto;margin:14px auto 0;padding:4px 8px;background:transparent;color:#0b3470;text-decoration:underline;font-weight:700">Wachtwoord vergeten?</button>
+  <button id="parkyscoutBackToLoginButton" type="button" hidden style="display:block;width:auto;margin:8px auto 0;padding:4px 8px;background:transparent;color:#0b3470;text-decoration:underline;font-weight:700">Terug naar inloggen</button>
   <div id="parkyscoutAuthMessage" role="status" aria-live="polite"></div>
  </form>
 
@@ -2757,13 +2758,28 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   userBar.appendChild(out);
   window.dispatchEvent(new CustomEvent('parkyscout:authenticated',{detail:{profile:profile,user:session.user}}));
  }
+ const passwordLabel=document.getElementById('parkyscoutPasswordLabel');
+ const passwordInput=document.getElementById('parkyscoutLoginPassword');
+ const backToLoginButton=document.getElementById('parkyscoutBackToLoginButton');
+ let resetMode=false;
+ function setResetMode(enabled){
+  resetMode=enabled;
+  passwordLabel.hidden=enabled;
+  passwordInput.hidden=enabled;
+  passwordInput.required=!enabled;
+  button.hidden=enabled;
+  backToLoginButton.hidden=!enabled;
+  forgotButton.textContent=enabled?'Herstelmail versturen':'Wachtwoord vergeten?';
+  message.textContent='';
+ }
  forgotButton.addEventListener('click',async function(){
+  if(!resetMode){setResetMode(true);}
   message.style.color='#a52828';
   message.textContent='';
   const emailInput=form.querySelector('input[type="email"]');
   const email=String(emailInput?.value || '').trim();
   if(!email){
-   message.textContent='Vul eerst je e-mailadres in. Daarna kun je een herstelmail aanvragen.';
+   message.textContent='Vul je e-mailadres in om een herstelmail aan te vragen.';
    emailInput?.focus();
    return;
   }
@@ -2774,18 +2790,22 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   }
   forgotButton.disabled=true;
   forgotButton.textContent='Herstelmail aanvragen…';
-  const {error}=await client.auth.resetPasswordForEmail(email,{
-   redirectTo:'https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/'
-  });
-  if(error){
-   message.textContent='Herstelmail kon niet worden verstuurd: '+error.message;
-  }else{
+  try{
+   const {error}=await client.auth.resetPasswordForEmail(email,{
+    redirectTo:'https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/'
+   });
+   if(error) throw error;
    message.style.color='#176b38';
    message.textContent='Als dit account bestaat, is een herstelmail aangevraagd. Controleer ook je spam.';
+  }catch(error){
+   message.style.color='#a52828';
+   message.textContent='Herstelmail kon niet worden verstuurd: '+(error?.message||'Verbindingsfout. Controleer je internetverbinding en probeer later opnieuw.');
+  }finally{
+   forgotButton.disabled=false;
+   forgotButton.textContent='Herstelmail opnieuw versturen';
   }
-  forgotButton.disabled=false;
-  forgotButton.textContent='Wachtwoord vergeten?';
  });
+ backToLoginButton.addEventListener('click',function(){setResetMode(false);});
  form.addEventListener('submit',async function(e){
   e.preventDefault();message.textContent='';button.disabled=true;button.textContent='Bezig met inloggen…';
   const email=document.getElementById('parkyscoutLoginEmail').value.trim();
