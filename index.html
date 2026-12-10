@@ -441,8 +441,39 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 .home-back-bar button:hover{background:#dceafd}
 @media(max-width:650px){.home-back-bar{margin-top:8px;padding:0 12px}.home-back-bar button{width:100%;justify-content:flex-start}}
 </style>
+
+<style id="parkyscout-auth-style">
+#parkyscoutAuthGate{position:fixed;inset:0;z-index:999999;background:linear-gradient(135deg,#071d42,#174b91);display:flex;align-items:center;justify-content:center;padding:22px;font-family:inherit}
+#parkyscoutAuthGate[hidden]{display:none!important}
+#parkyscoutAuthGate .auth-card{width:min(440px,100%);background:#fff;border-radius:20px;padding:30px;box-shadow:0 24px 70px #00112f66}
+#parkyscoutAuthGate h2{margin:0 0 8px;color:#0b3470;font-size:25px}
+#parkyscoutAuthGate p{color:#52647b;line-height:1.5}
+#parkyscoutAuthGate label{display:block;font-weight:700;color:#19375f;margin:16px 0 6px}
+#parkyscoutAuthGate input{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #cbd6e5;border-radius:10px;font-size:16px}
+#parkyscoutAuthGate button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:10px;background:#0b3470;color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+#parkyscoutAuthGate button:disabled{opacity:.6;cursor:wait}
+#parkyscoutAuthMessage{min-height:22px;margin-top:12px;color:#a52828;font-weight:700;font-size:14px}
+#parkyscoutAuthUser{display:none;position:fixed;right:16px;top:82px;z-index:10000;background:#fff;border:1px solid #d5deeb;border-radius:10px;padding:7px 10px;color:#12396e;font-size:12px;box-shadow:0 3px 12px #102b5018}
+#parkyscoutAuthUser button{margin-left:8px;border:0;border-radius:7px;background:#e8eef7;color:#12396e;padding:5px 8px;font-weight:700;cursor:pointer}
+</style>
 </head>
 <body>
+
+<div id="parkyscoutAuthGate">
+ <form class="auth-card" id="parkyscoutLoginForm">
+  <div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#bd2337">SV PARKHOUT · TALENTMONITOR</div>
+  <h2>Inloggen</h2>
+  <p>Log in met je persoonlijke account om de Talentmonitor te openen.</p>
+  <label for="parkyscoutLoginEmail">E-mailadres</label>
+  <input id="parkyscoutLoginEmail" type="email" autocomplete="username" required placeholder="naam@svparkhout.nl">
+  <label for="parkyscoutLoginPassword">Wachtwoord</label>
+  <input id="parkyscoutLoginPassword" type="password" autocomplete="current-password" required placeholder="Wachtwoord">
+  <button id="parkyscoutLoginButton" type="submit">Inloggen</button>
+  <div id="parkyscoutAuthMessage" role="status" aria-live="polite"></div>
+ </form>
+</div>
+<div id="parkyscoutAuthUser"></div>
+
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b id="headerSeasonLabel">2026–2027</b></div></div></header>
 <div id="homeBackBar" class="home-back-bar" style="display:none"><button type="button" id="backToHomeButton">← Terug naar startpagina</button></div>
 <main>
@@ -2616,6 +2647,58 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   card.dataset.scorecardsMoved='1';
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveScorecards);else moveScorecards();
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script id="parkyscout-supabase-auth">
+(function(){
+ const SUPABASE_URL='https://ssvkcsuvgipiwutffavl.supabase.co';
+ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_RLuE8soe6tOXO1O97nO5Fw_8ACwmIuf';
+ const gate=document.getElementById('parkyscoutAuthGate');
+ const form=document.getElementById('parkyscoutLoginForm');
+ const button=document.getElementById('parkyscoutLoginButton');
+ const message=document.getElementById('parkyscoutAuthMessage');
+ const userBar=document.getElementById('parkyscoutAuthUser');
+ if(!window.supabase||!gate||!form)return;
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ window.parkyscoutSupabase=client;
+ async function applySession(session){
+  if(!session){gate.hidden=false;userBar.style.display='none';return;}
+  const {data:profile,error}=await client.from('profiles').select('display_name,role,active').eq('id',session.user.id).maybeSingle();
+  if(error){message.textContent='Profiel kon niet worden gecontroleerd: '+error.message;gate.hidden=false;return;}
+  if(!profile||profile.active!==true){
+   await client.auth.signOut();
+   message.textContent='Je account heeft geen actief Talentmonitor-profiel. Neem contact op met de hoofdscout.';
+   gate.hidden=false;return;
+  }
+  document.body.dataset.authRole=profile.role;
+  document.body.dataset.authUserId=session.user.id;
+  document.body.dataset.authenticated='true';
+  gate.hidden=true;
+  userBar.style.display='block';
+  userBar.textContent=(profile.display_name||session.user.email)+' · '+profile.role.replaceAll('_',' ');
+  const out=document.createElement('button');out.type='button';out.textContent='Uitloggen';
+  out.addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
+  userBar.appendChild(out);
+  window.dispatchEvent(new CustomEvent('parkyscout:authenticated',{detail:{profile:profile,user:session.user}}));
+ }
+ form.addEventListener('submit',async function(e){
+  e.preventDefault();message.textContent='';button.disabled=true;button.textContent='Bezig met inloggen…';
+  const email=document.getElementById('parkyscoutLoginEmail').value.trim();
+  const password=document.getElementById('parkyscoutLoginPassword').value;
+  const {data,error}=await client.auth.signInWithPassword({email,password});
+  if(error){message.textContent='Inloggen mislukt. Controleer je e-mailadres en wachtwoord.';}
+  else await applySession(data.session);
+  button.disabled=false;button.textContent='Inloggen';
+ });
+ client.auth.getSession().then(({data,error})=>{
+  if(error){message.textContent='Kan de inlogsessie niet controleren.';gate.hidden=false;return;}
+  applySession(data.session);
+ });
+ client.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){gate.hidden=false;userBar.style.display='none';}
+ });
 })();
 </script>
 </body></html>
