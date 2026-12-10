@@ -2677,7 +2677,15 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  const message=document.getElementById('parkyscoutAuthMessage');
  const forgotButton=document.getElementById('parkyscoutForgotPasswordButton');
  const userBar=document.getElementById('parkyscoutAuthUser');
- if(!window.supabase||!gate||!form)return;
+ if(!gate||!form)return;
+ // Geef altijd zichtbare feedback, ook als de Supabase-bibliotheek niet geladen is.
+ if(!window.supabase){
+  if(forgotButton)forgotButton.addEventListener('click',function(){
+   message.style.color='#a52828';
+   message.textContent='De herstelservice is nog niet geladen. Vernieuw de pagina en probeer het opnieuw. Er is geen herstelmail aangevraagd.';
+  });
+  return;
+ }
  // Lees het type auth-link vóórdat Supabase de URL-token verwerkt en de hash kan opschonen.
  const authParams=new URLSearchParams(location.hash.slice(1));
  const searchParams=new URLSearchParams(location.search);
@@ -2758,7 +2766,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    document.getElementById('parkyscoutLoginEmail').focus();
    return;
   }
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
    message.textContent='Vul een geldig e-mailadres in.';
    return;
   }
