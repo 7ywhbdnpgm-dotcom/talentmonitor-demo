@@ -975,6 +975,16 @@ function showDetail(row){
   return;
  }
  document.body.classList.remove('non-player-dossier-open');
+ // Herstel eerder verborgen dossieronderdelen (bijvoorbeeld na openen van team- of stafverslag).
+ const detailHost=document.querySelector('.player-detail-host');
+ if(detailHost)Array.from(detailHost.children).forEach(child=>{
+  child.hidden=false;
+  child.style.removeProperty('display');
+ });
+ ['playerCard','selectedPlayerMetrics','playerHistory','developmentDossier','pcRadar'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.style.removeProperty('display');
+ });
  const staffPanel=document.getElementById('staffDetailPanel');if(staffPanel)staffPanel.hidden=true;
  const teamPanel=document.getElementById('teamDetailPanel');if(teamPanel)teamPanel.hidden=true;
  document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));
@@ -2945,6 +2955,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     row.querySelector('.name').setAttribute('role','button');
     row.querySelector('.name').setAttribute('tabindex','0');
     row.addEventListener('click',()=>showDetail(row));
+    row.querySelector('.name').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();showDetail(row);});
     tbody.appendChild(row);
     const sub=document.createElement('tr');
     const formId='DB-'+record.id.slice(0,8).toUpperCase();
