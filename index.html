@@ -794,8 +794,7 @@ function showDetail(row){
   const lower=document.querySelector('.lower');if(lower&&window.matchMedia('(max-width: 650px)').matches){lower.classList.add('mobile-selected');showMobilePlayerDetails();}
   const host=document.querySelector('.player-detail-host');if(!host)return;
   ['playerDetailEmpty','playerCard','selectedPlayerMetrics','playerHistory','developmentDossier'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
-  document.body.classList.remove('non-player-dossier-open');
- const staffPanel=document.getElementById('staffDetailPanel');if(staffPanel)staffPanel.hidden=true;
+  const staffPanel=document.getElementById('staffDetailPanel');if(staffPanel)staffPanel.hidden=true;
   let panel=document.getElementById('teamDetailPanel');
   if(!panel){
    panel=document.createElement('section');panel.id='teamDetailPanel';panel.className='staff-detail-panel';host.appendChild(panel);
@@ -854,6 +853,7 @@ function showDetail(row){
   panel.hidden=false;panel.style.setProperty('display','block','important');
   return;
  }
+ document.body.classList.remove('non-player-dossier-open');
  const staffPanel=document.getElementById('staffDetailPanel');if(staffPanel)staffPanel.hidden=true;
  const teamPanel=document.getElementById('teamDetailPanel');if(teamPanel)teamPanel.hidden=true;
  document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));
