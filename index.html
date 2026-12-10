@@ -468,11 +468,11 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 <section id="youthpolicyPage" class="home-placeholder" hidden><h2>Jeugdbeleid SV Parkhout</h2><p>Hier komen de visie, het opleidingsbeleid en het selectiebeleid.</p></section>
 <div class="intro"><div><h2>SV Parkhout Talentmonitor</h2><p>Centraal overzicht van beoordelingen, ontwikkeling en voortgang.</p></div><span class="demo">● Interactieve demo · fictieve gegevens</span></div>
 <section class="filters">
-<div><label>Onderdeel</label><select id="type" onchange="applyAllFilters()"><option>Alle</option><option>Speler</option><option>Team</option><option>Keeper</option><option>Staf</option></select></div>
-<div><label>Leeftijdscategorie</label><select id="ageCategory" onchange="syncTeamOptions()"><option value="Alle">Alle categorieën</option><option value="O8">O8</option><option value="O9">O9</option><option value="O10">O10</option><option value="O11">O11</option><option value="O12">O12</option><option value="O13">O13</option><option value="O14">O14</option><option value="O15">O15</option><option value="O16">O16</option><option value="O17">O17</option><option value="O18">O18</option><option value="O19">O19</option><option value="M11">M11</option><option value="M12">M12</option><option value="M13">M13</option><option value="M15">M15</option><option value="M17">M17</option><option value="M20">M20</option></select></div>
+<div><label>Seizoen</label><select id="period" onchange="applyAllFilters()"><option value="2026-2027" selected>2026-2027</option><option value="2027-2028">2027-2028</option></select></div>
 <div><label>Team</label><select id="team" onchange="applyAllFilters()"><option>Alle</option><option>O19-1</option><option>O19-2</option><option>O19-3</option><option>O19-4</option><option>O17-1</option><option>O17-2</option><option>O17-3</option><option>O17-4</option><option>O16-1</option><option>O16-2</option><option>O16-3</option><option>O16-4</option><option>O15-1</option><option>O15-2</option><option>O15-3</option><option>O15-4</option><option>O15-5</option><option>O15-6</option><option>O14-1</option><option>O14-2</option><option>O14-3</option><option>O14-4</option><option>O14-5</option><option>O14-6</option><option>O13-1</option><option>O13-2</option><option>O13-3</option><option>O13-4</option><option>O12-1</option><option>O12-2</option><option>O12-3</option><option>O12-4</option><option>O12-5</option><option>O12-6</option><option>O12-7</option><option>O11-1</option><option>O11-2</option><option>O11-3</option><option>O11-4</option><option>O11-5</option><option>O11-6</option><option>O11-7</option><option>O10-1</option><option>O10-2</option><option>O10-3</option><option>O10-4</option><option>O10-5</option><option>O10-6</option><option>O10-7</option><option>O10-8</option><option>O10-9</option><option>O9-1</option><option>O9-2</option><option>O9-3</option><option>O9-4</option><option>O9-5</option><option>O9-6</option><option>O9-7</option><option>O9-8</option><option>M20-1</option><option>M20-2</option><option>M17-1</option><option>M17-2</option><option>M15-1</option><option>M15-2</option><option>M13-1</option><option>M13-2</option><option>M12-1</option><option>M12-2</option><option>M11-1</option></select></div>
 <div><label>Scout</label><select id="scout" onchange="applyAllFilters()"><option>Alle</option><option>Eef van de Meent</option><option>Anouk Valkenburg</option><option>Michel Klerk</option><option>Sander Walet</option></select></div>
-<div><label>Seizoen</label><select id="period" onchange="applyAllFilters()"><option value="2026-2027" selected>2026-2027</option><option value="2027-2028">2027-2028</option></select></div>
+<div><label>Leeftijdscategorie</label><select id="ageCategory" onchange="syncTeamOptions()"><option value="Alle">Alle categorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select></div>
+<div><label>Onderdeel</label><select id="type" onchange="applyAllFilters()"><option>Alle</option><option>Speler</option><option>Team</option><option>Keeper</option><option>Staf</option></select></div>
 <div><label>Zoeken</label><input id="globalSearch" type="search" oninput="applyAllFilters()" placeholder="Speler, formulier of scout" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></div>
 </section>
 <section class="kpis" id="dashboardKpis">
@@ -1098,7 +1098,7 @@ function applyAllFilters(){
  const normTeam=value=>String(value||'').toUpperCase().replace(/\\s+/g,'').replace(/[–—]/g,'-');
  const matches=(r)=> (document.body.dataset.activePage!=='development' || (type==='Keeper' ? r.dataset.type==='Keeper' : (r.dataset.type==='Speler' && String(r.dataset.headAdvice||'').split(' | ').some(value=>['speler met potentie','talent','top talent'].includes(value.trim().toLocaleLowerCase('nl-NL')))))) &&
    (type==='Alle'||r.dataset.type===type) &&
-   (age==='Alle'||normTeam(r.dataset.team).startsWith(normTeam(age)+'-')) &&
+   (age==='Alle'||teamMatchesAgeGroup(r.dataset.team,age)) &&
    (team==='Alle'||normTeam(r.dataset.team)===normTeam(team)) &&
    (scout==='Alle'||r.dataset.scout===scout) &&
    (r.dataset.season===season||(q&&historyNameSet.has(r.dataset.name))) &&
@@ -1157,12 +1157,19 @@ function enforceTalentDevelopmentFilter(){
  if(empty){empty.hidden=count!==0;empty.style.display=count?'none':'';if(!count)empty.querySelector('td').textContent=selectedType==='Keeper'?'Geen keeperbeoordelingen gevonden.':'Geen beoordelingen gevonden met deze filters.';}
  const countEl=document.getElementById('count');if(countEl)countEl.textContent=count+(selectedType==='Keeper'?' keeperbeoordelingen':' talentontwikkelbeoordelingen');
 }
+function teamMatchesAgeGroup(team,group){
+ const match=String(team||'').match(/^O(\\d+)-/i);if(!match)return false;
+ const age=Number(match[1]);
+ if(group==='onderbouw')return age>=8&&age<=12;
+ if(group==='middenbouw')return age>=13&&age<=15;
+ if(group==='bovenbouw')return age>=16&&age<=19;
+ return true;
+}
 function syncTeamOptions(){
- const age=document.getElementById('ageCategory').value;
- const sel=document.getElementById('team');
- const current=sel.value;
- Array.from(sel.options).forEach((o,i)=>{o.hidden=i!==0&&age!=='Alle'&&!o.value.startsWith(age+'-');});
- if(age!=='Alle'&&current!=='Alle'&&!current.startsWith(age+'-'))sel.value='Alle';
+ const group=document.getElementById('ageCategory').value;
+ const sel=document.getElementById('team'),current=sel.value;
+ Array.from(sel.options).forEach((o,i)=>{o.hidden=i!==0&&group!=='Alle'&&!teamMatchesAgeGroup(o.value,group);});
+ if(group!=='Alle'&&current!=='Alle'&&!teamMatchesAgeGroup(current,group))sel.value='Alle';
  applyAllFilters();
 }
 ['type','team','scout','period'].forEach(id=>document.getElementById(id).addEventListener('change',applyAllFilters));
@@ -1537,7 +1544,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
   set(homeScreen,page==='home');set(homeBackBar,page!=='home');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');
   set(intro,page==='dashboard');set(teamMonitor,false);set(filters,['dashboard','reviews','development'].includes(page));filters?.classList.toggle('dashboard-season-only',page==='dashboard');set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
-  set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['dashboard','reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
+  set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
@@ -2545,5 +2552,15 @@ body.staff-detail-open .player-detail-host>#staffDetailPanel{display:block!impor
 .dashboard-top-four{padding:0 12px 12px}
 .dashboard-all-scouts{margin:0 12px}
 @media(max-width:600px){.dashboard-collapse summary{min-height:52px;padding:14px;font-size:14px}.dashboard-list-item{align-items:flex-start}.dashboard-list-item small{white-space:nowrap}}
+</style>
+
+<style id="dashboard-filter-cleanup">
+.filters.dashboard-season-only{grid-template-columns:repeat(2,minmax(0,1fr))}
+.filters.dashboard-season-only>div{display:none!important}
+.filters.dashboard-season-only>div:has(#period),
+.filters.dashboard-season-only>div:has(#team),
+.filters.dashboard-season-only>div:has(#scout),
+.filters.dashboard-season-only>div:has(#ageCategory){display:block!important}
+@media(max-width:540px){.filters.dashboard-season-only{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </body></html>
