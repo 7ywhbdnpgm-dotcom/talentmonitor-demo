@@ -2757,17 +2757,30 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  const recoveryLink=linkType==='recovery';
  const inviteLink=linkType==='invite' || linkType==='signup';
  client.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY' || ((recoveryLink||inviteLink) && event==='INITIAL_SESSION')){
+  // Toon het wachtwoordformulier alleen als Supabase daadwerkelijk een
+  // geverifieerde sessie heeft aangemaakt. Alleen een URL-type is niet genoeg.
+  if(event==='PASSWORD_RECOVERY' && session){
+   showPasswordRecovery(false);
+  }
+  if((event==='INITIAL_SESSION'||event==='SIGNED_IN') && session && (recoveryLink||inviteLink)){
    showPasswordRecovery(inviteLink);
   }
   if(event==='SIGNED_OUT'){gate.hidden=false;userBar.style.display='none';}
  });
  client.auth.getSession().then(({data,error})=>{
-  if(error){message.textContent='Kan de inlogsessie niet controleren.';gate.hidden=false;return;}
-  if(recoveryLink||inviteLink){showPasswordRecovery(inviteLink);return;}
+  if(error){message.textContent='Kan de inlogsessie niet controleren: '+error.message;gate.hidden=false;return;}
   if(authError==='otp_expired'){
    gate.hidden=false;form.hidden=false;resetForm.hidden=true;
    message.textContent='Deze uitnodigings- of herstel link is verlopen of al gebruikt. Vraag een nieuwe link aan.';
+   return;
+  }
+  if(recoveryLink||inviteLink){
+   if(data.session){
+    showPasswordRecovery(inviteLink);
+   }else{
+    gate.hidden=false;form.hidden=true;resetForm.hidden=true;
+    message.textContent='Supabase heeft geen geldige herstelsessie bevestigd. Open de nieuwste herstelmail en gebruik de link één keer.';
+   }
    return;
   }
   applySession(data.session);
