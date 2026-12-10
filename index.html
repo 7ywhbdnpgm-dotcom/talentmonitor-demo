@@ -2733,13 +2733,20 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   else await applySession(data.session);
   button.disabled=false;button.textContent='Inloggen';
  });
+ // Herken herstel-links expliciet. Supabase kan de herstelstatus al verwerken
+ // voordat de normale sessiecontrole klaar is.
+ const recoveryLink = new URLSearchParams(location.hash.slice(1)).get('type')==='recovery'
+  || new URLSearchParams(location.search).get('type')==='recovery';
+ client.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY' || (recoveryLink && event==='INITIAL_SESSION')){
+   showPasswordRecovery();
+  }
+  if(event==='SIGNED_OUT'){gate.hidden=false;userBar.style.display='none';}
+ });
  client.auth.getSession().then(({data,error})=>{
   if(error){message.textContent='Kan de inlogsessie niet controleren.';gate.hidden=false;return;}
+  if(recoveryLink){showPasswordRecovery();return;}
   applySession(data.session);
- });
- client.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY'){showPasswordRecovery();}
-  if(event==='SIGNED_OUT'){gate.hidden=false;userBar.style.display='none';}
  });
 })();
 </script>
