@@ -2592,4 +2592,30 @@ body[data-active-page="dashboard"] .lower{display:none!important}
 .pc-head-advice .head-advice-selected{display:flex;flex-wrap:wrap;gap:8px}
 .pc-head-advice .head-advice-chip{display:inline-flex;align-items:center;padding:8px 13px;border-radius:999px;background:#fff0bd;border:1px solid #dfbd55;color:#72520c;font-weight:800}
 </style>
+
+<style id="player-scorecards-below-nextsteps">
+.player-scorecards-bottom{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:8px}
+.player-scorecards-bottom>.pc-radar-block,
+.player-scorecards-bottom>.pc-shield-column{min-width:0;width:100%;box-sizing:border-box;border:1px solid #dce5ef;border-radius:14px;padding:14px;background:#071d3b;color:#fff}
+.player-scorecards-bottom .pscard-art{width:100%;max-width:100%}
+.player-scorecards-bottom .pc-radar{max-width:100%}
+@media(max-width:600px){.player-scorecards-bottom{grid-template-columns:1fr}.player-scorecards-bottom>.pc-radar-block,.player-scorecards-bottom>.pc-shield-column{width:100%}}
+</style>
+<script id="move-player-scorecards-below-nextsteps">
+(function(){
+ function moveScorecards(){
+  const card=document.getElementById('playerCard');if(!card||card.dataset.scorecardsMoved==='1')return;
+  const radar=card.querySelector('.pc-radar-block');
+  const shield=card.querySelector('.pc-shield-column');
+  const next=card.querySelector('.pc-next');
+  const bottom=card.querySelector('.pc-bottom');
+  if(!radar||!shield||!next||!bottom)return;
+  const holder=document.createElement('div');holder.className='player-scorecards-bottom';
+  next.insertAdjacentElement('afterend',holder);
+  holder.append(radar,shield);
+  card.dataset.scorecardsMoved='1';
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveScorecards);else moveScorecards();
+})();
+</script>
 </body></html>
