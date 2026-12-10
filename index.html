@@ -1107,10 +1107,12 @@ if(playerRowsHost){
   /* dossier blijft op de huidige tab zichtbaar */
  }
  playerRowsHost.addEventListener('click',function(e){
-  const name=e.target.closest('.name');
-  if(!name) return;
+  const row=e.target.closest('tr[data-name]');
+  if(!row||row.hidden||row.classList.contains('empty-result')) return;
+  // Klik op de volledige spelersregel opent het dossier, niet alleen de naam.
+  if(e.target.closest('button,a,input,select,textarea,label')) return;
   e.preventDefault();
-  openSelectedPlayer(name);
+  openSelectedPlayer(row);
  });
  playerRowsHost.addEventListener('keydown',function(e){
   if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('name')){
