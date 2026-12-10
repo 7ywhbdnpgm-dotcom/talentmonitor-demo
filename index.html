@@ -1960,10 +1960,38 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   modal.querySelector('.open-player-from-team').addEventListener('click',()=>{modal.remove();window.openPlayerForm();const playerTeam=document.querySelector('#newPlayerForm select[name="team"]');if(playerTeam&&team){playerTeam.value=team;playerTeam.dispatchEvent(new Event('change',{bubbles:true}));}});
   modal.querySelector('.team-repeat-cancel').addEventListener('click',()=>modal.remove());
  });
- form.addEventListener('submit',function(e){
+ form.addEventListener('submit',async function(e){
   e.preventDefault();const f=new FormData(form);const item={id:'TM-'+Date.now().toString().slice(-8),team:String(f.get('team')||''),visitDate:String(f.get('visitDate')||''),scout:String(f.get('scout')||'').trim(),assessment:String(f.get('assessment')||''),footballQuality:String(f.get('footballQuality')||''),teamBalance:String(f.get('teamBalance')||''),gameIntelligence:String(f.get('gameIntelligence')||''),notablePlayer:String(f.get('notablePlayer')||''),overallScore:String(f.get('overallScore')||''),overallLabel:({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[Number(f.get('overallScore'))]||''),notes:String(f.get('notes')||'').trim()};
   if(!item.team||!item.visitDate||!item.scout||!item.assessment){alert('Vul alle verplichte velden in.');return;}
-  const saved=readSaved();saved.push(item);writeSaved(saved);addSubmissionRow(item);refresh();form.reset();closeTeamForm();
+  if(!window.parkyscoutSupabase){alert('De centrale database is niet verbonden. Log opnieuw in.');return;}
+  const submitButton=form.querySelector('button[type="submit"]');
+  if(submitButton){submitButton.disabled=true;submitButton.textContent='Centraal opslaan…';}
+  try{
+   const {data,error}=await window.parkyscoutSupabase.from('team_assessments').insert({
+    team_name:item.team,
+    scout_id:document.body.dataset.authUserId,
+    scout_name:item.scout,
+    visit_date:item.visitDate,
+    season:(()=>{const d=new Date(item.visitDate+'T12:00:00'),y=d.getFullYear(),m=d.getMonth()+1,start=m>=7?y:y-1;return start+'-'+(start+1);})(),
+    assessment_type:item.assessment,
+    football_quality:item.footballQuality,
+    team_balance:item.teamBalance,
+    game_intelligence:item.gameIntelligence,
+    notable_player:item.notablePlayer,
+    overall_score:Number(item.overallScore)||null,
+    notes:item.notes
+   }).select('id').single();
+   if(error)throw error;
+   item.id=data.id;
+   item.databaseId=data.id;
+  }catch(error){
+   console.error('Teambeoordeling centraal opslaan mislukt:',error);
+   alert('De teambeoordeling is NIET opgeslagen. '+(error.message||'Controleer de verbinding en probeer opnieuw.'));
+   if(submitButton){submitButton.disabled=false;submitButton.textContent='Beoordeling opslaan';}
+   return;
+  }
+  if(submitButton){submitButton.disabled=false;submitButton.textContent='Beoordeling opslaan';}
+  addSubmissionRow(item);refresh();form.reset();closeTeamForm();
   if(typeof applyAllFilters==='function')applyAllFilters();
   document.getElementById('teamMonitor').scrollIntoView({behavior:'smooth',block:'start'});
  });
@@ -2889,6 +2917,49 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    else {gate.hidden=false;form.hidden=false;resetForm.hidden=true;}
   }
  });
+})();
+</script>
+<script id="parkyscout-central-team-load">
+(function(){
+ let loading=false;
+ async function loadCentralTeamAssessments(){
+  if(loading||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true')return;
+  loading=true;
+  try{
+   const client=window.parkyscoutSupabase;
+   const {data:records,error}=await client.from('team_assessments')
+    .select('id,team_name,scout_id,scout_name,visit_date,season,assessment_type,football_quality,team_balance,game_intelligence,notable_player,overall_score,notes,created_at')
+    .order('created_at',{ascending:false});
+   if(error)throw error;
+   const profiles=[...new Set((records||[]).map(r=>r.scout_id).filter(Boolean))];
+   let names={};
+   if(profiles.length){
+    const p=await client.from('profiles').select('id,display_name').in('id',profiles);
+    if(p.error)throw p.error;(p.data||[]).forEach(x=>names[x.id]=x.display_name||'');
+   }
+   const tbody=document.getElementById('submissionRows');
+   if(!tbody)return;
+   (records||[]).forEach(r=>{
+    if(tbody.querySelector('[data-team-entry-id="'+r.id+'"]'))return;
+    const scout=r.scout_name||names[r.scout_id]||'Scout';
+    const item={id:r.id,team:r.team_name,visitDate:r.visit_date,scout,assessment:r.assessment_type,
+     footballQuality:r.football_quality||'',teamBalance:r.team_balance||'',
+     gameIntelligence:r.game_intelligence||'',notablePlayer:r.notable_player||'',
+     overallScore:r.overall_score==null?'':String(r.overall_score),
+     overallLabel:({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[Number(r.overall_score)]||''),
+     notes:r.notes||''};
+    addSubmissionRow(item);
+   });
+   refresh();
+   if(typeof applyAllFilters==='function')applyAllFilters();
+  }catch(error){
+   console.error('Centrale teambeoordelingen ophalen mislukt:',error);
+   const msg=document.getElementById('parkyscoutAuthMessage');
+   if(msg)msg.textContent='Teambeoordelingen konden niet worden geladen: '+(error.message||'Onbekende fout');
+  }finally{loading=false;}
+ }
+ window.addEventListener('parkyscout:authenticated',loadCentralTeamAssessments);
+ if(window.parkyscoutSupabase&&document.body.dataset.authenticated==='true')loadCentralTeamAssessments();
 })();
 </script>
 <script id="parkyscout-central-player-load">
