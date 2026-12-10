@@ -476,15 +476,22 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 <div><label>Zoeken</label><input id="globalSearch" type="search" oninput="applyAllFilters()" placeholder="Speler, formulier of scout" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></div>
 </section>
 <section class="kpis" id="dashboardKpis">
-<div class="card kpi-click" role="button" tabindex="0" data-kpi="teams"><small>Gescoute teams</small><div class="num">12</div><div class="sub">Unieke teams · klik voor namen</div></div>
-<div class="card kpi-click" role="button" tabindex="0" data-kpi="players"><small>Unieke spelers</small><div class="num" id="kpiPlayersCount">0</div><div class="sub">Unieke spelers met spelersbeoordeling · klik voor namen</div></div>
-<div class="card kpi-click" role="button" tabindex="0" data-kpi="standout"><small>Opvallende spelers</small><div class="num" id="kpiStandoutCount">0</div><div class="sub">Advies hoofdscout: Speler met potentie · klik voor namen</div></div>
-<div class="card kpi-click" role="button" tabindex="0" data-kpi="stages"><small>Gestarte stages</small><div class="num">7</div><div class="sub">Interne en externe trajecten · klik voor namen</div></div>
-<div class="card kpi-click" role="button" tabindex="0" data-kpi="talent"><small>Talent</small><div class="num" id="kpiTalentCount">0</div><div class="sub">Spelers met advies Talent · klik voor namen</div></div>
-<div class="card kpi-click" role="button" tabindex="0" data-kpi="potential"><small>Potentie</small><div class="num" id="kpiPotentialCount">0</div><div class="sub">Spelers met potentie · klik voor namen</div></div>
-<div class="card kpi-click" role="button" tabindex="0" data-kpi="internalStage"><small>Interne stage</small><div class="num" id="kpiInternalStageCount">0</div><div class="sub">NPP / stage hoger team · klik voor namen</div></div>
-<div class="card kpi-click" role="button" tabindex="0" data-kpi="bvoStage"><small>BVO-stage</small><div class="num" id="kpiBvoStageCount">0</div><div class="sub">BVO-kandidaten · klik voor namen</div></div>
-</section>
+ <div class="card kpi-click" role="button" tabindex="0" data-kpi="teamsAssessed"><small>Teams beoordeeld</small><div class="num" id="kpiTeamsAssessed">0</div><div class="sub">Unieke teams met teambeoordeling</div></div>
+ <div class="card kpi-click" role="button" tabindex="0" data-kpi="players"><small>Spelers beoordeeld</small><div class="num" id="kpiPlayersCount">0</div><div class="sub">Unieke spelers met beoordeling</div></div>
+ <div class="card kpi-click" role="button" tabindex="0" data-kpi="potential"><small>Potentie</small><div class="num" id="kpiPotentialCount">0</div><div class="sub">Kenmerk Potentie</div></div>
+ <div class="card kpi-click" role="button" tabindex="0" data-kpi="talent"><small>Talent</small><div class="num" id="kpiTalentCount">0</div><div class="sub">Kenmerk Talent</div></div>
+ <div class="card kpi-click" role="button" tabindex="0" data-kpi="bvoStage"><small>BVO-stage</small><div class="num" id="kpiBvoStageCount">0</div><div class="sub">Uitsluitend kenmerk BVO-stage</div></div>
+ <div class="card kpi-click" role="button" tabindex="0" data-kpi="internalStage"><small>Interne stage</small><div class="num" id="kpiInternalStageCount">0</div><div class="sub">Kenmerk Interne stage</div></div>
+ <div class="card kpi-click" role="button" tabindex="0" data-kpi="staff"><small>Stafbeoordelingen</small><div class="num" id="kpiStaffCount">0</div><div class="sub">Ingevulde stafbeoordelingen</div></div>
+ <div class="card kpi-click" role="button" tabindex="0" data-kpi="npp"><small>NPP-programma</small><div class="num" id="kpiNppCount">0</div><div class="sub">Spelers met kenmerk NPP</div></div>
+ </section>
+ <section class="panel dashboard-progress" id="dashboardProgress"><div class="panelhead"><div><h3>Voortgang teambeoordelingen</h3><small id="dashboardProgressText">0 van 70 teams beoordeeld</small></div><strong id="dashboardProgressPercent">0%</strong></div><div class="dashboard-progress-track"><span id="dashboardProgressBar"></span></div></section>
+ <section class="dashboard-accordions" id="dashboardAccordions">
+  <details class="panel dashboard-collapse"><summary>Welke teams zijn beoordeeld? <span id="dashAssessedCount">0</span></summary><div class="dashboard-list" id="dashAssessedList"></div></details>
+  <details class="panel dashboard-collapse"><summary>Welke teams zijn nog niet beoordeeld? <span id="dashUnassessedCount">0</span></summary><div class="dashboard-list" id="dashUnassessedList"></div></details>
+  <details class="panel dashboard-collapse"><summary>Top 4 scouts met de meeste ingevulde formulieren</summary><div class="dashboard-list" id="dashTopScoutsList"></div></details>
+  <details class="panel dashboard-collapse"><summary>NPP-programma · spelersoverzicht</summary><div class="dashboard-list" id="dashNppPlayersList"></div></details>
+ </section></section>
 <section class="panel kpi-drilldown" id="kpiDrilldown" hidden>
 <div class="panelhead"><h3 id="kpiDrillTitle">Selectie</h3><button type="button" id="closeKpiDrill" class="close-entry">Sluiten</button></div>
 <div id="kpiDrillList" class="kpi-drill-list"></div>
@@ -1167,13 +1174,13 @@ function uniquePlayerRows(rows){
 }
 function adviceValues(row){return String(row.dataset.headAdvice||'').split(' | ').map(x=>x.trim().toLowerCase()).filter(Boolean);}
 function classifyAdvice(row,kind){
- const a=adviceValues(row);
- // Talent telt uitsluitend wanneer de gekozen advieswaarde exact "Talent" is.
- // "Top talent" en andere varianten worden bewust niet meegeteld.
- if(kind==='talent')return String(row.dataset.headAdvice||'').trim().toLocaleLowerCase('nl-NL')==='talent';
+ const raw=String(row.dataset.headAdvice||row.dataset.advice||'').toLocaleLowerCase('nl-NL');
+ const a=raw.split(' | ').map(x=>x.trim()).filter(Boolean);
+ if(kind==='talent')return raw.trim()==='talent';
  if(kind==='potential')return a.includes('speler met potentie')||a.includes('keeper met potentie')||String(row.dataset.status||'').toLowerCase()==='potentie';
- if(kind==='internalStage')return a.includes('npp')||a.includes('stage hoger team');
- if(kind==='bvoStage')return a.includes('bvo kandidaat');
+ if(kind==='internalStage')return a.includes('interne stage')||a.includes('stage hoger team')||raw.includes('kenmerk: interne stage');
+ if(kind==='npp')return a.includes('npp')||raw.includes('npp-programma')||raw.includes('npp programma');
+ if(kind==='bvoStage')return a.includes('bvo-stage')||a.includes('bvo stage')||raw.includes('kenmerk: bvo-stage');
  return false;
 }
 function hasExactStandoutAdvice(row){
@@ -1181,28 +1188,42 @@ function hasExactStandoutAdvice(row){
  return String(row?.dataset?.headAdvice||'').trim().toLocaleLowerCase('nl-NL')==='speler met potentie';
 }
 function updateTalentKpiCounts(){
- // De KPI Unieke spelers telt uitsluitend echte spelersbeoordelingen; teams, staf en keepers tellen niet mee.
- const playerRows=uniquePlayerRows(getFilteredPlayerRows().filter(r=>r.dataset.type==='Speler'));
- const playerCount=document.getElementById('kpiPlayersCount');if(playerCount)playerCount.textContent=playerRows.length;
- const counts={talent:0,potential:0,internalStage:0,bvoStage:0,standout:0};
- playerRows.forEach(r=>Object.keys(counts).forEach(k=>{if(k==='standout' ? hasExactStandoutAdvice(r) : classifyAdvice(r,k))counts[k]++;}));
- const ids={talent:'kpiTalentCount',potential:'kpiPotentialCount',internalStage:'kpiInternalStageCount',bvoStage:'kpiBvoStageCount',standout:'kpiStandoutCount'};
- Object.entries(ids).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.textContent=counts[k];});
+ const visible=getFilteredPlayerRows(),players=uniquePlayerRows(visible.filter(r=>r.dataset.type==='Speler'));
+ const put=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+ put('kpiPlayersCount',players.length);
+ const counts={talent:0,potential:0,internalStage:0,bvoStage:0,npp:0};
+ players.forEach(r=>Object.keys(counts).forEach(k=>{if(classifyAdvice(r,k))counts[k]++;}));
+ put('kpiTalentCount',counts.talent);put('kpiPotentialCount',counts.potential);put('kpiInternalStageCount',counts.internalStage);put('kpiBvoStageCount',counts.bvoStage);put('kpiNppCount',counts.npp);
+ put('kpiStaffCount',visible.filter(r=>r.dataset.type==='Staf').length);
+ const assessedSet=new Set(visible.filter(r=>r.dataset.type==='Team').map(r=>r.dataset.team).filter(Boolean));
+ put('kpiTeamsAssessed',assessedSet.size);
+ const allTeams=[...document.querySelectorAll('#team option')].map(o=>o.value).filter(v=>v&&v!=='Alle');
+ const pct=allTeams.length?Math.round(assessedSet.size/allTeams.length*100):0;
+ put('dashboardProgressPercent',pct+'%');put('dashboardProgressText',assessedSet.size+' van '+allTeams.length+' teams beoordeeld');
+ const bar=document.getElementById('dashboardProgressBar');if(bar)bar.style.width=pct+'%';
+ const fill=(id,items)=>{const host=document.getElementById(id);if(!host)return;host.innerHTML='';if(!items.length){host.textContent='Geen gegevens voor dit seizoen.';return;}items.forEach(item=>{const d=document.createElement('div');d.className='dashboard-list-item';const strong=document.createElement('strong');strong.textContent=item.name||item;d.appendChild(strong);if(item.meta){const small=document.createElement('small');small.textContent=item.meta;d.appendChild(small);}host.appendChild(d);});};
+ const assessed=[...assessedSet].sort((a,b)=>a.localeCompare(b,'nl'));fill('dashAssessedList',assessed);fill('dashUnassessedList',allTeams.filter(t=>!assessedSet.has(t)));
+ put('dashAssessedCount',assessed.length);put('dashUnassessedCount',allTeams.length-assessed.length);
+ const season=document.getElementById('period')?.value,scoutCounts={};
+ [...document.querySelectorAll('#submissionRows tr')].filter(r=>r.dataset.season===season).forEach(r=>{const n=(r.dataset.scout||'').trim();if(n)scoutCounts[n]=(scoutCounts[n]||0)+1;});
+ fill('dashTopScoutsList',Object.entries(scoutCounts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'nl')).slice(0,4).map(([name,n])=>({name,meta:n+' ingevulde formulieren'})));
+ fill('dashNppPlayersList',players.filter(r=>classifyAdvice(r,'npp')).map(r=>({name:r.dataset.name,meta:r.dataset.team||''})));
 }
 function openKpiList(kind){
  const box=document.getElementById('kpiDrilldown'),title=document.getElementById('kpiDrillTitle'),list=document.getElementById('kpiDrillList');
  if(!box||!title||!list)return;
  const visible=getFilteredPlayerRows();let items=[];
- if(kind==='teams'){
+ if(kind==='teams'||kind==='teamsAssessed'){
   title.textContent='Gescoute teams';
   items=[...new Set(visible.map(r=>r.dataset.team).filter(Boolean))].sort().map(v=>({name:v,meta:'Team',row:null}));
  }else{
   let matching=[];
   if(kind==='players')matching=uniquePlayerRows(visible.filter(r=>r.dataset.type==='Speler'));
-  else if(kind==='standout')matching=uniquePlayerRows(visible.filter(hasExactStandoutAdvice));
+  else if(kind==='staff')matching=visible.filter(r=>r.dataset.type==='Staf');
+   else if(kind==='npp')matching=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,'npp')));
   else if(kind==='stages')matching=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,'internalStage')||classifyAdvice(r,'bvoStage')));
   else matching=uniquePlayerRows(visible.filter(r=>classifyAdvice(r,kind)));
-  const labels={players:'Unieke spelers',standout:'Opvallende spelers',stages:'Gestarte stages',talent:'Talent',potential:'Potentie',internalStage:'Interne stage',bvoStage:'BVO-stage'};
+  const labels={players:'Spelers beoordeeld',talent:'Talent',potential:'Potentie',internalStage:'Interne stage',bvoStage:'BVO-stage',npp:'NPP-programma',staff:'Stafbeoordelingen',teamsAssessed:'Teams beoordeeld'};
   title.textContent=labels[kind]||'Selectie';
   items=matching.map(r=>({name:r.dataset.name,meta:r.dataset.team+(r.dataset.headAdvice?' · '+r.dataset.headAdvice:''),row:r}));
  }
@@ -1511,7 +1532,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
   set(homeScreen,page==='home');set(homeBackBar,page!=='home');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');
-  set(intro,page==='dashboard');set(teamMonitor,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
+  set(intro,page==='dashboard');set(teamMonitor,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));filters?.classList.toggle('dashboard-season-only',page==='dashboard');set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['dashboard','reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
