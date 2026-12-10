@@ -1839,11 +1839,9 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  teams.forEach(team=>{const option=document.createElement('option');option.value=team;option.textContent=team;teamSelect.appendChild(option);});
  function readSaved(){
   try{
+   // Lees bestaande beoordelingen zonder records automatisch te filteren of te verwijderen.
    const items=JSON.parse(localStorage.getItem(storeKey)||'[]');
-   // Verwijder de oude fictieve testbeoordeling; alleen echte ingediende teamformulieren tellen.
-   const actual=Array.isArray(items)?items.filter(item=>item&&item.id!=='TM-TEST-O17-1'&&item.team&&item.visitDate&&item.scout&&item.assessment):[];
-   if(Array.isArray(items)&&actual.length!==items.length)localStorage.setItem(storeKey,JSON.stringify(actual));
-   return actual;
+   return Array.isArray(items)?items.filter(item=>item&&item.team&&item.visitDate&&item.scout&&item.assessment):[];
   }catch(e){return[];}
  }
  function writeSaved(items){try{localStorage.setItem(storeKey,JSON.stringify(items));}catch(e){alert('Opslaan in deze browser is niet gelukt. Controleer de browserinstellingen.');}}
