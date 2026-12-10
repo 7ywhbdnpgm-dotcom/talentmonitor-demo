@@ -471,6 +471,18 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
   <button id="parkyscoutLoginButton" type="submit">Inloggen</button>
   <div id="parkyscoutAuthMessage" role="status" aria-live="polite"></div>
  </form>
+
+  <form class="auth-card" id="parkyscoutResetPasswordForm" hidden>
+   <div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#bd2337">SV PARKHOUT · TALENTMONITOR</div>
+   <h2>Nieuw wachtwoord instellen</h2>
+   <p>Kies een nieuw wachtwoord voor je Talentmonitor-account.</p>
+   <label for="parkyscoutNewPassword">Nieuw wachtwoord</label>
+   <input id="parkyscoutNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Minimaal 8 tekens">
+   <label for="parkyscoutConfirmPassword">Herhaal nieuw wachtwoord</label>
+   <input id="parkyscoutConfirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Herhaal wachtwoord">
+   <button id="parkyscoutResetButton" type="submit">Wachtwoord opslaan</button>
+   <div id="parkyscoutResetMessage" role="status" aria-live="polite" style="min-height:22px;margin-top:12px;font-weight:700;font-size:14px"></div>
+  </form>
 </div>
 <div id="parkyscoutAuthUser"></div>
 
@@ -2657,12 +2669,41 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_RLuE8soe6tOXO1O97nO5Fw_8ACwmIuf';
  const gate=document.getElementById('parkyscoutAuthGate');
  const form=document.getElementById('parkyscoutLoginForm');
+ const resetForm=document.getElementById('parkyscoutResetPasswordForm');
+ const resetButton=document.getElementById('parkyscoutResetButton');
+ const resetMessage=document.getElementById('parkyscoutResetMessage');
  const button=document.getElementById('parkyscoutLoginButton');
  const message=document.getElementById('parkyscoutAuthMessage');
  const userBar=document.getElementById('parkyscoutAuthUser');
  if(!window.supabase||!gate||!form)return;
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  window.parkyscoutSupabase=client;
+ function showPasswordRecovery(){
+  gate.hidden=false;
+  form.hidden=true;
+  resetForm.hidden=false;
+  userBar.style.display='none';
+  resetMessage.textContent='Herstel bevestigd. Stel hieronder je nieuwe wachtwoord in.';
+ }
+ resetForm.addEventListener('submit',async function(e){
+  e.preventDefault();
+  resetMessage.style.color='#a52828';
+  const password=document.getElementById('parkyscoutNewPassword').value;
+  const confirm=document.getElementById('parkyscoutConfirmPassword').value;
+  if(password.length<8){resetMessage.textContent='Gebruik minimaal 8 tekens.';return;}
+  if(password!==confirm){resetMessage.textContent='De wachtwoorden zijn niet gelijk.';return;}
+  resetButton.disabled=true;resetButton.textContent='Opslaan…';
+  const {error}=await client.auth.updateUser({password});
+  if(error){resetMessage.textContent='Wachtwoord wijzigen is niet gelukt. Vraag een nieuwe herstelmail aan.';}
+  else{
+   await client.auth.signOut();
+   resetForm.hidden=true;form.hidden=false;
+   message.style.color='#176b38';
+   message.textContent='Je wachtwoord is gewijzigd. Je kunt nu inloggen.';
+   resetForm.reset();
+  }
+  resetButton.disabled=false;resetButton.textContent='Wachtwoord opslaan';
+ });
  async function applySession(session){
   if(!session){gate.hidden=false;userBar.style.display='none';return;}
   const {data:profile,error}=await client.from('profiles').select('display_name,role,active').eq('id',session.user.id).maybeSingle();
@@ -2697,6 +2738,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   applySession(data.session);
  });
  client.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){showPasswordRecovery();}
   if(event==='SIGNED_OUT'){gate.hidden=false;userBar.style.display='none';}
  });
 })();
