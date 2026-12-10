@@ -1109,14 +1109,17 @@ if(playerRowsHost){
   const detailHost=document.querySelector('.player-detail-host');
   if(detailHost) requestAnimationFrame(()=>detailHost.scrollIntoView({behavior:'smooth',block:'start'}));
  }
+ // Gebruik capture-fase zodat andere klikhandlers of tabelinteractie het openen
+ // van een dossier op desktop niet kunnen onderscheppen.
  playerRowsHost.addEventListener('click',function(e){
-  const row=e.target.closest('tr[data-name]');
+  const name=e.target.closest('.name');
+  const row=name?name.closest('tr[data-name]'):e.target.closest('tr[data-name]');
   if(!row||row.hidden||row.classList.contains('empty-result')) return;
-  // Klik op de volledige spelersregel opent het dossier, niet alleen de naam.
   if(e.target.closest('button,a,input,select,textarea,label')) return;
   e.preventDefault();
+  e.stopPropagation();
   openSelectedPlayer(row);
- });
+ },true);
  playerRowsHost.addEventListener('keydown',function(e){
   if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('name')){
    e.preventDefault();
