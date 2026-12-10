@@ -1104,7 +1104,10 @@ if(playerRowsHost){
   const row=target.closest('tr');
   if(!row||row.hidden||row.classList.contains('empty-result')) return;
   showDetail(row);
-  /* dossier blijft op de huidige tab zichtbaar */
+  // Breng het geopende dossier direct in beeld; het staat op desktop naast de lijst
+  // en op mobiel onder de lijst.
+  const detailHost=document.querySelector('.player-detail-host');
+  if(detailHost) requestAnimationFrame(()=>detailHost.scrollIntoView({behavior:'smooth',block:'start'}));
  }
  playerRowsHost.addEventListener('click',function(e){
   const row=e.target.closest('tr[data-name]');
