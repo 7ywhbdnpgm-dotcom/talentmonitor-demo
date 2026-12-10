@@ -2135,39 +2135,9 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 
 
 
-</body></html><style>
-.staff-detail-panel{margin:0;padding:20px;background:#fff;border:1px solid #dfe6f0;border-radius:16px;color:#10294f}
-.staff-detail-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid #e4eaf2}
-.staff-detail-heading small{font-weight:800;letter-spacing:.08em;color:#527092}.staff-detail-heading h3{margin:6px 0;font-size:21px}.staff-detail-heading p{margin:0;color:#718096}
-.staff-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
-.staff-detail-item{padding:14px;border:1px solid #e2e8f0;border-radius:12px;background:#f7f9fc}.staff-detail-item span{display:block;color:#718096;font-size:12px;font-weight:700;margin-bottom:7px}.staff-detail-item strong{display:block;color:#17365f;font-size:14px;line-height:1.45}
-.staff-detail-notes{padding:15px;border-radius:12px;background:#f7f9fc}.staff-detail-notes h4{margin:0 0 8px;color:#17365f}.staff-detail-notes p{margin:0;line-height:1.55;white-space:pre-wrap}
-@media(max-width:650px){.staff-detail-grid{grid-template-columns:1fr}}
-</style><style>
-body.staff-filter-view .lower>.panel:first-child thead th:nth-child(4),body.staff-filter-view .lower>.panel:first-child thead th:nth-child(5),body.staff-filter-view .lower>.panel:first-child thead th:nth-child(6),
-body.staff-filter-view #rows td:nth-child(4),body.staff-filter-view #rows td:nth-child(5),body.staff-filter-view #rows td:nth-child(6){display:none!important}
-</style><style>
-/* Staf heeft een eigen dossier; spelersscores en PS Card zijn dan niet van toepassing. */
-body:has(#teamDetailPanel:not([hidden])) #selectedPlayerMetrics,
-body:has(#teamDetailPanel:not([hidden])) #playerCard,
-body:has(#teamDetailPanel:not([hidden])) #playerHistory,
-body:has(#teamDetailPanel:not([hidden])) #developmentDossier,
-body:has(#teamDetailPanel:not([hidden])) #pcRadar,
-body:has(#teamDetailPanel:not([hidden])) .pc-radar,
-body:has(#teamDetailPanel:not([hidden])) .pscard-art{display:none!important}
-body.staff-filter-view #selectedPlayerMetrics,
-body.staff-filter-view #playerCard,
-body.staff-filter-view #playerHistory,
-body.staff-filter-view #developmentDossier,
-body.staff-filter-view #pcRadar,
-body.staff-filter-view .pc-radar,
-body.staff-filter-view .pscard-art{display:none!important}
-body.staff-filter-view .player-detail-host .panelhead h3{font-size:0}
-body.staff-filter-view .player-detail-host .panelhead h3:after{content:"Stafbeoordeling";font-size:20px}
-body.staff-filter-view #playerDetailEmpty{display:none!important}
-body.staff-filter-view #staffDetailPanel[hidden]{display:none!important}
-</style>
-/* Teamfilter toont uitsluitend teams; spelers staan in het aangeklikte teamdossier. */
+<style>
+/* Teamdossier: gekoppelde speler- en keeperbeoordelingen */
 .team-linked-players{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
 .team-linked-players li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px}
 .team-linked-players li span{color:#718096}
+</style></body></html>
