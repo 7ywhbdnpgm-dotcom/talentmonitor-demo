@@ -1488,7 +1488,7 @@ function showPreviouslyAssessedStandouts(team){
 }
 const playerTeamSelect=document.querySelector('#newPlayerForm select[name="team"]');
 if(playerTeamSelect){playerTeamSelect.addEventListener('change',()=>showPreviouslyAssessedStandouts(playerTeamSelect.value));document.querySelector('#newPlayerForm input[name="visitDate"]')?.addEventListener('change',()=>{if(playerTeamSelect.value)showPreviouslyAssessedStandouts(playerTeamSelect.value);});}
-document.getElementById('newPlayerForm').addEventListener('submit',function(e){
+document.getElementById('newPlayerForm').addEventListener('submit',async function(e){
  e.preventDefault();
  const form=this, f=new FormData(form), name=String(f.get('name')||'').trim(), team=String(f.get('team')||'').trim();
  if(!name||!team){alert('Vul minimaal de spelersnaam en het team in.');return;}
@@ -1498,7 +1498,35 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  const vals=keys.map(k=>Number(f.get(k))), avg=vals.reduce((a,b)=>a+b,0)/5, final=Number(f.get('final'));
  const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice'),headAdvice='';
  const status=(()=>{if(selectedAdvice.some(v=>['Top talent','Talent'].includes(v)))return 'Talent';if(selectedAdvice.some(v=>['Speler met potentie','Keeper met Potentie'].includes(v)))return 'Potentie';if(selectedAdvice.some(v=>['Stage hoger team','NPP','BVO kandidaat','Aanmelden BVO (FC Utrecht)'].includes(v)))return 'Stage';if(selectedAdvice.includes('Huidig niveau niet haalbaar')||selectedAdvice.includes('Advies lager team'))return 'Advies lager niveau';if(selectedAdvice.includes('Kan hoger niveau aan'))return 'Meer uitdaging';return 'Beoordeeld';})();
+ const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');
+ if(!window.parkyscoutSupabase){alert('De centrale database is nog niet verbonden. Log opnieuw in en probeer het nogmaals.');return;}
+ if(submitButton){submitButton.disabled=true;submitButton.dataset.originalText=submitButton.textContent;submitButton.textContent='Centraal opslaan…';}
+ let assessmentId;
+ try{
+  const {data,error}=await window.parkyscoutSupabase.rpc('submit_player_assessment',{
+   p_player_name:name,
+   p_team_name:team,
+   p_position:String(f.get('position')||''),
+   p_visit_date:visitDate,
+   p_season:season,
+   p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final},
+   p_weapons:selectedWeapons,
+   p_scout_advice:selectedAdvice,
+   p_head_scout_advice:[],
+   p_talent_status:status,
+   p_notes:String(f.get('notes')||'')
+  });
+  if(error)throw error;
+  assessmentId=data;
+ }catch(error){
+  console.error('Centrale spelerbeoordeling opslaan mislukt:',error);
+  alert('De spelerbeoordeling is NIET opgeslagen. '+(error?.message||'Controleer de verbinding en probeer opnieuw.'));
+  if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||'Opslaan';}
+  return;
+ }
+ if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||'Opslaan';}
  const row=document.createElement('tr');
+ row.dataset.databaseId=assessmentId||'';
  Object.assign(row.dataset,{visitDate,season,type:'Speler',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',bio:f.get('bio')||'',notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td>'+new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL')+'</td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].textContent=avg.toFixed(1).replace('.',',')+' / 4';row.querySelector('.score-main').textContent=final+' / 4';row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;
