@@ -719,18 +719,36 @@ function backToPlayerList(){
 }
 document.getElementById('mobileBack')?.addEventListener('click',backToPlayerList);
 function closeAssessmentDossier(){
+ // Herstel eerst de oorspronkelijke mobiele/desktop plaatsing van de spelerspanelen.
+ restoreDesktopPlayerDetails();
  document.body.classList.remove('non-player-dossier-open','staff-detail-open');
  const host=document.querySelector('.player-detail-host');
- ['teamDetailPanel','staffDetailPanel'].forEach(id=>{const panel=document.getElementById(id);if(panel){panel.hidden=true;panel.style.removeProperty('display');}});
+ ['teamDetailPanel','staffDetailPanel'].forEach(id=>{
+  const panel=document.getElementById(id);
+  if(panel){panel.hidden=true;panel.style.removeProperty('display');panel.innerHTML='';}
+ });
  if(host){
-  Array.from(host.children).forEach(child=>{child.hidden=false;child.style.removeProperty('display');});
-  ['playerHistory','selectedPlayerMetrics','developmentDossier','playerCard'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+  Array.from(host.children).forEach(child=>{
+   child.hidden=false;child.style.removeProperty('display');
+  });
+  ['playerHistory','selectedPlayerMetrics','developmentDossier'].forEach(id=>{
+   const el=document.getElementById(id);if(el)el.hidden=true;
+  });
   const empty=document.getElementById('playerDetailEmpty');if(empty)empty.hidden=false;
  }
- const card=document.getElementById('playerCard');if(card){card.hidden=true;card.style.removeProperty('display');}
- const lower=document.querySelector('.lower');if(lower)lower.classList.remove('mobile-selected');
+ const card=document.getElementById('playerCard');
+ if(card){card.hidden=true;card.style.removeProperty('display');}
+ const lower=document.querySelector('.lower');
+ if(lower)lower.classList.remove('mobile-selected');
  document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));
- const title=document.getElementById('selectedPlayerTitle');if(title)title.textContent='Selecteer een speler';
+ const title=document.getElementById('selectedPlayerTitle');
+ if(title)title.textContent='Selecteer een speler';
+ // Laat de beoordelingslijst met de actieve filters weer zien; "Alle" toont daarna alle categorieën.
+ const listPanel=document.querySelector('.lower>.panel:first-child');
+ if(listPanel){
+  const table=listPanel.querySelector('.tablewrap');
+  if(table){table.hidden=false;table.style.removeProperty('display');}
+ }
 }
 document.addEventListener('click',event=>{if(event.target.closest('[data-close-dossier]'))closeAssessmentDossier();});
 
