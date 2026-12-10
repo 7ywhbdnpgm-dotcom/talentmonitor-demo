@@ -2764,14 +2764,18 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  let resetMode=false;
  function setResetMode(enabled){
   resetMode=enabled;
-  passwordLabel.hidden=enabled;
-  passwordInput.hidden=enabled;
+  // Gebruik display in plaats van alleen het hidden-attribuut:
+  // de bestaande formulier-CSS kan de browserregel voor [hidden] overschrijven.
+  passwordLabel.style.display=enabled?'none':'';
+  passwordInput.style.display=enabled?'none':'';
   passwordInput.required=!enabled;
-  button.hidden=enabled;
-  backToLoginButton.hidden=!enabled;
+  button.style.display=enabled?'none':'';
+  backToLoginButton.style.display=enabled?'block':'none';
+  forgotButton.style.display='block';
   forgotButton.textContent=enabled?'Herstelmail versturen':'Wachtwoord vergeten?';
   message.textContent='';
  }
+ setResetMode(false);
  forgotButton.addEventListener('click',async function(){
   if(!resetMode){setResetMode(true);}
   message.style.color='#a52828';
