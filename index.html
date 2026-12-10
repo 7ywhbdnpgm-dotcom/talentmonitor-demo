@@ -1158,7 +1158,7 @@ function enforceTalentDevelopmentFilter(){
  const countEl=document.getElementById('count');if(countEl)countEl.textContent=count+(selectedType==='Keeper'?' keeperbeoordelingen':' talentontwikkelbeoordelingen');
 }
 function teamMatchesAgeGroup(team,group){
- const match=String(team||'').match(/^O(\\d+)-/i);if(!match)return false;
+ const match=String(team||'').match(/^O(\d+)-/i);if(!match)return false;
  const age=Number(match[1]);
  if(group==='onderbouw')return age>=8&&age<=12;
  if(group==='middenbouw')return age>=13&&age<=15;
