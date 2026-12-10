@@ -577,7 +577,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
  </form>
 </section>
 <section class="panel team-monitor" id="teamMonitor">
- <div class="panelhead"><div><h3>Teambeoordelingen</h3><small>Voortgang per team en aantal bezoeken</small></div></div>
+ <div class="panelhead"><div><h3>Teambeoordelingen</h3><small>Voortgang per team en aantal bezoeken</small></div><button type="button" id="backupTeamAssessments" style="background:#082653;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer">Reservekopie downloaden</button></div>
  <div class="team-kpis">
   <div><small>Teams beoordeeld</small><strong id="teamsAssessedCount">0</strong></div>
   <div><small>Nog niet beoordeeld</small><strong id="teamsNotAssessedCount">0</strong></div>
@@ -2850,6 +2850,35 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    if(session) applySession(session);
    else {gate.hidden=false;form.hidden=false;resetForm.hidden=true;}
   }
+ });
+})();
+</script>
+<script id="parkyscout-team-backup">
+(function(){
+ const button=document.getElementById('backupTeamAssessments');
+ if(!button)return;
+ button.addEventListener('click',function(){
+  let records=[];
+  try{
+   const raw=localStorage.getItem('parkyscout_team_assessments_v1');
+   records=raw?JSON.parse(raw):[];
+   if(!Array.isArray(records))throw new Error('Ongeldige gegevens');
+  }catch(error){
+   alert('De lokale teambeoordelingen konden niet worden gelezen. Er is niets gewijzigd.');
+   return;
+  }
+  if(!records.length){
+   alert('Er zijn geen lokaal opgeslagen teambeoordelingen gevonden. Er is niets gewijzigd.');
+   return;
+  }
+  const payload={exportedAt:new Date().toISOString(),source:'Parkyscout lokale teambeoordelingen',count:records.length,records};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;link.download='parkyscout-teambeoordelingen-reservekopie.json';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  alert(records.length+' teambeoordelingen veilig als reservekopie gedownload. De oorspronkelijke gegevens zijn niet verwijderd.');
  });
 })();
 </script>
