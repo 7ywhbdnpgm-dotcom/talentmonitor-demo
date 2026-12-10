@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SV Parkhout Talentmonitor 2027-2028</title>
+<title>SV Parkhout Talentmonitor 2026-2027</title>
 <style>
 :root{--navy:#082653;--blue:#1455a3;--gold:#f2c94c;--red:#d92d3a;--bg:#f3f6fb;--ink:#17243a;--muted:#718096;--line:#e4eaf2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",Arial,sans-serif}
@@ -433,12 +433,21 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 .home-placeholder{margin:18px 0;padding:24px;border:1px solid #dce5f0;border-radius:16px;background:#fff;min-height:180px}.home-placeholder h2{margin:0 0 10px;color:#123665}.home-placeholder p{color:#52647d}
 @media(max-width:650px){.home-welcome{align-items:flex-start;flex-direction:column;padding:18px}.home-tile-grid-three{grid-template-columns:1fr}.home-tile{min-height:125px;padding:14px}.home-tile strong{font-size:15px}.home-screen{margin:12px 0;padding:13px;border-radius:16px}.home-admin-note{padding:13px}}
 </style>
+<style>
+/* Nieuwe tegelnavigatie: vaste onderste tabbar vervalt; terug naar start boven de geopende pagina */
+.app-nav{display:none!important}
+.home-back-bar{max-width:1180px;margin:12px auto 0;padding:0 clamp(14px,3vw,26px)}
+.home-back-bar button{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:9px 15px;border:1px solid #cbd8e8;border-radius:11px;background:#edf4fd;color:#0b3470;font-weight:800;font-size:14px;cursor:pointer}
+.home-back-bar button:hover{background:#dceafd}
+@media(max-width:650px){.home-back-bar{margin-top:8px;padding:0 12px}.home-back-bar button{width:100%;justify-content:flex-start}}
+</style>
 </head>
 <body>
-<header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b>2027–2028</b></div></div></header>
+<header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b id="headerSeasonLabel">2026–2027</b></div></div></header>
+<div id="homeBackBar" class="home-back-bar" hidden><button type="button" id="backToHomeButton">← Terug naar startpagina</button></div>
 <main>
 <section id="homeScreen" class="home-screen">
- <div class="home-welcome"><div><small>SV PARKHOUT · TALENTMONITOR</small><h2>Welkom in de Talentmonitor</h2><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><span class="home-season">SEIZOEN 2027–2028</span></div>
+ <div class="home-welcome"><div><small>SV PARKHOUT · TALENTMONITOR</small><h2>Welkom in de Talentmonitor</h2><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><span class="home-season">SEIZOEN <b id="homeSeasonLabel">2026–2027</b></span></div>
  <h3>Scouting & beoordelingen</h3>
  <div class="home-tile-grid">
   <button class="home-tile" data-home-page="forms"><span>＋</span><strong>Scoutingsformulieren</strong><small>Nieuwe scouting en beoordelingen invullen</small></button>
@@ -1482,7 +1491,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
 <script>
 (function(){
  const nav=document.querySelector('.app-nav'); if(!nav)return;
- const homeScreen=document.getElementById('homeScreen'),informationPage=document.getElementById('informationPage'),handoutsPage=document.getElementById('handoutsPage'),youthpolicyPage=document.getElementById('youthpolicyPage');
+ const homeScreen=document.getElementById('homeScreen'),homeBackBar=document.getElementById('homeBackBar'),informationPage=document.getElementById('informationPage'),handoutsPage=document.getElementById('handoutsPage'),youthpolicyPage=document.getElementById('youthpolicyPage');
  const intro=document.querySelector('main>.intro'),filters=document.querySelector('main>.filters'),kpis=document.querySelector('main>.kpis'),sect=document.querySelector('main>.sect'),modules=document.querySelector('main>.modules'),entry=document.getElementById('playerEntry'),teamMonitor=document.getElementById('teamMonitor'),lower=document.querySelector('main>.lower'),listPanel=lower?.querySelector(':scope>.panel:first-child'),detailPanel=lower?.querySelector(':scope>.panel:nth-child(2)'),submissions=document.getElementById('allSubmissions'),card=document.getElementById('playerCard');
  const ids=['type','ageCategory','team','scout','period','globalSearch'],saved={dashboard:null,reviews:null,development:null}; let current='home';
  function read(){const x={};ids.forEach(id=>{const el=document.getElementById(id);if(el)x[id]=el.value;});return x;}
@@ -1501,13 +1510,14 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
   if(reviewTable&&page==='reviews'){reviewTable.classList.add('review-list-collapsed');if(reviewToggle){reviewToggle.textContent='Toon volledige lijst';reviewToggle.setAttribute('aria-expanded','false');}}
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
-  set(homeScreen,page==='home');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');
+  set(homeScreen,page==='home');set(homeBackBar,page!=='home');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');
   set(intro,page==='dashboard');set(teamMonitor,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['dashboard','reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  nav.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
+ document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{showPage(tile.dataset.homePage);history.replaceState(null,'','#'+tile.dataset.homePage);}));
  const reviewToggle=document.getElementById('toggleReviewList');
  reviewToggle?.addEventListener('click',()=>{
@@ -1518,7 +1528,9 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  });
 
  const rows=document.getElementById('rows'); /* spelerselectie wordt op dezelfde tab getoond */
- window.showTalentPage=()=>showPage('development');window.showTalentPageFromSelection=()=>showPage('development');showPage('home');
+ window.showTalentPage=()=>showPage('development');window.showTalentPageFromSelection=()=>showPage('development');
+ const updateSeasonLabels=()=>{const value=document.getElementById('period')?.value||'2026-2027';const label=value.replace('-','–');document.getElementById('headerSeasonLabel').textContent=label;document.getElementById('homeSeasonLabel').textContent=label;};
+ document.getElementById('period')?.addEventListener('change',updateSeasonLabels);updateSeasonLabels();showPage('home');
 })();
 
 async function saveDevelopmentImage(previewOnly=false){
