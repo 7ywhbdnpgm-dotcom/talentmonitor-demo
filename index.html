@@ -802,7 +802,14 @@ function showDetail(row){
   const linkedStaff=[...document.querySelectorAll('#rows tr[data-name]')].filter(candidate=>candidate.dataset.type==='Staf'&&norm(candidate.dataset.team)===norm(d.team)&&candidate.dataset.season===d.season);
   const staffList=linkedStaff.length?'<div class="staff-detail-notes"><h4>Stafbeoordelingen bij '+esc(d.team)+'</h4><ul class="team-linked-players">'+linkedStaff.map(member=>memberButton(member,'Staf')).join('')+'</ul><p class="team-player-hint">Selecteer een staflid om de volledige stafbeoordeling te openen.</p></div>':'<div class="staff-detail-notes"><h4>Stafbeoordelingen bij '+esc(d.team)+'</h4><p>Er zijn nog geen stafbeoordelingen gekoppeld aan dit team in dit seizoen.</p></div>';
   panel.innerHTML='<div class="staff-detail-heading"><div><small>SV PARKHOUT · TEAMVERSLAG</small><h3>'+esc(d.team)+'</h3><p>'+esc(d.assessment)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+' · Scout: '+esc(d.scout)+'</p></div><span class="pill talent">Teambeoordeling</span></div><div class="staff-detail-grid">'+field('Voetbalkwaliteiten team',d.footballQuality)+field('Balans in het team',d.teamBalance)+field('Spelintelligentie en samenspel',d.gameIntelligence)+field('Opvallende speler gezien',d.notablePlayer)+'</div><div class="team-overall-result '+scoreClass+'"><span>Algehele beoordeling team</span><strong>'+esc(score?score+' - '+scoreLabel:scoreLabel)+'</strong></div><div class="staff-detail-notes"><h4>Opmerkingen</h4><p>'+esc(d.notes||'Geen opmerkingen ingevuld')+'</p></div>'+playerList+keeperList+staffList;
-  panel.hidden=false;return;
+  // Teamverslag is een eigen dossier: verberg alle onderdelen die bij een speler horen.
+  Array.from(host.children).forEach(child=>{
+   if(child!==panel){child.hidden=true;child.style.setProperty('display','none','important');}
+  });
+  const playerCard=document.getElementById('playerCard');
+  if(playerCard){playerCard.hidden=true;playerCard.style.setProperty('display','none','important');}
+  panel.hidden=false;panel.style.setProperty('display','block','important');
+  return;
  }
  if(row.dataset.type==='Staf'){
   const teamPanel=document.getElementById('teamDetailPanel');if(teamPanel)teamPanel.hidden=true;
@@ -824,6 +831,8 @@ function showDetail(row){
   Array.from(host.children).forEach(child=>{
    if(child!==panel){child.hidden=true;child.style.setProperty('display','none','important');}
   });
+  const playerCard=document.getElementById('playerCard');
+  if(playerCard){playerCard.hidden=true;playerCard.style.setProperty('display','none','important');}
   panel.hidden=false;panel.style.setProperty('display','block','important');
   return;
  }
