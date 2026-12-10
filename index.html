@@ -808,12 +808,18 @@ function showDetail(row){
   const teamPanel=document.getElementById('teamDetailPanel');if(teamPanel)teamPanel.hidden=true;
   document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));row.classList.add('selected');
   const lower=document.querySelector('.lower');if(lower&&window.matchMedia('(max-width: 650px)').matches){lower.classList.add('mobile-selected');showMobilePlayerDetails();}
+  document.body.classList.add('staff-detail-open');
   const host=document.querySelector('.player-detail-host');if(!host)return;
-  ['playerDetailEmpty','playerCard','selectedPlayerMetrics','playerHistory','developmentDossier'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+  ['playerDetailEmpty','playerCard','selectedPlayerMetrics','playerHistory','developmentDossier','pcRadar'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
   let panel=document.getElementById('staffDetailPanel');
   if(!panel){panel=document.createElement('section');panel.id='staffDetailPanel';panel.className='staff-detail-panel';host.appendChild(panel);}
-  const d=row.dataset,field=(label,value)=>'<div class="staff-detail-item"><span>'+label+'</span><strong>'+((value||'').trim()||'Niet ingevuld')+'</strong></div>';
-  panel.innerHTML='<div class="staff-detail-heading"><div><small>SV PARKHOUT · STAFBEOORDELING</small><h3>Houding en gedrag</h3><p>'+d.name+' · '+d.team+'</p></div><span class="pill '+(d.status==='Positief'?'staff-positive':'staff-negative')+'">'+(d.status||'Beoordeeld')+'</span></div><div class="staff-detail-grid">'+field('Houding en gedrag',d.attitude)+field('Positief coachen',d.positiveCoaching)+field('Omgang met spelers',d.playerInteraction)+field('Opvolging door TC',d.tcFollowUp)+'</div><div class="staff-detail-notes"><h4>Opmerkingen / onderbouwing</h4><p>'+(d.notes||'Geen opmerkingen ingevuld')+'</p></div>';
+  const d=row.dataset;
+  const esc=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const field=(label,value)=>String(value||'').trim()?'<div class="staff-detail-item"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>':'';
+  const fields=[field('Houding en gedrag',d.attitude),field('Positief coachen',d.positiveCoaching),field('Omgang met spelers',d.playerInteraction),field('Opvolging door TC',d.tcFollowUp)].filter(Boolean).join('');
+  const notes=String(d.notes||'').trim();
+  const status=String(d.status||'').trim();
+  panel.innerHTML='<div class="staff-detail-heading"><div><small>SV PARKHOUT · STAFBEOORDELING</small><h3>'+esc(d.name)+'</h3><p>'+esc(d.team)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+'</p></div>'+(status?'<span class="pill '+(status==='Positief'?'staff-positive':'staff-negative')+'">'+esc(status)+'</span>':'')+'</div>'+(fields?'<div class="staff-detail-grid">'+fields+'</div>':'')+(notes?'<div class="staff-detail-notes"><h4>Opmerkingen / onderbouwing</h4><p>'+esc(notes)+'</p></div>':'');
   panel.hidden=false;return;
  }
  const staffPanel=document.getElementById('staffDetailPanel');if(staffPanel)staffPanel.hidden=true;
@@ -2140,4 +2146,16 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 .team-linked-players{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
 .team-linked-players li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px}
 .team-linked-players li span{color:#718096}
-</style></body></html>
+<style>
+body.staff-detail-open #selectedPlayerMetrics,
+body.staff-detail-open #playerCard,
+body.staff-detail-open #playerHistory,
+body.staff-detail-open #developmentDossier,
+body.staff-detail-open #pcRadar,
+body.staff-detail-open .pc-radar,
+body.staff-detail-open .pscard-art,
+body.staff-detail-open .average,
+body.staff-detail-open .score-summary{display:none!important}
+body.staff-detail-open #staffDetailPanel{display:block!important;margin-top:0}
+body.staff-detail-open .player-detail-host{padding-top:0}
+</style></style></body></html>
