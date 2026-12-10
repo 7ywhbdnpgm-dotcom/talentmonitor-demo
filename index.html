@@ -2676,7 +2676,14 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  const message=document.getElementById('parkyscoutAuthMessage');
  const userBar=document.getElementById('parkyscoutAuthUser');
  if(!window.supabase||!gate||!form)return;
- const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ // Lees het type auth-link vóórdat Supabase de URL-token verwerkt en de hash kan opschonen.
+ const authParams=new URLSearchParams(location.hash.slice(1));
+ const searchParams=new URLSearchParams(location.search);
+ const linkType=authParams.get('type') || searchParams.get('type');
+ const authError=authParams.get('error_code') || searchParams.get('error_code');
+ const recoveryLink=linkType==='recovery';
+ const inviteLink=linkType==='invite' || linkType==='signup';
+  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  window.parkyscoutSupabase=client;
  function showPasswordRecovery(isInvite=false){
   gate.hidden=false;
@@ -2751,11 +2758,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  });
  // Herken herstel-links expliciet. Supabase kan de herstelstatus al verwerken
  // voordat de normale sessiecontrole klaar is.
- const authParams=new URLSearchParams(location.hash.slice(1));
- const linkType=authParams.get('type') || new URLSearchParams(location.search).get('type');
- const authError=authParams.get('error_code') || new URLSearchParams(location.search).get('error_code');
- const recoveryLink=linkType==='recovery';
- const inviteLink=linkType==='invite' || linkType==='signup';
+
  client.auth.onAuthStateChange((event,session)=>{
   // Toon het wachtwoordformulier alleen als Supabase daadwerkelijk een
   // geverifieerde sessie heeft aangemaakt. Alleen een URL-type is niet genoeg.
