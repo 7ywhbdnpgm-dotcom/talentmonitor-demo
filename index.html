@@ -420,10 +420,43 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 .keeper-quality-grid strong{flex:0 0 auto;color:#1455a3;font-size:14px}
 @media(max-width:520px){.keeper-quality-grid{grid-template-columns:1fr}}
 </style>
+<style>
+.home-screen{max-width:1180px;margin:18px auto 28px;padding:clamp(14px,3vw,26px);background:#fff;border:1px solid #dce5f0;border-radius:20px;box-shadow:0 8px 28px rgba(8,38,83,.06)}
+.home-welcome{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:22px;border-radius:16px;background:#0b2b5b;color:#fff;margin-bottom:24px}
+.home-welcome small{font-weight:800;letter-spacing:.08em;color:#c9dcf7}.home-welcome h2{margin:8px 0 5px;color:#fff;font-size:clamp(21px,4vw,30px)}.home-welcome p{margin:0;color:#dce9ff}
+.home-season{flex:0 0 auto;padding:8px 10px;border:1px solid #52729f;border-radius:9px;font-size:11px;font-weight:800}
+.home-screen h3{margin:22px 0 12px;color:#123665;font-size:17px}.home-tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.home-tile{display:flex;min-width:0;min-height:132px;flex-direction:column;align-items:flex-start;gap:8px;padding:17px;border:1px solid #d7e2f0;border-radius:14px;background:#0b3470;color:#fff;text-align:left;cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s}
+.home-tile:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(11,52,112,.16)}.home-tile>span{font-size:27px;line-height:1;font-weight:800}.home-tile strong{font-size:16px;line-height:1.3}.home-tile small{font-size:12px;line-height:1.45;color:#dce9ff}
+.home-tile-grid-three{grid-template-columns:repeat(3,minmax(0,1fr))}.home-tile-red{background:#a91f32;border-color:#a91f32}
+.home-admin-note{display:grid;gap:5px;margin-top:18px;padding:15px 17px;border:1px dashed #9eb2cc;border-radius:12px;background:#f4f7fb;color:#18345c}.home-admin-note span,.home-admin-note small{font-size:12px;color:#64748b}
+.home-placeholder{margin:18px 0;padding:24px;border:1px solid #dce5f0;border-radius:16px;background:#fff;min-height:180px}.home-placeholder h2{margin:0 0 10px;color:#123665}.home-placeholder p{color:#52647d}
+@media(max-width:650px){.home-welcome{align-items:flex-start;flex-direction:column;padding:18px}.home-tile-grid-three{grid-template-columns:1fr}.home-tile{min-height:125px;padding:14px}.home-tile strong{font-size:15px}.home-screen{margin:12px 0;padding:13px;border-radius:16px}.home-admin-note{padding:13px}}
+</style>
 </head>
 <body>
 <header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b>2027–2028</b></div></div></header>
 <main>
+<section id="homeScreen" class="home-screen">
+ <div class="home-welcome"><div><small>SV PARKHOUT · TALENTMONITOR</small><h2>Welkom in de Talentmonitor</h2><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><span class="home-season">SEIZOEN 2027–2028</span></div>
+ <h3>Scouting & beoordelingen</h3>
+ <div class="home-tile-grid">
+  <button class="home-tile" data-home-page="forms"><span>＋</span><strong>Scoutingsformulieren</strong><small>Nieuwe scouting en beoordelingen invullen</small></button>
+  <button class="home-tile" data-home-page="reviews"><span>◎</span><strong>Totaaloverzicht beoordelingen</strong><small>Teams, spelers, keepers en staf bekijken</small></button>
+  <button class="home-tile" data-home-page="dashboard"><span>▦</span><strong>Dashboard</strong><small>KPI's, grafieken en scoutingresultaten</small></button>
+  <button class="home-tile" data-home-page="development"><span>◉</span><strong>Ontwikkeling & Talentmonitor</strong><small>PS Card, talenten, stages en ontwikkelplannen</small></button>
+ </div>
+ <h3>Informatie & beleid</h3>
+ <div class="home-tile-grid home-tile-grid-three">
+  <button class="home-tile" data-home-page="information"><span>ⓘ</span><strong>Informatie</strong><small>Scoutingprocedures en werkwijze</small></button>
+  <button class="home-tile" data-home-page="handouts"><span>▤</span><strong>Hand-outs</strong><small>Handleidingen en documenten</small></button>
+  <button class="home-tile home-tile-red" data-home-page="youthpolicy"><span>◆</span><strong>Jeugdbeleid</strong><small>Visie, opleidings- en selectiebeleid</small></button>
+ </div>
+ <div class="home-admin-note"><strong>Beheeromgeving hoofdscout</strong><span>Gebruikersbeheer · gegevensbeheer · instellingen</span><small>Beheerfuncties worden alleen zichtbaar voor de hoofdscout na inrichting van de beveiligde gebruikersrollen.</small></div>
+</section>
+<section id="informationPage" class="home-placeholder" hidden><h2>Informatie</h2><p>Hier komen de scoutingprocedures, afspraken en werkwijze van SV Parkhout.</p></section>
+<section id="handoutsPage" class="home-placeholder" hidden><h2>Hand-outs</h2><p>Hier komen de handleidingen, PDF's en praktische documenten voor scouts.</p></section>
+<section id="youthpolicyPage" class="home-placeholder" hidden><h2>Jeugdbeleid SV Parkhout</h2><p>Hier komen de visie, het opleidingsbeleid en het selectiebeleid.</p></section>
 <div class="intro"><div><h2>SV Parkhout Talentmonitor</h2><p>Centraal overzicht van beoordelingen, ontwikkeling en voortgang.</p></div><span class="demo">● Interactieve demo · fictieve gegevens</span></div>
 <section class="filters">
 <div><label>Onderdeel</label><select id="type" onchange="applyAllFilters()"><option>Alle</option><option>Speler</option><option>Team</option><option>Keeper</option><option>Staf</option></select></div>
@@ -687,7 +720,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 
 <p class="notice">Prototype met fictieve voorbeeldgegevens. Scores zijn op de schaal 1–4. De gemiddelde score is het rekenkundig gemiddelde van tactisch, techniek, snelheid, fysiek en mentaliteit. De score scout wordt apart getoond en bepaalt de eindbeoordeling. Nog niet gekoppeld aan een database of accounts.</p>
 </main>
-<nav class="bottom app-nav"><a href="#scoutformulieren" data-page="forms"><b>＋</b>Scoutformulieren</a><a href="#dashboard" data-page="dashboard"><b>▦</b>Dashboard</a><a href="#beoordelingen" data-page="reviews"><b>◎</b>Beoordelingen</a><a href="#talentontwikkeling" data-page="development"><b>◉</b>Talentontwikkeling</a></nav>
+<nav class="bottom app-nav"><a href="#start" data-page="home"><b>⌂</b>Start</a><a href="#scoutformulieren" data-page="forms"><b>＋</b>Scoutformulieren</a><a href="#dashboard" data-page="dashboard"><b>▦</b>Dashboard</a><a href="#beoordelingen" data-page="reviews"><b>◎</b>Beoordelingen</a><a href="#talentontwikkeling" data-page="development"><b>◉</b>Talentontwikkeling</a></nav>
 <script>
 const playerDetailHost=document.querySelector('.player-detail-host');
 const playerCardElement=document.getElementById('playerCard');
@@ -1449,8 +1482,9 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
 <script>
 (function(){
  const nav=document.querySelector('.app-nav'); if(!nav)return;
+ const homeScreen=document.getElementById('homeScreen'),informationPage=document.getElementById('informationPage'),handoutsPage=document.getElementById('handoutsPage'),youthpolicyPage=document.getElementById('youthpolicyPage');
  const intro=document.querySelector('main>.intro'),filters=document.querySelector('main>.filters'),kpis=document.querySelector('main>.kpis'),sect=document.querySelector('main>.sect'),modules=document.querySelector('main>.modules'),entry=document.getElementById('playerEntry'),teamMonitor=document.getElementById('teamMonitor'),lower=document.querySelector('main>.lower'),listPanel=lower?.querySelector(':scope>.panel:first-child'),detailPanel=lower?.querySelector(':scope>.panel:nth-child(2)'),submissions=document.getElementById('allSubmissions'),card=document.getElementById('playerCard');
- const ids=['type','ageCategory','team','scout','period','globalSearch'],saved={dashboard:null,reviews:null,development:null}; let current='dashboard';
+ const ids=['type','ageCategory','team','scout','period','globalSearch'],saved={dashboard:null,reviews:null,development:null}; let current='home';
  function read(){const x={};ids.forEach(id=>{const el=document.getElementById(id);if(el)x[id]=el.value;});return x;}
  const defaults={type:'Alle',ageCategory:'Alle',team:'Alle',scout:'Alle',period:'2026-2027',globalSearch:''}; saved.dashboard={...defaults}; saved.reviews={...defaults}; saved.development={...defaults};
  function write(x){if(!x)return;ids.forEach(id=>{const el=document.getElementById(id);if(el&&x[id]!==undefined)el.value=x[id];});const age=document.getElementById('ageCategory')?.value||'Alle',team=document.getElementById('team');if(team)Array.from(team.options).forEach((o,i)=>o.hidden=i!==0&&age!=='Alle'&&!o.value.startsWith(age+'-'));}
@@ -1467,12 +1501,14 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
   if(reviewTable&&page==='reviews'){reviewTable.classList.add('review-list-collapsed');if(reviewToggle){reviewToggle.textContent='Toon volledige lijst';reviewToggle.setAttribute('aria-expanded','false');}}
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
+  set(homeScreen,page==='home');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');
   set(intro,page==='dashboard');set(teamMonitor,page==='dashboard');set(filters,['dashboard','reviews','development'].includes(page));set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['dashboard','reviews','development'].includes(page),'grid');set(listPanel,['dashboard','reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  nav.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
+ document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{showPage(tile.dataset.homePage);history.replaceState(null,'','#'+tile.dataset.homePage);}));
  const reviewToggle=document.getElementById('toggleReviewList');
  reviewToggle?.addEventListener('click',()=>{
   const table=document.querySelector('.lower .tablewrap');if(!table)return;
@@ -1482,7 +1518,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  });
 
  const rows=document.getElementById('rows'); /* spelerselectie wordt op dezelfde tab getoond */
- window.showTalentPage=()=>showPage('development');window.showTalentPageFromSelection=()=>showPage('development');showPage('dashboard');
+ window.showTalentPage=()=>showPage('development');window.showTalentPageFromSelection=()=>showPage('development');showPage('home');
 })();
 
 async function saveDevelopmentImage(previewOnly=false){
