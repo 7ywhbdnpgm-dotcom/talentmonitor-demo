@@ -835,7 +835,7 @@ function showDetail(row){
   const keeperList=renderLinked('Keeperbeoordeling',linkedKeepers,'Keeper','Er is nog geen keeperbeoordeling gekoppeld aan dit team in dit seizoen.');
   const linkedStaff=[...document.querySelectorAll('#rows tr[data-name]')].filter(candidate=>candidate.dataset.type==='Staf'&&norm(candidate.dataset.team)===norm(d.team)&&candidate.dataset.season===d.season);
   const staffList=linkedStaff.length?'<div class="staff-detail-notes"><h4>Stafbeoordelingen bij '+esc(d.team)+'</h4><ul class="team-linked-players">'+linkedStaff.map(member=>memberButton(member,'Staf')).join('')+'</ul><p class="team-player-hint">Selecteer een staflid om de volledige stafbeoordeling te openen.</p></div>':'<div class="staff-detail-notes"><h4>Stafbeoordelingen bij '+esc(d.team)+'</h4><p>Er zijn nog geen stafbeoordelingen gekoppeld aan dit team in dit seizoen.</p></div>';
-  panel.innerHTML='<div class="staff-detail-heading"><div><small>SV PARKHOUT · TEAMVERSLAG</small><button type="button" class="dossier-back" data-close-dossier>← Terug naar namen</button><h3>'+esc(d.team)+'</h3><p>'+esc(d.assessment)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+' · Scout: '+esc(d.scout)+'</p></div><span class="pill talent">Teambeoordeling</span></div><div class="staff-detail-grid">'+field('Voetbalkwaliteiten team',d.footballQuality)+field('Balans in het team',d.teamBalance)+field('Spelintelligentie en samenspel',d.gameIntelligence)+field('Opvallende speler gezien',d.notablePlayer)+'</div><div class="team-overall-result '+scoreClass+'"><span>Algehele beoordeling team</span><strong>'+esc(score?score+' - '+scoreLabel:scoreLabel)+'</strong></div><div class="staff-detail-notes"><h4>Opmerkingen</h4><p>'+esc(d.notes||'Geen opmerkingen ingevuld')+'</p></div>'+playerList+keeperList+staffList;
+  panel.innerHTML='<button type="button" class="dossier-back dossier-back-red" data-close-dossier>← Terug naar formulieren</button><div class="staff-detail-heading"><div><small>SV PARKHOUT · TEAMVERSLAG</small><h3>'+esc(d.team)+'</h3><p>'+esc(d.assessment)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+' · Scout: '+esc(d.scout)+'</p></div><span class="pill talent">Teambeoordeling</span></div><div class="staff-detail-grid">'+field('Voetbalkwaliteiten team',d.footballQuality)+field('Balans in het team',d.teamBalance)+field('Spelintelligentie en samenspel',d.gameIntelligence)+field('Opvallende speler gezien',d.notablePlayer)+'</div><div class="team-overall-result '+scoreClass+'"><span>Algehele beoordeling team</span><strong>'+esc(score?score+' - '+scoreLabel:scoreLabel)+'</strong></div><div class="staff-detail-notes"><h4>Opmerkingen</h4><p>'+esc(d.notes||'Geen opmerkingen ingevuld')+'</p></div>'+playerList+keeperList+staffList;
   // Teamverslag is een eigen dossier: verberg alle onderdelen die bij een speler horen.
   Array.from(host.children).forEach(child=>{
    if(child!==panel){child.hidden=true;child.style.setProperty('display','none','important');}
@@ -861,7 +861,7 @@ function showDetail(row){
   const fields=[field('Houding en gedrag',d.attitude),field('Positief coachen',d.positiveCoaching),field('Omgang met spelers',d.playerInteraction),field('Opvolging door TC',d.tcFollowUp)].filter(Boolean).join('');
   const notes=String(d.notes||'').trim();
   const status=String(d.status||'').trim();
-  panel.innerHTML='<div class="staff-detail-heading"><div><small>SV PARKHOUT · STAFBEOORDELING</small><button type="button" class="dossier-back" data-close-dossier>← Terug naar namen</button><h3>'+esc(d.name)+'</h3><p>'+esc(d.team)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+'</p></div>'+(status?'<span class="pill '+(status==='Positief'?'staff-positive':'staff-negative')+'">'+esc(status)+'</span>':'')+'</div>'+(fields?'<div class="staff-detail-grid">'+fields+'</div>':'')+(notes?'<div class="staff-detail-notes"><h4>Opmerkingen / onderbouwing</h4><p>'+esc(notes)+'</p></div>':'');
+  panel.innerHTML='<button type="button" class="dossier-back dossier-back-red" data-close-dossier>← Terug naar formulieren</button><div class="staff-detail-heading"><div><small>SV PARKHOUT · STAFBEOORDELING</small><h3>'+esc(d.name)+'</h3><p>'+esc(d.team)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+'</p></div>'+(status?'<span class="pill '+(status==='Positief'?'staff-positive':'staff-negative')+'">'+esc(status)+'</span>':'')+'</div>'+(fields?'<div class="staff-detail-grid">'+fields+'</div>':'')+(notes?'<div class="staff-detail-notes"><h4>Opmerkingen / onderbouwing</h4><p>'+esc(notes)+'</p></div>':'');
   // Stafbeoordeling gebruikt geen spelersdashboard: verberg alle andere directe onderdelen.
   Array.from(host.children).forEach(child=>{
    if(child!==panel){child.hidden=true;child.style.setProperty('display','none','important');}
@@ -2394,4 +2394,24 @@ body.staff-detail-open .player-detail-host>#staffDetailPanel{display:block!impor
  .staff-detail-panel .staff-detail-item{padding:14px}
  .staff-detail-panel .staff-detail-notes{padding:14px}
 }
+</style><style>
+/* Sluitknop staat boven de blauwe dossierkop, als duidelijke rode actieknop */
+.staff-detail-panel>.dossier-back-red{
+ display:flex!important;
+ width:max-content;
+ max-width:100%;
+ box-sizing:border-box;
+ margin:0 0 14px!important;
+ padding:12px 18px!important;
+ border:0!important;
+ border-radius:10px!important;
+ background:#c82032!important;
+ color:#fff!important;
+ font-size:15px!important;
+ font-weight:800!important;
+ line-height:1.3;
+ cursor:pointer;
+}
+.staff-detail-panel>.dossier-back-red:hover{background:#a91526!important}
+.staff-detail-panel .staff-detail-heading .dossier-back{display:none!important}
 </style></body></html>
