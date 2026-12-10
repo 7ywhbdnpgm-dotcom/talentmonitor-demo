@@ -1400,6 +1400,12 @@ document.getElementById('newPlayerForm').addEventListener('submit',function(e){
  function write(x){if(!x)return;ids.forEach(id=>{const el=document.getElementById(id);if(el&&x[id]!==undefined)el.value=x[id];});const age=document.getElementById('ageCategory')?.value||'Alle',team=document.getElementById('team');if(team)Array.from(team.options).forEach((o,i)=>o.hidden=i!==0&&age!=='Alle'&&!o.value.startsWith(age+'-'));}
  function showPage(page){
   saved[current]=read(); if(saved[page])write(saved[page]); current=page;
+  // Teambeoordelingen mogen uitsluitend vanuit Scoutformulieren worden ingevuld.
+  const teamEntryPanel=document.getElementById('teamEntry');
+  if(teamEntryPanel){
+   if(page!=='forms'){teamEntryPanel.hidden=true;teamEntryPanel.style.display='none';}
+   else if(teamEntryPanel.hidden)teamEntryPanel.style.display='none';
+  }
   const reviewTable=document.querySelector('.lower .tablewrap');
   const reviewToggle=document.getElementById('toggleReviewList');
   if(reviewTable&&page==='reviews'){reviewTable.classList.add('review-list-collapsed');if(reviewToggle){reviewToggle.textContent='Toon volledige lijst';reviewToggle.setAttribute('aria-expanded','false');}}
@@ -1711,7 +1717,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
    });host.appendChild(tr);
   });
  }
- window.openTeamForm=function(){const panel=document.getElementById('teamEntry');panel.hidden=false;panel.style.display='';const date=form.elements.visitDate;if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);panel.scrollIntoView({behavior:'smooth',block:'start'});};
+ window.openTeamForm=function(){if(document.body.dataset.activePage!=='forms'){alert('Een teambeoordeling kan alleen worden ingevuld via het tabblad Scoutformulieren.');return;}const panel=document.getElementById('teamEntry');panel.hidden=false;panel.style.display='';const date=form.elements.visitDate;if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);panel.scrollIntoView({behavior:'smooth',block:'start'});};
  window.closeTeamForm=function(){const panel=document.getElementById('teamEntry');panel.hidden=true;panel.style.display='none';};
 
  const notableSelect=document.getElementById('teamNotablePlayer');
