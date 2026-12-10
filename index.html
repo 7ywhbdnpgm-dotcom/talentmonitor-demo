@@ -469,6 +469,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
   <label for="parkyscoutLoginPassword">Wachtwoord</label>
   <input id="parkyscoutLoginPassword" type="password" autocomplete="current-password" required placeholder="Wachtwoord">
   <button id="parkyscoutLoginButton" type="submit">Inloggen</button>
+  <button id="parkyscoutForgotPasswordButton" type="button" style="display:block;width:auto;margin:14px auto 0;padding:4px 8px;background:transparent;color:#0b3470;text-decoration:underline;font-weight:700">Wachtwoord vergeten?</button>
   <div id="parkyscoutAuthMessage" role="status" aria-live="polite"></div>
  </form>
 
@@ -2674,6 +2675,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  const resetMessage=document.getElementById('parkyscoutResetMessage');
  const button=document.getElementById('parkyscoutLoginButton');
  const message=document.getElementById('parkyscoutAuthMessage');
+ const forgotButton=document.getElementById('parkyscoutForgotPasswordButton');
  const userBar=document.getElementById('parkyscoutAuthUser');
  if(!window.supabase||!gate||!form)return;
  // Lees het type auth-link vóórdat Supabase de URL-token verwerkt en de hash kan opschonen.
@@ -2747,6 +2749,33 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   userBar.appendChild(out);
   window.dispatchEvent(new CustomEvent('parkyscout:authenticated',{detail:{profile:profile,user:session.user}}));
  }
+ forgotButton.addEventListener('click',async function(){
+  message.style.color='#a52828';
+  message.textContent='';
+  const email=document.getElementById('parkyscoutLoginEmail').value.trim();
+  if(!email){
+   message.textContent='Vul eerst je e-mailadres in. Daarna kun je een herstelmail aanvragen.';
+   document.getElementById('parkyscoutLoginEmail').focus();
+   return;
+  }
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+   message.textContent='Vul een geldig e-mailadres in.';
+   return;
+  }
+  forgotButton.disabled=true;
+  forgotButton.textContent='Herstelmail aanvragen…';
+  const {error}=await client.auth.resetPasswordForEmail(email,{
+   redirectTo:'https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/'
+  });
+  if(error){
+   message.textContent='Herstelmail kon niet worden verstuurd: '+error.message;
+  }else{
+   message.style.color='#176b38';
+   message.textContent='Als dit account bestaat, is een herstelmail aangevraagd. Controleer ook je spam.';
+  }
+  forgotButton.disabled=false;
+  forgotButton.textContent='Wachtwoord vergeten?';
+ });
  form.addEventListener('submit',async function(e){
   e.preventDefault();message.textContent='';button.disabled=true;button.textContent='Bezig met inloggen…';
   const email=document.getElementById('parkyscoutLoginEmail').value.trim();
