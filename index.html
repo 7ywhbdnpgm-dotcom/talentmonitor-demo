@@ -714,7 +714,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
     </div>
   </div>
   <div class="pc-bottom">
-    <div class="pc-info"><h4>★ Talentstatus</h4><p id="pcStatus">Top talent</p></div>
+    <div class="pc-info"><h4>★ Talentstatus advies scout</h4><p id="pcStatus">Top talent</p></div>
     <div class="pc-info"><h4>⚡ Wapens</h4><p id="pcWeapons">Nog invullen</p></div>
     <div class="pc-info"><h4>▥ Advies scout</h4><p id="pcAdvice">Nog invullen</p></div>
     <div class="pc-info"><h4>◎ Volgen</h4><p id="pcFollow">Nog invullen</p></div>
@@ -809,6 +809,7 @@ const headAdviceOptions=['Speler met potentie','Keeper met Potentie','Talent','M
 function renderHeadAdviceChoices(values){
  const host=document.getElementById('pcHeadAdviceChoices');if(!host)return;
  const chosen=Array.isArray(values)?values:String(values||'').split(' | ').filter(Boolean);
+ const panel=host.closest('.pc-head-advice');if(panel)panel.hidden=chosen.length===0;
  host.innerHTML='';
  const readonly=document.body.dataset.activePage!=='reviews';
  host.className=readonly?'head-advice-choices head-advice-readonly':'head-advice-editor';
@@ -842,6 +843,8 @@ function updateHeadScoutAdvice(values){
  cell.textContent=encoded||row.dataset.advice||'Geen advies ingevuld';
  document.querySelectorAll('#submissionRows tr:not(.empty-result)').forEach(r=>{if(r.dataset.name===row.dataset.name&&r.dataset.team===row.dataset.team)r.dataset.headAdvice=encoded;});
  const display=document.getElementById('pcHeadAdvice');if(display)display.textContent=encoded||'Nog geen definitief oordeel';
+ const panel=document.querySelector('.pc-head-advice');if(panel)panel.hidden=clean.length===0;
+ renderHeadAdviceChoices(clean);
  try{const saved=JSON.parse(localStorage.getItem('parkhoutHeadScoutAdvice')||'{}');saved[row.dataset.name+'|'+row.dataset.team]=clean;localStorage.setItem('parkhoutHeadScoutAdvice',JSON.stringify(saved));}catch(e){}
 }
 function restoreHeadScoutAdvice(){
@@ -2578,5 +2581,13 @@ body[data-active-page="reviews"] #dashboardAccordions,
 body[data-active-page="reviews"] #dashboardScoutsPanel,
 body[data-active-page="reviews"] #dashboardKpis{display:none!important}
 body[data-active-page="dashboard"] .lower{display:none!important}
+</style>
+
+<style id="scout-and-headscout-status-display">
+.pc-head-advice{grid-column:1/-1;background:#fff7df;border:2px solid #e6bd43;border-radius:14px;padding:14px 16px;min-height:0}
+.pc-head-advice[hidden]{display:none!important}
+.pc-head-advice h4{margin:0 0 8px;color:#8a5a00;font-size:13px;text-transform:uppercase}
+.pc-head-advice .head-advice-selected{display:flex;flex-wrap:wrap;gap:8px}
+.pc-head-advice .head-advice-chip{display:inline-flex;align-items:center;padding:8px 13px;border-radius:999px;background:#fff0bd;border:1px solid #dfbd55;color:#72520c;font-weight:800}
 </style>
 </body></html>
