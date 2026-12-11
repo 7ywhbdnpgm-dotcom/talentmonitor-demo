@@ -1181,8 +1181,10 @@ function showDetail(row){
  if(dev){dev.hidden=document.body.dataset.activePage!=='development';
   const put=(id,value,fallback='Nog niet ingevuld')=>{const el=document.getElementById(id);if(el)el.textContent=value||fallback;};
   put('devPlayerName',d.name);put('devPlayerMeta',[d.team,d.position].filter(Boolean).join(' · '));
-  dev.dataset.playerId=d.playerId||'';dev.dataset.season=d.season||'';
-  window.dispatchEvent(new CustomEvent('parkyscout:development-player-selected',{detail:{playerId:d.playerId||'',season:d.season||''}}));
+  dev.dataset.playerId=d.playerId||'';dev.dataset.season=d.season||'';dev.dataset.playerType=d.type||'Speler';
+  // Keeperbeoordelingen zijn nog niet via de spelers-RPC aan een spelerrecord gekoppeld.
+  // Koppel op naam + team aan het bestaande spelerrecord wanneer dat bestaat.
+  window.dispatchEvent(new CustomEvent('parkyscout:development-player-selected',{detail:{playerId:d.playerId||'',season:d.season||'',playerType:d.type||'Speler',name:d.name||'',team:d.team||''}}));
   put('devWeapons',d.weapons,'Nog geen wapens ingevuld');put('devHeadAdvice',d.headAdvice,'Nog geen advies ingevuld');
  }
  const card=document.getElementById('playerCard');
@@ -2462,6 +2464,11 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 <script>
 (function(){
  const choices={
+  "Keeper - Technisch": ["Vangen van hoge ballen","Vangen van lage ballen","Bal klemvast vangen","Stompen op het juiste moment","Verwerken van harde schoten","Tweede bal controleren","Voetbaltechniek en eerste aanname","Passing over korte afstand","Lange pass en spelverplaatsing","Uittrap en dropkick","Opbouwen onder druk"],
+  "Keeper - Tactisch": ["Uitgangspositie bij schoten","Positionering in het doel","Positie kiezen bij voorzetten","Spelhervattingen organiseren","Verdediging coachen en neerzetten","Keuzes maken bij hoge ballen","Moment van uitkomen bepalen","Diepte achter verdediging bewaken","Anticiperen op steekpasses","Omschakeling na balwinst"],
+  "Keeper - Fysiek": ["Explosieve afzetkracht","Sprongkracht","Rompstabiliteit","Kracht in duels","Wendbaarheid in het doel","Landingstechniek en lichaamscontrole","Herhaald explosief handelen","Lenigheid en mobiliteit"],
+  "Keeper - Snelheid": ["Reactiesnelheid op schoten","Snel voetenwerk","Snel verplaatsen in het doel","Explosief uitkomen","Snel herstellen na een redding","Startsnelheid bij diepteballen"],
+  "Keeper - Mentaal": ["Zelfvertrouwen en uitstraling","Concentratie gedurende de wedstrijd","Omgaan met tegendoelpunten","Besluitvaardigheid","Communicatie en coaching","Rust bewaren onder druk","Leiding nemen in het strafschopgebied","Fout direct kunnen loslaten"],
   "Tactisch":["Positiespel en positionering","Vrijlopen en aanspeelbaar worden","Diepte herkennen en benutten","Verdedigende positionering","Omschakeling van aanvallen naar verdedigen","Omschakeling van verdedigen naar aanvallen","Druk zetten op de tegenstander","Rugdekking en onderlinge samenwerking","Ruimte creëren en benutten","Spelen tussen de linies"],
   "Technisch":["Eerste balaanname","Balcontrole onder druk","Passing over korte afstand","Passing over lange afstand","Passen en trappen met beide voeten","Dribbelen en passeren","Bal afschermen en beschermen","Afwerken op doel","Voorzet en eindpass","Koptechniek","Technische uitvoering op hoge snelheid"],
   "Fysiek":["Lichaamskracht ontwikkelen","Duelkracht en duelkracht benutten","Rompstabiliteit","Balans en lichaamscontrole","Explosiviteit","Uithoudingsvermogen","Wendbaarheid","Coördinatie","Belastbaarheid","Lichaamscontrole in duels"],
@@ -2471,9 +2478,18 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  };
  const grid=document.getElementById('devPointsGrid'),save=document.getElementById('saveDevChoices');
  if(!grid||!save)return;
+ const keeperCategories=['Keeper - Technisch','Keeper - Tactisch','Keeper - Fysiek','Keeper - Snelheid','Keeper - Mentaal'];
+ const playerCategories=['Tactisch','Technisch','Fysiek','Snelheid','Mentaliteit','Voetbalslimheid'];
+ const isKeeper=()=>document.getElementById('developmentDossier')?.dataset.playerType==='Keeper';
+ const activeCategories=()=>isKeeper()?keeperCategories:playerCategories;
+ const activeStorageType=()=>isKeeper()?'keeper':'player';
+ const renderCategoryCards=()=>{
+  const cats=activeCategories();
+  grid.innerHTML=cats.map(category=>'<div class="dev-point" data-dev-category="'+category+'"><b>'+category.replace('Keeper - ','')+'</b><div class="dev-choice-options"></div><div class="dev-selected-list" hidden></div></div>').join('');
+ };
  const playerName=()=> (document.getElementById('devPlayerName')?.textContent||'onbekende-speler').trim().toLowerCase();
  const oldPlayerKey=()=>playerName();
- const playerKey=()=>{const team=(document.getElementById('devPlayerMeta')?.textContent||'').split('·')[0].trim().toLowerCase();return (playerName()+'_'+team).replace(/[^a-z0-9]+/g,'_');};
+ const playerKey=()=>{const team=(document.getElementById('devPlayerMeta')?.textContent||'').split('·')[0].trim().toLowerCase();const base=(playerName()+'_'+team).replace(/[^a-z0-9]+/g,'_');return isKeeper()?'keeper_'+base:base;};
  const choiceKey=()=> 'parkyscout_dev_choices_v1_'+playerKey();
  const oldChoiceKey=()=> 'parkyscout_dev_choices_v1_'+oldPlayerKey();
  const progressKey=()=> 'parkyscout_dev_progress_v2_'+playerKey();
@@ -2553,7 +2569,21 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   }catch(error){console.error('Ontwikkelgegevens laden mislukt:',error);status.textContent='Laden mislukt: '+(error.message||'controleer de toegang');}
   finally{dbBusy=false;}
  }
- window.addEventListener('parkyscout:development-player-selected',loadDevelopmentFromDatabase);
+ window.addEventListener('parkyscout:development-player-selected',async event=>{
+  const d=event.detail||{};
+  if(d.playerType==='Keeper'&&!d.playerId){
+   try{
+    const client=dbClient();
+    if(client&&document.body.dataset.authenticated==='true'){
+     const linked=await client.from('assessments').select('player_id,season').eq('assessment_type','player').eq('player_name',d.name).eq('team_name',d.team).not('player_id','is',null).limit(1).maybeSingle();
+     if(linked.error)throw linked.error;
+     if(linked.data?.player_id){const dossier=document.getElementById('developmentDossier');dossier.dataset.playerId=linked.data.player_id;dossier.dataset.season=linked.data.season||d.season||'';}
+    }
+   }catch(error){console.error('Keeper koppelen aan spelerrecord mislukt:',error);}
+  }
+  renderCategoryCards();activePlanId=null;render();
+  await loadDevelopmentFromDatabase();
+ });
  window.addEventListener('parkyscout:authenticated',()=>{if(selectedPlayerId())loadDevelopmentFromDatabase();});
  const status=document.getElementById('devChoicesStatus');
  function updateOverall(){
