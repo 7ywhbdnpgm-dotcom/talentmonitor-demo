@@ -1416,7 +1416,7 @@ function showDetail(row){
  const title=document.getElementById('selectedPlayerTitle');
  if(title) title.textContent=d.name+' · '+d.team;
  const typeTitle=document.getElementById('selectedPlayerType');
- if(typeTitle)typeTitle.textContent=d.type==='Keeper'?'KEEPERBEOORDELING':d.type==='Team'?'TEAM BEOORDELING':d.type==='Staf'?'STAFBEOORDELING':'SPELERBEOORDELING';
+ if(typeTitle)typeTitle.textContent=d.type==='Keeper'?'Keeper':d.type==='Team'?'TEAM BEOORDELING':d.type==='Staf'?'STAFBEOORDELING':'Speler';
  const name=document.getElementById('psPlayerName');
  if(name) name.textContent=d.name;
  const team=document.getElementById('psPlayerTeam');
