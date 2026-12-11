@@ -724,7 +724,73 @@ body[data-active-page="reviews"] #playerCard .pc-next{border-radius:12px}
 .tr-foot{border-top:1px solid #edf1f6;padding-top:8px;margin-top:8px;color:#68788d;font-size:11px}
 @media(max-width:700px){.tr-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-player-list{grid-template-columns:1fr}}
 </style>
- <style id="dashboard-recent-assessments-style">body[data-active-page="dashboard"] #dashboardRecentAssessments{margin:0 0 18px;background:#0b3470!important;border-radius:14px;overflow:hidden}body[data-active-page="dashboard"] #dashboardRecentAssessments>summary{display:flex;align-items:center;gap:8px;min-height:58px;padding:14px 18px;color:#fff;font-weight:850;font-size:16px;cursor:pointer;list-style:none}body[data-active-page="dashboard"] #dashboardRecentAssessments>summary::-webkit-details-marker{display:none}body[data-active-page="dashboard"] #dashboardRecentAssessments>summary:before{content:"＋";color:#c9233a;font-size:23px}body[data-active-page="dashboard"] #dashboardRecentAssessments[open]>summary:before{content:"−"}body[data-active-page="dashboard"] #dashboardRecentAssessments>summary span{margin-left:auto;background:#fff;color:#0b3470;border-radius:20px;padding:3px 10px}#dashRecentList{background:#fff;padding:12px;display:grid;gap:8px}#dashRecentList .dashboard-recent-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px}#dashRecentList .dashboard-recent-item small{text-align:left;white-space:normal}.dashboard-recent-empty{margin:4px;padding:12px;color:#64748b;font-size:13px}</style> <style id="dashboard-recent-clickable-style">#dashRecentList .dashboard-recent-clickable{cursor:pointer;transition:background .15s,transform .15s}#dashRecentList .dashboard-recent-clickable:hover{background:#e8effa!important}#dashRecentList .dashboard-recent-clickable:focus-visible{outline:3px solid #c9233a;outline-offset:2px}#dashRecentList .dashboard-recent-clickable:after{content:"Open in totaaloverzicht →";color:#0b3470;font-size:12px;font-weight:800}</style><style id="dashboard-unassessed-red-style">body[data-active-page="dashboard"] #dashboardAccordions>details.dashboard-collapse:nth-child(2),body[data-active-page="dashboard"] #dashboardAccordions>details.dashboard-collapse:nth-child(2)>summary{background:#bd2337!important;color:#fff!important}body[data-active-page="dashboard"] #dashboardAccordions>details.dashboard-collapse:nth-child(2)>summary:before{color:#fff!important}body[data-active-page="dashboard"] #dashboardAccordions>details.dashboard-collapse:nth-child(2)>summary span{background:#fff!important;color:#bd2337!important}</style></head>
+ <style id="dashboard-recent-assessments-style">body[data-active-page="dashboard"] #dashboardRecentAssessments{margin:0 0 18px;background:#0b3470!important;border-radius:14px;overflow:hidden}body[data-active-page="dashboard"] #dashboardRecentAssessments>summary{display:flex;align-items:center;gap:8px;min-height:58px;padding:14px 18px;color:#fff;font-weight:850;font-size:16px;cursor:pointer;list-style:none}body[data-active-page="dashboard"] #dashboardRecentAssessments>summary::-webkit-details-marker{display:none}body[data-active-page="dashboard"] #dashboardRecentAssessments>summary:before{content:"＋";color:#c9233a;font-size:23px}body[data-active-page="dashboard"] #dashboardRecentAssessments[open]>summary:before{content:"−"}body[data-active-page="dashboard"] #dashboardRecentAssessments>summary span{margin-left:auto;background:#fff;color:#0b3470;border-radius:20px;padding:3px 10px}#dashRecentList{background:#fff;padding:12px;display:grid;gap:8px}#dashRecentList .dashboard-recent-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px}#dashRecentList .dashboard-recent-item small{text-align:left;white-space:normal}.dashboard-recent-empty{margin:4px;padding:12px;color:#64748b;font-size:13px}</style> <style id="dashboard-recent-clickable-style">#dashRecentList .dashboard-recent-clickable{cursor:pointer;transition:background .15s,transform .15s}#dashRecentList .dashboard-recent-clickable:hover{background:#e8effa!important}#dashRecentList .dashboard-recent-clickable:focus-visible{outline:3px solid #c9233a;outline-offset:2px}#dashRecentList .dashboard-recent-clickable:after{content:"Open in totaaloverzicht →";color:#0b3470;font-size:12px;font-weight:800}</style><style id="dashboard-unassessed-red-style">body[data-active-page="dashboard"] #dashboardAccordions>details.dashboard-collapse:nth-child(2),body[data-active-page="dashboard"] #dashboardAccordions>details.dashboard-collapse:nth-child(2)>summary{background:#bd2337!important;color:#fff!important}body[data-active-page="dashboard"] #dashboardAccordions>details.dashboard-collapse:nth-child(2)>summary:before{color:#fff!important}body[data-active-page="dashboard"] #dashboardAccordions>details.dashboard-collapse:nth-child(2)>summary span{background:#fff!important;color:#bd2337!important}</style><style id="parkyscout-red-white-blue-pages">
+/* Nieuwe SV Parkhout-indeling voor Totaaloverzicht en Ontwikkeling.
+   De bestaande blauwe hoofdbalk/header blijft volledig ongemoeid. */
+/* Totaaloverzicht: duidelijke hoofdkaart en rustige, scanbare beoordelingslijst */
+body[data-active-page="reviews"] .lower>.panel:first-child{
+ border:1px solid #d8e2ef!important;border-top:5px solid #c9233a!important;
+ border-radius:17px!important;overflow:hidden;background:#fff!important;
+ box-shadow:0 5px 18px rgba(8,38,83,.06)!important
+}
+body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead{
+ background:#102f5c!important;color:#fff!important;padding:16px 18px!important;
+ border-bottom:4px solid #c9233a!important
+}
+body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead h3,
+body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead small{color:#fff!important}
+body[data-active-page="reviews"] #toggleReviewList{background:#c9233a!important;color:#fff!important;border-radius:10px!important}
+body[data-active-page="reviews"] .lower .tablewrap{padding:10px!important}
+body[data-active-page="reviews"] #rows tr{border-bottom:1px solid #e1e8f1}
+body[data-active-page="reviews"] #rows tr:hover{background:#f2f6fc!important}
+body[data-active-page="reviews"] #rows td{padding-top:12px!important;padding-bottom:12px!important}
+body[data-active-page="reviews"] .player-detail-host{
+ border:1px solid #d8e2ef!important;border-top:5px solid #c9233a!important;
+ border-radius:17px!important;overflow:hidden;background:#fff!important;
+ box-shadow:0 5px 18px rgba(8,38,83,.06)!important
+}
+body[data-active-page="reviews"] .player-detail-host>.panelhead{
+ background:#102f5c!important;color:#fff!important;border-bottom:4px solid #c9233a!important
+}
+/* Ontwikkeling: geen KPI-tegels, aantallen of decoratieve iconen.
+   De nadruk ligt op speler, team, advies, kwaliteiten en ontwikkelplan. */
+body[data-active-page="development"] .development-dossier{
+ border:1px solid #d8e2ef!important;border-top:5px solid #c9233a!important;
+ border-radius:17px!important;background:#fff!important;
+ box-shadow:0 5px 18px rgba(8,38,83,.06)!important
+}
+body[data-active-page="development"] .dev-dossier-head{
+ background:#102f5c!important;border-bottom:5px solid #c9233a!important
+}
+body[data-active-page="development"] .dev-dossier-head h3,
+body[data-active-page="development"] .dev-dossier-head p,
+body[data-active-page="development"] .dev-dossier-head .dev-kicker{color:#fff!important}
+body[data-active-page="development"] .dev-scout-advice{
+ background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.25)!important;
+ border-radius:12px!important;padding:10px 13px!important
+}
+body[data-active-page="development"] .dev-scout-advice small,
+body[data-active-page="development"] .dev-scout-advice strong{color:#fff!important}
+body[data-active-page="development"] .dev-pdf{background:#c9233a!important;color:#fff!important}
+body[data-active-page="development"] .dev-highlight{
+ background:#fff!important;border:1px solid #d8e2ef!important;border-top:3px solid #c9233a!important;
+ border-radius:13px!important;box-shadow:0 3px 12px rgba(8,38,83,.04)!important
+}
+body[data-active-page="development"] .dev-accordion-list details{
+ border:1px solid #d8e2ef!important;border-radius:13px!important;overflow:hidden!important
+}
+body[data-active-page="development"] .dev-accordion-list details:nth-child(odd)>summary{
+ background:#102f5c!important;color:#fff!important;border-left:6px solid #c9233a!important
+}
+body[data-active-page="development"] .dev-accordion-list details:nth-child(even)>summary{
+ background:#c9233a!important;color:#fff!important;border-left:6px solid #102f5c!important
+}
+body[data-active-page="development"] .dev-accordion-list summary:after{color:#fff!important}
+body[data-active-page="development"] #developmentInclusionControl{
+ background:#f4f7fb!important;border:1px solid #d8e2ef!important;border-left:5px solid #102f5c!important;
+ border-radius:12px!important
+}
+</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
