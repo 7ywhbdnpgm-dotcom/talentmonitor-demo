@@ -1496,8 +1496,8 @@ function createStaffDashboardRow(data){
  Object.assign(row.dataset,{type:'Staf',visitDate:date,season:data.season||'2026-2027',team:data.team||'',age:String(data.team||'').split('-')[0],scout:data.scout||'',name:data.staffName||'Teamstaf',status,headAdvice:status,attitude:data.attitude||'',positiveCoaching:data.positiveCoaching||'',playerInteraction:data.playerInteraction||'',tcFollowUp:data.tcFollowUp||'',notes:data.notes||'',search:[data.staffName,data.team,data.scout,'staf',status].join(' ').toLowerCase()});
  const dateText=date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—';
  row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td>—</td><td><span class="score-main">—</span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
- row.querySelector('.name').textContent=(data.staffName||'Teamstaf')+' · Stafbeoordeling';row.cells[1].textContent=data.team||'—';row.cells[2].textContent=dateText;row.cells[5].textContent=status;
- const pill=row.querySelector('.pill');pill.textContent=status;pill.className='pill '+(status==='Positief'?'staff-positive':'staff-negative');
+ row.querySelector('.name').textContent=(data.staffName||'Teamstaf')+' · Stafbeoordeling';row.cells[1].textContent=data.team||'—';row.cells[2].textContent=dateText;row.cells[5].innerHTML='<span class="staff-status-label '+(status==='Negatief'?'staff-negative staff-negative-pulse':'staff-positive')+'">'+status+'</span>';
+ const pill=row.querySelector('.pill');pill.textContent=status;pill.className='pill '+(status==='Positief'?'staff-positive':'staff-negative staff-negative-pulse');
  row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));
  return row;
 }
@@ -2793,6 +2793,7 @@ body.staff-detail-open .player-detail-host>#staffDetailPanel{display:block!impor
  overflow:hidden;
 }
 .staff-detail-panel .staff-danger-banner{display:flex;flex-direction:column;gap:7px;margin:0 0 18px;padding:18px 20px;border-radius:13px;background:#b42332;color:#fff;border-left:7px solid #7f1724}.staff-detail-panel .staff-danger-banner strong{font-size:20px;font-weight:900;letter-spacing:.04em}.staff-detail-panel .staff-danger-banner span{font-size:15px;font-weight:650;line-height:1.45}.staff-detail-panel .staff-save-image{display:inline-flex;align-items:center;justify-content:center;margin:16px 0 4px;padding:13px 19px;border:0;border-radius:11px;background:#0b3470;color:#fff;font-size:15px;font-weight:800;cursor:pointer}.staff-detail-panel .staff-save-image:hover{background:#174987}.staff-negative{background:#b42332!important;color:#fff!important;border:1px solid #8e1b28!important}.staff-positive{background:#d9f5e5!important;color:#17633b!important;border:1px solid #75c99a!important}
+.staff-status-label{display:inline-flex;align-items:center;padding:6px 11px;border-radius:8px;font-weight:850;white-space:nowrap}.staff-negative-pulse{animation:staffNegativePulse 1.35s ease-in-out infinite}@keyframes staffNegativePulse{0%,100%{background-color:#b42332;color:#fff;box-shadow:0 0 0 0 rgba(180,35,50,.48)}50%{background-color:#7f1724;color:#fff;box-shadow:0 0 0 5px rgba(180,35,50,.12)}}@media(prefers-reduced-motion:reduce){.staff-negative-pulse{animation:none}}
 .staff-detail-panel .staff-detail-heading{
  display:flex;
  flex-wrap:wrap;
