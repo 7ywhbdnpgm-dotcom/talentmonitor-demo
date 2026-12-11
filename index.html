@@ -1619,6 +1619,49 @@ function showDetail(row){
   });
   svg.addEventListener('pointerup',finishRadarDrag);
   svg.addEventListener('pointercancel',finishRadarDrag);
+
+  // Mobielvriendelijke scorebediening: per onderdeel met + en - in stappen van 0,2.
+  const radarHost=svg.closest('.pc-radar-block');
+  if(radarHost&&!radarHost.querySelector('.radar-mobile-controls')){
+   const controlNames=['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'];
+   const controls=document.createElement('div');
+   controls.className='radar-mobile-controls';
+   controls.setAttribute('aria-label','Scores aanpassen');
+   controls.style.cssText='width:100%;display:grid;grid-template-columns:1fr;gap:7px;margin:12px 0 4px;';
+   controlNames.forEach((name,index)=>{
+    const line=document.createElement('div');
+    line.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) 58px 44px 44px;align-items:center;gap:7px;padding:8px 10px;border:1px solid #dce5f0;border-radius:11px;background:#fff;min-height:48px;box-sizing:border-box;';
+    const label=document.createElement('strong');
+    label.textContent=name;
+    label.style.cssText='font-size:14px;color:#102f5c;';
+    const value=document.createElement('span');
+    value.textContent=(Number(row.dataset[keys[index]])||1).toFixed(1).replace('.',',');
+    value.style.cssText='font-size:15px;font-weight:900;text-align:center;color:#102f5c;font-variant-numeric:tabular-nums;';
+    value.setAttribute('aria-live','polite');
+    const makeButton=(direction,symbol)=>{
+     const button=document.createElement('button');
+     button.type='button';
+     button.textContent=symbol;
+     button.setAttribute('aria-label',name+' '+(direction>0?'verhogen':'verlagen')+' met 0,2');
+     button.style.cssText='width:44px;height:42px;border:0;border-radius:9px;background:#102f5c;color:#fff;font-size:23px;font-weight:900;line-height:1;touch-action:manipulation;';
+     button.addEventListener('click',async()=>{
+      const current=Number(row.dataset[keys[index]])||1;
+      const next=Math.max(1,Math.min(4,Math.round((current+direction*.2)*5)/5));
+      if(next===current)return;
+      button.disabled=true;
+      button.style.opacity='.55';
+      await updateRadarScore(index,next);
+      value.textContent=(Number(row.dataset[keys[index]])||1).toFixed(1).replace('.',',');
+      button.disabled=false;
+      button.style.opacity='1';
+     });
+     return button;
+    };
+    line.append(label,value,makeButton(-1,'−'),makeButton(1,'+'));
+    controls.appendChild(line);
+   });
+   svg.insertAdjacentElement('afterend',controls);
+  }
  }
  const labels=document.getElementById('pcRadarValues');
  if(labels) labels.innerHTML=radarVals.map((v,i)=>{const a=(-90+i*72)*Math.PI/180;const rr=r*(v/4);let x=cx+rr*Math.cos(a)*.82;const y=cy+rr*Math.sin(a)*.82;if(i===1)x-=52;if(i===4)x+=58;return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle">'+v+'</text>';}).join('');
