@@ -736,7 +736,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
   <div class="dev-point" data-dev-category="Mentaliteit"><b>Mentaliteit</b><div class="dev-choice-options"></div><div class="dev-selected-list" hidden></div></div>
   <div class="dev-point" data-dev-category="Voetbalslimheid"><b>Voetbalslimheid</b><div class="dev-choice-options"></div><div class="dev-selected-list" hidden></div></div>
  </div>
- <div class="dev-choice-actions"><button type="button" id="saveDevChoices">✓ Keuzes opslaan</button><span id="devChoicesStatus" aria-live="polite"></span></div>
+ <div class="dev-choice-actions"><button type="button" id="saveDevChoices">✓ Keuzes opslaan</button><button type="button" id="clearDevChoices" class="dev-clear-button">Ontwikkelpunten leegmaken</button><span id="devChoicesStatus" aria-live="polite"></span></div>
 </div>
  <div class="dev-dossier-footer"><span>SV PARKHOUT · ONTDEKKEN • ONTWIKKELEN • DOORGROEIEN</span><span>VERTROUWELIJK · SPELERSONTWIKKELING</span></div>
 </div>
@@ -2528,6 +2528,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 .dev-choice-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
 .dev-choice-actions button{border:0;border-radius:10px;background:#082653;color:white;padding:11px 16px;font-weight:800;cursor:pointer}
 #devChoicesStatus{font-size:12px;color:#16734d;font-weight:700}
+.dev-choice-actions .dev-clear-button{background:#fff!important;color:#9b2637!important;border:1px solid #d88a96!important;box-shadow:none!important}.dev-choice-actions .dev-clear-button:disabled{opacity:.55;cursor:wait}
 @media print{.dev-choice-options,.dev-choice-actions{display:none!important}.dev-selected-list{display:flex!important}}
 </style>
 <script>
@@ -2705,6 +2706,33 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   });
   updateOverall();
  }
+ const clear=document.getElementById('clearDevChoices');
+ clear?.addEventListener('click',async()=>{
+  if(!confirm('Weet je zeker dat je alle ontwikkelpunten en de bijbehorende voortgang voor deze speler/keeper wilt leegmaken? Daarna kun je nieuwe ontwikkelpunten selecteren.'))return;
+  clear.disabled=true;save.disabled=true;status.textContent='Ontwikkelpunten leegmaken…';
+  try{
+   const client=dbClient(),playerId=selectedPlayerId(),season=selectedSeason();
+   if(client&&document.body.dataset.authenticated==='true'&&playerId&&season){
+    const found=activePlanId?{data:{id:activePlanId},error:null}:await client.from('development_plans').select('id').eq('player_id',playerId).eq('season',season).maybeSingle();
+    if(found.error)throw found.error;
+    if(found.data){
+     const pts=await client.from('development_points').select('id').eq('plan_id',found.data.id);
+     if(pts.error)throw pts.error;
+     const ids=(pts.data||[]).map(p=>p.id);
+     if(ids.length){const removedProgress=await client.from('development_progress').delete().in('development_point_id',ids);if(removedProgress.error)throw removedProgress.error;}
+     const removedPoints=await client.from('development_points').delete().eq('plan_id',found.data.id);
+     if(removedPoints.error)throw removedPoints.error;
+    }
+   }
+   localStorage.removeItem(choiceKey());localStorage.removeItem(oldChoiceKey());localStorage.removeItem(progressKey());
+   activePlanId=null;render();
+   status.textContent='✓ Alle ontwikkelpunten zijn leeggemaakt. Je kunt opnieuw selecteren.';
+  }catch(error){
+   console.error('Ontwikkelpunten leegmaken mislukt:',error);
+   status.textContent='Niet leeggemaakt: '+(error.message||'controleer verbinding en rechten');
+   alert('De ontwikkelpunten konden niet volledig worden leeggemaakt. '+(error.message||'Controleer de verbinding en rechten.'));
+  }finally{clear.disabled=false;save.disabled=false;}
+ });
  save.addEventListener('click',async()=>{
   const data={},oldProgress=readProgress();
   grid.querySelectorAll('.dev-point').forEach(card=>{
