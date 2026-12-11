@@ -790,7 +790,21 @@ body[data-active-page="development"] #developmentInclusionControl{
  background:#f4f7fb!important;border:1px solid #d8e2ef!important;border-left:5px solid #102f5c!important;
  border-radius:12px!important
 }
-</style></head>
+</style>
+<style id="parkyscout-development-no-counts-icons">
+/* Ontwikkeling: focus op de speler en inhoud, zonder losse KPI-aantallen of decoratieve pictogrammen. */
+body[data-active-page="development"] .development-dossier .kpi,
+body[data-active-page="development"] .development-dossier .kpi-card,
+body[data-active-page="development"] .development-dossier .stat-card,
+body[data-active-page="development"] .development-dossier .stat-tile,
+body[data-active-page="development"] .development-dossier .count-badge{display:none!important}
+body[data-active-page="development"] .development-dossier .quality-icon,
+body[data-active-page="development"] .development-dossier .quality-icon-svg,
+body[data-active-page="development"] .development-dossier .dev-icon{display:none!important}
+body[data-active-page="development"] .development-dossier .quality-label{gap:0!important}
+/* Het Totaaloverzicht blijft ongewijzigd: de aantallen, waaronder 29 en 8, blijven daar zichtbaar. */
+</style>
+</head>
 <body>
 
 <div id="parkyscoutAuthGate">
