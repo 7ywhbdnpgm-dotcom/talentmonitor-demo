@@ -3692,4 +3692,52 @@ body[data-active-page="dashboard"] .lower{display:none!important}
 }
 </style>
 
+
+<style id="parkyscout-submit-confirm-style">
+.ps-submit-overlay{position:fixed;inset:0;z-index:100000;background:rgba(3,18,42,.68);display:flex;align-items:center;justify-content:center;padding:18px}
+.ps-submit-dialog{width:min(100%,460px);background:#fff;border-radius:18px;box-shadow:0 20px 60px #0005;padding:25px;color:#17243a}
+.ps-submit-dialog h3{margin:0 0 10px;color:#082653;font-size:21px}
+.ps-submit-dialog p{margin:0 0 20px;line-height:1.55;color:#43536a}
+.ps-submit-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.ps-submit-actions button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer}
+.ps-submit-cancel{background:#edf1f6;color:#24364d}
+.ps-submit-confirm{background:#082653;color:#fff}
+.ps-submit-success{border-top:5px solid #168653}
+.ps-submit-success .ps-submit-confirm{background:#168653}
+@media(max-width:520px){.ps-submit-dialog{padding:21px}.ps-submit-actions{flex-direction:column-reverse}.ps-submit-actions button{width:100%}}
+</style>
+<script id="parkyscout-submit-confirmation">
+(function(){
+ const formIds=['newPlayerForm','newKeeperForm','newTeamForm','newStafForm'];
+ function popup(title,message,confirmText,cancelText,onConfirm,success){
+  const overlay=document.createElement('div');overlay.className='ps-submit-overlay';
+  const dialog=document.createElement('div');dialog.className='ps-submit-dialog'+(success?' ps-submit-success':'');
+  dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
+  const h=document.createElement('h3');h.textContent=title;
+  const p=document.createElement('p');p.textContent=message;
+  const actions=document.createElement('div');actions.className='ps-submit-actions';
+  if(cancelText){const cancel=document.createElement('button');cancel.type='button';cancel.className='ps-submit-cancel';cancel.textContent=cancelText;cancel.addEventListener('click',()=>overlay.remove());actions.appendChild(cancel);}
+  const confirm=document.createElement('button');confirm.type='button';confirm.className='ps-submit-confirm';confirm.textContent=confirmText;confirm.addEventListener('click',()=>{overlay.remove();if(onConfirm)onConfirm();});actions.appendChild(confirm);
+  dialog.append(h,p,actions);overlay.appendChild(dialog);overlay.addEventListener('click',e=>{if(e.target===overlay&&!success)overlay.remove();});document.body.appendChild(overlay);confirm.focus();
+ }
+ formIds.forEach(id=>{
+  const form=document.getElementById(id);if(!form)return;
+  form.addEventListener('submit',function(event){
+   if(form.dataset.psConfirmed==='yes'){delete form.dataset.psConfirmed;return;}
+   event.preventDefault();event.stopImmediatePropagation();
+   popup('Formulier controleren','Heb je alle gegevens gecontroleerd en het formulier volledig ingevuld?','Ja, formulier versturen','Terug naar formulier',()=>{
+    form.dataset.psConfirmed='yes';
+    if(typeof form.requestSubmit==='function')form.requestSubmit();
+    else form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+   },false);
+  },true);
+  form.addEventListener('reset',function(){
+   setTimeout(()=>{
+    popup('Bedankt voor het invullen!','Je beoordeling is succesvol verstuurd en opgeslagen. De Hoofdscout kan deze nu inzien.','Sluiten',null,null,true);
+   },0);
+  });
+ });
+})();
+</script>
+
 </body></html>
