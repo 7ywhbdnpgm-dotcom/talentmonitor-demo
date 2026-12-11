@@ -332,10 +332,10 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 .quality-score strong{font-size:25px;font-weight:850;color:var(--score-color,#193454);font-variant-numeric:tabular-nums}
 .quality-score i{grid-column:1/-1;height:9px;background:#e8edf3;border-radius:20px;overflow:hidden}
 .quality-score i em{display:block;height:100%;width:0;background:var(--score-color,#2b6cb0);border-radius:20px;transition:width .25s,background .25s}
-.quality-score[data-score="1"]{--score-color:#dc2626;background:#fff7f7}
-.quality-score[data-score="2"]{--score-color:#f28c28;background:#fff9f1}
-.quality-score[data-score="3"]{--score-color:#84bd55;background:#f7fbf2}
-.quality-score[data-score="4"]{--score-color:#16834a;background:#f1faf4}
+.quality-score[data-score-band="red"]{--score-color:#dc2626;background:#fff7f7}
+.quality-score[data-score-band="orange"]{--score-color:#f28c28;background:#fff9f1}
+.quality-score[data-score-band="light-green"]{--score-color:#84bd55;background:#f7fbf2}
+.quality-score[data-score-band="dark-green"]{--score-color:#16834a;background:#f1faf4}
 .quality-score:before{content:"";position:absolute;right:14px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--score-color,#cbd5e1);box-shadow:0 0 0 4px color-mix(in srgb,var(--score-color) 15%,transparent)}
 .quality-summary{border:1px solid #dfe8f3;border-radius:16px;background:linear-gradient(135deg,#edf4fc,#f8fbff);padding:17px 18px}
 .quality-summary strong{font-size:21px;color:#102f57;font-variant-numeric:tabular-nums}
@@ -2490,8 +2490,10 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
    if(!value) return;
    const card=value.closest('.quality-score');
    if(!card) return;
-   const score=parseInt(value.textContent,10);
-   if(score>=1&&score<=4){
+   const score=parseFloat(value.textContent.replace(',','.'));
+   if(Number.isFinite(score)&&score>=1&&score<=4){
+    const band=score<1.9?'red':score<=2.4?'orange':score<=2.9?'light-green':'dark-green';
+    card.dataset.scoreBand=band;
     card.dataset.score=String(score);
     const fill=card.querySelector('i em');
     if(fill){fill.style.width=(score*25)+'%';}
@@ -2648,7 +2650,7 @@ async function saveDevelopmentImage(previewOnly=false){
   {label:'FYSIEK',value:scoreFrom('metricFysiek')},
   {label:'MENTALITEIT',value:scoreFrom('metricMentaliteit')}
  ];
- const scoreColor=v=>v>=4?C.green:v===3?C.lime:v===2?C.orange:C.red;
+ const scoreColor=v=>v<1.9?C.red:v<=2.4?C.orange:v<=2.9?C.lime:C.green;
  // Nieuwe SV Parkhout lay-out: duidelijke spelersidentiteit, wapens, individuele score en hoofdscoutstatus.
  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#123b70');bg.addColorStop(.55,'#071b43');bg.addColorStop(1,'#020b20');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  ctx.fillStyle='#d71935';ctx.fillRect(0,0,W,17);ctx.fillStyle='#ffffff';ctx.fillRect(0,17,W,6);
