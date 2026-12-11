@@ -488,7 +488,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 </div>
 <div id="parkyscoutAuthUser"></div>
 
-<header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="season">SEIZOEN <b id="headerSeasonLabel">2026–2027</b></div></div></header>
+<header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="header-tools"><div class="season">SEIZOEN <b id="headerSeasonLabel">2026–2027</b></div><button type="button" id="layoutToggle" aria-pressed="false">📱 Telefoonweergave</button></div></div></header>
 <div id="homeBackBar" class="home-back-bar" style="display:none"><button type="button" id="backToHomeButton">← Terug naar startpagina</button></div>
 <main>
 <section id="homeScreen" class="home-screen">
@@ -787,6 +787,23 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 </main>
 <nav class="bottom app-nav"><a href="#start" data-page="home"><b>⌂</b>Start</a><a href="#scoutformulieren" data-page="forms"><b>＋</b>Scoutformulieren</a><a href="#dashboard" data-page="dashboard"><b>▦</b>Dashboard</a><a href="#beoordelingen" data-page="reviews"><b>◎</b>Beoordelingen</a><a href="#talentontwikkeling" data-page="development"><b>◉</b>Talentontwikkeling</a></nav>
 <script>
+
+/* Desktopweergave handmatig omschakelen naar de compacte telefoonindeling */
+(function(){
+ const button=document.getElementById('layoutToggle');
+ if(!button)return;
+ const apply=enabled=>{
+  document.body.classList.toggle('mobile-layout',enabled);
+  button.setAttribute('aria-pressed',String(enabled));
+  button.textContent=enabled?'🖥️ Desktopweergave':'📱 Telefoonweergave';
+  try{localStorage.setItem('parkyscoutMobileLayout',enabled?'1':'0')}catch(e){}
+ };
+ let saved=false;
+ try{saved=localStorage.getItem('parkyscoutMobileLayout')==='1'}catch(e){}
+ apply(saved);
+ button.addEventListener('click',()=>apply(!document.body.classList.contains('mobile-layout')));
+})();
+
 const playerDetailHost=document.querySelector('.player-detail-host');
 const playerCardElement=document.getElementById('playerCard');
 const playerDetailPlaceholder=document.createComment('player detail original position');
@@ -1652,6 +1669,55 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
 .app-nav a.active{background:#edf4fd;color:#082653;font-weight:800}
 .app-nav a b{font-size:20px}
 @media(max-width:540px){.app-nav{gap:2px;padding:7px 4px}.app-nav a{font-size:9px;line-height:1.2}.app-nav a b{font-size:18px}}
+
+/* Weergaveschakelaar: telefoonindeling ook op desktop kunnen gebruiken */
+.header-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+#layoutToggle{border:1px solid #ffffff80;background:#ffffff16;color:#fff;border-radius:10px;padding:9px 12px;font-weight:800;font-size:12px;cursor:pointer}
+#layoutToggle:hover{background:#ffffff2b}
+@media(max-width:650px){#layoutToggle{display:none}}
+body.mobile-layout main{max-width:560px;padding:12px 10px 90px}
+body.mobile-layout .brand{align-items:flex-start}
+body.mobile-layout .brand h1{font-size:21px}
+body.mobile-layout .filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}
+body.mobile-layout .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.mobile-layout .modules{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.mobile-layout .lower{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+body.mobile-layout .lower>.panel{min-width:0;width:100%}
+body.mobile-layout .lower .panelhead{padding:13px;gap:8px;align-items:flex-start;flex-wrap:wrap}
+body.mobile-layout .lower .panelhead h3{font-size:16px}
+body.mobile-layout .lower .panel:first-child .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.mobile-layout .detailgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.mobile-layout .entry-grid,body.mobile-layout .choice-grid{grid-template-columns:1fr}
+body.mobile-layout .team-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.mobile-layout .home-screen{margin:12px 0;padding:13px;border-radius:16px}
+body.mobile-layout .home-welcome{align-items:flex-start;flex-direction:column;padding:18px}
+body.mobile-layout .home-tile-grid-three{grid-template-columns:1fr}
+body.mobile-layout .home-tile{min-height:125px;padding:14px}
+body.mobile-layout .home-tile strong{font-size:15px}
+body.mobile-layout .home-back-bar{margin-top:8px;padding:0 12px}
+body.mobile-layout .home-back-bar button{width:100%;justify-content:flex-start}
+body.mobile-layout .pc-top,body.mobile-layout #playerCard .pc-top{grid-template-columns:minmax(0,1fr)}
+body.mobile-layout .pc-block{padding:14px;border-right:0;border-bottom:1px solid #ffffff25}
+body.mobile-layout .pc-block:nth-child(3){grid-column:auto}
+body.mobile-layout .pc-bottom{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}
+body.mobile-layout .pscard-art{width:100%;max-width:100%;padding:8px;clip-path:none;border-radius:18px}
+body.mobile-layout .pscard-inner{width:100%;min-height:0;padding:16px 12px 18px;clip-path:none;border-radius:13px}
+body.mobile-layout .pscard-emblem{height:118px}
+body.mobile-layout .pscard-roundel{width:112px;height:96px}
+body.mobile-layout .pscard-average{top:84px;left:8px;min-width:105px;padding:6px 8px}
+body.mobile-layout .pscard-average strong{font-size:32px}
+body.mobile-layout .selected-player-metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:9px}
+body.mobile-layout .mobile-back{display:inline-block}
+body.mobile-layout .home-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.mobile-layout .multi-review-summary{grid-template-columns:1fr 1fr}
+body.mobile-layout .dev-quality-grid,body.mobile-layout .dev-points-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.mobile-layout .head-advice-choices{grid-template-columns:1fr}
+body.mobile-layout .submissions-collapse{margin:14px 0 90px}
+body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
+@media(max-width:380px){
+ body.mobile-layout .selected-player-metrics,body.mobile-layout .pscard-scores{grid-template-columns:1fr}
+}
+
 </style>
 <script>
 (function(){
