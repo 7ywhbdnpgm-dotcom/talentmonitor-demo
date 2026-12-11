@@ -889,12 +889,11 @@ function renderHeadAdviceChoices(values){
  headAdviceOptions.forEach(value=>{
   const label=document.createElement('label');label.className='head-advice-option';
   const input=document.createElement('input');input.type='checkbox';input.value=value;input.checked=chosen.includes(value);
-  input.addEventListener('change',()=>{const current=Array.from(options.querySelectorAll('input:checked')).map(x=>x.value);updateHeadScoutAdvice(current);});
   const span=document.createElement('span');span.textContent=value;label.append(input,span);options.appendChild(label);
  });
  edit.addEventListener('click',()=>{options.style.display='grid';edit.style.display='none';done.style.display='inline-flex';});
  done.style.display='none';
- done.addEventListener('click',()=>{const current=Array.from(options.querySelectorAll('input:checked')).map(x=>x.value);updateHeadScoutAdvice(current);chips.innerHTML='';if(!current.length){const empty=document.createElement('span');empty.className='head-advice-empty';empty.textContent='Nog geen definitief oordeel';chips.appendChild(empty);}current.forEach(value=>{const chip=document.createElement('span');chip.className='head-advice-chip';chip.textContent=value;chips.appendChild(chip);});options.style.display='none';edit.style.display='inline-flex';done.style.display='none';});
+ done.addEventListener('click',async()=>{const current=Array.from(options.querySelectorAll('input:checked')).map(x=>x.value);done.disabled=true;done.textContent='Opslaan…';const ok=await updateHeadScoutAdvice(current);done.disabled=false;done.textContent='✓ Klaar';if(!ok)return;chips.innerHTML='';if(!current.length){const empty=document.createElement('span');empty.className='head-advice-empty';empty.textContent='Nog geen definitief oordeel';chips.appendChild(empty);}current.forEach(value=>{const chip=document.createElement('span');chip.className='head-advice-chip';chip.textContent=value;chips.appendChild(chip);});options.style.display='none';edit.style.display='inline-flex';done.style.display='none';});
  controls.append(edit,done);host.append(controls,options);
 }
 async function updateHeadScoutAdvice(values){
@@ -911,10 +910,11 @@ async function updateHeadScoutAdvice(values){
  else if(normalized.includes('speelt op niveau'))nextStatus='Op niveau';
  else if(normalized.includes('advies lager niveau'))nextStatus='Advies lager niveau';
  const updatePayload={head_scout_advice:clean};if(nextStatus)updatePayload.talent_status=nextStatus;
- if(row.dataset.databaseId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'){
-  const {error}=await window.parkyscoutSupabase.from('assessments').update(updatePayload).eq('id',row.dataset.databaseId);
-  if(error){console.error('Hoofdscoutadvies centraal opslaan mislukt:',error);const msg=document.getElementById('parkyscoutAuthMessage');if(msg)msg.textContent='Hoofdscoutadvies niet opgeslagen: '+(error.message||'controleer de toegang');return;}
+ if(!row.dataset.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){
+  const msg=document.getElementById('parkyscoutAuthMessage');if(msg)msg.textContent='Hoofdscoutadvies niet opgeslagen: deze beoordeling heeft geen centrale databasekoppeling.';return false;
  }
+ const {error}=await window.parkyscoutSupabase.from('assessments').update(updatePayload).eq('id',row.dataset.databaseId);
+ if(error){console.error('Hoofdscoutadvies centraal opslaan mislukt:',error);const msg=document.getElementById('parkyscoutAuthMessage');if(msg)msg.textContent='Hoofdscoutadvies niet opgeslagen: '+(error.message||'controleer de toegang');return false;}
  const encoded=clean.join(' | ');row.dataset.headAdvice=encoded;
  if(nextStatus){row.dataset.status=nextStatus;const pill=row.querySelector('.pill');if(pill){pill.textContent=nextStatus;pill.className='pill '+(nextStatus==='Talent'?'talent':nextStatus==='Potentie'?'potential':'stage');}}
  let cell=row.querySelector('.head-advice-cell');
@@ -927,6 +927,7 @@ async function updateHeadScoutAdvice(values){
  const chips=host?.querySelector('.head-advice-selected');
  if(chips){chips.innerHTML='';if(!clean.length){const empty=document.createElement('span');empty.className='head-advice-empty';empty.textContent='Nog geen definitief oordeel';chips.appendChild(empty);}clean.forEach(value=>{const chip=document.createElement('span');chip.className='head-advice-chip';chip.textContent=value;chips.appendChild(chip);});}
  try{const saved=JSON.parse(localStorage.getItem('parkhoutHeadScoutAdvice')||'{}');saved[row.dataset.name+'|'+row.dataset.team]=clean;localStorage.setItem('parkhoutHeadScoutAdvice',JSON.stringify(saved));}catch(e){}
+ return true;
 }
 function restoreHeadScoutAdvice(){
  try{const saved=JSON.parse(localStorage.getItem('parkhoutHeadScoutAdvice')||'{}');
