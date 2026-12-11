@@ -4475,12 +4475,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const type=r.assessment_type==='keeper'?'Keeper':'Speler',name=r.player_name||'Onbekende speler',team=r.team_name||'Team onbekend',v=r.scores||{};
    const key=[type,name.trim().toLocaleLowerCase('nl-NL'),team].join('|');
    if(!grouped.has(key))grouped.set(key,[]);
-   grouped.get(key).push({type,name,team,scout:r._scout||'Scout onbekend',date:r.visit_date||'',advice:[...(Array.isArray(r.head_scout_advice)?r.head_scout_advice:[]),...(Array.isArray(r.scout_advice)?r.scout_advice:[])].join(' · '),scores:['tactisch','techniek','snelheid','fysiek','mentaliteit'].map(k=>Number(v[k])||0),databaseId:r.id});
+   grouped.get(key).push({type,name,team,scout:r._scout||'Scout onbekend',date:r.visit_date||'',advice:[...(Array.isArray(r.head_scout_advice)?r.head_scout_advice:[]),...(Array.isArray(r.scout_advice)?r.scout_advice:[])].join(' · '),scores:['tactisch','techniek','snelheid','fysiek','mentaliteit'].map(k=>Number(v[k])||0),rawScores:v,databaseId:r.id});
   });
   return [...grouped.values()].map(records=>{
    records.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-   const x=records[0],psValues=x.scores.map(ps),psAvg=x.scores.some(v=>v>0)?Math.round(psValues.reduce((a,b)=>a+b,0)/psValues.length):null;
-   return {...x,records,psAvg,signal:/talent|potentie/i.test(x.advice)?'Potentie / talent':x.advice?'Advies aanwezig':'Nog geen advies',search:[x.name,x.team,x.scout,x.advice].join(' ').toLocaleLowerCase('nl-NL')};
+   const x=records[0],keeperKeys=['positioning','handling','reflexes','oneOnOne','distribution'],keeperValues=keeperKeys.map(k=>Number((x.rawScores||{})[k])||0),scoreValues=x.type==='Keeper'?x.scores.concat(keeperValues):x.scores,hasCompleteScores=scoreValues.length===10?scoreValues.every(v=>v>0):scoreValues.every(v=>v>0),psValues=scoreValues.map(ps),psAvg=hasCompleteScores?Math.round(psValues.reduce((a,b)=>a+b,0)/psValues.length):null;
+   return {...x,records,psAvg,scoreBasis:x.type==='Keeper'?'10 kwaliteiten':'5 kwaliteiten',signal:/talent|potentie/i.test(x.advice)?'Potentie / talent':x.advice?'Advies aanwezig':'Nog geen advies',search:[x.name,x.team,x.scout,x.advice].join(' ').toLocaleLowerCase('nl-NL')};
   }).sort((a,b)=>a.name.localeCompare(b.name,'nl'));
  }
  function render(){
@@ -4493,7 +4493,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   host.innerHTML=filtered.map(x=>{
    const cls=/talent|potentie/i.test(x.advice)?'potential':x.advice?'positive':'';
    const scores=x.scores.some(v=>v>0)?['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'].map((n,i)=>'<span class="tr-score">'+n+': '+(x.scores[i]?x.scores[i].toFixed(1).replace('.',',')+'/4':'—')+'</span>').join(''):'';
-   return '<article class="tr-player-card"><div class="tr-player-top"><div><div class="tr-player-name">'+esc(x.name)+'</div><div class="tr-player-meta">'+esc(x.type)+' · '+esc(x.team)+'</div></div><span class="tr-signal '+cls+'">'+esc(x.signal)+'</span></div><div class="tr-advice"><strong>Advies:</strong> '+esc(x.advice||'Nog geen advies ingevuld')+'</div>'+(scores?'<div class="tr-scores">'+scores+'</div>':'<div class="tr-advice">Scores nog niet beschikbaar in de bronbeoordeling.</div>')+(x.psAvg!==null?'<div class="tr-advice"><strong>Indicatieve PS-score:</strong> '+x.psAvg+'</div>':'')+'<div class="tr-foot">Laatste beoordeling: '+esc(dateLabel(x.date))+' · Scout: '+esc(x.scout)+' · '+x.records.length+' beoordeling(en)</div></article>';
+   return '<article class="tr-player-card"><div class="tr-player-top"><div><div class="tr-player-name">'+esc(x.name)+'</div><div class="tr-player-meta">'+esc(x.type)+' · '+esc(x.team)+'</div></div><span class="tr-signal '+cls+'">'+esc(x.signal)+'</span></div><div class="tr-advice"><strong>Advies:</strong> '+esc(x.advice||'Nog geen advies ingevuld')+'</div>'+(scores?'<div class="tr-scores">'+scores+'</div>':'<div class="tr-advice">Scores nog niet beschikbaar in de bronbeoordeling.</div>')+(x.psAvg!==null?'<div class="tr-advice"><strong>Indicatieve PS-score ('+esc(x.scoreBasis)+'):</strong> '+x.psAvg+'</div>':'')+'<div class="tr-foot">Laatste beoordeling: '+esc(dateLabel(x.date))+' · Scout: '+esc(x.scout)+' · '+x.records.length+' beoordeling(en)</div></article>';
   }).join('');
  }
  async function load(){
