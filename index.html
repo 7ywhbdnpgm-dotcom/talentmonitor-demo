@@ -492,6 +492,19 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 #parkyscoutAuthMessage{min-height:22px;margin-top:12px;color:#a52828;font-weight:700;font-size:14px}
 #parkyscoutAuthUser{display:none;position:fixed;right:16px;top:82px;z-index:10000;background:#fff;border:1px solid #d5deeb;border-radius:10px;padding:7px 10px;color:#12396e;font-size:12px;box-shadow:0 3px 12px #102b5018}
 #parkyscoutAuthUser button{margin-left:8px;border:0;border-radius:7px;background:#e8eef7;color:#12396e;padding:5px 8px;font-weight:700;cursor:pointer}
+
+/* Mobiele header: accountbalk blijft volledig binnen het blauwe kader */
+@media(max-width:700px){
+ header{padding:18px 16px 20px!important;overflow:hidden}
+ .brand{width:100%;max-width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px}
+ .brand>div:first-child{min-width:0;width:100%}
+ .brand h1{overflow-wrap:anywhere}
+ .header-tools{width:100%;max-width:100%;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap}
+ #parkyscoutAuthUser{display:flex!important;align-items:center;justify-content:space-between;gap:8px;flex:1 1 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;padding:8px 10px!important;font-size:12px!important}
+ #parkyscoutAuthUser button{flex:0 0 auto;margin:0!important;white-space:nowrap}
+ .header-tools .season{max-width:100%;flex:0 1 auto}
+ .header-tools #layoutToggle{max-width:100%;flex:0 1 auto}
+}
 </style>
 </head>
 <body>
