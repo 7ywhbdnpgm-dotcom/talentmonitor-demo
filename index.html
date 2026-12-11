@@ -999,6 +999,8 @@ function showDetail(row){
  if(dev){dev.hidden=document.body.dataset.activePage!=='development';
   const put=(id,value,fallback='Nog niet ingevuld')=>{const el=document.getElementById(id);if(el)el.textContent=value||fallback;};
   put('devPlayerName',d.name);put('devPlayerMeta',[d.team,d.position].filter(Boolean).join(' · '));
+  dev.dataset.playerId=d.playerId||'';dev.dataset.season=d.season||'';
+  window.dispatchEvent(new CustomEvent('parkyscout:development-player-selected',{detail:{playerId:d.playerId||'',season:d.season||''}}));
   put('devWeapons',d.weapons,'Nog geen wapens ingevuld');put('devHeadAdvice',d.headAdvice,'Nog geen advies ingevuld');
  }
  const card=document.getElementById('playerCard');
@@ -1055,7 +1057,7 @@ function showDetail(row){
 
   const decision=document.getElementById('headScoutFinalDecision'),decisionStatus=document.getElementById('headScoutDecisionStatus');
   const decisionKey='parkyscout_headscout_decision_'+d.name.toLowerCase().replace(/[^a-z0-9]+/g,'_');
-  if(decision){decision.value=localStorage.getItem(decisionKey)||'';const save=document.getElementById('saveHeadScoutDecision');if(save&&!save.dataset.bound){save.dataset.bound='1';save.addEventListener('click',()=>{localStorage.setItem(decisionKey,decision.value);if(decisionStatus)decisionStatus.textContent=decision.value?'Definitief advies hoofdscout opgeslagen: '+decision.value:'Definitief advies nog niet ingevuld.';});}}
+  if(decision){decision.value=localStorage.getItem(decisionKey)||'';const save=document.getElementById('saveHeadScoutDecision');if(save&&!save.dataset.bound){save.dataset.bound='1';save.addEventListener('click',async()=>{localStorage.setItem(decisionKey,decision.value);if(decisionStatus)decisionStatus.textContent=decision.value?'Definitief advies hoofdscout opgeslagen: '+decision.value:'Definitief advies nog niet ingevuld.';});}}
   if(decisionStatus&&decision.value)decisionStatus.textContent='Definitief advies hoofdscout: '+decision.value;
  }
 
@@ -2056,6 +2058,79 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  const readProgress=()=>readJson(progressKey());
  const getPct=(progress,category,label)=>{const v=progress[category]?.[label];return v===true?100:Math.max(0,Math.min(100,Number(v)||0));};
  const colorFor=pct=>pct>=100?'#08743b':pct>=75?'#35a853':pct>=50?'#9bdc91':pct>=25?'#f39a32':'#df3342';
+
+ const dbClient=()=>window.parkyscoutSupabase;
+ const selectedPlayerId=()=>document.getElementById('developmentDossier')?.dataset.playerId||'';
+ const selectedSeason=()=>document.getElementById('developmentDossier')?.dataset.season||'';
+ let activePlanId=null,dbBusy=false;
+ async function ensurePlan(){
+  const client=dbClient(),playerId=selectedPlayerId(),season=selectedSeason(),userId=document.body.dataset.authUserId;
+  if(!client||document.body.dataset.authenticated!=='true'||!playerId||!season||!userId)throw new Error('Speler-ID, seizoen of inlogsessie ontbreekt. Selecteer de speler opnieuw.');
+  if(activePlanId)return activePlanId;
+  const found=await client.from('development_plans').select('id').eq('player_id',playerId).eq('season',season).maybeSingle();
+  if(found.error)throw found.error;
+  if(found.data){activePlanId=found.data.id;return activePlanId;}
+  const made=await client.from('development_plans').insert({player_id:playerId,created_by:userId,season,status:'active'}).select('id').single();
+  if(made.error)throw made.error;
+  activePlanId=made.data.id;return activePlanId;
+ }
+ async function persistDevelopment(){
+  const client=dbClient(),planId=await ensurePlan(),userId=document.body.dataset.authUserId;
+  const choicesData=readChoices(),progressData=readProgress();
+  const existing=await client.from('development_points').select('id,category,point_text').eq('plan_id',planId);
+  if(existing.error)throw existing.error;
+  const pointMap=new Map((existing.data||[]).map(p=>[p.category+'\\u0000'+p.point_text,p.id]));
+  for(const category of Object.keys(choicesData)){
+   for(const label of (choicesData[category]||[])){
+    const key=category+'\\u0000'+label;
+    if(!pointMap.has(key)){
+     const added=await client.from('development_points').insert({plan_id:planId,category,point_text:label}).select('id').single();
+     if(added.error)throw added.error;
+     pointMap.set(key,added.data.id);
+    }
+   }
+  }
+  for(const [key,id] of pointMap){
+   const split=key.split('\\u0000'),category=split[0],label=split.slice(1).join('\\u0000');
+   if(!(choicesData[category]||[]).includes(label))continue;
+   const pct=getPct(progressData,category,label);
+   const saved=await client.from('development_progress').upsert({development_point_id:id,progress_percent:pct,updated_by:userId},{onConflict:'development_point_id'});
+   if(saved.error)throw saved.error;
+  }
+  return planId;
+ }
+ async function loadDevelopmentFromDatabase(){
+  const client=dbClient(),playerId=selectedPlayerId(),season=selectedSeason();
+  if(!client||document.body.dataset.authenticated!=='true'||!playerId||!season)return;
+  if(dbBusy)return;dbBusy=true;
+  try{
+   activePlanId=null;
+   const found=await client.from('development_plans').select('id').eq('player_id',playerId).eq('season',season).maybeSingle();
+   if(found.error)throw found.error;
+   const localChoices=readChoices(),localProgress=readProgress();
+   if(!found.data){
+    const hasLocal=Object.values(localChoices).some(a=>Array.isArray(a)&&a.length);
+    if(hasLocal){await persistDevelopment();status.textContent='✓ Bestaande lokale ontwikkelgegevens zijn centraal overgezet.';}
+    else {render();status.textContent='Nog geen ontwikkelplan voor dit seizoen.';}
+    return;
+   }
+   activePlanId=found.data.id;
+   const pts=await client.from('development_points').select('id,category,point_text').eq('plan_id',activePlanId);
+   if(pts.error)throw pts.error;
+   const ids=(pts.data||[]).map(p=>p.id),prog=ids.length?await client.from('development_progress').select('development_point_id,progress_percent').in('development_point_id',ids):{data:[],error:null};
+   if(prog.error)throw prog.error;
+   const choicesData={},progressData={};
+   (pts.data||[]).forEach(p=>{(choicesData[p.category]||(choicesData[p.category]=[])).push(p.point_text);});
+   const byId=new Map((pts.data||[]).map(p=>[p.id,p]));
+   (prog.data||[]).forEach(p=>{const point=byId.get(p.development_point_id);if(point){(progressData[point.category]||(progressData[point.category]={}))[point.point_text]=p.progress_percent;}});
+   localStorage.setItem(choiceKey(),JSON.stringify(choicesData));
+   localStorage.setItem(progressKey(),JSON.stringify(progressData));
+   render();status.textContent='✓ Ontwikkelgegevens centraal geladen.';
+  }catch(error){console.error('Ontwikkelgegevens laden mislukt:',error);status.textContent='Laden mislukt: '+(error.message||'controleer de toegang');}
+  finally{dbBusy=false;}
+ }
+ window.addEventListener('parkyscout:development-player-selected',loadDevelopmentFromDatabase);
+ window.addEventListener('parkyscout:authenticated',()=>{if(selectedPlayerId())loadDevelopmentFromDatabase();});
  const status=document.getElementById('devChoicesStatus');
  function updateOverall(){
   const data=readChoices(),progress=readProgress();let total=0,sum=0;
@@ -2089,8 +2164,8 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
      slider.addEventListener('input',()=>{paint();});
      slider.addEventListener('change',()=>{
       const latest=readProgress();latest[category]=latest[category]||{};latest[category][label]=Number(slider.value);
-      try{localStorage.setItem(progressKey(),JSON.stringify(latest));updateOverall();status.textContent='Voortgang '+label+' opgeslagen: '+slider.value+'%.';}
-      catch(e){status.textContent='Opslaan is niet gelukt in deze browser.';}
+      try{localStorage.setItem(progressKey(),JSON.stringify(latest));updateOverall();await persistDevelopment();status.textContent='✓ Voortgang centraal opgeslagen: '+label+' · '+slider.value+'%.';}
+      catch(e){console.error('Voortgang centraal opslaan mislukt:',e);status.textContent='NIET centraal opgeslagen: '+(e.message||'controleer verbinding en rechten');}
      });
      paint();controls.append(slider,value);row.append(title,controls);selected.appendChild(row);
     });
@@ -2119,8 +2194,8 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
    const retained={};
    Object.keys(data).forEach(category=>{retained[category]={};data[category].forEach(label=>{if(oldProgress[category]?.[label]!==undefined)retained[category][label]=oldProgress[category][label];});});
    localStorage.setItem(progressKey(),JSON.stringify(retained));
-   render();status.textContent='✓ Keuzes opgeslagen. Stel per ontwikkelpunt de voortgang in met de schuifregelaar.';
-  }catch(e){status.textContent='Opslaan is niet gelukt in deze browser.';}
+   await persistDevelopment();render();status.textContent='✓ Keuzes centraal opgeslagen. Stel per ontwikkelpunt de voortgang in met de schuifregelaar.';
+  }catch(e){console.error('Centraal opslaan ontwikkelpunten mislukt:',e);status.textContent='NIET opgeslagen: '+(e.message||'controleer verbinding en rechten');}
  });
  const observer=new MutationObserver(()=>render());
  const nameEl=document.getElementById('devPlayerName'),metaEl=document.getElementById('devPlayerMeta');
@@ -3061,7 +3136,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     Object.assign(row.dataset,{
      visitDate:date,season:record.season||'',type:'Speler',
      age:team.match(/^O\\d+/)?.[0]||'Overig',team,scout,name,
-     position:record.position||'',tactisch:vals[0],techniek:vals[1],
+     playerId:record.player_id||'',position:record.position||'',tactisch:vals[0],techniek:vals[1],
      snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],
      average:avg.toFixed(2),final,status,
      headAdvice:headAdvice.join(' · '),
