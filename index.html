@@ -1190,6 +1190,36 @@ function showDetail(row){
  }
  const card=document.getElementById('playerCard');
  if(card)card.hidden=document.body.dataset.activePage==='development';
+ if(card){
+  let selectionPanel=document.getElementById('talentMonitorSelection');
+  if(!selectionPanel){selectionPanel=document.createElement('section');selectionPanel.id='talentMonitorSelection';const first=card.firstElementChild;card.insertBefore(selectionPanel,first||null);}
+  selectionPanel.hidden=document.body.dataset.activePage!=='reviews';
+  if(!selectionPanel.hidden){
+   const included=String(d.developmentIncluded||'false')==='true';
+   selectionPanel.innerHTML='<label for="talentMonitorSelectionChoice">Opnemen in Ontwikkeling en Talentmonitor</label><select id="talentMonitorSelectionChoice"><option value="true">Ja – opnemen</option><option value="false">Nee – niet opnemen</option></select><span id="talentMonitorSelectionStatus" aria-live="polite"></span>';
+   const choice=selectionPanel.querySelector('#talentMonitorSelectionChoice'),status=selectionPanel.querySelector('#talentMonitorSelectionStatus');
+   choice.value=String(included);
+   choice.disabled=document.body.dataset.authRole!=='head_scout'||!d.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true';
+   if(!d.databaseId)status.textContent='Deze beoordeling is nog niet centraal opgeslagen.';
+   else if(document.body.dataset.authRole!=='head_scout')status.textContent='Alleen de hoofdscout kan deze keuze wijzigen.';
+   else status.textContent=included?'Opgenomen in de Talentmonitor':'Niet opgenomen in de Talentmonitor';
+   choice.addEventListener('change',async()=>{
+    const next=choice.value==='true';choice.disabled=true;status.textContent='Keuze opslaan…';
+    try{
+     const payload={assessment_id:d.databaseId,included:next,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()};
+     const {error}=await window.parkyscoutSupabase.from('talent_development_assessment_selection').upsert(payload,{onConflict:'assessment_id'});
+     if(error)throw error;
+     row.dataset.developmentIncluded=String(next);
+     status.textContent=next?'Opgenomen in de Talentmonitor':'Niet opgenomen in de Talentmonitor';
+     if(typeof applyAllFilters==='function')applyAllFilters();
+    }catch(error){
+     console.error('Keuze Talentmonitor opslaan mislukt:',error);
+     choice.value=String(included);status.textContent='Niet opgeslagen. Probeer opnieuw.';
+     alert('De keuze is niet opgeslagen. '+(error.message||'Controleer de verbinding en rechten.'));
+    }finally{choice.disabled=document.body.dataset.authRole!=='head_scout'||!d.databaseId;}
+   });
+  }
+ }
  const empty=document.getElementById('playerDetailEmpty');
  if(empty) empty.hidden=true;
  const title=document.getElementById('selectedPlayerTitle');
@@ -1474,7 +1504,7 @@ function applyAllFilters(){
  const searchedNames=q?[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>String(r.dataset.name||'').toLowerCase().includes(q)).map(r=>r.dataset.name):[];
  const historyNameSet=new Set(searchedNames);
  const normTeam=value=>String(value||'').toUpperCase().replace(/\\s+/g,'').replace(/[–—]/g,'-');
- const matches=(r)=> (document.body.dataset.activePage!=='development' || (type==='Keeper' ? r.dataset.type==='Keeper' : (r.dataset.type==='Speler' && String(r.dataset.headAdvice||'').split(' | ').some(value=>['speler met potentie','talent','top talent'].includes(value.trim().toLocaleLowerCase('nl-NL')))))) &&
+ const matches=(r)=> (document.body.dataset.activePage!=='development' || String(r.dataset.developmentIncluded||'false')==='true') &&
    (type==='Alle'||r.dataset.type===type) &&
    (age==='Alle'||teamMatchesAgeGroup(r.dataset.team,age)) &&
    (document.getElementById('teamAge').value==='Alle'||teamAgeNumber(r.dataset.team)===Number(document.getElementById('teamAge').value.slice(1))) &&
@@ -3627,6 +3657,9 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     .eq('assessment_type','player')
     .order('created_at',{ascending:false});
    if(error)throw error;
+   const {data:selectionRows,error:selectionError}=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
+   if(selectionError)throw selectionError;
+   const selectionByAssessment=Object.fromEntries((selectionRows||[]).map(x=>[x.assessment_id,!!x.included]));
    const ids=[...new Set((records||[]).map(x=>x.scout_id).filter(Boolean))];
    let profiles={};
    if(ids.length){
@@ -3654,7 +3687,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     const row=document.createElement('tr');
     row.dataset.databaseId=record.id;
     Object.assign(row.dataset,{
-     visitDate:date,season:record.season||'',type:'Speler',
+     visitDate:date,season:record.season||'',type:'Speler',developmentIncluded:String(!!selectionByAssessment[record.id]),
      age:team.match(/^O\\d+/)?.[0]||'Overig',team,scout,name,
      playerId:record.player_id||'',position:record.position||'',tactisch:vals[0],techniek:vals[1],
      snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],
@@ -3753,9 +3786,12 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    const client=window.parkyscoutSupabase;await migrateLocalKeepers(client);
    const {data:records,error}=await client.from('assessments').select('id,scout_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position').eq('assessment_type','keeper').order('created_at',{ascending:false});
    if(error)throw error;
+   const {data:selectionRows,error:selectionError}=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
+   if(selectionError)throw selectionError;
+   const selectionByAssessment=Object.fromEntries((selectionRows||[]).map(x=>[x.assessment_id,!!x.included]));
    const ids=[...new Set((records||[]).map(x=>x.scout_id).filter(Boolean))];let profiles={};
    if(ids.length){const p=await client.from('profiles').select('id,display_name').in('id',ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>profiles[x.id]=x.display_name||'');}
-   (records||[]).forEach(record=>addCentralKeeper(rowData(record,profiles[record.scout_id])));
+   (records||[]).forEach(record=>{const data=rowData(record,profiles[record.scout_id]);data.developmentIncluded=String(!!selectionByAssessment[record.id]);addCentralKeeper(data);});
    if(typeof applyAllFilters==='function')applyAllFilters();
   }catch(error){
    console.error('Centrale keeperbeoordelingen ophalen/migreren mislukt:',error);
@@ -3799,6 +3835,10 @@ body[data-active-page="dashboard"] .lower{display:none!important}
 /* Laat de verborgen keuzelijst ook op desktop echt verborgen wanneer voortgangsbalken zichtbaar zijn. */
 #developmentDossier .dev-choice-options[hidden]{display:none!important}
 #developmentDossier .dev-selected-list[hidden]{display:none!important}
+#talentMonitorSelection{margin:0 0 15px;padding:13px 16px;border:1px solid #d5e2f2;border-left:5px solid #1455a3;border-radius:12px;background:#f4f8ff;color:#10294d;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#talentMonitorSelection label{margin:0;color:#10294d;font-size:12px;font-weight:900;text-transform:none}
+#talentMonitorSelection select{max-width:330px;min-width:245px;border:2px solid #1455a3;font-weight:800}
+#talentMonitorSelectionStatus{font-size:11px;color:#52657e;min-width:100px}
 
 /* Compacte statusbadge voor lange stafopvolgingstekst in beoordelingsoverzicht */
 #rows tr[data-type="Staf"] .staff-status-label,
