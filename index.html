@@ -4225,11 +4225,9 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   scoreMount.innerHTML='';radarMount.innerHTML='';
  }
  function addAccordion(title,node,id){
-  if(node&&node.parentElement&&node.parentElement.classList.contains('dev-accordion'))return;
-  const details=document.createElement('details');details.className='dev-accordion';
-  if(id==='history')details.open=false;
-  const summary=document.createElement('summary');summary.textContent=title;
-  details.append(summary,node);accordion.append(details);
+  let details=[...accordion.querySelectorAll('details.dev-accordion')].find(item=>item.querySelector('summary')?.textContent===title);
+  if(!details){details=document.createElement('details');details.className='dev-accordion';if(id==='history')details.open=false;const summary=document.createElement('summary');summary.textContent=title;details.append(summary);accordion.append(details);}
+  if(node&&node.parentElement!==details)details.append(node);
  }
  function mount(){
   if(document.body.dataset.activePage!=='development'){restore();return;}
