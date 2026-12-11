@@ -1688,7 +1688,7 @@ document.getElementById('newKeeperForm').addEventListener('submit',async functio
   persistKeeperAssessment(row);addKeeperSubmissionRow(row.dataset);
   row.hidden=false;row.style.display='';document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));form.reset();closeKeeperForm();showDetail(row);
   document.getElementById('count').textContent=tbody.querySelectorAll('tr:not(.empty-result)').length+' beoordelingen';document.getElementById('playerCard').scrollIntoView({behavior:'smooth',block:'start'});
-  alert('Keeperbeoordeling centraal opgeslagen. Je kunt deze nu ook op je telefoon bekijken.');
+  alert('Keeperbeoordeling is succesvol verstuurd en opgeslagen. De beoordeling is zichtbaar in het totaaloverzicht.');
  }catch(error){
   console.error('Centrale keeperbeoordeling opslaan mislukt:',error);
   alert('De keeperbeoordeling is NIET centraal opgeslagen. '+(error.message||'Controleer de verbinding en probeer opnieuw.'));
