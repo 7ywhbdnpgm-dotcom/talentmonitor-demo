@@ -1385,15 +1385,32 @@ function addStaffAssessment(data){
 function restoreStafAssessments(){
  try{const saved=JSON.parse(localStorage.getItem(stafStorageKey)||'[]');if(Array.isArray(saved))saved.forEach(addStaffAssessment);}catch(error){console.warn('Stafbeoordelingen konden niet worden hersteld',error);}
 }
-document.getElementById('newStafForm').addEventListener('submit',function(e){
+document.getElementById('newStafForm').addEventListener('submit',async function(e){
  e.preventDefault();const form=this,data=Object.fromEntries(new FormData(form).entries());
  const d=new Date(data.visitDate+'T12:00:00'),year=d.getFullYear(),month=d.getMonth()+1,start=month>=7?year:year-1;
- data.season=start+'-'+(start+1);data.type='Staf';data.status=classifyStaffAssessment(data);data.createdAt=new Date().toISOString();data.formId='ST-'+String(Date.now()).slice(-6);
- try{const saved=JSON.parse(localStorage.getItem(stafStorageKey)||'[]');saved.push(data);localStorage.setItem(stafStorageKey,JSON.stringify(saved));}
- catch(error){alert('Opslaan is niet gelukt. Controleer de opslagruimte van de browser.');return;}
- addStaffAssessment(data);applyAllFilters();
- alert('Stafbeoordeling opgeslagen en toegevoegd aan Beoordelingen.');
- form.reset();closeStafForm();
+ data.season=start+'-'+(start+1);data.type='Staf';data.status=classifyStaffAssessment(data);data.createdAt=new Date().toISOString();
+ if(!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){
+  alert('De centrale database is niet verbonden. Log opnieuw in. De stafbeoordeling is niet opgeslagen.');return;
+ }
+ const button=form.querySelector('button[type="submit"]');if(button){button.disabled=true;button.textContent='Centraal opslaan…';}
+ try{
+  const {data:record,error}=await window.parkyscoutSupabase.from('staff_assessments').insert({
+   team_name:data.team,staff_name:data.staffName,
+   scout_id:document.body.dataset.authUserId,scout_name:data.scout,
+   visit_date:data.visitDate,season:data.season,attitude:data.attitude||null,
+   positive_coaching:data.positiveCoaching||null,player_interaction:data.playerInteraction||null,
+   tc_follow_up:data.tcFollowUp||null,notes:data.notes||null
+  }).select('id').single();
+  if(error)throw error;
+  data.databaseId=record.id;data.formId='ST-'+record.id.slice(0,8).toUpperCase();
+  try{const saved=JSON.parse(localStorage.getItem(stafStorageKey)||'[]');saved.push(data);localStorage.setItem(stafStorageKey,JSON.stringify(saved));}catch(storageError){console.warn('Lokale reservekopie niet bijgewerkt:',storageError);}
+  addStaffAssessment(data);applyAllFilters();
+  alert('Stafbeoordeling centraal opgeslagen en toegevoegd aan Beoordelingen.');
+  form.reset();closeStafForm();
+ }catch(error){
+  console.error('Stafbeoordeling centraal opslaan mislukt:',error);
+  alert('De stafbeoordeling is NIET opgeslagen. '+(error.message||'Controleer de verbinding en probeer opnieuw.'));
+ }finally{if(button){button.disabled=false;button.textContent='Beoordeling opslaan';}}
 });
 restoreStafAssessments();
 function openKeeperForm(){const p=document.getElementById('keeperEntry');const date=p.querySelector('input[name="visitDate"]');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);p.hidden=false;p.style.display='';p.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -2917,6 +2934,40 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    else {gate.hidden=false;form.hidden=false;resetForm.hidden=true;}
   }
  });
+})();
+</script>
+<script id="parkyscout-central-staff-load">
+(function(){
+ let loading=false;
+ async function loadCentralStaffAssessments(){
+  if(loading||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true')return;
+  loading=true;
+  try{
+   const client=window.parkyscoutSupabase;
+   const {data:records,error}=await client.from('staff_assessments')
+    .select('id,team_name,staff_name,scout_id,scout_name,visit_date,season,attitude,positive_coaching,player_interaction,tc_follow_up,notes,created_at')
+    .order('created_at',{ascending:false});
+   if(error)throw error;
+   const ids=[...new Set((records||[]).map(r=>r.scout_id).filter(Boolean))];
+   const names={};
+   if(ids.length){const p=await client.from('profiles').select('id,display_name').in('id',ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>names[x.id]=x.display_name||'');}
+   (records||[]).forEach(r=>{
+    const data={databaseId:r.id,formId:'ST-'+r.id.slice(0,8).toUpperCase(),team:r.team_name,staffName:r.staff_name,
+     scout:r.scout_name||names[r.scout_id]||'Scout',visitDate:r.visit_date,season:r.season,
+     attitude:r.attitude||'',positiveCoaching:r.positive_coaching||'',playerInteraction:r.player_interaction||'',
+     tcFollowUp:r.tc_follow_up||'',notes:r.notes||''};
+    data.status=classifyStaffAssessment(data);
+    addStaffAssessment(data);
+   });
+   if(typeof applyAllFilters==='function')applyAllFilters();
+  }catch(error){
+   console.error('Centrale stafbeoordelingen ophalen mislukt:',error);
+   const msg=document.getElementById('parkyscoutAuthMessage');
+   if(msg)msg.textContent='Stafbeoordelingen konden niet worden geladen: '+(error.message||'Onbekende fout');
+  }finally{loading=false;}
+ }
+ window.addEventListener('parkyscout:authenticated',loadCentralStaffAssessments);
+ if(window.parkyscoutSupabase&&document.body.dataset.authenticated==='true')loadCentralStaffAssessments();
 })();
 </script>
 <script id="parkyscout-central-team-load">
