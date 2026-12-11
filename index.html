@@ -724,6 +724,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 </div>
 <div id="developmentDossier" class="development-dossier" hidden>
  <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true).catch(e=>{console.error(e);alert(&quot;Het voorbeeld kon niet worden gemaakt. Probeer opnieuw.&quot;)})">Voorbeeld bekijken</button></div>
+ <div class="dev-section dev-inclusion-control" id="developmentInclusionControl"><h4>Deelname Talentmonitor</h4><label for="developmentInclusionChoice">Neemt deel aan Ontwikkeling en Talentmonitor</label><select id="developmentInclusionChoice"><option value="true">Ja – opnemen</option><option value="false">Nee – uit dit overzicht halen</option></select><small id="developmentInclusionStatus" aria-live="polite"></small></div>
  <div class="dev-section"><h4>Advies hoofdscout</h4><p id="devHeadAdvice"></p></div>
  <div class="dev-section"><h4>Wapens / sterke punten</h4><p id="devWeapons" class="dev-weapons">Nog geen wapens ingevuld</p></div>
  <div class="dev-section"><h4>Ontwikkelpunten</h4><p class="dev-help">Selecteer per onderdeel één of meerdere ontwikkelpunten. Klik op ‘Keuzes opslaan’ om alleen de geselecteerde punten in het spelersoverzicht te tonen.</p>
@@ -1186,6 +1187,32 @@ function showDetail(row){
   // Keeperbeoordelingen zijn nog niet via de spelers-RPC aan een spelerrecord gekoppeld.
   // Koppel op naam + team aan het bestaande spelerrecord wanneer dat bestaat.
   window.dispatchEvent(new CustomEvent('parkyscout:development-player-selected',{detail:{playerId:d.playerId||'',season:d.season||'',playerType:d.type||'Speler',name:d.name||'',team:d.team||''}}));
+   const inclusionChoice=document.getElementById('developmentInclusionChoice');
+   const inclusionStatus=document.getElementById('developmentInclusionStatus');
+   if(inclusionChoice&&document.body.dataset.activePage==='development'){
+    const included=String(d.developmentIncluded||'false')==='true';
+    inclusionChoice.value=String(included);
+    inclusionChoice.disabled=document.body.dataset.authRole!=='head_scout'||!d.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true';
+    if(inclusionStatus)inclusionStatus.textContent=included?'Deze speler/keeper staat in dit overzicht.':'Deze speler/keeper staat niet in dit overzicht.';
+    inclusionChoice.onchange=async()=>{
+     const next=inclusionChoice.value==='true';inclusionChoice.disabled=true;
+     if(inclusionStatus)inclusionStatus.textContent='Keuze opslaan…';
+     try{
+      const payload={assessment_id:d.databaseId,included:next,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()};
+      const {error}=await window.parkyscoutSupabase.from('talent_development_assessment_selection').upsert(payload,{onConflict:'assessment_id'});
+      if(error)throw error;
+      row.dataset.developmentIncluded=String(next);d.developmentIncluded=String(next);
+      if(inclusionStatus)inclusionStatus.textContent=next?'Opgenomen in de Talentmonitor.':'Verwijderd uit Ontwikkeling en Talentmonitor.';
+      if(typeof applyAllFilters==='function')applyAllFilters();
+     }catch(error){
+      console.error('Deelname Talentmonitor wijzigen mislukt:',error);
+      inclusionChoice.value=String(included);
+      if(inclusionStatus)inclusionStatus.textContent='Niet opgeslagen. Probeer opnieuw.';
+      alert('De keuze is niet opgeslagen. '+(error.message||'Controleer de verbinding en rechten.'));
+     }finally{inclusionChoice.disabled=document.body.dataset.authRole!=='head_scout'||!d.databaseId||document.body.dataset.authenticated!=='true';}
+    };
+   }
+
   put('devWeapons',d.weapons,'Nog geen wapens ingevuld');put('devHeadAdvice',d.headAdvice,'Nog geen advies ingevuld');
  }
  const card=document.getElementById('playerCard');
@@ -3849,6 +3876,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
 #talentMonitorSelection label{margin:0;color:#10294d;font-size:12px;font-weight:900;text-transform:none}
 #talentMonitorSelection select{max-width:330px;min-width:245px;border:2px solid #1455a3;font-weight:800}
 #talentMonitorSelectionStatus{font-size:11px;color:#52657e;min-width:100px}
+ #developmentInclusionControl{border:1px solid #d5e2f2;border-left:5px solid #1455a3;border-radius:12px;padding:14px 16px;background:#f4f8ff}#developmentInclusionControl label{display:block;font-weight:800;margin:8px 0;color:#10294d}#developmentInclusionControl select{width:100%;max-width:360px;padding:10px;border:2px solid #1455a3;border-radius:9px;font-weight:800}#developmentInclusionStatus{display:block;margin-top:8px;color:#52657e}
  #rows td[data-development-status]{font-weight:800;white-space:nowrap}#rows .development-status-yes{color:#087443}#rows .development-status-no{color:#9a5a12}#rows .development-status-na{color:#718096}
 
 /* Compacte statusbadge voor lange stafopvolgingstekst in beoordelingsoverzicht */
