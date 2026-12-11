@@ -703,7 +703,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 <div class="quality-score"><span>Uittrappen en voortzetting</span><strong id="metricKeeperDistribution">–</strong><i><em id="barKeeperDistribution"></em></i></div>
 <div class="keeper-average-summary"><span>Gemiddelde algemene kwaliteiten</span><strong id="keeperGeneralAverage">– / 4</strong><span>Gemiddelde keeperskwaliteiten</span><strong id="keeperSpecificAverage">– / 4</strong></div>
 </div>
-<div class="quality-summary"><span>Gemiddelde totaalscore</span><strong id="selectedAverage">– / 4</strong><span>Score scout</span><strong id="selectedFinal">– / 4</strong></div>
+<div class="quality-summary"><span>Gemiddelde totaalscore</span><strong id="selectedAverage">– / 4</strong><span>Score scout</span><strong id="selectedFinal">– / 4</strong><span>Advies hoofdscout</span><strong id="selectedHeadAdvice">Nog geen definitief advies</strong></div>
 </div>
 <div id="developmentDossier" class="development-dossier" hidden>
  <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true).catch(e=>{console.error(e);alert(&quot;Het voorbeeld kon niet worden gemaakt. Probeer opnieuw.&quot;)})">Voorbeeld bekijken</button></div>
@@ -1188,6 +1188,7 @@ function showDetail(row){
  setText('pcWeapons',d.weapons);
  setText('pcAdvice',d.advice);
  setText('pcHeadAdvice',d.headAdvice,'Nog geen definitief oordeel');
+ setText('selectedHeadAdvice',d.headAdvice,'Nog geen definitief advies');
  renderHeadAdviceChoices(String(d.headAdvice||'').split(' | ').filter(Boolean));
  setText('pcFollow',d.follow);
  setText('pcBio',d.bio);
@@ -1263,6 +1264,7 @@ function showDetail(row){
     activeRow.dataset.headAdvice=advice.join(' | ');
     const adviceCell=activeRow.querySelector('.head-advice-cell');if(adviceCell)adviceCell.textContent=value||activeRow.dataset.advice||'Nog geen advies';
     const display=document.getElementById('pcHeadAdvice');if(display)display.textContent=value||'Nog geen definitief oordeel';
+    const summaryAdvice=document.getElementById('selectedHeadAdvice');if(summaryAdvice)summaryAdvice.textContent=value||'Nog geen definitief advies';
     if(typeof applyAllFilters==='function')applyAllFilters();
     if(decisionStatus)decisionStatus.textContent=value?'Definitief advies hoofdscout centraal opgeslagen: '+value:'Definitief advies nog niet ingevuld.';
    });}
