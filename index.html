@@ -532,7 +532,7 @@ body[data-active-page="dashboard"] #dashboardKpis .card .num{color:#0b3470!impor
 body[data-active-page="dashboard"] #dashboardKpis .card .sub{color:#64748b!important}
 body[data-active-page="dashboard"] #dashboardProgress,
 body[data-active-page="dashboard"] #dashboardTalentPanel,
-body[data-active-page="dashboard"] #dashboardScoutsPanel,
+body[data-active-page="dashboard"] #dashboardRecentAssessments,
 body[data-active-page="dashboard"] #kpiDrilldown{
  background:#fff!important;border:1px solid #d8e2ef!important;
  box-shadow:0 5px 18px rgba(11,52,112,.08)!important;border-radius:15px!important;
@@ -724,7 +724,7 @@ body[data-active-page="reviews"] #playerCard .pc-next{border-radius:12px}
 .tr-foot{border-top:1px solid #edf1f6;padding-top:8px;margin-top:8px;color:#68788d;font-size:11px}
 @media(max-width:700px){.tr-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-player-list{grid-template-columns:1fr}}
 </style>
-</head>
+ <style id="dashboard-recent-assessments-style">body[data-active-page="dashboard"] #dashboardRecentAssessments{margin:0 0 18px;background:#0b3470!important;border-radius:14px;overflow:hidden}body[data-active-page="dashboard"] #dashboardRecentAssessments>summary{display:flex;align-items:center;gap:8px;min-height:58px;padding:14px 18px;color:#fff;font-weight:850;font-size:16px;cursor:pointer;list-style:none}body[data-active-page="dashboard"] #dashboardRecentAssessments>summary::-webkit-details-marker{display:none}body[data-active-page="dashboard"] #dashboardRecentAssessments>summary:before{content:"＋";color:#c9233a;font-size:23px}body[data-active-page="dashboard"] #dashboardRecentAssessments[open]>summary:before{content:"−"}body[data-active-page="dashboard"] #dashboardRecentAssessments>summary span{margin-left:auto;background:#fff;color:#0b3470;border-radius:20px;padding:3px 10px}#dashRecentList{background:#fff;padding:12px;display:grid;gap:8px}#dashRecentList .dashboard-recent-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px}#dashRecentList .dashboard-recent-item small{text-align:left;white-space:normal}.dashboard-recent-empty{margin:4px;padding:12px;color:#64748b;font-size:13px}</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -826,11 +826,7 @@ body[data-active-page="reviews"] #playerCard .pc-next{border-radius:12px}
   <details class="dashboard-collapse"><summary>Welke teams zijn beoordeeld? <span id="dashAssessedCount">0</span></summary><div class="dashboard-list" id="dashAssessedList"></div></details>
   <details class="dashboard-collapse"><summary>Welke teams zijn nog niet beoordeeld? <span id="dashUnassessedCount">0</span></summary><div class="dashboard-list" id="dashUnassessedList"></div></details>
  </section>
- <section class="panel dashboard-scouts-panel" id="dashboardScoutsPanel">
-  <div class="dashboard-scouts-title">Top 4 scouts met de meeste beoordelingen</div>
-  <div class="dashboard-list dashboard-top-four" id="dashTopScoutsList"></div>
-  <details class="dashboard-collapse dashboard-all-scouts"><summary>Bekijk alle scouts <span id="dashAllScoutsCount">0</span></summary><div class="dashboard-list" id="dashAllScoutsList"></div></details>
- </section></section>
+ <details class="dashboard-collapse dashboard-recent-assessments" id="dashboardRecentAssessments"><summary>＋ &nbsp; Recente binnengekomen beoordelingen <span id="dashRecentCount">0</span></summary><div class="dashboard-list" id="dashRecentList"><p class="dashboard-recent-empty">Recente beoordelingen worden geladen…</p></div></details></section>
 <section class="panel kpi-drilldown" id="kpiDrilldown" hidden>
 <div class="panelhead"><h3 id="kpiDrillTitle">Selectie</h3><button type="button" id="closeKpiDrill" class="close-entry">Sluiten</button></div>
 <div id="kpiDrillList" class="kpi-drill-list"></div>
@@ -2003,10 +1999,11 @@ function updateTalentKpiCounts(){
  const fill=(id,items)=>{const host=document.getElementById(id);if(!host)return;host.innerHTML='';if(!items.length){host.textContent='Geen gegevens voor dit seizoen.';return;}items.forEach(item=>{const d=document.createElement('div');d.className='dashboard-list-item';const strong=document.createElement('strong');strong.textContent=item.name||item;d.appendChild(strong);if(item.meta){const small=document.createElement('small');small.textContent=item.meta;d.appendChild(small);}host.appendChild(d);});};
  const assessed=[...assessedSet].sort((a,b)=>a.localeCompare(b,'nl'));fill('dashAssessedList',assessed);fill('dashUnassessedList',allTeams.filter(t=>!assessedSet.has(t)));
  put('dashAssessedCount',assessed.length);put('dashUnassessedCount',allTeams.length-assessedSet.size);
- const scoutCounts={};
- [...document.querySelectorAll('#submissionRows tr:not(.empty-result)')].filter(r=>!r.hidden&&r.style.display!=='none').forEach(r=>{const n=(r.dataset.scout||'').trim();if(n)scoutCounts[n]=(scoutCounts[n]||0)+1;});
- const allScouts=Object.entries(scoutCounts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'nl')).map(([name,n])=>({name,meta:n+' beoordelingen'}));
- fill('dashTopScoutsList',allScouts.slice(0,4));fill('dashAllScoutsList',allScouts);put('dashAllScoutsCount',allScouts.length);
+ const recentHost=document.getElementById('dashRecentList'),recentCount=document.getElementById('dashRecentCount');
+ const now=new Date();now.setHours(23,59,59,999);const recentCutoff=new Date(now);recentCutoff.setDate(recentCutoff.getDate()-13);recentCutoff.setHours(0,0,0,0);
+ const recentRows=[...document.querySelectorAll('#rows tr:not(.empty-result)')].map(r=>{const raw=r.dataset.createdAt||r.dataset.visitDate||'';const date=new Date(raw.length===10?raw+'T12:00:00':raw);return {row:r,date};}).filter(x=>!isNaN(x.date)&&x.date>=recentCutoff&&x.date<=now).sort((a,b)=>b.date-a.date);
+ if(recentCount)recentCount.textContent=recentRows.length;
+ if(recentHost){recentHost.innerHTML='';if(!recentRows.length){recentHost.innerHTML='<p class="dashboard-recent-empty">Geen beoordelingen ingediend in de afgelopen 14 dagen.</p>';}else recentRows.forEach(({row,date})=>{const item=document.createElement('div');item.className='dashboard-list-item dashboard-recent-item';const title=document.createElement('strong');title.textContent=row.dataset.name||row.dataset.team||'Beoordeling';const meta=document.createElement('small');meta.textContent=[row.dataset.type||'Beoordeling',row.dataset.team||'',row.dataset.scout||'Scout',date.toLocaleDateString('nl-NL')].filter(Boolean).join(' · ');item.append(title,meta);recentHost.appendChild(item);});}
  // Ranglijst op basis van de PS Card-score (1-100), voor spelers en keepers.
  const psScore=value=>{const v=Math.max(1,Math.min(4,Number(value)||1));return v<=2?60+(v-1)*20:v<=3?80+(v-2)*10:90+(v-3)*5;};
  const talentRows=uniquePlayerRows([...document.querySelectorAll('#rows tr[data-name]')].filter(r=>['Speler','Keeper'].includes(r.dataset.type)))
@@ -2488,7 +2485,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   set(intro,page==='dashboard'||page==='reviews');
   const introTitle=intro?.querySelector('h2');if(introTitle)introTitle.textContent=page==='dashboard'?'SV Parkhout Talentmonitor Dashboard':'SV Parkhout Talentmonitor Totaaloverzicht';set(teamMonitor,false);set(filters,['dashboard','reviews','development'].includes(page));filters?.classList.toggle('dashboard-season-only',page==='dashboard');filters?.classList.toggle('reviews-original-filters',page==='reviews');set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['reviews','development'].includes(page),'grid');set(listPanel,['reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
-  ['dashboardProgress','dashboardAccordions','dashboardScoutsPanel','dashboardTalentPanel'].forEach(id=>set(document.getElementById(id),page==='dashboard'));
+  ['dashboardProgress','dashboardAccordions','dashboardRecentAssessments','dashboardTalentPanel'].forEach(id=>set(document.getElementById(id),page==='dashboard'));
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
@@ -3714,7 +3711,7 @@ body.staff-detail-open .player-detail-host>#staffDetailPanel{display:block!impor
 body[data-active-page="reviews"] #dashboardProgress,
 body[data-active-page="reviews"] #dashboardTalentPanel,
 body[data-active-page="reviews"] #dashboardAccordions,
-body[data-active-page="reviews"] #dashboardScoutsPanel,
+body[data-active-page="reviews"] #dashboardRecentAssessments,
 body[data-active-page="reviews"] #dashboardKpis{display:none!important}
 body[data-active-page="dashboard"] .lower{display:none!important}
 </style>
