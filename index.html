@@ -1034,8 +1034,27 @@ function showDetail(row){
   const fields=[field('Houding en gedrag',d.attitude),field('Positief coachen',d.positiveCoaching),field('Omgang met spelers',d.playerInteraction),field('Opvolging door TC',d.tcFollowUp)].filter(Boolean).join('');
   const notes=String(d.notes||'').trim();
   const status=String(d.status||'').trim();
-  const isNegative=status.toLowerCase()==='negatief';
-  panel.innerHTML='<button type="button" class="dossier-back dossier-back-red" data-close-dossier>← Terug naar formulieren</button><div class="staff-detail-heading"><div><small>SV PARKHOUT · STAFBEOORDELING</small><h3>'+esc(d.name)+'</h3><p>'+esc(d.team)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+'</p></div>'+(status?'<span class="pill '+(isNegative?'staff-negative':'staff-positive')+'">'+esc(status)+'</span>':'')+'</div>'+(isNegative?'<div class="staff-danger-banner"><strong>NEGATIEF - GEVAAR</strong><span>Deze stafbeoordeling vraagt om directe aandacht en opvolging.</span></div>':'')+(fields?'<div class="staff-detail-grid">'+fields+'</div>':'')+'<div class="staff-detail-notes"><h4>Opmerkingen / onderbouwing</h4><p>'+esc(notes||'Geen opmerkingen ingevuld')+'</p></div>'+(isNegative?'<button type="button" class="staff-save-image" id="saveStaffAssessmentImage">Foto opslaan / delen</button>':'');
+  const followUpResolved=String(d.followUpStatus||'Open')==='Resolved';
+  const isNegative=status.toLowerCase()==='negatief'&&!followUpResolved;
+  const displayStatus=followUpResolved?'Besproken en opgelost':status;
+  panel.innerHTML='<button type="button" class="dossier-back dossier-back-red" data-close-dossier>← Terug naar formulieren</button><div class="staff-detail-heading"><div><small>SV PARKHOUT · STAFBEOORDELING</small><h3>'+esc(d.name)+'</h3><p>'+esc(d.team)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+'</p></div>'+(displayStatus?'<span class="pill '+(isNegative?'staff-negative staff-negative-pulse':'staff-positive')+'">'+esc(displayStatus)+'</span>':'')+'</div>'+(isNegative?'<div class="staff-danger-banner"><strong>NEGATIEF - GEVAAR</strong><span>Deze stafbeoordeling vraagt om directe aandacht en opvolging.</span></div>':'')+(followUpResolved?'<div class="staff-followup-resolved"><strong>BESPROKEN EN OPGELOST</strong><span>Deze stafbeoordeling is besproken en de afgesproken opvolging is afgerond.</span></div>':(status.toLowerCase()==='negatief'?'<div class="staff-followup-action"><strong>Opvolging stafbeoordeling</strong><p>Is deze beoordeling besproken en opgelost? Bevestig dit hieronder.</p><button type="button" class="staff-mark-resolved" id="markStaffResolved">✓ Besproken en opgelost</button></div>':''))+(fields?'<div class="staff-detail-grid">'+fields+'</div>':'')+'<div class="staff-detail-notes"><h4>Opmerkingen / onderbouwing</h4><p>'+esc(notes||'Geen opmerkingen ingevuld')+'</p></div>'+(isNegative?'<button type="button" class="staff-save-image" id="saveStaffAssessmentImage">Foto opslaan / delen</button>':'');
+  const resolveButton=panel.querySelector('#markStaffResolved');
+  if(resolveButton)resolveButton.addEventListener('click',async()=>{
+   if(!d.databaseId){alert('Deze beoordeling heeft geen centraal database-ID. De status kan niet veilig worden opgeslagen.');return;}
+   if(!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){alert('De centrale database is niet verbonden. Log opnieuw in.');return;}
+   resolveButton.disabled=true;resolveButton.textContent='Opslaan…';
+   try{
+    const {error}=await window.parkyscoutSupabase.from('staff_assessments').update({follow_up_status:'Resolved'}).eq('id',d.databaseId);
+    if(error)throw error;
+    d.followUpStatus='Resolved';d.status='Besproken en opgelost';
+    const rows=[...document.querySelectorAll('#rows tr[data-type="Staf"]')].filter(x=>x.dataset.databaseId===d.databaseId);
+    rows.forEach(x=>{x.dataset.followUpStatus='Resolved';x.dataset.status='Besproken en opgelost';x.dataset.headAdvice='Besproken en opgelost';x.dataset.search=(x.dataset.search||'')+' besproken en opgelost';const label=x.querySelector('.staff-status-label');if(label){label.textContent='Besproken en opgelost';label.className='staff-status-label staff-positive';}const pill=x.querySelector('.pill');if(pill){pill.textContent='Besproken en opgelost';pill.className='pill staff-positive';}});
+    const submissions=[...document.querySelectorAll('#submissionRows tr[data-type="Staf"]')].filter(x=>x.dataset.databaseId===d.databaseId);
+    submissions.forEach(x=>{x.dataset.status='Besproken en opgelost';const pill=x.querySelector('.pill');if(pill){pill.textContent='Besproken en opgelost';pill.className='pill staff-positive';}});
+    try{const saved=JSON.parse(localStorage.getItem(stafStorageKey)||'[]');saved.forEach(x=>{if(x.databaseId===d.databaseId)x.followUpStatus='Resolved';});localStorage.setItem(stafStorageKey,JSON.stringify(saved));}catch(storageError){console.warn('Lokale stafkopie niet bijgewerkt:',storageError);}
+    showDetail(row);
+   }catch(error){console.error('Afhandeling stafbeoordeling opslaan mislukt:',error);alert('De status is niet opgeslagen. '+(error.message||''));resolveButton.disabled=false;resolveButton.textContent='✓ Besproken en opgelost';}
+  });
   const saveImageButton=panel.querySelector('#saveStaffAssessmentImage');
   if(saveImageButton)saveImageButton.addEventListener('click',async()=>{
    saveImageButton.disabled=true;saveImageButton.textContent='Afbeelding maken…';
@@ -1493,11 +1512,11 @@ function classifyStaffAssessment(data){
 function createStaffDashboardRow(data){
  const status=data.status||classifyStaffAssessment(data),date=data.visitDate||'';
  const row=document.createElement('tr');
- Object.assign(row.dataset,{type:'Staf',visitDate:date,season:data.season||'2026-2027',team:data.team||'',age:String(data.team||'').split('-')[0],scout:data.scout||'',name:data.staffName||'Teamstaf',status,headAdvice:status,attitude:data.attitude||'',positiveCoaching:data.positiveCoaching||'',playerInteraction:data.playerInteraction||'',tcFollowUp:data.tcFollowUp||'',notes:data.notes||'',search:[data.staffName,data.team,data.scout,'staf',status].join(' ').toLowerCase()});
+ Object.assign(row.dataset,{databaseId:data.databaseId||'',followUpStatus:data.followUpStatus||'Open',type:'Staf',visitDate:date,season:data.season||'2026-2027',team:data.team||'',age:String(data.team||'').split('-')[0],scout:data.scout||'',name:data.staffName||'Teamstaf',status,headAdvice:status,attitude:data.attitude||'',positiveCoaching:data.positiveCoaching||'',playerInteraction:data.playerInteraction||'',tcFollowUp:data.tcFollowUp||'',notes:data.notes||'',search:[data.staffName,data.team,data.scout,'staf',status].join(' ').toLowerCase()});
  const dateText=date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—';
  row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td>—</td><td><span class="score-main">—</span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=(data.staffName||'Teamstaf')+' · Stafbeoordeling';row.cells[1].textContent=data.team||'—';row.cells[2].textContent=dateText;row.cells[5].innerHTML='<span class="staff-status-label '+(status==='Negatief'?'staff-negative staff-negative-pulse':'staff-positive')+'">'+status+'</span>';
- const pill=row.querySelector('.pill');pill.textContent=status;pill.className='pill '+(status==='Positief'?'staff-positive':'staff-negative staff-negative-pulse');
+ const pill=row.querySelector('.pill');pill.textContent=status;pill.className='pill '+(status==='Positief'||status==='Besproken en opgelost'?'staff-positive': 'staff-negative'+(status==='Negatief'?' staff-negative-pulse':''));
  row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));
  return row;
 }
@@ -2792,6 +2811,7 @@ body.staff-detail-open .player-detail-host>#staffDetailPanel{display:block!impor
  box-shadow:0 8px 24px rgba(11,40,82,.07);
  overflow:hidden;
 }
+.staff-detail-panel .staff-followup-action,.staff-detail-panel .staff-followup-resolved{display:flex;flex-direction:column;gap:8px;margin:0 0 18px;padding:17px 19px;border-radius:13px;border:1px solid #d5e2ef;background:#f2f6fc;color:#10294d}.staff-detail-panel .staff-followup-action strong,.staff-detail-panel .staff-followup-resolved strong{font-size:17px;font-weight:900}.staff-detail-panel .staff-followup-action p,.staff-detail-panel .staff-followup-resolved span{margin:0;font-size:14px;line-height:1.5}.staff-detail-panel .staff-followup-resolved{background:#e2f7eb;border:1px solid #78c99b;color:#17633b}.staff-detail-panel .staff-mark-resolved{align-self:flex-start;margin-top:5px;padding:12px 17px;border:0;border-radius:10px;background:#087443;color:#fff;font-weight:850;cursor:pointer}.staff-detail-panel .staff-mark-resolved:disabled{opacity:.65;cursor:wait}
 .staff-detail-panel .staff-danger-banner{display:flex;flex-direction:column;gap:7px;margin:0 0 18px;padding:18px 20px;border-radius:13px;background:#b42332;color:#fff;border-left:7px solid #7f1724}.staff-detail-panel .staff-danger-banner strong{font-size:20px;font-weight:900;letter-spacing:.04em}.staff-detail-panel .staff-danger-banner span{font-size:15px;font-weight:650;line-height:1.45}.staff-detail-panel .staff-save-image{display:inline-flex;align-items:center;justify-content:center;margin:16px 0 4px;padding:13px 19px;border:0;border-radius:11px;background:#0b3470;color:#fff;font-size:15px;font-weight:800;cursor:pointer}.staff-detail-panel .staff-save-image:hover{background:#174987}.staff-negative{background:#b42332!important;color:#fff!important;border:1px solid #8e1b28!important}.staff-positive{background:#d9f5e5!important;color:#17633b!important;border:1px solid #75c99a!important}
 .staff-status-label{display:inline-flex;align-items:center;padding:6px 11px;border-radius:8px;font-weight:850;white-space:nowrap}.staff-negative-pulse{animation:staffNegativePulse 1.35s ease-in-out infinite}@keyframes staffNegativePulse{0%,100%{background-color:#b42332;color:#fff;box-shadow:0 0 0 0 rgba(180,35,50,.48)}50%{background-color:#7f1724;color:#fff;box-shadow:0 0 0 5px rgba(180,35,50,.12)}}@media(prefers-reduced-motion:reduce){.staff-negative-pulse{animation:none}}
 .staff-detail-panel .staff-detail-heading{
@@ -3279,7 +3299,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   try{
    const client=window.parkyscoutSupabase;
    const {data:records,error}=await client.from('staff_assessments')
-    .select('id,team_name,staff_name,scout_id,scout_name,visit_date,season,attitude,positive_coaching,player_interaction,tc_follow_up,notes,created_at')
+    .select('id,team_name,staff_name,scout_id,scout_name,visit_date,season,attitude,positive_coaching,player_interaction,tc_follow_up,notes,follow_up_status,created_at')
     .order('created_at',{ascending:false});
    if(error)throw error;
    const ids=[...new Set((records||[]).map(r=>r.scout_id).filter(Boolean))];
@@ -3289,8 +3309,8 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     const data={databaseId:r.id,formId:'ST-'+r.id.slice(0,8).toUpperCase(),team:r.team_name,staffName:r.staff_name,
      scout:r.scout_name||names[r.scout_id]||'Scout',visitDate:r.visit_date,season:r.season,
      attitude:r.attitude||'',positiveCoaching:r.positive_coaching||'',playerInteraction:r.player_interaction||'',
-     tcFollowUp:r.tc_follow_up||'',notes:r.notes||''};
-    data.status=classifyStaffAssessment(data);
+     tcFollowUp:r.tc_follow_up||'',notes:r.notes||'',followUpStatus:r.follow_up_status||'Open'};
+    data.status=data.followUpStatus==='Resolved'?'Besproken en opgelost':classifyStaffAssessment(data);
     addStaffAssessment(data);
    });
    if(typeof applyAllFilters==='function')applyAllFilters();
