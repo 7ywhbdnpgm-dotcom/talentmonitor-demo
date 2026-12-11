@@ -838,6 +838,8 @@ function closeAssessmentDossier(){
  if(card){card.hidden=true;card.style.removeProperty('display');}
  const lower=document.querySelector('.lower');
  if(lower)lower.classList.remove('mobile-selected');
+ const dossierColumn=document.querySelector('.lower>.panel:nth-child(2)');
+ if(dossierColumn&&document.body.dataset.activePage==='reviews'&&!window.matchMedia('(max-width: 650px)').matches)dossierColumn.style.display='none';
  document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));
  const title=document.getElementById('selectedPlayerTitle');
  if(title)title.textContent='Selecteer een speler';
@@ -914,6 +916,10 @@ function showDetail(row){
   document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));row.classList.add('selected');
   const lower=document.querySelector('.lower');if(lower&&window.matchMedia('(max-width: 650px)').matches){lower.classList.add('mobile-selected');showMobilePlayerDetails();}
   const host=document.querySelector('.player-detail-host');if(!host)return;
+  // Op desktop staat het detailpaneel standaard verborgen op Beoordelingen.
+  // Maak het zichtbaar zodra een teamdossier wordt geopend; mobiel verplaatst het dossier naar de lijstkolom.
+  const teamDetailColumn=host.closest('.lower>.panel:nth-child(2)');
+  if(teamDetailColumn&&document.body.dataset.activePage==='reviews'&&!window.matchMedia('(max-width: 650px)').matches)teamDetailColumn.style.display='block';
   ['playerDetailEmpty','playerCard','selectedPlayerMetrics','playerHistory','developmentDossier'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
   const staffPanel=document.getElementById('staffDetailPanel');if(staffPanel)staffPanel.hidden=true;
   let panel=document.getElementById('teamDetailPanel');
@@ -955,6 +961,9 @@ function showDetail(row){
   const lower=document.querySelector('.lower');if(lower&&window.matchMedia('(max-width: 650px)').matches){lower.classList.add('mobile-selected');showMobilePlayerDetails();}
   document.body.classList.add('staff-detail-open');
   const host=document.querySelector('.player-detail-host');if(!host)return;
+  // Ook stafdetails moeten op desktop de verborgen tweede kolom openen.
+  const staffDetailColumn=host.closest('.lower>.panel:nth-child(2)');
+  if(staffDetailColumn&&document.body.dataset.activePage==='reviews'&&!window.matchMedia('(max-width: 650px)').matches)staffDetailColumn.style.display='block';
   ['playerDetailEmpty','playerCard','selectedPlayerMetrics','playerHistory','developmentDossier','pcRadar'].forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=true;el.style.display='none';}});
   let panel=document.getElementById('staffDetailPanel');
   if(!panel){panel=document.createElement('section');panel.id='staffDetailPanel';panel.className='staff-detail-panel';host.appendChild(panel);}
