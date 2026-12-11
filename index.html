@@ -1997,9 +1997,14 @@ function applyAllFilters(){
 document.getElementById('developmentBackToNames')?.addEventListener('click',()=>{
  const dossier=document.getElementById('developmentDossier');
  if(dossier)dossier.hidden=true;
- document.querySelectorAll('#rows tr').forEach(row=>row.classList.remove('selected'));
+ const metrics=document.getElementById('selectedPlayerMetrics');
+ if(metrics)metrics.hidden=true;
+ const card=document.getElementById('playerCard');
+ if(card)card.hidden=true;
+ // Gebruik dezelfde herstelroutine als de werkende knop 'Terug naar namen'.
+ if(typeof backToPlayerList==='function')backToPlayerList();
  const listPanel=document.querySelector('.lower>.panel:first-child');
- if(listPanel){listPanel.scrollIntoView({behavior:'smooth',block:'start'});}
+ if(listPanel)listPanel.scrollIntoView({behavior:'smooth',block:'start'});
 });
 function enforceTalentDevelopmentFilter(){
  if(document.body.dataset.activePage!=='development')return;
