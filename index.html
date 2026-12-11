@@ -4484,11 +4484,14 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   }).sort((a,b)=>a.name.localeCompare(b.name,'nl'));
  }
  function render(){
-  const all=makeItems(),team=document.getElementById('trTeam'),current=team.value,teams=[...new Set(all.map(x=>x.team))].sort((a,b)=>a.localeCompare(b,'nl'));
+  const all=makeItems(),today=new Date();today.setHours(0,0,0,0);const cutoff=new Date(today);cutoff.setDate(cutoff.getDate()-13);
+  const eligible=all.filter(x=>{if(!(x.psAvg>88)||!x.date)return false;const assessed=new Date(x.date+'T00:00:00');return !isNaN(assessed)&&assessed>=cutoff&&assessed<=today;});
+  const team=document.getElementById('trTeam'),current=team.value,teams=[...new Set(eligible.map(x=>x.team))].sort((a,b)=>a.localeCompare(b,'nl'));
   if(team.dataset.options!==teams.join('|')){team.innerHTML='<option value="">Alle teams</option>'+teams.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');team.value=teams.includes(current)?current:'';team.dataset.options=teams.join('|');}
   const q=document.getElementById('trSearch').value.trim().toLocaleLowerCase('nl-NL'),t=team.value,type=document.getElementById('trType').value,signal=document.getElementById('trSignal').value;
-  const filtered=all.filter(x=>(!q||x.search.includes(q))&&(!t||x.team===t)&&(!type||x.type===type)&&(!signal||(signal==='geen'?!x.advice:signal==='positief'?!!x.advice:/talent|potentie/i.test(x.advice))));
-  document.getElementById('trCount').textContent=filtered.length+' unieke spelers/keepers · '+sourceRecords.length+' beoordelingen in totaal';
+  const filtered=eligible.filter(x=>(!q||x.search.includes(q))&&(!t||x.team===t)&&(!type||x.type===type)&&(!signal||(signal==='geen'?!x.advice:signal==='positief'?!!x.advice:/talent|potentie/i.test(x.advice))));
+  const eligibleAssessmentCount=eligible.reduce((sum,x)=>sum+x.records.length,0);
+  document.getElementById('trCount').textContent=filtered.length+' talentkandidaten · '+eligibleAssessmentCount+' recente beoordelingen (14 dagen, PS-score boven 88)';
   if(!filtered.length){host.innerHTML='<div class="talent-recognition-empty">'+(loaded?'Geen spelers of keepers gevonden met deze filters. Er zijn geen passende beoordelingen gevonden.':'Beoordelingen worden opgehaald zodra je bent ingelogd.')+'</div>';return;}
   host.innerHTML=filtered.map(x=>{
    const cls=/talent|potentie/i.test(x.advice)?'potential':x.advice?'positive':'';
