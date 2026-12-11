@@ -4604,69 +4604,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
 })();
 </script>
 
-<style id="parkhout-mobile-accordion-style">
-@media(max-width:650px){
- .pm-accordion{display:block;margin:10px 0;border:1px solid #d8e2ef;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(11,52,112,.06);overflow:hidden}
- .pm-accordion>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:13px 15px;background:#0b3470;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
- .pm-accordion>summary::-webkit-details-marker{display:none}
- .pm-accordion>summary:after{content:"＋";font-size:21px;line-height:1;color:#fff}
- .pm-accordion[open]>summary:after{content:"−"}
- .pm-accordion.pm-red>summary{background:#a91f32}
- .pm-accordion-content{padding:12px;background:#fff}
- .pm-accordion-content>*:first-child{margin-top:0}
- .pm-accordion-content>*:last-child{margin-bottom:0}
- #dashboardKpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- #dashboardKpis .card{min-width:0;padding:12px!important;border-radius:12px!important}
- #dashboardKpis .card .num{font-size:25px!important}
- .pm-accordion .dashboard-list{padding:8px 0}
- .dev-primary-grid{display:grid;grid-template-columns:1fr!important;gap:10px}
- .dev-key-highlights{display:grid;grid-template-columns:1fr!important;gap:9px}
- .dev-accordion-list .dev-section,.development-dossier .dev-section{margin:9px 0}
- .pm-accordion-content .panelhead{border-radius:9px}
- .pm-accordion-content .history-table-wrap{overflow-x:auto}
- .pm-accordion-content table{min-width:560px}
- .home-tile-grid{grid-template-columns:1fr 1fr;gap:9px}
- .home-tile{min-height:105px;padding:12px;border-radius:12px}
- .home-tile small{font-size:11px}
-}
-@media(min-width:651px){.pm-accordion{display:contents}.pm-accordion>summary{display:none}.pm-accordion-content{display:contents}}
-</style>
-<script id="parkhout-mobile-accordion-behavior">
-(function(){
- if(window.__parkhoutMobileAccordionsInstalled)return;
- window.__parkhoutMobileAccordionsInstalled=true;
- const mobile=()=>window.matchMedia('(max-width:650px)').matches;
- function wrap(id,selector,title,openOnMobile){
-  const node=document.querySelector(selector);
-  if(!node||node.closest('.pm-accordion'))return;
-  const details=document.createElement('details');details.className='pm-accordion';details.id=id;
-  const summary=document.createElement('summary');summary.textContent=title;
-  const content=document.createElement('div');content.className='pm-accordion-content';
-  node.parentNode.insertBefore(details,node);details.append(summary,content);content.appendChild(node);
-  details.open=!mobile()||!!openOnMobile;
-  details.dataset.mobileDefault=openOnMobile?'open':'closed';
- }
- function setup(){
-  // Dashboard: compacte KPI-kaarten en de verdere informatie achter klikbalken.
-  wrap('pmDashboardKpis','#dashboardKpis','Kerncijfers',true);
-  wrap('pmDashboardProgress','#dashboardProgress','Voortgang teams',false);
-  wrap('pmDashboardTalent','#dashboardTalentPanel','Topspelers en keepers',false);
-  wrap('pmDashboardModules','.modules','Nieuwe beoordelingen',false);
-  // Ontwikkelingsdossier: speleridentiteit blijft zichtbaar; details openen op verzoek.
-  wrap('pmDevelopmentScores','.dev-primary-grid','PS Card en spinnenweb',false);
-  wrap('pmDevelopmentQualities','.dev-key-highlights','Kwaliteiten en ontwikkelplan',true);
-  // Beoordelingsdossier: historie en uitgebreide scores via rustige uitklapbalken.
-  wrap('pmPlayerHistory','#playerHistory','Ontwikkeling door de jaren heen',false);
-  wrap('pmPlayerMetrics','#selectedPlayerMetrics','Beoordeling en scores',true);
-  wrap('pmPlayerCard','#playerCard','Spelerskaart',false);
-  // Bestaande details blijven werken; geef ze dezelfde mobiele vormgeving.
-  document.querySelectorAll('details.dashboard-collapse,details.dashboard-recent-assessments').forEach(d=>{d.classList.add('pm-accordion');if(mobile()&&!d.dataset.mobileInit){d.open=false;d.dataset.mobileInit='1';}});
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
- let wasMobile=mobile();
- window.addEventListener('resize',()=>{const now=mobile();if(now===wasMobile)return;wasMobile=now;document.querySelectorAll('.pm-accordion').forEach(d=>{if(now)d.open=d.dataset.mobileDefault==='open';else d.open=true;});});
-})();
-</script>
+
 
 
 </body></html>
