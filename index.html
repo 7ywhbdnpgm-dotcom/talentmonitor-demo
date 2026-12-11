@@ -2319,6 +2319,54 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 </script>
 
 <style>
+
+/* Talentontwikkeling: dezelfde overzichtelijke verticale indeling op MacBook en telefoon */
+#developmentDossier .dev-points-grid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ gap:14px!important;
+}
+#developmentDossier .dev-point{
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-width:0!important;
+ padding:18px!important;
+}
+#developmentDossier .dev-choice-options{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ gap:9px!important;
+}
+#developmentDossier .dev-choice-option{
+ box-sizing:border-box!important;
+ display:flex!important;
+ align-items:center!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:48px;
+ padding:12px 14px!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ line-height:1.4!important;
+}
+#developmentDossier .dev-choice-option span{
+ min-width:0!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+}
+#developmentDossier .dev-selected-list{
+ display:flex;
+ flex-direction:column;
+ align-items:stretch;
+ gap:10px;
+}
+#developmentDossier .dev-selected-chip{
+ box-sizing:border-box;
+ width:100%;
+ white-space:normal;
+ overflow-wrap:anywhere;
+}
+
 /* Mobiele weergave en verborgen keuzes correct afdwingen */
 .dev-choice-options[hidden],
 .dev-selected-list[hidden]{display:none!important}
