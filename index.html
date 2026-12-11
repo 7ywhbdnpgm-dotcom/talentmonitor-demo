@@ -3727,8 +3727,9 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    event.preventDefault();event.stopImmediatePropagation();
    popup('Formulier controleren','Heb je alle gegevens gecontroleerd en het formulier volledig ingevuld?','Ja, formulier versturen','Terug naar formulier',()=>{
     form.dataset.psConfirmed='yes';
-    if(typeof form.requestSubmit==='function')form.requestSubmit();
-    else form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+    // Laat de bestaande opslag-handler opnieuw lopen. requestSubmit() kan opnieuw
+    // browservalidatie starten en op sommige apparaten het submit-event blokkeren.
+    form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
    },false);
   },true);
   form.addEventListener('reset',function(){
