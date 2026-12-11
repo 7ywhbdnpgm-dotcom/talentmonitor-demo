@@ -1306,7 +1306,7 @@ function showDetail(row){
  const dev=document.getElementById('developmentDossier');
  if(dev){dev.hidden=document.body.dataset.activePage!=='development';
   const put=(id,value,fallback='Nog niet ingevuld')=>{const el=document.getElementById(id);if(el)el.textContent=value||fallback;};
-  put('devPlayerName',d.name);put('devPlayerMeta',[d.team,d.position].filter(Boolean).join(' · '));
+  put('devPlayerName',d.name);put('devPlayerMeta',[d.team,d.position].filter(Boolean).join(' · '));put('devScoutAdvice',d.advice,'Nog geen advies');
   dev.dataset.playerId=d.playerId||'';dev.dataset.season=d.season||'';dev.dataset.playerType=d.type||'Speler';
   // Keeperbeoordelingen zijn nog niet via de spelers-RPC aan een spelerrecord gekoppeld.
   // Koppel op naam + team aan het bestaande spelerrecord wanneer dat bestaat.
@@ -4222,9 +4222,10 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(metricHome.parentNode)metricHome.parentNode.insertBefore(metrics,metricHome.nextSibling);
   if(historyHome.parentNode)historyHome.parentNode.insertBefore(history,historyHome.nextSibling);
   if(radarClone){radarClone.remove();radarClone=null;}
-  scoreMount.innerHTML='';radarMount.innerHTML='';accordion.innerHTML='';
+  scoreMount.innerHTML='';radarMount.innerHTML='';
  }
  function addAccordion(title,node,id){
+  if(node&&node.parentElement&&node.parentElement.classList.contains('dev-accordion'))return;
   const details=document.createElement('details');details.className='dev-accordion';
   if(id==='history')details.open=false;
   const summary=document.createElement('summary');summary.textContent=title;
