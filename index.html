@@ -423,6 +423,16 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 #parkyscoutAuthUser{display:none;position:static!important;inset:auto!important;margin:0!important;padding:7px 10px!important;border-radius:10px;background:#fff;color:var(--navy);font-size:12px;box-shadow:none!important;white-space:nowrap}
 #parkyscoutAuthUser button{margin-left:8px;padding:7px 10px;border:0;border-radius:8px;background:#e8eef7;color:var(--navy);font-weight:800;cursor:pointer}
 @media(max-width:700px){.header-tools{gap:6px}#parkyscoutAuthUser{font-size:10px;padding:6px 7px!important}#parkyscoutAuthUser button{margin-left:4px;padding:6px 7px}}
+
+/* Compacte dashboardvoortgang en ranglijst talenten */
+.dashboard-progress{padding:9px 14px!important;margin-bottom:10px!important}
+.dashboard-progress .panelhead{margin-bottom:5px!important}
+.dashboard-progress .panelhead h3{font-size:14px!important;margin:0!important}
+.dashboard-progress .panelhead small{font-size:11px!important}
+.dashboard-progress-track{height:5px!important}
+.dashboard-talent-panel{margin-top:10px}
+.dashboard-talent-toggle{margin:10px 0 2px;padding:8px 13px;background:#082653;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+.dashboard-talent-all{margin-top:8px}
 </style>
 
 <style>
@@ -557,6 +567,12 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="npp"><small>NPP-programma</small><div class="num" id="kpiNppCount">0</div><div class="sub">Spelers met kenmerk NPP</div></div>
  </section>
  <section class="panel dashboard-progress" id="dashboardProgress"><div class="panelhead"><div><h3>Voortgang teambeoordelingen</h3><small id="dashboardProgressText">0 van 70 teams beoordeeld</small></div><strong id="dashboardProgressPercent">0%</strong></div><div class="dashboard-progress-track"><span id="dashboardProgressBar"></span></div></section>
+ <section class="panel dashboard-talent-panel" id="dashboardTalentPanel">
+  <div class="dashboard-scouts-title">Top 5 spelers en keepers met hoogste PS-score</div>
+  <div class="dashboard-list" id="dashTopTalentList"></div>
+  <button type="button" class="dashboard-talent-toggle" id="toggleAllTalent" aria-expanded="false">Bekijk alle spelers en keepers boven 85</button>
+  <div class="dashboard-list dashboard-talent-all" id="dashAllTalentList" hidden></div>
+ </section>
  <section class="dashboard-accordions" id="dashboardAccordions">
   <details class="dashboard-collapse"><summary>Welke teams zijn beoordeeld? <span id="dashAssessedCount">0</span></summary><div class="dashboard-list" id="dashAssessedList"></div></details>
   <details class="dashboard-collapse"><summary>Welke teams zijn nog niet beoordeeld? <span id="dashUnassessedCount">0</span></summary><div class="dashboard-list" id="dashUnassessedList"></div></details>
@@ -1597,6 +1613,22 @@ function updateTalentKpiCounts(){
  [...document.querySelectorAll('#submissionRows tr:not(.empty-result)')].filter(r=>!r.hidden&&r.style.display!=='none').forEach(r=>{const n=(r.dataset.scout||'').trim();if(n)scoutCounts[n]=(scoutCounts[n]||0)+1;});
  const allScouts=Object.entries(scoutCounts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'nl')).map(([name,n])=>({name,meta:n+' beoordelingen'}));
  fill('dashTopScoutsList',allScouts.slice(0,4));fill('dashAllScoutsList',allScouts);put('dashAllScoutsCount',allScouts.length);
+ // Ranglijst op basis van de PS Card-score (1-100), voor spelers en keepers.
+ const psScore=value=>{const v=Math.max(1,Math.min(4,Number(value)||1));return v<=2?60+(v-1)*20:v<=3?80+(v-2)*10:90+(v-3)*5;};
+ const talentRows=uniquePlayerRows([...document.querySelectorAll('#rows tr[data-name]')].filter(r=>['Speler','Keeper'].includes(r.dataset.type)))
+  .map(r=>{
+   const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
+   const vals=keys.map(k=>Number(r.dataset[k])||0);
+   if(vals.some(v=>!v))return null;
+   const score=Math.round(vals.map(psScore).reduce((a,b)=>a+b,0)/vals.length);
+   return {name:r.dataset.name,team:r.dataset.team,type:r.dataset.type,score};
+  }).filter(x=>x&&x.score>85)
+  .sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'nl'));
+ const renderTalent=(id,items)=>{const host=document.getElementById(id);if(!host)return;host.innerHTML='';if(!items.length){host.textContent='Nog geen spelers of keepers met een PS-score boven 85.';return;}items.forEach((item,index)=>{const d=document.createElement('div');d.className='dashboard-list-item';const strong=document.createElement('strong');strong.textContent=(index+1)+'. '+item.name;const small=document.createElement('small');small.textContent=item.team+' · '+(item.type==='Keeper'?'Keeper':'Speler')+' · PS-score '+item.score;d.append(strong,small);host.appendChild(d);});};
+ renderTalent('dashTopTalentList',talentRows.slice(0,5));
+ renderTalent('dashAllTalentList',talentRows);
+ const talentToggle=document.getElementById('toggleAllTalent');if(talentToggle){talentToggle.textContent='Bekijk alle spelers en keepers boven 85 ('+talentRows.length+')';}
+
 }
 function openKpiList(kind){
  const box=document.getElementById('kpiDrilldown'),title=document.getElementById('kpiDrillTitle'),list=document.getElementById('kpiDrillList');
@@ -1635,6 +1667,13 @@ function openKpiList(kind){
 
 document.querySelectorAll('#dashboardKpis [data-kpi]').forEach(card=>{card.addEventListener('click',()=>openKpiList(card.dataset.kpi));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKpiList(card.dataset.kpi);}});});
 document.getElementById('closeKpiDrill')?.addEventListener('click',()=>{document.getElementById('kpiDrilldown').hidden=true;});
+document.getElementById('toggleAllTalent')?.addEventListener('click',()=>{
+ const list=document.getElementById('dashAllTalentList'),button=document.getElementById('toggleAllTalent');
+ if(!list||!button)return;
+ list.hidden=!list.hidden;
+ button.setAttribute('aria-expanded',String(!list.hidden));
+ button.textContent=list.hidden?'Bekijk alle spelers en keepers boven 85 ('+list.children.length+')':'Verberg spelers en keepers boven 85';
+});
 
 
 const stafStorageKey='parkhout_staff_assessments_v1';
