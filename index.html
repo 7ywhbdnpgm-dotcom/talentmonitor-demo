@@ -3910,4 +3910,18 @@ body[data-active-page="dashboard"] .lower{display:none!important}
 })();
 </script>
 
+<script>
+/* Teamoverzichten: telkens maximaal één lijst open; toon uitsluitend teamnamen. */
+(function(){
+ const wrap=document.getElementById('dashboardAccordions');
+ if(!wrap)return;
+ const panels=[...wrap.querySelectorAll('details.dashboard-collapse')];
+ panels.forEach(panel=>{
+  panel.addEventListener('toggle',()=>{
+   if(!panel.open)return;
+   panels.forEach(other=>{if(other!==panel)other.open=false;});
+  });
+ });
+})();
+</script>
 </body></html>
