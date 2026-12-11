@@ -898,9 +898,9 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
  </section>
  <section class="panel dashboard-progress" id="dashboardProgress"><div class="panelhead"><div><h3>Voortgang teambeoordelingen</h3><small id="dashboardProgressText">0 van 70 teams beoordeeld</small></div><strong id="dashboardProgressPercent">0%</strong></div><div class="dashboard-progress-track"><span id="dashboardProgressBar"></span></div></section>
  <section class="panel dashboard-talent-panel" id="dashboardTalentPanel">
-  <div class="dashboard-scouts-title">Top 5 spelers en keepers met hoogste PS-score</div>
+  <div class="dashboard-scouts-title">Talent Radar · spelers boven 85</div>
   <div class="dashboard-list" id="dashTopTalentList"></div>
-  <button type="button" class="dashboard-talent-toggle" id="toggleAllTalent" aria-expanded="false">Bekijk alle spelers en keepers boven 85</button>
+  <button type="button" class="dashboard-talent-toggle" id="toggleAllTalent" aria-expanded="false">Bekijk alle spelers boven 85</button>
   <div class="dashboard-list dashboard-talent-all" id="dashAllTalentList" hidden></div>
  </section>
  
@@ -2086,21 +2086,26 @@ function updateTalentKpiCounts(){
  const recentRows=[...document.querySelectorAll('#rows tr:not(.empty-result)')].map(r=>{const raw=r.dataset.createdAt||r.dataset.visitDate||'';const date=new Date(raw.length===10?raw+'T12:00:00':raw);return {row:r,date};}).filter(x=>!isNaN(x.date)&&x.date>=recentCutoff&&x.date<=now).sort((a,b)=>b.date-a.date);
  if(recentCount)recentCount.textContent=recentRows.length;
  if(recentHost){recentHost.innerHTML='';if(!recentRows.length){recentHost.innerHTML='<p class="dashboard-recent-empty">Geen beoordelingen ingediend in de afgelopen 14 dagen.</p>';}else recentRows.forEach(({row,date})=>{const item=document.createElement('div');item.className='dashboard-list-item dashboard-recent-item';const title=document.createElement('strong');title.textContent=row.dataset.name||row.dataset.team||'Beoordeling';const meta=document.createElement('small');meta.textContent=[row.dataset.type||'Beoordeling',row.dataset.team||'',row.dataset.scout||'Scout',date.toLocaleDateString('nl-NL')].filter(Boolean).join(' · ');item.append(title,meta);item.setAttribute('role','button');item.tabIndex=0;item.setAttribute('aria-label','Open beoordeling in Totaaloverzicht: '+title.textContent);item.dataset.databaseId=row.dataset.databaseId||row.dataset.teamEntryId||'';item.dataset.type=row.dataset.type||'';item.dataset.name=row.dataset.name||'';item.dataset.team=row.dataset.team||'';item.classList.add('dashboard-recent-clickable');const openInReviews=()=>{const navLink=document.querySelector('nav a[data-page="reviews"]');if(navLink)navLink.click();setTimeout(()=>{const target=[...document.querySelectorAll('#rows tr:not(.empty-result)')].find(candidate=>(item.dataset.databaseId&&[candidate.dataset.databaseId,candidate.dataset.teamEntryId].includes(item.dataset.databaseId))||(candidate.dataset.type===item.dataset.type&&candidate.dataset.name===item.dataset.name&&candidate.dataset.team===item.dataset.team));if(!target){alert('Deze beoordeling kon niet worden teruggevonden in het Totaaloverzicht.');return;}['type','team','scout'].forEach(id=>{const control=document.getElementById(id);if(control)control.value='Alle';});const search=document.getElementById('globalSearch');if(search)search.value='';if(typeof applyAllFilters==='function')applyAllFilters();if(typeof showDetail==='function')showDetail(target);target.scrollIntoView({behavior:'smooth',block:'center'});},180);};item.addEventListener('click',openInReviews);item.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openInReviews();}});recentHost.appendChild(item);});}
- // Ranglijst op basis van de PS Card-score (1-100), voor spelers en keepers.
+ // Talent Radar: uitsluitend spelers met PS Card-score boven 85; beoordeling blijft 14 dagen zichtbaar.
  const psScore=value=>{const v=Math.max(1,Math.min(4,Number(value)||1));return v<=2?60+(v-1)*20:v<=3?80+(v-2)*10:90+(v-3)*5;};
- const talentRows=uniquePlayerRows([...document.querySelectorAll('#rows tr[data-name]')].filter(r=>['Speler','Keeper'].includes(r.dataset.type)))
+ const radarNow=new Date();radarNow.setHours(23,59,59,999);
+ const radarCutoff=new Date(radarNow);radarCutoff.setDate(radarCutoff.getDate()-13);radarCutoff.setHours(0,0,0,0);
+ const talentRows=uniquePlayerRows([...document.querySelectorAll('#rows tr[data-name]')].filter(r=>r.dataset.type==='Speler'))
   .map(r=>{
    const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
    const vals=keys.map(k=>Number(r.dataset[k])||0);
    if(vals.some(v=>!v))return null;
    const score=Math.round(vals.map(psScore).reduce((a,b)=>a+b,0)/vals.length);
-   return {name:r.dataset.name,team:r.dataset.team,type:r.dataset.type,score};
+   const rawDate=r.dataset.createdAt||r.dataset.visitDate||'';
+   const date=new Date(rawDate.length===10?rawDate+'T12:00:00':rawDate);
+   if(isNaN(date)||date<radarCutoff||date>radarNow)return null;
+   return {name:r.dataset.name,team:r.dataset.team,type:'Speler',score,date};
   }).filter(x=>x&&x.score>85)
   .sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'nl'));
- const renderTalent=(id,items)=>{const host=document.getElementById(id);if(!host)return;host.innerHTML='';if(!items.length){host.textContent='Nog geen spelers of keepers met een PS-score boven 85.';return;}items.forEach((item,index)=>{const d=document.createElement('div');d.className='dashboard-list-item';const strong=document.createElement('strong');strong.textContent=(index+1)+'. '+item.name;const small=document.createElement('small');small.textContent=item.team+' · '+(item.type==='Keeper'?'Keeper':'Speler')+' · PS-score '+item.score;d.append(strong,small);host.appendChild(d);});};
+ const renderTalent=(id,items)=>{const host=document.getElementById(id);if(!host)return;host.innerHTML='';if(!items.length){host.textContent='Geen spelers boven 85 met een beoordeling in de afgelopen 14 dagen.';return;}items.forEach((item,index)=>{const d=document.createElement('div');d.className='dashboard-list-item';const strong=document.createElement('strong');strong.textContent=(index+1)+'. '+item.name;const small=document.createElement('small');small.textContent=item.team+' · PS-score '+item.score;d.append(strong,small);host.appendChild(d);});};
  renderTalent('dashTopTalentList',talentRows.slice(0,5));
  renderTalent('dashAllTalentList',talentRows);
- const talentToggle=document.getElementById('toggleAllTalent');if(talentToggle){talentToggle.textContent='Bekijk alle spelers en keepers boven 85 ('+talentRows.length+')';}
+ const talentToggle=document.getElementById('toggleAllTalent');if(talentToggle){talentToggle.textContent='Bekijk alle spelers boven 85 ('+talentRows.length+')';}
 
 }
 function openKpiList(kind){
