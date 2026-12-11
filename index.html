@@ -4070,12 +4070,15 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   choice.disabled=!team.value; choice.value=''; manual.value=''; manual.hidden=true; manual.required=false;
  }
  function syncName(){
-  if(choice.value==='__manual__'){manual.hidden=false;manual.required=true;manual.focus();manual.value='';}
-  else {manual.hidden=true;manual.required=false;manual.value=choice.value||'';}
+  if(choice.value==='__manual__'){
+   manual.hidden=false;manual.style.display='block';manual.required=true;manual.value='';manual.focus();
+  } else {
+   manual.hidden=true;manual.style.display='none';manual.required=false;manual.value=choice.value||'';
+  }
  }
  team.addEventListener('change',updatePlayers);
  choice.addEventListener('change',syncName);
- form.addEventListener('reset',()=>{setTimeout(()=>{choice.innerHTML='<option value="">Selecteer eerst een team</option>';choice.disabled=true;manual.hidden=true;manual.required=false;},0);});
+ form.addEventListener('reset',()=>{setTimeout(()=>{choice.innerHTML='<option value="">Selecteer eerst een team</option>';choice.disabled=true;manual.hidden=true;manual.style.display='none';manual.required=false;},0);});
  form.addEventListener('submit',()=>{if(choice.value!=='__manual__')manual.value=choice.value||'';});
 })();
 </script>
