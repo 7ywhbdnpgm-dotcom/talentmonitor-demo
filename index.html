@@ -3657,9 +3657,9 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     .eq('assessment_type','player')
     .order('created_at',{ascending:false});
    if(error)throw error;
-   const {data:selectionRows,error:selectionError}=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
-   if(selectionError)throw selectionError;
-   const selectionByAssessment=Object.fromEntries((selectionRows||[]).map(x=>[x.assessment_id,!!x.included]));
+   let selectionRows=[];const selectionResult=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
+   if(selectionResult.error){console.error('Talentmonitor-keuzes ophalen mislukt; beoordelingen blijven zichtbaar:',selectionResult.error);}else{selectionRows=selectionResult.data||[];}
+   const selectionByAssessment=Object.fromEntries(selectionRows.map(x=>[x.assessment_id,!!x.included]));
    const ids=[...new Set((records||[]).map(x=>x.scout_id).filter(Boolean))];
    let profiles={};
    if(ids.length){
@@ -3786,9 +3786,9 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    const client=window.parkyscoutSupabase;await migrateLocalKeepers(client);
    const {data:records,error}=await client.from('assessments').select('id,scout_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position').eq('assessment_type','keeper').order('created_at',{ascending:false});
    if(error)throw error;
-   const {data:selectionRows,error:selectionError}=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
-   if(selectionError)throw selectionError;
-   const selectionByAssessment=Object.fromEntries((selectionRows||[]).map(x=>[x.assessment_id,!!x.included]));
+   let selectionRows=[];const selectionResult=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
+   if(selectionResult.error){console.error('Talentmonitor-keuzes ophalen mislukt; beoordelingen blijven zichtbaar:',selectionResult.error);}else{selectionRows=selectionResult.data||[];}
+   const selectionByAssessment=Object.fromEntries(selectionRows.map(x=>[x.assessment_id,!!x.included]));
    const ids=[...new Set((records||[]).map(x=>x.scout_id).filter(Boolean))];let profiles={};
    if(ids.length){const p=await client.from('profiles').select('id,display_name').in('id',ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>profiles[x.id]=x.display_name||'');}
    (records||[]).forEach(record=>{const data=rowData(record,profiles[record.scout_id]);data.developmentIncluded=String(!!selectionByAssessment[record.id]);addCentralKeeper(data);});
