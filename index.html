@@ -652,7 +652,14 @@ body[data-active-page="reviews"] #playerCard .pc-next{border-radius:12px}
  body[data-active-page="reviews"] #playerCard,
  body[data-active-page="reviews"] #playerHistory{margin:10px!important}
 }
-</style></head>
+</style><style id="radar-development-web-style">
+.radar-purpose-banner{width:100%;margin:0 0 12px;padding:12px 14px;border-radius:10px;background:#c9233a;color:#fff;text-align:center;display:flex;flex-direction:column;gap:3px;box-sizing:border-box}
+.radar-purpose-banner strong{font-size:14px;font-weight:900;letter-spacing:.7px}
+.radar-purpose-banner span{font-size:11px;line-height:1.4;color:#fff}
+.radar-mobile-controls[hidden]{display:none!important}
+.radar-edit-toggle:focus-visible,.radar-mobile-controls button:focus-visible{outline:3px solid #f2c94c;outline-offset:3px}
+</style>
+</head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -913,6 +920,7 @@ body[data-active-page="reviews"] #playerCard .pc-next{border-radius:12px}
 <section class="playercard" id="playerCard" hidden>
   <div class="pc-top">
     <div class="pc-block pc-radar-block">
+      <div class="radar-purpose-banner"><strong>ONTWIKKELINGSWEB · SPELER</strong><span>Inzicht in de vijf voetbal kwaliteiten en de ontwikkeling van de speler.</span></div>
       <div class="pc-kicker">Scorekwaliteiten · spinnenweb</div>
       <svg class="pc-radar" viewBox="0 0 340 300" role="img" aria-label="Spinnenweb met vijf kwaliteitsscores">
         <g class="radar-grid">
@@ -1620,47 +1628,48 @@ function showDetail(row){
   svg.addEventListener('pointerup',finishRadarDrag);
   svg.addEventListener('pointercancel',finishRadarDrag);
 
-  // Mobielvriendelijke scorebediening: per onderdeel met + en - in stappen van 0,2.
+  // Alleen de Head Scout krijgt een inklapbare bediening voor de vijf scores.
   const radarHost=svg.closest('.pc-radar-block');
-  if(radarHost&&!radarHost.querySelector('.radar-mobile-controls')){
-   const controlNames=['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'];
+  if(radarHost&&!radarHost.querySelector('.radar-mobile-controls')&&!radarHost.querySelector('.radar-edit-toggle')){
+   const toggle=document.createElement('button');
+   toggle.type='button';toggle.className='radar-edit-toggle';
+   toggle.innerHTML='<span aria-hidden="true">＋</span> Scores aanpassen';
+   toggle.setAttribute('aria-expanded','false');
+   toggle.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:290px;min-height:48px;margin:14px auto 4px;padding:8px 16px;border:1px solid #ffffff55;border-radius:999px;background:#123b70;color:#fff;font-size:14px;font-weight:850;cursor:pointer;touch-action:manipulation;';
    const controls=document.createElement('div');
    controls.className='radar-mobile-controls';
    controls.setAttribute('aria-label','Scores aanpassen');
-   controls.style.cssText='width:100%;display:grid;grid-template-columns:1fr;gap:7px;margin:12px 0 4px;';
+   controls.hidden=true;
+   controls.style.cssText='width:100%;display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0 4px;';
+   const controlNames=['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'];
    controlNames.forEach((name,index)=>{
     const line=document.createElement('div');
-    line.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) 58px 44px 44px;align-items:center;gap:7px;padding:8px 10px;border:1px solid #dce5f0;border-radius:11px;background:#fff;min-height:48px;box-sizing:border-box;';
-    const label=document.createElement('strong');
-    label.textContent=name;
-    label.style.cssText='font-size:14px;color:#102f5c;';
-    const value=document.createElement('span');
-    value.textContent=(Number(row.dataset[keys[index]])||1).toFixed(1).replace('.',',');
-    value.style.cssText='font-size:15px;font-weight:900;text-align:center;color:#102f5c;font-variant-numeric:tabular-nums;';
-    value.setAttribute('aria-live','polite');
+    line.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) 54px 46px 46px;align-items:center;gap:8px;padding:8px 10px;border:1px solid #dce5f0;border-radius:13px;background:#fff;min-height:58px;box-sizing:border-box;';
+    const label=document.createElement('strong');label.textContent=name;label.style.cssText='font-size:14px;color:#102f5c;';
+    const value=document.createElement('span');value.textContent=(Number(row.dataset[keys[index]])||1).toFixed(1).replace('.',',');value.style.cssText='font-size:15px;font-weight:900;text-align:center;color:#102f5c;font-variant-numeric:tabular-nums;';value.setAttribute('aria-live','polite');
     const makeButton=(direction,symbol)=>{
-     const button=document.createElement('button');
-     button.type='button';
-     button.textContent=symbol;
+     const button=document.createElement('button');button.type='button';button.textContent=symbol;
      button.setAttribute('aria-label',name+' '+(direction>0?'verhogen':'verlagen')+' met 0,2');
-     button.style.cssText='width:44px;height:42px;border:0;border-radius:9px;background:#102f5c;color:#fff;font-size:23px;font-weight:900;line-height:1;touch-action:manipulation;';
+     button.style.cssText='width:46px;height:46px;border:0;border-radius:50%;background:#102f5c;color:#fff;font-size:25px;font-weight:900;line-height:1;touch-action:manipulation;box-shadow:0 2px 5px #071d3b30;';
      button.addEventListener('click',async()=>{
       const current=Number(row.dataset[keys[index]])||1;
       const next=Math.max(1,Math.min(4,Math.round((current+direction*.2)*5)/5));
       if(next===current)return;
-      button.disabled=true;
-      button.style.opacity='.55';
+      button.disabled=true;button.style.opacity='.55';
       await updateRadarScore(index,next);
       value.textContent=(Number(row.dataset[keys[index]])||1).toFixed(1).replace('.',',');
-      button.disabled=false;
-      button.style.opacity='1';
+      button.disabled=false;button.style.opacity='1';
      });
      return button;
     };
-    line.append(label,value,makeButton(-1,'−'),makeButton(1,'+'));
-    controls.appendChild(line);
+    line.append(label,value,makeButton(-1,'−'),makeButton(1,'+'));controls.appendChild(line);
    });
-   svg.insertAdjacentElement('afterend',controls);
+   toggle.addEventListener('click',()=>{
+    const opening=controls.hidden;controls.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));
+    toggle.querySelector('span').textContent=opening?'−':'＋';
+    toggle.lastChild.textContent=opening?' Scores verbergen':' Scores aanpassen';
+   });
+   svg.insertAdjacentElement('afterend',toggle);toggle.insertAdjacentElement('afterend',controls);
   }
  }
  const labels=document.getElementById('pcRadarValues');
@@ -4343,6 +4352,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(radarSource){
    if(radarClone)radarClone.remove();
    radarClone=radarSource.cloneNode(true);
+   radarClone.querySelectorAll('.radar-edit-toggle,.radar-mobile-controls').forEach(el=>el.remove());
    radarClone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
    radarClone.querySelectorAll('svg [id]').forEach(el=>el.removeAttribute('id'));
    radarMount.append(radarClone);
