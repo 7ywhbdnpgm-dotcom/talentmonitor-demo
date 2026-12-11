@@ -901,12 +901,22 @@ async function updateHeadScoutAdvice(values){
  if(document.body.dataset.activePage!=='reviews')return;
  const row=document.querySelector('#rows tr.selected');if(!row)return;
  const clean=[...new Set((Array.isArray(values)?values:[values]).filter(Boolean))];
- // Centrale beoordelingen moeten het hoofdscoutadvies ook op andere apparaten bewaren.
+ // Bewaar het hoofdscoutadvies én werk de centrale talentstatus bij als de hoofdscout die wijzigt.
+ const normalized=clean.map(v=>String(v).toLowerCase());
+ let nextStatus='';
+ if(normalized.includes('talent')||normalized.includes('top talent'))nextStatus='Talent';
+ else if(normalized.includes('speler met potentie')||normalized.includes('keeper met potentie'))nextStatus='Potentie';
+ else if(normalized.includes('stage hoger team')||normalized.includes('bvo kandidaat')||normalized.includes('npp'))nextStatus='Stage';
+ else if(normalized.includes('meer uitdaging nodig'))nextStatus='Meer uitdaging';
+ else if(normalized.includes('speelt op niveau'))nextStatus='Op niveau';
+ else if(normalized.includes('advies lager niveau'))nextStatus='Advies lager niveau';
+ const updatePayload={head_scout_advice:clean};if(nextStatus)updatePayload.talent_status=nextStatus;
  if(row.dataset.databaseId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'){
-  const {error}=await window.parkyscoutSupabase.from('assessments').update({head_scout_advice:clean}).eq('id',row.dataset.databaseId);
+  const {error}=await window.parkyscoutSupabase.from('assessments').update(updatePayload).eq('id',row.dataset.databaseId);
   if(error){console.error('Hoofdscoutadvies centraal opslaan mislukt:',error);const msg=document.getElementById('parkyscoutAuthMessage');if(msg)msg.textContent='Hoofdscoutadvies niet opgeslagen: '+(error.message||'controleer de toegang');return;}
  }
  const encoded=clean.join(' | ');row.dataset.headAdvice=encoded;
+ if(nextStatus){row.dataset.status=nextStatus;const pill=row.querySelector('.pill');if(pill){pill.textContent=nextStatus;pill.className='pill '+(nextStatus==='Talent'?'talent':nextStatus==='Potentie'?'potential':'stage');}}
  let cell=row.querySelector('.head-advice-cell');
  if(!cell){cell=document.createElement('td');cell.className='head-advice-cell';row.insertBefore(cell,row.lastElementChild);}
  cell.textContent=encoded||row.dataset.advice||'Geen advies ingevuld';
