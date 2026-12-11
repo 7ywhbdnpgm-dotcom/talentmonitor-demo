@@ -1290,7 +1290,7 @@ function showDetail(row){
    });
   });
   const svg=dots.ownerSVGElement;
-  let dragging=-1;
+  let dragging=-1,pendingValue=null;
   const point=svg.createSVGPoint();
   const updateRadarScore=async(index,nextValue)=>{
    const key=keys[index],updated=Number(nextValue.toFixed(1));
@@ -1343,11 +1343,11 @@ function showDetail(row){
    const projected=((local.x-cx)*Math.cos(angle)+(local.y-cy)*Math.sin(angle))/r*4;
    const next=Math.max(1,Math.min(4,Math.round(projected*5)/5));
    const active=[...dots.querySelectorAll('circle')][dragging];if(active){const rr=r*(next/4);active.setAttribute('cx',(cx+rr*Math.cos(angle)).toFixed(1));active.setAttribute('cy',(cy+rr*Math.sin(angle)).toFixed(1));}
-   row.dataset[keys[dragging]]=String(next);
+   pendingValue=next;
   });
   svg.addEventListener('pointerup',async()=>{
    if(dragging<0)return;const index=dragging;dragging=-1;
-   const next=Number(row.dataset[keys[index]])||1;
+   const next=Number(pendingValue??row.dataset[keys[index]])||1;pendingValue=null;
    await updateRadarScore(index,next);
   });
  }
