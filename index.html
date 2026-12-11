@@ -1150,6 +1150,12 @@ function showDetail(row){
    lower.classList.add('mobile-selected');
    showMobilePlayerDetails();
  }
+ // Op MacBook/desktop moet de tweede kolom met de dossierkop zichtbaar worden
+ // zodra een speler wordt geselecteerd (deze kolom wordt bij sluiten verborgen).
+ const dossierColumn=document.querySelector('.lower>.panel:nth-child(2)');
+ if(dossierColumn&&document.body.dataset.activePage==='reviews'&&!window.matchMedia('(max-width: 650px)').matches){
+   dossierColumn.style.display='block';
+ }
  const d=row.dataset;
  const dev=document.getElementById('developmentDossier');
  if(dev){dev.hidden=document.body.dataset.activePage!=='development';
@@ -1230,7 +1236,9 @@ function showDetail(row){
    const cells=[date,rd.season||'—',rd.team||'—',String(rd.average||'—').replace('.',',' )+' / 4',(rd.final||'—')+' / 4',rd.scout||'—'];
    const tr=document.createElement('tr');cells.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td);});historyRows.appendChild(tr);
   });
-  historyBox.hidden=records.length<1;
+  // Toon de ontwikkelingshistorie ook wanneer er nog maar één beoordeling is.
+  // Zo blijft de sectie 'Ontwikkeling door de jaren heen' altijd vindbaar bij spelers.
+  historyBox.hidden=d.type!=='Speler'||records.length<1;
 
   const decision=document.getElementById('headScoutFinalDecision'),decisionStatus=document.getElementById('headScoutDecisionStatus');
   const decisionKey='parkyscout_headscout_decision_'+d.name.toLowerCase().replace(/[^a-z0-9]+/g,'_');
