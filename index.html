@@ -1492,7 +1492,7 @@ document.getElementById('newKeeperForm').addEventListener('submit',async functio
   }).select('id').single();
   if(error)throw error;
   const row=document.createElement('tr');
-  Object.assign(row.dataset,{databaseId:record.id,visitDate,season,type:'Keeper',age:team.match(/^O\\d+/)?.[0]||'Overig',team,scout,name,position:'Keeper',...scores,average:average.toFixed(2),final,status,headAdvice:'',weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',follow,bio,notes});
+  Object.assign(row.dataset,{databaseId:record.id,visitDate,season,type:'Keeper',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout,name,position:'Keeper',...scores,average:average.toFixed(2),final,status,headAdvice:'',weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',follow,bio,notes});
   row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
   row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[2].textContent=new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL');row.children[3].textContent=average.toFixed(2).replace('.',',')+' / 4';row.querySelector('.score-main').textContent=final+' / 4';row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
   const tbody=document.getElementById('rows');tbody.prepend(row);row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));
@@ -3284,7 +3284,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  const clientReady=()=>window.parkyscoutSupabase&&document.body.dataset.authenticated==='true';
  function rowData(r,scout){
   const v=r.scores||{},weapons=Array.isArray(r.weapons)?r.weapons:[],advice=Array.isArray(r.scout_advice)?r.scout_advice:[];
-  return {databaseId:r.id,visitDate:r.visit_date||'',season:r.season||'',type:'Keeper',age:(r.team_name||'').match(/^O\\d+/)?.[0]||'Overig',team:r.team_name||'',scout:scout||'Scout',name:r.player_name||'Onbekende keeper',position:r.position||'Keeper',
+  return {databaseId:r.id,visitDate:r.visit_date||'',season:r.season||'',type:'Keeper',age:(r.team_name||'').match(/^O\d+/)?.[0]||'Overig',team:r.team_name||'',scout:scout||'Scout',name:r.player_name||'Onbekende keeper',position:r.position||'Keeper',
    tactisch:v.tactisch??'',techniek:v.techniek??'',snelheid:v.snelheid??'',fysiek:v.fysiek??'',mentaliteit:v.mentaliteit??'',
    positioning:v.positioning??'',handling:v.handling??'',reflexes:v.reflexes??'',oneOnOne:v.oneOnOne??'',distribution:v.distribution??'',
    average:v.average??'',final:v.final??'',follow:v.follow||'',bio:v.bio||'',status:r.talent_status||'Beoordeeld',
