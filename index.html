@@ -2162,7 +2162,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
      const value=document.createElement('strong');value.className='dev-progress-value';value.textContent=pct+'%';
      const paint=()=>{const p=Number(slider.value),c=colorFor(p);value.textContent=p+'%';value.style.color=c;slider.style.setProperty('--progress-color',c);slider.style.setProperty('--progress-fill',p+'%');};
      slider.addEventListener('input',()=>{paint();});
-     slider.addEventListener('change',()=>{
+     slider.addEventListener('change',async()=>{
       const latest=readProgress();latest[category]=latest[category]||{};latest[category][label]=Number(slider.value);
       try{localStorage.setItem(progressKey(),JSON.stringify(latest));updateOverall();await persistDevelopment();status.textContent='✓ Voortgang centraal opgeslagen: '+label+' · '+slider.value+'%.';}
       catch(e){console.error('Voortgang centraal opslaan mislukt:',e);status.textContent='NIET centraal opgeslagen: '+(e.message||'controleer verbinding en rechten');}
