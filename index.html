@@ -1610,7 +1610,13 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
    p_notes:String(f.get('notes')||'')
   });
   if(error)throw error;
-  assessmentId=data;
+  assessmentId=typeof data==='string'?data:(data?.id||data?.assessment_id||'');
+  if(!assessmentId)throw new Error('De database heeft geen beoordelings-ID teruggegeven.');
+  // Haal de echte spelerkoppeling op uit de opgeslagen centrale beoordeling.
+  const linked=await window.parkyscoutSupabase.from('assessments').select('player_id,season').eq('id',assessmentId).single();
+  if(linked.error)throw linked.error;
+  if(!linked.data?.player_id)throw new Error('De beoordeling is opgeslagen, maar heeft nog geen speler-ID in de database. Het ontwikkelplan kan daarom niet worden gekoppeld.');
+  window.parkyscoutLastAssessmentPlayerId=linked.data.player_id;
  }catch(error){
   console.error('Centrale spelerbeoordeling opslaan mislukt:',error);
   alert('De spelerbeoordeling is NIET opgeslagen. '+(error?.message||'Controleer de verbinding en probeer opnieuw.'));
@@ -1620,7 +1626,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||'Opslaan';}
  const row=document.createElement('tr');
  row.dataset.databaseId=assessmentId||'';
- Object.assign(row.dataset,{visitDate,season,type:'Speler',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',bio:f.get('bio')||'',notes:f.get('notes')||''});
+ Object.assign(row.dataset,{visitDate,season,type:'Speler',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',bio:f.get('bio')||'',notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td>'+new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL')+'</td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].textContent=avg.toFixed(1).replace('.',',')+' / 4';row.querySelector('.score-main').textContent=final+' / 4';row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;
  row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
