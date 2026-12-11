@@ -2086,7 +2086,7 @@ function classifyStaffAssessment(data){
 function createStaffDashboardRow(data){
  const status=data.status||classifyStaffAssessment(data),date=data.visitDate||'';
  const row=document.createElement('tr');
- Object.assign(row.dataset,{databaseId:data.databaseId||'',followUpStatus:data.followUpStatus||'Open',type:'Staf',visitDate:date,season:data.season||'2026-2027',team:data.team||'',age:String(data.team||'').split('-')[0],scout:data.scout||'',name:data.staffName||'Teamstaf',status,headAdvice:status,attitude:data.attitude||'',positiveCoaching:data.positiveCoaching||'',playerInteraction:data.playerInteraction||'',tcFollowUp:data.tcFollowUp||'',notes:data.notes||'',search:[data.staffName,data.team,data.scout,'staf',status].join(' ').toLowerCase()});
+ Object.assign(row.dataset,{databaseId:data.databaseId||'',followUpStatus:data.followUpStatus||'Open',type:'Staf',visitDate:date,createdAt:data.createdAt||date,season:data.season||'2026-2027',team:data.team||'',age:String(data.team||'').split('-')[0],scout:data.scout||'',name:data.staffName||'Teamstaf',status,headAdvice:status,attitude:data.attitude||'',positiveCoaching:data.positiveCoaching||'',playerInteraction:data.playerInteraction||'',tcFollowUp:data.tcFollowUp||'',notes:data.notes||'',search:[data.staffName,data.team,data.scout,'staf',status].join(' ').toLowerCase()});
  const dateText=date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—';
  row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td>—</td><td><span class="score-main">—</span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=(data.staffName||'Teamstaf')+' · Stafbeoordeling';row.cells[1].textContent=data.team||'—';row.cells[2].textContent=dateText;row.cells[5].innerHTML='<span class="staff-status-label '+(status==='Negatief'?'staff-negative staff-negative-pulse':'staff-positive')+'">'+status+'</span>';
@@ -2730,7 +2730,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   const reviewBody=document.getElementById('rows');
   if(reviewBody&&!reviewBody.querySelector('[data-team-entry-id="'+item.id+'"]')){
    const dateObj=new Date(item.visitDate+'T12:00:00');const seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1;
-   const row=document.createElement('tr');row.dataset.teamEntryId=item.id;row.dataset.databaseId=item.id;row.dataset.visitDate=item.visitDate;row.dataset.season=seasonStart+'-'+(seasonStart+1);row.dataset.type='Team';row.dataset.age=item.team.split('-')[0];row.dataset.team=item.team;row.dataset.scout=item.scout;row.dataset.name=item.team+' · '+item.assessment;row.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();
+   const row=document.createElement('tr');row.dataset.teamEntryId=item.id;row.dataset.databaseId=item.id;row.dataset.visitDate=item.visitDate;row.dataset.createdAt=item.createdAt||item.visitDate;row.dataset.season=seasonStart+'-'+(seasonStart+1);row.dataset.type='Team';row.dataset.age=item.team.split('-')[0];row.dataset.team=item.team;row.dataset.scout=item.scout;row.dataset.name=item.team+' · '+item.assessment;row.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();
    row.dataset.assessment=item.assessment||'';row.dataset.footballQuality=item.footballQuality||'';row.dataset.teamBalance=item.teamBalance||'';row.dataset.gameIntelligence=item.gameIntelligence||'';row.dataset.notablePlayer=item.notablePlayer||'';row.dataset.overallScore=item.overallScore||'';row.dataset.overallLabel=item.overallLabel||({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[Number(item.overallScore)]||'');row.dataset.notes=item.notes||'';
    const scoreClass=({4:'team-score-4',3:'team-score-3',2:'team-score-2',1:'team-score-1'})[Number(item.overallScore)]||'';
    const teamScore=Number(item.overallScore)||0;
@@ -3959,7 +3959,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    if(ids.length){const p=await client.from('profiles').select('id,display_name').in('id',ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>names[x.id]=x.display_name||'');}
    (records||[]).forEach(r=>{
     const data={databaseId:r.id,formId:'ST-'+r.id.slice(0,8).toUpperCase(),team:r.team_name,staffName:r.staff_name,
-     scout:r.scout_name||names[r.scout_id]||'Scout',visitDate:r.visit_date,season:r.season,
+     scout:r.scout_name||names[r.scout_id]||'Scout',visitDate:r.visit_date,createdAt:r.created_at||r.visit_date,season:r.season,
      attitude:r.attitude||'',positiveCoaching:r.positive_coaching||'',playerInteraction:r.player_interaction||'',
      tcFollowUp:r.tc_follow_up||'',notes:r.notes||'',followUpStatus:r.follow_up_status||'Open'};
     data.status=data.followUpStatus==='Resolved'?'Besproken en opgelost':classifyStaffAssessment(data);
@@ -4074,7 +4074,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     const row=document.createElement('tr');
     row.dataset.databaseId=record.id;
     Object.assign(row.dataset,{
-     visitDate:date,season:record.season||'',type:'Speler',developmentIncluded:String(!!selectionByAssessment[record.id]),
+     visitDate:date,createdAt:record.created_at||date,season:record.season||'',type:'Speler',developmentIncluded:String(!!selectionByAssessment[record.id]),
      age:team.match(/^O\\d+/)?.[0]||'Overig',team,scout,name,
      playerId:record.player_id||'',position:record.position||'',tactisch:vals[0],techniek:vals[1],
      snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],
