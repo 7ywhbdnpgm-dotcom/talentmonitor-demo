@@ -1573,18 +1573,20 @@ function showDetail(row){
   });
   // Toon de ontwikkelingshistorie ook wanneer er nog maar één beoordeling is.
   // Zo blijft de sectie 'Ontwikkeling door de jaren heen' altijd vindbaar bij spelers.
-  historyBox.hidden=d.type!=='Speler'||records.length<1;
+  historyBox.hidden=records.length<1;
+  const historyTitle=historyBox.querySelector('.history-head h4');if(historyTitle)historyTitle.textContent=d.type==='Keeper'?'Keeperontwikkeling door de jaren heen':'Ontwikkeling door de jaren heen';
+  window.currentHeadScoutDecisionRow=row;
 
   const decision=document.getElementById('headScoutFinalDecision'),decisionStatus=document.getElementById('headScoutDecisionStatus');
-  const decisionKey='parkyscout_headscout_decision_'+d.name.toLowerCase().replace(/[^a-z0-9]+/g,'_');
+  const decisionKey='parkyscout_headscout_decision_'+String(d.type||'Speler').toLowerCase()+'_'+String(d.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'_')+'_'+String(d.team||'').toLowerCase().replace(/[^a-z0-9]+/g,'_');
   if(decision){
    const existingAdvice=String(d.headAdvice||'').split(' | ').filter(Boolean);
    const inferred=existingAdvice.includes('Talent')?'Talent':existingAdvice.some(v=>v.toLowerCase().includes('potentie'))?'Potentie':existingAdvice.includes('Op niveau')?'Op niveau':existingAdvice.includes('Verder volgen')?'Verder volgen':existingAdvice.includes('Geen vervolg')?'Geen vervolg':'';
    decision.value=localStorage.getItem(decisionKey)||inferred;
    const save=document.getElementById('saveHeadScoutDecision');
    if(save&&!save.dataset.bound){save.dataset.bound='1';save.addEventListener('click',async()=>{
-    const activeRow=document.querySelector('#rows tr.selected')||row;
-    const activeDecisionKey='parkyscout_headscout_decision_'+String(activeRow.dataset.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'_');
+    const activeRow=window.currentHeadScoutDecisionRow||row;
+    const activeDecisionKey='parkyscout_headscout_decision_'+String(activeRow.dataset.type||'Speler').toLowerCase()+'_'+String(activeRow.dataset.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'_')+'_'+String(activeRow.dataset.team||'').toLowerCase().replace(/[^a-z0-9]+/g,'_');
     const value=decision.value,advice=value?[value]:[];
     if(activeRow.dataset.databaseId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'){
      const {error}=await window.parkyscoutSupabase.from('assessments').update({head_scout_advice:advice}).eq('id',activeRow.dataset.databaseId);
