@@ -1472,25 +1472,38 @@ function restoreKeeperAssessments(){
   addKeeperSubmissionRow(data);
  });}catch(error){console.warn('Eerder opgeslagen keeperbeoordelingen konden niet worden geladen',error);}
 }
-document.getElementById('newKeeperForm').addEventListener('submit',function(e){
+document.getElementById('newKeeperForm').addEventListener('submit',async function(e){
  e.preventDefault();
  const form=this,f=new FormData(form),name=String(f.get('name')||'').trim(),team=String(f.get('team')||'').trim(),visitDate=String(f.get('visitDate')||'');
  if(!name||!team||!visitDate){alert('Vul de naam, datum en het team in.');return;}
+ if(!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'||!document.body.dataset.authUserId){alert('De centrale database is niet verbonden. Log opnieuw in. De keeperbeoordeling is niet opgeslagen.');return;}
  const dateObj=new Date(visitDate+'T12:00:00'),year=dateObj.getFullYear(),month=dateObj.getMonth()+1,seasonStart=month>=7?year:year-1,season=seasonStart+'-'+(seasonStart+1);
  const generalKeys=['tactisch','techniek','snelheid','fysiek','mentaliteit'],keeperKeys=['positioning','handling','reflexes','oneOnOne','distribution'];
  const general=generalKeys.map(k=>Number(f.get(k))),specific=keeperKeys.map(k=>Number(f.get(k))),allScores=general.concat(specific),average=allScores.reduce((a,b)=>a+b,0)/allScores.length,final=Number(f.get('final'));
- const advice=f.getAll('advice'),headAdvice='',weapons=f.getAll('weapon');
+ const advice=f.getAll('advice'),weapons=f.getAll('weapon');
  const status=(()=>{if(advice.some(v=>['Top talent','Talent'].includes(v)))return 'Talent';if(advice.includes('Speler met potentie'))return 'Potentie';if(advice.includes('Aanmelden BVO (FC Utrecht)'))return 'Stage';if(advice.includes('Kan hoger niveau aan'))return 'Meer uitdaging';return 'Beoordeeld';})();
- const keeperLabels=['Positiespel','Vangen en balcontrole','Reflexen en reactiesnelheid','1-tegen-1 situaties','Uittrappen en voortzetting'];
- const keeperReport=keeperLabels.map((label,i)=>label+': '+specific[i]+'/4').join(' · ');
- const notes=String(f.get('notes')||'').trim();
- const row=document.createElement('tr');
- Object.assign(row.dataset,{visitDate,season,type:'Keeper',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:String(f.get('scout')||''),name,position:'Keeper',tactisch:general[0],techniek:general[1],snelheid:general[2],fysiek:general[3],mentaliteit:general[4],positioning:specific[0],handling:specific[1],reflexes:specific[2],oneOnOne:specific[3],distribution:specific[4],average:average.toFixed(2),final,status,headAdvice,weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',follow:String(f.get('follow')||''),bio:String(f.get('bio')||''),notes});
- row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
- row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[2].textContent=new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL');row.children[3].textContent=average.toFixed(2).replace('.',',')+' / 4';row.querySelector('.score-main').textContent=final+' / 4';row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
- const tbody=document.getElementById('rows');tbody.prepend(row);row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));persistKeeperAssessment(row);addKeeperSubmissionRow(row.dataset);
- row.hidden=false;row.style.display='';document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));form.reset();closeKeeperForm();showDetail(row);
- document.getElementById('count').textContent=tbody.querySelectorAll('tr:not(.empty-result)').length+' beoordelingen';document.getElementById('playerCard').scrollIntoView({behavior:'smooth',block:'start'});
+ const notes=String(f.get('notes')||'').trim(),scout=String(f.get('scout')||'').trim(),follow=String(f.get('follow')||''),bio=String(f.get('bio')||'');
+ const scores={tactisch:general[0],techniek:general[1],snelheid:general[2],fysiek:general[3],mentaliteit:general[4],positioning:specific[0],handling:specific[1],reflexes:specific[2],oneOnOne:specific[3],distribution:specific[4],average:Number(average.toFixed(2)),final,follow,bio};
+ const button=form.querySelector('button[type="submit"]');if(button){button.disabled=true;button.textContent='Centraal opslaan…';}
+ try{
+  const {data:record,error}=await window.parkyscoutSupabase.from('assessments').insert({
+   assessment_type:'keeper',scout_id:document.body.dataset.authUserId,visit_date:visitDate,season,scores,weapons,
+   scout_advice:advice,head_scout_advice:[],talent_status:status,notes,player_name:name,team_name:team,position:'Keeper'
+  }).select('id').single();
+  if(error)throw error;
+  const row=document.createElement('tr');
+  Object.assign(row.dataset,{databaseId:record.id,visitDate,season,type:'Keeper',age:team.match(/^O\\d+/)?.[0]||'Overig',team,scout,name,position:'Keeper',...scores,average:average.toFixed(2),final,status,headAdvice:'',weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',follow,bio,notes});
+  row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
+  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[2].textContent=new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL');row.children[3].textContent=average.toFixed(2).replace('.',',')+' / 4';row.querySelector('.score-main').textContent=final+' / 4';row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
+  const tbody=document.getElementById('rows');tbody.prepend(row);row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));
+  persistKeeperAssessment(row);addKeeperSubmissionRow(row.dataset);
+  row.hidden=false;row.style.display='';document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));form.reset();closeKeeperForm();showDetail(row);
+  document.getElementById('count').textContent=tbody.querySelectorAll('tr:not(.empty-result)').length+' beoordelingen';document.getElementById('playerCard').scrollIntoView({behavior:'smooth',block:'start'});
+  alert('Keeperbeoordeling centraal opgeslagen. Je kunt deze nu ook op je telefoon bekijken.');
+ }catch(error){
+  console.error('Centrale keeperbeoordeling opslaan mislukt:',error);
+  alert('De keeperbeoordeling is NIET centraal opgeslagen. '+(error.message||'Controleer de verbinding en probeer opnieuw.'));
+ }finally{if(button){button.disabled=false;button.textContent='Verstuur formulier';}}
 });
 restoreKeeperAssessments();
 function openPlayerForm(){const p=document.getElementById('playerEntry');const date=p.querySelector('input[name="visitDate"]');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);p.hidden=false;p.style.display='';p.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -3263,6 +3276,61 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  }
  window.addEventListener('parkyscout:authenticated',loadCentralPlayerAssessments);
  if(clientReady())loadCentralPlayerAssessments();
+})();
+</script>
+<script id="parkyscout-central-keeper-load">
+(function(){
+ let loading=false;
+ const clientReady=()=>window.parkyscoutSupabase&&document.body.dataset.authenticated==='true';
+ function rowData(r,scout){
+  const v=r.scores||{},weapons=Array.isArray(r.weapons)?r.weapons:[],advice=Array.isArray(r.scout_advice)?r.scout_advice:[];
+  return {databaseId:r.id,visitDate:r.visit_date||'',season:r.season||'',type:'Keeper',age:(r.team_name||'').match(/^O\\d+/)?.[0]||'Overig',team:r.team_name||'',scout:scout||'Scout',name:r.player_name||'Onbekende keeper',position:r.position||'Keeper',
+   tactisch:v.tactisch??'',techniek:v.techniek??'',snelheid:v.snelheid??'',fysiek:v.fysiek??'',mentaliteit:v.mentaliteit??'',
+   positioning:v.positioning??'',handling:v.handling??'',reflexes:v.reflexes??'',oneOnOne:v.oneOnOne??'',distribution:v.distribution??'',
+   average:v.average??'',final:v.final??'',follow:v.follow||'',bio:v.bio||'',status:r.talent_status||'Beoordeeld',
+   headAdvice:(Array.isArray(r.head_scout_advice)?r.head_scout_advice:[]).join(' · '),
+   weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',notes:r.notes||''};
+ }
+ function addCentralKeeper(data){
+  const tbody=document.getElementById('rows');if(!tbody)return;
+  const old=[...tbody.querySelectorAll('tr[data-type="Keeper"]')].find(x=>x.dataset.databaseId===data.databaseId||
+   (x.dataset.name===data.name&&x.dataset.team===data.team&&x.dataset.visitDate===data.visitDate&&x.dataset.scout===data.scout));
+  if(old){Object.assign(old.dataset,data);return;}
+  const row=createKeeperDashboardRow(data);tbody.prepend(row);addKeeperSubmissionRow(data);
+ }
+ async function migrateLocalKeepers(client){
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(keeperStorageKey)||'[]');}catch(e){return;}
+  if(!Array.isArray(saved)||!saved.length)return;
+  const uid=document.body.dataset.authUserId,userLabel=(document.getElementById('parkyscoutAuthUser')?.textContent||'').split(' · ')[0].trim();
+  const mine=saved.filter(x=>!x.databaseId&&x.scout&&x.scout===userLabel);if(!mine.length)return;
+  const {data:existing,error}=await client.from('assessments').select('player_name,team_name,visit_date').eq('assessment_type','keeper').eq('scout_id',uid);
+  if(error)throw error;
+  for(const item of mine){
+   if((existing||[]).some(x=>x.player_name===item.name&&x.team_name===item.team&&x.visit_date===item.visitDate))continue;
+   const scores={};['tactisch','techniek','snelheid','fysiek','mentaliteit','positioning','handling','reflexes','oneOnOne','distribution','average','final','follow','bio'].forEach(k=>{if(item[k]!==undefined)scores[k]=item[k];});
+   const weapons=String(item.weapons||'').split(' · ').filter(x=>x&&x!=='Geen wapens geselecteerd'),advice=String(item.advice||'').split(' · ').filter(x=>x&&x!=='Geen advies geselecteerd');
+   const {data:created,error:insertError}=await client.from('assessments').insert({assessment_type:'keeper',scout_id:uid,visit_date:item.visitDate,season:item.season,scores,weapons,scout_advice:advice,head_scout_advice:[],talent_status:item.status||'Beoordeeld',notes:item.notes||'',player_name:item.name,team_name:item.team,position:'Keeper'}).select('id').single();
+   if(insertError)throw insertError;item.databaseId=created.id;
+  }
+  localStorage.setItem(keeperStorageKey,JSON.stringify(saved));
+ }
+ async function loadCentralKeeperAssessments(){
+  if(loading||!clientReady())return;loading=true;
+  try{
+   const client=window.parkyscoutSupabase;await migrateLocalKeepers(client);
+   const {data:records,error}=await client.from('assessments').select('id,scout_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position').eq('assessment_type','keeper').order('created_at',{ascending:false});
+   if(error)throw error;
+   const ids=[...new Set((records||[]).map(x=>x.scout_id).filter(Boolean))];let profiles={};
+   if(ids.length){const p=await client.from('profiles').select('id,display_name').in('id',ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>profiles[x.id]=x.display_name||'');}
+   (records||[]).forEach(record=>addCentralKeeper(rowData(record,profiles[record.scout_id])));
+   if(typeof applyAllFilters==='function')applyAllFilters();
+  }catch(error){
+   console.error('Centrale keeperbeoordelingen ophalen/migreren mislukt:',error);
+   const msg=document.getElementById('parkyscoutAuthMessage');if(msg)msg.textContent='Keeperbeoordelingen konden niet centraal worden geladen: '+(error.message||'Onbekende fout');
+  }finally{loading=false;}
+ }
+ window.addEventListener('parkyscout:authenticated',loadCentralKeeperAssessments);
+ if(clientReady())loadCentralKeeperAssessments();
 })();
 </script>
 <script id="parkyscout-team-backup">
