@@ -897,10 +897,15 @@ function renderHeadAdviceChoices(values){
  done.addEventListener('click',()=>{const current=Array.from(options.querySelectorAll('input:checked')).map(x=>x.value);updateHeadScoutAdvice(current);chips.innerHTML='';if(!current.length){const empty=document.createElement('span');empty.className='head-advice-empty';empty.textContent='Nog geen definitief oordeel';chips.appendChild(empty);}current.forEach(value=>{const chip=document.createElement('span');chip.className='head-advice-chip';chip.textContent=value;chips.appendChild(chip);});options.style.display='none';edit.style.display='inline-flex';done.style.display='none';});
  controls.append(edit,done);host.append(controls,options);
 }
-function updateHeadScoutAdvice(values){
+async function updateHeadScoutAdvice(values){
  if(document.body.dataset.activePage!=='reviews')return;
  const row=document.querySelector('#rows tr.selected');if(!row)return;
  const clean=[...new Set((Array.isArray(values)?values:[values]).filter(Boolean))];
+ // Centrale beoordelingen moeten het hoofdscoutadvies ook op andere apparaten bewaren.
+ if(row.dataset.databaseId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'){
+  const {error}=await window.parkyscoutSupabase.from('assessments').update({head_scout_advice:clean}).eq('id',row.dataset.databaseId);
+  if(error){console.error('Hoofdscoutadvies centraal opslaan mislukt:',error);const msg=document.getElementById('parkyscoutAuthMessage');if(msg)msg.textContent='Hoofdscoutadvies niet opgeslagen: '+(error.message||'controleer de toegang');return;}
+ }
  const encoded=clean.join(' | ');row.dataset.headAdvice=encoded;
  let cell=row.querySelector('.head-advice-cell');
  if(!cell){cell=document.createElement('td');cell.className='head-advice-cell';row.insertBefore(cell,row.lastElementChild);}
@@ -2270,7 +2275,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   });
   updateOverall();
  }
- save.addEventListener('click',()=>{
+ save.addEventListener('click',async()=>{
   const data={},oldProgress=readProgress();
   grid.querySelectorAll('.dev-point').forEach(card=>{
    const category=card.dataset.devCategory,existing=readChoices()[category]||[];
@@ -3227,7 +3232,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
      playerId:record.player_id||'',position:record.position||'',tactisch:vals[0],techniek:vals[1],
      snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],
      average:avg.toFixed(2),final,status,
-     headAdvice:headAdvice.join(' · '),
+     headAdvice:headAdvice.join(' | '),
      weapons:weapons.join(' · ')||'Geen wapens geselecteerd',
      advice:advice.join(' · ')||'Geen advies geselecteerd',
      notes:record.notes||'',
@@ -3288,7 +3293,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    tactisch:v.tactisch??'',techniek:v.techniek??'',snelheid:v.snelheid??'',fysiek:v.fysiek??'',mentaliteit:v.mentaliteit??'',
    positioning:v.positioning??'',handling:v.handling??'',reflexes:v.reflexes??'',oneOnOne:v.oneOnOne??'',distribution:v.distribution??'',
    average:v.average??'',final:v.final??'',follow:v.follow||'',bio:v.bio||'',status:r.talent_status||'Beoordeeld',
-   headAdvice:(Array.isArray(r.head_scout_advice)?r.head_scout_advice:[]).join(' · '),
+   headAdvice:(Array.isArray(r.head_scout_advice)?r.head_scout_advice:[]).join(' | '),
    weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',notes:r.notes||''};
  }
  function addCentralKeeper(data){
