@@ -1523,7 +1523,7 @@ function showDetail(row){
  // Hoofdscout kan de bestaande groene radarstippen slepen; elke stap wordt afgerond op 0,2.
  // De SVG en de bestaande lay-out blijven ongewijzigd.
  if(dots&&row.dataset.databaseId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'&&
-    document.body.dataset.authRole==='head_scout'){
+    document.body.dataset.authRole==='head_scout'&&document.body.dataset.activePage==='reviews'){
   const circles=[...dots.querySelectorAll('circle')];
   circles.forEach((circle,index)=>{
    circle.style.cursor='ns-resize';circle.setAttribute('tabindex','0');
@@ -1578,24 +1578,47 @@ function showDetail(row){
     row.dataset.average=average.toFixed(2);
    }catch(error){row.dataset[key]=String(previous);console.error('Aangepaste score kon niet centraal worden opgeslagen:',error);alert('De aangepaste score is niet opgeslagen. '+(error.message||''));showDetail(row);}
   };
-  circles.forEach((circle,index)=>circle.addEventListener('pointerdown',event=>{
-   if(event.button!==0)return;dragging=index;circle.setPointerCapture?.(event.pointerId);event.preventDefault();
-  }));
+  circles.forEach((circle,index)=>{
+   circle.style.cursor='grab';
+   circle.style.pointerEvents='all';
+   circle.style.touchAction='none';
+   circle.addEventListener('pointerdown',event=>{
+    if(event.button!==0)return;
+    dragging=index;
+    pendingValue=Number(row.dataset[keys[index]])||1;
+    svg.setPointerCapture?.(event.pointerId);
+    circle.style.cursor='grabbing';
+    event.preventDefault();
+   });
+  });
+  const finishRadarDrag=async()=>{
+   if(dragging<0)return;
+   const index=dragging;
+   dragging=-1;
+   circles.forEach(circle=>circle.style.cursor='grab');
+   const next=Number(pendingValue??row.dataset[keys[index]])||1;
+   pendingValue=null;
+   await updateRadarScore(index,next);
+  };
   svg.addEventListener('pointermove',event=>{
    if(dragging<0)return;
+   const matrix=svg.getScreenCTM();
+   if(!matrix)return;
    point.x=event.clientX;point.y=event.clientY;
-   const local=point.matrixTransform(svg.getScreenCTM().inverse());
+   const local=point.matrixTransform(matrix.inverse());
    const angle=(-90+dragging*72)*Math.PI/180;
    const projected=((local.x-cx)*Math.cos(angle)+(local.y-cy)*Math.sin(angle))/r*4;
    const next=Math.max(1,Math.min(4,Math.round(projected*5)/5));
-   const active=[...dots.querySelectorAll('circle')][dragging];if(active){const rr=r*(next/4);active.setAttribute('cx',(cx+rr*Math.cos(angle)).toFixed(1));active.setAttribute('cy',(cy+rr*Math.sin(angle)).toFixed(1));}
+   const active=circles[dragging];
+   if(active){
+    const rr=r*(next/4);
+    active.setAttribute('cx',(cx+rr*Math.cos(angle)).toFixed(1));
+    active.setAttribute('cy',(cy+rr*Math.sin(angle)).toFixed(1));
+   }
    pendingValue=next;
   });
-  svg.addEventListener('pointerup',async()=>{
-   if(dragging<0)return;const index=dragging;dragging=-1;
-   const next=Number(pendingValue??row.dataset[keys[index]])||1;pendingValue=null;
-   await updateRadarScore(index,next);
-  });
+  svg.addEventListener('pointerup',finishRadarDrag);
+  svg.addEventListener('pointercancel',finishRadarDrag);
  }
  const labels=document.getElementById('pcRadarValues');
  if(labels) labels.innerHTML=radarVals.map((v,i)=>{const a=(-90+i*72)*Math.PI/180;const rr=r*(v/4);let x=cx+rr*Math.cos(a)*.82;const y=cy+rr*Math.sin(a)*.82;if(i===1)x-=52;if(i===4)x+=58;return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle">'+v+'</text>';}).join('');
