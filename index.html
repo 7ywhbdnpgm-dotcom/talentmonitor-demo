@@ -3195,6 +3195,15 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   loading=true;
   try{
    const client=window.parkyscoutSupabase;
+   let legacyHeadAdvice={};try{legacyHeadAdvice=JSON.parse(localStorage.getItem('parkhoutHeadScoutAdvice')||'{}')||{};}catch(e){}
+   const restoreLegacyHeadAdvice=record=>{
+    const current=Array.isArray(record.head_scout_advice)?record.head_scout_advice:[];if(current.length)return current;
+    const key=(record.player_name||'')+'|'+(record.team_name||'');
+    let restored=Array.isArray(legacyHeadAdvice[key])?legacyHeadAdvice[key]:[];
+    if(!restored.length){const decisionKey='parkyscout_headscout_decision_'+String(record.player_name||'').toLowerCase().replace(/[^a-z0-9]+/g,'_');const decision=localStorage.getItem(decisionKey)||'';if(decision)restored=[decision];}
+    if(restored.length&&record.id){client.from('assessments').update({head_scout_advice:restored}).eq('id',record.id).then(({error})=>{if(error)console.error('Bestaand hoofdscoutadvies migreren mislukt:',error);});record.head_scout_advice=restored;}
+    return restored;
+   };
    const {data:records,error}=await client.from('assessments')
     .select('id,player_id,scout_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position,created_at')
     .eq('assessment_type','player')
@@ -3219,7 +3228,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     const scout=profiles[record.scout_id]||'Scout';
     const weapons=Array.isArray(record.weapons)?record.weapons:[];
     const advice=Array.isArray(record.scout_advice)?record.scout_advice:[];
-    const headAdvice=Array.isArray(record.head_scout_advice)?record.head_scout_advice:[];
+    const headAdvice=restoreLegacyHeadAdvice(record);
     const vals=['tactisch','techniek','snelheid','fysiek','mentaliteit'].map(k=>Number(scores[k])||0);
     const avg=Number(scores.average)||vals.reduce((a,b)=>a+b,0)/5;
     const final=Number(scores.final)||0;
