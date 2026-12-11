@@ -1533,11 +1533,29 @@ function createStaffSubmissionRow(data){
  const pill=tr.querySelector('.pill');pill.textContent=status;pill.className='pill '+(status==='Positief'?'staff-positive':'staff-negative');body.prepend(tr);
 }
 function addStaffAssessment(data){
- data.type='Staf';data.status=data.status||classifyStaffAssessment(data);
+ data.type='Staf';data.status=data.followUpStatus==='Resolved'?'Besproken en opgelost':(data.status||classifyStaffAssessment(data));
+ const sameRecord=r=>r.dataset.name===(data.staffName||'')&&r.dataset.team===(data.team||'')&&r.dataset.visitDate===(data.visitDate||'')&&r.dataset.scout===(data.scout||'');
+ const applyCanonical=(row)=>{
+  if(data.databaseId)row.dataset.databaseId=data.databaseId;
+  row.dataset.followUpStatus=data.followUpStatus||'Open';
+  row.dataset.status=data.status;row.dataset.headAdvice=data.status;
+  ['attitude','positiveCoaching','playerInteraction','tcFollowUp','notes','season'].forEach(k=>{if(data[k]!==undefined)row.dataset[k]=data[k]||'';});
+  row.dataset.search=[data.staffName,data.team,data.scout,'staf',data.status].join(' ').toLowerCase();
+  const label=row.querySelector('.staff-status-label');if(label){label.textContent=data.status;label.className='staff-status-label '+(data.status==='Negatief'?'staff-negative staff-negative-pulse':'staff-positive');}
+  const pill=row.querySelector('.pill');if(pill){pill.textContent=data.status;pill.className='pill '+(data.status==='Negatief'?'staff-negative staff-negative-pulse':'staff-positive');}
+ };
  const tbody=document.getElementById('rows');
- const duplicate=[...tbody.querySelectorAll('tr[data-type="Staf"]')].some(r=>r.dataset.name===(data.staffName||'')&&r.dataset.team===(data.team||'')&&r.dataset.visitDate===(data.visitDate||'')&&r.dataset.scout===(data.scout||''));
- if(!duplicate)tbody.prepend(createStaffDashboardRow(data));
- createStaffSubmissionRow(data);
+ const existing=[...tbody.querySelectorAll('tr[data-type="Staf"]')].find(sameRecord);
+ if(existing)applyCanonical(existing);else tbody.prepend(createStaffDashboardRow(data));
+ const submissions=document.getElementById('submissionRows');
+ const existingSubmission=[...submissions.querySelectorAll('tr[data-type="Staf"]')].find(sameRecord);
+ if(existingSubmission){
+  if(data.databaseId)existingSubmission.dataset.databaseId=data.databaseId;
+  existingSubmission.dataset.followUpStatus=data.followUpStatus||'Open';
+  existingSubmission.dataset.status=data.status;
+  existingSubmission.dataset.search=[data.staffName,data.team,data.scout,'staf',data.status].join(' ').toLowerCase();
+  const pill=existingSubmission.querySelector('.pill');if(pill){pill.textContent=data.status;pill.className='pill '+(data.status==='Negatief'?'staff-negative staff-negative-pulse':'staff-positive');}
+ }else createStaffSubmissionRow(data);
 }
 function restoreStafAssessments(){
  try{const saved=JSON.parse(localStorage.getItem(stafStorageKey)||'[]');if(Array.isArray(saved))saved.forEach(addStaffAssessment);}catch(error){console.warn('Stafbeoordelingen konden niet worden hersteld',error);}
