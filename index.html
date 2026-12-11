@@ -1274,6 +1274,75 @@ function showDetail(row){
  if(shape) shape.setAttribute('points',radarPts.join(' '));
  const dots=document.getElementById('pcRadarDots');
  if(dots) dots.innerHTML=radarPts.map(pt=>{const [x,y]=pt.split(',');return '<circle cx="'+x+'" cy="'+y+'" r="6"/>';}).join('');
+ // Hoofdscout kan de bestaande groene radarstippen slepen; elke stap wordt afgerond op 0,2.
+ // De SVG en de bestaande lay-out blijven ongewijzigd.
+ if(dots&&row.dataset.databaseId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'&&
+    (document.body.dataset.role==='head_scout'||document.body.dataset.userRole==='head_scout')){
+  const circles=[...dots.querySelectorAll('circle')];
+  circles.forEach((circle,index)=>{
+   circle.style.cursor='ns-resize';circle.setAttribute('tabindex','0');
+   circle.setAttribute('aria-label','Pas '+keys[index]+' aan met stappen van 0,2');
+   circle.addEventListener('keydown',async event=>{
+    if(event.key!=='ArrowUp'&&event.key!=='ArrowDown')return;
+    event.preventDefault();
+    const delta=event.key==='ArrowUp'?.2:-.2;
+    await updateRadarScore(index,Math.max(1,Math.min(4,Math.round((Number(row.dataset[keys[index]])+delta)*5)/5)));
+   });
+  });
+  const svg=dots.ownerSVGElement;
+  let dragging=-1;
+  const point=svg.createSVGPoint();
+  const updateRadarScore=async(index,nextValue)=>{
+   const key=keys[index],updated=Number(nextValue.toFixed(1));
+   const previous=Number(row.dataset[key])||1;
+   if(updated===previous)return;
+   row.dataset[key]=String(updated);
+   const values=keys.map(k=>Number(row.dataset[k])||1);
+   const average=values.reduce((sum,value)=>sum+value,0)/values.length;
+   row.dataset.average=average.toFixed(2);
+   const pts=values.map((value,i)=>{const a=(-90+i*72)*Math.PI/180,rr=r*(value/4);return (cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1);});
+   if(shape)shape.setAttribute('points',pts.join(' '));
+   dots.innerHTML=pts.map(pt=>{const [x,y]=pt.split(',');return '<circle cx="'+x+'" cy="'+y+'" r="6" style="cursor:ns-resize"/>';}).join('');
+   const labelNodes=document.getElementById('pcRadarValues');
+   if(labelNodes)labelNodes.innerHTML=values.map((v,i)=>{const a=(-90+i*72)*Math.PI/180,rr=r*(v/4),x=cx+rr*Math.cos(a)*.82,y=cy+rr*Math.sin(a)*.82;return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle">'+v.toFixed(1).replace('.',',')+'</text>';}).join('');
+   setText('pcAverage',average.toFixed(2).replace('.',','));
+   setText('selectedAverage',average.toFixed(2).replace('.',',')+' / 4');
+   const metricNames=['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'];
+   metricNames.forEach((name,i)=>{const val=values[i],score=document.getElementById('metric'+name),bar=document.getElementById('bar'+name);if(score)score.textContent=val.toFixed(1)+' / 4';if(bar)bar.style.width=(val/4*100)+'%';});
+   const psMapScore=value=>value<=2?60+(value-1)*20:value<=3?80+(value-2)*10:90+(value-3)*5;
+   const psValues=values.map(psMapScore),psAvg=Math.round(psValues.reduce((a,b)=>a+b,0)/psValues.length);
+   setText('psAverage',psAvg);setText('psStatus',psAvg>=95?'TALENT++':psAvg>=90?'TALENT':psAvg>=85?'POTENTIEEL':psAvg>=75?'OP NIVEAU':'ONDER NIVEAU');
+   setText('psStars','★'.repeat(psAvg>=90?4:psAvg>=81?3:psAvg>=71?2:psAvg>=60?1:0));
+   ['Snelheid','Techniek','Tactisch','Fysiek','Mentaliteit'].forEach((name,i)=>{const score=document.getElementById('ps'+name),bar=document.getElementById('psBar'+name);if(score)score.textContent=Math.round(psValues[i]);if(bar)bar.style.width=psValues[i]+'%';});
+   const rowAverage=row.querySelector('td:nth-child(4)');if(rowAverage)rowAverage.textContent=average.toFixed(2).replace('.',',')+' / 4';
+   try{
+    const {data:record,error:readError}=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',row.dataset.databaseId).single();
+    if(readError)throw readError;
+    const scores={...(record?.scores||{})};keys.forEach(k=>scores[k]=values[keys.indexOf(k)]);scores.average=Number(average.toFixed(2));
+    const {error}=await window.parkyscoutSupabase.from('assessments').update({scores}).eq('id',row.dataset.databaseId);
+    if(error)throw error;
+    row.dataset.average=average.toFixed(2);
+   }catch(error){row.dataset[key]=String(previous);console.error('Aangepaste score kon niet centraal worden opgeslagen:',error);alert('De aangepaste score is niet opgeslagen. '+(error.message||''));showDetail(row);}
+  };
+  circles.forEach((circle,index)=>circle.addEventListener('pointerdown',event=>{
+   if(event.button!==0)return;dragging=index;circle.setPointerCapture?.(event.pointerId);event.preventDefault();
+  }));
+  svg.addEventListener('pointermove',event=>{
+   if(dragging<0)return;
+   point.x=event.clientX;point.y=event.clientY;
+   const local=point.matrixTransform(svg.getScreenCTM().inverse());
+   const angle=(-90+dragging*72)*Math.PI/180;
+   const projected=((local.x-cx)*Math.cos(angle)+(local.y-cy)*Math.sin(angle))/r*4;
+   const next=Math.max(1,Math.min(4,Math.round(projected*5)/5));
+   const active=[...dots.querySelectorAll('circle')][dragging];if(active){const rr=r*(next/4);active.setAttribute('cx',(cx+rr*Math.cos(angle)).toFixed(1));active.setAttribute('cy',(cy+rr*Math.sin(angle)).toFixed(1));}
+   row.dataset[keys[dragging]]=String(next);
+  });
+  svg.addEventListener('pointerup',async()=>{
+   if(dragging<0)return;const index=dragging;dragging=-1;
+   const next=Number(row.dataset[keys[index]])||1;
+   await updateRadarScore(index,next);
+  });
+ }
  const labels=document.getElementById('pcRadarValues');
  if(labels) labels.innerHTML=radarVals.map((v,i)=>{const a=(-90+i*72)*Math.PI/180;const rr=r*(v/4);const x=cx+rr*Math.cos(a)*.82;const y=cy+rr*Math.sin(a)*.82;return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle">'+v+'</text>';}).join('');
  setText('pcAverage',String(d.average||'0').replace('.',','));
