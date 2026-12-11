@@ -2991,7 +2991,8 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    const tbody=document.getElementById('submissionRows');
    if(!tbody)return;
    (records||[]).forEach(r=>{
-    if(tbody.querySelector('[data-team-entry-id="'+r.id+'"]'))return;
+    // Altijd beide overzichten aanvullen. addSubmissionRow voorkomt zelf
+    // dubbele regels afzonderlijk in de inzendhistorie en de hoofdbeoordelingen.
     const scout=r.scout_name||names[r.scout_id]||'Scout';
     const item={id:r.id,team:r.team_name,visitDate:r.visit_date,scout,assessment:r.assessment_type,
      footballQuality:r.football_quality||'',teamBalance:r.team_balance||'',
