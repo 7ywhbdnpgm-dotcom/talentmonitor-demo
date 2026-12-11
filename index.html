@@ -1600,7 +1600,8 @@ function enforceTalentDevelopmentFilter(){
   const rawAdvice=String(row.getAttribute('data-head-advice')||row.dataset.headAdvice||'').trim();
   const isKeeper=row.dataset.type==='Keeper';
   const hasPlayerTalent=row.dataset.type==='Speler'&&rawAdvice.split(' | ').some(value=>allowed.has(value.trim().toLocaleLowerCase('nl-NL')));
-  const show=selectedType==='Keeper'?isKeeper:(selectedType==='Speler'?hasPlayerTalent:(selectedType==='Alle'?(hasPlayerTalent||isKeeper):false));
+  const included=String(row.dataset.developmentIncluded||'false')==='true';
+  const show=included&&(selectedType==='Keeper'?isKeeper:(selectedType==='Speler'?hasPlayerTalent:(selectedType==='Alle'?(hasPlayerTalent||isKeeper):false)));
   let displayCell=row.querySelector('.head-advice-cell');
   if(!displayCell)displayCell=row.lastElementChild;
   if(displayCell){
