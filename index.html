@@ -701,7 +701,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 <label class="wide-label">Opmerkingen / verslag<textarea name="notes" rows="3" placeholder="Bijzonderheden, sterke punten en ontwikkelpunten"></textarea></label>
 <div class="entry-actions"><button class="save-entry" type="submit">Verstuur formulier</button></div><p class="entry-note">Prototype-invoer: gegevens worden in het dashboard getoond. Databasekoppeling volgt later.</p></form></section>
 <section class="lower">
-<div class="panel"><div class="panelhead"><h3 id="reviewListTitle">Beoordelingen</h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Toon volledige lijst</button></div></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h3 id="reviewListTitle">Beoordelingen</h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Toon volledige lijst</button></div></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th>Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Beoordelingsdossier</h3><div class="selected-identity"><strong id="selectedPlayerTitle">Selecteer een speler</strong><span id="selectedPlayerType">Selecteer een beoordeling</span></div><button type="button" class="mobile-back" id="mobileBack">← Terug naar namen</button></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
@@ -1512,7 +1512,17 @@ function applyAllFilters(){
    (scout==='Alle'||r.dataset.scout===scout) &&
    (r.dataset.season===season||(q&&historyNameSet.has(r.dataset.name))) &&
    (!q||((r.dataset.search||[r.dataset.name,r.dataset.team,r.dataset.scout].join(' ')).toLowerCase().includes(q)));
- const playerRows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];
+ const overviewHead=document.querySelector('.lower>.panel:first-child thead tr');
+  if(overviewHead&&!overviewHead.querySelector('[data-development-column]')){const th=document.createElement('th');th.dataset.developmentColumn='true';th.textContent='Neemt deel aan ontwikkeling en Talentmonitor';overviewHead.appendChild(th);}
+  document.querySelectorAll('#rows tr:not(.empty-result)').forEach(r=>{
+   let cell=r.querySelector('[data-development-status]');
+   if(!cell){cell=document.createElement('td');cell.dataset.developmentStatus='true';r.appendChild(cell);}
+   const applicable=['Speler','Keeper'].includes(r.dataset.type);
+   const yes=String(r.dataset.developmentIncluded||'false')==='true';
+   cell.textContent=applicable?(yes?'Ja':'Nee'):'—';
+   cell.className=applicable?(yes?'development-status-yes':'development-status-no'):'development-status-na';
+  });
+  const playerRows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];
  let playerCount=0;
  playerRows.forEach(r=>{const ok=matches(r);r.hidden=!ok;r.style.display=ok?'':'none';if(ok)playerCount++;});
  // Sorteer de beoordelingen automatisch op leeftijdscategorie: O8, O9, O10 ... O19.
@@ -3839,6 +3849,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
 #talentMonitorSelection label{margin:0;color:#10294d;font-size:12px;font-weight:900;text-transform:none}
 #talentMonitorSelection select{max-width:330px;min-width:245px;border:2px solid #1455a3;font-weight:800}
 #talentMonitorSelectionStatus{font-size:11px;color:#52657e;min-width:100px}
+ #rows td[data-development-status]{font-weight:800;white-space:nowrap}#rows .development-status-yes{color:#087443}#rows .development-status-no{color:#9a5a12}#rows .development-status-na{color:#718096}
 
 /* Compacte statusbadge voor lange stafopvolgingstekst in beoordelingsoverzicht */
 #rows tr[data-type="Staf"] .staff-status-label,
