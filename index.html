@@ -1038,15 +1038,30 @@ function showDetail(row){
   panel.innerHTML='<button type="button" class="dossier-back dossier-back-red" data-close-dossier>← Terug naar formulieren</button><div class="staff-detail-heading"><div><small>SV PARKHOUT · STAFBEOORDELING</small><h3>'+esc(d.name)+'</h3><p>'+esc(d.team)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+'</p></div>'+(status?'<span class="pill '+(isNegative?'staff-negative':'staff-positive')+'">'+esc(status)+'</span>':'')+'</div>'+(isNegative?'<div class="staff-danger-banner"><strong>NEGATIEF - GEVAAR</strong><span>Deze stafbeoordeling vraagt om directe aandacht en opvolging.</span></div>':'')+(fields?'<div class="staff-detail-grid">'+fields+'</div>':'')+'<div class="staff-detail-notes"><h4>Opmerkingen / onderbouwing</h4><p>'+esc(notes||'Geen opmerkingen ingevuld')+'</p></div><button type="button" class="staff-save-image" id="saveStaffAssessmentImage">Foto opslaan / delen</button>';
   const saveImageButton=panel.querySelector('#saveStaffAssessmentImage');
   if(saveImageButton)saveImageButton.addEventListener('click',async()=>{
-   const lines=[['SV PARKHOUT · STAFBEOORDELING',true],['Naam: '+(d.name||'—')],['Team: '+(d.team||'—')],['Datum: '+(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—')],['Status: '+(status||'—')],...(isNegative?[['NEGATIEF - GEVAAR',true],['Directe aandacht en opvolging vereist.']]:[]),[''],['HOUDING EN GEDRAG'],[d.attitude||'Niet ingevuld'],['POSITIEF COACHEN'],[d.positiveCoaching||'Niet ingevuld'],['OMGANG MET SPELERS'],[d.playerInteraction||'Niet ingevuld'],['OPVOLGING DOOR TC'],[d.tcFollowUp||'Niet ingevuld'],['OPMERKINGEN / ONDERBOUWING'],[notes||'Geen opmerkingen ingevuld'],[''],['SV PARKHOUT · ONTDEKKEN · ONTWIKKELEN · DOORGROEIEN']];
-   const escXml=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&apos;');
-   const wrapped=[];lines.forEach(([value,heading])=>{const words=String(value||'').split(/\s+/);let line='';words.forEach(word=>{if((line+' '+word).trim().length>62&&line){wrapped.push({text:line,heading});line=word;}else line=(line+' '+word).trim();});if(line)wrapped.push({text:line,heading});});
-   const height=150+wrapped.length*30;let y=56;const textSvg=wrapped.map(item=>{const out='<text x="58" y="'+(y+=30)+'" font-family="Arial,sans-serif" font-size="'+(item.heading?20:17)+'" font-weight="'+(item.heading?700:400)+'" fill="'+(item.heading?'#10294d':'#26384f')+'">'+escXml(item.text)+'</text>';return out;}).join('');
-   const warning=isNegative?'<rect x="36" y="100" width="828" height="58" rx="12" fill="#b42332"/><text x="58" y="137" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#ffffff">NEGATIEF - GEVAAR</text>':'';
-   const shift=isNegative?78:0;const adjusted=textSvg.replace(/y="(\d+)"/g,(_,v)=>'y="'+(Number(v)+shift)+'"');
-   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="900" height="'+(height+shift)+'" viewBox="0 0 900 '+(height+shift)+'"><rect width="900" height="100%" fill="#f3f6fb"/><rect x="24" y="24" width="852" height="'+(height+shift-48)+'" rx="22" fill="#ffffff" stroke="#d7e1ef" stroke-width="2"/><rect x="24" y="24" width="852" height="86" rx="22" fill="#0b3470"/><text x="58" y="78" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#ffffff">SV PARKHOUT · STAFBEOORDELING</text>'+warning+adjusted+'</svg>';
-   try{const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=1800;canvas.height=(height+shift)*2;const ctx=canvas.getContext('2d');ctx.scale(2,2);ctx.drawImage(img,0,0,900,height+shift);URL.revokeObjectURL(url);canvas.toBlob(png=>{if(!png){alert('De afbeelding kon niet worden gemaakt.');return;}const link=document.createElement('a');link.href=URL.createObjectURL(png);link.download='SV-Parkhout-Stafbeoordeling-'+(d.name||'').replace(/[^a-z0-9]+/gi,'-')+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);},'image/png');};img.onerror=()=>{URL.revokeObjectURL(url);alert('De afbeelding kon niet worden gemaakt in deze browser.');};img.src=url;}catch(error){console.error(error);alert('Opslaan als afbeelding is niet gelukt.');}
-  });
+   saveImageButton.disabled=true;saveImageButton.textContent='Afbeelding maken…';
+   try{
+    if(!window.html2canvas){
+     await new Promise((resolve,reject)=>{
+      const existing=document.querySelector('script[data-html2canvas]');
+      if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return;}
+      const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';script.dataset.html2canvas='true';script.onload=resolve;script.onerror=()=>reject(new Error('De afbeeldingsfunctie kon niet worden geladen.'));document.head.appendChild(script);
+     });
+    }
+    const canvas=await window.html2canvas(panel,{backgroundColor:'#ffffff',scale:2,useCORS:true,logging:false,windowWidth:Math.max(document.documentElement.clientWidth,panel.scrollWidth),onclone:doc=>{
+     const cloned=doc.getElementById('staffDetailPanel');if(cloned){cloned.style.margin='0';cloned.style.width=panel.scrollWidth+'px';const button=cloned.querySelector('#saveStaffAssessmentImage');if(button)button.style.display='none';}
+    }});
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob)throw new Error('De afbeelding kon niet worden gemaakt.');
+    const fileName='SV-Parkhout-Stafbeoordeling-'+(d.name||'').replace(/[^a-z0-9]+/gi,'-')+'.png';
+    const file=new File([blob],fileName,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+     await navigator.share({files:[file],title:'SV Parkhout · Stafbeoordeling'});
+    }else{
+     const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=fileName;link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+    }
+   }catch(error){console.error('Stafbeoordeling als afbeelding opslaan mislukt:',error);alert(error.message||'De afbeelding kon niet worden opgeslagen.');}
+   finally{saveImageButton.disabled=false;saveImageButton.textContent='Foto opslaan / delen';}
+  });;
   // Stafbeoordeling gebruikt geen spelersdashboard: verberg alle andere directe onderdelen.
   Array.from(host.children).forEach(child=>{
    if(child!==panel){child.hidden=true;child.style.setProperty('display','none','important');}
