@@ -696,6 +696,16 @@ body[data-active-page="reviews"] #playerCard .pc-next{border-radius:12px}
  color:#10294d!important;
 }
 </style>
+<style id="talent-recognition-page-style">
+.talent-recognition-page{max-width:1180px;margin:0 auto 28px;padding:0 14px;color:#10294d}
+.talent-recognition-page .talent-recognition-intro{margin:0 0 16px}
+.talent-recognition-note,.talent-recognition-panel{padding:18px 20px;margin:0 0 14px;border:1px solid #dce5f0;border-radius:14px;background:#fff;box-shadow:0 5px 18px rgba(11,40,82,.05)}
+.talent-recognition-note{border-left:6px solid #c9233a;background:#f7faff}
+.talent-recognition-note strong,.talent-recognition-panel h3{display:block;margin:0 0 7px;color:#123b70;font-size:17px}
+.talent-recognition-note p,.talent-recognition-panel p{margin:0;color:#43556e;font-size:14px;line-height:1.55}
+.talent-recognition-empty{margin-top:14px;padding:14px;border-radius:10px;background:#edf3fb;color:#123b70;font-size:13px;font-weight:700}
+@media(max-width:650px){.talent-recognition-page{padding:0 9px}.talent-recognition-note,.talent-recognition-panel{padding:15px}}
+</style>
 </head>
 <body>
 
@@ -749,6 +759,11 @@ body[data-active-page="reviews"] #playerCard .pc-next{border-radius:12px}
 <section id="informationPage" class="home-placeholder" hidden><h2>Informatie</h2><p>Hier komen de scoutingprocedures, afspraken en werkwijze van SV Parkhout.</p></section>
 <section id="handoutsPage" class="home-placeholder" hidden><h2>Hand-outs</h2><p>Hier komen de handleidingen, PDF's en praktische documenten voor scouts.</p></section>
 <section id="youthpolicyPage" class="home-placeholder" hidden><h2>Jeugdbeleid SV Parkhout</h2><p>Hier komen de visie, het opleidingsbeleid en het selectiebeleid.</p></section>
+<section id="talentRecognitionPage" class="talent-recognition-page" hidden>
+ <div class="intro talent-recognition-intro"><div><h2>Talentherkenning</h2><p>Een afzonderlijke analyse op basis van de beoordelingen uit het Totaaloverzicht.</p></div><span class="demo">● Head Scout · Analyse</span></div>
+ <div class="talent-recognition-note"><strong>Van signalering naar jouw beoordeling</strong><p>Dit onderdeel haalt zijn gegevens uit het Totaaloverzicht. Het geeft signalen en suggesties; het kent nooit zelfstandig een talentstatus toe en wijzigt geen beoordelingen.</p></div>
+ <div class="talent-recognition-panel"><h3>Talent- en ontwikkelsignalen</h3><p>De analysecriteria en signalen worden hier apart weergegeven. Het Totaaloverzicht blijft de centrale bron en de bestaande beoordelingen blijven leidend.</p><div class="talent-recognition-empty">Er worden geen aparte spelersgegevens opgeslagen in dit onderdeel.</div></div>
+</section>
 <div class="intro"><div><h2>SV Parkhout Talentmonitor Totaaloverzicht</h2><p>Centraal overzicht van beoordelingen, ontwikkeling en voortgang.</p></div><span class="demo">● Testomgeving · klaar voor nieuwe formulieren</span></div>
 <section class="filters">
 <div><label>Seizoen</label><select id="period" onchange="applyAllFilters()"><option value="2026-2027" selected>2026-2027</option><option value="2027-2028">2027-2028</option></select></div>
@@ -1044,7 +1059,7 @@ body[data-active-page="reviews"] #playerCard .pc-next{border-radius:12px}
 
 <p class="notice">Testomgeving: er zijn nog geen beoordelingen ingevoerd. Nieuwe formulieren verschijnen in de overzichten zodra ze zijn aangemaakt.</p>
 </main>
-<nav class="bottom app-nav"><a href="#start" data-page="home"><b>⌂</b>Start</a><a href="#scoutformulieren" data-page="forms"><b>＋</b>Scoutformulieren</a><a href="#dashboard" data-page="dashboard"><b>▦</b>Dashboard</a><a href="#beoordelingen" data-page="reviews"><b>◎</b>Beoordelingen</a><a href="#talentontwikkeling" data-page="development"><b>◉</b>Talentontwikkeling</a></nav>
+<nav class="bottom app-nav"><a href="#start" data-page="home"><b>⌂</b>Start</a><a href="#scoutformulieren" data-page="forms"><b>＋</b>Scoutformulieren</a><a href="#dashboard" data-page="dashboard"><b>▦</b>Dashboard</a><a href="#beoordelingen" data-page="reviews"><b>◎</b>Beoordelingen</a><a href="#talentontwikkeling" data-page="development"><b>◉</b>Talentontwikkeling</a><a href="#talentherkenning" data-page="talentrecognition"><b>✧</b>Talentherkenning</a></nav>
 <script>
 
 /* Desktopweergave handmatig omschakelen naar de compacte telefoonindeling */
@@ -2437,7 +2452,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   if(reviewTable&&page==='reviews'){reviewTable.classList.add('review-list-collapsed');if(reviewToggle){reviewToggle.textContent='Toon volledige lijst';reviewToggle.setAttribute('aria-expanded','false');}}
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
-  set(homeScreen,page==='home');set(homeBackBar,page!=='home');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');
+  set(homeScreen,page==='home');set(homeBackBar,page!=='home');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');set(document.getElementById('talentRecognitionPage'),page==='talentrecognition');
   set(intro,page==='dashboard'||page==='reviews');
   const introTitle=intro?.querySelector('h2');if(introTitle)introTitle.textContent=page==='dashboard'?'SV Parkhout Talentmonitor Dashboard':'SV Parkhout Talentmonitor Totaaloverzicht';set(teamMonitor,false);set(filters,['dashboard','reviews','development'].includes(page));filters?.classList.toggle('dashboard-season-only',page==='dashboard');filters?.classList.toggle('reviews-original-filters',page==='reviews');set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['reviews','development'].includes(page),'grid');set(listPanel,['reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
