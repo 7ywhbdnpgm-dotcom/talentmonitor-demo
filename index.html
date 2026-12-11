@@ -2012,6 +2012,9 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   if(typeof applyAllFilters==='function')applyAllFilters();
   document.getElementById('teamMonitor').scrollIntoView({behavior:'smooth',block:'start'});
  });
+ // Maak de teamweergave-functies beschikbaar voor het centrale laadscript hieronder.
+ window.parkyscoutAddSubmissionRow=addSubmissionRow;
+ window.parkyscoutRefreshTeamOverview=refresh;
  refresh();
 })();
 </script>
@@ -3000,9 +3003,10 @@ body[data-active-page="dashboard"] .lower{display:none!important}
      overallScore:r.overall_score==null?'':String(r.overall_score),
      overallLabel:({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[Number(r.overall_score)]||''),
      notes:r.notes||''};
-    addSubmissionRow(item);
+    if(typeof window.parkyscoutAddSubmissionRow!=='function')throw new Error('Teamoverzicht is nog niet beschikbaar.');
+    window.parkyscoutAddSubmissionRow(item);
    });
-   refresh();
+   if(typeof window.parkyscoutRefreshTeamOverview==='function')window.parkyscoutRefreshTeamOverview();
    if(typeof applyAllFilters==='function')applyAllFilters();
   }catch(error){
    console.error('Centrale teambeoordelingen ophalen mislukt:',error);
