@@ -970,6 +970,38 @@ function restoreHeadScoutAdvice(){
  });}catch(e){}
 }
 restoreHeadScoutAdvice();
+function addHeadScoutReportEditor(host,row,tableName,displayElement){
+ if(!host||!row||document.body.dataset.authRole!=='head_scout')return;
+ if(host.querySelector('.headscout-report-edit'))return;
+ const button=document.createElement('button');button.type='button';button.className='headscout-report-edit';button.textContent='✎ Verslag bewerken';
+ button.style.cssText='display:inline-flex;align-items:center;margin-top:12px;padding:10px 15px;border:0;border-radius:9px;background:#082653;color:#fff;font-weight:800;cursor:pointer';
+ button.addEventListener('click',()=>{
+  const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:10050;background:#071d3bcc;display:flex;align-items:center;justify-content:center;padding:16px';
+  const dialog=document.createElement('div');dialog.style.cssText='width:min(650px,100%);background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 60px #0005';
+  const heading=document.createElement('h3');heading.textContent='Beoordelingsverslag bewerken';heading.style.marginTop='0';
+  const intro=document.createElement('p');intro.textContent='Pas het verslag aan. De wijziging wordt centraal opgeslagen.';intro.style.color='#64748b';
+  const area=document.createElement('textarea');area.value=row.dataset.notes||'';area.rows=9;area.style.cssText='width:100%;min-height:180px;resize:vertical;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:14px/1.5 Segoe UI,Arial,sans-serif;box-sizing:border-box';
+  const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap';
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='padding:10px 15px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;cursor:pointer;font-weight:700';
+  const save=document.createElement('button');save.type='button';save.textContent='Wijzigingen opslaan';save.style.cssText='padding:10px 15px;border:0;border-radius:9px;background:#1455a3;color:#fff;cursor:pointer;font-weight:800';
+  cancel.addEventListener('click',()=>overlay.remove());
+  save.addEventListener('click',async()=>{
+   if(document.body.dataset.authRole!=='head_scout'){alert('Alleen de Head Scout kan verslagen bewerken.');return;}
+   if(!row.dataset.databaseId){alert('Deze beoordeling heeft geen centraal database-ID. Er is niets gewijzigd.');return;}
+   if(!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){alert('De centrale database is niet verbonden. Log opnieuw in.');return;}
+   save.disabled=true;save.textContent='Opslaan…';
+   try{
+    const {error}=await window.parkyscoutSupabase.from(tableName).update({notes:area.value}).eq('id',row.dataset.databaseId);
+    if(error)throw error;
+    row.dataset.notes=area.value;if(displayElement)displayElement.textContent=area.value.trim()||'Geen opmerkingen ingevuld';
+    overlay.remove();const status=document.getElementById('parkyscoutAuthMessage');if(status)status.textContent='Het beoordelingsverslag is centraal bijgewerkt.';
+   }catch(error){console.error('Beoordelingsverslag bewerken mislukt:',error);alert('Het verslag is niet opgeslagen. '+(error.message||'Controleer de toegangsrechten en probeer opnieuw.'));save.disabled=false;save.textContent='Wijzigingen opslaan';}
+  });
+  actions.append(cancel,save);dialog.append(heading,intro,area,actions);overlay.appendChild(dialog);overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});
+  document.addEventListener('keydown',function closeReportEditor(event){if(event.key==='Escape'&&overlay.isConnected){overlay.remove();document.removeEventListener('keydown',closeReportEditor);}});
+  document.body.appendChild(overlay);area.focus();
+ });host.appendChild(button);
+}
 function showDetail(row){
  if(!row || !row.dataset || !row.dataset.name) return;
  if(row.dataset.type==='Team'){
@@ -1006,6 +1038,8 @@ function showDetail(row){
   const linkedStaff=[...document.querySelectorAll('#rows tr[data-name]')].filter(candidate=>candidate.dataset.type==='Staf'&&norm(candidate.dataset.team)===norm(d.team)&&candidate.dataset.season===d.season);
   const staffList=linkedStaff.length?'<div class="staff-detail-notes"><h4>Stafbeoordelingen bij '+esc(d.team)+'</h4><ul class="team-linked-players">'+linkedStaff.map(member=>memberButton(member,'Staf')).join('')+'</ul><p class="team-player-hint">Selecteer een staflid om de volledige stafbeoordeling te openen.</p></div>':'';
   panel.innerHTML='<button type="button" class="dossier-back dossier-back-red" data-close-dossier>← Terug naar formulieren</button><div class="staff-detail-heading"><div><small>SV PARKHOUT · TEAMVERSLAG</small><h3>'+esc(d.team)+'</h3><p>'+esc(d.assessment)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+' · Scout: '+esc(d.scout)+'</p></div><span class="pill talent">Teambeoordeling</span></div><div class="staff-detail-grid">'+field('Voetbalkwaliteiten team',d.footballQuality)+field('Balans in het team',d.teamBalance)+field('Spelintelligentie en samenspel',d.gameIntelligence)+field('Opvallende speler gezien',d.notablePlayer)+'</div><div class="team-overall-result '+scoreClass+'"><span>Algehele beoordeling team</span><strong>'+esc(score?score+' - '+scoreLabel:scoreLabel)+'</strong></div><div class="staff-detail-notes"><h4>Opmerkingen</h4><p>'+esc(d.notes||'Geen opmerkingen ingevuld')+'</p></div>'+(playerList||keeperList||staffList? '<div class="team-assessment-info"><span class="team-assessment-info-icon" aria-hidden="true">ⓘ</span><strong>Voor dit team zijn de onderstaande beoordelingen ingevuld!</strong></div>':'')+''+playerList+keeperList+staffList;
+  const teamNotesPanel=[...panel.querySelectorAll('.staff-detail-notes')].find(el=>el.querySelector('h4')?.textContent==='Opmerkingen');
+  addHeadScoutReportEditor(teamNotesPanel,row,'team_assessments',teamNotesPanel?.querySelector('p'));
   // Teamverslag is een eigen dossier: verberg alle onderdelen die bij een speler horen.
   Array.from(host.children).forEach(child=>{
    if(child!==panel){child.hidden=true;child.style.setProperty('display','none','important');}
@@ -1038,6 +1072,8 @@ function showDetail(row){
   const isNegative=status.toLowerCase()==='negatief'&&!followUpResolved;
   const displayStatus=followUpResolved?'Besproken en opgelost':status;
   panel.innerHTML='<button type="button" class="dossier-back dossier-back-red" data-close-dossier>← Terug naar formulieren</button><div class="staff-detail-heading"><div><small>SV PARKHOUT · STAFBEOORDELING</small><h3>'+esc(d.name)+'</h3><p>'+esc(d.team)+' · '+esc(d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'')+'</p></div>'+(displayStatus?'<span class="pill '+(isNegative?'staff-negative staff-negative-pulse':'staff-positive')+'">'+esc(displayStatus)+'</span>':'')+'</div>'+(isNegative?'<div class="staff-danger-banner"><strong>NEGATIEF - GEVAAR</strong><span>Deze stafbeoordeling vraagt om directe aandacht en opvolging.</span></div>':'')+(followUpResolved?'<div class="staff-followup-resolved"><strong>BESPROKEN EN OPGELOST</strong><span>Deze stafbeoordeling is besproken en de afgesproken opvolging is afgerond.</span></div>':(status.toLowerCase()==='negatief'?'<div class="staff-followup-action"><strong>Opvolging stafbeoordeling</strong><p>Is deze beoordeling besproken en opgelost? Bevestig dit hieronder.</p><button type="button" class="staff-mark-resolved" id="markStaffResolved">✓ Besproken en opgelost</button></div>':''))+(fields?'<div class="staff-detail-grid">'+fields+'</div>':'')+'<div class="staff-detail-notes"><h4>Opmerkingen / onderbouwing</h4><p>'+esc(notes||'Geen opmerkingen ingevuld')+'</p></div>'+(isNegative?'<button type="button" class="staff-save-image" id="saveStaffAssessmentImage">Foto opslaan / delen</button>':'');
+  const staffNotesPanel=panel.querySelector('.staff-detail-notes');
+  addHeadScoutReportEditor(staffNotesPanel,row,'staff_assessments',staffNotesPanel?.querySelector('p'));
   const resolveButton=panel.querySelector('#markStaffResolved');
   if(resolveButton)resolveButton.addEventListener('click',async()=>{
    if(!d.databaseId){alert('Deze beoordeling heeft geen centraal database-ID. De status kan niet veilig worden opgeslagen.');return;}
@@ -1142,6 +1178,8 @@ function showDetail(row){
  setText('pcFollow',d.follow);
  setText('pcBio',d.bio);
  setText('pcReport',String(d.notes||'').replace(/\s*\|?\s*Specifieke keeperskwaliteiten:.*$/,'').trim(),'Geen opmerkingen ingevuld');
+ const playerReport=document.querySelector('#playerCard .pc-report');
+ addHeadScoutReportEditor(playerReport,row,'assessments',document.getElementById('pcReport'));
  const keeperPanel=document.getElementById('pcKeeperQualities');
  if(keeperPanel){
   const isKeeper=d.type==='Keeper';
@@ -2155,7 +2193,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   const reviewBody=document.getElementById('rows');
   if(reviewBody&&!reviewBody.querySelector('[data-team-entry-id="'+item.id+'"]')){
    const dateObj=new Date(item.visitDate+'T12:00:00');const seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1;
-   const row=document.createElement('tr');row.dataset.teamEntryId=item.id;row.dataset.visitDate=item.visitDate;row.dataset.season=seasonStart+'-'+(seasonStart+1);row.dataset.type='Team';row.dataset.age=item.team.split('-')[0];row.dataset.team=item.team;row.dataset.scout=item.scout;row.dataset.name=item.team+' · '+item.assessment;row.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();
+   const row=document.createElement('tr');row.dataset.teamEntryId=item.id;row.dataset.databaseId=item.id;row.dataset.visitDate=item.visitDate;row.dataset.season=seasonStart+'-'+(seasonStart+1);row.dataset.type='Team';row.dataset.age=item.team.split('-')[0];row.dataset.team=item.team;row.dataset.scout=item.scout;row.dataset.name=item.team+' · '+item.assessment;row.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();
    row.dataset.assessment=item.assessment||'';row.dataset.footballQuality=item.footballQuality||'';row.dataset.teamBalance=item.teamBalance||'';row.dataset.gameIntelligence=item.gameIntelligence||'';row.dataset.notablePlayer=item.notablePlayer||'';row.dataset.overallScore=item.overallScore||'';row.dataset.overallLabel=item.overallLabel||({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[Number(item.overallScore)]||'');row.dataset.notes=item.notes||'';
    const scoreClass=({4:'team-score-4',3:'team-score-3',2:'team-score-2',1:'team-score-1'})[Number(item.overallScore)]||'';
    const teamScore=Number(item.overallScore)||0;
