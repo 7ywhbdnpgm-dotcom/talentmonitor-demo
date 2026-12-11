@@ -1785,7 +1785,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
    p_position:String(f.get('position')||''),
    p_visit_date:visitDate,
    p_season:season,
-   p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final},
+   p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final,follow:String(f.get('follow')||'')},
    p_weapons:selectedWeapons,
    p_scout_advice:selectedAdvice,
    p_head_scout_advice:[],
@@ -3506,6 +3506,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
      headAdvice:headAdvice.join(' | '),
      weapons:weapons.join(' · ')||'Geen wapens geselecteerd',
      advice:advice.join(' · ')||'Geen advies geselecteerd',
+     follow:String(scores.follow||record.follow||''),
      notes:record.notes||'',
      search:[name,team,scout].join(' ').toLowerCase()
     });
