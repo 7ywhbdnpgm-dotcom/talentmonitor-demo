@@ -567,6 +567,12 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="npp"><small>NPP-programma</small><div class="num" id="kpiNppCount">0</div><div class="sub">Spelers met kenmerk NPP</div></div>
  </section>
  <section class="panel dashboard-progress" id="dashboardProgress"><div class="panelhead"><div><h3>Voortgang teambeoordelingen</h3><small id="dashboardProgressText">0 van 70 teams beoordeeld</small></div><strong id="dashboardProgressPercent">0%</strong></div><div class="dashboard-progress-track"><span id="dashboardProgressBar"></span></div></section>
+ <section class="panel dashboard-talent-panel" id="dashboardTalentPanel">
+  <div class="dashboard-scouts-title">Top 5 spelers en keepers met hoogste PS-score</div>
+  <div class="dashboard-list" id="dashTopTalentList"></div>
+  <button type="button" class="dashboard-talent-toggle" id="toggleAllTalent" aria-expanded="false">Bekijk alle spelers en keepers boven 85</button>
+  <div class="dashboard-list dashboard-talent-all" id="dashAllTalentList" hidden></div>
+ </section>
  
  <section class="dashboard-accordions" id="dashboardAccordions">
   <details class="dashboard-collapse"><summary>Welke teams zijn beoordeeld? <span id="dashAssessedCount">0</span></summary><div class="dashboard-list" id="dashAssessedList"></div></details>
