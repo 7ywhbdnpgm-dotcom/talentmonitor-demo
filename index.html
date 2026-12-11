@@ -417,6 +417,12 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 #developmentImagePreview .preview-actions button{flex:1;min-height:48px;border:0;border-radius:12px;font-weight:800;font-size:15px}
 #developmentImagePreview .preview-save{background:#071b43;color:#fff}
 #developmentImagePreview .preview-close{background:#edf1f7;color:#10294d}
+
+/* Accountbalk vast in de header, links naast de seizoensvermelding */
+.header-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#parkyscoutAuthUser{display:none;position:static!important;inset:auto!important;margin:0!important;padding:7px 10px!important;border-radius:10px;background:#fff;color:var(--navy);font-size:12px;box-shadow:none!important;white-space:nowrap}
+#parkyscoutAuthUser button{margin-left:8px;padding:7px 10px;border:0;border-radius:8px;background:#e8eef7;color:var(--navy);font-weight:800;cursor:pointer}
+@media(max-width:700px){.header-tools{gap:6px}#parkyscoutAuthUser{font-size:10px;padding:6px 7px!important}#parkyscoutAuthUser button{margin-left:4px;padding:6px 7px}}
 </style>
 
 <style>
@@ -507,9 +513,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
    <div id="parkyscoutResetMessage" role="status" aria-live="polite" style="min-height:22px;margin-top:12px;font-weight:700;font-size:14px"></div>
   </form>
 </div>
-<div id="parkyscoutAuthUser"></div>
-
-<header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="header-tools"><div class="season">SEIZOEN <b id="headerSeasonLabel">2026–2027</b></div><button type="button" id="layoutToggle" aria-pressed="false">📱 Telefoonweergave</button></div></div></header>
+<header><div class="brand"><div><h1>SV PARKHOUT · TALENTMONITOR</h1><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="header-tools"><div id="parkyscoutAuthUser"></div><div class="season">SEIZOEN <b id="headerSeasonLabel">2026–2027</b></div><button type="button" id="layoutToggle" aria-pressed="false">📱 Telefoonweergave</button></div></div></header>
 <div id="homeBackBar" class="home-back-bar" style="display:none"><button type="button" id="backToHomeButton">← Terug naar startpagina</button></div>
 <main>
 <section id="homeScreen" class="home-screen">
