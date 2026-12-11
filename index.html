@@ -3563,5 +3563,23 @@ body[data-active-page="dashboard"] .lower{display:none!important}
 /* Laat de verborgen keuzelijst ook op desktop echt verborgen wanneer voortgangsbalken zichtbaar zijn. */
 #developmentDossier .dev-choice-options[hidden]{display:none!important}
 #developmentDossier .dev-selected-list[hidden]{display:none!important}
+
+/* Compacte statusbadge voor lange stafopvolgingstekst in beoordelingsoverzicht */
+#rows tr[data-type="Staf"] .staff-status-label,
+#submissionRows tr[data-type="Staf"] .pill{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ max-width:142px;
+ padding:5px 8px;
+ box-sizing:border-box;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ text-align:center;
+ line-height:1.2;
+ font-size:11px;
+ border-radius:8px;
+ vertical-align:middle;
+}
 </style>
 </body></html>
