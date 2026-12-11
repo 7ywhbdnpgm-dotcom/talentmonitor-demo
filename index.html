@@ -663,7 +663,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Spelerskwaliteiten & scores</h3><small id="selectedPlayerTitle">Selecteer een speler</small><button type="button" class="mobile-back" id="mobileBack">← Terug naar namen</button></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
-<section id="playerHistory" class="player-history" hidden><div class="history-head"><h4>Ontwikkeling door de jaren heen</h4><small>Alle eerdere beoordelingen van deze speler</small></div><div class="headscout-decision"><label for="headScoutFinalDecision">Definitief advies hoofdscout</label><select id="headScoutFinalDecision"><option value="">Nog geen definitief besluit</option><option>Talent</option><option>Potentie</option><option>Op niveau</option><option>Verder volgen</option><option>Geen vervolg</option></select><button type="button" id="saveHeadScoutDecision">Advies opslaan</button><small id="headScoutDecisionStatus">De PS Card bewaart uitsluitend het hoogste gemiddelde.</small></div><div class="history-table-wrap"><table><thead><tr><th>Datum</th><th>Seizoen</th><th>Team</th><th>Gemiddelde</th><th>Score scout</th><th>Scout</th></tr></thead><tbody id="playerHistoryRows"></tbody></table></div></section>
+<section id="playerHistory" class="player-history" hidden><div class="history-head"><div><strong id="playerHistoryIdentity" class="player-history-identity"></strong><h4>Ontwikkeling door de jaren heen</h4></div><small>Alle eerdere beoordelingen van deze speler</small></div><div class="headscout-decision"><label for="headScoutFinalDecision">Definitief advies hoofdscout</label><select id="headScoutFinalDecision"><option value="">Nog geen definitief besluit</option><option>Talent</option><option>Potentie</option><option>Op niveau</option><option>Verder volgen</option><option>Geen vervolg</option></select><button type="button" id="saveHeadScoutDecision">Advies opslaan</button><small id="headScoutDecisionStatus">De PS Card bewaart uitsluitend het hoogste gemiddelde.</small></div><div class="history-table-wrap"><table><thead><tr><th>Datum</th><th>Seizoen</th><th>Team</th><th>Gemiddelde</th><th>Score scout</th><th>Scout</th></tr></thead><tbody id="playerHistoryRows"></tbody></table></div></section>
 <div id="selectedPlayerMetrics" class="selected-player-metrics" hidden>
 <div class="quality-score"><span>Tactisch</span><strong id="metricTactisch">–</strong><i><em id="barTactisch"></em></i></div>
 <div class="quality-score"><span>Techniek</span><strong id="metricTechniek">–</strong><i><em id="barTechniek"></em></i></div>
@@ -1086,6 +1086,8 @@ function showDetail(row){
  });
  setText('selectedAverage',String(d.average||'0').replace('.',',')+' / 4');
  setText('selectedFinal',d.final+' / 4');
+ const historyIdentity=document.getElementById('playerHistoryIdentity');
+ if(historyIdentity)historyIdentity.textContent=[d.name,d.team,d.type==='Keeper'?'Keeperbeoordeling':'Spelerbeoordeling'].filter(Boolean).join(' - ');
  const historyBox=document.getElementById('playerHistory'),historyRows=document.getElementById('playerHistoryRows');
  if(historyBox&&historyRows){
   const records=[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>r.dataset.name===d.name).sort((a,b)=>String(b.dataset.visitDate||'').localeCompare(String(a.dataset.visitDate||'')));
@@ -2337,6 +2339,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 
 <style>
 
+.player-history-identity{display:block;color:#102b52;font-size:1rem;font-weight:800;line-height:1.35;margin-bottom:7px;}
 /* Talentontwikkeling: dezelfde overzichtelijke verticale indeling op MacBook en telefoon */
 #developmentDossier .dev-points-grid{
  display:grid!important;
