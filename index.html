@@ -1306,7 +1306,7 @@ function showDetail(row){
    if(shape)shape.setAttribute('points',pts.join(' '));
    [...dots.querySelectorAll('circle')].forEach((circle,i)=>{const a=(-90+i*72)*Math.PI/180,rr=r*(values[i]/4);circle.setAttribute('cx',(cx+rr*Math.cos(a)).toFixed(1));circle.setAttribute('cy',(cy+rr*Math.sin(a)).toFixed(1));});
    const labelNodes=document.getElementById('pcRadarValues');
-   if(labelNodes)labelNodes.innerHTML=values.map((v,i)=>{const a=(-90+i*72)*Math.PI/180,rr=r*(v/4),x=cx+rr*Math.cos(a)*.82,y=cy+rr*Math.sin(a)*.82;return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle">'+v.toFixed(1).replace('.',',')+'</text>';}).join('');
+   if(labelNodes)labelNodes.innerHTML=values.map((v,i)=>{const a=(-90+i*72)*Math.PI/180,rr=r*(v/4),x0=cx+rr*Math.cos(a)*.82,y=cy+rr*Math.sin(a)*.82,x=i===1?x0-28:i===4?x0+36:x0;return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle">'+v.toFixed(1).replace('.',',')+'</text>';}).join('');
    setText('pcAverage',average.toFixed(2).replace('.',','));
    setText('selectedAverage',average.toFixed(2).replace('.',',')+' / 4');
    if(row.dataset.type==='Keeper'){
@@ -1352,7 +1352,7 @@ function showDetail(row){
   });
  }
  const labels=document.getElementById('pcRadarValues');
- if(labels) labels.innerHTML=radarVals.map((v,i)=>{const a=(-90+i*72)*Math.PI/180;const rr=r*(v/4);const x=cx+rr*Math.cos(a)*.82;const y=cy+rr*Math.sin(a)*.82;return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle">'+v+'</text>';}).join('');
+ if(labels) labels.innerHTML=radarVals.map((v,i)=>{const a=(-90+i*72)*Math.PI/180;const rr=r*(v/4);let x=cx+rr*Math.cos(a)*.82;const y=cy+rr*Math.sin(a)*.82;if(i===1)x-=28;if(i===4)x+=36;return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle">'+v+'</text>';}).join('');
  setText('pcAverage',String(d.average||'0').replace('.',','));
  setText('pcFinal',d.final);
 
