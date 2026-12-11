@@ -670,7 +670,15 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 <div class="quality-score"><span>Snelheid</span><strong id="metricSnelheid">–</strong><i><em id="barSnelheid"></em></i></div>
 <div class="quality-score"><span>Fysiek</span><strong id="metricFysiek">–</strong><i><em id="barFysiek"></em></i></div>
 <div class="quality-score"><span>Mentaliteit</span><strong id="metricMentaliteit">–</strong><i><em id="barMentaliteit"></em></i></div>
-<div class="quality-summary"><span>Gemiddelde score</span><strong id="selectedAverage">– / 4</strong><span>Score scout</span><strong id="selectedFinal">– / 4</strong></div>
+<div id="keeperScoreSection" class="keeper-score-section" hidden><h4>Specifieke keeperskwaliteiten</h4>
+<div class="quality-score"><span>Positiespel</span><strong id="metricKeeperPositioning">–</strong><i><em id="barKeeperPositioning"></em></i></div>
+<div class="quality-score"><span>Vangen en balcontrole</span><strong id="metricKeeperHandling">–</strong><i><em id="barKeeperHandling"></em></i></div>
+<div class="quality-score"><span>Reflexen en reactiesnelheid</span><strong id="metricKeeperReflexes">–</strong><i><em id="barKeeperReflexes"></em></i></div>
+<div class="quality-score"><span>1-tegen-1 situaties</span><strong id="metricKeeperOneOnOne">–</strong><i><em id="barKeeperOneOnOne"></em></i></div>
+<div class="quality-score"><span>Uittrappen en voortzetting</span><strong id="metricKeeperDistribution">–</strong><i><em id="barKeeperDistribution"></em></i></div>
+<div class="keeper-average-summary"><span>Gemiddelde algemene kwaliteiten</span><strong id="keeperGeneralAverage">– / 4</strong><span>Gemiddelde keeperskwaliteiten</span><strong id="keeperSpecificAverage">– / 4</strong></div>
+</div>
+<div class="quality-summary"><span>Gemiddelde totaalscore</span><strong id="selectedAverage">– / 4</strong><span>Score scout</span><strong id="selectedFinal">– / 4</strong></div>
 </div>
 <div id="developmentDossier" class="development-dossier" hidden>
  <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true).catch(e=>{console.error(e);alert(&quot;Het voorbeeld kon niet worden gemaakt. Probeer opnieuw.&quot;)})">Voorbeeld bekijken</button></div>
@@ -1084,6 +1092,21 @@ function showDetail(row){
   if(score) score.textContent=value+' / 4';
   if(bar) bar.style.width=(value/4*100)+'%';
  });
+ const keeperScoreSection=document.getElementById('keeperScoreSection');
+ const isKeeperAssessment=d.type==='Keeper';
+ if(keeperScoreSection)keeperScoreSection.hidden=!isKeeperAssessment;
+ const keeperMetrics=[['Positioning','positioning'],['Handling','handling'],['Reflexes','reflexes'],['OneOnOne','oneOnOne'],['Distribution','distribution']];
+ const keeperValues=[];
+ keeperMetrics.forEach(([label,key])=>{
+  const value=Number(d[key])||0;keeperValues.push(value);
+  const score=document.getElementById('metricKeeper'+label),bar=document.getElementById('barKeeper'+label);
+  if(score)score.textContent=value+' / 4';
+  if(bar)bar.style.width=(value/4*100)+'%';
+ });
+ const generalValues=metricKeys.map(([,key])=>Number(d[key])||0);
+ const averageOf=values=>{const valid=values.filter(value=>value>0);return valid.length?(valid.reduce((sum,value)=>sum+value,0)/valid.length).toFixed(2).replace('.',',')+' / 4':'– / 4';};
+ setText('keeperGeneralAverage',averageOf(generalValues));
+ setText('keeperSpecificAverage',averageOf(keeperValues));
  setText('selectedAverage',String(d.average||'0').replace('.',',')+' / 4');
  setText('selectedFinal',d.final+' / 4');
  const historyIdentity=document.getElementById('playerHistoryIdentity');
@@ -2339,6 +2362,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
 
 <style>
 
+.keeper-score-section{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px;padding-top:16px;border-top:1px solid #dbe4f0;}.keeper-score-section[hidden]{display:none!important}.keeper-score-section h4{grid-column:1/-1;margin:0;color:#102b52;font-size:1.05rem}.keeper-average-summary{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:10px 16px;padding:14px 16px;background:#eef4fc;border-radius:12px;color:#243b5a}.keeper-average-summary strong{font-size:1.05rem;text-align:right}@media(max-width:650px){.keeper-score-section{grid-template-columns:minmax(0,1fr)}}
 .player-history-identity{display:block;color:#102b52;font-size:1rem;font-weight:800;line-height:1.35;margin-bottom:7px;}
 /* Talentontwikkeling: dezelfde overzichtelijke verticale indeling op MacBook en telefoon */
 #developmentDossier .dev-points-grid{
