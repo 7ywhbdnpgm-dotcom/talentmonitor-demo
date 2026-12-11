@@ -680,7 +680,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 <label class="wide-label">Opmerkingen / verslag<textarea name="notes" rows="3" placeholder="Bijzonderheden, sterke punten en ontwikkelpunten"></textarea></label>
 <div class="entry-actions"><button class="save-entry" type="submit">Verstuur formulier</button></div><p class="entry-note">Prototype-invoer: gegevens worden in het dashboard getoond. Databasekoppeling volgt later.</p></form></section>
 <section class="lower">
-<div class="panel"><div class="panelhead"><h3 id="reviewListTitle">Beoordelingen</h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Toon volledige lijst</button></div></div><div class="tablewrap"><table><thead><tr><th>Speler</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h3 id="reviewListTitle">Beoordelingen</h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Toon volledige lijst</button></div></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Beoordelingsdossier</h3><div class="selected-identity"><strong id="selectedPlayerTitle">Selecteer een speler</strong><span id="selectedPlayerType">Selecteer een beoordeling</span></div><button type="button" class="mobile-back" id="mobileBack">← Terug naar namen</button></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
@@ -2202,7 +2202,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
    const scoreClass=({4:'team-score-4',3:'team-score-3',2:'team-score-2',1:'team-score-1'})[Number(item.overallScore)]||'';
    const teamScore=Number(item.overallScore)||0;
    const teamScoreText=teamScore?teamScore+' / 4':'—';
-   const values=[item.team,item.team,dateLabel(item.visitDate),teamScore?teamScore.toFixed(1).replace('.',',')+' / 4':'—',teamScoreText,item.assessment,'Team beoordeeld'];
+   const values=[item.team+' Teambeoordeling',item.team,dateLabel(item.visitDate),teamScore?teamScore.toFixed(1).replace('.',',')+' / 4':'—',teamScoreText,item.assessment,'Team beoordeeld'];
    values.forEach((value,index)=>{const td=document.createElement('td');if(index===0){const name=document.createElement('span');name.className='name';name.textContent=value;td.appendChild(name);}else td.textContent=value;row.appendChild(td);});
    if(item.overallScore){const score=document.createElement('span');score.className='team-overall-badge '+scoreClass;score.textContent=Number(item.overallScore)+' - '+(item.overallLabel||({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[Number(item.overallScore)]));row.children[5].appendChild(document.createTextNode(' · '));row.children[5].appendChild(score);}
    reviewBody.prepend(row);
@@ -3491,7 +3491,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
      search:[name,team,scout].join(' ').toLowerCase()
     });
     row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
-    row.querySelector('.name').textContent=name;
+    row.querySelector('.name').textContent=name+' · Speler';
     row.cells[1].textContent=team||'—';
     row.cells[2].textContent=date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—';
     row.cells[3].textContent=avg.toFixed(1).replace('.',',')+' / 4';
