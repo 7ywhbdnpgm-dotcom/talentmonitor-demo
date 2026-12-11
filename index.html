@@ -553,6 +553,10 @@ body[data-active-page="dashboard"] .dashboard-collapse summary span{background:#
 body[data-active-page="dashboard"] .kpi-drill-item{border-color:#d8e2ef!important;background:#f2f5fa!important}
 body[data-active-page="dashboard"] .kpi-drill-item strong{color:#0b3470!important}
 </style>
+<style id="quality-score-icons">
+.quality-score .quality-label{display:inline-flex;align-items:center;gap:7px}
+.quality-score .quality-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;font-size:16px;line-height:1}
+</style>
 </head>
 <body>
 
@@ -769,11 +773,11 @@ body[data-active-page="dashboard"] .kpi-drill-item strong{color:#0b3470!importan
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
 <section id="playerHistory" class="player-history" hidden><div class="history-head"><div><strong id="playerHistoryIdentity" class="player-history-identity"></strong><h4>Ontwikkeling door de jaren heen</h4></div><small>Alle eerdere beoordelingen van deze speler</small></div><div class="headscout-decision"><label for="headScoutFinalDecision">Definitief advies hoofdscout</label><select id="headScoutFinalDecision"><option value="">Nog geen definitief besluit</option><option>Talent</option><option>Potentie</option><option>Op niveau</option><option>Verder volgen</option><option>Geen vervolg</option></select><button type="button" id="saveHeadScoutDecision">Advies opslaan</button><small id="headScoutDecisionStatus">De PS Card bewaart uitsluitend het hoogste gemiddelde.</small></div><div class="history-table-wrap"><table><thead><tr><th>Datum</th><th>Seizoen</th><th>Team</th><th>Gemiddelde</th><th>Score scout</th><th>Scout</th></tr></thead><tbody id="playerHistoryRows"></tbody></table></div></section>
 <div id="selectedPlayerMetrics" class="selected-player-metrics" hidden>
-<div class="quality-score"><span>Tactisch</span><strong id="metricTactisch">–</strong><i><em id="barTactisch"></em></i></div>
-<div class="quality-score"><span>Techniek</span><strong id="metricTechniek">–</strong><i><em id="barTechniek"></em></i></div>
-<div class="quality-score"><span>Snelheid</span><strong id="metricSnelheid">–</strong><i><em id="barSnelheid"></em></i></div>
-<div class="quality-score"><span>Fysiek</span><strong id="metricFysiek">–</strong><i><em id="barFysiek"></em></i></div>
-<div class="quality-score"><span>Mentaliteit</span><strong id="metricMentaliteit">–</strong><i><em id="barMentaliteit"></em></i></div>
+<div class="quality-score"><span class="quality-label"><span class="quality-icon" aria-hidden="true">♟</span>Tactisch</span><strong id="metricTactisch">–</strong><i><em id="barTactisch"></em></i></div>
+<div class="quality-score"><span class="quality-label"><span class="quality-icon" aria-hidden="true">⚽</span>Techniek</span><strong id="metricTechniek">–</strong><i><em id="barTechniek"></em></i></div>
+<div class="quality-score"><span class="quality-label"><span class="quality-icon" aria-hidden="true">⚡</span>Snelheid</span><strong id="metricSnelheid">–</strong><i><em id="barSnelheid"></em></i></div>
+<div class="quality-score"><span class="quality-label"><span class="quality-icon" aria-hidden="true">💪</span>Fysiek</span><strong id="metricFysiek">–</strong><i><em id="barFysiek"></em></i></div>
+<div class="quality-score"><span class="quality-label"><span class="quality-icon" aria-hidden="true">🧠</span>Mentaliteit</span><strong id="metricMentaliteit">–</strong><i><em id="barMentaliteit"></em></i></div>
 <div id="keeperScoreSection" class="keeper-score-section" hidden><h4>Specifieke keeperskwaliteiten</h4>
 <div class="quality-score"><span>Positiespel</span><strong id="metricKeeperPositioning">–</strong><i><em id="barKeeperPositioning"></em></i></div>
 <div class="quality-score"><span>Vangen en balcontrole</span><strong id="metricKeeperHandling">–</strong><i><em id="barKeeperHandling"></em></i></div>
