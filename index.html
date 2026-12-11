@@ -185,6 +185,17 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 @media(max-width:650px){.sub-head{align-items:flex-start}}
 
 .multi-review-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.multi-review-summary>div{background:#f2f6fb;border:1px solid var(--line);border-radius:10px;padding:10px}.multi-review-summary small{display:block;color:var(--muted);font-size:10px}.multi-review-summary strong{display:block;color:var(--navy);font-size:20px;margin-top:4px}.headscout-decision{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;background:#fff8e8;border:1px solid #ead8a8;border-radius:10px;margin-bottom:12px}.headscout-decision label{font-size:12px;font-weight:800}.headscout-decision select{padding:8px;border:1px solid var(--line);border-radius:8px}.headscout-decision button{padding:8px 12px;border:0;border-radius:8px;background:var(--navy);color:#fff;font-weight:800}.headscout-decision small{width:100%;color:var(--muted);font-size:11px}@media(max-width:600px){.multi-review-summary{grid-template-columns:1fr 1fr}}.player-history{padding:16px 18px;border-top:1px solid var(--line)}.history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:10px}.history-head h4{margin:0;color:var(--navy)}.history-head small{color:var(--muted);font-size:11px}.history-table-wrap{overflow-x:auto}.player-history table{width:100%;border-collapse:collapse;min-width:520px}.player-history th,.player-history td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:12px}.player-history th{color:var(--muted);font-weight:800}
+/* Duidelijke dossieridentiteit die tijdens het scrollen in beeld blijft */
+.player-detail-host{overflow:visible!important}
+.player-detail-host>.panelhead{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:3px solid #d5e2f2;box-shadow:0 5px 14px rgba(16,43,82,.10);padding:14px 18px}
+.player-detail-host>.panelhead h3{display:none}
+.player-detail-host .selected-identity{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.player-detail-host #selectedPlayerTitle{font-size:clamp(16px,2vw,21px);font-weight:850;color:#102b52;line-height:1.25}
+.player-detail-host #selectedPlayerType{display:inline-flex;align-self:flex-start;padding:4px 9px;border-radius:20px;background:#eaf1fb;color:#244b78;font-size:10px;font-weight:850;letter-spacing:.07em}
+.player-detail-host .mobile-back{flex-shrink:0}
+.staff-detail-heading{position:sticky;top:72px;z-index:20;background:#fff;padding:12px 0;border-bottom:2px solid #d5e2f2}
+@media(max-width:650px){.player-detail-host>.panelhead{top:0;padding:12px 14px}.player-detail-host #selectedPlayerTitle{font-size:16px}.player-detail-host #selectedPlayerType{font-size:9px}.staff-detail-heading{top:66px}}
+
 /* Geselecteerde speler in het rechter dashboardpaneel */
 .player-detail-host{min-width:0;overflow:hidden}
 .player-detail-empty{padding:24px 18px;color:#718096;font-size:13px;line-height:1.6}
@@ -661,7 +672,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 <section class="lower">
 <div class="panel"><div class="panelhead"><h3 id="reviewListTitle">Beoordelingen</h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Toon volledige lijst</button></div></div><div class="tablewrap"><table><thead><tr><th>Speler</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel player-detail-host">
- <div class="panelhead"><h3>Spelerskwaliteiten & scores</h3><small id="selectedPlayerTitle">Selecteer een speler</small><button type="button" class="mobile-back" id="mobileBack">← Terug naar namen</button></div>
+ <div class="panelhead"><h3>Beoordelingsdossier</h3><div class="selected-identity"><strong id="selectedPlayerTitle">Selecteer een speler</strong><span id="selectedPlayerType">Selecteer een beoordeling</span></div><button type="button" class="mobile-back" id="mobileBack">← Terug naar namen</button></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
 <section id="playerHistory" class="player-history" hidden><div class="history-head"><div><strong id="playerHistoryIdentity" class="player-history-identity"></strong><h4>Ontwikkeling door de jaren heen</h4></div><small>Alle eerdere beoordelingen van deze speler</small></div><div class="headscout-decision"><label for="headScoutFinalDecision">Definitief advies hoofdscout</label><select id="headScoutFinalDecision"><option value="">Nog geen definitief besluit</option><option>Talent</option><option>Potentie</option><option>Op niveau</option><option>Verder volgen</option><option>Geen vervolg</option></select><button type="button" id="saveHeadScoutDecision">Advies opslaan</button><small id="headScoutDecisionStatus">De PS Card bewaart uitsluitend het hoogste gemiddelde.</small></div><div class="history-table-wrap"><table><thead><tr><th>Datum</th><th>Seizoen</th><th>Team</th><th>Gemiddelde</th><th>Score scout</th><th>Scout</th></tr></thead><tbody id="playerHistoryRows"></tbody></table></div></section>
 <div id="selectedPlayerMetrics" class="selected-player-metrics" hidden>
@@ -1058,6 +1069,8 @@ function showDetail(row){
  if(empty) empty.hidden=true;
  const title=document.getElementById('selectedPlayerTitle');
  if(title) title.textContent=d.name+' · '+d.team;
+ const typeTitle=document.getElementById('selectedPlayerType');
+ if(typeTitle)typeTitle.textContent=d.type==='Keeper'?'KEEPERBEOORDELING':d.type==='Team'?'TEAM BEOORDELING':d.type==='Staf'?'STAFBEOORDELING':'SPELERBEOORDELING';
  const name=document.getElementById('psPlayerName');
  if(name) name.textContent=d.name;
  const team=document.getElementById('psPlayerTeam');
