@@ -4243,6 +4243,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   scoreMount.append(metrics);
   metrics.hidden=false;
   if(radarSource){
+   if(radarClone)radarClone.remove();
    radarClone=radarSource.cloneNode(true);
    radarClone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
    radarClone.querySelectorAll('svg [id]').forEach(el=>el.removeAttribute('id'));
