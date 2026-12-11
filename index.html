@@ -1375,6 +1375,16 @@ function applyAllFilters(){
  const playerRows=[...document.querySelectorAll('#rows tr:not(.empty-result)')];
  let playerCount=0;
  playerRows.forEach(r=>{const ok=matches(r);r.hidden=!ok;r.style.display=ok?'':'none';if(ok)playerCount++;});
+ // Sorteer de beoordelingen automatisch op leeftijdscategorie: O8, O9, O10 ... O19.
+ // Binnen een leeftijdscategorie worden teams natuurlijk oplopend gesorteerd.
+ const sortByAgeAndTeam=(a,b)=>{
+  const teamA=String(a.dataset.team||''),teamB=String(b.dataset.team||'');
+  const ageA=Number((teamA.match(/^O(\\d+)/i)||[])[1]||99);
+  const ageB=Number((teamB.match(/^O(\\d+)/i)||[])[1]||99);
+  return ageA-ageB||teamA.localeCompare(teamB,'nl',{numeric:true,sensitivity:'base'})||
+   String(a.dataset.name||'').localeCompare(String(b.dataset.name||''),'nl',{numeric:true,sensitivity:'base'});
+ };
+ playerRows.sort(sortByAgeAndTeam).forEach(row=>document.getElementById('rows').appendChild(row));
  let playerEmpty=document.querySelector('#rows .empty-result');
  if(!playerCount){if(!playerEmpty){playerEmpty=document.createElement('tr');playerEmpty.className='empty-result';playerEmpty.innerHTML='<td colspan="6" style="text-align:center;padding:22px;color:#718096"></td>';document.getElementById('rows').appendChild(playerEmpty);}playerEmpty.hidden=false;playerEmpty.style.display='';playerEmpty.querySelector('td').textContent='Geen spelersbeoordelingen gevonden met deze filters.';}else if(playerEmpty){playerEmpty.hidden=true;playerEmpty.style.display='none';}
  const isStaffView=type==='Staf';document.body.classList.toggle('staff-filter-view',isStaffView);
@@ -1396,6 +1406,7 @@ function applyAllFilters(){
  const submissionRows=[...document.querySelectorAll('#submissionRows tr:not(.empty-result)')];
  let submissionCount=0;
  submissionRows.forEach(r=>{const ok=matches(r);r.hidden=!ok;r.style.display=ok?'':'none';if(ok)submissionCount++;});
+ submissionRows.sort(sortByAgeAndTeam).forEach(row=>document.getElementById('submissionRows').appendChild(row));
  let submissionEmpty=document.querySelector('#submissionRows .empty-result');
  if(!submissionCount){if(!submissionEmpty){submissionEmpty=document.createElement('tr');submissionEmpty.className='empty-result';submissionEmpty.innerHTML='<td colspan="8" style="text-align:center;padding:24px;color:#718096"></td>';document.getElementById('submissionRows').appendChild(submissionEmpty);}submissionEmpty.hidden=false;submissionEmpty.style.display='';submissionEmpty.querySelector('td').textContent='Geen scoutingformulieren gevonden met deze filters.';}else if(submissionEmpty){submissionEmpty.hidden=true;submissionEmpty.style.display='none';}
  document.getElementById('submissionCount').textContent=submissionCount+' formulieren';
