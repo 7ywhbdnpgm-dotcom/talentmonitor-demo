@@ -1277,7 +1277,7 @@ function showDetail(row){
  // Hoofdscout kan de bestaande groene radarstippen slepen; elke stap wordt afgerond op 0,2.
  // De SVG en de bestaande lay-out blijven ongewijzigd.
  if(dots&&row.dataset.databaseId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'&&
-    (document.body.dataset.role==='head_scout'||document.body.dataset.userRole==='head_scout')){
+    document.body.dataset.authRole==='head_scout'){
   const circles=[...dots.querySelectorAll('circle')];
   circles.forEach((circle,index)=>{
    circle.style.cursor='ns-resize';circle.setAttribute('tabindex','0');
@@ -1298,15 +1298,23 @@ function showDetail(row){
    if(updated===previous)return;
    row.dataset[key]=String(updated);
    const values=keys.map(k=>Number(row.dataset[k])||1);
-   const average=values.reduce((sum,value)=>sum+value,0)/values.length;
+   const keeperExtra=['positioning','handling','reflexes','oneOnOne','distribution'].map(k=>Number(row.dataset[k])||0);
+   const averageValues=row.dataset.type==='Keeper'?values.concat(keeperExtra):values;
+   const average=averageValues.reduce((sum,value)=>sum+value,0)/averageValues.length;
    row.dataset.average=average.toFixed(2);
    const pts=values.map((value,i)=>{const a=(-90+i*72)*Math.PI/180,rr=r*(value/4);return (cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1);});
    if(shape)shape.setAttribute('points',pts.join(' '));
-   dots.innerHTML=pts.map(pt=>{const [x,y]=pt.split(',');return '<circle cx="'+x+'" cy="'+y+'" r="6" style="cursor:ns-resize"/>';}).join('');
+   [...dots.querySelectorAll('circle')].forEach((circle,i)=>{const a=(-90+i*72)*Math.PI/180,rr=r*(values[i]/4);circle.setAttribute('cx',(cx+rr*Math.cos(a)).toFixed(1));circle.setAttribute('cy',(cy+rr*Math.sin(a)).toFixed(1));});
    const labelNodes=document.getElementById('pcRadarValues');
    if(labelNodes)labelNodes.innerHTML=values.map((v,i)=>{const a=(-90+i*72)*Math.PI/180,rr=r*(v/4),x=cx+rr*Math.cos(a)*.82,y=cy+rr*Math.sin(a)*.82;return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle">'+v.toFixed(1).replace('.',',')+'</text>';}).join('');
    setText('pcAverage',average.toFixed(2).replace('.',','));
    setText('selectedAverage',average.toFixed(2).replace('.',',')+' / 4');
+   if(row.dataset.type==='Keeper'){
+    const generalAverage=values.reduce((a,b)=>a+b,0)/values.length;
+    const keeperAverage=keeperExtra.filter(v=>v>0).length?keeperExtra.reduce((a,b)=>a+b,0)/keeperExtra.filter(v=>v>0).length:0;
+    setText('keeperGeneralAverage',generalAverage.toFixed(2).replace('.',',')+' / 4');
+    setText('keeperSpecificAverage',keeperAverage?keeperAverage.toFixed(2).replace('.',',')+' / 4':'– / 4');
+   }
    const metricNames=['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'];
    metricNames.forEach((name,i)=>{const val=values[i],score=document.getElementById('metric'+name),bar=document.getElementById('bar'+name);if(score)score.textContent=val.toFixed(1)+' / 4';if(bar)bar.style.width=(val/4*100)+'%';});
    const psMapScore=value=>value<=2?60+(value-1)*20:value<=3?80+(value-2)*10:90+(value-3)*5;
