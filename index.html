@@ -564,6 +564,54 @@ body[data-active-page="dashboard"] .kpi-drill-item strong{color:#0b3470!importan
 .quality-score .quality-icon-svg{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;color:#0b3470}
 .quality-score .quality-icon-svg svg{display:block;width:100%;height:100%;overflow:visible}
 .quality-score>strong{white-space:nowrap;min-width:max-content;font-size:clamp(18px,4vw,22px)!important}
+</style><style id="parkhout-development-layout">
+.development-dossier{padding:18px!important;border-radius:20px!important;border-top:5px solid #c9233a!important}
+.dev-dossier-head{display:flex;align-items:center!important;gap:12px;padding:4px 2px 16px!important;border-bottom:2px solid #e4eaf2!important}
+.dev-dossier-head h3{font-size:clamp(23px,4vw,30px)!important;color:#102f5c!important}
+.dev-scout-advice{margin-left:auto;min-width:130px;padding:12px 14px;border-radius:13px;background:#f3f6fb;border:1px solid #dce5f0}
+.dev-scout-advice small{display:block;color:#63748b;font-weight:700;font-size:12px}
+.dev-scout-advice strong{display:block;color:#c9233a;font-size:19px;margin-top:3px}
+.dev-primary-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px;align-items:stretch}
+.dev-score-mount,.dev-radar-mount{min-width:0;padding:13px;border:1px solid #dce5f0;border-radius:15px;background:#fff}
+.dev-score-mount #selectedPlayerMetrics{display:grid!important;grid-template-columns:1fr!important;gap:8px!important;margin:0!important;padding:0!important}
+.dev-score-mount .quality-score{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;gap:6px;padding:7px 3px!important;margin:0!important;border-bottom:1px solid #e8edf4}
+.dev-score-mount .quality-score i{grid-column:1/-1}
+.dev-score-mount .quality-label{font-size:14px!important}
+.dev-score-mount .quality-icon-svg{width:26px!important;height:26px!important;flex-basis:26px!important}
+.dev-score-mount .quality-summary{display:grid!important;grid-template-columns:1fr auto!important;gap:7px 10px;margin-top:10px;padding:12px!important;background:#f2f6fc!important;border-radius:12px}
+.dev-radar-mount .pc-radar-block{display:flex!important;flex-direction:column;align-items:center;width:100%}
+.dev-radar-mount .pc-kicker{font-size:14px;font-weight:800;color:#102f5c;text-align:center}
+.dev-radar-mount .pc-radar{width:100%;max-width:330px;height:auto}
+.dev-radar-mount .radar-labels{fill:#102f5c!important}
+.dev-radar-mount .radar-value-labels text{fill:#102f5c!important;stroke:#fff!important}
+.dev-radar-mount .radar-grid polygon,.dev-radar-mount .radar-grid line{stroke:#b7c8dc!important}
+.dev-radar-mount .radar-shape{fill:#c9233a22!important;stroke:#c9233a!important}
+.dev-radar-mount .radar-dots circle{fill:#c9233a!important}
+.dev-key-highlights{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.dev-highlight{min-width:0;padding:13px;border:1px solid #dce5f0;border-radius:13px;background:#f8fafd}
+.dev-highlight h4{margin:0 0 8px;color:#102f5c;font-size:16px}
+.dev-highlight h4:before{content:"";display:inline-block;width:4px;height:17px;margin-right:8px;background:#c9233a;border-radius:3px;vertical-align:middle}
+.dev-highlight p{margin:0;font-size:14px;line-height:1.45}
+.dev-accordion-list{display:flex;flex-direction:column;gap:8px;margin-top:15px}
+.dev-accordion-list details{border-radius:12px;border:1px solid #dce5f0;background:#fff;overflow:hidden}
+.dev-accordion-list summary{list-style:none;cursor:pointer;padding:13px 15px;background:#102f5c;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:space-between}
+.dev-accordion-list summary::-webkit-details-marker{display:none}
+.dev-accordion-list summary:after{content:"＋";font-size:20px;color:#fff}
+.dev-accordion-list details[open] summary:after{content:"−";color:#fff}
+.dev-accordion-list .dev-section,.dev-accordion-list .player-history{margin:0!important;padding:14px!important}
+.dev-accordion-list .dev-section h4{margin-top:0}
+.dev-accordion-list #devPointsGrid{margin-top:10px}
+.dev-accordion-list .history-table-wrap{overflow-x:auto}
+@media(max-width:650px){
+ .development-dossier{padding:13px!important}
+ .dev-dossier-head{flex-wrap:wrap}
+ .dev-dossier-head>div:first-child{width:100%}
+ .dev-scout-advice{margin-left:0;flex:1}
+ .dev-primary-grid{grid-template-columns:1fr}
+ .dev-key-highlights{grid-template-columns:1fr}
+ .dev-score-mount .quality-score{grid-template-columns:minmax(0,1fr) auto!important}
+ .dev-score-mount .quality-score i{grid-column:1/-1}
+}
 </style></head>
 <body>
 
@@ -796,10 +844,13 @@ body[data-active-page="dashboard"] .kpi-drill-item strong{color:#0b3470!importan
 <div class="quality-summary"><span>Gemiddelde totaalscore</span><strong id="selectedAverage">– / 4</strong><span>Score scout</span><strong id="selectedFinal">– / 4</strong><span>Advies hoofdscout</span><strong id="selectedHeadAdvice">Nog geen definitief advies</strong></div>
 </div>
 <div id="developmentDossier" class="development-dossier" hidden>
- <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true).catch(e=>{console.error(e);alert(&quot;Het voorbeeld kon niet worden gemaakt. Probeer opnieuw.&quot;)})">Voorbeeld bekijken</button></div>
- <div class="dev-section dev-inclusion-control" id="developmentInclusionControl"><h4>Deelname Talentmonitor</h4><label for="developmentInclusionChoice">Neemt deel aan Ontwikkeling en Talentmonitor</label><select id="developmentInclusionChoice"><option value="true">Ja – opnemen</option><option value="false">Nee – uit dit overzicht halen</option></select><small id="developmentInclusionStatus" aria-live="polite"></small></div>
+ <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><div class="dev-scout-advice"><small>Advies scout</small><strong id="devScoutAdvice">Nog geen advies</strong></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true).catch(e=>{console.error(e);alert(&quot;Het voorbeeld kon niet worden gemaakt. Probeer opnieuw.&quot;)})">Voorbeeld bekijken</button></div>
+<div class="dev-primary-grid"><div class="dev-score-mount" id="devScoreMount"></div><div class="dev-radar-mount" id="devRadarMount"></div></div>
+ <div class="dev-key-highlights"><section class="dev-highlight"><h4>Kwaliteiten</h4><p id="devWeapons" class="dev-weapons">Nog geen wapens ingevuld</p></section><section class="dev-highlight"><h4>Ontwikkelplan</h4><p id="devPlanSummary">Ontwikkelpunten en doelstellingen staan hieronder.</p></section></div>
+ <div class="dev-accordion-list" id="devAccordionList"></div>
+  <div class="dev-section dev-inclusion-control" id="developmentInclusionControl"><h4>Deelname Talentmonitor</h4><label for="developmentInclusionChoice">Neemt deel aan Ontwikkeling en Talentmonitor</label><select id="developmentInclusionChoice"><option value="true">Ja – opnemen</option><option value="false">Nee – uit dit overzicht halen</option></select><small id="developmentInclusionStatus" aria-live="polite"></small></div>
  <div class="dev-section"><h4>Advies hoofdscout</h4><p id="devHeadAdvice"></p></div>
- <div class="dev-section"><h4>Wapens / sterke punten</h4><p id="devWeapons" class="dev-weapons">Nog geen wapens ingevuld</p></div>
+
  <div class="dev-section"><h4>Ontwikkelpunten</h4><p class="dev-help">Selecteer per onderdeel één of meerdere ontwikkelpunten. Klik op ‘Keuzes opslaan’ om alleen de geselecteerde punten in het spelersoverzicht te tonen.</p>
  <div class="dev-points-grid" id="devPointsGrid">
   <div class="dev-point" data-dev-category="Tactisch"><b>Tactisch</b><div class="dev-choice-options"></div><div class="dev-selected-list" hidden></div></div>
@@ -4152,4 +4203,63 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  });
 })();
 </script>
-</body></html>
+<script id="parkhout-development-layout-behavior">
+(function(){
+ const metrics=document.getElementById('selectedPlayerMetrics');
+ const history=document.getElementById('playerHistory');
+ const radarSource=document.querySelector('#playerCard .pc-radar-block');
+ const scoreMount=document.getElementById('devScoreMount');
+ const radarMount=document.getElementById('devRadarMount');
+ const accordion=document.getElementById('devAccordionList');
+ const dossier=document.getElementById('developmentDossier');
+ if(!metrics||!history||!scoreMount||!radarMount||!accordion||!dossier)return;
+ const metricHome=document.createComment('selectedPlayerMetrics original position');
+ const historyHome=document.createComment('playerHistory original position');
+ metrics.parentNode.insertBefore(metricHome,metrics);
+ history.parentNode.insertBefore(historyHome,history);
+ let radarClone=null;
+ function restore(){
+  if(metricHome.parentNode)metricHome.parentNode.insertBefore(metrics,metricHome.nextSibling);
+  if(historyHome.parentNode)historyHome.parentNode.insertBefore(history,historyHome.nextSibling);
+  if(radarClone){radarClone.remove();radarClone=null;}
+  scoreMount.innerHTML='';radarMount.innerHTML='';accordion.innerHTML='';
+ }
+ function addAccordion(title,node,id){
+  const details=document.createElement('details');details.className='dev-accordion';
+  if(id==='history')details.open=false;
+  const summary=document.createElement('summary');summary.textContent=title;
+  details.append(summary,node);accordion.append(details);
+ }
+ function mount(){
+  if(document.body.dataset.activePage!=='development'){restore();return;}
+  if(!dossier.dataset.playerId&&!dossier.dataset.season)return;
+  scoreMount.append(metrics);
+  metrics.hidden=false;
+  if(radarSource){
+   radarClone=radarSource.cloneNode(true);
+   radarClone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+   radarClone.querySelectorAll('svg [id]').forEach(el=>el.removeAttribute('id'));
+   radarMount.append(radarClone);
+  }
+  addAccordion('Ontwikkeling door de jaren heen',history,'history');
+  const sections=[
+   ['Deelname Talentmonitor','developmentInclusionControl'],
+   ['Advies hoofdscout',null],
+   ['Ontwikkelpunten & doelstellingen','devPointsSection']
+  ];
+  const inclusion=document.getElementById('developmentInclusionControl');
+  if(inclusion)addAccordion('Deelname Talentmonitor',inclusion);
+  const advice=dossier.querySelector('#devHeadAdvice')?.parentElement;
+  if(advice)addAccordion('Advies hoofdscout',advice);
+  const points=document.getElementById('devPointsGrid')?.closest('.dev-section');
+  if(points){points.id='devPointsSection';addAccordion('Ontwikkelpunten & doelstellingen',points);}
+ }
+ document.addEventListener('click',event=>{
+  if(event.target.closest('#rows tr[data-name]'))setTimeout(mount,160);
+ });
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,100));
+ const observer=new MutationObserver(()=>{if(document.body.dataset.activePage!=='development')restore();});
+ observer.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
+ window.addEventListener('parkyscout:development-player-selected',()=>setTimeout(mount,180));
+})();
+</script></body></html>
