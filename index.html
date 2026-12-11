@@ -1094,14 +1094,16 @@ function showDetail(row){
    decision.value=localStorage.getItem(decisionKey)||inferred;
    const save=document.getElementById('saveHeadScoutDecision');
    if(save&&!save.dataset.bound){save.dataset.bound='1';save.addEventListener('click',async()=>{
+    const activeRow=document.querySelector('#rows tr.selected')||row;
+    const activeDecisionKey='parkyscout_headscout_decision_'+String(activeRow.dataset.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'_');
     const value=decision.value,advice=value?[value]:[];
-    if(row.dataset.databaseId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'){
-     const {error}=await window.parkyscoutSupabase.from('assessments').update({head_scout_advice:advice}).eq('id',row.dataset.databaseId);
+    if(activeRow.dataset.databaseId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'){
+     const {error}=await window.parkyscoutSupabase.from('assessments').update({head_scout_advice:advice}).eq('id',activeRow.dataset.databaseId);
      if(error){console.error('Definitief advies hoofdscout opslaan mislukt:',error);if(decisionStatus)decisionStatus.textContent='Niet centraal opgeslagen: '+(error.message||'controleer de toegang');return;}
     }
-    localStorage.setItem(decisionKey,value);
-    row.dataset.headAdvice=advice.join(' | ');
-    const adviceCell=row.querySelector('.head-advice-cell');if(adviceCell)adviceCell.textContent=value||row.dataset.advice||'Nog geen advies';
+    localStorage.setItem(activeDecisionKey,value);
+    activeRow.dataset.headAdvice=advice.join(' | ');
+    const adviceCell=activeRow.querySelector('.head-advice-cell');if(adviceCell)adviceCell.textContent=value||activeRow.dataset.advice||'Nog geen advies';
     const display=document.getElementById('pcHeadAdvice');if(display)display.textContent=value||'Nog geen definitief oordeel';
     if(typeof applyAllFilters==='function')applyAllFilters();
     if(decisionStatus)decisionStatus.textContent=value?'Definitief advies hoofdscout centraal opgeslagen: '+value:'Definitief advies nog niet ingevuld.';
