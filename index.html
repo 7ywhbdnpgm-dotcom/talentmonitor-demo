@@ -509,14 +509,11 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
  .header-tools #layoutToggle{max-width:100%;flex:0 1 auto}
 }
 </style>
-<style id="home-information-policy-banner">
-/* Duidelijke, opvallende sectiebalk voor Informatie & beleid op startscherm */
-.home-screen h3.home-section-banner{
- display:flex;align-items:center;min-height:64px;margin:30px 0 16px;padding:14px 20px;
- background:#a91f32;color:#fff;border-radius:13px;border-left:7px solid #7f1727;
- box-shadow:0 4px 12px rgba(11,52,112,.12);font-size:23px;font-weight:800;letter-spacing:.2px;
-}
-@media(max-width:650px){.home-screen h3.home-section-banner{min-height:58px;margin:25px 0 14px;padding:13px 16px;font-size:20px}}
+<style id="information-policy-collapse-style">
+.home-screen button.home-section-banner{width:100%;display:flex;align-items:center;justify-content:space-between;min-height:64px;margin:30px 0 16px;padding:14px 20px;background:#a91f32;color:#fff;border:0;border-left:7px solid #7f1727;border-radius:13px;box-shadow:0 4px 12px rgba(11,52,112,.12);font:inherit;font-size:23px;font-weight:800;letter-spacing:.2px;text-align:left;cursor:pointer}
+.home-screen button.home-section-banner .section-toggle-icon{font-size:28px;line-height:1}
+#informationPolicyTiles[hidden]{display:none!important}
+@media(max-width:650px){.home-screen button.home-section-banner{min-height:58px;margin:25px 0 14px;padding:13px 16px;font-size:20px}}
 </style>
 </head>
 <body>
@@ -560,8 +557,8 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
   <button class="home-tile home-tile-red" data-home-page="dashboard"><span>▦</span><strong>Dashboard</strong><small>KPI's, grafieken en scoutingresultaten</small></button>
   <button class="home-tile" data-home-page="development"><span>◉</span><strong>Ontwikkeling & Talentmonitor</strong><small>PS Card, talenten, stages en ontwikkelplannen</small></button>
  </div>
- <h3 class="home-section-banner">Informatie & beleid</h3>
- <div class="home-tile-grid home-tile-grid-three">
+ <button type="button" class="home-section-banner" id="informationPolicyToggle" aria-expanded="false" aria-controls="informationPolicyTiles"><span>Informatie & beleid</span><span class="section-toggle-icon" aria-hidden="true">＋</span></button>
+ <div class="home-tile-grid home-tile-grid-three" id="informationPolicyTiles" hidden>
   <button class="home-tile" data-home-page="information"><span>ⓘ</span><strong>Informatie</strong><small>Scoutingprocedures en werkwijze</small></button>
   <button class="home-tile" data-home-page="handouts"><span>▤</span><strong>Hand-outs</strong><small>Handleidingen en documenten</small></button>
   <button class="home-tile home-tile-red" data-home-page="youthpolicy"><span>◆</span><strong>Jeugdbeleid</strong><small>Visie, opleidings- en selectiebeleid</small></button>
@@ -4090,6 +4087,20 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  choice.addEventListener('change',syncName);
  form.addEventListener('reset',()=>{setTimeout(()=>{choice.innerHTML='<option value="">Selecteer eerst een team</option>';choice.disabled=true;manual.hidden=true;manual.style.display='none';manual.required=false;},0);});
  form.addEventListener('submit',()=>{if(choice.value!=='__manual__')manual.value=choice.value||'';});
+})();
+</script>
+<script id="information-policy-collapse">
+(function(){
+ const toggle=document.getElementById('informationPolicyToggle');
+ const tiles=document.getElementById('informationPolicyTiles');
+ if(!toggle||!tiles)return;
+ toggle.addEventListener('click',()=>{
+  const expanded=toggle.getAttribute('aria-expanded')==='true';
+  toggle.setAttribute('aria-expanded',String(!expanded));
+  tiles.hidden=expanded;
+  const icon=toggle.querySelector('.section-toggle-icon');
+  if(icon)icon.textContent=expanded?'＋':'−';
+ });
 })();
 </script>
 </body></html>
