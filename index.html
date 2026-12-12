@@ -3070,14 +3070,15 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
    const found=await client.from('development_plans').select('id').eq('player_id',playerId).eq('season',season).maybeSingle();
    if(found.error)throw found.error;
    const localChoices=readChoices(),localProgress=readProgress();
-   const trainerResult=await client.from('trainer_performance_assessments').select('development_points').eq('player_id',playerId).eq('season',season).order('updated_at',{ascending:false}).limit(1).maybeSingle();
+   const trainerResult=await client.from('trainer_performance_assessments').select('development_points,development_progress').eq('player_id',playerId).eq('season',season).order('updated_at',{ascending:false}).limit(1).maybeSingle();
    if(trainerResult.error)throw trainerResult.error;
-   const trainerChoices=trainerResult.data?.development_points||{};
+   const trainerChoices=trainerResult.data?.development_points||{},trainerProgress=trainerResult.data?.development_progress||{};
    if(!found.data){
-    const merged={...localChoices};
+    const merged={...localChoices},mergedProgress={...localProgress};
     Object.entries(trainerChoices).forEach(([category,labels])=>{merged[category]=[...new Set([...(merged[category]||[]),...(labels||[])])];});
+    Object.entries(trainerProgress).forEach(([category,values])=>{mergedProgress[category]={...(mergedProgress[category]||{}),...(values||{})};});
     const hasLocal=Object.values(merged).some(a=>Array.isArray(a)&&a.length);
-    if(hasLocal){localStorage.setItem(choiceKey(),JSON.stringify(merged));render();status.textContent='✓ Ontwikkelpunten uit de trainersbeoordeling zijn zichtbaar in Ontwikkeling.';}
+    if(hasLocal){localStorage.setItem(choiceKey(),JSON.stringify(merged));localStorage.setItem(progressKey(),JSON.stringify(mergedProgress));render();status.textContent='✓ Ontwikkelpunten uit de trainersbeoordeling zijn zichtbaar in Ontwikkeling.';}
     else {render();status.textContent='Nog geen ontwikkelplan voor dit seizoen.';}
     return;
    }
@@ -3089,6 +3090,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
    const choicesData={},progressData={};
    (pts.data||[]).forEach(p=>{(choicesData[p.category]||(choicesData[p.category]=[])).push(p.point_text);});
    Object.entries(trainerChoices).forEach(([category,labels])=>{choicesData[category]=[...new Set([...(choicesData[category]||[]),...(labels||[])])];});
+   Object.entries(trainerProgress).forEach(([category,values])=>{progressData[category]={...(progressData[category]||{}),...(values||{})};});
    const byId=new Map((pts.data||[]).map(p=>[p.id,p]));
    (prog.data||[]).forEach(p=>{const point=byId.get(p.development_point_id);if(point){(progressData[point.category]||(progressData[point.category]={}))[point.point_text]=p.progress_percent;}});
    localStorage.setItem(choiceKey(),JSON.stringify(choicesData));
