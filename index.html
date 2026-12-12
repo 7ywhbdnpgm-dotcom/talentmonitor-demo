@@ -4748,6 +4748,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     const vals=scoreKeys.map(k=>scoreInputs.find(x=>x.dataset.score===k)).filter(Boolean).map(x=>Number(x.value));
     if(vals.length===scoreKeys.length&&totalInput){const total=vals.reduce((a,b)=>a+b,0)/vals.length;const step=Number(totalInput.step||0.2);const snapped=Math.max(Number(totalInput.min||1),Math.min(Number(totalInput.max||4),Math.round(total/step)*step));totalInput.value=snapped.toFixed(1);showScore('total_score',snapped);}
    }
+   // Werk de zichtbare spelerskaart direct bij, zonder eerst op Opslaan te drukken.
+   const cardButton=$('performanceEditor').ownerDocument.querySelector('[data-perf-open="'+p.id+'"]');
+   const card=cardButton?.closest('.performance-player');
+   const cardScore=card?.querySelector('.performance-score');
+   if(cardScore&&totalInput)cardScore.textContent=Number(totalInput.value).toFixed(1).replace('.',',');
   };
   scoreInputs.forEach(el=>{el.addEventListener('input',()=>updateScoreDisplay(el));el.addEventListener('change',()=>updateScoreDisplay(el));});
   scoreInputs.forEach(el=>showScore(el.dataset.score,el.value));
