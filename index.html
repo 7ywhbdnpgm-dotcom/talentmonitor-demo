@@ -4760,7 +4760,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   compareRender()
  }
  function compareRender(){let host=$('performanceCompare'),list=players.filter(p=>compare.has(p.id));host.hidden=list.length<2;if(list.length<2)return;let keys=[['Tactisch','tactical'],['Technisch','technical'],['Fysiek','physical'],['Snelheid','speed'],['Mentaliteit','mentality'],['Totaalscore','total_score']];host.innerHTML='<h3>Spelers vergelijken</h3><table><thead><tr><th>Onderdeel</th>'+list.map(p=>'<th>'+esc(p.full_name)+'</th>').join('')+'</tr></thead><tbody>'+keys.map(k=>'<tr><th>'+k[0]+'</th>'+list.map(p=>'<td>'+(average(p,k[1])===null?'—':fmt(average(p,k[1])))+'</td>').join('')+'</tr>').join('')+'</tbody></table><button class="performance-button" id="performanceClearCompare">Vergelijking wissen</button>';$('performanceClearCompare').onclick=()=>{compare.clear();render()}}
- function devOptions(type,saved,progress){const catalog=window.parkyscoutDevelopmentChoices||{},cats=type==='Keeper'?['Keeper - Tactisch','Keeper - Technisch','Keeper - Fysiek','Keeper - Snelheid','Keeper - Mentaal']:['Tactisch','Technisch','Fysiek','Snelheid','Mentaliteit','Voetbalslimheid'];return cats.map(cat=>{const selected=saved[cat]||[],opened=!selected.length,opts=(catalog[cat]||[]).map(x=>'<label class="performance-choice"><input type="checkbox" data-dev-cat="'+esc(cat)+'" value="'+esc(x)+'" '+(selected.includes(x)?'checked':'')+'><span>'+esc(x)+'</span></label>').join(''),sliders=selected.map(x=>{const pct=Number(progress?.[cat]?.[x]??0);return '<div class="performance-dev-progress '+(pct>=70?'progress-high':pct>=40?'progress-medium':pct>=10?'progress-low':'progress-zero')+'"><span>'+esc(x)+'</span><input type="range" min="0" max="100" step="10" value="'+pct+'" data-dev-progress="'+esc(cat)+'" data-dev-label="'+esc(x)+'"><strong>'+pct+'%</strong></div>';}).join('');return '<section class="performance-dev-group" data-dev-group="'+esc(cat)+'"><h4>'+esc(cat.replace('Keeper - ',''))+'</h4><div class="performance-dev-selected" data-dev-selected>'+(selected.length?selected.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen ontwikkelpunten gekozen</span>')+'</div><div class="performance-choice-grid" data-dev-options '+(opened?'':'hidden')+'>'+opts+'</div><div class="performance-dev-sliders" data-dev-sliders '+(selected.length?'':'hidden')+'>'+sliders+'</div><div class="performance-dev-actions"><button type="button" class="performance-button secondary" data-dev-add '+(opened?'hidden':'')+'>Ontwikkelpunten toevoegen</button><button type="button" class="performance-button" data-dev-done '+(opened?'':'hidden')+'>Klaar</button></div></section>';}).join('');}
+ function devOptions(type,saved,progress){const catalog=window.parkyscoutDevelopmentChoices||{},cats=type==='Keeper'?['Keeper - Tactisch','Keeper - Technisch','Keeper - Fysiek','Keeper - Snelheid','Keeper - Mentaal']:['Tactisch','Technisch','Fysiek','Snelheid','Mentaliteit','Voetbalslimheid'];return cats.map(cat=>{const selected=saved[cat]||[],opened=!selected.length,opts=(catalog[cat]||[]).map(x=>'<label class="performance-choice"><input type="checkbox" data-dev-cat="'+esc(cat)+'" value="'+esc(x)+'" '+(selected.includes(x)?'checked':'')+'><span>'+esc(x)+'</span></label>').join(''),sliders=selected.map(x=>{const pct=Number(progress?.[cat]?.[x]??0);return '<div class="dev-progress-item performance-dev-progress"><span class="dev-progress-label">'+esc(x)+'</span><div class="dev-progress-control"><button type="button" class="dev-progress-step" data-progress-step="-10" aria-label="10 procent lager">−</button><input type="range" min="0" max="100" step="10" value="'+pct+'" data-dev-progress="'+esc(cat)+'" data-dev-label="'+esc(x)+'" aria-label="Voortgang '+esc(x)+'"><button type="button" class="dev-progress-step" data-progress-step="10" aria-label="10 procent hoger">+</button></div><strong class="dev-progress-value">'+pct+'%</strong></div>';}).join('');return '<section class="performance-dev-group" data-dev-group="'+esc(cat)+'"><h4>'+esc(cat.replace('Keeper - ',''))+'</h4><div class="performance-dev-selected" data-dev-selected>'+(selected.length?selected.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen ontwikkelpunten gekozen</span>')+'</div><div class="performance-choice-grid" data-dev-options '+(opened?'':'hidden')+'>'+opts+'</div><div class="performance-dev-sliders" data-dev-sliders '+(selected.length?'':'hidden')+'>'+sliders+'</div><div class="performance-dev-actions"><button type="button" class="performance-button secondary" data-dev-add '+(opened?'hidden':'')+'>Ontwikkelpunten toevoegen</button><button type="button" class="performance-button" data-dev-done '+(opened?'':'hidden')+'>Klaar</button></div></section>';}).join('');}
  function openPlayer(id){
   let p=players.find(x=>x.id===id);if(!p)return;selected=p;editing=latestAssessment(p);let a=editing||{},type=line(p)==='Keeper'?'Keeper':'Speler',saved=a.development_points||{};
   let scores=[['Tactisch','tactical'],['Technisch','technical'],['Fysiek','physical'],['Snelheid','speed'],['Mentaliteit','mentality']];
@@ -4799,45 +4799,45 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const firstMetric=scoreInputs.find(x=>x.dataset.score==='tactical');if(firstMetric)updateScoreDisplay(firstMetric);
   const scoreSection=$('performanceScoreSection'),scoresDone=$('performanceScoresDone'),scoresEdit=$('performanceScoresEdit');
   scoresDone.onclick=()=>{scoreSection.querySelector('.performance-form-grid').hidden=true;totalInput.closest('.performance-score-field').hidden=true;scoresDone.hidden=true;scoresEdit.hidden=false;};$('performanceScoreSave').onclick=()=>save(p);
-  scoresEdit.onclick=()=>{scoreSection.querySelector('.performance-form-grid').hidden=false;totalInput.closest('.performance-score-field').hidden=false;scoresDone.hidden=false;scoresEdit.hidden=true;};const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),paintW=()=>{const v=[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value);$('perfWeaponsSelected').innerHTML=v.length?v.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen kwaliteiten gekozen</span>';};wd.onclick=()=>{paintW();wo.hidden=true;wd.hidden=true;wa.hidden=false;};wa.onclick=()=>{wo.hidden=false;wd.hidden=false;wa.hidden=true;};$('performanceEditor').querySelectorAll('[data-dev-group]').forEach(g=>{const opts=g.querySelector('[data-dev-options]'),sl=g.querySelector('[data-dev-sliders]'),done=g.querySelector('[data-dev-done]'),add=g.querySelector('[data-dev-add]'),paint=()=>{const previous={};sl.querySelectorAll('[data-dev-progress]').forEach(inp=>previous[inp.dataset.devLabel]=Number(inp.value));const v=[...g.querySelectorAll('[data-dev-cat]:checked')].map(x=>x.value);g.querySelector('[data-dev-selected]').innerHTML=v.length?v.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen ontwikkelpunten gekozen</span>';sl.innerHTML=v.map(x=>{const pct=previous[x]??Number(g.querySelector('[data-dev-selected]')?.dataset?.progress||0);return '<div class="performance-dev-progress '+(pct>=70?'progress-high':pct>=40?'progress-medium':pct>=10?'progress-low':'progress-zero')+'"><span>'+esc(x)+'</span><input type="range" min="0" max="100" step="10" value="'+pct+'" data-dev-progress="'+esc(g.dataset.devGroup)+'" data-dev-label="'+esc(x)+'"><strong>'+pct+'%</strong></div>';}).join('');sl.querySelectorAll('input[data-dev-progress]').forEach(inp=>{
-  const updatePercent=()=>{
-   const pct=Math.max(0,Math.min(100,Number.parseInt(inp.value,10)||0));
-   const row=inp.closest('.performance-dev-progress'),label=row&&row.querySelector('strong');
-   if(label)label.textContent=String(pct)+'%';
-   inp.setAttribute('aria-valuenow',String(pct));
-   inp.setAttribute('aria-valuetext',String(pct)+' procent');
-   inp.style.setProperty('--performance-progress',pct+'%');
-   if(row){row.classList.remove('progress-zero','progress-low','progress-medium','progress-high');row.classList.add(pct>=70?'progress-high':pct>=40?'progress-medium':pct>=10?'progress-low':'progress-zero');}
+  scoresEdit.onclick=()=>{scoreSection.querySelector('.performance-form-grid').hidden=false;totalInput.closest('.performance-score-field').hidden=false;scoresDone.hidden=false;scoresEdit.hidden=true;};const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),paintW=()=>{const v=[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value);$('perfWeaponsSelected').innerHTML=v.length?v.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen kwaliteiten gekozen</span>';};wd.onclick=()=>{paintW();wo.hidden=true;wd.hidden=true;wa.hidden=false;};wa.onclick=()=>{wo.hidden=false;wd.hidden=false;wa.hidden=true;};$('performanceEditor').querySelectorAll('[data-dev-group]').forEach(g=>{
+  const opts=g.querySelector('[data-dev-options]'),sl=g.querySelector('[data-dev-sliders]'),done=g.querySelector('[data-dev-done]'),add=g.querySelector('[data-dev-add]');
+  const initSliders=()=>{
+   sl.querySelectorAll('.performance-dev-progress').forEach(row=>{
+    if(row.dataset.initialized==='1')return;
+    const input=row.querySelector('input[data-dev-progress]'),value=row.querySelector('.dev-progress-value'),minus=row.querySelector('[data-progress-step="-10"]'),plus=row.querySelector('[data-progress-step="10"]');
+    if(!input||!value)return;
+    const paint=()=>{
+     const pct=Math.max(0,Math.min(100,Number(input.value)||0)),color=pct>=70?'#176b35':pct>=40?'#48a866':pct>=10?'#d18b20':'#c9233a';
+     value.textContent=pct+'%';value.style.color=color;
+     input.style.setProperty('--progress-color',color);input.style.setProperty('--progress-fill',pct+'%');
+     input.setAttribute('aria-valuenow',String(pct));input.setAttribute('aria-valuetext',pct+' procent');
+     if(minus)minus.disabled=pct===0;if(plus)plus.disabled=pct===100;
+     row.classList.remove('progress-zero','progress-low','progress-medium','progress-high');
+     row.classList.add(pct>=70?'progress-high':pct>=40?'progress-medium':pct>=10?'progress-low':'progress-zero');
+    };
+    input.addEventListener('input',paint);input.addEventListener('change',paint);
+    input.addEventListener('pointerup',paint);input.addEventListener('touchend',paint,{passive:true});
+    minus?.addEventListener('click',()=>{input.value=String(Math.max(0,Number(input.value)-10));paint();});
+    plus?.addEventListener('click',()=>{input.value=String(Math.min(100,Number(input.value)+10));paint();});
+    row.dataset.initialized='1';paint();
+   });
+   let saveButton=sl.querySelector('.performance-progress-save');
+   if(!saveButton){saveButton=document.createElement('button');saveButton.type='button';saveButton.className='performance-button performance-progress-save';saveButton.textContent='Voortgang opslaan';saveButton.addEventListener('click',()=>save(p));sl.appendChild(saveButton);}
   };
-  const control=document.createElement('div');control.className='ps-range-control';
-  inp.parentNode.insertBefore(control,inp);control.appendChild(inp);
-  const stepButton=(symbol,delta,label)=>{const b=document.createElement('button');b.type='button';b.className='ps-range-step';b.textContent=symbol;b.setAttribute('aria-label',label);b.addEventListener('click',()=>{inp.value=String(Math.max(0,Math.min(100,Number(inp.value)+delta*10)));updatePercent();inp.dispatchEvent(new Event('input',{bubbles:true}));});return b;};
-  control.insertBefore(stepButton('−',-1,'Verlaag voortgang met 10 procent'),inp);control.appendChild(stepButton('+',1,'Verhoog voortgang met 10 procent'));
-  // Native range events differ between iOS Safari and Android Chrome.
-  // Read the live value from the input itself and update the adjacent label.
-  inp.addEventListener('input',()=>updatePercent(),{capture:true});
-  inp.addEventListener('change',()=>updatePercent(),{capture:true});
-  inp.addEventListener('pointermove',()=>updatePercent(),{passive:true});
-  inp.addEventListener('pointerup',()=>updatePercent(),{passive:true});
-  inp.addEventListener('touchmove',()=>updatePercent(),{passive:true});
-  inp.addEventListener('touchend',()=>updatePercent(),{passive:true});
-  inp.oninput=function(){updatePercent();};
-  inp.onchange=function(){updatePercent();};
-  inp.onkeyup=function(){updatePercent();};
-  updatePercent();
+  const paintChoices=()=>{
+   const previous={};sl.querySelectorAll('[data-dev-progress]').forEach(input=>previous[input.dataset.devLabel]=Number(input.value));
+   const selected=[...g.querySelectorAll('[data-dev-cat]:checked')].map(x=>x.value);
+   g.querySelector('[data-dev-selected]').innerHTML=selected.length?selected.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen ontwikkelpunten gekozen</span>';
+   sl.innerHTML=selected.map(label=>{
+    const pct=previous[label]??0;
+    return '<div class="dev-progress-item performance-dev-progress"><span class="dev-progress-label">'+esc(label)+'</span><div class="dev-progress-control"><button type="button" class="dev-progress-step" data-progress-step="-10" aria-label="10 procent lager">−</button><input type="range" min="0" max="100" step="10" value="'+pct+'" data-dev-progress="'+esc(g.dataset.devGroup)+'" data-dev-label="'+esc(label)+'" aria-label="Voortgang '+esc(label)+'"><button type="button" class="dev-progress-step" data-progress-step="10" aria-label="10 procent hoger">+</button></div><strong class="dev-progress-value">'+pct+'%</strong></div>';
+   }).join('');
+   initSliders();
+  };
+  initSliders();
+  done.onclick=()=>{paintChoices();opts.hidden=true;sl.hidden=false;done.hidden=true;add.hidden=false;};
+  add.onclick=()=>{opts.hidden=false;sl.hidden=true;done.hidden=false;add.hidden=true;g.querySelectorAll('[data-dev-cat]').forEach(input=>{input.checked=[...g.querySelector('[data-dev-selected]').querySelectorAll('span')].some(span=>span.textContent===input.value);});};
  });
- // Delegated fallback: catches range changes even if the mobile browser
- // dispatches the event differently after the control has been moved.
- if(!sl.dataset.performancePercentEvents){
-  const refresh=e=>{const inp=e.target;if(inp&&inp.matches&&inp.matches('input[data-dev-progress]')){const row=inp.closest('.performance-dev-progress');const label=row&&row.querySelector('strong');const pct=Math.max(0,Math.min(100,Number(inp.value)||0));if(label)label.textContent=pct+'%';inp.style.setProperty('--performance-progress',pct+'%');if(row){row.classList.remove('progress-zero','progress-low','progress-medium','progress-high');row.classList.add(pct>=70?'progress-high':pct>=40?'progress-medium':pct>=10?'progress-low':'progress-zero');}}};
-  sl.addEventListener('input',refresh,true);
-  sl.addEventListener('change',refresh,true);
-  sl.addEventListener('pointerup',refresh,true);
-  sl.addEventListener('touchend',refresh,true);
-  sl.dataset.performancePercentEvents='1';
- }
- const progressSave=document.createElement('button');progressSave.type='button';progressSave.className='performance-button performance-progress-save';progressSave.textContent='Voortgang opslaan';progressSave.addEventListener('click',()=>save(p));sl.appendChild(progressSave);
-};done.onclick=()=>{paint();opts.hidden=true;sl.hidden=false;done.hidden=true;add.hidden=false;};add.onclick=()=>{opts.hidden=false;sl.hidden=true;done.hidden=false;add.hidden=true;g.querySelectorAll('[data-dev-cat]').forEach(inp=>{inp.checked=[...g.querySelector('[data-dev-selected]').querySelectorAll('span')].some(span=>span.textContent===inp.value);});};});
   $('performanceClose').onclick=()=>$('performanceEditor').hidden=true;$('performanceSave').onclick=()=>save(p)
  }
  async function save(p){
