@@ -808,7 +808,24 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 </style>
 
 
-</head>
+<style id="performance-module-styles">
+.performance-page{max-width:1180px;margin:18px auto 34px;padding:clamp(12px,2.5vw,24px);background:#fff;border:1px solid #dce5f0;border-radius:20px;box-shadow:0 8px 28px rgba(8,38,83,.06);color:#18345c}
+.performance-hero{display:flex;justify-content:space-between;gap:14px;padding:22px;border-radius:16px;background:#12345d;color:#fff;border-bottom:7px solid #c9233a}.performance-hero small{font-weight:900;letter-spacing:.1em;color:#dce7f5}.performance-hero h2{margin:8px 0 4px;color:#fff;font-size:clamp(22px,4vw,32px)}.performance-hero p{margin:0;color:#e3ebf7}
+.performance-notice{margin:14px 0;padding:13px 15px;border-radius:10px;background:#eef4fb;color:#25466f;font-weight:700}
+.performance-panel{margin:14px 0;padding:17px;border:1px solid #dce5f0;border-radius:15px;background:#fff}.performance-panel h3{margin:0 0 8px;color:#12345d}.performance-panel p{color:#63758d;font-size:13px}
+.performance-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin:14px 0}.performance-toolbar label,.performance-field{display:flex;flex-direction:column;gap:6px;color:#63758d;font-size:12px;font-weight:800}
+.performance-toolbar select,.performance-toolbar input,.performance-field input,.performance-field select,.performance-field textarea{width:100%;min-width:0;padding:12px;border:1px solid #d9e3ef;border-radius:10px;background:#fff;color:#18345c;font:inherit;font-size:14px}
+.performance-toolbar button,.performance-button{border:0;border-radius:10px;padding:12px 15px;background:#c9233a;color:#fff;font-weight:900;cursor:pointer}
+.performance-player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.performance-player{border:1px solid #dce5f0;border-radius:14px;padding:14px;background:#fff;display:grid;gap:8px}
+.performance-player-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.performance-player-name{font-weight:900;color:#12345d;font-size:17px}.performance-player-meta{color:#718096;font-size:12px}.performance-score{font-size:23px;font-weight:900;color:#12345d}
+.performance-player-actions{display:flex;gap:7px;flex-wrap:wrap}.performance-player-actions button{flex:1;border:0;border-radius:8px;padding:10px;background:#12345d;color:#fff;font-weight:800}.performance-player-actions button.compare{background:#edf2f8;color:#12345d;border:1px solid #dce5f0}
+.performance-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.performance-kpi{padding:12px;border-radius:11px;background:#eff4fa}.performance-kpi small{display:block;color:#63758d;font-size:11px;font-weight:800}.performance-kpi strong{display:block;margin-top:5px;color:#12345d;font-size:21px}
+.performance-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.performance-score-field{padding:12px;border:1px solid #dce5f0;border-radius:11px;background:#f8fafc}.performance-score-field label{display:flex;justify-content:space-between;font-weight:800;color:#18345c}.performance-score-field output{font-size:17px;color:#12345d}.performance-score-field input[type=range]{width:100%;accent-color:#c9233a;margin-top:9px}
+.performance-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}.performance-choice{display:flex;gap:8px;padding:9px;border:1px solid #dce5f0;border-radius:9px;color:#34445c;font-size:13px}.performance-choice input{accent-color:#12345d}
+.performance-empty{padding:18px;text-align:center;background:#f4f7fb;border-radius:12px;color:#687b94}
+.performance-panel table{width:100%;border-collapse:collapse}.performance-panel th,.performance-panel td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13px}
+@media(max-width:680px){.performance-toolbar,.performance-summary-grid,.performance-player-list,.performance-form-grid,.performance-choice-grid{grid-template-columns:1fr}.performance-hero{flex-direction:column}}
+</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -849,6 +866,7 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
   <button class="home-tile home-tile-red" data-home-page="reviews"><span>◎</span><strong>Totaaloverzicht beoordelingen</strong><small>Teams, spelers, keepers en staf bekijken</small></button>
   <button class="home-tile home-tile-red" data-home-page="dashboard"><span>▦</span><strong>Dashboard</strong><small>KPI's, grafieken en scoutingresultaten</small></button>
   <button class="home-tile" data-home-page="development"><span>◉</span><strong>Ontwikkeling & Talentmonitor</strong><small>PS Card, talenten, stages en ontwikkelplannen</small></button>
+  <button class="home-tile home-tile-red" data-home-page="performance"><span>▤</span><strong>Spelersmonitor Performance</strong><small>Trainerbeoordelingen, vergelijken en teamresultaten</small></button>
  </div>
  <button class="home-section-banner talent-recognition-banner" data-home-page="talentrecognition"><span>✧ &nbsp; Talentherkenning</span><span aria-hidden="true">›</span></button>
  <button type="button" class="home-section-banner" id="informationPolicyToggle" aria-expanded="false" aria-controls="informationPolicyTiles"><span>Informatie & beleid</span><span class="section-toggle-icon" aria-hidden="true">＋</span></button>
@@ -858,6 +876,13 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
   <button class="home-tile home-tile-red" data-home-page="youthpolicy"><span>◆</span><strong>Jeugdbeleid</strong><small>Visie, opleidings- en selectiebeleid</small></button>
  </div>
  <div class="home-admin-note"><strong>Beheeromgeving hoofdscout</strong><span>Gebruikersbeheer · gegevensbeheer · instellingen</span><small>Beheerfuncties worden alleen zichtbaar voor de hoofdscout na inrichting van de beveiligde gebruikersrollen.</small></div>
+</section>
+<section id="performancePage" class="performance-page" hidden>
+ <div class="performance-hero"><div><small>SV PARKHOUT · SPELERSONTWIKKELING</small><h2>Spelersmonitor Performance</h2><p>Beoordelen · Vergelijken · Ontwikkelen</p></div><b id="performanceSeason">2026–2027</b></div>
+ <div id="performanceNotice" class="performance-notice">Log in om teams en spelers te laden.</div>
+ <div id="performanceAdmin" class="performance-panel" hidden><h3>Teamtoewijzing trainers</h3><p>Wijs een selectieteam toe aan een trainer. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><label>Team<select id="performanceAssignTeam"></select></label><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div>
+ <div class="performance-toolbar"><label>Team<select id="performanceTeamFilter"><option value="">Selecteer team</option></select></label><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Naam speler"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label></div>
+ <div id="performanceTeamSummary" class="performance-panel" hidden></div><div id="performancePlayerList" class="performance-player-list"></div><div id="performanceCompare" class="performance-panel" hidden></div><div id="performanceEditor" class="performance-panel" hidden></div>
 </section>
 <section id="informationPage" class="home-placeholder" hidden><h2>Informatie</h2><p>Hier komen de scoutingprocedures, afspraken en werkwijze van SV Parkhout.</p></section>
 <section id="handoutsPage" class="home-placeholder" hidden><h2>Hand-outs</h2><p>Hier komen de handleidingen, PDF's en praktische documenten voor scouts.</p></section>
@@ -2586,7 +2611,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   if(reviewTable&&page==='reviews'){reviewTable.classList.add('review-list-collapsed');if(reviewToggle){reviewToggle.textContent='Toon volledige lijst';reviewToggle.setAttribute('aria-expanded','false');}}
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
-  set(homeScreen,page==='home');set(homeBackBar,page!=='home');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
+  set(homeScreen,page==='home');set(homeBackBar,page!=='home');set(document.getElementById('performancePage'),page==='performance');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
   set(intro,page==='dashboard'||page==='reviews');
   const introTitle=intro?.querySelector('h2');if(introTitle)introTitle.textContent=page==='dashboard'?'SV Parkhout Talentmonitor Dashboard':'SV Parkhout Talentmonitor Totaaloverzicht';set(teamMonitor,false);set(filters,['dashboard','reviews','development'].includes(page));filters?.classList.toggle('dashboard-season-only',page==='dashboard');filters?.classList.toggle('reviews-original-filters',page==='reviews');set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['reviews','development'].includes(page),'grid');set(listPanel,['reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
@@ -2972,6 +2997,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   "Mentaliteit":["Zelfvertrouwen","Winnaarsmentaliteit","Doorzettingsvermogen","Concentratie en focus","Omgaan met tegenslagen","Zelfstandigheid","Initiatief en verantwoordelijkheid","Discipline en trainingsmentaliteit","Coachbaarheid en leervermogen","Communicatie en coaching","Emotionele weerbaarheid","Wedstrijdmentaliteit"],
   "Voetbalslimheid":["Scannen vóór balontvangst","Snelheid van besluitvorming","Spelinzicht","Anticiperen op spelsituaties","Herkennen van ruimtes","Keuzes maken onder druk","Vooruitdenken en situaties inschatten","Herkennen van kansen en risico's","Timing van acties","Aanpassingsvermogen tijdens wedstrijden","Herkennen van patronen bij tegenstanders","Effectief handelen in verschillende spelsituaties"]
  };
+ window.parkyscoutDevelopmentChoices=choices;
  const grid=document.getElementById('devPointsGrid'),save=document.getElementById('saveDevChoices');
  if(!grid||!save)return;
  const keeperCategories=['Keeper - Technisch','Keeper - Tactisch','Keeper - Fysiek','Keeper - Snelheid','Keeper - Mentaal'];
@@ -4630,4 +4656,73 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
 
 
 
-</body></html>
+<script id="parkyscout-performance-module">
+(function(){
+ const $=id=>document.getElementById(id),c=()=>window.parkyscoutSupabase,esc=v=>String(v==null?'':v).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+ const season=()=>$('period')?.value||'2026-2027',head=()=>document.body.dataset.authRole==='head_scout';
+ let teams=[],players=[],assessments=[],assignments=[],profiles=[],selected=null,editing=null,compare=new Set();
+ const note=t=>{if($('performanceNotice'))$('performanceNotice').textContent=t},fmt=n=>Number(n||0).toFixed(1).replace('.',',');
+ const line=p=>{let x=(p.position||'').toLowerCase();if(x.includes('keeper')||x==='k')return 'Keeper';if(['cv','lb','rb','back','verdediger'].some(a=>x.includes(a)))return 'Verdediging';if(['cm','cam','cvm','middenveld','mid'].some(a=>x.includes(a)))return 'Middenveld';if(['spits','aanvaller','buiten','wing','aanval'].some(a=>x.includes(a)))return 'Aanval';return ''};
+ const teamName=id=>(teams.find(t=>t.id===id)||{}).name||'';
+ async function load(){
+  if(!c()||document.body.dataset.authenticated!=='true'){note('Log in om Spelersmonitor Performance te gebruiken.');return}
+  note('Teams en spelers ophalen…');$('performanceSeason').textContent=season();
+  try{
+   if(head()){
+    let a=await Promise.all([c().from('teams').select('id,name,age_category,season').eq('season',season()).eq('active',true).in('name',['O13-1','O14-1','O15-1','O16-1','O17-1','O18-1','O19-1']).order('name'),c().from('profiles').select('id,display_name,role,active').eq('active',true).eq('role','selection_trainer').order('display_name')]);
+    if(a[0].error)throw a[0].error;if(a[1].error)throw a[1].error;teams=a[0].data||[];profiles=a[1].data||[];$('performanceAdmin').hidden=false;
+    $('performanceAssignTrainer').innerHTML=profiles.map(p=>'<option value="'+p.id+'">'+esc(p.display_name||'Trainer zonder naam')+'</option>').join('')||'<option value="">Geen traineraccounts beschikbaar</option>';
+   }else{
+    if(document.body.dataset.authRole!=='selection_trainer'){note('Alleen de Hoofdscout en toegewezen selectietrainers hebben toegang.');return}
+    let a=await c().from('team_trainer_assignments').select('team_id,user_id,season').eq('user_id',document.body.dataset.authUserId).eq('season',season());if(a.error)throw a.error;assignments=a.data||[];
+    let ids=assignments.map(x=>x.team_id);if(!ids.length){teams=[];fillTeams();render();note('Er is nog geen selectieteam aan jouw account toegewezen.');return}
+    let t=await c().from('teams').select('id,name,age_category,season').in('id',ids).eq('season',season()).order('name');if(t.error)throw t.error;teams=t.data||[];$('performanceAdmin').hidden=true;
+   }
+   fillTeams();if(!$('performanceTeamFilter').value)$('performanceTeamFilter').value=teams[0]?.id||'';if(head())await loadAssignments();await loadPlayers();note(teams.length+' selectieteams beschikbaar · '+season());
+  }catch(e){console.error(e);note('Laden mislukt: '+(e.message||'controleer verbinding en toegangsrechten.'))}
+ }
+ function fillTeams(){let o=teams.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');$('performanceTeamFilter').innerHTML='<option value="">Selecteer team</option>'+o;$('performanceAssignTeam').innerHTML=o}
+ async function loadAssignments(){let a=await c().from('team_trainer_assignments').select('id,team_id,user_id,season').eq('season',season());if(a.error)throw a.error;assignments=a.data||[];let names=Object.fromEntries(profiles.map(p=>[p.id,p.display_name||'Trainer']));$('performanceAssignments').innerHTML=assignments.map(a=>'<div class="performance-notice">'+esc(teamName(a.team_id))+' · '+esc(names[a.user_id]||'Trainer')+'</div>').join('')||'<div class="performance-empty">Nog geen trainers gekoppeld.</div>'}
+ async function loadPlayers(){let id=$('performanceTeamFilter').value;players=[];assessments=[];if(!id){render();return}
+  let a=await Promise.all([c().from('players').select('id,full_name,team_id,position,season,active').eq('team_id',id).eq('season',season()).eq('active',true).order('full_name'),c().from('trainer_performance_assessments').select('*').eq('team_id',id).eq('season',season()).order('created_at',{ascending:false})]);
+  if(a[0].error)throw a[0].error;if(a[1].error)throw a[1].error;players=a[0].data||[];assessments=a[1].data||[];render()
+ }
+ const latest=p=>{let m=new Map();assessments.filter(a=>a.player_id===p.id).forEach(a=>{if(!m.has(a.trainer_id))m.set(a.trainer_id,a)});return [...m.values()]};
+ const average=(p,k)=>{let a=latest(p).map(x=>Number(x[k])).filter(Number.isFinite);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+ function render(){
+  let term=($('performanceNameFilter').value||'').toLowerCase(),pos=$('performancePositionFilter').value||'',host=$('performancePlayerList');
+  let list=players.filter(p=>(p.full_name||'').toLowerCase().includes(term)&&(!pos||line(p)===pos||(p.position||'')===pos)).sort((a,b)=>(average(b,'total_score')??-1)-(average(a,'total_score')??-1));
+  let scores=players.map(p=>average(p,'total_score')).filter(x=>x!==null),avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null;
+  $('performanceTeamSummary').hidden=!players.length;$('performanceTeamSummary').innerHTML='<h3>Teamdashboard · '+esc(teamName($('performanceTeamFilter').value))+'</h3><div class="performance-summary-grid"><div class="performance-kpi"><small>Spelers</small><strong>'+players.length+'</strong></div><div class="performance-kpi"><small>Beoordeeld</small><strong>'+scores.length+'</strong></div><div class="performance-kpi"><small>Gemiddelde totaalscore</small><strong>'+(avg===null?'—':fmt(avg))+'</strong></div><div class="performance-kpi"><small>Nog open</small><strong>'+(players.length-scores.length)+'</strong></div></div>';
+  host.innerHTML=list.length?list.map(p=>'<article class="performance-player"><div class="performance-player-head"><div><div class="performance-player-name">'+esc(p.full_name)+'</div><div class="performance-player-meta">'+esc(p.position||line(p)||'Positie onbekend')+' · '+latest(p).length+' beoordeling(en)</div></div><div class="performance-score">'+(average(p,'total_score')===null?'—':fmt(average(p,'total_score')))+'</div></div><div class="performance-player-meta">'+esc([...new Set(latest(p).map(a=>a.talent_status))].join(' · ')||'Nog niet beoordeeld')+'</div><div class="performance-player-actions"><button data-perf-open="'+p.id+'">Spelersdashboard / beoordelen</button><button class="compare" data-perf-compare="'+p.id+'">Vergelijken '+(compare.has(p.id)?'✓':'＋')+'</button></div></article>').join(''):'<div class="performance-empty">Geen spelers gevonden. Controleer of de spelers in de centrale spelerslijst staan.</div>';
+  compareRender()
+ }
+ function compareRender(){let host=$('performanceCompare'),list=players.filter(p=>compare.has(p.id));host.hidden=list.length<2;if(list.length<2)return;let keys=[['Tactisch','tactical'],['Technisch','technical'],['Fysiek','physical'],['Snelheid','speed'],['Mentaliteit','mentality'],['Totaalscore','total_score']];host.innerHTML='<h3>Spelers vergelijken</h3><table><thead><tr><th>Onderdeel</th>'+list.map(p=>'<th>'+esc(p.full_name)+'</th>').join('')+'</tr></thead><tbody>'+keys.map(k=>'<tr><th>'+k[0]+'</th>'+list.map(p=>'<td>'+(average(p,k[1])===null?'—':fmt(average(p,k[1])))+'</td>').join('')+'</tr>').join('')+'</tbody></table><button class="performance-button" id="performanceClearCompare">Vergelijking wissen</button>';$('performanceClearCompare').onclick=()=>{compare.clear();render()}}
+ function devOptions(type,saved){let catalog=window.parkyscoutDevelopmentChoices||{},cats=type==='Keeper'?['Keeper - Tactisch','Keeper - Technisch','Keeper - Fysiek','Keeper - Snelheid','Keeper - Mentaal']:['Tactisch','Technisch','Fysiek','Snelheid','Mentaliteit','Voetbalslimheid'];return cats.map(cat=>'<h4>'+esc(cat.replace('Keeper - ',''))+'</h4><div class="performance-choice-grid">'+(catalog[cat]||[]).map(x=>'<label class="performance-choice"><input type="checkbox" data-dev-cat="'+esc(cat)+'" value="'+esc(x)+'" '+((saved[cat]||[]).includes(x)?'checked':'')+'><span>'+esc(x)+'</span></label>').join('')+'</div>').join('')}
+ function openPlayer(id){
+  let p=players.find(x=>x.id===id);if(!p)return;selected=p;let uid=document.body.dataset.authUserId;editing=assessments.find(a=>a.player_id===id&&a.trainer_id===uid)||null;let a=editing||latest(p)[0]||{},type=line(p)==='Keeper'?'Keeper':'Speler',saved=a.development_points||{};
+  let scores=[['Tactisch','tactical'],['Technisch','technical'],['Fysiek','physical'],['Snelheid','speed'],['Mentaliteit','mentality']];
+  const slider=(l,k)=>'<div class="performance-score-field"><label>'+l+' <output id="out_'+k+'">'+fmt(a[k]??3)+'</output></label><input type="range" min="1" max="4" step="0.2" value="'+(a[k]??3)+'" data-score="'+k+'"></div>';
+  $('performanceEditor').hidden=false;
+  $('performanceEditor').innerHTML='<div class="performance-player-head"><div><small>SV PARKHOUT · PERFORMANCE</small><h3>'+esc(p.full_name)+'</h3><div class="performance-player-meta">'+esc(teamName(p.team_id))+' · '+esc(p.position||'Positie onbekend')+'</div></div><button id="performanceClose" class="performance-button">Sluiten</button></div><h4>Voetbalkwaliteiten</h4><div class="performance-form-grid">'+scores.map(x=>slider(x[0],x[1])).join('')+'</div>'+slider('Totaalscore trainer','total_score')+'<h4>Wapens</h4><label class="performance-field">Wapens (gescheiden door komma’s)<input id="perfWeapons" value="'+esc((a.weapons||[]).join(', '))+'"></label><h4>Ontwikkelbaarheid en groei</h4><div class="performance-form-grid"><label class="performance-field">Ontwikkelbaar<select id="perfDevelop">'+['Ja','Nee','Nog niet te bepalen'].map(x=>'<option '+(a.developable===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="performance-field">Biologische groei<select id="perfGrowth">'+['Vroegrijp','Normaal','Laatrijp'].map(x=>'<option '+(a.biological_growth===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="performance-field">Linie<select id="perfLine">'+['Keeper','Verdediging','Middenveld','Aanval'].map(x=>'<option '+((a.playing_line||line(p))===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="performance-field">Specifieke positie<input id="perfPosition" value="'+esc(a.specific_position||p.position||'')+'"></label></div><h4>Talentstatus</h4><label class="performance-field"><select id="perfTalent">'+['Talent','Speler met potentie','Speelt op niveau','Huidige niveau is te hoog'].map(x=>'<option '+(a.talent_status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><h4>Ontwikkelpunten · '+type+'</h4><p>Dezelfde ontwikkelkeuzes als in Ontwikkeling & Talentmonitor.</p>'+devOptions(type,saved)+'<h4>Toelichting trainer</h4><label class="performance-field"><textarea id="perfNotes" rows="3">'+esc(a.notes||'')+'</textarea></label><button id="performanceSave" class="performance-button">Beoordeling opslaan</button><div id="perfSaveStatus" class="performance-notice"></div>';
+  $('performanceEditor').scrollIntoView({behavior:'smooth',block:'start'});
+  $('performanceEditor').querySelectorAll('[data-score]').forEach(el=>el.addEventListener('input',()=>{$('out_'+el.dataset.score).textContent=fmt(el.value)}));
+  $('performanceClose').onclick=()=>$('performanceEditor').hidden=true;$('performanceSave').onclick=()=>save(p)
+ }
+ async function save(p){
+  let status=$('perfSaveStatus');$('performanceSave').disabled=true;status.textContent='Opslaan…';
+  try{
+   let scores={};$('performanceEditor').querySelectorAll('[data-score]').forEach(el=>scores[el.dataset.score]=Number(el.value));
+   let dev={};$('performanceEditor').querySelectorAll('[data-dev-cat]:checked').forEach(el=>(dev[el.dataset.devCat]??=[]).push(el.value));
+   let payload={player_id:p.id,team_id:p.team_id,season:season(),trainer_id:editing?.trainer_id||document.body.dataset.authUserId,...scores,weapons:$('perfWeapons').value.split(',').map(x=>x.trim()).filter(Boolean),development_points:dev,developable:$('perfDevelop').value,biological_growth:$('perfGrowth').value,playing_line:$('perfLine').value,specific_position:$('perfPosition').value.trim(),talent_status:$('perfTalent').value,notes:$('perfNotes').value.trim(),updated_at:new Date().toISOString()};
+   let r=editing?await c().from('trainer_performance_assessments').update(payload).eq('id',editing.id).select().single():await c().from('trainer_performance_assessments').insert(payload).select().single();if(r.error)throw r.error;
+   let i=assessments.findIndex(x=>x.id===r.data.id);if(i>=0)assessments[i]=r.data;else assessments.unshift(r.data);editing=r.data;status.textContent='✓ Beoordeling opgeslagen. Gemiddelden bijgewerkt.';render()
+  }catch(e){console.error(e);status.textContent='Opslaan mislukt: '+e.message}finally{$('performanceSave').disabled=false}
+ }
+ document.addEventListener('click',e=>{let b=e.target.closest('[data-perf-open]');if(b){openPlayer(b.dataset.perfOpen);return}b=e.target.closest('[data-perf-compare]');if(b){compare.has(b.dataset.perfCompare)?compare.delete(b.dataset.perfCompare):compare.add(b.dataset.perfCompare);render()}});
+ $('performanceTeamFilter')?.addEventListener('change',()=>loadPlayers().catch(e=>note(e.message)));$('performanceNameFilter')?.addEventListener('input',render);$('performancePositionFilter')?.addEventListener('change',render);
+ $('performanceAssignSave')?.addEventListener('click',async()=>{let team=$('performanceAssignTeam').value,user=$('performanceAssignTrainer').value;if(!team||!user){note('Selecteer een team en trainer.');return}let r=await c().from('team_trainer_assignments').upsert({team_id:team,user_id:user,season:season(),assigned_by:document.body.dataset.authUserId},{onConflict:'team_id,user_id,season'});if(r.error){note('Toewijzing mislukt: '+r.error.message);return}await loadAssignments();note('Trainer aan team gekoppeld.')});
+ document.addEventListener('change',e=>{if(e.target.id==='period'&&document.body.dataset.activePage==='performance')load()});
+ new MutationObserver(()=>{if(document.body.dataset.activePage==='performance')load()}).observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
+})();
+</script></body></html>
