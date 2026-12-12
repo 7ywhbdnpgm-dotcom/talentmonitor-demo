@@ -4669,7 +4669,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   note('Teams en spelers ophalen…');$('performanceSeason').textContent=season();
   try{
    if(head()){
-    let a=await Promise.all([c().from('teams').select('id,name,age_category,season').eq('season',season()).eq('active',true).in('name',['O12-1','O13-1','O14-1','O15-1','O16-1','O17-1','O19-1','MO13-1','MO15-1','MO17-1','MO20-1']).order('name'),c().from('profiles').select('id,display_name,role,active').eq('active',true).eq('role','selection_trainer').order('display_name')]);
+    let a=await Promise.all([c().from('teams').select('id,name,age_category,season').eq('season',season()).eq('active',true).in('name',['O12-1','O13-1','O14-1','O14-2','O15-1','O16-1','O17-1','O19-1','M13-1','M15-1','M17-1','M20-1','MO13-1','MO15-1','MO17-1','MO20-1']).order('name'),c().from('profiles').select('id,display_name,role,active').eq('active',true).eq('role','selection_trainer').order('display_name')]);
     if(a[0].error)throw a[0].error;if(a[1].error)throw a[1].error;teams=a[0].data||[];profiles=a[1].data||[];$('performanceAdmin').hidden=false;
     $('performanceAssignTrainer').innerHTML=profiles.map(p=>'<option value="'+p.id+'">'+esc(p.display_name||'Trainer zonder naam')+'</option>').join('')||'<option value="">Geen traineraccounts beschikbaar</option>';
    }else{
