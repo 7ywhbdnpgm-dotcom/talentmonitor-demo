@@ -3070,6 +3070,24 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   }
   return planId;
  }
+ // Gedeelde opslagbrug: het trainersformulier gebruikt exact hetzelfde ontwikkelplan
+ // en dezelfde voortgangstabel als de tegel Ontwikkeling & Talentmonitor.
+ window.parkyscoutSyncTrainerDevelopment=async function(data){
+  const dossier=document.getElementById('developmentDossier');
+  if(!dossier)throw new Error('Ontwikkeling & Talentmonitor is niet beschikbaar.');
+  dossier.dataset.playerId=data.playerId;
+  dossier.dataset.season=data.season;
+  dossier.dataset.playerType=data.playerType==='Keeper'?'Keeper':'Speler';
+  const name=document.getElementById('devPlayerName'),meta=document.getElementById('devPlayerMeta');
+  if(name)name.textContent=data.playerName||'';
+  if(meta)meta.textContent=(data.teamName||'')+' · '+(data.position||'');
+  activePlanId=null;
+  localStorage.setItem(choiceKey(),JSON.stringify(data.choices||{}));
+  localStorage.setItem(progressKey(),JSON.stringify(data.progress||{}));
+  await persistDevelopment();
+  render();
+  status.textContent='✓ Voortgang gedeeld opgeslagen in Ontwikkeling & Talentmonitor.';
+ };
  async function loadDevelopmentFromDatabase(){
   const client=dbClient(),playerId=selectedPlayerId(),season=selectedSeason();
   if(!client||document.body.dataset.authenticated!=='true'||!playerId||!season)return;
@@ -4819,7 +4837,13 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    for(const key of [...scoreKeys,'total_score'])if(Math.abs(Number(result.data[key])-Number(payload[key]))>0.001)throw new Error('Controle mislukt bij '+key+': de databasewaarde wijkt af van de ingevoerde score.');
    const index=assessments.findIndex(x=>x.id===result.data.id);if(index>=0)assessments[index]=result.data;else assessments.unshift(result.data);
    editing=result.data;render();
-   status.textContent='✓ Scores opgeslagen voor '+p.full_name+'. Gemiddelde: '+fmt(result.data.total_score)+'. De database heeft de waarden bevestigd.';
+   if(typeof window.parkyscoutSyncTrainerDevelopment!=='function')throw new Error('De gedeelde opslag voor Ontwikkeling & Talentmonitor is niet geladen. De trainersbeoordeling is wel opgeslagen; de ontwikkelvoortgang nog niet.');
+   await window.parkyscoutSyncTrainerDevelopment({
+    playerId:p.id,season:season(),playerType:line(p)==='Keeper'?'Keeper':'Speler',
+    playerName:p.full_name,teamName:teamName(p.team_id),position:p.position||'',
+    choices:dev,progress:devProgress
+   });
+   status.textContent='✓ Scores en ontwikkelvoortgang opgeslagen voor '+p.full_name+'. Gemiddelde: '+fmt(result.data.total_score)+'. Dezelfde voortgang is nu beschikbaar in Ontwikkeling & Talentmonitor.';
   }catch(e){console.error(e);status.textContent='NIET opgeslagen: '+(e.message||'onbekende fout');}
   finally{saveButtons.forEach(b=>{b.disabled=false;b.textContent=b.dataset.originalText||'Scores opslaan';});}
  }
