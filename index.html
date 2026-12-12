@@ -4790,12 +4790,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   control.insertBefore(stepButton('−',-1,'Verlaag voortgang met 10 procent'),inp);control.appendChild(stepButton('+',1,'Verhoog voortgang met 10 procent'));
   inp.addEventListener('input',updatePercent);inp.addEventListener('change',updatePercent);updatePercent();
  });
- const progressSave=document.createElement('button');progressSave.type='button';progressSave.className='performance-button';progressSave.textContent='Voortgang opslaan';progressSave.addEventListener('click',()=>save(p));sl.appendChild(progressSave);
+ const progressSave=document.createElement('button');progressSave.type='button';progressSave.className='performance-button performance-progress-save';progressSave.textContent='Voortgang opslaan';progressSave.addEventListener('click',()=>save(p));sl.appendChild(progressSave);
 };done.onclick=()=>{paint();opts.hidden=true;sl.hidden=false;done.hidden=true;add.hidden=false;};add.onclick=()=>{opts.hidden=false;sl.hidden=true;done.hidden=false;add.hidden=true;g.querySelectorAll('[data-dev-cat]').forEach(inp=>{inp.checked=[...g.querySelector('[data-dev-selected]').querySelectorAll('span')].some(span=>span.textContent===inp.value);});};});
   $('performanceClose').onclick=()=>$('performanceEditor').hidden=true;$('performanceSave').onclick=()=>save(p)
  }
  async function save(p){
-  const status=$('perfSaveStatus'),saveButtons=[$('performanceSave'),$('performanceScoreSave')].filter(Boolean);
+  const status=$('perfSaveStatus'),saveButtons=[...$('performanceEditor').querySelectorAll('#performanceSave,#performanceScoreSave,.performance-progress-save')];
   if(saveButtons.some(b=>b.disabled))return;
   saveButtons.forEach(b=>{b.disabled=true;b.dataset.originalText=b.textContent;b.textContent='Opslaan…';});
   status.textContent='Scores worden centraal opgeslagen…';
