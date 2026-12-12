@@ -3158,8 +3158,10 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
      const paint=()=>{const p=Number(slider.value),c=colorFor(p);value.textContent=p+'%';value.style.color=c;slider.style.setProperty('--progress-color',c);slider.style.setProperty('--progress-fill',p+'%');minus.disabled=p===0;plus.disabled=p===100;};
      let saveTimer=null;
      const saveProgress=async()=>{const latest=readProgress();latest[category]=latest[category]||{};latest[category][label]=Number(slider.value);localStorage.setItem(progressKey(),JSON.stringify(latest));updateOverall();try{await persistDevelopment();status.textContent='✓ Voortgang opgeslagen: '+label+' · '+slider.value+'%.';}catch(e){console.error('Voortgang opslaan mislukt:',e);status.textContent='NIET centraal opgeslagen: '+(e.message||'controleer verbinding en rechten');}};
-     slider.addEventListener('input',()=>{paint();});
-     slider.addEventListener('change',saveProgress);
+     slider.addEventListener('input',paint);
+     slider.addEventListener('change',()=>{paint();saveProgress();});
+     slider.addEventListener('pointerup',paint);
+     slider.addEventListener('touchend',paint,{passive:true});
      minus.addEventListener('click',()=>{slider.value=String(Math.max(0,Number(slider.value)-10));paint();saveProgress();});
      plus.addEventListener('click',()=>{slider.value=String(Math.min(100,Number(slider.value)+10));paint();saveProgress();});
      paint();controls.append(minus,slider,plus,value);row.append(title,controls);selected.appendChild(row);
