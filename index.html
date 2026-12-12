@@ -834,6 +834,12 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 .dev-progress-value{width:42px;text-align:right;font-size:13px;font-weight:750}
 .ps-range-control{display:flex;align-items:center;gap:7px;width:100%;margin-top:8px}.ps-range-control input[type=range]{flex:1;min-width:0;margin-top:0!important}.ps-range-step{width:26px;height:26px;min-width:26px;padding:0;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#17365f;font-size:17px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.ps-range-step:active{background:#edf2f8}
 .performance-score-section{display:grid;gap:10px}.performance-score-section .performance-form-grid[hidden],.performance-score-section .performance-score-field[hidden]{display:none!important}.performance-score-section .performance-dev-actions{margin-top:2px}
+</style><style id="performance-dev-progress-native-fix">
+.performance-dev-progress .ps-range-control{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.performance-dev-progress .ps-range-control input[type="range"]{-webkit-appearance:none;appearance:none;flex:1;min-width:40px;width:100%;height:8px;margin:0!important;border-radius:20px;outline:none;background:linear-gradient(to right,#c9233a 0%,#c9233a var(--performance-progress,0%),#dce4ee var(--performance-progress,0%),#dce4ee 100%);accent-color:#c9233a;touch-action:pan-y}
+.performance-dev-progress .ps-range-control input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #c9233a;box-shadow:0 1px 5px #10294d55}
+.performance-dev-progress .ps-range-control input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #c9233a;box-shadow:0 1px 5px #10294d55}
+.performance-dev-progress .ps-range-control .ps-range-step{flex:0 0 28px}
 </style></head>
 <body>
 
@@ -4769,17 +4775,19 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   scoresDone.onclick=()=>{scoreSection.querySelector('.performance-form-grid').hidden=true;totalInput.closest('.performance-score-field').hidden=true;scoresDone.hidden=true;scoresEdit.hidden=false;};$('performanceScoreSave').onclick=()=>save(p);
   scoresEdit.onclick=()=>{scoreSection.querySelector('.performance-form-grid').hidden=false;totalInput.closest('.performance-score-field').hidden=false;scoresDone.hidden=false;scoresEdit.hidden=true;};const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),paintW=()=>{const v=[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value);$('perfWeaponsSelected').innerHTML=v.length?v.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen kwaliteiten gekozen</span>';};wd.onclick=()=>{paintW();wo.hidden=true;wd.hidden=true;wa.hidden=false;};wa.onclick=()=>{wo.hidden=false;wd.hidden=false;wa.hidden=true;};$('performanceEditor').querySelectorAll('[data-dev-group]').forEach(g=>{const opts=g.querySelector('[data-dev-options]'),sl=g.querySelector('[data-dev-sliders]'),done=g.querySelector('[data-dev-done]'),add=g.querySelector('[data-dev-add]'),paint=()=>{const previous={};sl.querySelectorAll('[data-dev-progress]').forEach(inp=>previous[inp.dataset.devLabel]=Number(inp.value));const v=[...g.querySelectorAll('[data-dev-cat]:checked')].map(x=>x.value);g.querySelector('[data-dev-selected]').innerHTML=v.length?v.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen ontwikkelpunten gekozen</span>';sl.innerHTML=v.map(x=>{const pct=previous[x]??Number(g.querySelector('[data-dev-selected]')?.dataset?.progress||0);return '<div class="performance-dev-progress '+(pct>=70?'progress-high':pct>=40?'progress-medium':pct>=10?'progress-low':'progress-zero')+'"><span>'+esc(x)+'</span><input type="range" min="0" max="100" step="10" value="'+pct+'" data-dev-progress="'+esc(g.dataset.devGroup)+'" data-dev-label="'+esc(x)+'"><strong>'+pct+'%</strong></div>';}).join('');sl.querySelectorAll('input[data-dev-progress]').forEach(inp=>{
   const updatePercent=()=>{
-   const pct=Math.max(0,Math.min(100,Number(inp.value)||0));
-   const row=inp.closest('.performance-dev-progress'),label=row?.querySelector('strong');
-   if(label)label.textContent=pct+'%';
-   inp.setAttribute('aria-valuetext',pct+' procent');
+   const pct=Math.max(0,Math.min(100,Number.parseInt(inp.value,10)||0));
+   const row=inp.closest('.performance-dev-progress'),label=row&&row.querySelector('strong');
+   if(label)label.textContent=String(pct)+'%';
+   inp.setAttribute('aria-valuenow',String(pct));
+   inp.setAttribute('aria-valuetext',String(pct)+' procent');
+   inp.style.setProperty('--performance-progress',pct+'%');
    if(row){row.classList.remove('progress-zero','progress-low','progress-medium','progress-high');row.classList.add(pct>=70?'progress-high':pct>=40?'progress-medium':pct>=10?'progress-low':'progress-zero');}
   };
   const control=document.createElement('div');control.className='ps-range-control';
   inp.parentNode.insertBefore(control,inp);control.appendChild(inp);
-  const stepButton=(symbol,delta,label)=>{const b=document.createElement('button');b.type='button';b.className='ps-range-step';b.textContent=symbol;b.setAttribute('aria-label',label);b.addEventListener('click',()=>{inp.value=String(Math.max(0,Math.min(100,Number(inp.value)+delta*10)));inp.dispatchEvent(new Event('input',{bubbles:true}));});return b;};
+  const stepButton=(symbol,delta,label)=>{const b=document.createElement('button');b.type='button';b.className='ps-range-step';b.textContent=symbol;b.setAttribute('aria-label',label);b.addEventListener('click',()=>{inp.value=String(Math.max(0,Math.min(100,Number(inp.value)+delta*10)));updatePercent();inp.dispatchEvent(new Event('input',{bubbles:true}));});return b;};
   control.insertBefore(stepButton('−',-1,'Verlaag voortgang met 10 procent'),inp);control.appendChild(stepButton('+',1,'Verhoog voortgang met 10 procent'));
-  inp.addEventListener('input',updatePercent);inp.addEventListener('change',updatePercent);updatePercent();
+  inp.addEventListener('input',updatePercent);inp.addEventListener('change',updatePercent);inp.addEventListener('pointerup',updatePercent);inp.addEventListener('touchend',updatePercent,{passive:true});inp.oninput=updatePercent;inp.onchange=updatePercent;updatePercent();
  });
  const progressSave=document.createElement('button');progressSave.type='button';progressSave.className='performance-button performance-progress-save';progressSave.textContent='Voortgang opslaan';progressSave.addEventListener('click',()=>save(p));sl.appendChild(progressSave);
 };done.onclick=()=>{paint();opts.hidden=true;sl.hidden=false;done.hidden=true;add.hidden=false;};add.onclick=()=>{opts.hidden=false;sl.hidden=true;done.hidden=false;add.hidden=true;g.querySelectorAll('[data-dev-cat]').forEach(inp=>{inp.checked=[...g.querySelector('[data-dev-selected]').querySelectorAll('span')].some(span=>span.textContent===inp.value);});};});
