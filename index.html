@@ -866,6 +866,41 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 .performance-dev-progress .ps-range-control input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #c9233a;box-shadow:0 1px 5px #10294d55}
 .performance-dev-progress .ps-range-control input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #c9233a;box-shadow:0 1px 5px #10294d55}
 .performance-dev-progress .ps-range-control .ps-range-step{flex:0 0 28px}
+</style><style id="performance-development-shared-layout">
+/* Exact progress-control layout used by Development & Talentmonitor, scoped to Performance */
+#performanceEditor .performance-dev-progress{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:9px!important;padding:12px 13px!important;width:100%;box-sizing:border-box;
+}
+#performanceEditor .performance-dev-progress .dev-progress-label{font-size:13px;font-weight:700;color:#18385f;line-height:1.35}
+#performanceEditor .performance-dev-progress .dev-progress-control{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;width:100%;min-width:0}
+#performanceEditor .performance-dev-progress .dev-progress-control input[type=range]{
+ display:block!important;appearance:none!important;-webkit-appearance:none!important;flex:1 1 auto!important;
+ min-width:55px!important;width:100%!important;height:9px!important;margin:0!important;border-radius:20px!important;
+ background:linear-gradient(to right,var(--progress-color,#c9233a) 0%,var(--progress-color,#c9233a) var(--progress-fill,0%),#dce4ee var(--progress-fill,0%),#dce4ee 100%)!important;
+ outline:none;cursor:pointer;touch-action:pan-y;
+}
+#performanceEditor .performance-dev-progress .dev-progress-control input[type=range]::-webkit-slider-thumb{
+ appearance:none;-webkit-appearance:none;width:23px;height:23px;border-radius:50%;
+ background:var(--progress-color,#c9233a);border:3px solid #fff;box-shadow:0 1px 5px #10294d55;
+}
+#performanceEditor .performance-dev-progress .dev-progress-control input[type=range]::-moz-range-thumb{
+ width:17px;height:17px;border-radius:50%;background:var(--progress-color,#c9233a);
+ border:3px solid #fff;box-shadow:0 1px 5px #10294d55;
+}
+#performanceEditor .performance-dev-progress .dev-progress-step{
+ flex:0 0 30px!important;width:30px!important;height:30px!important;min-width:30px!important;
+ min-height:30px!important;padding:0!important;border:1px solid #cbd5e1!important;border-radius:7px!important;
+ background:#fff!important;color:#17365f!important;font-size:17px!important;font-weight:700!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;touch-action:manipulation;
+}
+#performanceEditor .performance-dev-progress .dev-progress-step:disabled{opacity:.35}
+#performanceEditor .performance-dev-progress .dev-progress-value{display:block!important;min-width:48px!important;width:48px!important;text-align:right!important;font-size:15px!important;font-weight:900!important;font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+ #performanceEditor .performance-dev-progress{padding:12px!important}
+ #performanceEditor .performance-dev-progress .dev-progress-control{gap:8px!important}
+ #performanceEditor .performance-dev-progress .dev-progress-step{flex-basis:30px!important;width:30px!important;min-width:30px!important}
+}
 </style></head>
 <body>
 
