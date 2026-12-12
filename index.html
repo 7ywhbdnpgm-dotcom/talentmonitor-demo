@@ -834,6 +834,32 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 .dev-progress-value{width:42px;text-align:right;font-size:13px;font-weight:750}
 .ps-range-control{display:flex;align-items:center;gap:7px;width:100%;margin-top:8px}.ps-range-control input[type=range]{flex:1;min-width:0;margin-top:0!important}.ps-range-step{width:26px;height:26px;min-width:26px;padding:0;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#17365f;font-size:17px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.ps-range-step:active{background:#edf2f8}
 .performance-score-section{display:grid;gap:10px}.performance-score-section .performance-form-grid[hidden],.performance-score-section .performance-score-field[hidden]{display:none!important}.performance-score-section .performance-dev-actions{margin-top:2px}
+</style><style id="performance-dev-progress-cross-device">
+/* Performance progress controls: iOS Safari, Android Chrome and desktop */
+.performance-dev-progress{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,1.2fr) 44px;align-items:center;gap:10px;width:100%;box-sizing:border-box}
+.performance-dev-progress>span{min-width:0;overflow-wrap:anywhere}
+.performance-dev-progress .ps-range-control{min-width:0;width:100%;display:flex;align-items:center;gap:7px}
+.performance-dev-progress .ps-range-control input[type=range]{display:block;min-width:36px;width:100%;flex:1;cursor:pointer}
+.performance-dev-progress .ps-range-control button{flex:0 0 30px;min-width:30px;min-height:30px;touch-action:manipulation}
+.performance-dev-progress>strong{display:block;min-width:40px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.performance-dev-progress input[type=range]::-moz-range-track{height:8px;border-radius:20px;background:#dce4ee}
+.performance-dev-progress input[type=range]::-moz-range-progress{height:8px;border-radius:20px;background:#c9233a}
+.performance-dev-progress input[type=range]::-ms-track{height:8px;border-radius:20px;background:transparent;border-color:transparent;color:transparent}
+.performance-dev-progress input[type=range]::-ms-fill-lower{background:#c9233a;border-radius:20px}
+.performance-dev-progress input[type=range]::-ms-fill-upper{background:#dce4ee;border-radius:20px}
+@media(max-width:600px){
+ .performance-dev-progress{grid-template-columns:minmax(0,1fr) minmax(112px,1.15fr) 42px;gap:7px;padding:10px 8px}
+ .performance-dev-progress>span{font-size:clamp(12px,3.4vw,14px);line-height:1.35}
+ .performance-dev-progress .ps-range-control{gap:5px}
+ .performance-dev-progress .ps-range-control button{flex-basis:28px;min-width:28px;min-height:34px}
+ .performance-dev-progress>strong{font-size:14px}
+}
+@media(max-width:380px){
+ .performance-dev-progress{grid-template-columns:minmax(0,1fr) minmax(96px,1fr) 38px;gap:5px;padding:9px 6px}
+ .performance-dev-progress .ps-range-control{gap:4px}
+ .performance-dev-progress .ps-range-control button{flex-basis:26px;min-width:26px}
+ .performance-dev-progress>strong{font-size:13px;min-width:36px}
+}
 </style><style id="performance-dev-progress-native-fix">
 .performance-dev-progress .ps-range-control{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
 .performance-dev-progress .ps-range-control input[type="range"]{-webkit-appearance:none;appearance:none;flex:1;min-width:40px;width:100%;height:8px;margin:0!important;border-radius:20px;outline:none;background:linear-gradient(to right,#c9233a 0%,#c9233a var(--performance-progress,0%),#dce4ee var(--performance-progress,0%),#dce4ee 100%);accent-color:#c9233a;touch-action:pan-y}
