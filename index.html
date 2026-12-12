@@ -3070,9 +3070,14 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
    const found=await client.from('development_plans').select('id').eq('player_id',playerId).eq('season',season).maybeSingle();
    if(found.error)throw found.error;
    const localChoices=readChoices(),localProgress=readProgress();
+   const trainerResult=await client.from('trainer_performance_assessments').select('development_points').eq('player_id',playerId).eq('season',season).order('updated_at',{ascending:false}).limit(1).maybeSingle();
+   if(trainerResult.error)throw trainerResult.error;
+   const trainerChoices=trainerResult.data?.development_points||{};
    if(!found.data){
-    const hasLocal=Object.values(localChoices).some(a=>Array.isArray(a)&&a.length);
-    if(hasLocal){await persistDevelopment();status.textContent='✓ Bestaande lokale ontwikkelgegevens zijn centraal overgezet.';}
+    const merged={...localChoices};
+    Object.entries(trainerChoices).forEach(([category,labels])=>{merged[category]=[...new Set([...(merged[category]||[]),...(labels||[])])];});
+    const hasLocal=Object.values(merged).some(a=>Array.isArray(a)&&a.length);
+    if(hasLocal){localStorage.setItem(choiceKey(),JSON.stringify(merged));render();status.textContent='✓ Ontwikkelpunten uit de trainersbeoordeling zijn zichtbaar in Ontwikkeling.';}
     else {render();status.textContent='Nog geen ontwikkelplan voor dit seizoen.';}
     return;
    }
@@ -3083,6 +3088,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
    if(prog.error)throw prog.error;
    const choicesData={},progressData={};
    (pts.data||[]).forEach(p=>{(choicesData[p.category]||(choicesData[p.category]=[])).push(p.point_text);});
+   Object.entries(trainerChoices).forEach(([category,labels])=>{choicesData[category]=[...new Set([...(choicesData[category]||[]),...(labels||[])])];});
    const byId=new Map((pts.data||[]).map(p=>[p.id,p]));
    (prog.data||[]).forEach(p=>{const point=byId.get(p.development_point_id);if(point){(progressData[point.category]||(progressData[point.category]={}))[point.point_text]=p.progress_percent;}});
    localStorage.setItem(choiceKey(),JSON.stringify(choicesData));
@@ -4715,17 +4721,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   $('performanceEditor').querySelectorAll('[data-score]').forEach(el=>el.addEventListener('input',()=>{$('out_'+el.dataset.score).textContent=fmt(el.value)}));$('performanceEditor').querySelectorAll('[data-perf-weapon]').forEach(el=>el.addEventListener('change',()=>{const chosen=$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked');if(chosen.length>3){el.checked=false;note('Je kunt maximaal 3 wapens selecteren.');}}));
   $('performanceClose').onclick=()=>$('performanceEditor').hidden=true;$('performanceSave').onclick=()=>save(p)
  }
- async function syncDevelopmentChoices(p,dev){
-  const entries=Object.entries(dev||{}).flatMap(([category,labels])=>(labels||[]).map(label=>({category,point_text:label})));
-  if(!entries.length)return;
-  const client=c(),uid=document.body.dataset.authUserId;
-  let found=await client.from('development_plans').select('id').eq('player_id',p.id).eq('season',season()).maybeSingle();if(found.error)throw found.error;
-  let planId=found.data?.id;
-  if(!planId){const made=await client.from('development_plans').insert({player_id:p.id,created_by:uid,season:season(),status:'active'}).select('id').single();if(made.error)throw made.error;planId=made.data.id;}
-  const current=await client.from('development_points').select('id,category,point_text').eq('plan_id',planId);if(current.error)throw current.error;
-  const have=new Set((current.data||[]).map(x=>x.category+'\\u0000'+x.point_text));
-  for(const item of entries){if(have.has(item.category+'\\u0000'+item.point_text))continue;const added=await client.from('development_points').insert({plan_id:planId,category:item.category,point_text:item.point_text}).select('id').single();if(added.error)throw added.error;const progress=await client.from('development_progress').insert({development_point_id:added.data.id,progress_percent:0,updated_by:uid});if(progress.error)throw progress.error;}
- }
  async function save(p){
   let status=$('perfSaveStatus');$('performanceSave').disabled=true;status.textContent='Opslaan…';
   try{
@@ -4733,7 +4728,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    let dev={};$('performanceEditor').querySelectorAll('[data-dev-cat]:checked').forEach(el=>(dev[el.dataset.devCat]??=[]).push(el.value));
    let payload={player_id:p.id,team_id:p.team_id,season:season(),trainer_id:editing?.trainer_id||document.body.dataset.authUserId,...scores,weapons:[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value),development_points:dev,developable:$('perfDevelop').value,biological_growth:$('perfGrowth').value,playing_line:$('perfLine').value,specific_position:$('perfPosition').value.trim(),talent_status:$('perfTalent').value,notes:$('perfNotes').value.trim(),updated_at:new Date().toISOString()};
    let r=editing?await c().from('trainer_performance_assessments').update(payload).eq('id',editing.id).select().single():await c().from('trainer_performance_assessments').insert(payload).select().single();if(r.error)throw r.error;
-   try{await syncDevelopmentChoices(p,dev);}catch(syncError){console.error('Ontwikkelpunten naar Ontwikkeling synchroniseren mislukt:',syncError);note('Beoordeling opgeslagen; ontwikkelpunten niet automatisch overgezet: '+syncError.message);}
    let i=assessments.findIndex(x=>x.id===r.data.id);if(i>=0)assessments[i]=r.data;else assessments.unshift(r.data);editing=r.data;status.textContent='✓ Klaar. De speler staat nu bij Spelersmonitor · Ingevuld.';render();$('performanceEditor').hidden=true
   }catch(e){console.error(e);status.textContent='Opslaan mislukt: '+e.message}finally{$('performanceSave').disabled=false}
  }
