@@ -935,6 +935,63 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
  #performanceEditor .performance-final-save{bottom:6px;min-height:48px}
 }
 @media(hover:hover){#performanceEditor .performance-accordion>summary:hover{background:#e8eff8}}
+</style><style id="performance-professional-overview">
+#performancePage{max-width:1180px;margin:0 auto}
+#performancePage .performance-hero{border-radius:16px;padding:22px;background:linear-gradient(120deg,#102f5c,#1c477c);box-shadow:0 6px 18px #12345d18}
+#performancePage .performance-toolbar-main{display:grid;grid-template-columns:minmax(150px,1fr) minmax(180px,1.3fr) minmax(140px,.8fr) auto;gap:10px;align-items:end;background:#fff;border:1px solid #dce5f0;border-radius:14px;padding:13px;margin:14px 0}
+#performancePage .performance-toolbar-main .performance-button{min-height:44px;background:#c9233a;white-space:nowrap}
+#performancePage .performance-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#performancePage .performance-summary-heading small{font-size:10px;letter-spacing:.1em;color:#718096;font-weight:900}
+#performancePage .performance-summary-heading h3{margin:3px 0 0}
+#performancePage .performance-summary-season{background:#edf2f8;color:#23436d;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:800}
+#performancePage .performance-kpi{border:1px solid #e0e8f2;background:#f6f8fb}
+#performancePage .performance-list-section{margin:14px 0;border:1px solid #dce5f0;border-radius:15px;background:#fff;overflow:hidden}
+#performancePage .performance-list-section>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;background:#f4f7fb;cursor:pointer}
+#performancePage .performance-list-section>summary::-webkit-details-marker{display:none}
+#performancePage .performance-list-section>summary strong{display:block;color:#17365f;font-size:16px}
+#performancePage .performance-list-section>summary small{display:block;margin-top:3px;color:#718096;font-size:12px}
+#performancePage .performance-list-section>summary>b{min-width:32px;height:32px;display:grid;place-items:center;border-radius:20px;background:#17365f;color:#fff;font-size:14px}
+#performancePage .performance-list-section[open]>summary{border-bottom:1px solid #dce5f0}
+#performancePage .performance-list-section .performance-player-list{padding:12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#performancePage .performance-player{gap:10px;padding:14px;border-radius:13px;box-shadow:0 2px 8px #18345c08}
+#performancePage .performance-player-identity{min-width:0}
+#performancePage .performance-player-score{text-align:right;flex:0 0 auto}
+#performancePage .performance-player-score strong{display:block;color:#17365f;font-size:23px;line-height:1.1}
+#performancePage .performance-player-score small{color:#718096;font-size:10px}
+#performancePage .performance-player-status{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#performancePage .performance-player-status>small{font-size:11px;color:#9a5b00}
+#performancePage .performance-player-stage{margin-left:auto;color:#718096;font-size:11px}
+#performancePage .performance-pending-badge{display:inline-block;padding:4px 8px;border-radius:7px;background:#edf2f8;color:#385477;font-size:11px;font-weight:800}
+#performancePage .performance-card-details{border:1px solid #e1e8f0;border-radius:10px;background:#f8fafc;overflow:hidden}
+#performancePage .performance-card-details>summary{list-style:none;padding:9px 11px;color:#23436d;font-size:12px;font-weight:800;cursor:pointer}
+#performancePage .performance-card-details>summary::-webkit-details-marker{display:none}
+#performancePage .performance-card-details>summary:after{content:'＋';float:right;color:#c9233a}
+#performancePage .performance-card-details[open]>summary:after{content:'−'}
+#performancePage .performance-card-score-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:0 9px 9px}
+#performancePage .performance-card-score-grid>div{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:7px 3px;text-align:center;min-width:0}
+#performancePage .performance-card-score-grid small{display:block;font-size:9px;color:#718096;overflow-wrap:anywhere}
+#performancePage .performance-card-score-grid strong{display:block;margin-top:3px;color:#17365f;font-size:14px}
+#performancePage .performance-card-meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 9px 9px}
+#performancePage .performance-card-meta-grid span{background:#fff;border-radius:7px;padding:7px}
+#performancePage .performance-card-meta-grid small,#performancePage .performance-card-dev>small{display:block;color:#718096;font-size:10px}
+#performancePage .performance-card-meta-grid b{display:block;margin-top:3px;color:#243b5a;font-size:11px;overflow-wrap:anywhere}
+#performancePage .performance-card-dev{padding:0 9px 10px}
+#performancePage .performance-card-dev>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+#performancePage .performance-card-dev span{background:#e8eff8;color:#23436d;padding:5px 7px;border-radius:6px;font-size:10px;font-weight:700}
+#performancePage .performance-card-no-dev{margin:0;padding:0 9px 10px;color:#718096;font-size:11px}
+#performancePage .performance-player-actions button{min-height:40px}
+@media(max-width:760px){
+ #performancePage .performance-toolbar-main{grid-template-columns:1fr 1fr}
+ #performancePage .performance-toolbar-main label:nth-child(2){grid-column:1/-1}
+ #performancePage .performance-toolbar-main .performance-button{grid-column:1/-1}
+ #performancePage .performance-list-section .performance-player-list{grid-template-columns:1fr;padding:9px}
+ #performancePage .performance-player{padding:12px}
+}
+@media(max-width:380px){
+ #performancePage .performance-card-score-grid{gap:3px;padding-left:6px;padding-right:6px}
+ #performancePage .performance-card-score-grid small{font-size:8px}
+ #performancePage .performance-card-score-grid strong{font-size:12px}
+}
 </style></head>
 <body>
 
@@ -991,8 +1048,11 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
  <div class="performance-hero"><div><small>SV PARKHOUT · SPELERSONTWIKKELING</small><h2>Spelersmonitor Performance</h2><p>Beoordelen · Vergelijken · Ontwikkelen</p></div><b id="performanceSeason">2026–2027</b></div>
  <div id="performanceNotice" class="performance-notice">Log in om teams en spelers te laden.</div>
  <div id="performanceAdmin" class="performance-panel" hidden><h3>Teamtoewijzing trainers</h3><p>Wijs een selectieteam toe aan een trainer. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><label>Team<select id="performanceAssignTeam"></select></label><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div>
- <div class="performance-toolbar"><label>Team<select id="performanceTeamFilter"><option value="">Selecteer team</option></select></label><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Naam speler"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label><button id="performanceAddPlayer" type="button" class="performance-button">Naam selecteren</button></div><div id="performanceAddForm" class="performance-panel" hidden></div>
- <div id="performanceTeamSummary" class="performance-panel" hidden></div><div class="performance-panel"><h3>Namen · Nog in te vullen</h3><p>Open een speler om de beoordeling in te vullen. Na ‘Klaar’ verhuist de speler naar het overzicht.</p><div id="performancePlayerList" class="performance-player-list"></div></div><div class="performance-panel"><h3>Spelersmonitor · Ingevuld</h3><p>Hier staan de spelers waarvan de beoordeling is afgerond.</p><div id="performanceCompletedList" class="performance-player-list"></div></div><div id="performanceCompare" class="performance-panel" hidden></div><div id="performanceEditor" class="performance-panel" hidden></div>
+ <div class="performance-toolbar performance-toolbar-main"><label>Team<select id="performanceTeamFilter"><option value="">Selecteer team</option></select></label><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Typ een spelersnaam"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label><button id="performanceAddPlayer" type="button" class="performance-button">+ Speler toevoegen</button></div><div id="performanceAddForm" class="performance-panel" hidden></div>
+ <div id="performanceTeamSummary" class="performance-panel" hidden></div>
+ <details class="performance-list-section performance-pending-section" open><summary><span><strong>Nog te beoordelen</strong><small>Spelers die nog een beoordeling nodig hebben</small></span><b id="performancePendingCount">0</b></summary><div id="performancePlayerList" class="performance-player-list"></div></details>
+ <details class="performance-list-section performance-completed-section" open><summary><span><strong>Beoordelingen</strong><small>Ingevuld en eventueel nog aan te vullen</small></span><b id="performanceCompletedCount">0</b></summary><div id="performanceCompletedList" class="performance-player-list"></div></details>
+ <div id="performanceCompare" class="performance-panel" hidden></div><div id="performanceEditor" class="performance-panel" hidden></div>
 </section>
 <section id="informationPage" class="home-placeholder" hidden><h2>Informatie</h2><p>Hier komen de scoutingprocedures, afspraken en werkwijze van SV Parkhout.</p></section>
 <section id="handoutsPage" class="home-placeholder" hidden><h2>Hand-outs</h2><p>Hier komen de handleidingen, PDF's en praktische documenten voor scouts.</p></section>
@@ -4822,12 +4882,21 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   let list=players.filter(p=>matches(p)&&(!isTrainer||!completed(p))).sort((a,b)=>(average(b,'total_score')??-1)-(average(a,'total_score')??-1));
   let done=players.filter(p=>matches(p)&&completed(p)).sort((a,b)=>(average(b,'total_score')??-1)-(average(a,'total_score')??-1));
   let scores=players.map(p=>average(p,'total_score')).filter(x=>x!==null),avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null;
-  $('performanceTeamSummary').hidden=!players.length||document.body.dataset.authRole==='selection_trainer';$('performanceTeamSummary').innerHTML='<h3>Teamdashboard · '+esc(teamName($('performanceTeamFilter').value))+'</h3><div class="performance-summary-grid"><div class="performance-kpi"><small>Spelers</small><strong>'+players.length+'</strong></div><div class="performance-kpi"><small>Beoordeeld</small><strong>'+scores.length+'</strong></div><div class="performance-kpi"><small>Gemiddelde totaalscore</small><strong>'+(avg===null?'—':fmt(avg))+'</strong></div><div class="performance-kpi"><small>Nog open</small><strong>'+(players.length-scores.length)+'</strong></div></div>';
   const assessmentFor=p=>assessments.filter(a=>a.player_id===p.id&&(isTrainer?a.trainer_id===uid:true)).sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0))[0]||null;
-  const isAssessmentComplete=a=>!!a&&['tactical','technical','physical','speed','mentality'].every(k=>Number.isFinite(Number(a[k])))&&!!a.developable&&a.developable!=='-'&&!!a.biological_growth&&a.biological_growth!=='-'&&!!a.playing_line&&a.playing_line!=='-'&&!!a.specific_position&&a.specific_position!=='-'&&!!a.talent_status&&a.talent_status!=='-';
-  const playerCard=(p,doneCard)=>{const a=assessmentFor(p),complete=isAssessmentComplete(a);return '<article class="performance-player"><div class="performance-player-head"><div><div class="performance-player-name">'+esc(p.full_name)+' '+(!complete?'<span class="performance-incomplete-badge">Nog niet compleet</span>':'<span class="performance-complete-badge">Compleet</span>')+'</div><div class="performance-player-meta">'+esc(teamName(p.team_id))+' · '+esc(p.position||line(p)||'Positie onbekend')+'</div></div><div class="performance-score">'+(average(p,'total_score')===null?'—':fmt(average(p,'total_score')))+'</div></div><div class="performance-player-meta">'+esc(p.performance_status||'Meeloop stage')+' · '+(complete?'Beoordeling compleet':a?'Beoordeling gedeeltelijk ingevuld':'Nog te beoordelen')+'</div><div class="performance-player-actions"><button data-perf-open="'+p.id+'">'+(doneCard?'Bekijk / wijzig beoordeling':'Beoordelen')+'</button>'+(doneCard?'':'<button class="compare" data-perf-compare="'+p.id+'">Vergelijken '+(compare.has(p.id)?'✓':'＋')+'</button>')+'</div></article>';};
-  host.innerHTML=list.length?list.map(p=>playerCard(p,false)).join(''):'<div class="performance-empty">Geen spelers meer om in te vullen. Voeg een speler toe of bekijk het overzicht Ingevuld.</div>';
-  completedHost.innerHTML=done.length?done.map(p=>playerCard(p,true)).join(''):'<div class="performance-empty">Er zijn nog geen beoordelingen afgerond.</div>';
+  const isAssessmentComplete=a=>!!a&&['tactical','technical','physical','speed','mentality'].every(k=>Number.isFinite(Number(a[k]))&&Number(a[k])>=1&&Number(a[k])<=4)&&!!a.developable&&a.developable!=='-'&&!!a.biological_growth&&a.biological_growth!=='-'&&!!a.playing_line&&a.playing_line!=='-'&&!!a.specific_position&&a.specific_position!=='-'&&!!a.talent_status&&a.talent_status!=='-';
+  const completeCount=players.filter(p=>isAssessmentComplete(assessmentFor(p))).length;
+  $('performanceTeamSummary').hidden=!players.length;$('performanceTeamSummary').innerHTML='<div class="performance-summary-heading"><div><small>TEAMOVERZICHT</small><h3>'+esc(teamName($('performanceTeamFilter').value))+'</h3></div><span class="performance-summary-season">'+esc(season())+'</span></div><div class="performance-summary-grid"><div class="performance-kpi"><small>Totaal spelers</small><strong>'+players.length+'</strong></div><div class="performance-kpi"><small>Compleet beoordeeld</small><strong>'+completeCount+'</strong></div><div class="performance-kpi"><small>Gemiddelde score</small><strong>'+(avg===null?'—':fmt(avg))+'</strong></div><div class="performance-kpi"><small>Actie nodig</small><strong>'+(players.length-completeCount)+'</strong></div></div>';
+  const scoreKeys=[['Tactisch','tactical'],['Technisch','technical'],['Fysiek','physical'],['Snelheid','speed'],['Mentaliteit','mentality']];
+  const playerCard=(p,doneCard)=>{
+   const a=assessmentFor(p),complete=isAssessmentComplete(a),score=average(p,'total_score'),dev=a?.development_points||{};
+   const devLabels=Object.entries(dev).flatMap(([cat,labels])=>(labels||[]).map(label=>({cat,label})));
+   const missing=a?['tactical','technical','physical','speed','mentality'].filter(k=>!Number.isFinite(Number(a[k]))||Number(a[k])<1||Number(a[k])>4).length+['developable','biological_growth','playing_line','specific_position','talent_status'].filter(k=>!a[k]||a[k]==='-').length:10;
+   const detail=a?'<details class="performance-card-details"><summary>Bekijk inhoud beoordeling</summary><div class="performance-card-score-grid">'+scoreKeys.map(([label,key])=>'<div><small>'+label+'</small><strong>'+(Number.isFinite(Number(a[key]))?fmt(a[key]):'—')+'</strong></div>').join('')+'</div><div class="performance-card-meta-grid"><span><small>Talentstatus</small><b>'+esc(a.talent_status||'Nog niet ingevuld')+'</b></span><span><small>Specifieke positie</small><b>'+esc(a.specific_position||'Nog niet ingevuld')+'</b></span><span><small>Biologische groei</small><b>'+esc(a.biological_growth||'Nog niet ingevuld')+'</b></span><span><small>Ontwikkelbaarheid</small><b>'+esc(a.developable||'Nog niet ingevuld')+'</b></span></div>'+(devLabels.length?'<div class="performance-card-dev"><small>Ontwikkelpunten</small><div>'+devLabels.slice(0,4).map(x=>'<span>'+esc(x.label)+'</span>').join('')+(devLabels.length>4?'<span>+'+(devLabels.length-4)+' meer</span>':'')+'</div></div>':'<p class="performance-card-no-dev">Nog geen ontwikkelpunten vastgelegd.</p>')+'</details>':'';
+   return '<article class="performance-player '+(complete?'is-complete':a?'is-partial':'is-pending')+'"><div class="performance-player-head"><div class="performance-player-identity"><div class="performance-player-name">'+esc(p.full_name)+'</div><div class="performance-player-meta">'+esc(teamName(p.team_id))+' · '+esc(p.position||line(p)||'Positie onbekend')+'</div></div><div class="performance-player-score"><strong>'+(score===null?'—':fmt(score))+'</strong><small>Gemiddelde</small></div></div><div class="performance-player-status"><span class="'+(complete?'performance-complete-badge':a?'performance-incomplete-badge':'performance-pending-badge')+'">'+(complete?'Compleet':a?'Gedeeltelijk ingevuld':'Nog te beoordelen')+'</span>'+(a&&!complete?'<small>'+missing+' velden ontbreken</small>':'')+'<span class="performance-player-stage">'+esc(p.performance_status||'Meeloop stage')+'</span></div>'+detail+'<div class="performance-player-actions"><button data-perf-open="'+p.id+'">'+(a?'Bekijk / wijzig beoordeling':'Start beoordeling')+'</button>'+(doneCard?'<button class="compare" data-perf-compare="'+p.id+'">Vergelijken '+(compare.has(p.id)?'✓':'＋')+'</button>':'')+'</div></article>';
+  };
+  host.innerHTML=list.length?list.map(p=>playerCard(p,false)).join(''):'<div class="performance-empty">Alle spelers zijn beoordeeld. Bekijk het overzicht Beoordelingen hieronder.</div>';
+  completedHost.innerHTML=done.length?done.map(p=>playerCard(p,true)).join(''):'<div class="performance-empty">Er zijn nog geen beoordelingen opgeslagen.</div>';
+  $('performancePendingCount').textContent=String(list.length);$('performanceCompletedCount').textContent=String(done.length);
   compareRender()
  }
  function compareRender(){let host=$('performanceCompare'),list=players.filter(p=>compare.has(p.id));host.hidden=list.length<2;if(list.length<2)return;let keys=[['Tactisch','tactical'],['Technisch','technical'],['Fysiek','physical'],['Snelheid','speed'],['Mentaliteit','mentality'],['Totaalscore','total_score']];host.innerHTML='<h3>Spelers vergelijken</h3><table><thead><tr><th>Onderdeel</th>'+list.map(p=>'<th>'+esc(p.full_name)+'</th>').join('')+'</tr></thead><tbody>'+keys.map(k=>'<tr><th>'+k[0]+'</th>'+list.map(p=>'<td>'+(average(p,k[1])===null?'—':fmt(average(p,k[1])))+'</td>').join('')+'</tr>').join('')+'</tbody></table><button class="performance-button" id="performanceClearCompare">Vergelijking wissen</button>';$('performanceClearCompare').onclick=()=>{compare.clear();render()}}
