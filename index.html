@@ -4813,8 +4813,29 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   inp.parentNode.insertBefore(control,inp);control.appendChild(inp);
   const stepButton=(symbol,delta,label)=>{const b=document.createElement('button');b.type='button';b.className='ps-range-step';b.textContent=symbol;b.setAttribute('aria-label',label);b.addEventListener('click',()=>{inp.value=String(Math.max(0,Math.min(100,Number(inp.value)+delta*10)));updatePercent();inp.dispatchEvent(new Event('input',{bubbles:true}));});return b;};
   control.insertBefore(stepButton('−',-1,'Verlaag voortgang met 10 procent'),inp);control.appendChild(stepButton('+',1,'Verhoog voortgang met 10 procent'));
-  inp.addEventListener('input',updatePercent);inp.addEventListener('change',updatePercent);inp.addEventListener('pointerup',updatePercent);inp.addEventListener('touchend',updatePercent,{passive:true});inp.oninput=updatePercent;inp.onchange=updatePercent;updatePercent();
+  // Native range events differ between iOS Safari and Android Chrome.
+  // Read the live value from the input itself and update the adjacent label.
+  inp.addEventListener('input',()=>updatePercent(),{capture:true});
+  inp.addEventListener('change',()=>updatePercent(),{capture:true});
+  inp.addEventListener('pointermove',()=>updatePercent(),{passive:true});
+  inp.addEventListener('pointerup',()=>updatePercent(),{passive:true});
+  inp.addEventListener('touchmove',()=>updatePercent(),{passive:true});
+  inp.addEventListener('touchend',()=>updatePercent(),{passive:true});
+  inp.oninput=function(){updatePercent();};
+  inp.onchange=function(){updatePercent();};
+  inp.onkeyup=function(){updatePercent();};
+  updatePercent();
  });
+ // Delegated fallback: catches range changes even if the mobile browser
+ // dispatches the event differently after the control has been moved.
+ if(!sl.dataset.performancePercentEvents){
+  const refresh=e=>{const inp=e.target;if(inp&&inp.matches&&inp.matches('input[data-dev-progress]')){const row=inp.closest('.performance-dev-progress');const label=row&&row.querySelector('strong');const pct=Math.max(0,Math.min(100,Number(inp.value)||0));if(label)label.textContent=pct+'%';inp.style.setProperty('--performance-progress',pct+'%');if(row){row.classList.remove('progress-zero','progress-low','progress-medium','progress-high');row.classList.add(pct>=70?'progress-high':pct>=40?'progress-medium':pct>=10?'progress-low':'progress-zero');}}};
+  sl.addEventListener('input',refresh,true);
+  sl.addEventListener('change',refresh,true);
+  sl.addEventListener('pointerup',refresh,true);
+  sl.addEventListener('touchend',refresh,true);
+  sl.dataset.performancePercentEvents='1';
+ }
  const progressSave=document.createElement('button');progressSave.type='button';progressSave.className='performance-button performance-progress-save';progressSave.textContent='Voortgang opslaan';progressSave.addEventListener('click',()=>save(p));sl.appendChild(progressSave);
 };done.onclick=()=>{paint();opts.hidden=true;sl.hidden=false;done.hidden=true;add.hidden=false;};add.onclick=()=>{opts.hidden=false;sl.hidden=true;done.hidden=false;add.hidden=true;g.querySelectorAll('[data-dev-cat]').forEach(inp=>{inp.checked=[...g.querySelector('[data-dev-selected]').querySelectorAll('span')].some(span=>span.textContent===inp.value);});};});
   $('performanceClose').onclick=()=>$('performanceEditor').hidden=true;$('performanceSave').onclick=()=>save(p)
