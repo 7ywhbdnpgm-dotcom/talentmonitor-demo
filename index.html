@@ -911,6 +911,30 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 .performance-incomplete-badge,.performance-complete-badge{display:inline-block;margin-left:7px;padding:3px 7px;border-radius:7px;font-size:11px;font-weight:800;vertical-align:middle;white-space:nowrap}
 .performance-incomplete-badge{background:#fff0d9;color:#9a5b00}
 .performance-complete-badge{background:#e5f4e9;color:#176b35}
+</style><style id="performance-compact-accordion-style">
+#performanceEditor{scroll-margin-top:12px;padding-bottom:88px}
+#performanceEditor .performance-accordion{margin:10px 0;border:1px solid #d9e3ef;border-radius:13px;background:#fff;overflow:hidden}
+#performanceEditor .performance-accordion>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:13px 15px;background:#f1f5fa;color:#12345d;font-weight:900;font-size:15px;cursor:pointer;touch-action:manipulation}
+#performanceEditor .performance-accordion>summary::-webkit-details-marker{display:none}
+#performanceEditor .performance-accordion>summary:after{content:'＋';font-size:20px;color:#c9233a;flex:0 0 auto}
+#performanceEditor .performance-accordion[open]>summary:after{content:'−'}
+#performanceEditor .performance-accordion[open]>summary{background:#e8eff8;border-bottom:1px solid #d9e3ef}
+#performanceEditor .performance-accordion>*:not(summary){margin-left:13px;margin-right:13px}
+#performanceEditor .performance-accordion>h4{margin-top:13px!important}
+#performanceEditor .performance-accordion>p{margin-top:10px}
+#performanceEditor .performance-accordion .performance-dev-save-all{margin-bottom:14px}
+#performanceEditor .performance-final-save{position:sticky;bottom:8px;z-index:5;display:block;width:100%;min-height:50px;margin:14px 0 8px;padding:14px 18px;background:#12345d;color:#fff;box-shadow:0 3px 14px #102f5c35;border:1px solid #12345d}
+#performanceEditor .performance-final-status{position:sticky;bottom:66px;z-index:4;background:#eef4fb;border:1px solid #d9e3ef;box-shadow:0 2px 8px #102f5c12}
+#performanceEditor .performance-score-section{padding:12px 0}
+#performanceEditor .performance-accordion .performance-dev-group{margin:10px 0}
+@media(max-width:680px){
+ #performanceEditor{padding-bottom:90px}
+ #performanceEditor .performance-accordion>summary{min-height:52px;padding:12px;font-size:14px}
+ #performanceEditor .performance-accordion>*:not(summary){margin-left:9px;margin-right:9px}
+ #performanceEditor .performance-score-field{padding:10px}
+ #performanceEditor .performance-final-save{bottom:6px;min-height:48px}
+}
+@media(hover:hover){#performanceEditor .performance-accordion>summary:hover{background:#e8eff8}}
 </style></head>
 <body>
 
@@ -4815,6 +4839,39 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const slider=(l,k)=>k==='total_score'?'<div class="performance-score-field performance-total-readonly"><label>'+l+' <output id="out_total_score">'+fmt(initialAverage)+'</output></label><div class="performance-total-value" id="performanceTotalValue">'+fmt(initialAverage)+'</div><input type="hidden" value="'+initialAverage.toFixed(1)+'" data-score="total_score"></div>':'<div class="performance-score-field"><label>'+l+' <output id="out_'+k+'">'+fmt(a[k]??3)+'</output></label><input type="range" min="1" max="4" step="0.2" value="'+(a[k]??3)+'" data-score="'+k+'"></div>';
   $('performanceEditor').hidden=false;
   $('performanceEditor').innerHTML='<div class="performance-player-head"><div><small>SV PARKHOUT · PERFORMANCE</small><h3>'+esc(p.full_name)+'</h3><div class="performance-player-meta">'+esc(teamName(p.team_id))+' · '+esc(p.position||'Positie onbekend')+'</div></div><button id="performanceClose" class="performance-button">Sluiten</button></div><section class="performance-score-section" id="performanceScoreSection"><p class="performance-save-hint">Pas de vijf scores aan. Klik op Scores opslaan om ze te bewaren; ‘Klaar · inklappen’ klapt alleen de velden in.</p><div class="performance-form-grid">'+scores.map(x=>slider(x[0],x[1])).join('')+'</div>'+slider('Totaalscore trainer','total_score')+'<div class="performance-dev-actions"><button type="button" class="performance-button" id="performanceScoresDone">Klaar · inklappen</button><button type="button" class="performance-button secondary" id="performanceScoresEdit" hidden>Scores aanpassen</button><button type="button" class="performance-button" id="performanceScoreSave">Scores opslaan</button></div></section><h4>11. Wapens / voetbalkwaliteiten</h4><div class="performance-dev-group" id="perfWeaponsGroup"><div class="performance-dev-selected" id="perfWeaponsSelected">'+((a.weapons||[]).length?(a.weapons||[]).map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen kwaliteiten gekozen</span>')+'</div><div class="performance-choice-grid" id="perfWeaponsOptions" '+((a.weapons||[]).length?'hidden':'')+'>'+['Technisch en balvaardig in kleine ruimtes','Hoge intensiteit','Fysiek sterk','Voetbalslim. Tactisch sterk','Opbouwende kwaliteiten','Goede dribbel','Voetballend vermogen onder druk','Snelheid - acceleratie','Coaching','Effectief in de 16','Goede voorzet / pass','Links en rechtsbenig','Kopsterk','Groot loopvermogen'].map(x=>'<label class="performance-choice"><input type="checkbox" data-perf-weapon value="'+esc(x)+'" '+((a.weapons||[]).includes(x)?'checked':'')+'><span>'+esc(x)+'</span></label>').join('')+'</div><div class="performance-dev-actions"><button type="button" class="performance-button secondary" id="perfWeaponsAdd" '+((a.weapons||[]).length?'':'hidden')+'>Kwaliteiten toevoegen</button><button type="button" class="performance-button" id="perfWeaponsDone" '+((a.weapons||[]).length?'hidden':'')+'>Klaar</button></div></div><h4>Ontwikkelpunten · '+type+'</h4><p>Dezelfde ontwikkelkeuzes als in Ontwikkeling & Talentmonitor.</p>'+devOptions(type,saved,a.development_progress||{})+'<div class="performance-dev-save-all"><button type="button" class="performance-button" id="performanceDevelopmentSave">Alle ontwikkelpunten opslaan</button></div><h4>Ontwikkelbaarheid en groei</h4><div class="performance-form-grid"><label class="performance-field">Ontwikkelbaar<select id="perfDevelop"><option value="-" '+(!a.developable||a.developable==='-'?'selected':'')+'>-</option>'+['Ja','Nee','Nog niet te bepalen'].map(x=>'<option value="'+x+'" '+(a.developable===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="performance-field">Biologische groei<select id="perfGrowth"><option value="-" '+(!a.biological_growth||a.biological_growth==='-'?'selected':'')+'>-</option>'+['Vroegrijp','Normaal','Laatrijp'].map(x=>'<option value="'+x+'" '+(a.biological_growth===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="performance-field">Linie<select id="perfLine"><option value="-" '+(!a.playing_line||a.playing_line==='-'?'selected':'')+'>-</option>'+['Keeper','Verdediging','Middenveld','Aanval'].map(x=>'<option value="'+x+'" '+(a.playing_line===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="performance-field">Specifieke positie<select id="perfPosition"><option value="">Kies specifieke positie</option>'+[['CK','Goalkeeper'],['RB','Rechtsback'],['LB','Linksback'],['Wingback','Wingback'],['CV','Centrale verdediger'],['LM','Linkermiddenvelder'],['CM','Centrale middenvelder'],['RM','Rechtermiddenvelder'],['VM','Verdedigende middenvelder'],['AM','Aanvallende middenvelder'],['LV','Linksbuiten'],['Spits','Spits'],['RV','Rechtsbuiten']].map(([code,label])=>{const value=code+' - '+label;return '<option value="'+esc(value)+'" '+(a.specific_position===value?'selected':'')+'>'+esc(value)+'</option>';}).join('')+(a.specific_position&&!['CK - Goalkeeper','RB - Rechtsback','LB - Linksback','Wingback - Wingback','CV - Centrale verdediger','LM - Linkermiddenvelder','CM - Centrale middenvelder','RM - Rechtermiddenvelder','VM - Verdedigende middenvelder','AM - Aanvallende middenvelder','LV - Linksbuiten','Spits - Spits','RV - Rechtsbuiten'].includes(a.specific_position)?'<option value="'+esc(a.specific_position)+'" selected>'+esc(a.specific_position)+' (bestaande waarde)</option>':'')+'</select></label></div><h4>Talentstatus</h4><label class="performance-field"><select id="perfTalent"><option value="-" '+(!a.talent_status||a.talent_status==='-'?'selected':'')+'>-</option>'+['Talent','Speler met potentie','Speelt op niveau','Huidige niveau is te hoog'].map(x=>'<option value="'+x+'" '+(a.talent_status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+'<h4>Toelichting trainer</h4><label class="performance-field"><textarea id="perfNotes" rows="3">'+esc(a.notes||'')+'</textarea></label><button id="performanceSave" class="performance-button">Scores opslaan</button><div id="perfSaveStatus" class="performance-notice"></div>';
+  // Maak het lange beoordelingsformulier compact met toegankelijke uitklapsecties.
+  (function(){
+   const editor=$('performanceEditor');
+   const head=editor.querySelector('.performance-player-head');
+   const score=editor.querySelector('#performanceScoreSection');
+   if(!head||!score||editor.dataset.compactLayout==='1')return;
+   const details=(title,cls,open=false)=>{
+    const d=document.createElement('details');d.className='performance-accordion '+cls;d.open=open;
+    const summary=document.createElement('summary');summary.textContent=title;d.appendChild(summary);return d;
+   };
+   const scoreBox=details('1. Scores beoordelen','performance-accordion-scores',true);
+   score.parentNode.insertBefore(scoreBox,score);scoreBox.appendChild(score);
+   let current=null;
+   const original=[...editor.children];
+   original.forEach(node=>{
+    if(node===head||node===scoreBox||node===score)return;
+    if(node.tagName==='H4'){
+     const title=node.textContent.replace(/^\\d+\\.\\s*/,'').trim();
+     const cls=title.toLowerCase().includes('wapens')?'performance-accordion-weapons':title.toLowerCase().includes('ontwikkelpunten')?'performance-accordion-development':title.toLowerCase().includes('ontwikkelbaarheid')?'performance-accordion-growth':title.toLowerCase().includes('talentstatus')?'performance-accordion-talent':'performance-accordion-notes';
+     current=details(title,cls,false);editor.insertBefore(current, node);current.appendChild(node);
+    }else if(node.id==='performanceSave'||node.id==='perfSaveStatus'){
+     current=null;editor.appendChild(node);
+    }else if(current){current.appendChild(node);}
+   });
+   const save=editor.querySelector('#performanceSave');
+   if(save){save.textContent='Beoordeling opslaan';save.classList.add('performance-final-save');}
+   const status=editor.querySelector('#perfSaveStatus');if(status)status.classList.add('performance-final-status');
+   editor.querySelectorAll('.performance-accordion').forEach(section=>section.addEventListener('toggle',()=>{
+    if(!section.open)return;
+    editor.querySelectorAll('.performance-accordion').forEach(other=>{if(other!==section)other.open=false;});
+   }));
+   editor.dataset.compactLayout='1';
+  })();
   $('performanceEditor').scrollIntoView({behavior:'smooth',block:'start'});
   // Kleine plus/min-knoppen bij iedere schuifregelaar in het beoordelingsformulier.
   $('performanceEditor').querySelectorAll('input[type="range"]').forEach(input=>{
