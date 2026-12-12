@@ -4789,14 +4789,31 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   $('performanceClose').onclick=()=>$('performanceEditor').hidden=true;$('performanceSave').onclick=()=>save(p)
  }
  async function save(p){
-  let status=$('perfSaveStatus');$('performanceSave').disabled=true;status.textContent='Opslaan…';
+  const status=$('perfSaveStatus'),saveButtons=[$('performanceSave'),$('performanceScoreSave')].filter(Boolean);
+  if(saveButtons.some(b=>b.disabled))return;
+  saveButtons.forEach(b=>{b.disabled=true;b.dataset.originalText=b.textContent;b.textContent='Opslaan…';});
+  status.textContent='Scores worden centraal opgeslagen…';
   try{
-   let scores={};$('performanceEditor').querySelectorAll('[data-score]').forEach(el=>scores[el.dataset.score]=Number(el.value));
-   let dev={},devProgress={};$('performanceEditor').querySelectorAll('[data-dev-group]').forEach(g=>{const cat=g.dataset.devGroup,labels=[...g.querySelectorAll('[data-dev-selected] span')].map(x=>x.textContent).filter(x=>x&&x!=='Nog geen ontwikkelpunten gekozen');if(labels.length)dev[cat]=labels;devProgress[cat]={};g.querySelectorAll('[data-dev-progress]').forEach(inp=>devProgress[cat][inp.dataset.devLabel]=Number(inp.value));});
-   const calculatedTotal=['tactical','technical','physical','speed','mentality'].reduce((sum,key)=>sum+Number(scores[key]||0),0)/5;scores.total_score=Number(calculatedTotal.toFixed(1));let payload={player_id:p.id,team_id:p.team_id,season:season(),trainer_id:editing?.trainer_id||document.body.dataset.authUserId,...scores,weapons:[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value),development_points:dev,development_progress:devProgress,developable:$('perfDevelop').value,biological_growth:$('perfGrowth').value,playing_line:$('perfLine').value,specific_position:$('perfPosition').value.trim(),talent_status:$('perfTalent').value,notes:$('perfNotes').value.trim(),updated_at:new Date().toISOString()};
-   let r=editing?await c().from('trainer_performance_assessments').update(payload).eq('id',editing.id).select().single():await c().from('trainer_performance_assessments').insert(payload).select().single();if(r.error)throw r.error;
-   let i=assessments.findIndex(x=>x.id===r.data.id);if(i>=0)assessments[i]=r.data;else assessments.unshift(r.data);editing=r.data;status.textContent='✓ Klaar. De speler staat nu bij Spelersmonitor · Ingevuld.';render();$('performanceEditor').hidden=true
-  }catch(e){console.error(e);status.textContent='Opslaan mislukt: '+e.message}finally{$('performanceSave').disabled=false}
+   const scores={};$('performanceEditor').querySelectorAll('[data-score]').forEach(el=>scores[el.dataset.score]=Number(el.value));
+   const scoreKeys=['tactical','technical','physical','speed','mentality'];
+   if(scoreKeys.some(key=>!Number.isFinite(scores[key])))throw new Error('Niet alle vijf scores zijn geldig.');
+   const calculatedTotal=scoreKeys.reduce((sum,key)=>sum+scores[key],0)/scoreKeys.length;
+   scores.total_score=Number(calculatedTotal.toFixed(1));
+   const dev={},devProgress={};
+   $('performanceEditor').querySelectorAll('[data-dev-group]').forEach(g=>{
+    const cat=g.dataset.devGroup,labels=[...g.querySelectorAll('[data-dev-selected] span')].map(x=>x.textContent).filter(x=>x&&x!=='Nog geen ontwikkelpunten gekozen');
+    if(labels.length)dev[cat]=labels;devProgress[cat]={};
+    g.querySelectorAll('[data-dev-progress]').forEach(inp=>devProgress[cat][inp.dataset.devLabel]=Number(inp.value));
+   });
+   const payload={player_id:p.id,team_id:p.team_id,season:season(),trainer_id:editing?.trainer_id||document.body.dataset.authUserId,...scores,weapons:[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value),development_points:dev,development_progress:devProgress,developable:$('perfDevelop').value,biological_growth:$('perfGrowth').value,playing_line:$('perfLine').value,specific_position:$('perfPosition').value.trim(),talent_status:$('perfTalent').value,notes:$('perfNotes').value.trim(),updated_at:new Date().toISOString()};
+   const result=editing?await c().from('trainer_performance_assessments').update(payload).eq('id',editing.id).select().single():await c().from('trainer_performance_assessments').insert(payload).select().single();
+   if(result.error)throw result.error;if(!result.data)throw new Error('De database heeft geen opgeslagen beoordeling teruggegeven.');
+   for(const key of [...scoreKeys,'total_score'])if(Math.abs(Number(result.data[key])-Number(payload[key]))>0.001)throw new Error('Controle mislukt bij '+key+': de databasewaarde wijkt af van de ingevoerde score.');
+   const index=assessments.findIndex(x=>x.id===result.data.id);if(index>=0)assessments[index]=result.data;else assessments.unshift(result.data);
+   editing=result.data;render();
+   status.textContent='✓ Scores opgeslagen voor '+p.full_name+'. Gemiddelde: '+fmt(result.data.total_score)+'. De database heeft de waarden bevestigd.';
+  }catch(e){console.error(e);status.textContent='NIET opgeslagen: '+(e.message||'onbekende fout');}
+  finally{saveButtons.forEach(b=>{b.disabled=false;b.textContent=b.dataset.originalText||'Scores opslaan';});}
  }
  window.addEventListener('parkyscout:development-player-selected',async event=>{const d=event.detail||{};if(!d.playerId||!c()||document.body.dataset.authenticated!=='true')return;try{const q=await c().from('trainer_performance_assessments').select('weapons,development_points').eq('player_id',d.playerId).eq('season',d.season||season()).order('updated_at',{ascending:false}).limit(1).maybeSingle();if(q.error)throw q.error;if(q.data){const w=document.getElementById('devWeapons'),summary=document.getElementById('devPlanSummary');if(w)w.textContent=(q.data.weapons||[]).join(' · ')||'Nog geen wapens ingevuld';if(summary){const points=Object.entries(q.data.development_points||{}).flatMap(([cat,labels])=>(labels||[]).map(label=>cat+': '+label));summary.textContent=points.length?points.join(' · '):'Nog geen ontwikkelpunten ingevuld.';}}}catch(error){console.warn('Trainerkwaliteiten voor Ontwikkeling laden mislukt:',error);}});
  document.addEventListener('click',e=>{let b=e.target.closest('[data-perf-open]');if(b){openPlayer(b.dataset.perfOpen);return}b=e.target.closest('[data-perf-compare]');if(b){compare.has(b.dataset.perfCompare)?compare.delete(b.dataset.perfCompare):compare.add(b.dataset.perfCompare);render()}});
