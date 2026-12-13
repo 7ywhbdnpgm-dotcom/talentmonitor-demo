@@ -2014,6 +2014,17 @@ function showDetail(row){
    const selection=document.getElementById('talentMonitorSelection');
    const overviewInfo=overview.querySelector('.ao-info');
    if(selection){if(overviewInfo)overviewInfo.before(selection);else overview.append(selection);}
+   // Toon exact dezelfde beoordeling ook in het geopende spelersdossier van Ontwikkeling en Talentmonitor.
+   // Dit is uitsluitend een presentatiekopie; alle waarden blijven afkomstig uit dezelfde beoordeling.
+   const developmentOverviewHost=document.getElementById('developmentDossier');
+   if(developmentOverviewHost){
+    let developmentOverview=document.getElementById('developmentAssessmentOverview');
+    if(!developmentOverview){developmentOverview=document.createElement('section');developmentOverview.id='developmentAssessmentOverview';developmentOverview.setAttribute('aria-label','Totaaloverzicht beoordeling');}
+    developmentOverview.innerHTML=overview.innerHTML;
+    const developmentHeader=developmentOverviewHost.querySelector('.dev-dossier-head');
+    if(developmentHeader&&developmentOverview.previousElementSibling!==developmentHeader)developmentHeader.insertAdjacentElement('afterend',developmentOverview);
+    developmentOverview.hidden=document.body.dataset.activePage!=='development';
+   }
   }
 const empty=document.getElementById('playerDetailEmpty');
  if(empty) empty.hidden=true;
@@ -6004,5 +6015,50 @@ body[data-active-page="development"] #developmentDossier .dev-primary-grid{displ
  body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-score-head{flex-direction:column!important;align-items:flex-start!important}
  body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-score-percent{text-align:left!important}
 }
+</style>
+
+<style id="parkyscout-development-assessment-overview">
+/* Presentatiekopie van het Totaaloverzicht Beoordeling in het spelersdossier. Geen invoer, opslag of berekeningen. */
+#developmentAssessmentOverview{margin:12px 0 16px;padding:0 0 10px;border:1px solid #d6e0ed;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(8,38,83,.06);color:#10294d}
+#developmentAssessmentOverview .ao-header{padding:14px 16px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:4px solid #c9233a;color:#fff}
+#developmentAssessmentOverview .ao-header h3{margin:0;color:#fff;font-size:clamp(18px,3vw,24px);font-weight:900;letter-spacing:-.02em}
+#developmentAssessmentOverview .ao-header p{margin:3px 0 0;color:#dce8f8;font-size:12px}
+#developmentAssessmentOverview .ao-meta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:10px 10px 12px;padding:7px 3px;background:#eef3fa;border:1px solid #dce5f0;border-radius:13px;overflow:hidden}
+#developmentAssessmentOverview .ao-meta-item{min-width:0;padding:5px 5px;border-right:1px solid #cbd8e8}
+#developmentAssessmentOverview .ao-meta-item:last-child{border:0}
+#developmentAssessmentOverview .ao-meta small{display:block;color:#63758d;font-size:8px;font-weight:850;text-transform:uppercase;letter-spacing:0}
+#developmentAssessmentOverview .ao-meta strong{display:block;margin-top:3px;color:#10294d;font-size:11px;font-weight:900;overflow-wrap:anywhere;line-height:1.25}
+#developmentAssessmentOverview .ao-scores{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 10px 12px}
+#developmentAssessmentOverview .ao-score{--score-color:#159447;grid-column:span 2;min-width:0;padding:10px 9px;border:1px solid #d8e2ef;border-left:5px solid var(--score-color);border-radius:14px;background:linear-gradient(145deg,#fff,#f3f6fb);box-shadow:0 4px 11px rgba(8,38,83,.05)}
+#developmentAssessmentOverview .ao-score:nth-child(4),#developmentAssessmentOverview .ao-score:nth-child(5){grid-column:span 3}
+#developmentAssessmentOverview .ao-score.orange{--score-color:#ed9415}
+#developmentAssessmentOverview .ao-score.red{--score-color:#dc292e}
+#developmentAssessmentOverview .ao-score-head{display:flex;justify-content:space-between;align-items:center;gap:4px}
+#developmentAssessmentOverview .ao-score-name{font-size:11px;font-weight:900;color:#18365d}
+#developmentAssessmentOverview .ao-score-value{font-size:16px;font-weight:950;color:var(--score-color);white-space:nowrap}
+#developmentAssessmentOverview .ao-score-percent{display:block;margin-top:1px;text-align:right;font-size:9px;font-weight:850;color:#60718a}
+#developmentAssessmentOverview .ao-track{height:8px;margin-top:7px;background:#e2e8f1;border-radius:20px;overflow:hidden}
+#developmentAssessmentOverview .ao-track i{display:block;height:100%;width:0;border-radius:20px;background:var(--score-color)}
+#developmentAssessmentOverview .ao-summary{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:9px;margin:0 10px 12px;padding:9px;border:1px solid #cbd9eb;border-radius:15px;background:#f3f7fc}
+#developmentAssessmentOverview .ao-total{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:12px 10px;border-radius:13px;background:linear-gradient(145deg,#174b82,#082653);color:#fff}
+#developmentAssessmentOverview .ao-total small{font-size:10px;font-weight:800;color:#dce8f8}
+#developmentAssessmentOverview .ao-total strong{font-size:clamp(29px,8vw,40px);line-height:1.1;font-weight:950;white-space:nowrap}
+#developmentAssessmentOverview .ao-total span{font-size:10px;color:#dce8f8}
+#developmentAssessmentOverview .ao-comparisons{display:grid;align-content:center;gap:6px;min-width:0;padding:2px 1px}
+#developmentAssessmentOverview .ao-comparison{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:5px 0;border-bottom:1px solid #d9e2ee}
+#developmentAssessmentOverview .ao-comparison:last-child{border:0}
+#developmentAssessmentOverview .ao-comparison b{font-size:10px;color:#243d60}
+#developmentAssessmentOverview .ao-comparison strong{font-size:13px;color:#10294d;white-space:nowrap}
+#developmentAssessmentOverview .ao-comparison em{font-size:10px;font-style:normal;font-weight:900;color:#178344}
+#developmentAssessmentOverview .ao-mini-track{grid-column:1/-1;height:7px;background:#e0e7f0;border-radius:20px;overflow:hidden}
+#developmentAssessmentOverview .ao-mini-track i{display:block;height:100%;border-radius:20px;background:#159447}
+#developmentAssessmentOverview .ao-advice{display:flex;align-items:flex-start;flex-direction:column;gap:5px}
+#developmentAssessmentOverview .ao-advice span{font-size:10px;font-weight:850;color:#243d60}
+#developmentAssessmentOverview .ao-advice strong{padding:5px 10px;border-radius:10px;background:#d9f1d0;color:#17632d;font-size:15px;text-align:center}
+#developmentAssessmentOverview .ao-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 10px}
+#developmentAssessmentOverview .ao-info-card{min-width:0;padding:10px;border:1px solid #d8e2ef;border-radius:12px;background:#fff}
+#developmentAssessmentOverview .ao-info-card h4{margin:0 0 6px;color:#12345d;font-size:10px;text-transform:uppercase}
+#developmentAssessmentOverview .ao-info-card p{margin:0;color:#18365d;font-size:12px;font-weight:750;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:380px){#developmentAssessmentOverview .ao-score-head{flex-direction:column;align-items:flex-start;gap:2px}#developmentAssessmentOverview .ao-score-percent{text-align:left}}
 </style>
 </body></html>
