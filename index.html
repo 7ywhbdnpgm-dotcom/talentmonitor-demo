@@ -5612,13 +5612,15 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
 .parkyscout-archive-cancel{background:#e9eef5;color:#17365f}
 .parkyscout-archive-confirm{background:#a91f32;color:#fff}
 .parkyscout-archive-confirm:disabled{opacity:.6}
-@media(max-width:600px){.parkyscout-archive-dialog-actions{flex-direction:column-reverse}}
+.parkyscout-player-manage{display:inline-flex;align-items:center;justify-content:center;min-height:30px;margin-left:9px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#17365f;font-size:11px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer;vertical-align:middle}
+.parkyscout-player-manage:focus-visible{outline:3px solid #f2c94c;outline-offset:2px}
+@media(max-width:600px){.parkyscout-player-manage{min-height:34px;margin-left:6px;padding:5px 7px}.parkyscout-archive-dialog-actions{flex-direction:column-reverse}}
 </style>
 <script id="parkyscout-player-archive">
 (function(){
  const client=()=>window.parkyscoutSupabase;
  const isHeadScout=()=>document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';
- let selectedRow=null, archiveBusy=false, holdTimer=null, holdTarget=null, suppressNextClick=false;
+ let selectedRow=null, archiveBusy=false;
  function ensureArchivePanel(){
   if(!isHeadScout())return null;
   let panel=document.getElementById('parkyscoutArchivePanel');
@@ -5722,40 +5724,41 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
   ensureArchiveDialog();
   archiveSelectedPlayer();
  }
- function bindLongPress(){
+ function bindArchiveActions(){
   const rows=document.getElementById('rows');
-  if(!rows||rows.dataset.archiveLongPressBound)return;
-  rows.dataset.archiveLongPressBound='true';
-  rows.addEventListener('pointerdown',event=>{
-   const name=event.target.closest('.name');
-   const row=name?.closest('tr[data-name]');
-   if(!row||!isHeadScout()||!['Speler','Keeper'].includes(row.dataset.type)||event.button>0)return;
-   holdTarget=name;holdTimer=window.setTimeout(()=>{
-    holdTimer=null;suppressNextClick=true;
-    openArchivePopup(row);
-   },700);
-  },{passive:true});
-  const cancelHold=()=>{if(holdTimer!==null)window.clearTimeout(holdTimer);holdTimer=null;holdTarget=null;};
-  rows.addEventListener('pointerup',cancelHold,{passive:true});
-  rows.addEventListener('pointercancel',cancelHold,{passive:true});
-  rows.addEventListener('pointermove',event=>{
-   if(holdTimer!==null&&holdTarget){
-    const rect=holdTarget.getBoundingClientRect();
-    if(event.clientX<rect.left-8||event.clientX>rect.right+8||event.clientY<rect.top-8||event.clientY>rect.bottom+8)cancelHold();
-   }
-  },{passive:true});
-  rows.addEventListener('contextmenu',event=>{
-   const name=event.target.closest('.name'),row=name?.closest('tr[data-name]');
-   if(!row||!isHeadScout()||!['Speler','Keeper'].includes(row.dataset.type))return;
-   event.preventDefault();openArchivePopup(row);
+  if(!rows||rows.dataset.archiveActionsBound)return;
+  rows.dataset.archiveActionsBound='true';
+  function addManageButtons(){
+   if(!isHeadScout())return;
+   rows.querySelectorAll('tr[data-name]').forEach(row=>{
+    if(!['Speler','Keeper'].includes(row.dataset.type)||row.querySelector('.parkyscout-player-manage'))return;
+    const name=row.querySelector('.name');
+    const cell=name?.closest('td');
+    if(!name||!cell)return;
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='parkyscout-player-manage';
+    button.textContent='⋮ Beheer';
+    button.setAttribute('aria-label','Beheer speler '+(row.dataset.name||name.textContent.trim()));
+    button.title='Speler beheren en eventueel archiveren';
+    cell.appendChild(button);
+   });
+  }
+  rows.addEventListener('click',event=>{
+   const button=event.target.closest('.parkyscout-player-manage');
+   if(!button)return;
+   event.preventDefault();
+   event.stopPropagation();
+   const row=button.closest('tr[data-name]');
+   if(row)openArchivePopup(row);
   });
-  document.addEventListener('click',event=>{
-   if(!suppressNextClick)return;
-   suppressNextClick=false;event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-  },true);
+  const observer=new MutationObserver(addManageButtons);
+  observer.observe(rows,{childList:true,subtree:true});
+  addManageButtons();
+  window.addEventListener('parkyscout:authenticated',addManageButtons);
  }
  ensureArchiveDialog();
- bindLongPress();
+ bindArchiveActions();
  const originalShowDetail=window.showDetail;
  if(typeof originalShowDetail==='function'){
   window.showDetail=function(row){
