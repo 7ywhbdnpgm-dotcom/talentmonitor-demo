@@ -5192,31 +5192,10 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(growthAccordion)growthAccordion.open=false;
    scoreBox.open=false;
    if(talentAccordion)talentAccordion.open=false;
-   $('perfLine')?.addEventListener('change',()=>{
-    if($('perfLine').value&&$('perfLine').value!=='-'&&lineAccordion){
-     lineAccordion.open=false;
-     if(specificPositionAccordion)specificPositionAccordion.open=true;
-    }
-   });
-   $('perfPosition')?.addEventListener('change',()=>{
-    if($('perfPosition').value&&specificPositionAccordion){
-     specificPositionAccordion.open=false;
-     if(growthAccordion){growthAccordion.open=true;growthAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}
-    }
-   });
-   const advanceFromGrowth=()=>{
-    const develop=$('perfDevelop')?.value||'-';
-    const biological=$('perfGrowth')?.value||'-';
-    if(develop!=='-'&&biological!=='-'&&growthAccordion){
-     growthAccordion.open=false;
-     if(weaponsAccordion){weaponsAccordion.open=true;weaponsAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}
-    }
-   };
-   $('perfDevelop')?.addEventListener('change',advanceFromGrowth);
-   $('perfGrowth')?.addEventListener('change',advanceFromGrowth);
-   $('perfTalent')?.addEventListener('change',()=>{
-    if(talentAccordion&&$('perfTalent').value&&$('perfTalent').value!=='-'){talentAccordion.open=false;if(developmentAccordion){developmentAccordion.open=true;developmentAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}}
-   });
+   // Volgende stap pas openen nadat de huidige stap succesvol is opgeslagen via 'Ik ben klaar'.
+   // Volgende stap pas openen nadat de huidige stap succesvol is opgeslagen via 'Ik ben klaar'.
+   // Volgende stap pas openen nadat de huidige stap succesvol is opgeslagen via 'Ik ben klaar'.
+   // Volgende stap pas openen nadat de huidige stap succesvol is opgeslagen via 'Ik ben klaar'.
    // Alle overige invoertegels krijgen ook een Klaar-knop met directe tussentijdse opslag.
    editor.querySelectorAll('.performance-accordion').forEach(section=>{
     if(section===scoreBox||section.querySelector('.performance-step-done,[data-dev-done],#perfWeaponsDone'))return;
