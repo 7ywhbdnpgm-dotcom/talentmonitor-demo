@@ -1123,7 +1123,7 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
  border-radius:16px!important;background:#f1f5fa!important;color:#1b365d!important;
  font-size:17px!important;font-weight:850!important;
 }
-</style>\n<style id="performance-talent-status-tile-fix">\n#performanceEditor details.performance-talent-choice-tile{display:block!important;width:100%!important;margin:10px 0!important;border:1px solid #d9e3ef!important;border-radius:16px!important;background:#f1f5fa!important;overflow:hidden!important}\n#performanceEditor details.performance-talent-choice-tile>summary{list-style:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:62px!important;box-sizing:border-box!important;padding:16px!important;border:0!important;border-radius:15px!important;background:#f1f5fa!important;color:#1b365d!important;font-size:17px!important;font-weight:850!important;cursor:pointer!important}\n#performanceEditor details.performance-talent-choice-tile>summary::-webkit-details-marker{display:none!important}\n#performanceEditor details.performance-talent-choice-tile>summary:after{content:"＋"!important;color:#c83242!important;font-size:25px!important;font-weight:900!important}\n#performanceEditor details.performance-talent-choice-tile[open]>summary:after{content:"−"!important}\n#performanceEditor details.performance-talent-choice-tile>label{display:block!important;margin:12px!important}\n</style>\n\n<style id="performance-player-header-order-style">\n#performanceEditor .performance-player-meta-label{margin-top:7px;color:#718096;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}\n#performanceEditor .performance-player-head h3{margin:2px 0 0!important}\n#performanceEditor .performance-player-meta{margin-top:2px!important}\n#performanceEditor .performance-player-position{margin-top:2px!important}\n</style>\n</head>
+</style>\n<style id="performance-talent-status-tile-fix">\n#performanceEditor details.performance-talent-choice-tile{display:block!important;width:100%!important;margin:10px 0!important;border:1px solid #d9e3ef!important;border-radius:16px!important;background:#f1f5fa!important;overflow:hidden!important}\n#performanceEditor details.performance-talent-choice-tile>summary{list-style:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:62px!important;box-sizing:border-box!important;padding:16px!important;border:0!important;border-radius:15px!important;background:#f1f5fa!important;color:#1b365d!important;font-size:17px!important;font-weight:850!important;cursor:pointer!important}\n#performanceEditor details.performance-talent-choice-tile>summary::-webkit-details-marker{display:none!important}\n#performanceEditor details.performance-talent-choice-tile>summary:after{content:"＋"!important;color:#c83242!important;font-size:25px!important;font-weight:900!important}\n#performanceEditor details.performance-talent-choice-tile[open]>summary:after{content:"−"!important}\n#performanceEditor details.performance-talent-choice-tile>label{display:block!important;margin:12px!important}\n</style>\n\n<style id="performance-player-header-order-style">\n#performanceEditor .performance-player-meta-label{margin-top:7px;color:#718096;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}\n#performanceEditor .performance-player-head h3{margin:2px 0 0!important}\n#performanceEditor .performance-player-meta{margin-top:2px!important}\n#performanceEditor .performance-player-position{margin-top:2px!important}\n</style>\n\n<style id="performance-green-finish-button">\n#performanceEditor .performance-step-done,#performanceEditor [data-dev-done],#performanceEditor #perfWeaponsDone{background:#21834a!important;color:#fff!important;border:1px solid #176b3a!important;border-radius:12px!important;font-weight:850!important;min-height:48px!important;box-shadow:0 2px 6px #176b3a22!important}\n#performanceEditor .performance-step-done:disabled,#performanceEditor [data-dev-done]:disabled,#performanceEditor #perfWeaponsDone:disabled{opacity:.72!important}\n</style>\n</head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -5062,6 +5062,13 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const head=editor.querySelector('.performance-player-head');
    const score=editor.querySelector('#performanceScoreSection');
    if(!head||!score||editor.dataset.compactLayout==='1')return;
+   const advanceToNextStep=(current)=>{
+    if(!current)return;
+    const steps=[...editor.querySelectorAll('.performance-accordion')];
+    const index=steps.indexOf(current);
+    const next=steps.slice(index+1).find(step=>step!==current);
+    if(next){steps.forEach(step=>{step.open=false;});next.open=true;next.scrollIntoView({behavior:'smooth',block:'nearest'});}
+   };
    const details=(title,cls,open=false)=>{
     const d=document.createElement('details');d.className='performance-accordion '+cls;d.open=open;
     const summary=document.createElement('summary');summary.textContent=title;d.appendChild(summary);return d;
@@ -5112,15 +5119,15 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      const d=details(title,cls,complete);
      d.appendChild(label);
      editor.insertBefore(d,scoreBox);
-     const done=document.createElement('button');done.type='button';done.className='performance-step-done';done.textContent='Klaar';
+     const done=document.createElement('button');done.type='button';done.className='performance-step-done';done.textContent='Ik ben klaar';
      done.addEventListener('click',async()=>{
       if(done.disabled)return;done.disabled=true;done.textContent='Opslaan…';
       const saved=await save(p,true);
-      done.disabled=false;done.textContent='Klaar';
+      done.disabled=false;done.textContent='Ik ben klaar';
       if(!saved)return;
       d.open=false;
-      if(d===lineAccordion&&specificPositionAccordion)specificPositionAccordion.open=true;
-      else if(d===specificPositionAccordion&&growthAccordion)growthAccordion.open=true;
+      if(d===lineAccordion&&specificPositionAccordion){specificPositionAccordion.open=true;specificPositionAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}
+      else if(d===specificPositionAccordion&&growthAccordion){growthAccordion.open=true;growthAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}
      });
      d.appendChild(done);
      return d;
@@ -5204,24 +5211,25 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    // Alle overige invoertegels krijgen ook een Klaar-knop met directe tussentijdse opslag.
    editor.querySelectorAll('.performance-accordion').forEach(section=>{
     if(section===scoreBox||section.querySelector('.performance-step-done,[data-dev-done],#perfWeaponsDone'))return;
-    const doneButton=document.createElement('button');doneButton.type='button';doneButton.className='performance-step-done';doneButton.textContent='Klaar';
+    const doneButton=document.createElement('button');doneButton.type='button';doneButton.className='performance-step-done';doneButton.textContent='Ik ben klaar';
     doneButton.addEventListener('click',async()=>{
      if(doneButton.disabled)return;doneButton.disabled=true;doneButton.textContent='Opslaan…';
      const saved=await save(p,true);
-     doneButton.disabled=false;doneButton.textContent='Klaar';
+     doneButton.disabled=false;doneButton.textContent='Ik ben klaar';
      if(!saved)return;
      section.open=false;
-     if(section===growthAccordion)scoreBox.open=true;
+     if(section===growthAccordion){scoreBox.open=true;}
+     else advanceToNextStep(section);
     });
     section.appendChild(doneButton);
    });
    // Eén duidelijke Klaar-knop onder de vijf indicatoren; daarna volgt talentstatus.
-   const scoreDone=document.createElement('button');scoreDone.type='button';scoreDone.className='performance-step-done';scoreDone.textContent='Klaar';
+   const scoreDone=document.createElement('button');scoreDone.type='button';scoreDone.className='performance-step-done';scoreDone.textContent='Ik ben klaar';
    scoreDone.addEventListener('click',async()=>{
     if(scoreDone.disabled)return;scoreDone.disabled=true;scoreDone.textContent='Opslaan…';
     const saved=await save(p,true);
-    scoreDone.disabled=false;scoreDone.textContent='Klaar';
-    if(saved){scoreBox.open=false;if(talentAccordion)talentAccordion.open=true;}
+    scoreDone.disabled=false;scoreDone.textContent='Ik ben klaar';
+    if(saved){scoreBox.open=false;if(talentAccordion){talentAccordion.open=true;talentAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}}
    });
    score.appendChild(scoreDone);
    const save=editor.querySelector('#performanceSave');
@@ -5334,7 +5342,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   scoreInputs.forEach(el=>{el.addEventListener('input',()=>updateScoreDisplay(el));el.addEventListener('change',()=>updateScoreDisplay(el));});
   scoreInputs.forEach(el=>showScore(el.dataset.score,el.value));
   const firstMetric=scoreInputs.find(x=>x.dataset.score==='tactical');if(firstMetric)updateScoreDisplay(firstMetric);if(totalInput)updateTotalAdvice(totalInput.value);
-const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),paintW=()=>{const v=[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value);$('perfWeaponsSelected').innerHTML=v.length?v.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen kwaliteiten gekozen</span>';};wd.onclick=async()=>{paintW();wd.disabled=true;wd.textContent='Opslaan…';const saved=await save(p,true);wd.disabled=false;wd.textContent='Klaar';if(saved){wo.hidden=true;wd.hidden=true;wa.hidden=false;}};wa.onclick=()=>{wo.hidden=false;wd.hidden=false;wa.hidden=true;};$('performanceEditor').querySelectorAll('[data-dev-group]').forEach(g=>{
+const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),paintW=()=>{const v=[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value);$('perfWeaponsSelected').innerHTML=v.length?v.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen kwaliteiten gekozen</span>';};wd.onclick=async()=>{paintW();wd.disabled=true;wd.textContent='Opslaan…';const saved=await save(p,true);wd.disabled=false;wd.textContent='Ik ben klaar';if(saved){wo.hidden=true;wd.hidden=true;wa.hidden=false;const section=wd.closest('.performance-accordion');if(section)advanceToNextStep(section);}};wa.onclick=()=>{wo.hidden=false;wd.hidden=false;wa.hidden=true;};$('performanceEditor').querySelectorAll('[data-dev-group]').forEach(g=>{
   const opts=g.querySelector('[data-dev-options]'),sl=g.querySelector('[data-dev-sliders]'),done=g.querySelector('[data-dev-done]'),add=g.querySelector('[data-dev-add]');
   const initSliders=()=>{
    sl.querySelectorAll('.performance-dev-progress').forEach(row=>{
@@ -5368,7 +5376,7 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
    initSliders();
   };
   initSliders();
-  done.onclick=async()=>{paintChoices();done.disabled=true;done.textContent='Opslaan…';const saved=await save(p,true);done.disabled=false;done.textContent='Klaar';if(saved){opts.hidden=true;sl.hidden=false;done.hidden=true;add.hidden=false;}};
+  done.onclick=async()=>{paintChoices();done.disabled=true;done.textContent='Opslaan…';const saved=await save(p,true);done.disabled=false;done.textContent='Ik ben klaar';if(saved){opts.hidden=true;sl.hidden=false;done.hidden=true;add.hidden=false;const section=g.closest('.performance-accordion');if(section)advanceToNextStep(section);}};
   add.onclick=()=>{opts.hidden=false;sl.hidden=true;done.hidden=false;add.hidden=true;g.querySelectorAll('[data-dev-cat]').forEach(input=>{input.checked=[...g.querySelector('[data-dev-selected]').querySelectorAll('span')].some(span=>span.textContent===input.value);});};
  });
   $('performanceSave').onclick=()=>save(p)
