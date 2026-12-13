@@ -5676,7 +5676,7 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
   if(!player.data?.id)throw new Error('Deze speler heeft geen gekoppeld spelersrecord. Er is niets gewijzigd.');
   return player.data.id;
  }
- let selectedRow=null, archiveBusy=false, holdTimer=null, holdTarget=null, suppressNextClick=false;
+
  async function archiveSelectedPlayer(){
   if(!isHeadScout()||!selectedRow||archiveBusy)return;
   const row=selectedRow,name=row.dataset.name||'deze speler';
