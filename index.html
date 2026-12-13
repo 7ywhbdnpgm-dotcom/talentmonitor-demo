@@ -5036,6 +5036,28 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    // Positie boven de vijf scores; talentstatus direct eronder.
    if(positionSection)editor.insertBefore(positionSection,scoreBox);
    if(talentSection)editor.insertBefore(talentSection,scoreBox.nextElementSibling);
+   // Maak Positie speler en Talentstatus trainer inklapbaar.
+   const makeSelectionAccordion=(section,cls,complete)=>{
+    if(!section)return null;
+    const d=document.createElement('details');d.className='performance-accordion '+cls;d.open=!complete;
+    const summary=document.createElement('summary');
+    const heading=section.querySelector('h4');
+    summary.textContent=heading?heading.textContent.trim():cls;
+    if(heading)heading.remove();
+    [...section.childNodes].forEach(node=>d.appendChild(node));
+    section.replaceWith(d);
+    return d;
+   };
+   const positionAccordion=makeSelectionAccordion(positionSection,'performance-accordion-position',!!($('perfLine')?.value&&$('perfLine').value!=='-'&&$('perfPosition')?.value));
+   const talentAccordion=makeSelectionAccordion(talentSection,'performance-accordion-talent-select',!!($('perfTalent')?.value&&$('perfTalent').value!=='-'));
+   const closePositionWhenComplete=()=>{
+    if(positionAccordion&&$('perfLine')?.value&&$('perfLine').value!=='-'&&$('perfPosition')?.value)positionAccordion.open=false;
+   };
+   $('perfLine')?.addEventListener('change',closePositionWhenComplete);
+   $('perfPosition')?.addEventListener('change',closePositionWhenComplete);
+   $('perfTalent')?.addEventListener('change',()=>{
+    if(talentAccordion&&$('perfTalent').value&&$('perfTalent').value!=='-')talentAccordion.open=false;
+   });
    const save=editor.querySelector('#performanceSave');
    if(save){save.textContent='Opslaan en sluiten';save.classList.add('performance-final-save');}
    const status=editor.querySelector('#perfSaveStatus');if(status)status.classList.add('performance-final-status');
