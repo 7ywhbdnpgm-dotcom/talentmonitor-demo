@@ -1076,18 +1076,7 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 #performanceEditor .performance-talent-section select{width:100%;min-height:46px;padding:10px 12px;border:1px solid #cbd8e8;border-radius:10px;background:#fff;color:#17365f;font-weight:700}
 #performanceEditor .performance-weapons-section .performance-dev-group,#performanceEditor .performance-position-section .performance-form-grid{margin:0}
 </style>
-<style id="performance-card-explainer-style">
-#performancePage .performance-card-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:9px 12px!important;background:#f1f5fa}
-#performancePage .performance-card-summary-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
-#performancePage .performance-card-summary-copy strong{font-size:13px;color:#17365f}
-#performancePage .performance-card-summary-copy small{font-size:10px;font-weight:500;color:#60738e;line-height:1.35}
-#performancePage .performance-card-details>summary:after{float:none;margin-left:auto;font-size:19px;flex:0 0 auto}
-#performancePage .performance-card-explainer{padding:9px 10px 10px;background:#fff}
-#performancePage .performance-card-explainer>p{margin:0 0 8px;color:#526780;font-size:11px;line-height:1.45}
-#performancePage .performance-card-explainer-row{display:grid;grid-template-columns:94px minmax(0,1fr);gap:8px;padding:7px 8px;border-top:1px solid #e6edf5;font-size:11px;line-height:1.4}
-#performancePage .performance-card-explainer-row strong{color:#17365f}
-#performancePage .performance-card-explainer-row span{color:#526780}
-</style>
+
 </head>
 <body>
 
@@ -4999,7 +4988,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const a=assessmentFor(p),complete=isAssessmentComplete(a),score=average(p,'total_score'),dev=a?.development_points||{};
    const devLabels=Object.entries(dev).flatMap(([cat,labels])=>(labels||[]).map(label=>({cat,label})));
    const missing=a?['tactical','technical','physical','speed','mentality'].filter(k=>!Number.isFinite(Number(a[k]))||Number(a[k])<1||Number(a[k])>4).length+['developable','biological_growth','playing_line','specific_position','talent_status'].filter(k=>!a[k]||a[k]==='-').length:10;
-   const detail=a?'<details class="performance-card-details"><summary><span class="performance-card-summary-copy"><strong>Wat wordt beoordeeld?</strong><small>Scores, voetbalkwaliteiten, ontwikkeling en traineradvies</small></span></summary><div class="performance-card-explainer"><p>Deze beoordeling geeft inzicht in de kwaliteiten, positie en ontwikkelmogelijkheden van de speler.</p><div class="performance-card-explainer-row"><strong>Scores</strong><span>Tactisch, technisch, fysiek, snelheid en mentaliteit.</span></div><div class="performance-card-explainer-row"><strong>Aanvullend</strong><span>Talentstatus, positie en voetbalkwaliteiten.</span></div><div class="performance-card-explainer-row"><strong>Ontwikkeling</strong><span>Ontwikkelpunten, ontwikkelbaarheid en biologische groei.</span></div><div class="performance-card-explainer-row"><strong>Trainer</strong><span>Toelichting en advies van de trainer.</span></div></div><div class="performance-card-score-grid">'+scoreKeys.map(([label,key])=>'<div><small>'+label+'</small><strong>'+(Number.isFinite(Number(a[key]))?fmt(a[key]):'—')+'</strong></div>').join('')+'</div><div class="performance-card-meta-grid"><span><small>Talentstatus</small><b>'+esc(a.talent_status||'Nog niet ingevuld')+'</b></span><span><small>Specifieke positie</small><b>'+esc(a.specific_position||'Nog niet ingevuld')+'</b></span><span><small>Biologische groei</small><b>'+esc(a.biological_growth||'Nog niet ingevuld')+'</b></span><span><small>Ontwikkelbaarheid</small><b>'+esc(a.developable||'Nog niet ingevuld')+'</b></span></div>'+(devLabels.length?'<div class="performance-card-dev"><small>Ontwikkelpunten</small><div>'+devLabels.slice(0,4).map(x=>'<span>'+esc(x.label)+'</span>').join('')+(devLabels.length>4?'<span>+'+(devLabels.length-4)+' meer</span>':'')+'</div></div>':'<p class="performance-card-no-dev">Nog geen ontwikkelpunten vastgelegd.</p>')+'</details>':'';
+   const detail=a?'<details class="performance-card-details"><summary>Bekijk inhoud beoordeling</summary><div class="performance-card-score-grid">'+scoreKeys.map(([label,key])=>'<div><small>'+label+'</small><strong>'+(Number.isFinite(Number(a[key]))?fmt(a[key]):'—')+'</strong></div>').join('')+'</div><div class="performance-card-meta-grid"><span><small>Talentstatus</small><b>'+esc(a.talent_status||'Nog niet ingevuld')+'</b></span><span><small>Specifieke positie</small><b>'+esc(a.specific_position||'Nog niet ingevuld')+'</b></span><span><small>Biologische groei</small><b>'+esc(a.biological_growth||'Nog niet ingevuld')+'</b></span><span><small>Ontwikkelbaarheid</small><b>'+esc(a.developable||'Nog niet ingevuld')+'</b></span></div>'+(devLabels.length?'<div class="performance-card-dev"><small>Ontwikkelpunten</small><div>'+devLabels.slice(0,4).map(x=>'<span>'+esc(x.label)+'</span>').join('')+(devLabels.length>4?'<span>+'+(devLabels.length-4)+' meer</span>':'')+'</div></div>':'<p class="performance-card-no-dev">Nog geen ontwikkelpunten vastgelegd.</p>')+'</details>':'';
    return '<article class="performance-player '+(complete?'is-complete':a?'is-partial':'is-pending')+'"><div class="performance-player-head"><div class="performance-player-identity"><div class="performance-player-name">'+esc(p.full_name)+'</div><div class="performance-player-meta">'+esc(teamName(p.team_id))+' · '+esc(a?.specific_position||a?.playing_line||p.position||line(p)||'Positie onbekend')+'</div></div><div class="performance-player-score">'+scoreMeterMarkup(score)+'</div></div><div class="performance-player-status"><span class="'+(complete?'performance-complete-badge':a?'performance-incomplete-badge':'performance-pending-badge')+'">'+(complete?'Compleet':a?'Gedeeltelijk ingevuld':'Nog te beoordelen')+'</span>'+(a&&!complete?'<small>'+missing+' velden ontbreken</small>':'')+'</div>'+detail+'<div class="performance-player-actions"><button data-perf-open="'+p.id+'">'+(a?'Bekijk / wijzig beoordeling':'Start beoordeling')+'</button>'+(doneCard?'<button class="compare" data-perf-compare="'+p.id+'">Vergelijken '+(compare.has(p.id)?'✓':'＋')+'</button>':'')+'</div></article>';
   };
   host.innerHTML=list.length?list.map(p=>playerCard(p,false)).join(''):'<div class="performance-empty">Alle spelers zijn beoordeeld. Bekijk het overzicht Beoordelingen hieronder.</div>';
@@ -5329,8 +5318,11 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
 <style id="performance-player-position-label">#performanceEditor .performance-player-position{margin-top:5px;color:#c9233a;font-size:13px;font-weight:800;letter-spacing:.01em}</style>
 <style id="performance-details-button-style">
 /* Maak ook de losse native Details-uitklappers echte Parkhout-knoppen. */
-#performanceEditor details>summary{
+#performanceEditor details>summary,
+#performanceEditor details>summary::-webkit-details-marker{
  list-style:none!important;
+}
+#performanceEditor details>summary{
  display:flex!important;
  align-items:center!important;
  justify-content:space-between!important;
