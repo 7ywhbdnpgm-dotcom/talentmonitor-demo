@@ -5599,11 +5599,20 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
 #parkyscoutArchivedPlayersList{display:grid;gap:9px;margin-top:14px}
 .parkyscout-archived-player{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #dce5ef;border-radius:10px;background:#fff}
 .parkyscout-archived-player small{display:block;color:#64748b;margin-top:3px}
-.parkyscout-restore-player,.parkyscout-archive-action button{border:0;border-radius:9px;padding:10px 13px;background:#123b70;color:#fff;font-weight:800;cursor:pointer}
-.parkyscout-archive-action{margin:14px 0;padding:12px;border:1px solid #f0c7cd;border-left:5px solid #a91f32;border-radius:11px;background:#fff8f8}
-.parkyscout-archive-action p{margin:0 0 9px;color:#52647d;font-size:12px}
-.parkyscout-archive-action button{background:#a91f32}
-@media(max-width:600px){.parkyscout-archived-player{align-items:flex-start;flex-direction:column}.parkyscout-restore-player{width:100%}}
+.parkyscout-restore-player{border:0;border-radius:9px;padding:10px 13px;background:#123b70;color:#fff;font-weight:800;cursor:pointer}
+#parkyscoutArchiveDialog[hidden]{display:none!important}
+#parkyscoutArchiveDialog{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,20,38,.68)}
+.parkyscout-archive-dialog-card{position:relative;width:min(100%,420px);padding:25px 22px 20px;border-radius:18px;background:#fff;box-shadow:0 20px 70px rgba(0,0,0,.3);color:#17365f}
+.parkyscout-archive-dialog-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff0f1;color:#a91f32;font-weight:950;font-size:23px}
+.parkyscout-archive-dialog-card h3{margin:14px 0 10px;font-size:20px}
+.parkyscout-archive-dialog-card p{line-height:1.5;color:#46566c}
+.parkyscout-archive-dialog-close{position:absolute;right:13px;top:10px;border:0;background:transparent;color:#64748b;font-size:27px;cursor:pointer}
+.parkyscout-archive-dialog-actions{display:flex;gap:9px;margin-top:22px}
+.parkyscout-archive-dialog-actions button{flex:1;min-height:44px;padding:10px;border:0;border-radius:10px;font-weight:850;cursor:pointer}
+.parkyscout-archive-cancel{background:#e9eef5;color:#17365f}
+.parkyscout-archive-confirm{background:#a91f32;color:#fff}
+.parkyscout-archive-confirm:disabled{opacity:.6}
+@media(max-width:600px){.parkyscout-archive-dialog-actions{flex-direction:column-reverse}}
 </style>
 <script id="parkyscout-player-archive">
 (function(){
@@ -5668,45 +5677,91 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
   if(!player.data?.id)throw new Error('Deze speler heeft geen gekoppeld spelersrecord. Er is niets gewijzigd.');
   return player.data.id;
  }
+ let selectedRow=null, archiveBusy=false, holdTimer=null, holdTarget=null, suppressNextClick=false;
  async function archiveSelectedPlayer(){
   if(!isHeadScout()||!selectedRow||archiveBusy)return;
   const row=selectedRow,name=row.dataset.name||'deze speler';
-  if(!confirm('Speler '+name+' verplaatsen naar de verborgen prullenbak?\n\nAlle beoordelingen en ontwikkelgegevens blijven bewaard. De speler verdwijnt uit de normale overzichten.'))return;
+  const playerId=await resolvePlayerId(row).catch(error=>{alert('Archiveren is niet gelukt: '+(error.message||'Onbekende fout'));return null;});
+  if(!playerId)return;
+  const dialog=document.getElementById('parkyscoutArchiveDialog');
+  if(!dialog)return;
+  dialog.dataset.playerId=playerId;
+  dialog.querySelector('[data-archive-player-name]').textContent=name;
+  dialog.hidden=false;
+ }
+ async function confirmArchivePlayer(){
+  if(!isHeadScout()||archiveBusy)return;
+  const dialog=document.getElementById('parkyscoutArchiveDialog');
+  const playerId=dialog?.dataset.playerId;
+  if(!playerId)return;
   archiveBusy=true;
-  const button=document.querySelector('#parkyscoutPlayerArchiveAction button');
+  const button=dialog.querySelector('[data-confirm-archive]');
   if(button){button.disabled=true;button.textContent='Bezig met archiveren…';}
   try{
-   const playerId=await resolvePlayerId(row);
    const {error}=await client().rpc('set_player_archived',{p_player_id:playerId,p_archive:true});
    if(error)throw error;
-   alert(name+' staat nu in de verborgen prullenbak. De beoordelingen zijn bewaard.');
+   dialog.hidden=true;
+   alert('De speler is verplaatst naar de verborgen prullenbak. Beoordelingen en ontwikkelgegevens zijn bewaard.');
    window.location.reload();
   }catch(error){
    alert('Archiveren is niet gelukt: '+(error.message||'Onbekende fout'));
-   if(button){button.disabled=false;button.textContent='Verplaats speler naar prullenbak';}
+   if(button){button.disabled=false;button.textContent='Ja, verplaats naar prullenbak';}
   }finally{archiveBusy=false;}
  }
- function showArchiveAction(row){
-  const host=document.querySelector('.player-detail-host');
-  if(!host)return;
-  let bar=document.getElementById('parkyscoutPlayerArchiveAction');
-  if(!bar){bar=document.createElement('div');bar.id='parkyscoutPlayerArchiveAction';bar.className='parkyscout-archive-action';}
-  if(!isHeadScout()||!row||!['Speler','Keeper'].includes(row.dataset.type)){
-   bar.remove();selectedRow=null;return;
-  }
-  selectedRow=row;
-  bar.replaceChildren();
-  const text=document.createElement('p');text.textContent='Speler uit de normale overzichten halen? De volledige historie blijft bewaard.';
-  const button=document.createElement('button');button.type='button';button.textContent='Verplaats speler naar prullenbak';button.addEventListener('click',archiveSelectedPlayer);
-  bar.append(text,button);
-  host.appendChild(bar);
+ function ensureArchiveDialog(){
+  if(document.getElementById('parkyscoutArchiveDialog'))return;
+  const dialog=document.createElement('div');dialog.id='parkyscoutArchiveDialog';dialog.hidden=true;
+  dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','parkyscoutArchiveDialogTitle');
+  dialog.innerHTML='<div class="parkyscout-archive-dialog-card"><button type="button" class="parkyscout-archive-dialog-close" aria-label="Sluiten" data-cancel-archive>×</button><div class="parkyscout-archive-dialog-icon">!</div><h3 id="parkyscoutArchiveDialogTitle">Speler archiveren?</h3><p>Je staat op het punt <strong data-archive-player-name></strong> uit de normale overzichten te halen.</p><p>De beoordelingen en ontwikkelgegevens blijven bewaard. Je kunt de speler later terugzetten via de verborgen prullenbak.</p><div class="parkyscout-archive-dialog-actions"><button type="button" data-cancel-archive class="parkyscout-archive-cancel">Annuleren</button><button type="button" data-confirm-archive class="parkyscout-archive-confirm">Ja, verplaats naar prullenbak</button></div></div>';
+  dialog.addEventListener('click',event=>{if(event.target===dialog||event.target.closest('[data-cancel-archive]'))dialog.hidden=true;});
+  dialog.querySelector('[data-confirm-archive]').addEventListener('click',confirmArchivePlayer);
+  document.body.appendChild(dialog);
  }
+ function openArchivePopup(row){
+  if(!isHeadScout()||!row||!['Speler','Keeper'].includes(row.dataset.type))return;
+  selectedRow=row;
+  ensureArchiveDialog();
+  archiveSelectedPlayer();
+ }
+ function bindLongPress(){
+  const rows=document.getElementById('rows');
+  if(!rows||rows.dataset.archiveLongPressBound)return;
+  rows.dataset.archiveLongPressBound='true';
+  rows.addEventListener('pointerdown',event=>{
+   const name=event.target.closest('.name');
+   const row=name?.closest('tr[data-name]');
+   if(!row||!isHeadScout()||!['Speler','Keeper'].includes(row.dataset.type)||event.button>0)return;
+   holdTarget=name;holdTimer=window.setTimeout(()=>{
+    holdTimer=null;suppressNextClick=true;
+    openArchivePopup(row);
+   },700);
+  },{passive:true});
+  const cancelHold=()=>{if(holdTimer!==null)window.clearTimeout(holdTimer);holdTimer=null;holdTarget=null;};
+  rows.addEventListener('pointerup',cancelHold,{passive:true});
+  rows.addEventListener('pointercancel',cancelHold,{passive:true});
+  rows.addEventListener('pointermove',event=>{
+   if(holdTimer!==null&&holdTarget){
+    const rect=holdTarget.getBoundingClientRect();
+    if(event.clientX<rect.left-8||event.clientX>rect.right+8||event.clientY<rect.top-8||event.clientY>rect.bottom+8)cancelHold();
+   }
+  },{passive:true});
+  rows.addEventListener('contextmenu',event=>{
+   const name=event.target.closest('.name'),row=name?.closest('tr[data-name]');
+   if(!row||!isHeadScout()||!['Speler','Keeper'].includes(row.dataset.type))return;
+   event.preventDefault();openArchivePopup(row);
+  });
+  document.addEventListener('click',event=>{
+   if(!suppressNextClick)return;
+   suppressNextClick=false;event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+  },true);
+ }
+ ensureArchiveDialog();
+ bindLongPress();
  const originalShowDetail=window.showDetail;
  if(typeof originalShowDetail==='function'){
   window.showDetail=function(row){
-   const result=originalShowDetail.apply(this,arguments);
-   showArchiveAction(row);
-   return result;
+   selectedRow=row&&['Speler','Keeper'].includes(row.dataset?.type)?row:null;
+   return originalShowDetail.apply(this,arguments);
   };
  }
  window.addEventListener('parkyscout:authenticated',loadArchivedPlayers);
