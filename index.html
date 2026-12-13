@@ -1178,22 +1178,7 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 <section id="performancePage" class="performance-page" hidden>
  <div class="performance-hero"><div><small>SV PARKHOUT · SPELERSONTWIKKELING</small><h2>Spelersmonitor Performance</h2><p>Beoordelen · Vergelijken · Ontwikkelen</p></div><b id="performanceSeason">2026–2027</b></div>
  <div id="performanceNotice" class="performance-notice">Log in om teams en spelers te laden.</div>
- <div id="performanceAdmin" class="performance-panel performance-admin-panel" hidden>
-  <div class="performance-admin-tiles">
-   <section class="performance-admin-tile">
-    <div class="performance-admin-tile-icon">👥</div>
-    <div><h3>Team</h3><p>Selecteer het team waarvoor je een trainer wilt instellen.</p></div>
-    <label class="performance-field">Team<select id="performanceAssignTeam"></select></label>
-   </section>
-   <section class="performance-admin-tile">
-    <div class="performance-admin-tile-icon">🧑‍🏫</div>
-    <div><h3>Trainer uitnodigen</h3><p>Koppel een bestaande trainer aan het geselecteerde team.</p></div>
-    <label class="performance-field">Trainer<select id="performanceAssignTrainer"></select></label>
-    <button id="performanceAssignSave" type="button" class="performance-button">Trainer uitnodigen</button>
-   </section>
-  </div>
-  <div id="performanceAssignments"></div>
- </div>
+ <div id="performanceAdmin" class="performance-panel" hidden><h3>Teamtoewijzing trainers</h3><p>Wijs een selectieteam toe aan een trainer. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><label>Team<select id="performanceAssignTeam"></select></label><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div>
  <div class="performance-toolbar performance-toolbar-main"><label>Team<select id="performanceTeamFilter"><option value="">Selecteer team</option></select></label><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Typ een spelersnaam"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label><button id="performanceAddPlayer" type="button" class="performance-button">+ Speler toevoegen</button></div><div id="performanceAddForm" class="performance-panel" hidden></div>
  <div id="performanceTeamSummary" class="performance-panel" hidden></div>
  <details class="performance-list-section performance-pending-section"><summary><span><strong>Nog te beoordelen</strong><small>Spelers die nog een beoordeling nodig hebben</small></span><b id="performancePendingCount">0</b></summary><div id="performancePlayerList" class="performance-player-list"></div></details>
@@ -4986,19 +4971,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
 
 
 
-<style id="performance-admin-tiles">
-#performancePage .performance-admin-panel{padding:14px;margin:0 0 16px}
-#performancePage .performance-admin-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#performancePage .performance-admin-tile{min-width:0;padding:16px;border:1px solid #d8e3f1;border-radius:14px;background:#f5f8fc;display:flex;flex-direction:column;gap:10px}
-#performancePage .performance-admin-tile-icon{width:38px;height:38px;border-radius:11px;background:#173b69;color:#fff;display:grid;place-items:center;font-size:20px}
-#performancePage .performance-admin-tile h3{margin:0 0 4px;color:#173b69;font-size:17px}
-#performancePage .performance-admin-tile p{margin:0;color:#64748b;font-size:13px;line-height:1.45}
-#performancePage .performance-admin-tile .performance-field{display:block;margin-top:auto}
-#performancePage .performance-admin-tile select{width:100%;max-width:100%;box-sizing:border-box}
-#performancePage #performanceAssignSave{width:100%;margin-top:0}
-#performancePage #performanceAssignments{margin-top:12px}
-@media(max-width:600px){#performancePage .performance-admin-tiles{grid-template-columns:1fr}}
-</style>
 <script id="parkyscout-performance-module">
 (function(){
  const $=id=>document.getElementById(id),c=()=>window.parkyscoutSupabase,esc=v=>String(v==null?'':v).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -5012,36 +4984,23 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   note('Teams en spelers ophalen…');$('performanceSeason').textContent=season();
   try{
    if(head()){
-    const teamResult=await c().from('teams').select('id,name,age_category,season').eq('season',season()).eq('active',true).in('name',['O12-1','O13-1','O14-1','O14-2','O15-1','O16-1','O17-1','O19-1','M13-1','M15-1','M17-1','M20-1','MO13-1','MO15-1','MO17-1','MO20-1']).order('name');
-    if(teamResult.error)throw teamResult.error;
-    teams=teamResult.data||[];$('performanceAdmin').hidden=false;fillTeams();
-    const trainerResult=await c().from('profiles').select('id,display_name,role,active').eq('active',true).eq('role','selection_trainer').order('display_name');
-    if(trainerResult.error){console.error('Trainers ophalen mislukt:',trainerResult.error);profiles=[];}
-    else profiles=trainerResult.data||[];
+    let a=await Promise.all([c().from('teams').select('id,name,age_category,season').eq('season',season()).eq('active',true).in('name',['O12-1','O13-1','O14-1','O14-2','O15-1','O16-1','O17-1','O19-1','M13-1','M15-1','M17-1','M20-1','MO13-1','MO15-1','MO17-1','MO20-1']).order('name'),c().from('profiles').select('id,display_name,role,active').eq('active',true).eq('role','selection_trainer').order('display_name')]);
+    if(a[0].error)throw a[0].error;if(a[1].error)throw a[1].error;teams=a[0].data||[];profiles=a[1].data||[];$('performanceAdmin').hidden=false;
     $('performanceAssignTrainer').innerHTML=profiles.map(p=>'<option value="'+p.id+'">'+esc(p.display_name||'Trainer zonder naam')+'</option>').join('')||'<option value="">Geen traineraccounts beschikbaar</option>';
    }else{
     if(document.body.dataset.authRole!=='selection_trainer'){note('Alleen de Hoofdscout en toegewezen selectietrainers hebben toegang.');return}
     let a=await c().from('team_trainer_assignments').select('team_id,user_id,season').eq('user_id',document.body.dataset.authUserId).eq('season',season());if(a.error)throw a.error;assignments=a.data||[];
     let ids=assignments.map(x=>x.team_id);if(!ids.length){teams=[];fillTeams();render();note('Er is nog geen selectieteam aan jouw account toegewezen.');return}
-    let t=await c().from('teams').select('id,name,age_category,season').in('id',ids).eq('season',season()).order('name');if(t.error)throw t.error;teams=t.data||[];$('performanceAdmin').hidden=true;fillTeams();
+    let t=await c().from('teams').select('id,name,age_category,season').in('id',ids).eq('season',season()).order('name');if(t.error)throw t.error;teams=t.data||[];$('performanceAdmin').hidden=true;
    }
-   const teamSelect=$('performanceTeamFilter'),previousTeam=teamSelect.value;
-   if(previousTeam&&teams.some(t=>t.id===previousTeam))teamSelect.value=previousTeam;
-   else teamSelect.value=teams[0]?.id||'';
-   if(head()){try{await loadAssignments()}catch(error){console.error('Trainerkoppelingen ophalen mislukt:',error);}}
-   await loadPlayers();note(teams.length+' selectieteams beschikbaar · '+season());
+   fillTeams();if(!$('performanceTeamFilter').value)$('performanceTeamFilter').value=teams[0]?.id||'';if(head())await loadAssignments();await loadPlayers();note(teams.length+' selectieteams beschikbaar · '+season());
   }catch(e){console.error(e);note('Laden mislukt: '+(e.message||'controleer verbinding en toegangsrechten.'))}
  }
  function fillTeams(){let o=teams.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');$('performanceTeamFilter').innerHTML='<option value="">Selecteer team</option>'+o;$('performanceAssignTeam').innerHTML=o}
  async function loadAssignments(){let a=await c().from('team_trainer_assignments').select('id,team_id,user_id,season').eq('season',season());if(a.error)throw a.error;assignments=a.data||[];let names=Object.fromEntries(profiles.map(p=>[p.id,p.display_name||'Trainer']));$('performanceAssignments').innerHTML=assignments.map(a=>'<div class="performance-notice">'+esc(teamName(a.team_id))+' · '+esc(names[a.user_id]||'Trainer')+'</div>').join('')||'<div class="performance-empty">Nog geen trainers gekoppeld.</div>'}
  async function loadPlayers(){let id=$('performanceTeamFilter').value;players=[];assessments=[];if(!id){render();return}
-  const playerResult=await c().from('players').select('id,full_name,team_id,position,season,active,performance_status').eq('team_id',id).eq('season',season()).eq('active',true).order('full_name');
-  if(playerResult.error)throw playerResult.error;
-  players=playerResult.data||[];
-  const assessmentResult=await c().from('trainer_performance_assessments').select('*').eq('team_id',id).eq('season',season()).order('created_at',{ascending:false});
-  if(assessmentResult.error){console.error('Beoordelingen ophalen mislukt; spelerslijst blijft beschikbaar:',assessmentResult.error);assessments=[];note('Spelers zijn geladen, maar beoordelingen konden niet worden opgehaald: '+assessmentResult.error.message);}
-  else assessments=assessmentResult.data||[];
-  render()
+  let a=await Promise.all([c().from('players').select('id,full_name,team_id,position,season,active,performance_status').eq('team_id',id).eq('season',season()).eq('active',true).order('full_name'),c().from('trainer_performance_assessments').select('*').eq('team_id',id).eq('season',season()).order('created_at',{ascending:false})]);
+  if(a[0].error)throw a[0].error;if(a[1].error)throw a[1].error;players=a[0].data||[];assessments=a[1].data||[];render()
  }
  const latest=p=>{
   const uid=document.body.dataset.authUserId,isTrainer=document.body.dataset.authRole==='selection_trainer';
@@ -5098,7 +5057,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   delete $('performanceEditor').dataset.compactLayout;
   $('performanceEditor').innerHTML='<div class="performance-player-head"><div><small>SV PARKHOUT · PERFORMANCE</small><div class="performance-player-meta-label">Naam speler</div><h3>'+esc(p.full_name)+'</h3><div class="performance-player-meta-label">Team</div><div class="performance-player-meta">'+esc(teamName(p.team_id))+'</div><div class="performance-player-meta-label">Huidige positie</div><div class="performance-player-position" id="performancePlayerPosition">'+esc(a.specific_position||a.playing_line||p.position||'Nog niet ingevuld')+'</div></div></div><section class="performance-score-section" id="performanceScoreSection"><p class="performance-save-hint">Pas de vijf scores aan. Klik op Scores opslaan om ze te bewaren; ‘Klaar · inklappen’ klapt alleen de velden in.</p><div class="performance-form-grid">'+scores.map(x=>slider(x[0],x[1])).join('')+'</div>'+slider('Totaalscore trainer','total_score')+'</section><section class="performance-standalone-section performance-position-section"><h4>Positie speler</h4><div class="performance-form-grid"><label class="performance-field">Linie<select id="perfLine"><option value="-" '+(!a.playing_line||a.playing_line==='-'?'selected':'')+'>-</option>'+['Keeper','Verdediging','Middenveld','Aanval'].map(x=>'<option value="'+x+'" '+(a.playing_line===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="performance-field">Specifieke positie<select id="perfPosition"><option value="">Kies specifieke positie</option>'+[['CK','Goalkeeper'],['RB','Rechtsback'],['LB','Linksback'],['Wingback','Wingback'],['CV','Centrale verdediger'],['LM','Linkermiddenvelder'],['CM','Centrale middenvelder'],['RM','Rechtermiddenvelder'],['VM','Verdedigende middenvelder'],['AM','Aanvallende middenvelder'],['LV','Linksbuiten'],['Spits','Spits'],['RV','Rechtsbuiten']].map(([code,label])=>{const value=code+' - '+label;return '<option value="'+esc(value)+'" '+(a.specific_position===value?'selected':'')+'>'+esc(value)+'</option>';}).join('')+(a.specific_position&&!['CK - Goalkeeper','RB - Rechtsback','LB - Linksback','Wingback - Wingback','CV - Centrale verdediger','LM - Linkermiddenvelder','CM - Centrale middenvelder','RM - Rechtermiddenvelder','VM - Verdedigende middenvelder','AM - Aanvallende middenvelder','LV - Linksbuiten','Spits - Spits','RV - Rechtsbuiten'].includes(a.specific_position)?'<option value="'+esc(a.specific_position)+'" selected>'+esc(a.specific_position)+' (bestaande waarde)</option>':'')+'</select></label></div></section><section class="performance-standalone-section performance-weapons-section"><h4>Wapens / voetbalkwaliteiten</h4><div class="performance-dev-group" id="perfWeaponsGroup"><div class="performance-dev-selected" id="perfWeaponsSelected">'+((a.weapons||[]).length?(a.weapons||[]).map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen kwaliteiten gekozen</span>')+'</div><div class="performance-choice-grid" id="perfWeaponsOptions" '+((a.weapons||[]).length?'hidden':'')+'>'+['Technisch en balvaardig in kleine ruimtes','Hoge intensiteit','Fysiek sterk','Voetbalslim. Tactisch sterk','Opbouwende kwaliteiten','Goede dribbel','Voetballend vermogen onder druk','Snelheid - acceleratie','Coaching','Effectief in de 16','Goede voorzet / pass','Links en rechtsbenig','Kopsterk','Groot loopvermogen'].map(x=>'<label class="performance-choice"><input type="checkbox" data-perf-weapon value="'+esc(x)+'" '+((a.weapons||[]).includes(x)?'checked':'')+'><span>'+esc(x)+'</span></label>').join('')+'</div><div class="performance-dev-actions"><button type="button" class="performance-button secondary" id="perfWeaponsAdd" '+((a.weapons||[]).length?'':'hidden')+'>Kwaliteiten toevoegen</button><button type="button" class="performance-button" id="perfWeaponsDone" '+((a.weapons||[]).length?'hidden':'')+'>Ik ben klaar</button></div></div></section><h4>Ontwikkelpunten · '+type+'</h4><p>Dezelfde ontwikkelkeuzes als in Ontwikkeling & Talentmonitor.</p>'+devOptions(type,saved,a.development_progress||{})+'<h4>Ontwikkelbaarheid en groei</h4><div class="performance-form-grid"><label class="performance-field">Ontwikkelbaar<select id="perfDevelop"><option value="-" '+(!a.developable||a.developable==='-'?'selected':'')+'>-</option>'+['Ja','Nee','Nog niet te bepalen'].map(x=>'<option value="'+x+'" '+(a.developable===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="performance-field">Biologische groei<select id="perfGrowth"><option value="-" '+(!a.biological_growth||a.biological_growth==='-'?'selected':'')+'>-</option>'+['Vroegrijp','Normaal','Laatrijp'].map(x=>'<option value="'+x+'" '+(a.biological_growth===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label></div><section class="performance-standalone-section performance-talent-section"><h4>Talentstatus trainer <small>(verplicht invullen)</small></h4><label class="performance-field"><select id="perfTalent" required><option value="-" '+(!a.talent_status||a.talent_status==='-'?'selected':'')+'>Kies de talentstatus</option>'+['Kan selectieniveau aan','Speelt op niveau','Speler met potentie','Talent','Huidige niveau is te hoog'].map(x=>'<option value="'+x+'" '+(a.talent_status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label></section>'+'<h4>Toelichting trainer</h4><label class="performance-field"><textarea id="perfNotes" rows="3">'+esc(a.notes||'')+'</textarea></label><button id="performanceSave" class="performance-button performance-final-save">Opslaan en sluiten</button><div id="perfSaveStatus" class="performance-notice"></div>';
   // Maak het lange beoordelingsformulier compact met toegankelijke uitklapsecties.
-  let weaponsAccordion=null,developmentAccordion=null,notesAccordion=null;
   (function(){
    const editor=$('performanceEditor');
    const head=editor.querySelector('.performance-player-head');
@@ -5179,28 +5137,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     positionSection.remove();
    }
    const talentAccordion=makeSelectionAccordion(talentSection,'performance-accordion-talent-select',!!($('perfTalent')?.value&&$('perfTalent').value!=='-'));
-   // Maak Wapens, Ontwikkelpunten en Toelichting echte stappen in de wizard.
-   const weaponsSection=editor.querySelector('.performance-weapons-section');
-   weaponsAccordion=makeSelectionAccordion(weaponsSection,'performance-accordion-weapons',false);
-   const devHeading=[...editor.querySelectorAll('h4')].find(h=>h.textContent.trim().startsWith('Ontwikkelpunten ·'));
-   if(devHeading){
-    developmentAccordion=document.createElement('details');
-    developmentAccordion.className='performance-accordion performance-accordion-development-points';
-    const summary=document.createElement('summary');summary.textContent='Ontwikkelpunten · Speler';developmentAccordion.appendChild(summary);
-    const nodes=[];let node=devHeading;
-    while(node){
-     const next=node.nextSibling;
-     if(node.nodeType===1&&node.matches('h4')&&node!==devHeading&&node.textContent.trim().startsWith('Toelichting trainer'))break;
-     nodes.push(node);node=next;
-    }
-    nodes.forEach(item=>developmentAccordion.appendChild(item));
-   }
-   const notesHeading=[...editor.querySelectorAll('h4')].find(h=>h.textContent.trim()==='Toelichting trainer');
-   if(notesHeading){
-    notesAccordion=document.createElement('details');notesAccordion.className='performance-accordion performance-accordion-notes';
-    const summary=document.createElement('summary');summary.textContent='Toelichting trainer';notesAccordion.appendChild(summary);
-    const next=notesHeading.nextSibling;notesAccordion.appendChild(notesHeading);if(next)notesAccordion.appendChild(next);
-   }
    // Forceer de talentstatus als eigen keuzetegel; nooit de browserstandaard 'Details'.
    if(talentAccordion){
     const talentSummary=talentAccordion.querySelector(':scope > summary');
@@ -5239,13 +5175,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      summary.classList.add('performance-talent-choice-label');
     }
    });
-   // Zet de laatste stappen direct achter Talentstatus in de afgesproken volgorde.
-   if(talentAccordion){
-    let anchor=talentAccordion;
-    if(weaponsAccordion){anchor.insertAdjacentElement('afterend',weaponsAccordion);anchor=weaponsAccordion;}
-    if(developmentAccordion){anchor.insertAdjacentElement('afterend',developmentAccordion);anchor=developmentAccordion;}
-    if(notesAccordion)anchor.insertAdjacentElement('afterend',notesAccordion);
-   }
    // Vaste startvolgorde bij ELKE opening, ook bij eerder opgeslagen beoordelingen:
    // spelernaam -> positie -> specifieke positie -> ontwikkelbaarheid/groei -> scores -> talentstatus.
    // De naam staat altijd bovenaan in de spelerskop; begin steeds bij Positie.
@@ -5276,13 +5205,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    };
    $('perfDevelop')?.addEventListener('change',advanceFromGrowth);
    $('perfGrowth')?.addEventListener('change',advanceFromGrowth);
-   $('perfTalent')?.addEventListener('change',async()=>{
-    if(!talentAccordion||!$('perfTalent').value||$('perfTalent').value==='-')return;
-    const saved=await save(p,true);
-    if(!saved)return;
-    talentAccordion.open=false;
-    // Open de volgende stap zonder scrollIntoView: voorkom de onverwachte sprong op iPhone.
-    if(weaponsAccordion)weaponsAccordion.open=true;
+   $('perfTalent')?.addEventListener('change',()=>{
+    if(talentAccordion&&$('perfTalent').value&&$('perfTalent').value!=='-')talentAccordion.open=false;
    });
    // Alle overige invoertegels krijgen ook een Klaar-knop met directe tussentijdse opslag.
    editor.querySelectorAll('.performance-accordion').forEach(section=>{
@@ -5299,16 +5223,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     });
     section.appendChild(doneButton);
    });
-   // Ontwikkelpunten vormen één volledige wizardstap; pas daarna naar Toelichting.
-   if(developmentAccordion){
-    const devStepDone=document.createElement('button');devStepDone.type='button';devStepDone.className='performance-step-done';devStepDone.textContent='Ik ben klaar';
-    devStepDone.addEventListener('click',async()=>{
-     if(devStepDone.disabled)return;devStepDone.disabled=true;devStepDone.textContent='Opslaan…';
-     const saved=await save(p,true);devStepDone.disabled=false;devStepDone.textContent='Ik ben klaar';
-     if(saved){developmentAccordion.open=false;if(notesAccordion)notesAccordion.open=true;}
-    });
-    developmentAccordion.appendChild(devStepDone);
-   }
    // Eén duidelijke Klaar-knop onder de vijf indicatoren; daarna volgt talentstatus.
    const scoreDone=document.createElement('button');scoreDone.type='button';scoreDone.className='performance-step-done';scoreDone.textContent='Ik ben klaar';
    scoreDone.addEventListener('click',async()=>{
@@ -5428,7 +5342,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   scoreInputs.forEach(el=>{el.addEventListener('input',()=>updateScoreDisplay(el));el.addEventListener('change',()=>updateScoreDisplay(el));});
   scoreInputs.forEach(el=>showScore(el.dataset.score,el.value));
   const firstMetric=scoreInputs.find(x=>x.dataset.score==='tactical');if(firstMetric)updateScoreDisplay(firstMetric);if(totalInput)updateTotalAdvice(totalInput.value);
-const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),paintW=()=>{const v=[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value);$('perfWeaponsSelected').innerHTML=v.length?v.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen kwaliteiten gekozen</span>';};wd.onclick=async()=>{paintW();wd.disabled=true;wd.textContent='Opslaan…';const saved=await save(p,true);wd.disabled=false;wd.textContent='Ik ben klaar';if(saved){wo.hidden=true;wd.hidden=true;wa.hidden=false;if(weaponsAccordion)weaponsAccordion.open=false;if(developmentAccordion)developmentAccordion.open=true;}};wa.onclick=()=>{wo.hidden=false;wd.hidden=false;wa.hidden=true;};$('performanceEditor').querySelectorAll('[data-dev-group]').forEach(g=>{
+const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),paintW=()=>{const v=[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value);$('perfWeaponsSelected').innerHTML=v.length?v.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen kwaliteiten gekozen</span>';};wd.onclick=async()=>{paintW();wd.disabled=true;wd.textContent='Opslaan…';const saved=await save(p,true);wd.disabled=false;wd.textContent='Ik ben klaar';if(saved){wo.hidden=true;wd.hidden=true;wa.hidden=false;const section=wd.closest('.performance-accordion');if(section)advanceToNextStep(section);}};wa.onclick=()=>{wo.hidden=false;wd.hidden=false;wa.hidden=true;};$('performanceEditor').querySelectorAll('[data-dev-group]').forEach(g=>{
   const opts=g.querySelector('[data-dev-options]'),sl=g.querySelector('[data-dev-sliders]'),done=g.querySelector('[data-dev-done]'),add=g.querySelector('[data-dev-add]');
   const initSliders=()=>{
    sl.querySelectorAll('.performance-dev-progress').forEach(row=>{
@@ -5462,7 +5376,7 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
    initSliders();
   };
   initSliders();
-  done.onclick=async()=>{paintChoices();done.disabled=true;done.textContent='Opslaan…';const saved=await save(p,true);done.disabled=false;done.textContent='Ik ben klaar';if(saved){opts.hidden=true;sl.hidden=false;done.hidden=true;add.hidden=false;}};
+  done.onclick=async()=>{paintChoices();done.disabled=true;done.textContent='Opslaan…';const saved=await save(p,true);done.disabled=false;done.textContent='Ik ben klaar';if(saved){opts.hidden=true;sl.hidden=false;done.hidden=true;add.hidden=false;const section=g.closest('.performance-accordion');if(section)advanceToNextStep(section);}};
   add.onclick=()=>{opts.hidden=false;sl.hidden=true;done.hidden=false;add.hidden=true;g.querySelectorAll('[data-dev-cat]').forEach(input=>{input.checked=[...g.querySelector('[data-dev-selected]').querySelectorAll('span')].some(span=>span.textContent===input.value);});};
  });
   $('performanceSave').onclick=()=>save(p)
@@ -5514,12 +5428,8 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
  $('performanceAddPlayer')?.addEventListener('click',()=>{let box=$('performanceAddForm');if(box.hidden){let opts=players.slice().sort((a,b)=>(a.full_name||'').localeCompare(b.full_name||'')).map(p=>'<option value="'+p.id+'">'+esc(p.full_name)+'</option>').join('');box.hidden=false;box.innerHTML='<h3>Selecteer een bestaande speler</h3><p>Kies de naam van de speler uit de lijst van het geselecteerde team. Daarna opent het beoordelingsformulier.</p><label class="performance-field">Naam speler<select id="perfChoosePlayer"><option value="">Selecteer naam</option>'+opts+'</select></label><button id="perfOpenChosenPlayer" class="performance-button" type="button">Open beoordelingsformulier</button> <button id="perfCancelChoosePlayer" class="performance-button secondary" type="button">Annuleren</button><div id="perfChooseMessage" class="performance-notice"></div>';$('perfCancelChoosePlayer').onclick=()=>box.hidden=true;$('perfOpenChosenPlayer').onclick=()=>{let id=$('perfChoosePlayer').value;if(!id){$('perfChooseMessage').textContent='Selecteer eerst een spelernaam.';return}box.hidden=true;openPlayer(id)}}else box.hidden=true});
  $('performanceTeamFilter')?.addEventListener('change',()=>loadPlayers().catch(e=>note(e.message)));$('performanceNameFilter')?.addEventListener('input',render);$('performancePositionFilter')?.addEventListener('change',render);
  $('performanceAssignSave')?.addEventListener('click',async()=>{let team=$('performanceAssignTeam').value,user=$('performanceAssignTrainer').value;if(!team||!user){note('Selecteer een team en trainer.');return}let r=await c().from('team_trainer_assignments').upsert({team_id:team,user_id:user,season:season(),assigned_by:document.body.dataset.authUserId},{onConflict:'team_id,user_id,season'});if(r.error){note('Toewijzing mislukt: '+r.error.message);return}await loadAssignments();note('Trainer aan team gekoppeld.')});
- // De module moet óók opnieuw laden nadat de gebruiker zich aanmeldt.
- // Zonder deze listener bleef de melding "Log in..." staan als de pagina eerder was geopend.
- window.addEventListener('parkyscout:authenticated',()=>{if(document.body.dataset.activePage==='performance')load();});
- if(document.body.dataset.authenticated==='true'&&document.body.dataset.activePage==='performance')load();
  document.addEventListener('change',e=>{if(e.target.id==='period'&&document.body.dataset.activePage==='performance')load()});
- new MutationObserver(()=>{if(document.body.dataset.activePage==='performance'&&document.body.dataset.authenticated==='true')load()}).observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
+ new MutationObserver(()=>{if(document.body.dataset.activePage==='performance')load()}).observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
 })();
 </script>
 <style id="performance-compact-team-overview">
