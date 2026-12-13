@@ -5136,10 +5136,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     specificPositionAccordion=addPositionChoice(specificLabel,'Specifieke positie','performance-accordion-specific-position',!!$('perfPosition')?.value);
     positionSection.remove();
    }
+   weaponsAccordion=makeSelectionAccordion(weaponsSection,'performance-accordion-weapons',false);
    const talentAccordion=makeSelectionAccordion(talentSection,'performance-accordion-talent-select',!!($('perfTalent')?.value&&$('perfTalent').value!=='-'));
    const developmentAccordion=editor.querySelector('.performance-accordion-development');
    const notesAccordion=editor.querySelector('.performance-accordion-notes');
-   const weaponsAccordion=editor.querySelector('.performance-accordion-weapons');
+   let weaponsAccordion=null;
 
    // Forceer de talentstatus als eigen keuzetegel; nooit de browserstandaard 'Details'.
    if(talentAccordion){
