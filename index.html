@@ -2289,7 +2289,14 @@ const empty=document.getElementById('playerDetailEmpty');
    toggle.addEventListener('click',()=>{
     controls.hidden=false;overlay.style.display='flex';toggle.setAttribute('aria-expanded','true');
    });
-   svg.insertAdjacentElement('afterend',toggle);
+   const adviceTarget=document.getElementById('selectedHeadAdvice');
+   if(adviceTarget){
+    toggle.innerHTML='<span aria-hidden="true">✎</span> Aanpassen';
+    toggle.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;width:auto;max-width:none;margin:0 0 0 10px;padding:5px 11px;border:1px solid #cbd7e8;border-radius:10px;background:#123b70;color:#fff;font-size:12px;font-weight:850;cursor:pointer;touch-action:manipulation;vertical-align:middle;';
+    adviceTarget.insertAdjacentElement('afterend',toggle);
+   }else{
+    svg.insertAdjacentElement('afterend',toggle);
+   }
   }
  }
  const labels=document.getElementById('pcRadarValues');
