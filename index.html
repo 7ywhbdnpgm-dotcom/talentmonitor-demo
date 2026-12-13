@@ -2147,7 +2147,8 @@ const empty=document.getElementById('playerDetailEmpty');
   historyRows.innerHTML='';
   records.forEach(record=>{
    const rd=record.dataset,date=rd.visitDate?new Date(rd.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
-   const cells=[date,rd.season||'—',rd.team||'—',String(rd.average||'—').replace('.',',' )+' / 4',(rd.final||'—')+' / 4',rd.scout||'—'];
+   const scoreText=value=>{const number=Number(String(value??'').replace(',','.'));return Number.isFinite(number)?number.toFixed(2).replace('.',','):'—';};
+   const cells=[date,rd.season||'—',rd.team||'—',scoreText(rd.average)+' / 4',scoreText(rd.final)+' / 4',rd.scout||'—'];
    const tr=document.createElement('tr');cells.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td);});historyRows.appendChild(tr);
   });
   // Toon de ontwikkelingshistorie ook wanneer er nog maar één beoordeling is.
