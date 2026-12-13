@@ -5026,8 +5026,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      current=details(title,cls,false);editor.insertBefore(current, node);current.appendChild(node);
     }else if(node.id==='performanceSave'||node.id==='perfSaveStatus'){
      current=null;editor.appendChild(node);
+    }else if(node.classList?.contains('performance-standalone-section')){
+     current=null;editor.appendChild(node);
     }else if(current){current.appendChild(node);}
    });
+   const talentSection=editor.querySelector('.performance-talent-section'),weaponsSection=editor.querySelector('.performance-weapons-section'),positionSection=editor.querySelector('.performance-position-section');
+   if(positionSection){if(talentSection)editor.insertBefore(talentSection,positionSection);if(weaponsSection)editor.insertBefore(weaponsSection,positionSection);}
    const save=editor.querySelector('#performanceSave');
    if(save){save.textContent='Opslaan en sluiten';save.classList.add('performance-final-save');}
    const status=editor.querySelector('#perfSaveStatus');if(status)status.classList.add('performance-final-status');
