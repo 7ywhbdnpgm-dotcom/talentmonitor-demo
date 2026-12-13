@@ -5229,7 +5229,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     if(scoreDone.disabled)return;scoreDone.disabled=true;scoreDone.textContent='Opslaan…';
     const saved=await save(p,true);
     scoreDone.disabled=false;scoreDone.textContent='Ik ben klaar';
-    if(saved){scoreBox.open=false;if(talentAccordion){talentAccordion.open=true;}}
+    if(saved){scoreBox.open=false;if(talentAccordion){talentAccordion.open=true;talentAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}}
    });
    score.appendChild(scoreDone);
    const save=editor.querySelector('#performanceSave');
