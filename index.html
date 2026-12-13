@@ -5145,11 +5145,20 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     if(growthSummary)growthSummary.textContent='Ontwikkelbaarheid en groei';
     specificPositionAccordion.insertAdjacentElement('afterend',growthAccordion);
    }
-   // Een achtergebleven standaardlabel Details krijgt dezelfde herkenbare tegelstijl.
-   editor.querySelectorAll('details > summary').forEach(summary=>{
-    if(summary.textContent.trim().toLowerCase()==='details'){
-     summary.textContent='Kwaliteit status speler';
-     summary.classList.add('performance-details-choice-label');
+   // Vervang ieder achtergebleven standaardlabel Details in het beoordelingsformulier.
+   // De keuzelijst met talentstatussen hoort altijd in de tegel Talentstatus trainer.
+   editor.querySelectorAll('details').forEach(section=>{
+    const summary=section.querySelector(':scope > summary');
+    const hasTalentSelect=!!section.querySelector('#perfTalent');
+    const hasTalentOptions=[...section.querySelectorAll('option')].some(option=>option.textContent.includes('Huidige niveau is te hoog'));
+    if(summary&&summary.textContent.trim().toLowerCase()==='details'&&(hasTalentSelect||hasTalentOptions)){
+     summary.textContent='Talentstatus trainer';
+     section.classList.add('performance-accordion','performance-accordion-talent-select','performance-talent-choice-tile');
+     summary.classList.add('performance-talent-choice-label');
+    }else if(summary&&summary.textContent.trim().toLowerCase()==='details'){
+     summary.textContent='Talentstatus trainer';
+     section.classList.add('performance-accordion','performance-accordion-talent-select','performance-talent-choice-tile');
+     summary.classList.add('performance-talent-choice-label');
     }
    });
    // Vaste startvolgorde bij ELKE opening, ook bij eerder opgeslagen beoordelingen:
@@ -5194,8 +5203,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const status=editor.querySelector('#perfSaveStatus');if(status)status.classList.add('performance-final-status');
    editor.querySelectorAll('.performance-accordion').forEach(section=>section.addEventListener('toggle',()=>{
     if(!section.open)return;
-    editor.querySelectorAll('.performance-accordion').forEach(other=>{if(other!==section)other.open=false;});
+    editor.querySelectorAll('details').forEach(other=>{if(other!==section)other.open=false;});
    }));
+   // Definitieve beginstand na alle verplaatsingen: alleen Positie open.
+   editor.querySelectorAll('details').forEach(section=>{section.open=false;});
+   if(lineAccordion)lineAccordion.open=true;
+   scoreBox.open=false;
    editor.dataset.compactLayout='1';
   })();
   const paintPlayerPosition=()=>{const out=$('performancePlayerPosition');if(!out)return;const specific=$('perfPosition')?.value||'',line=$('perfLine')?.value||'';out.textContent='Positie: '+(specific||((line&&line!=='-')?line:'Nog niet ingevuld'));};
