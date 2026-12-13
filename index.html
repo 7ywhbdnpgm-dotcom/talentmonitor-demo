@@ -5072,7 +5072,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   $('performanceEditor').scrollIntoView({behavior:'smooth',block:'start'});
   // Kleine plus/min-knoppen bij iedere schuifregelaar in het beoordelingsformulier.
   $('performanceEditor').querySelectorAll('input[type="range"]').forEach(input=>{
-   if(input.parentElement.classList.contains('ps-range-control'))return;
+   // Ontwikkelvoortgang heeft al eigen −/+ knoppen; voeg daar geen tweede set aan toe.
+   if(input.closest('.performance-dev-progress,.dev-progress-control')||input.parentElement.classList.contains('ps-range-control'))return;
    const wrap=document.createElement('div');wrap.className='ps-range-control';
    input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
    const makeButton=(symbol,delta,label)=>{const b=document.createElement('button');b.type='button';b.className='ps-range-step';b.textContent=symbol;b.setAttribute('aria-label',label);b.addEventListener('click',()=>{const min=Number(input.min||0),max=Number(input.max||100),step=Number(input.step||1),digits=(String(step).split('.')[1]||'').length;input.value=String(Math.max(min,Math.min(max,Number((Number(input.value)+delta*step).toFixed(digits)))));input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));});return b;};
