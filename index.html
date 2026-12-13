@@ -5047,11 +5047,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    input.style.setProperty('--score-color',band.color);
    input.style.setProperty('--score-fill',fill+'%');
   };
-  const showScore=(key,value)=>{
+  const showScore=(key,value,showHint=false)=>{
    const out=$('out_'+key);if(out)out.textContent=Number(value).toFixed(1).replace('.',',')+' / 4,0';
    const input=scoreInputs.find(x=>x.dataset.score===key);
    if(input)paintScoreRange(input);
-   const feedback=$('feedback_'+key);
+   const feedback=showHint?$('feedback_'+key):null;
    if(feedback){
     const band=scoreBand(value);
     feedback.textContent=band.label+' · '+band.message;
@@ -5062,7 +5062,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    }
   };
   const updateScoreDisplay=changed=>{
-   showScore(changed.dataset.score,changed.value);
+   showScore(changed.dataset.score,changed.value,true);
    if(changed.dataset.score!=='total_score'){
     const vals=scoreKeys.map(k=>scoreInputs.find(x=>x.dataset.score===k)).filter(Boolean).map(x=>Number(x.value));
     if(vals.length===scoreKeys.length&&totalInput){const total=vals.reduce((a,b)=>a+b,0)/vals.length;const snapped=Number(total.toFixed(1));totalInput.value=snapped.toFixed(1);showScore('total_score',snapped);const totalView=$('performanceTotalValue');if(totalView)totalView.textContent=fmt(snapped)+' / 4,0';}
