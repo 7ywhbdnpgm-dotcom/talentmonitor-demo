@@ -5021,12 +5021,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   let term=($('performanceNameFilter').value||'').toLowerCase(),pos=$('performancePositionFilter').value||'',host=$('performancePlayerList'),completedHost=$('performanceCompletedList');
   const uid=document.body.dataset.authUserId,isTrainer=document.body.dataset.authRole==='selection_trainer';
   const matches=p=>(p.full_name||'').toLowerCase().includes(term)&&(!pos||line(p)===pos||(p.position||'')===pos);
-  const completed=p=>assessments.some(a=>a.player_id===p.id&&(isTrainer?a.trainer_id===uid:true));
-  let list=players.filter(p=>matches(p)&&(!isTrainer||!completed(p))).sort((a,b)=>(average(b,'total_score')??-1)-(average(a,'total_score')??-1));
-  let done=players.filter(p=>matches(p)&&completed(p)).sort((a,b)=>(average(b,'total_score')??-1)-(average(a,'total_score')??-1));
-  let scores=players.map(p=>average(p,'total_score')).filter(x=>x!==null),avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null;
   const assessmentFor=p=>assessments.filter(a=>a.player_id===p.id&&(isTrainer?a.trainer_id===uid:true)).sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0))[0]||null;
   const isAssessmentComplete=a=>!!a&&['tactical','technical','physical','speed','mentality'].every(k=>Number.isFinite(Number(a[k]))&&Number(a[k])>=1&&Number(a[k])<=4)&&!!a.developable&&a.developable!=='-'&&!!a.biological_growth&&a.biological_growth!=='-'&&!!a.playing_line&&a.playing_line!=='-'&&!!a.specific_position&&a.specific_position!=='-'&&!!a.talent_status&&a.talent_status!=='-';
+  const completed=p=>assessments.some(a=>a.player_id===p.id&&(isTrainer?a.trainer_id===uid:true)&&isAssessmentComplete(a));
+  let list=players.filter(p=>matches(p)&&(!completed(p))).sort((a,b)=>(average(b,'total_score')??-1)-(average(a,'total_score')??-1));
+  let done=players.filter(p=>matches(p)&&completed(p)).sort((a,b)=>(average(b,'total_score')??-1)-(average(a,'total_score')??-1));
+  let scores=players.map(p=>average(p,'total_score')).filter(x=>x!==null),avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null;
   const completeCount=players.filter(p=>isAssessmentComplete(assessmentFor(p))).length;
   $('performanceTeamSummary').hidden=!players.length;$('performanceTeamSummary').innerHTML='<div class="performance-summary-heading"><div><small>TEAMOVERZICHT</small><h3>'+esc(teamName($('performanceTeamFilter').value))+'</h3></div><span class="performance-summary-season">'+esc(season())+'</span></div><div class="performance-summary-grid"><div class="performance-kpi"><small>Totaal spelers</small><strong>'+players.length+'</strong></div><div class="performance-kpi"><small>Compleet beoordeeld</small><strong>'+completeCount+'</strong></div><div class="performance-kpi"><small>Gemiddelde score</small><strong>'+(avg===null?'—':fmt(avg)+' / 4,0')+'</strong>'+(avg===null?'':'<div class="score-kpi-meter">'+scoreMeterMarkup(avg,true)+'</div>')+'</div><div class="performance-kpi"><small>Actie nodig</small><strong>'+(players.length-completeCount)+'</strong></div></div>';
   const scoreKeys=[['Tactisch','tactical'],['Technisch','technical'],['Fysiek','physical'],['Snelheid','speed'],['Mentaliteit','mentality']];
@@ -5113,7 +5113,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      d.appendChild(label);
      editor.insertBefore(d,scoreBox);
      const done=document.createElement('button');done.type='button';done.className='performance-step-done';done.textContent='Klaar';
-     done.addEventListener('click',()=>{
+     done.addEventListener('click',async()=>{
+      if(done.disabled)return;done.disabled=true;done.textContent='Opslaan…';
+      const saved=await save(p,true);
+      done.disabled=false;done.textContent='Klaar';
+      if(!saved)return;
       d.open=false;
       if(d===lineAccordion&&specificPositionAccordion)specificPositionAccordion.open=true;
       else if(d===specificPositionAccordion&&growthAccordion)growthAccordion.open=true;
@@ -5197,9 +5201,28 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    $('perfTalent')?.addEventListener('change',()=>{
     if(talentAccordion&&$('perfTalent').value&&$('perfTalent').value!=='-')talentAccordion.open=false;
    });
+   // Alle overige invoertegels krijgen ook een Klaar-knop met directe tussentijdse opslag.
+   editor.querySelectorAll('.performance-accordion').forEach(section=>{
+    if(section.querySelector('.performance-step-done'))return;
+    const doneButton=document.createElement('button');doneButton.type='button';doneButton.className='performance-step-done';doneButton.textContent='Klaar';
+    doneButton.addEventListener('click',async()=>{
+     if(doneButton.disabled)return;doneButton.disabled=true;doneButton.textContent='Opslaan…';
+     const saved=await save(p,true);
+     doneButton.disabled=false;doneButton.textContent='Klaar';
+     if(!saved)return;
+     section.open=false;
+     if(section===growthAccordion)scoreBox.open=true;
+    });
+    section.appendChild(doneButton);
+   });
    // Eén duidelijke Klaar-knop onder de vijf indicatoren; daarna volgt talentstatus.
    const scoreDone=document.createElement('button');scoreDone.type='button';scoreDone.className='performance-step-done';scoreDone.textContent='Klaar';
-   scoreDone.addEventListener('click',()=>{scoreBox.open=false;if(talentAccordion)talentAccordion.open=true;});
+   scoreDone.addEventListener('click',async()=>{
+    if(scoreDone.disabled)return;scoreDone.disabled=true;scoreDone.textContent='Opslaan…';
+    const saved=await save(p,true);
+    scoreDone.disabled=false;scoreDone.textContent='Klaar';
+    if(saved){scoreBox.open=false;if(talentAccordion)talentAccordion.open=true;}
+   });
    score.appendChild(scoreDone);
    const save=editor.querySelector('#performanceSave');
    if(save){save.textContent='Opslaan en sluiten';save.classList.add('performance-final-save');}
@@ -5311,7 +5334,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   scoreInputs.forEach(el=>{el.addEventListener('input',()=>updateScoreDisplay(el));el.addEventListener('change',()=>updateScoreDisplay(el));});
   scoreInputs.forEach(el=>showScore(el.dataset.score,el.value));
   const firstMetric=scoreInputs.find(x=>x.dataset.score==='tactical');if(firstMetric)updateScoreDisplay(firstMetric);if(totalInput)updateTotalAdvice(totalInput.value);
-const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),paintW=()=>{const v=[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value);$('perfWeaponsSelected').innerHTML=v.length?v.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen kwaliteiten gekozen</span>';};wd.onclick=()=>{paintW();wo.hidden=true;wd.hidden=true;wa.hidden=false;};wa.onclick=()=>{wo.hidden=false;wd.hidden=false;wa.hidden=true;};$('performanceEditor').querySelectorAll('[data-dev-group]').forEach(g=>{
+const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),paintW=()=>{const v=[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value);$('perfWeaponsSelected').innerHTML=v.length?v.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen kwaliteiten gekozen</span>';};wd.onclick=async()=>{paintW();wd.disabled=true;wd.textContent='Opslaan…';const saved=await save(p,true);wd.disabled=false;wd.textContent='Klaar';if(saved){wo.hidden=true;wd.hidden=true;wa.hidden=false;}};wa.onclick=()=>{wo.hidden=false;wd.hidden=false;wa.hidden=true;};$('performanceEditor').querySelectorAll('[data-dev-group]').forEach(g=>{
   const opts=g.querySelector('[data-dev-options]'),sl=g.querySelector('[data-dev-sliders]'),done=g.querySelector('[data-dev-done]'),add=g.querySelector('[data-dev-add]');
   const initSliders=()=>{
    sl.querySelectorAll('.performance-dev-progress').forEach(row=>{
@@ -5345,22 +5368,22 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
    initSliders();
   };
   initSliders();
-  done.onclick=()=>{paintChoices();opts.hidden=true;sl.hidden=false;done.hidden=true;add.hidden=false;};
+  done.onclick=async()=>{paintChoices();done.disabled=true;done.textContent='Opslaan…';const saved=await save(p,true);done.disabled=false;done.textContent='Klaar';if(saved){opts.hidden=true;sl.hidden=false;done.hidden=true;add.hidden=false;}};
   add.onclick=()=>{opts.hidden=false;sl.hidden=true;done.hidden=false;add.hidden=true;g.querySelectorAll('[data-dev-cat]').forEach(input=>{input.checked=[...g.querySelector('[data-dev-selected]').querySelectorAll('span')].some(span=>span.textContent===input.value);});};
  });
   $('performanceSave').onclick=()=>save(p)
  }
- async function save(p){
+ async function save(p,partial=false){
   const status=$('perfSaveStatus'),saveButtons=[...$('performanceEditor').querySelectorAll('#performanceSave')];
   const talentStatus=$('perfTalent');
-  if(!talentStatus||!talentStatus.value||talentStatus.value==='-'){status.textContent='Vul eerst de talentstatus van de speler in voordat je de beoordeling opslaat.';talentStatus?.focus();return;}
+  if(!partial&&(!talentStatus||!talentStatus.value||talentStatus.value==='-')){status.textContent='Vul eerst de talentstatus van de speler in voordat je de beoordeling opslaat.';talentStatus?.focus();return false;}
   if(saveButtons.some(b=>b.disabled))return;
   saveButtons.forEach(b=>{b.disabled=true;b.dataset.originalText=b.textContent;b.textContent='Opslaan…';});
   status.textContent='Scores worden centraal opgeslagen…';
   try{
    const scores={};$('performanceEditor').querySelectorAll('[data-score]').forEach(el=>scores[el.dataset.score]=Number(el.value));
    const scoreKeys=['tactical','technical','physical','speed','mentality'];
-   if(scoreKeys.some(key=>!Number.isFinite(scores[key])))throw new Error('Niet alle vijf scores zijn geldig.');
+   if(scoreKeys.some(key=>!Number.isFinite(scores[key]))){if(!partial)throw new Error('Niet alle vijf scores zijn geldig.');scoreKeys.forEach(key=>{if(!Number.isFinite(scores[key]))scores[key]=1;});}
    const calculatedTotal=scoreKeys.reduce((sum,key)=>sum+scores[key],0)/scoreKeys.length;
    scores.total_score=Number(calculatedTotal.toFixed(1));
    const dev={},devProgress={};
@@ -5372,11 +5395,17 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
    const payload={player_id:p.id,team_id:p.team_id,season:season(),trainer_id:editing?.trainer_id||document.body.dataset.authUserId,...scores,weapons:[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value),development_points:dev,development_progress:devProgress,developable:$('perfDevelop').value,biological_growth:$('perfGrowth').value,playing_line:$('perfLine').value,specific_position:$('perfPosition').value.trim(),talent_status:$('perfTalent').value,notes:$('perfNotes').value.trim(),updated_at:new Date().toISOString()};
    const result=editing?await c().from('trainer_performance_assessments').update(payload).eq('id',editing.id).select().single():await c().from('trainer_performance_assessments').insert(payload).select().single();
    if(result.error)throw result.error;if(!result.data)throw new Error('De database heeft geen opgeslagen beoordeling teruggegeven.');
-   for(const key of [...scoreKeys,'total_score'])if(Math.abs(Number(result.data[key])-Number(payload[key]))>0.001)throw new Error('Controle mislukt bij '+key+': de databasewaarde wijkt af van de ingevoerde score.');
+   if(!partial)for(const key of [...scoreKeys,'total_score'])if(Math.abs(Number(result.data[key])-Number(payload[key]))>0.001)throw new Error('Controle mislukt bij '+key+': de databasewaarde wijkt af van de ingevoerde score.');
    const index=assessments.findIndex(x=>x.id===result.data.id);if(index>=0)assessments[index]=result.data;else assessments.unshift(result.data);
-   editing=result.data;render();
-   status.textContent='✓ Beoordeling opgeslagen voor '+p.full_name+'. Gemiddelde: '+fmt(result.data.total_score)+'.';$('performanceEditor').hidden=true;
-  }catch(e){console.error(e);status.textContent='NIET opgeslagen: '+(e.message||'onbekende fout');}
+   editing=result.data;
+   if(partial){
+    status.textContent='✓ Keuze tussentijds opgeslagen voor '+p.full_name+'.';
+    return true;
+   }
+   render();
+   status.textContent='✓ Beoordeling volledig opgeslagen voor '+p.full_name+'. Gemiddelde: '+fmt(result.data.total_score)+'.';$('performanceEditor').hidden=true;
+   return true;
+  }catch(e){console.error(e);status.textContent='NIET opgeslagen: '+(e.message||'onbekende fout');return false;}
   finally{saveButtons.forEach(b=>{b.disabled=false;b.textContent=b.dataset.originalText||'Opslaan en sluiten';});}
  }
  window.addEventListener('parkyscout:development-player-selected',async event=>{const d=event.detail||{};if(!d.playerId||!c()||document.body.dataset.authenticated!=='true')return;try{const q=await c().from('trainer_performance_assessments').select('weapons,development_points').eq('player_id',d.playerId).eq('season',d.season||season()).order('updated_at',{ascending:false}).limit(1).maybeSingle();if(q.error)throw q.error;if(q.data){const w=document.getElementById('devWeapons'),summary=document.getElementById('devPlanSummary');if(w)w.textContent=(q.data.weapons||[]).join(' · ')||'Nog geen wapens ingevuld';if(summary){const points=Object.entries(q.data.development_points||{}).flatMap(([cat,labels])=>(labels||[]).map(label=>cat+': '+label));summary.textContent=points.length?points.join(' · '):'Nog geen ontwikkelpunten ingevuld.';}}}catch(error){console.warn('Trainerkwaliteiten voor Ontwikkeling laden mislukt:',error);}});
