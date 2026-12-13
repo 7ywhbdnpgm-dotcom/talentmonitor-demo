@@ -5127,7 +5127,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
       if(!saved)return;
       d.open=false;
       if(d===lineAccordion&&specificPositionAccordion){specificPositionAccordion.open=true;specificPositionAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}
-      else if(d===specificPositionAccordion&&weaponsAccordion){weaponsAccordion.open=true;weaponsAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}
+      else if(d===specificPositionAccordion&&growthAccordion){growthAccordion.open=true;growthAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}
      });
      d.appendChild(done);
      return d;
@@ -5163,11 +5163,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     if(growthSummary)growthSummary.textContent='Ontwikkelbaarheid en groei';
    }
    const moveAfter=(node,anchor)=>{if(node&&anchor&&node!==anchor)anchor.insertAdjacentElement('afterend',node);};
-   // Vaste volgorde: talentstatus -> ontwikkelpunten; kwaliteiten direct onder specifieke positie.
-   if(talentAccordion&&developmentAccordion)moveAfter(developmentAccordion,talentAccordion);
-   if(developmentAccordion&&growthAccordion)moveAfter(growthAccordion,developmentAccordion);
-   if(specificPositionAccordion&&weaponsAccordion)moveAfter(weaponsAccordion,specificPositionAccordion);
-   if(weaponsAccordion&&notesAccordion)moveAfter(notesAccordion,weaponsAccordion);
+   // Definitieve schermvolgorde: 1 Positie, 2 Specifieke positie, 7 Groei,
+   // 3 Kwaliteiten, 4 Scores, 5 Talentstatus, 6 Ontwikkelpunten, 8 Toelichting.
+   const orderedSteps=[lineAccordion,specificPositionAccordion,growthAccordion,weaponsAccordion,scoreBox,talentAccordion,developmentAccordion,notesAccordion].filter(Boolean);
+   const finalSaveAnchor=editor.querySelector('#performanceSave');
+   orderedSteps.forEach(step=>editor.insertBefore(step,finalSaveAnchor||null));
    // Vervang ieder achtergebleven standaardlabel Details in het beoordelingsformulier.
    // De keuzelijst met talentstatussen hoort altijd in de tegel Talentstatus speler.
    editor.querySelectorAll('details').forEach(section=>{
@@ -5201,7 +5201,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    $('perfPosition')?.addEventListener('change',()=>{
     if($('perfPosition').value&&specificPositionAccordion){
      specificPositionAccordion.open=false;
-     if(weaponsAccordion){weaponsAccordion.open=true;weaponsAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}
+     if(growthAccordion){growthAccordion.open=true;growthAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}
     }
    });
    const advanceFromGrowth=()=>{
@@ -5209,7 +5209,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     const biological=$('perfGrowth')?.value||'-';
     if(develop!=='-'&&biological!=='-'&&growthAccordion){
      growthAccordion.open=false;
-     scoreBox.open=true;
+     if(weaponsAccordion){weaponsAccordion.open=true;weaponsAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}
     }
    };
    $('perfDevelop')?.addEventListener('change',advanceFromGrowth);
@@ -5227,7 +5227,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      doneButton.disabled=false;doneButton.textContent='Ik ben klaar';
      if(!saved)return;
      section.open=false;
-     if(section===growthAccordion){scoreBox.open=true;}
+     if(section===growthAccordion){if(weaponsAccordion){weaponsAccordion.open=true;weaponsAccordion.scrollIntoView({behavior:'smooth',block:'nearest'});}}
      else advanceToNextStep(section);
     });
     section.appendChild(doneButton);
