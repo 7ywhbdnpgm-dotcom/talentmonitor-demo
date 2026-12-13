@@ -5650,7 +5650,7 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
    restore.addEventListener('click',async()=>{
     if(!confirm('Wil je '+player.full_name+' terugzetten naar de normale overzichten?'))return;
     restore.disabled=true;restore.textContent='Bezig…';
-    const result=await client().from('players').update({archived_at:null,archived_by:null}).eq('id',player.id).select('id').single();
+    const result=await client().rpc('set_player_archived',{p_player_id:player.id,p_archive:false});
     if(result.error){alert('Terugzetten is niet gelukt: '+result.error.message);restore.disabled=false;restore.textContent='Terugzetten';return;}
     window.location.reload();
    });
@@ -5677,7 +5677,7 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
   if(button){button.disabled=true;button.textContent='Bezig met archiveren…';}
   try{
    const playerId=await resolvePlayerId(row);
-   const {error}=await client().from('players').update({archived_at:new Date().toISOString(),archived_by:document.body.dataset.authUserId}).eq('id',playerId).is('archived_at',null).select('id').single();
+   const {error}=await client().rpc('set_player_archived',{p_player_id:playerId,p_archive:true});
    if(error)throw error;
    alert(name+' staat nu in de verborgen prullenbak. De beoordelingen zijn bewaard.');
    window.location.reload();
