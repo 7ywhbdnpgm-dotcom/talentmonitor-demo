@@ -5095,14 +5095,23 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     positionSection.remove();
    }
    const talentAccordion=makeSelectionAccordion(talentSection,'performance-accordion-talent-select',!!($('perfTalent')?.value&&$('perfTalent').value!=='-'));
-   $('perfLine')?.addEventListener('change',()=>{if($('perfLine').value&&$('perfLine').value!=='-'&&lineAccordion)lineAccordion.open=false;});
-   $('perfPosition')?.addEventListener('change',()=>{if($('perfPosition').value&&specificPositionAccordion)specificPositionAccordion.open=false;});
+   const lineComplete=!!($('perfLine')?.value&&$('perfLine').value!=='-');
+   const specificComplete=!!$('perfPosition')?.value;
+   if(lineAccordion)lineAccordion.open=!lineComplete;
+   if(specificPositionAccordion)specificPositionAccordion.open=lineComplete&&!specificComplete;
+   scoreBox.open=lineComplete&&specificComplete;
+   $('perfLine')?.addEventListener('change',()=>{
+    if($('perfLine').value&&$('perfLine').value!=='-'&&lineAccordion){lineAccordion.open=false;if(specificPositionAccordion)specificPositionAccordion.open=true;}
+   });
+   $('perfPosition')?.addEventListener('change',()=>{
+    if($('perfPosition').value&&specificPositionAccordion){specificPositionAccordion.open=false;scoreBox.open=true;}
+   });
    $('perfTalent')?.addEventListener('change',()=>{
     if(talentAccordion&&$('perfTalent').value&&$('perfTalent').value!=='-')talentAccordion.open=false;
    });
-   // Eén duidelijke Klaar-knop onder de vijf indicatoren.
+   // Eén duidelijke Klaar-knop onder de vijf indicatoren; daarna volgt talentstatus.
    const scoreDone=document.createElement('button');scoreDone.type='button';scoreDone.className='performance-step-done';scoreDone.textContent='Klaar';
-   scoreDone.addEventListener('click',()=>{scoreBox.open=false;});
+   scoreDone.addEventListener('click',()=>{scoreBox.open=false;if(talentAccordion)talentAccordion.open=true;});
    score.appendChild(scoreDone);
    const save=editor.querySelector('#performanceSave');
    if(save){save.textContent='Opslaan en sluiten';save.classList.add('performance-final-save');}
