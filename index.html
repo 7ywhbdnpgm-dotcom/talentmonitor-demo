@@ -1866,10 +1866,10 @@ function showDetail(row){
  });
  const generalValues=metricKeys.map(([,key])=>Number(d[key])||0);
  const averageOf=values=>{const valid=values.filter(value=>value>0);return valid.length?(valid.reduce((sum,value)=>sum+value,0)/valid.length).toFixed(2).replace('.',',')+' / 4':'– / 4';};
- setText('keeperGeneralAverage',averageOf(generalValues));
- setText('keeperSpecificAverage',averageOf(keeperValues));
+ document.getElementById('keeperGeneralAverage').innerHTML=scoreMeterMarkup(averageOf(generalValues));
+ document.getElementById('keeperSpecificAverage').innerHTML=scoreMeterMarkup(averageOf(keeperValues));
  document.getElementById('selectedAverage').innerHTML=scoreMeterMarkup(d.average);
- setText('selectedFinal',d.final+' / 4');
+ document.getElementById('selectedFinal').innerHTML=scoreMeterMarkup(d.final);
  const historyIdentity=document.getElementById('playerHistoryIdentity');
  if(historyIdentity)historyIdentity.textContent=[d.name,d.team,d.type==='Keeper'?'Keeperbeoordeling':'Spelerbeoordeling'].filter(Boolean).join(' - ');
  const historyBox=document.getElementById('playerHistory'),historyRows=document.getElementById('playerHistoryRows');
@@ -1960,8 +1960,8 @@ function showDetail(row){
    if(row.dataset.type==='Keeper'){
     const generalAverage=values.reduce((a,b)=>a+b,0)/values.length;
     const keeperAverage=keeperExtra.filter(v=>v>0).length?keeperExtra.reduce((a,b)=>a+b,0)/keeperExtra.filter(v=>v>0).length:0;
-    setText('keeperGeneralAverage',generalAverage.toFixed(2).replace('.',',')+' / 4');
-    setText('keeperSpecificAverage',keeperAverage?keeperAverage.toFixed(2).replace('.',',')+' / 4':'– / 4');
+    document.getElementById('keeperGeneralAverage').innerHTML=scoreMeterMarkup(generalAverage);
+    document.getElementById('keeperSpecificAverage').innerHTML=scoreMeterMarkup(keeperAverage||null);
    }
    const metricNames=['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'];
    metricNames.forEach((name,i)=>{const val=values[i],score=document.getElementById('metric'+name),bar=document.getElementById('bar'+name);if(score)score.textContent=val.toFixed(1)+' / 4';if(bar)bar.style.width=(val/4*100)+'%';});
@@ -2419,7 +2419,7 @@ function classifyStaffAssessment(data){
 // Eén uniforme scoreweergave voor alle beoordelingen op de schaal 1–4.
 // Alleen presentatie: bestaande scoreberekeningen en databasevelden blijven ongewijzigd.
 function scoreMeterMarkup(value,compact=false){
- const n=Number(String(value??'').replace(',','.'));
+ const n=parseFloat(String(value??'').replace(',','.'));
  if(value===null||value===undefined||value===''||!Number.isFinite(n))return '<span class="score-meter-empty">—</span>';
  const pct=Math.max(0,Math.min(100,n/4*100));
  const color=pct>=70?'#16803d':pct>=40?'#e58a16':'#c9233a';
