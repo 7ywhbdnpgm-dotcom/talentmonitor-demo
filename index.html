@@ -4494,8 +4494,8 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     return restored;
    };
    const {data:records,error}=await client.from('assessments')
-    .select('id,player_id,scout_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position,created_at')
-    .eq('assessment_type','player')
+    .select('id,player_id,scout_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position,created_at,archived_at')
+    .eq('assessment_type','player').is('archived_at',null)
     .order('created_at',{ascending:false});
    if(error)throw error;
    let selectionRows=[];const selectionResult=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
@@ -4625,7 +4625,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   if(loading||!clientReady())return;loading=true;
   try{
    const client=window.parkyscoutSupabase;await migrateLocalKeepers(client);
-   const {data:records,error}=await client.from('assessments').select('id,scout_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position').eq('assessment_type','keeper').order('created_at',{ascending:false});
+   const {data:records,error}=await client.from('assessments').select('id,scout_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position,archived_at').eq('assessment_type','keeper').is('archived_at',null).order('created_at',{ascending:false});
    if(error)throw error;
    let selectionRows=[];const selectionResult=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
    if(selectionResult.error){console.error('Talentmonitor-keuzes ophalen mislukt; beoordelingen blijven zichtbaar:',selectionResult.error);}else{selectionRows=selectionResult.data||[];}
