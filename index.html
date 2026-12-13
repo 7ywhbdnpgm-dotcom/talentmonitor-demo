@@ -1290,7 +1290,7 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 <div><label>Leeftijdscategorie</label><select id="ageCategory" onchange="syncTeamOptions()"><option value="Alle">Alle categorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select></div>
 <div><label>Leeftijdscategorie team</label><select id="teamAge" onchange="syncTeamOptions()"><option value="Alle">Alle leeftijden</option><option value="O8">O8</option><option value="O9">O9</option><option value="O10">O10</option><option value="O11">O11</option><option value="O12">O12</option><option value="O13">O13</option><option value="O14">O14</option><option value="O15">O15</option><option value="O16">O16</option><option value="O17">O17</option><option value="O18">O18</option><option value="O19">O19</option></select></div>
 <div><label>Onderdeel</label><select id="type" onchange="applyAllFilters()"><option>Alle</option><option>Speler</option><option>Team</option><option>Keeper</option><option>Staf</option></select></div>
-<div><label>Advies hoofdscout</label><select id="headAdviceFilter" onchange="applyAllFilters()"><option value="Alle">Alle adviezen</option><option>Speler met potentie</option><option>Keeper met Potentie</option><option>Talent</option><option>Meer uitdaging nodig</option><option>NPP</option><option>Stage hoger team</option><option>BVO kandidaat</option><option>Top talent</option><option>Volgen</option><option>Speelt op niveau</option><option>Advies lager niveau</option><option>Gedrag teamstaf bespreken</option><option>Problemen in het team</option><option>Selectie kandidaat</option></select></div><div><label>Zoeken</label><input id="globalSearch" type="search" oninput="applyAllFilters()" placeholder="Speler, formulier of scout" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></div>
+<div><label>Advies hoofdscout</label><select id="headAdviceFilter" onchange="applyAllFilters()"><option value="Alle">Alle adviezen</option><option>Speler met potentie</option><option>Keeper met Potentie</option><option>Talent</option><option>Meer uitdaging nodig</option><option>NPP</option><option>Stage hoger team</option><option>BVO kandidaat</option><option>Top talent</option><option>Speelt op niveau</option><option>Advies lager niveau</option><option>Selectie kandidaat</option></select></div><div><label>Zoeken</label><input id="globalSearch" type="search" oninput="applyAllFilters()" placeholder="Speler, formulier of scout" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></div>
 </section>
 <section class="kpis" id="dashboardKpis">
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="teamsAssessed"><small>Teams beoordeeld</small><div class="num" id="kpiTeamsAssessed">0</div><div class="sub">Unieke teams met teambeoordeling</div></div>
@@ -1459,7 +1459,7 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 <button type="button" id="developmentBackToNames" class="development-back-names">← Terug naar namen spelers</button>
 <div id="developmentDossier" class="development-dossier" hidden>
  <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><div class="dev-scout-advice"><small>Advies scout</small><strong id="devScoutAdvice">Nog geen advies</strong></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true).catch(e=>{console.error(e);alert(&quot;Het voorbeeld kon niet worden gemaakt. Probeer opnieuw.&quot;)})">Voorbeeld bekijken</button></div>
-<div class="dev-primary-grid"><div class="dev-score-mount" id="devScoreMount"></div><div class="dev-radar-mount" id="devRadarMount"></div></div>
+<div class="dev-primary-grid"><div class="dev-score-mount" id="devScoreMount"></div><div class="dev-radar-mount" id="devRadarMount"></div></div><div class="dev-pscard-mount" id="devPsCardMount"></div>
  <div class="dev-key-highlights"><section class="dev-highlight"><h4>Kwaliteiten</h4><p id="devWeapons" class="dev-weapons">Nog geen wapens ingevuld</p></section><section class="dev-highlight"><h4>Ontwikkelplan</h4><p id="devPlanSummary">Ontwikkelpunten en doelstellingen staan hieronder.</p></section></div>
  <div class="dev-accordion-list" id="devAccordionList"></div>
   <div class="dev-section dev-inclusion-control" id="developmentInclusionControl"><h4>Deelname Talentmonitor</h4><label for="developmentInclusionChoice">Neemt deel aan Ontwikkeling en Talentmonitor</label><select id="developmentInclusionChoice"><option value="true">Ja – opnemen</option><option value="false">Nee – uit dit overzicht halen</option></select><small id="developmentInclusionStatus" aria-live="polite"></small></div>
@@ -1658,7 +1658,7 @@ function closeAssessmentDossier(){
 }
 document.addEventListener('click',event=>{if(event.target.closest('[data-close-dossier]'))closeAssessmentDossier();});
 
-const headAdviceOptions=['Speler met potentie','Keeper met Potentie','Talent','Meer uitdaging nodig','NPP','Stage hoger team','BVO kandidaat','Top talent','Volgen','Speelt op niveau','Advies lager niveau','Gedrag teamstaf bespreken','Problemen in het team','Selectie kandidaat'];
+const headAdviceOptions=['Speler met potentie','Keeper met Potentie','Talent','Meer uitdaging nodig','NPP','Stage hoger team','BVO kandidaat','Top talent','Speelt op niveau','Advies lager niveau','Selectie kandidaat'];
 function renderHeadAdviceChoices(values){
  const host=document.getElementById('pcHeadAdviceChoices');if(!host)return;
  const chosen=Array.isArray(values)?values:String(values||'').split(' | ').filter(Boolean);
@@ -2129,7 +2129,7 @@ const empty=document.getElementById('playerDetailEmpty');
  // Hoofdscout kan de bestaande groene radarstippen slepen; elke stap wordt afgerond op 0,2.
  // De SVG en de bestaande lay-out blijven ongewijzigd.
  if(dots&&row.dataset.databaseId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'&&
-    document.body.dataset.authRole==='head_scout'&&document.body.dataset.activePage==='reviews'){
+    document.body.dataset.authRole==='head_scout'&&['reviews','development'].includes(document.body.dataset.activePage)){
   const circles=[...dots.querySelectorAll('circle')];
   circles.forEach((circle,index)=>{
    circle.style.cursor='ns-resize';circle.setAttribute('tabindex','0');
@@ -2375,7 +2375,7 @@ function applyAllFilters(){
    (document.getElementById('teamAge').value==='Alle'||teamAgeNumber(r.dataset.team)===Number(document.getElementById('teamAge').value.slice(1))) &&
    (team==='Alle'||normTeam(r.dataset.team)===normTeam(team)) &&
    (scout==='Alle'||r.dataset.scout===scout) &&
-   (headAdviceFilter==='Alle'||String(r.getAttribute('data-head-advice')||r.dataset.headAdvice||'').split(' | ').some(value=>value.trim().toLocaleLowerCase('nl-NL')===headAdviceFilter.toLocaleLowerCase('nl-NL'))) &&
+   (headAdviceFilter==='Alle'||(Array.isArray(r.dataset.headAdvice)?r.dataset.headAdvice:String(r.getAttribute('data-head-advice')||r.dataset.headAdvice||'').split(' | ')).map(value=>String(value||'').trim().toLocaleLowerCase('nl-NL')).filter(Boolean).includes(headAdviceFilter.trim().toLocaleLowerCase('nl-NL'))) &&
    (r.dataset.season===season||(q&&historyNameSet.has(r.dataset.name))) &&
    (!q||((r.dataset.search||[r.dataset.name,r.dataset.team,r.dataset.scout].join(' ')).toLowerCase().includes(q)));
  const overviewHead=document.querySelector('.lower>.panel:first-child thead tr');
@@ -4964,6 +4964,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const history=document.getElementById('playerHistory');
  const overview=document.getElementById('assessmentOverview');
  const radarSource=document.querySelector('#playerCard .pc-radar-block');
+ const psCardSource=document.querySelector('#playerCard .pc-shield-column');
+ const psCardMount=document.getElementById('devPsCardMount');
  const scoreMount=document.getElementById('devScoreMount');
  const radarMount=document.getElementById('devRadarMount');
  const accordion=document.getElementById('devAccordionList');
@@ -4973,13 +4975,14 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const historyHome=document.createComment('playerHistory original position');
  metrics.parentNode.insertBefore(metricHome,metrics);
  history.parentNode.insertBefore(historyHome,history);
- let overviewHome=null,radarHome=null;
+ let overviewHome=null,radarHome=null,psCardHome=null;
  function restore(){
   if(overviewHome&&overviewHome.parentNode&&overview&&overview.parentNode!==overviewHome.parentNode)overviewHome.parentNode.insertBefore(overview,overviewHome.nextSibling);
   if(metricHome.parentNode)metricHome.parentNode.insertBefore(metrics,metricHome.nextSibling);
   if(historyHome.parentNode)historyHome.parentNode.insertBefore(history,historyHome.nextSibling);
   if(radarHome&&radarHome.parentNode&&radarSource&&radarSource.parentNode!==radarHome.parentNode)radarHome.parentNode.insertBefore(radarSource,radarHome.nextSibling);
-  scoreMount.innerHTML='';radarMount.innerHTML='';
+  if(psCardHome&&psCardHome.parentNode&&psCardSource&&psCardSource.parentNode!==psCardHome.parentNode)psCardHome.parentNode.insertBefore(psCardSource,psCardHome.nextSibling);
+  scoreMount.innerHTML='';radarMount.innerHTML='';if(psCardMount)psCardMount.innerHTML='';
  }
  function addAccordion(title,node,id){
   let details=[...accordion.querySelectorAll('details.dev-accordion')].find(item=>item.querySelector('summary')?.textContent===title);
@@ -5000,6 +5003,10 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(radarSource){
    if(!radarHome){radarHome=document.createComment('player radar original position');radarSource.parentNode.insertBefore(radarHome,radarSource);}
    radarMount.append(radarSource);
+  }
+  if(psCardSource&&psCardMount){
+   if(!psCardHome){psCardHome=document.createComment('PS Card original position');psCardSource.parentNode.insertBefore(psCardHome,psCardSource);}
+   psCardMount.append(psCardSource);
   }
   addAccordion('Ontwikkeling door de jaren heen',history,'history');
   const inclusion=document.getElementById('developmentInclusionControl');
@@ -6009,6 +6016,10 @@ body[data-active-page="development"] #developmentDossier .dev-primary-grid{displ
 <style id="parkyscout-development-view-fixes">
 /* In Ontwikkeling wordt één totaaloverzicht getoond; verberg het losse beoordelingskaartje onder het dossier. */
 body[data-active-page="development"] #playerCard{display:none!important}
+/* PS Card blijft zichtbaar in het spelersdossier; alleen de oude omringende kaart blijft verborgen. */
+#devPsCardMount{margin:14px 0 0;width:100%}
+#devPsCardMount .pc-shield-column{display:block!important;width:100%;max-width:none!important}
+#devPsCardMount .pscard-art{width:100%;max-width:100%;box-sizing:border-box}
 /* Verplaats de bestaande live scorebediening mee naar het dossier, zonder event-handlers te verliezen. */
 #devRadarMount .pc-radar-block{display:flex!important;flex-direction:column;align-items:stretch;width:100%;padding:12px;border:1px solid #d6e0ed;border-radius:14px;background:#f3f7fc;box-sizing:border-box}
 #devRadarMount .radar-purpose-banner,#devRadarMount .pc-kicker,#devRadarMount .pc-radar{display:none!important}
@@ -6016,5 +6027,15 @@ body[data-active-page="development"] #playerCard{display:none!important}
 #devRadarMount .radar-mobile-controls{display:grid!important}
 #devRadarMount .radar-mobile-controls[hidden]{display:none!important}
 @media(max-width:650px){#devRadarMount .pc-radar-block{padding:10px}#devRadarMount .radar-mobile-controls>div{grid-template-columns:minmax(0,1fr) 48px 42px 42px!important;gap:6px!important}}
+</style>
+
+<style id="parkyscout-development-pscard-compact">
+#devPsCardMount .pc-shield-column{padding:14px!important;border-radius:16px!important;background:#071a36!important}
+#devPsCardMount .pc-shield-column .pc-kicker{display:block!important;text-align:center}
+#devPsCardMount .pscard-art{max-width:100%!important;margin:0 auto!important}
+#devPsCardMount .pscard-inner{padding:clamp(12px,3vw,24px)!important}
+#devPsCardMount .pscard-heading{font-size:clamp(22px,6vw,36px)!important}
+#devPsCardMount .pscard-emblem img{max-width:100%;height:auto}
+@media(max-width:650px){#devPsCardMount{margin-top:12px}#devPsCardMount .pc-shield-column{padding:10px!important}}
 </style>
 </body></html>
