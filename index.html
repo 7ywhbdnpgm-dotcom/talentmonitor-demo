@@ -1638,31 +1638,6 @@ function closeAssessmentDossier(){
   ['playerHistory','selectedPlayerMetrics','developmentDossier'].forEach(id=>{
    const el=document.getElementById(id);if(el)el.hidden=true;
   });
-  // Nieuwe totaalbeoordeling op basis van de bestaande beoordelingsrij; geen nieuwe opslag of berekening.
- const assessmentCard=document.getElementById('playerCard');
- if(assessmentCard){
-  let overview=document.getElementById('assessmentOverview');
-  if(!overview){overview=document.createElement('section');overview.id='assessmentOverview';overview.setAttribute('aria-label','Totaaloverzicht beoordeling');}
-  const safe=value=>String(value??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const numeric=value=>{const n=parseFloat(String(value??'').replace(',','.'));return Number.isFinite(n)?Math.max(0,Math.min(4,n)):0;};
-  const fmt=value=>numeric(value).toFixed(1).replace('.',',');
-  const fmtAverage=value=>{const n=parseFloat(String(value??'').replace(',','.'));return Number.isFinite(n)?n.toFixed(2).replace('.',','):'—';};
-  const percent=value=>Math.round(numeric(value)/4*100);
-  const scoreTone=value=>numeric(value)>=2.8?'green':numeric(value)>=2?'orange':'red';
-  const dateValue=d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
-  const metrics=[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
-  const metricCards=metrics.map(([label,key])=>{const value=numeric(d[key]);const tone=scoreTone(value);return '<div class="ao-score '+(tone==='green'?'':tone)+'"><div class="ao-score-head"><span class="ao-score-name">'+label+'</span><strong class="ao-score-value">'+fmt(value)+' / 4</strong></div><span class="ao-score-percent">'+percent(value)+'%</span><div class="ao-track"><i style="width:'+percent(value)+'%"></i></div></div>';}).join('');
-  const average=numeric(d.average),finalScore=numeric(d.final);
-  const advice=String(d.headAdvice||'').split(' | ').filter(Boolean).join(' · ')||'Nog geen definitief advies';
-  overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div>'+
-   '<div class="ao-meta"><div class="ao-meta-item"><small>Datum</small><strong>'+safe(dateValue)+'</strong></div><div class="ao-meta-item"><small>Seizoen</small><strong>'+safe(d.season||'—')+'</strong></div><div class="ao-meta-item"><small>Team</small><strong>'+safe(d.team||'—')+'</strong></div><div class="ao-meta-item"><small>Gemiddelde</small><strong>'+fmtAverage(d.average)+' / 4</strong></div><div class="ao-meta-item"><small>Score scout</small><strong>'+fmt(finalScore)+' / 4</strong></div></div>'+
-   '<div class="ao-scores">'+metricCards+'</div>'+
-   '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><strong>'+safe(advice)+'</strong></div></div></div>'+
-   '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.status||'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
-  const selection=document.getElementById('talentMonitorSelection');
-  assessmentCard.insertBefore(overview,assessmentCard.firstChild);
-  if(selection)overview.after(selection);
- }
  const empty=document.getElementById('playerDetailEmpty');if(empty)empty.hidden=false;
  }
  const card=document.getElementById('playerCard');
@@ -2011,7 +1986,32 @@ function showDetail(row){
    });
   }
  }
- const empty=document.getElementById('playerDetailEmpty');
+   // Totaaloverzicht tonen zodra een spelerbeoordeling wordt geopend.
+  const assessmentCard=document.getElementById('playerCard');
+  if(assessmentCard){
+   let overview=document.getElementById('assessmentOverview');
+   if(!overview){overview=document.createElement('section');overview.id='assessmentOverview';overview.setAttribute('aria-label','Totaaloverzicht beoordeling');}
+   const safe=value=>String(value??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+   const numeric=value=>{const n=parseFloat(String(value??'').replace(',','.'));return Number.isFinite(n)?Math.max(0,Math.min(4,n)):0;};
+   const fmt=value=>numeric(value).toFixed(1).replace('.',',');
+   const fmtAverage=value=>{const n=parseFloat(String(value??'').replace(',','.'));return Number.isFinite(n)?n.toFixed(2).replace('.',','):'—';};
+   const percent=value=>Math.round(numeric(value)/4*100);
+   const scoreTone=value=>numeric(value)>=2.8?'green':numeric(value)>=2?'orange':'red';
+   const dateValue=d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
+   const metrics=[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
+   const metricCards=metrics.map(([label,key])=>{const value=numeric(d[key]);const tone=scoreTone(value);return '<div class="ao-score '+(tone==='green'?'':tone)+'"><div class="ao-score-head"><span class="ao-score-name">'+label+'</span><strong class="ao-score-value">'+fmt(value)+' / 4</strong></div><span class="ao-score-percent">'+percent(value)+'%</span><div class="ao-track"><i style="width:'+percent(value)+'%"></i></div></div>';}).join('');
+   const average=numeric(d.average),finalScore=numeric(d.final);
+   const advice=String(d.headAdvice||'').split(' | ').filter(Boolean).join(' · ')||'Nog geen definitief advies';
+   overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div>'+
+    '<div class="ao-meta"><div class="ao-meta-item"><small>Datum</small><strong>'+safe(dateValue)+'</strong></div><div class="ao-meta-item"><small>Seizoen</small><strong>'+safe(d.season||'—')+'</strong></div><div class="ao-meta-item"><small>Team</small><strong>'+safe(d.team||'—')+'</strong></div><div class="ao-meta-item"><small>Gemiddelde</small><strong>'+fmtAverage(d.average)+' / 4</strong></div><div class="ao-meta-item"><small>Score scout</small><strong>'+fmt(finalScore)+' / 4</strong></div></div>'+
+    '<div class="ao-scores">'+metricCards+'</div>'+
+    '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><strong>'+safe(advice)+'</strong></div></div></div>'+
+    '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.status||'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
+   assessmentCard.insertBefore(overview,assessmentCard.firstChild);
+   const selection=document.getElementById('talentMonitorSelection');
+   if(selection)overview.after(selection);
+  }
+const empty=document.getElementById('playerDetailEmpty');
  if(empty) empty.hidden=true;
  const title=document.getElementById('selectedPlayerTitle');
  if(title) title.textContent=d.name+' · '+d.team;
