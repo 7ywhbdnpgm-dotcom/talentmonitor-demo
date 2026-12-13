@@ -1290,7 +1290,7 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 <div><label>Leeftijdscategorie</label><select id="ageCategory" onchange="syncTeamOptions()"><option value="Alle">Alle categorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select></div>
 <div><label>Leeftijdscategorie team</label><select id="teamAge" onchange="syncTeamOptions()"><option value="Alle">Alle leeftijden</option><option value="O8">O8</option><option value="O9">O9</option><option value="O10">O10</option><option value="O11">O11</option><option value="O12">O12</option><option value="O13">O13</option><option value="O14">O14</option><option value="O15">O15</option><option value="O16">O16</option><option value="O17">O17</option><option value="O18">O18</option><option value="O19">O19</option></select></div>
 <div><label>Onderdeel</label><select id="type" onchange="applyAllFilters()"><option>Alle</option><option>Speler</option><option>Team</option><option>Keeper</option><option>Staf</option></select></div>
-<div><label>Zoeken</label><input id="globalSearch" type="search" oninput="applyAllFilters()" placeholder="Speler, formulier of scout" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></div>
+<div><label>Advies hoofdscout</label><select id="headAdviceFilter" onchange="applyAllFilters()"><option value="Alle">Alle adviezen</option><option>Speler met potentie</option><option>Keeper met Potentie</option><option>Talent</option><option>Meer uitdaging nodig</option><option>NPP</option><option>Stage hoger team</option><option>BVO kandidaat</option><option>Top talent</option><option>Volgen</option><option>Speelt op niveau</option><option>Advies lager niveau</option><option>Gedrag teamstaf bespreken</option><option>Problemen in het team</option><option>Geen vervolg</option></select></div><div><label>Zoeken</label><input id="globalSearch" type="search" oninput="applyAllFilters()" placeholder="Speler, formulier of scout" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></div>
 </section>
 <section class="kpis" id="dashboardKpis">
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="teamsAssessed"><small>Teams beoordeeld</small><div class="num" id="kpiTeamsAssessed">0</div><div class="sub">Unieke teams met teambeoordeling</div></div>
@@ -2014,17 +2014,6 @@ function showDetail(row){
    const selection=document.getElementById('talentMonitorSelection');
    const overviewInfo=overview.querySelector('.ao-info');
    if(selection){if(overviewInfo)overviewInfo.before(selection);else overview.append(selection);}
-   // Toon exact dezelfde beoordeling ook in het geopende spelersdossier van Ontwikkeling en Talentmonitor.
-   // Dit is uitsluitend een presentatiekopie; alle waarden blijven afkomstig uit dezelfde beoordeling.
-   const developmentOverviewHost=document.getElementById('developmentDossier');
-   if(developmentOverviewHost){
-    let developmentOverview=document.getElementById('developmentAssessmentOverview');
-    if(!developmentOverview){developmentOverview=document.createElement('section');developmentOverview.id='developmentAssessmentOverview';developmentOverview.setAttribute('aria-label','Totaaloverzicht beoordeling');}
-    developmentOverview.innerHTML=overview.innerHTML;
-    const developmentHeader=developmentOverviewHost.querySelector('.dev-dossier-head');
-    if(developmentHeader&&developmentOverview.previousElementSibling!==developmentHeader)developmentHeader.insertAdjacentElement('afterend',developmentOverview);
-    developmentOverview.hidden=document.body.dataset.activePage!=='development';
-   }
   }
 const empty=document.getElementById('playerDetailEmpty');
  if(empty) empty.hidden=true;
@@ -2366,6 +2355,7 @@ function applyAllFilters(){
  const age=document.getElementById('ageCategory').value;
  const team=document.getElementById('team').value;
  const scout=document.getElementById('scout').value;
+ const headAdviceFilter=document.getElementById('headAdviceFilter')?.value||'Alle';
  const q=(document.getElementById('globalSearch').value||'').trim().toLowerCase();
  const season=document.getElementById('period')?.value||'2026-2027';
   const dateToSeason=value=>{const d=new Date(value+'T12:00:00');if(!value||isNaN(d))return '2026-2027';const y=d.getFullYear(),m=d.getMonth()+1;return (m>=7?y:y-1)+'-'+(m>=7?y+1:y).toString();};
@@ -2385,6 +2375,7 @@ function applyAllFilters(){
    (document.getElementById('teamAge').value==='Alle'||teamAgeNumber(r.dataset.team)===Number(document.getElementById('teamAge').value.slice(1))) &&
    (team==='Alle'||normTeam(r.dataset.team)===normTeam(team)) &&
    (scout==='Alle'||r.dataset.scout===scout) &&
+   (headAdviceFilter==='Alle'||String(r.getAttribute('data-head-advice')||r.dataset.headAdvice||'').split(' | ').some(value=>value.trim().toLocaleLowerCase('nl-NL')===headAdviceFilter.toLocaleLowerCase('nl-NL'))) &&
    (r.dataset.season===season||(q&&historyNameSet.has(r.dataset.name))) &&
    (!q||((r.dataset.search||[r.dataset.name,r.dataset.team,r.dataset.scout].join(' ')).toLowerCase().includes(q)));
  const overviewHead=document.querySelector('.lower>.panel:first-child thead tr');
@@ -4982,12 +4973,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const historyHome=document.createComment('playerHistory original position');
  metrics.parentNode.insertBefore(metricHome,metrics);
  history.parentNode.insertBefore(historyHome,history);
- let overviewHome=null,radarClone=null;
+ let overviewHome=null,radarHome=null;
  function restore(){
   if(overviewHome&&overviewHome.parentNode&&overview&&overview.parentNode!==overviewHome.parentNode)overviewHome.parentNode.insertBefore(overview,overviewHome.nextSibling);
   if(metricHome.parentNode)metricHome.parentNode.insertBefore(metrics,metricHome.nextSibling);
   if(historyHome.parentNode)historyHome.parentNode.insertBefore(history,historyHome.nextSibling);
-  if(radarClone){radarClone.remove();radarClone=null;}
+  if(radarHome&&radarHome.parentNode&&radarSource&&radarSource.parentNode!==radarHome.parentNode)radarHome.parentNode.insertBefore(radarSource,radarHome.nextSibling);
   scoreMount.innerHTML='';radarMount.innerHTML='';
  }
  function addAccordion(title,node,id){
@@ -5007,12 +4998,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   scoreMount.append(metrics);
   metrics.hidden=false;
   if(radarSource){
-   if(radarClone)radarClone.remove();
-   radarClone=radarSource.cloneNode(true);
-   radarClone.querySelectorAll('.radar-edit-toggle,.radar-mobile-controls').forEach(el=>el.remove());
-   radarClone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-   radarClone.querySelectorAll('svg [id]').forEach(el=>el.removeAttribute('id'));
-   radarMount.append(radarClone);
+   if(!radarHome){radarHome=document.createComment('player radar original position');radarSource.parentNode.insertBefore(radarHome,radarSource);}
+   radarMount.append(radarSource);
   }
   addAccordion('Ontwikkeling door de jaren heen',history,'history');
   const inclusion=document.getElementById('developmentInclusionControl');
@@ -6017,48 +6004,17 @@ body[data-active-page="development"] #developmentDossier .dev-primary-grid{displ
 }
 </style>
 
-<style id="parkyscout-development-assessment-overview">
-/* Presentatiekopie van het Totaaloverzicht Beoordeling in het spelersdossier. Geen invoer, opslag of berekeningen. */
-#developmentAssessmentOverview{margin:12px 0 16px;padding:0 0 10px;border:1px solid #d6e0ed;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(8,38,83,.06);color:#10294d}
-#developmentAssessmentOverview .ao-header{padding:14px 16px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:4px solid #c9233a;color:#fff}
-#developmentAssessmentOverview .ao-header h3{margin:0;color:#fff;font-size:clamp(18px,3vw,24px);font-weight:900;letter-spacing:-.02em}
-#developmentAssessmentOverview .ao-header p{margin:3px 0 0;color:#dce8f8;font-size:12px}
-#developmentAssessmentOverview .ao-meta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:10px 10px 12px;padding:7px 3px;background:#eef3fa;border:1px solid #dce5f0;border-radius:13px;overflow:hidden}
-#developmentAssessmentOverview .ao-meta-item{min-width:0;padding:5px 5px;border-right:1px solid #cbd8e8}
-#developmentAssessmentOverview .ao-meta-item:last-child{border:0}
-#developmentAssessmentOverview .ao-meta small{display:block;color:#63758d;font-size:8px;font-weight:850;text-transform:uppercase;letter-spacing:0}
-#developmentAssessmentOverview .ao-meta strong{display:block;margin-top:3px;color:#10294d;font-size:11px;font-weight:900;overflow-wrap:anywhere;line-height:1.25}
-#developmentAssessmentOverview .ao-scores{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 10px 12px}
-#developmentAssessmentOverview .ao-score{--score-color:#159447;grid-column:span 2;min-width:0;padding:10px 9px;border:1px solid #d8e2ef;border-left:5px solid var(--score-color);border-radius:14px;background:linear-gradient(145deg,#fff,#f3f6fb);box-shadow:0 4px 11px rgba(8,38,83,.05)}
-#developmentAssessmentOverview .ao-score:nth-child(4),#developmentAssessmentOverview .ao-score:nth-child(5){grid-column:span 3}
-#developmentAssessmentOverview .ao-score.orange{--score-color:#ed9415}
-#developmentAssessmentOverview .ao-score.red{--score-color:#dc292e}
-#developmentAssessmentOverview .ao-score-head{display:flex;justify-content:space-between;align-items:center;gap:4px}
-#developmentAssessmentOverview .ao-score-name{font-size:11px;font-weight:900;color:#18365d}
-#developmentAssessmentOverview .ao-score-value{font-size:16px;font-weight:950;color:var(--score-color);white-space:nowrap}
-#developmentAssessmentOverview .ao-score-percent{display:block;margin-top:1px;text-align:right;font-size:9px;font-weight:850;color:#60718a}
-#developmentAssessmentOverview .ao-track{height:8px;margin-top:7px;background:#e2e8f1;border-radius:20px;overflow:hidden}
-#developmentAssessmentOverview .ao-track i{display:block;height:100%;width:0;border-radius:20px;background:var(--score-color)}
-#developmentAssessmentOverview .ao-summary{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:9px;margin:0 10px 12px;padding:9px;border:1px solid #cbd9eb;border-radius:15px;background:#f3f7fc}
-#developmentAssessmentOverview .ao-total{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:12px 10px;border-radius:13px;background:linear-gradient(145deg,#174b82,#082653);color:#fff}
-#developmentAssessmentOverview .ao-total small{font-size:10px;font-weight:800;color:#dce8f8}
-#developmentAssessmentOverview .ao-total strong{font-size:clamp(29px,8vw,40px);line-height:1.1;font-weight:950;white-space:nowrap}
-#developmentAssessmentOverview .ao-total span{font-size:10px;color:#dce8f8}
-#developmentAssessmentOverview .ao-comparisons{display:grid;align-content:center;gap:6px;min-width:0;padding:2px 1px}
-#developmentAssessmentOverview .ao-comparison{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:5px 0;border-bottom:1px solid #d9e2ee}
-#developmentAssessmentOverview .ao-comparison:last-child{border:0}
-#developmentAssessmentOverview .ao-comparison b{font-size:10px;color:#243d60}
-#developmentAssessmentOverview .ao-comparison strong{font-size:13px;color:#10294d;white-space:nowrap}
-#developmentAssessmentOverview .ao-comparison em{font-size:10px;font-style:normal;font-weight:900;color:#178344}
-#developmentAssessmentOverview .ao-mini-track{grid-column:1/-1;height:7px;background:#e0e7f0;border-radius:20px;overflow:hidden}
-#developmentAssessmentOverview .ao-mini-track i{display:block;height:100%;border-radius:20px;background:#159447}
-#developmentAssessmentOverview .ao-advice{display:flex;align-items:flex-start;flex-direction:column;gap:5px}
-#developmentAssessmentOverview .ao-advice span{font-size:10px;font-weight:850;color:#243d60}
-#developmentAssessmentOverview .ao-advice strong{padding:5px 10px;border-radius:10px;background:#d9f1d0;color:#17632d;font-size:15px;text-align:center}
-#developmentAssessmentOverview .ao-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 10px}
-#developmentAssessmentOverview .ao-info-card{min-width:0;padding:10px;border:1px solid #d8e2ef;border-radius:12px;background:#fff}
-#developmentAssessmentOverview .ao-info-card h4{margin:0 0 6px;color:#12345d;font-size:10px;text-transform:uppercase}
-#developmentAssessmentOverview .ao-info-card p{margin:0;color:#18365d;font-size:12px;font-weight:750;line-height:1.4;overflow-wrap:anywhere}
-@media(max-width:380px){#developmentAssessmentOverview .ao-score-head{flex-direction:column;align-items:flex-start;gap:2px}#developmentAssessmentOverview .ao-score-percent{text-align:left}}
+
+
+<style id="parkyscout-development-view-fixes">
+/* In Ontwikkeling wordt één totaaloverzicht getoond; verberg het losse beoordelingskaartje onder het dossier. */
+body[data-active-page="development"] #playerCard{display:none!important}
+/* Verplaats de bestaande live scorebediening mee naar het dossier, zonder event-handlers te verliezen. */
+#devRadarMount .pc-radar-block{display:flex!important;flex-direction:column;align-items:stretch;width:100%;padding:12px;border:1px solid #d6e0ed;border-radius:14px;background:#f3f7fc;box-sizing:border-box}
+#devRadarMount .radar-purpose-banner,#devRadarMount .pc-kicker,#devRadarMount .pc-radar{display:none!important}
+#devRadarMount .radar-edit-toggle{display:flex!important;max-width:none!important;margin:0 auto!important;background:#123b70!important;border-radius:12px!important}
+#devRadarMount .radar-mobile-controls{display:grid!important}
+#devRadarMount .radar-mobile-controls[hidden]{display:none!important}
+@media(max-width:650px){#devRadarMount .pc-radar-block{padding:10px}#devRadarMount .radar-mobile-controls>div{grid-template-columns:minmax(0,1fr) 48px 42px 42px!important;gap:6px!important}}
 </style>
 </body></html>
