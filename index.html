@@ -1868,7 +1868,7 @@ function showDetail(row){
  const averageOf=values=>{const valid=values.filter(value=>value>0);return valid.length?(valid.reduce((sum,value)=>sum+value,0)/valid.length).toFixed(2).replace('.',',')+' / 4':'– / 4';};
  setText('keeperGeneralAverage',averageOf(generalValues));
  setText('keeperSpecificAverage',averageOf(keeperValues));
- setText('selectedAverage',String(d.average||'0').replace('.',',')+' / 4');
+ document.getElementById('selectedAverage').innerHTML=scoreMeterMarkup(d.average);
  setText('selectedFinal',d.final+' / 4');
  const historyIdentity=document.getElementById('playerHistoryIdentity');
  if(historyIdentity)historyIdentity.textContent=[d.name,d.team,d.type==='Keeper'?'Keeperbeoordeling':'Spelerbeoordeling'].filter(Boolean).join(' - ');
@@ -1956,7 +1956,7 @@ function showDetail(row){
    const labelNodes=document.getElementById('pcRadarValues');
    if(labelNodes)labelNodes.innerHTML=values.map((v,i)=>{const a=(-90+i*72)*Math.PI/180,rr=r*(v/4),x0=cx+rr*Math.cos(a)*.82,y=cy+rr*Math.sin(a)*.82,x=i===1?x0-52:i===4?x0+58:x0;return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle">'+v.toFixed(1).replace('.',',')+'</text>';}).join('');
    setText('pcAverage',average.toFixed(2).replace('.',','));
-   setText('selectedAverage',average.toFixed(2).replace('.',',')+' / 4');
+   document.getElementById('selectedAverage').innerHTML=scoreMeterMarkup(average);
    if(row.dataset.type==='Keeper'){
     const generalAverage=values.reduce((a,b)=>a+b,0)/values.length;
     const keeperAverage=keeperExtra.filter(v=>v>0).length?keeperExtra.reduce((a,b)=>a+b,0)/keeperExtra.filter(v=>v>0).length:0;
@@ -2512,7 +2512,7 @@ const keeperStorageKey='parkhout_keeper_assessments_v1';
 function createKeeperDashboardRow(data){
  const row=document.createElement('tr');Object.assign(row.dataset,data);
  row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
- row.querySelector('.name').textContent=(data.name||'Onbekende keeper')+' · Keeperbeoordeling';row.children[1].textContent=data.team||'—';row.children[2].textContent=data.visitDate?new Date(data.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';row.children[3].textContent=(Number(data.average)||0).toFixed(2).replace('.',',')+' / 4';row.querySelector('.score-main').innerHTML=scoreMeterMarkup(data.final,true);row.children[5].textContent=data.advice||'Geen advies scout ingevuld';row.querySelector('.pill').textContent=data.status||'Beoordeeld';row.querySelector('.pill').className='pill '+(Number(data.final)>=3?'talent':Number(data.final)===2?'potential':'stage');
+ row.querySelector('.name').textContent=(data.name||'Onbekende keeper')+' · Keeperbeoordeling';row.children[1].textContent=data.team||'—';row.children[2].textContent=data.visitDate?new Date(data.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';row.children[3].innerHTML=scoreMeterMarkup(data.average,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(data.final,true);row.children[5].textContent=data.advice||'Geen advies scout ingevuld';row.querySelector('.pill').textContent=data.status||'Beoordeeld';row.querySelector('.pill').className='pill '+(Number(data.final)>=3?'talent':Number(data.final)===2?'potential':'stage');
  row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));return row;
 }
 function addKeeperSubmissionRow(data){
@@ -2559,7 +2559,7 @@ document.getElementById('newKeeperForm').addEventListener('submit',async functio
   const row=document.createElement('tr');
   Object.assign(row.dataset,{databaseId:record.id,visitDate,createdAt:new Date().toISOString(),season,type:'Keeper',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout,name,position:'Keeper',...scores,average:average.toFixed(2),final,status,headAdvice:'',weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',follow,bio,notes});
   row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
-  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[2].textContent=new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL');row.children[3].textContent=average.toFixed(2).replace('.',',')+' / 4';row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
+  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[2].textContent=new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL');row.children[3].innerHTML=scoreMeterMarkup(average,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
   const tbody=document.getElementById('rows');tbody.prepend(row);row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));
   persistKeeperAssessment(row);addKeeperSubmissionRow(row.dataset);
   row.hidden=false;row.style.display='';document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));form.reset();closeKeeperForm();showDetail(row);
@@ -2668,7 +2668,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  row.dataset.databaseId=assessmentId||'';
  Object.assign(row.dataset,{visitDate,season,type:'Speler',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',bio:f.get('bio')||'',notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td>'+new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL')+'</td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
- row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].textContent=avg.toFixed(1).replace('.',',')+' / 4';row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;
+ row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].innerHTML=scoreMeterMarkup(avg,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;
  row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
  const tbody=document.getElementById('rows');tbody.prepend(row);
  row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');
@@ -4439,7 +4439,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     row.querySelector('.name').textContent=name+' · Speler';
     row.cells[1].textContent=team||'—';
     row.cells[2].textContent=date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—';
-    row.cells[3].textContent=avg.toFixed(1).replace('.',',')+' / 4';
+    row.cells[3].innerHTML=scoreMeterMarkup(avg,true);
     row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);
     row.cells[5].textContent=row.dataset.advice;
     row.querySelector('.pill').textContent=status;
