@@ -5222,6 +5222,23 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    $('performanceEditor').querySelectorAll('input,select,textarea,button').forEach(control=>{control.disabled=true;});
    const saveButton=$('performanceSave');if(saveButton)saveButton.hidden=true;
    const saveStatus=$('perfSaveStatus');if(saveStatus)saveStatus.hidden=true;
+  }else{
+   // In Nog te beoordelen staat de talentstatus soms in een resterend native Details-blok.
+   // Zoek op de inhoud van de talentkeuzelijst, niet op een fragiele labeltekst.
+   $('performanceEditor').querySelectorAll('details').forEach(section=>{
+    const selects=[...section.querySelectorAll('select')];
+    const isTalentChoice=selects.some(select=>{
+     const options=[...select.options].map(option=>option.textContent.trim().toLowerCase());
+     return options.includes('speelt op niveau')&&options.includes('speler met potentie')&&options.includes('talent');
+    });
+    if(isTalentChoice){
+     let summary=section.querySelector(':scope > summary');
+     if(!summary){summary=document.createElement('summary');section.prepend(summary);}
+     summary.textContent='Talentstatus trainer';
+     section.classList.add('performance-accordion','performance-accordion-talent-select','performance-talent-choice-tile');
+     summary.classList.add('performance-talent-choice-label');
+    }
+   });
   }
   $('performanceEditor').scrollIntoView({behavior:'smooth',block:'start'});
   // Kleine plus/min-knoppen bij iedere schuifregelaar in het beoordelingsformulier.
