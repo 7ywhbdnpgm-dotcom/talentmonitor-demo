@@ -2228,7 +2228,8 @@ const empty=document.getElementById('playerDetailEmpty');
 
   // Alleen de Head Scout krijgt een inklapbare bediening voor de vijf scores.
   const radarHost=svg.closest('.pc-radar-block');
-  if(radarHost&&!radarHost.querySelector('.radar-mobile-controls')&&!radarHost.querySelector('.radar-edit-toggle')){
+  if(radarHost&&!radarHost.querySelector('.radar-edit-toggle')){
+   const staleControls=radarHost.querySelector('.radar-mobile-controls');if(staleControls)staleControls.remove();
    const toggle=document.createElement('button');
    toggle.type='button';toggle.className='radar-edit-toggle';
    toggle.innerHTML='<span aria-hidden="true">＋</span> Scores aanpassen';
