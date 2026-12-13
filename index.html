@@ -4960,6 +4960,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
 (function(){
  const metrics=document.getElementById('selectedPlayerMetrics');
  const history=document.getElementById('playerHistory');
+ const overview=document.getElementById('assessmentOverview');
  const radarSource=document.querySelector('#playerCard .pc-radar-block');
  const scoreMount=document.getElementById('devScoreMount');
  const radarMount=document.getElementById('devRadarMount');
@@ -4970,8 +4971,9 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const historyHome=document.createComment('playerHistory original position');
  metrics.parentNode.insertBefore(metricHome,metrics);
  history.parentNode.insertBefore(historyHome,history);
- let radarClone=null;
+ let overviewHome=null,radarClone=null;
  function restore(){
+  if(overviewHome&&overviewHome.parentNode&&overview&&overview.parentNode!==overviewHome.parentNode)overviewHome.parentNode.insertBefore(overview,overviewHome.nextSibling);
   if(metricHome.parentNode)metricHome.parentNode.insertBefore(metrics,metricHome.nextSibling);
   if(historyHome.parentNode)historyHome.parentNode.insertBefore(history,historyHome.nextSibling);
   if(radarClone){radarClone.remove();radarClone=null;}
@@ -4985,6 +4987,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function mount(){
   if(document.body.dataset.activePage!=='development'){restore();return;}
   if(!dossier.dataset.playerId&&!dossier.dataset.season)return;
+  const liveOverview=document.getElementById('assessmentOverview');
+  const primaryGrid=dossier.querySelector('.dev-primary-grid');
+  if(liveOverview&&primaryGrid){
+   if(!overviewHome){overviewHome=document.createComment('assessmentOverview original position');liveOverview.parentNode.insertBefore(overviewHome,liveOverview);}
+   if(liveOverview.parentElement!==dossier||liveOverview.nextElementSibling!==primaryGrid)dossier.insertBefore(liveOverview,primaryGrid);
+  }
   scoreMount.append(metrics);
   metrics.hidden=false;
   if(radarSource){
@@ -4996,11 +5004,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    radarMount.append(radarClone);
   }
   addAccordion('Ontwikkeling door de jaren heen',history,'history');
-  const sections=[
-   ['Deelname Talentmonitor','developmentInclusionControl'],
-   ['Advies hoofdscout',null],
-   ['Ontwikkelpunten & doelstellingen','devPointsSection']
-  ];
   const inclusion=document.getElementById('developmentInclusionControl');
   if(inclusion)addAccordion('Deelname Talentmonitor',inclusion);
   const advice=dossier.querySelector('#devHeadAdvice')?.parentElement;
@@ -5009,12 +5012,15 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(points){points.id='devPointsSection';addAccordion('Ontwikkelpunten & doelstellingen',points);}
  }
  document.addEventListener('click',event=>{
-  if(event.target.closest('#rows tr[data-name]'))setTimeout(mount,160);
+  if(event.target.closest('#rows tr[data-name]'))setTimeout(mount,220);
  });
- document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,100));
- const observer=new MutationObserver(()=>{if(document.body.dataset.activePage!=='development')restore();});
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,140));
+ const observer=new MutationObserver(()=>{
+  if(document.body.dataset.activePage!=='development')restore();
+  else if(document.getElementById('assessmentOverview')&&dossier.dataset.playerId)setTimeout(mount,80);
+ });
  observer.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
- window.addEventListener('parkyscout:development-player-selected',()=>setTimeout(mount,180));
+ window.addEventListener('parkyscout:development-player-selected',()=>setTimeout(mount,220));
 })();
 </script><script id="talent-recognition-live-data">
 (function(){
@@ -5935,5 +5941,68 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
 <style id="parkyscout-hide-duplicate-score-indicators">
 /* De vijf losse scores en totaalsamenvatting staan al in Totaaloverzicht Beoordeling. Verberg alleen de dubbele oude weergave; onderliggende gegevens/IDs blijven behouden. */
 #selectedPlayerMetrics{display:none!important}
+</style>
+
+<style id="parkyscout-development-compact-total-overview">
+/* Toon hetzelfde complete beoordelingsblok in het geopende Talentmonitor-dossier. */
+body[data-active-page="development"] #developmentDossier #assessmentOverview{
+ width:auto;max-width:none;margin:0 0 13px!important;padding:0 0 10px!important;
+ border-radius:15px!important;box-shadow:0 5px 16px rgba(8,38,83,.06)!important
+}
+body[data-active-page="development"] #developmentDossier .dev-primary-grid{display:none!important}
+@media(max-width:680px){
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-header{padding:13px 15px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-header h3{font-size:19px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-header p{font-size:11px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-meta{
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0!important;
+  margin:8px 9px 10px!important;padding:6px 2px!important
+ }
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-meta-item{
+  min-width:0!important;padding:4px 4px!important;border-right:1px solid #cbd8e8!important;border-bottom:0!important
+ }
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-meta-item:nth-child(2n){border-right:1px solid #cbd8e8!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-meta-item:last-child{grid-column:auto!important;border:0!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-meta small{font-size:8px!important;letter-spacing:0!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-meta strong{font-size:11px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-scores{
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:7px!important;margin:0 9px 10px!important
+ }
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-score{grid-column:span 2!important;padding:8px 7px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-score:nth-child(4),
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-score:nth-child(5){grid-column:span 3!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-score-head{align-items:center!important;gap:3px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-score-name{font-size:10px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-score-value{font-size:14px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-score-percent{font-size:9px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-track{height:7px!important;margin-top:6px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-summary{
+  grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr)!important;gap:7px!important;
+  margin:0 9px 10px!important;padding:8px!important
+ }
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-total{min-width:0!important;padding:9px 8px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-total small{font-size:9px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-total strong{font-size:clamp(27px,7vw,36px)!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-total span{font-size:9px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-comparisons{min-width:0!important;padding:1px!important;gap:5px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-comparison{
+  grid-template-columns:minmax(0,1fr) auto!important;gap:3px!important;padding:4px 0!important
+ }
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-comparison b{font-size:9px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-comparison strong{font-size:12px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-comparison em{font-size:9px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-mini-track{grid-column:1/-1!important;height:6px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-advice{align-items:flex-start!important;flex-direction:column!important;gap:3px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-advice span{font-size:9px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-advice strong{font-size:13px!important;padding:4px 8px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-info{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:0 9px!important;gap:6px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-info-card{padding:8px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-info-card h4{font-size:9px!important;margin-bottom:4px!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-info-card p{font-size:11px!important;line-height:1.3!important}
+}
+@media(max-width:380px){
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-score-head{flex-direction:column!important;align-items:flex-start!important}
+ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-score-percent{text-align:left!important}
+}
 </style>
 </body></html>
