@@ -5203,7 +5203,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    });
    // Alle overige invoertegels krijgen ook een Klaar-knop met directe tussentijdse opslag.
    editor.querySelectorAll('.performance-accordion').forEach(section=>{
-    if(section===scoreBox||section.querySelector('.performance-step-done'))return;
+    if(section===scoreBox||section.querySelector('.performance-step-done,[data-dev-done],#perfWeaponsDone'))return;
     const doneButton=document.createElement('button');doneButton.type='button';doneButton.className='performance-step-done';doneButton.textContent='Klaar';
     doneButton.addEventListener('click',async()=>{
      if(doneButton.disabled)return;doneButton.disabled=true;doneButton.textContent='Opslaan…';
