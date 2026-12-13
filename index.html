@@ -5021,7 +5021,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function fillTeams(){let o=teams.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');$('performanceTeamFilter').innerHTML='<option value="">Selecteer team</option>'+o;$('performanceAssignTeam').innerHTML=o}
  async function loadAssignments(){let a=await c().from('team_trainer_assignments').select('id,team_id,user_id,season').eq('season',season());if(a.error)throw a.error;assignments=a.data||[];let names=Object.fromEntries(profiles.map(p=>[p.id,p.display_name||'Trainer']));$('performanceAssignments').innerHTML=assignments.map(a=>'<div class="performance-notice">'+esc(teamName(a.team_id))+' · '+esc(names[a.user_id]||'Trainer')+'</div>').join('')||'<div class="performance-empty">Nog geen trainers gekoppeld.</div>'}
  async function loadPlayers(){let id=$('performanceTeamFilter').value;players=[];assessments=[];if(!id){render();return}
-  let a=await Promise.all([c().from('players').select('id,full_name,team_id,position,season,active,performance_status').eq('team_id',id).eq('season',season()).eq('active',true).order('full_name'),c().from('trainer_performance_assessments').select('*').eq('team_id',id).eq('season',season()).order('created_at',{ascending:false})]);
+  let a=await Promise.all([c().from('players').select('id,full_name,team_id,position,season,active,performance_status').eq('team_id',id).eq('season',season()).eq('active',true).is('archived_at',null).order('full_name'),c().from('trainer_performance_assessments').select('*').eq('team_id',id).eq('season',season()).order('created_at',{ascending:false})]);
   if(a[0].error)throw a[0].error;if(a[1].error)throw a[1].error;players=a[0].data||[];assessments=a[1].data||[];render()
  }
  const latest=p=>{
@@ -5589,4 +5589,129 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
  border-bottom-right-radius:0!important;
 }
 </style>
+
+<style id="parkyscout-player-archive-style">
+#parkyscoutArchivePanel{margin:18px 0;padding:15px 17px;border:1px solid #d5dfec;border-left:6px solid #a91f32;border-radius:14px;background:#f7f9fc;color:#17365f}
+#parkyscoutArchivePanel>summary{cursor:pointer;font-weight:850;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#parkyscoutArchivePanel>summary::-webkit-details-marker{display:none}
+#parkyscoutArchivePanel>summary:after{content:"＋";font-size:22px;color:#a91f32}
+#parkyscoutArchivePanel[open]>summary:after{content:"−"}
+#parkyscoutArchivedPlayersList{display:grid;gap:9px;margin-top:14px}
+.parkyscout-archived-player{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #dce5ef;border-radius:10px;background:#fff}
+.parkyscout-archived-player small{display:block;color:#64748b;margin-top:3px}
+.parkyscout-restore-player,.parkyscout-archive-action button{border:0;border-radius:9px;padding:10px 13px;background:#123b70;color:#fff;font-weight:800;cursor:pointer}
+.parkyscout-archive-action{margin:14px 0;padding:12px;border:1px solid #f0c7cd;border-left:5px solid #a91f32;border-radius:11px;background:#fff8f8}
+.parkyscout-archive-action p{margin:0 0 9px;color:#52647d;font-size:12px}
+.parkyscout-archive-action button{background:#a91f32}
+@media(max-width:600px){.parkyscout-archived-player{align-items:flex-start;flex-direction:column}.parkyscout-restore-player{width:100%}}
+</style>
+<script id="parkyscout-player-archive">
+(function(){
+ const client=()=>window.parkyscoutSupabase;
+ const isHeadScout=()=>document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';
+ let selectedRow=null, archiveBusy=false;
+ const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function ensureArchivePanel(){
+  if(!isHeadScout())return null;
+  let panel=document.getElementById('parkyscoutArchivePanel');
+  if(panel)return panel;
+  const note=document.querySelector('#homeScreen .home-admin-note');
+  if(!note)return null;
+  panel=document.createElement('details');panel.id='parkyscoutArchivePanel';
+  panel.innerHTML='<summary>Verborgen prullenbak spelers <span id="parkyscoutArchiveCount">0</span></summary><p>Gearchiveerde spelers zijn niet zichtbaar in de gewone overzichten. Hun beoordelingen en ontwikkelhistorie blijven bewaard.</p><div id="parkyscoutArchivedPlayersList"><p>Prullenbak wordt geladen…</p></div>';
+  note.insertAdjacentElement('afterend',panel);
+  return panel;
+ }
+ async function loadArchivedPlayers(){
+  if(!isHeadScout()||!client())return;
+  const panel=ensureArchivePanel();if(!panel)return;
+  const host=panel.querySelector('#parkyscoutArchivedPlayersList');
+  const {data:players,error}=await client().from('players')
+   .select('id,full_name,season,team_id,archived_at')
+   .not('archived_at','is',null).order('archived_at',{ascending:false});
+  if(error){host.textContent='Prullenbak kon niet worden geladen: '+error.message;return;}
+  const teamIds=[...new Set((players||[]).map(p=>p.team_id).filter(Boolean))];
+  let teams={};
+  if(teamIds.length){
+   const t=await client().from('teams').select('id,name').in('id',teamIds);
+   if(t.error){host.textContent='Teamgegevens konden niet worden geladen: '+t.error.message;return;}
+   (t.data||[]).forEach(x=>teams[x.id]=x.name);
+  }
+  const count=panel.querySelector('#parkyscoutArchiveCount');
+  if(count)count.textContent=String((players||[]).length);
+  host.replaceChildren();
+  if(!players?.length){const empty=document.createElement('p');empty.textContent='De prullenbak is leeg.';host.appendChild(empty);return;}
+  players.forEach(player=>{
+   const item=document.createElement('div');item.className='parkyscout-archived-player';
+   const info=document.createElement('div');
+   const name=document.createElement('strong');name.textContent=player.full_name;info.appendChild(name);
+   const meta=document.createElement('small');meta.textContent=(teams[player.team_id]||'Team onbekend')+' · '+player.season+' · Gearchiveerd '+new Date(player.archived_at).toLocaleDateString('nl-NL');info.appendChild(meta);
+   const restore=document.createElement('button');restore.type='button';restore.className='parkyscout-restore-player';restore.textContent='Terugzetten';
+   restore.addEventListener('click',async()=>{
+    if(!confirm('Wil je '+player.full_name+' terugzetten naar de normale overzichten?'))return;
+    restore.disabled=true;restore.textContent='Bezig…';
+    const result=await client().from('players').update({archived_at:null,archived_by:null}).eq('id',player.id).select('id').single();
+    if(result.error){alert('Terugzetten is niet gelukt: '+result.error.message);restore.disabled=false;restore.textContent='Terugzetten';return;}
+    window.location.reload();
+   });
+   item.append(info,restore);host.appendChild(item);
+  });
+ }
+ async function resolvePlayerId(row){
+  if(row.dataset.playerId)return row.dataset.playerId;
+  const name=row.dataset.name||'',teamName=row.dataset.team||'',season=row.dataset.season||'';
+  const team=await client().from('teams').select('id').eq('name',teamName).eq('season',season).maybeSingle();
+  if(team.error)throw team.error;
+  if(!team.data?.id)throw new Error('Het team kon niet eenduidig worden gekoppeld.');
+  const player=await client().from('players').select('id').eq('full_name',name).eq('team_id',team.data.id).eq('season',season).maybeSingle();
+  if(player.error)throw player.error;
+  if(!player.data?.id)throw new Error('Deze speler heeft geen gekoppeld spelersrecord. Er is niets gewijzigd.');
+  return player.data.id;
+ }
+ async function archiveSelectedPlayer(){
+  if(!isHeadScout()||!selectedRow||archiveBusy)return;
+  const row=selectedRow,name=row.dataset.name||'deze speler';
+  if(!confirm('Speler '+name+' verplaatsen naar de verborgen prullenbak?\n\nAlle beoordelingen en ontwikkelgegevens blijven bewaard. De speler verdwijnt uit de normale overzichten.'))return;
+  archiveBusy=true;
+  const button=document.querySelector('#parkyscoutPlayerArchiveAction button');
+  if(button){button.disabled=true;button.textContent='Bezig met archiveren…';}
+  try{
+   const playerId=await resolvePlayerId(row);
+   const {error}=await client().from('players').update({archived_at:new Date().toISOString(),archived_by:document.body.dataset.authUserId}).eq('id',playerId).is('archived_at',null).select('id').single();
+   if(error)throw error;
+   alert(name+' staat nu in de verborgen prullenbak. De beoordelingen zijn bewaard.');
+   window.location.reload();
+  }catch(error){
+   alert('Archiveren is niet gelukt: '+(error.message||'Onbekende fout'));
+   if(button){button.disabled=false;button.textContent='Verplaats speler naar prullenbak';}
+  }finally{archiveBusy=false;}
+ }
+ function showArchiveAction(row){
+  const host=document.querySelector('.player-detail-host');
+  if(!host)return;
+  let bar=document.getElementById('parkyscoutPlayerArchiveAction');
+  if(!bar){bar=document.createElement('div');bar.id='parkyscoutPlayerArchiveAction';bar.className='parkyscout-archive-action';}
+  if(!isHeadScout()||!row||!['Speler','Keeper'].includes(row.dataset.type)){
+   bar.remove();selectedRow=null;return;
+  }
+  selectedRow=row;
+  bar.replaceChildren();
+  const text=document.createElement('p');text.textContent='Speler uit de normale overzichten halen? De volledige historie blijft bewaard.';
+  const button=document.createElement('button');button.type='button';button.textContent='Verplaats speler naar prullenbak';button.addEventListener('click',archiveSelectedPlayer);
+  bar.append(text,button);
+  host.appendChild(bar);
+ }
+ const originalShowDetail=window.showDetail;
+ if(typeof originalShowDetail==='function'){
+  window.showDetail=function(row){
+   const result=originalShowDetail.apply(this,arguments);
+   showArchiveAction(row);
+   return result;
+  };
+ }
+ window.addEventListener('parkyscout:authenticated',loadArchivedPlayers);
+ if(isHeadScout())loadArchivedPlayers();
+})();
+</script>
+
 </body></html>
