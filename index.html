@@ -5171,18 +5171,20 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    orderedSteps.forEach(step=>editor.insertBefore(step,finalSaveAnchor||null));
    // Vervang ieder achtergebleven standaardlabel Details in het beoordelingsformulier.
    // De keuzelijst met talentstatussen hoort altijd in de tegel Talentstatus speler.
+   // Geen enkel native details-blok mag met de browsertekst 'Details' zichtbaar blijven.
    editor.querySelectorAll('details').forEach(section=>{
-    const summary=section.querySelector(':scope > summary');
-    const hasTalentSelect=!!section.querySelector('#perfTalent');
-    const hasTalentOptions=[...section.querySelectorAll('option')].some(option=>option.textContent.includes('Huidige niveau is te hoog'));
-    if(summary&&summary.textContent.trim().toLowerCase()==='details'&&(hasTalentSelect||hasTalentOptions)){
-     summary.textContent='Talentstatus speler';
-     section.classList.add('performance-accordion','performance-accordion-talent-select','performance-talent-choice-tile');
-     summary.classList.add('performance-talent-choice-label');
-    }else if(summary&&summary.textContent.trim().toLowerCase()==='details'){
-     summary.textContent='Talentstatus speler';
-     section.classList.add('performance-accordion','performance-accordion-talent-select','performance-talent-choice-tile');
-     summary.classList.add('performance-talent-choice-label');
+    let summary=section.querySelector(':scope > summary');
+    if(!summary){summary=document.createElement('summary');section.prepend(summary);}
+    const current=(summary.textContent||'').trim().toLowerCase();
+    if(!current||current==='details'){
+     const heading=section.querySelector('h4');
+     const label=section.classList.contains('performance-accordion-weapons')?'Wapens / voetbalkwaliteiten':
+      section.classList.contains('performance-accordion-growth')?'Ontwikkelbaarheid en groei':
+      section.classList.contains('performance-accordion-development')?'Ontwikkelpunten · Speler':
+      section.classList.contains('performance-accordion-notes')?'Toelichting trainer':
+      section.querySelector('#perfTalent')?'Talentstatus speler':
+      heading?.textContent?.trim()||'Overige invoervelden';
+     summary.textContent=label;
     }
    });
    // Vaste startvolgorde bij ELKE opening, ook bij eerder opgeslagen beoordelingen:
@@ -5388,7 +5390,13 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
     if(labels.length)dev[cat]=labels;devProgress[cat]={};
     g.querySelectorAll('[data-dev-progress]').forEach(inp=>devProgress[cat][inp.dataset.devLabel]=Number(inp.value));
    });
-   const payload={player_id:p.id,team_id:p.team_id,season:season(),trainer_id:editing?.trainer_id||document.body.dataset.authUserId,...scores,weapons:[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value),development_points:dev,development_progress:devProgress,developable:$('perfDevelop').value,biological_growth:$('perfGrowth').value,playing_line:$('perfLine').value,specific_position:$('perfPosition').value.trim(),talent_status:$('perfTalent').value,notes:$('perfNotes').value.trim(),updated_at:new Date().toISOString()};
+   const fieldValue=id=>{const value=$(id)?.value?.trim()??'';return value&&value!=='-'?value:null;};
+   if(!partial){
+    const required=[['perfLine','Positie'],['perfPosition','Specifieke positie'],['perfDevelop','Ontwikkelbaarheid'],['perfGrowth','Biologische groei'],['perfTalent','Talentstatus speler']];
+    const missing=required.filter(([id])=>!fieldValue(id));
+    if(missing.length)throw new Error('Vul eerst in: '+missing.map(([,label])=>label).join(', ')+'.');
+   }
+   const payload={player_id:p.id,team_id:p.team_id,season:season(),trainer_id:editing?.trainer_id||document.body.dataset.authUserId,...scores,weapons:[...$('performanceEditor').querySelectorAll('[data-perf-weapon]:checked')].map(x=>x.value),development_points:dev,development_progress:devProgress,developable:fieldValue('perfDevelop'),biological_growth:fieldValue('perfGrowth'),playing_line:fieldValue('perfLine'),specific_position:fieldValue('perfPosition'),talent_status:fieldValue('perfTalent'),notes:$('perfNotes').value.trim(),updated_at:new Date().toISOString()};
    const result=editing?await c().from('trainer_performance_assessments').update(payload).eq('id',editing.id).select().single():await c().from('trainer_performance_assessments').insert(payload).select().single();
    if(result.error)throw result.error;if(!result.data)throw new Error('De database heeft geen opgeslagen beoordeling teruggegeven.');
    if(!partial)for(const key of [...scoreKeys,'total_score'])if(Math.abs(Number(result.data[key])-Number(payload[key]))>0.001)throw new Error('Controle mislukt bij '+key+': de databasewaarde wijkt af van de ingevoerde score.');
@@ -5409,8 +5417,8 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
  // Eén open veld tegelijk op de hele Performance-pagina; ook tussen verschillende spelers.
  document.addEventListener('toggle',e=>{
   const opened=e.target;
-  if(!(opened instanceof HTMLDetailsElement)||!opened.open||!opened.closest('#performancePage'))return;
-  document.querySelectorAll('#performancePage details[open]').forEach(other=>{if(other!==opened)other.open=false;});
+  if(!(opened instanceof HTMLDetailsElement)||!opened.open||!opened.matches('#performanceEditor .performance-accordion'))return;
+  document.querySelectorAll('#performanceEditor .performance-accordion[open]').forEach(other=>{if(other!==opened)other.open=false;});
  },true);
 
  $('performanceAddPlayer')?.addEventListener('click',()=>{let box=$('performanceAddForm');if(box.hidden){let opts=players.slice().sort((a,b)=>(a.full_name||'').localeCompare(b.full_name||'')).map(p=>'<option value="'+p.id+'">'+esc(p.full_name)+'</option>').join('');box.hidden=false;box.innerHTML='<h3>Selecteer een bestaande speler</h3><p>Kies de naam van de speler uit de lijst van het geselecteerde team. Daarna opent het beoordelingsformulier.</p><label class="performance-field">Naam speler<select id="perfChoosePlayer"><option value="">Selecteer naam</option>'+opts+'</select></label><button id="perfOpenChosenPlayer" class="performance-button" type="button">Open beoordelingsformulier</button> <button id="perfCancelChoosePlayer" class="performance-button secondary" type="button">Annuleren</button><div id="perfChooseMessage" class="performance-notice"></div>';$('perfCancelChoosePlayer').onclick=()=>box.hidden=true;$('perfOpenChosenPlayer').onclick=()=>{let id=$('perfChoosePlayer').value;if(!id){$('perfChooseMessage').textContent='Selecteer eerst een spelernaam.';return}box.hidden=true;openPlayer(id)}}else box.hidden=true});
