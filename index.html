@@ -1101,7 +1101,29 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 }
 #performanceEditor .performance-accordion-scores .performance-step-done{margin-top:12px!important}
 </style>
-</head>
+<style id="performance-growth-order-style">
+#performanceEditor details.performance-accordion-growth-choice{
+ display:block!important;width:100%!important;margin:0 0 10px!important;
+ border:1px solid #d9e3ef!important;border-radius:16px!important;
+ background:#f1f5fa!important;overflow:hidden!important;
+}
+#performanceEditor details.performance-accordion-growth-choice>summary{
+ min-height:62px!important;padding:16px!important;
+ border:0!important;border-radius:15px!important;
+ background:#f1f5fa!important;color:#1b365d!important;
+ font-size:17px!important;font-weight:850!important;
+}
+#performanceEditor details.performance-accordion-growth-choice>summary:after{
+ content:"＋"!important;color:#c83242!important;font-size:25px!important;font-weight:900!important;
+}
+#performanceEditor details.performance-accordion-growth-choice[open]>summary:after{content:"−"!important}
+#performanceEditor details.performance-accordion-growth-choice[open]>summary{border-radius:15px 15px 0 0!important}
+#performanceEditor .performance-details-choice-label{
+ min-height:62px!important;padding:16px!important;border:1px solid #d9e3ef!important;
+ border-radius:16px!important;background:#f1f5fa!important;color:#1b365d!important;
+ font-size:17px!important;font-weight:850!important;
+}
+</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -5095,6 +5117,21 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     positionSection.remove();
    }
    const talentAccordion=makeSelectionAccordion(talentSection,'performance-accordion-talent-select',!!($('perfTalent')?.value&&$('perfTalent').value!=='-'));
+   // Ontwikkelbaarheid en groei direct na specifieke positie tonen als dezelfde uitklapknop.
+   const growthAccordion=editor.querySelector('.performance-accordion-growth');
+   if(growthAccordion&&specificPositionAccordion){
+    growthAccordion.classList.add('performance-accordion-growth-choice');
+    const growthSummary=growthAccordion.querySelector(':scope > summary');
+    if(growthSummary)growthSummary.textContent='Ontwikkelbaarheid en groei';
+    specificPositionAccordion.insertAdjacentElement('afterend',growthAccordion);
+   }
+   // Een achtergebleven standaardlabel Details krijgt dezelfde herkenbare tegelstijl.
+   editor.querySelectorAll('details > summary').forEach(summary=>{
+    if(summary.textContent.trim().toLowerCase()==='details'){
+     summary.textContent='Beoordelingsdetails';
+     summary.classList.add('performance-details-choice-label');
+    }
+   });
    const lineComplete=!!($('perfLine')?.value&&$('perfLine').value!=='-');
    const specificComplete=!!$('perfPosition')?.value;
    if(lineAccordion)lineAccordion.open=!lineComplete;
