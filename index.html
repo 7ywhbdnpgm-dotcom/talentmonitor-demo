@@ -1645,7 +1645,7 @@ function closeAssessmentDossier(){
   if(!overview){overview=document.createElement('section');overview.id='assessmentOverview';overview.setAttribute('aria-label','Totaaloverzicht beoordeling');}
   const safe=value=>String(value??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const numeric=value=>{const n=parseFloat(String(value??'').replace(',','.'));return Number.isFinite(n)?Math.max(0,Math.min(4,n)):0;};
-  const fmt=value=>numeric(value).toFixed(1).replace('.',',');
+  const fmt=value=>numeric(value).toFixed(1).replace('.',',');\n  const fmtAverage=value=>{const n=parseFloat(String(value??'').replace(',','.'));return Number.isFinite(n)?n.toFixed(2).replace('.',','):'—';};
   const percent=value=>Math.round(numeric(value)/4*100);
   const scoreTone=value=>numeric(value)>=2.8?'green':numeric(value)>=2?'orange':'red';
   const dateValue=d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
