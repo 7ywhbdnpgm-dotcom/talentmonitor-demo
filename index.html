@@ -2262,12 +2262,33 @@ const empty=document.getElementById('playerDetailEmpty');
     };
     line.append(label,value,makeButton(-1,'−'),makeButton(1,'+'));controls.appendChild(line);
    });
+   // Hoofdscout opent de scorebediening als duidelijke pop-up vanuit het indicatorenoverzicht.
+   toggle.innerHTML='<span aria-hidden="true">✎</span> Indicatoren aanpassen';
+   toggle.setAttribute('aria-label','Open indicatoren aanpassen');
+   const overlay=document.createElement('div');
+   overlay.className='parkyscout-indicator-modal';
+   overlay.setAttribute('role','dialog');
+   overlay.setAttribute('aria-modal','true');
+   overlay.setAttribute('aria-label','Indicatoren aanpassen als hoofdscout');
+   overlay.style.cssText='position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,40,.72);box-sizing:border-box;';
+   const panel=document.createElement('div');
+   panel.style.cssText='width:min(100%,520px);max-height:85vh;overflow:auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;';
+   const heading=document.createElement('div');
+   heading.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;';
+   const title=document.createElement('strong');title.textContent='Indicatoren aanpassen';title.style.cssText='font-size:20px;color:#102f5c;';
+   const close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','Sluiten');close.style.cssText='width:42px;height:42px;border:0;border-radius:50%;background:#edf2f8;color:#102f5c;font-size:20px;font-weight:900;';
+   heading.append(title,close);
+   const intro=document.createElement('p');intro.textContent='Pas per onderdeel de score aan in stappen van 0,2. De wijzigingen worden direct opgeslagen en het indicatorenoverzicht bovenaan wordt meteen bijgewerkt.';intro.style.cssText='margin:0 0 14px;color:#5d6e85;font-size:14px;line-height:1.45;';
+   const footer=document.createElement('div');footer.style.cssText='display:flex;justify-content:flex-end;margin-top:14px;';
+   const done=document.createElement('button');done.type='button';done.textContent='Gereed';done.style.cssText='min-height:46px;padding:0 22px;border:0;border-radius:12px;background:#123b70;color:#fff;font-size:15px;font-weight:850;';
+   footer.append(done);panel.append(heading,intro,controls,footer);overlay.append(panel);document.body.append(overlay);
+   const closeModal=()=>{overlay.style.display='none';controls.hidden=true;radarHost.appendChild(controls);toggle.setAttribute('aria-expanded','false');};
+   close.addEventListener('click',closeModal);done.addEventListener('click',closeModal);
+   overlay.addEventListener('click',event=>{if(event.target===overlay)closeModal();});
    toggle.addEventListener('click',()=>{
-    const opening=controls.hidden;controls.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));
-    toggle.querySelector('span').textContent=opening?'−':'＋';
-    toggle.lastChild.textContent=opening?' Scores verbergen':' Scores aanpassen';
+    controls.hidden=false;overlay.style.display='flex';toggle.setAttribute('aria-expanded','true');
    });
-   svg.insertAdjacentElement('afterend',toggle);toggle.insertAdjacentElement('afterend',controls);
+   svg.insertAdjacentElement('afterend',toggle);
   }
  }
  const labels=document.getElementById('pcRadarValues');
@@ -6041,5 +6062,11 @@ body[data-active-page="development"] #playerCard{display:none!important}
 #devPsCardMount .pscard-heading{font-size:clamp(22px,6vw,36px)!important}
 #devPsCardMount .pscard-emblem img{max-width:100%;height:auto}
 @media(max-width:650px){#devPsCardMount{margin-top:12px}#devPsCardMount .pc-shield-column{padding:10px!important}}
+</style>
+<style id="parkyscout-indicator-modal-style">
+.parkyscout-indicator-modal button{cursor:pointer;touch-action:manipulation}
+.parkyscout-indicator-modal .radar-mobile-controls{display:grid!important;gap:9px!important;margin:12px 0!important}
+.parkyscout-indicator-modal .radar-mobile-controls[hidden]{display:none!important}
+@media(max-width:650px){.parkyscout-indicator-modal>div{padding:16px!important}.parkyscout-indicator-modal .radar-mobile-controls>div{grid-template-columns:minmax(0,1fr) 48px 42px 42px!important;gap:6px!important}}
 </style>
 </body></html>
