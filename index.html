@@ -1077,6 +1077,30 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 #performanceEditor .performance-weapons-section .performance-dev-group,#performanceEditor .performance-position-section .performance-form-grid{margin:0}
 </style>
 
+<style id="performance-sequential-entry-style">
+#performanceEditor .performance-accordion.performance-accordion-position,
+#performanceEditor .performance-accordion.performance-accordion-specific-position{margin-bottom:10px}
+#performanceEditor .performance-position-select{display:block!important;margin:12px 13px!important}
+#performanceEditor .performance-position-select select{
+ display:block!important;width:100%!important;min-height:60px!important;
+ box-sizing:border-box!important;padding:12px 48px 12px 16px!important;
+ border:2px solid #d9e3ef!important;border-radius:16px!important;
+ background-color:#fff!important;color:#1b365d!important;
+ font-size:17px!important;font-weight:800!important;
+ appearance:none!important;-webkit-appearance:none!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%231b365d' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5-5 5 5M7 14l5 5 5-5'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:right 15px center!important;
+}
+#performanceEditor .performance-step-done{
+ display:block!important;width:calc(100% - 26px)!important;
+ min-height:46px!important;margin:0 13px 13px!important;
+ border:0!important;border-radius:12px!important;
+ background:#c83242!important;color:#fff!important;
+ font-size:15px!important;font-weight:850!important;
+ cursor:pointer!important;
+}
+#performanceEditor .performance-accordion-scores .performance-step-done{margin-top:12px!important}
+</style>
 </head>
 <body>
 
@@ -5049,16 +5073,37 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     section.replaceWith(d);
     return d;
    };
-   const positionAccordion=makeSelectionAccordion(positionSection,'performance-accordion-position',!!($('perfLine')?.value&&$('perfLine').value!=='-'&&$('perfPosition')?.value));
+   // Maak positie en specifieke positie twee afzonderlijke keuzeknoppen.
+   let lineAccordion=null,specificPositionAccordion=null;
+   if(positionSection){
+    const labels=[...positionSection.querySelectorAll('label.performance-field')];
+    const lineLabel=labels.find(label=>label.querySelector('#perfLine'));
+    const specificLabel=labels.find(label=>label.querySelector('#perfPosition'));
+    const addPositionChoice=(label,title,cls,complete)=>{
+     if(!label)return null;
+     label.classList.add('performance-position-select');
+     const d=details(title,cls,complete);
+     d.appendChild(label);
+     editor.insertBefore(d,scoreBox);
+     const done=document.createElement('button');done.type='button';done.className='performance-step-done';done.textContent='Klaar';
+     done.addEventListener('click',()=>{d.open=false;});
+     d.appendChild(done);
+     return d;
+    };
+    lineAccordion=addPositionChoice(lineLabel,'Positie','performance-accordion-position',!!($('perfLine')?.value&&$('perfLine').value!=='-'));
+    specificPositionAccordion=addPositionChoice(specificLabel,'Specifieke positie','performance-accordion-specific-position',!!$('perfPosition')?.value);
+    positionSection.remove();
+   }
    const talentAccordion=makeSelectionAccordion(talentSection,'performance-accordion-talent-select',!!($('perfTalent')?.value&&$('perfTalent').value!=='-'));
-   const closePositionWhenComplete=()=>{
-    if(positionAccordion&&$('perfLine')?.value&&$('perfLine').value!=='-'&&$('perfPosition')?.value)positionAccordion.open=false;
-   };
-   $('perfLine')?.addEventListener('change',closePositionWhenComplete);
-   $('perfPosition')?.addEventListener('change',closePositionWhenComplete);
+   $('perfLine')?.addEventListener('change',()=>{if($('perfLine').value&&$('perfLine').value!=='-'&&lineAccordion)lineAccordion.open=false;});
+   $('perfPosition')?.addEventListener('change',()=>{if($('perfPosition').value&&specificPositionAccordion)specificPositionAccordion.open=false;});
    $('perfTalent')?.addEventListener('change',()=>{
     if(talentAccordion&&$('perfTalent').value&&$('perfTalent').value!=='-')talentAccordion.open=false;
    });
+   // Eén duidelijke Klaar-knop onder de vijf indicatoren.
+   const scoreDone=document.createElement('button');scoreDone.type='button';scoreDone.className='performance-step-done';scoreDone.textContent='Klaar';
+   scoreDone.addEventListener('click',()=>{scoreBox.open=false;});
+   score.appendChild(scoreDone);
    const save=editor.querySelector('#performanceSave');
    if(save){save.textContent='Opslaan en sluiten';save.classList.add('performance-final-save');}
    const status=editor.querySelector('#perfSaveStatus');if(status)status.classList.add('performance-final-status');
