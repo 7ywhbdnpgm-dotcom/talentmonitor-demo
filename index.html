@@ -1035,6 +1035,31 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 }
 </style>
 
+<style id="parkyscout-dynamic-performance-score">
+#performanceEditor .performance-score-field input[type="range"]{
+ -webkit-appearance:none!important;appearance:none!important;
+ width:100%;height:9px;border-radius:20px;margin-top:12px!important;
+ background:linear-gradient(to right,var(--score-color,#f28c28) 0%,var(--score-color,#f28c28) var(--score-fill,75%),#dce4ee var(--score-fill,75%),#dce4ee 100%)!important;
+ accent-color:var(--score-color,#f28c28);outline:none;cursor:pointer;touch-action:pan-y;
+}
+#performanceEditor .performance-score-field input[type="range"]::-webkit-slider-runnable-track{height:9px;border-radius:20px;background:transparent}
+#performanceEditor .performance-score-field input[type="range"]::-webkit-slider-thumb{
+ -webkit-appearance:none;width:23px;height:23px;margin-top:-7px;border-radius:50%;
+ background:var(--score-color,#f28c28);border:3px solid #fff;box-shadow:0 1px 5px #10294d55;
+}
+#performanceEditor .performance-score-field input[type="range"]::-moz-range-track{height:9px;border-radius:20px;background:#dce4ee}
+#performanceEditor .performance-score-field input[type="range"]::-moz-range-progress{height:9px;border-radius:20px;background:var(--score-color,#f28c28)}
+#performanceEditor .performance-score-field input[type="range"]::-moz-range-thumb{
+ width:17px;height:17px;border-radius:50%;background:var(--score-color,#f28c28);
+ border:3px solid #fff;box-shadow:0 1px 5px #10294d55;
+}
+#performanceEditor .performance-score-feedback{
+ display:block;min-height:0;height:0;overflow:hidden;opacity:0;margin-top:0;
+ color:var(--feedback-color,#64748b);font-size:12px;line-height:1.35;font-weight:700;
+ transition:opacity .15s ease,margin .15s ease;
+}
+#performanceEditor .performance-score-feedback.is-visible{height:auto;min-height:16px;opacity:1;margin-top:7px}
+</style>
 </head>
 <body>
 
@@ -4960,7 +4985,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   let p=players.find(x=>x.id===id);if(!p)return;selected=p;editing=latestAssessment(p);let a=editing||{},type=line(p)==='Keeper'?'Keeper':'Speler',saved=a.development_points||{};
   let scores=[['Tactisch','tactical'],['Technisch','technical'],['Fysiek','physical'],['Snelheid','speed'],['Mentaliteit','mentality']];
   const initialAverage=scores.reduce((sum,x)=>sum+Number(a[x[1]]??3),0)/scores.length;
-  const slider=(l,k)=>k==='total_score'?'<div class="performance-score-field performance-total-readonly"><label>'+l+' <output id="out_total_score">'+fmt(initialAverage)+' / 4,0</output></label><div class="performance-total-value" id="performanceTotalValue">'+fmt(initialAverage)+' / 4,0</div><input type="hidden" value="'+initialAverage.toFixed(1)+'" data-score="total_score"></div>':'<div class="performance-score-field"><label>'+l+' <output id="out_'+k+'">'+fmt(a[k]??3)+' / 4,0</output></label><input type="range" min="1" max="4" step="0.2" value="'+(a[k]??3)+'" data-score="'+k+'"></div>';
+  const slider=(l,k)=>k==='total_score'?'<div class="performance-score-field performance-total-readonly"><label>'+l+' <output id="out_total_score">'+fmt(initialAverage)+' / 4,0</output></label><div class="performance-total-value" id="performanceTotalValue">'+fmt(initialAverage)+' / 4,0</div><input type="hidden" value="'+initialAverage.toFixed(1)+'" data-score="total_score"></div>':'<div class="performance-score-field"><label>'+l+' <output id="out_'+k+'">'+fmt(a[k]??3)+' / 4,0</output></label><input type="range" min="1" max="4" step="0.2" value="'+(a[k]??3)+'" data-score="'+k+'"><small class="performance-score-feedback" id="feedback_'+k+'" aria-live="polite"></small></div>';
   $('performanceEditor').hidden=false;
   $('performanceEditor').innerHTML='<div class="performance-player-head"><div><small>SV PARKHOUT · PERFORMANCE</small><h3>'+esc(p.full_name)+'</h3><div class="performance-player-meta">'+esc(teamName(p.team_id))+' · '+esc(p.position||'Positie onbekend')+'</div></div></div><section class="performance-score-section" id="performanceScoreSection"><p class="performance-save-hint">Pas de vijf scores aan. Klik op Scores opslaan om ze te bewaren; ‘Klaar · inklappen’ klapt alleen de velden in.</p><div class="performance-form-grid">'+scores.map(x=>slider(x[0],x[1])).join('')+'</div>'+slider('Totaalscore trainer','total_score')+'</section><h4>Wapens / voetbalkwaliteiten</h4><div class="performance-dev-group" id="perfWeaponsGroup"><div class="performance-dev-selected" id="perfWeaponsSelected">'+((a.weapons||[]).length?(a.weapons||[]).map(x=>'<span>'+esc(x)+'</span>').join(''):'<span class="performance-muted">Nog geen kwaliteiten gekozen</span>')+'</div><div class="performance-choice-grid" id="perfWeaponsOptions" '+((a.weapons||[]).length?'hidden':'')+'>'+['Technisch en balvaardig in kleine ruimtes','Hoge intensiteit','Fysiek sterk','Voetbalslim. Tactisch sterk','Opbouwende kwaliteiten','Goede dribbel','Voetballend vermogen onder druk','Snelheid - acceleratie','Coaching','Effectief in de 16','Goede voorzet / pass','Links en rechtsbenig','Kopsterk','Groot loopvermogen'].map(x=>'<label class="performance-choice"><input type="checkbox" data-perf-weapon value="'+esc(x)+'" '+((a.weapons||[]).includes(x)?'checked':'')+'><span>'+esc(x)+'</span></label>').join('')+'</div><div class="performance-dev-actions"><button type="button" class="performance-button secondary" id="perfWeaponsAdd" '+((a.weapons||[]).length?'':'hidden')+'>Kwaliteiten toevoegen</button><button type="button" class="performance-button" id="perfWeaponsDone" '+((a.weapons||[]).length?'hidden':'')+'>Klaar</button></div></div><h4>Ontwikkelpunten · '+type+'</h4><p>Dezelfde ontwikkelkeuzes als in Ontwikkeling & Talentmonitor.</p>'+devOptions(type,saved,a.development_progress||{})+'<h4>Ontwikkelbaarheid en groei</h4><div class="performance-form-grid"><label class="performance-field">Ontwikkelbaar<select id="perfDevelop"><option value="-" '+(!a.developable||a.developable==='-'?'selected':'')+'>-</option>'+['Ja','Nee','Nog niet te bepalen'].map(x=>'<option value="'+x+'" '+(a.developable===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="performance-field">Biologische groei<select id="perfGrowth"><option value="-" '+(!a.biological_growth||a.biological_growth==='-'?'selected':'')+'>-</option>'+['Vroegrijp','Normaal','Laatrijp'].map(x=>'<option value="'+x+'" '+(a.biological_growth===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="performance-field">Linie<select id="perfLine"><option value="-" '+(!a.playing_line||a.playing_line==='-'?'selected':'')+'>-</option>'+['Keeper','Verdediging','Middenveld','Aanval'].map(x=>'<option value="'+x+'" '+(a.playing_line===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="performance-field">Specifieke positie<select id="perfPosition"><option value="">Kies specifieke positie</option>'+[['CK','Goalkeeper'],['RB','Rechtsback'],['LB','Linksback'],['Wingback','Wingback'],['CV','Centrale verdediger'],['LM','Linkermiddenvelder'],['CM','Centrale middenvelder'],['RM','Rechtermiddenvelder'],['VM','Verdedigende middenvelder'],['AM','Aanvallende middenvelder'],['LV','Linksbuiten'],['Spits','Spits'],['RV','Rechtsbuiten']].map(([code,label])=>{const value=code+' - '+label;return '<option value="'+esc(value)+'" '+(a.specific_position===value?'selected':'')+'>'+esc(value)+'</option>';}).join('')+(a.specific_position&&!['CK - Goalkeeper','RB - Rechtsback','LB - Linksback','Wingback - Wingback','CV - Centrale verdediger','LM - Linkermiddenvelder','CM - Centrale middenvelder','RM - Rechtermiddenvelder','VM - Verdedigende middenvelder','AM - Aanvallende middenvelder','LV - Linksbuiten','Spits - Spits','RV - Rechtsbuiten'].includes(a.specific_position)?'<option value="'+esc(a.specific_position)+'" selected>'+esc(a.specific_position)+' (bestaande waarde)</option>':'')+'</select></label></div><h4>Talentstatus</h4><label class="performance-field"><select id="perfTalent"><option value="-" '+(!a.talent_status||a.talent_status==='-'?'selected':'')+'>-</option>'+['Talent','Speler met potentie','Speelt op niveau','Huidige niveau is te hoog'].map(x=>'<option value="'+x+'" '+(a.talent_status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+'<h4>Toelichting trainer</h4><label class="performance-field"><textarea id="perfNotes" rows="3">'+esc(a.notes||'')+'</textarea></label><button id="performanceSave" class="performance-button performance-final-save">Opslaan en sluiten</button><div id="perfSaveStatus" class="performance-notice"></div>';
   // Maak het lange beoordelingsformulier compact met toegankelijke uitklapsecties.
@@ -5008,7 +5033,34 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const scoreInputs=[...$('performanceEditor').querySelectorAll('[data-score]')];
   const scoreKeys=['tactical','technical','physical','speed','mentality'];
   const totalInput=scoreInputs.find(x=>x.dataset.score==='total_score');
-  const showScore=(key,value)=>{const out=$('out_'+key);if(out)out.textContent=Number(value).toFixed(1).replace('.',',')+' / 4,0';};
+  const scoreBand=value=>{
+   const v=Number(value);
+   if(v<=1.5)return {color:'#d62828',label:'Onder niveau',message:'Deze kwaliteit vraagt duidelijke ontwikkeling.'};
+   if(v<2.5)return {color:'#f28c28',label:'Aandacht nodig',message:'Er is nog veel ruimte om deze kwaliteit te ontwikkelen.'};
+   if(v<3)return {color:'#e3bd36',label:'Voldoende basis',message:'De basis is aanwezig; verdere ontwikkeling is mogelijk.'};
+   if(v<3.5)return {color:'#8bc978',label:'Goed',message:'Een goede kwaliteit die passend wordt beheerst.'};
+   return {color:'#16803d',label:'Zeer goed',message:'Een sterke kwaliteit die onderscheidend kan zijn.'};
+  };
+  const paintScoreRange=input=>{
+   if(!input||input.dataset.score==='total_score')return;
+   const value=Number(input.value),band=scoreBand(value),fill=Math.max(0,Math.min(100,value/4*100));
+   input.style.setProperty('--score-color',band.color);
+   input.style.setProperty('--score-fill',fill+'%');
+  };
+  const showScore=(key,value)=>{
+   const out=$('out_'+key);if(out)out.textContent=Number(value).toFixed(1).replace('.',',')+' / 4,0';
+   const input=scoreInputs.find(x=>x.dataset.score===key);
+   if(input)paintScoreRange(input);
+   const feedback=$('feedback_'+key);
+   if(feedback){
+    const band=scoreBand(value);
+    feedback.textContent=band.label+' · '+band.message;
+    feedback.style.setProperty('--feedback-color',band.color);
+    feedback.classList.add('is-visible');
+    clearTimeout(feedback._hideTimer);
+    feedback._hideTimer=setTimeout(()=>feedback.classList.remove('is-visible'),2200);
+   }
+  };
   const updateScoreDisplay=changed=>{
    showScore(changed.dataset.score,changed.value);
    if(changed.dataset.score!=='total_score'){
