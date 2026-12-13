@@ -2009,7 +2009,8 @@ function showDetail(row){
     '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.status||'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
    assessmentCard.insertBefore(overview,assessmentCard.firstChild);
    const selection=document.getElementById('talentMonitorSelection');
-   if(selection)overview.after(selection);
+   const overviewInfo=overview.querySelector('.ao-info');
+   if(selection){if(overviewInfo)overviewInfo.before(selection);else overview.append(selection);}
   }
 const empty=document.getElementById('playerDetailEmpty');
  if(empty) empty.hidden=true;
@@ -5861,4 +5862,70 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
 
 
 <!-- parkyscout-deploy-queue-test -->
+
+<style id="parkyscout-mobile-assessment-reference">
+/* Mobiele spelersbeoordeling: volgt de door de hoofdscout aangeleverde referentie. */
+@media(max-width:680px){
+ body[data-active-page="reviews"] #assessmentOverview{padding-bottom:12px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-header{padding:15px 16px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-meta{
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  margin:10px 10px 12px;padding:8px 2px;overflow:hidden
+ }
+ body[data-active-page="reviews"] #assessmentOverview .ao-meta-item{
+  min-width:0;padding:5px 5px;border-right:1px solid #cbd8e8;border-bottom:0
+ }
+ body[data-active-page="reviews"] #assessmentOverview .ao-meta-item:nth-child(2n){border-right:1px solid #cbd8e8}
+ body[data-active-page="reviews"] #assessmentOverview .ao-meta-item:last-child{grid-column:auto;border:0}
+ body[data-active-page="reviews"] #assessmentOverview .ao-meta small{font-size:8px;letter-spacing:0}
+ body[data-active-page="reviews"] #assessmentOverview .ao-meta strong{font-size:11px;line-height:1.25;overflow-wrap:anywhere}
+ body[data-active-page="reviews"] #assessmentOverview .ao-scores{
+  grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 10px 12px
+ }
+ body[data-active-page="reviews"] #assessmentOverview .ao-score{grid-column:span 2;padding:10px 9px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-score:nth-child(4),
+ body[data-active-page="reviews"] #assessmentOverview .ao-score:nth-child(5){grid-column:span 3}
+ body[data-active-page="reviews"] #assessmentOverview .ao-score-head{align-items:center;gap:4px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-score-name{font-size:11px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-score-value{font-size:15px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-score-percent{font-size:9px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-track{height:8px;margin-top:7px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-summary{
+  grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);
+  gap:9px;margin:0 10px 12px;padding:9px
+ }
+ body[data-active-page="reviews"] #assessmentOverview .ao-total{min-width:0;padding:12px 10px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-total small{font-size:10px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-total strong{font-size:clamp(29px,8vw,40px)}
+ body[data-active-page="reviews"] #assessmentOverview .ao-total span{font-size:10px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-comparisons{min-width:0;padding:2px 1px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-comparison{
+  grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:5px 0
+ }
+ body[data-active-page="reviews"] #assessmentOverview .ao-comparison b{font-size:10px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-comparison strong{font-size:13px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-comparison em{font-size:10px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-mini-track{grid-column:1/-1}
+ body[data-active-page="reviews"] #assessmentOverview .ao-advice{align-items:flex-start;flex-direction:column;gap:5px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-advice span{font-size:10px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-advice strong{font-size:15px;padding:5px 10px}
+ body[data-active-page="reviews"] #talentMonitorSelection{
+  margin:0 10px 11px!important;padding:12px!important
+ }
+ body[data-active-page="reviews"] #assessmentOverview .ao-info{
+  grid-template-columns:repeat(2,minmax(0,1fr));margin:0 10px;gap:8px
+ }
+ body[data-active-page="reviews"] #assessmentOverview .ao-info-card{padding:10px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-info-card h4{font-size:10px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-info-card p{font-size:13px}
+ /* Dezelfde twee gegevens staan al in het totaaloverzicht; voorkom herhaling onder de PS Card. */
+ body[data-active-page="reviews"] #playerCard .pc-bottom>.pc-info:nth-child(1),
+ body[data-active-page="reviews"] #playerCard .pc-bottom>.pc-info:nth-child(2){display:none!important}
+}
+@media(max-width:380px){
+ body[data-active-page="reviews"] #assessmentOverview .ao-score-head{flex-direction:column;align-items:flex-start;gap:2px}
+ body[data-active-page="reviews"] #assessmentOverview .ao-score-percent{text-align:left}
+}
+</style>
+
 </body></html>
