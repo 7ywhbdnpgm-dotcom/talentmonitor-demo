@@ -5317,18 +5317,16 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
 
 <style id="performance-player-position-label">#performanceEditor .performance-player-position{margin-top:5px;color:#c9233a;font-size:13px;font-weight:800;letter-spacing:.01em}</style>
 <style id="performance-details-button-style">
-/* Maak ook de losse native Details-uitklappers echte Parkhout-knoppen. */
-#performanceEditor details>summary,
-#performanceEditor details>summary::-webkit-details-marker{
- list-style:none!important;
-}
+/* De losse Details-velden dezelfde grote open/dichtknop geven als Talentstatus. */
 #performanceEditor details>summary{
+ list-style:none!important;
  display:flex!important;
  align-items:center!important;
  justify-content:space-between!important;
  gap:12px!important;
  width:100%!important;
  min-height:54px!important;
+ box-sizing:border-box!important;
  padding:13px 15px!important;
  border:1px solid #d9e3ef!important;
  border-radius:13px!important;
@@ -5336,19 +5334,23 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
  color:#12345d!important;
  font-weight:900!important;
  font-size:15px!important;
+ line-height:1.35!important;
  cursor:pointer!important;
  touch-action:manipulation;
 }
 #performanceEditor details>summary::-webkit-details-marker{display:none!important}
-#performanceEditor details>summary::marker{content:""!important}
+#performanceEditor details>summary::marker{content:""!important;font-size:0!important}
 #performanceEditor details>summary:after{
- content:"＋";
- color:#c9233a;
- font-size:22px;
- font-weight:900;
- flex:0 0 auto;
+ content:"＋"!important;
+ display:block!important;
+ margin-left:auto!important;
+ color:#c9233a!important;
+ font-size:22px!important;
+ font-weight:900!important;
+ line-height:1!important;
+ flex:0 0 auto!important;
 }
-#performanceEditor details[open]>summary:after{content:"−"}
+#performanceEditor details[open]>summary:after{content:"−"!important}
 #performanceEditor details[open]>summary{
  background:#e8eff8!important;
  border-bottom-left-radius:0!important;
