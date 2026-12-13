@@ -5048,4 +5048,30 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  document.addEventListener('change',e=>{if(e.target.id==='period'&&document.body.dataset.activePage==='performance')load()});
  new MutationObserver(()=>{if(document.body.dataset.activePage==='performance')load()}).observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
 })();
-</script></body></html>
+</script>
+<style id="performance-compact-team-overview">
+/* Compact team overview: keep four KPI tiles in two columns on mobile. */
+#performancePage .performance-summary-grid{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:8px!important;
+}
+#performancePage .performance-kpi{min-width:0;padding:10px 12px!important;border-radius:11px}
+#performancePage .performance-kpi small{font-size:10px!important;line-height:1.25}
+#performancePage .performance-kpi strong{font-size:20px!important;margin-top:4px!important}
+#performancePage .performance-list-section .performance-player-list{gap:8px!important;padding:9px!important}
+#performancePage .performance-player{gap:7px!important;padding:11px!important}
+#performancePage .performance-player-name{font-size:15px!important;line-height:1.25}
+#performancePage .performance-player-meta{font-size:11px!important}
+#performancePage .performance-player-score{font-size:20px!important}
+#performancePage .performance-player-actions button{padding:9px!important;font-size:12px}
+@media(max-width:680px){
+ #performancePage .performance-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #performancePage .performance-kpi{padding:9px 10px!important}
+ #performancePage .performance-kpi strong{font-size:19px!important}
+ #performancePage .performance-list-section .performance-player-list{grid-template-columns:1fr!important}
+ #performancePage .performance-player{padding:10px!important}
+}
+</style>
+
+</body></html>
