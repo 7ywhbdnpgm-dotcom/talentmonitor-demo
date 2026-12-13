@@ -5136,11 +5136,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     specificPositionAccordion=addPositionChoice(specificLabel,'Specifieke positie','performance-accordion-specific-position',!!$('perfPosition')?.value);
     positionSection.remove();
    }
+   let weaponsAccordion=null;
    weaponsAccordion=makeSelectionAccordion(weaponsSection,'performance-accordion-weapons',false);
    const talentAccordion=makeSelectionAccordion(talentSection,'performance-accordion-talent-select',!!($('perfTalent')?.value&&$('perfTalent').value!=='-'));
    const developmentAccordion=editor.querySelector('.performance-accordion-development');
    const notesAccordion=editor.querySelector('.performance-accordion-notes');
-   let weaponsAccordion=null;
 
    // Forceer de talentstatus als eigen keuzetegel; nooit de browserstandaard 'Details'.
    if(talentAccordion){
@@ -5226,12 +5226,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const status=editor.querySelector('#perfSaveStatus');if(status)status.classList.add('performance-final-status');
    editor.querySelectorAll('.performance-accordion').forEach(section=>section.addEventListener('toggle',()=>{
     if(!section.open)return;
-    editor.querySelectorAll('details').forEach(other=>{if(other!==section)other.open=false;});
+    editor.querySelectorAll('.performance-accordion').forEach(other=>{if(other!==section)other.open=false;});
    }));
-   // Definitieve beginstand na alle verplaatsingen: alleen Positie open.
-   editor.querySelectorAll('details').forEach(section=>{section.open=false;});
+   // Definitieve beginstand: alleen stap 1 Positie is geopend.
+   editor.querySelectorAll('.performance-accordion').forEach(section=>{section.open=false;});
    if(lineAccordion)lineAccordion.open=true;
-   scoreBox.open=false;
    editor.dataset.compactLayout='1';
   })();
   const paintPlayerPosition=()=>{const out=$('performancePlayerPosition');if(!out)return;const specific=$('perfPosition')?.value||'',line=$('perfLine')?.value||'';out.textContent='Positie: '+(specific||((line&&line!=='-')?line:'Nog niet ingevuld'));};
