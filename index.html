@@ -5618,8 +5618,7 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
 (function(){
  const client=()=>window.parkyscoutSupabase;
  const isHeadScout=()=>document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';
- let selectedRow=null, archiveBusy=false;
- const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let selectedRow=null, archiveBusy=false, holdTimer=null, holdTarget=null, suppressNextClick=false;
  function ensureArchivePanel(){
   if(!isHeadScout())return null;
   let panel=document.getElementById('parkyscoutArchivePanel');
