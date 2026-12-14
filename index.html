@@ -335,7 +335,8 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 .quality-score[data-score-band="red"]{--score-color:#dc2626;background:#fff7f7}
 .quality-score[data-score-band="orange"]{--score-color:#f28c28;background:#fff9f1}
 .quality-score[data-score-band="light-green"]{--score-color:#84bd55;background:#f7fbf2}
-.quality-score[data-score-band="dark-green"]{--score-color:#16834a;background:#f1faf4}
+.quality-score[data-score-band="green"]{--score-color:#16a34a;background:#f0fdf4}
+.quality-score[data-score-band="dark-green"]{--score-color:#166534;background:#f1faf4}
 .quality-score:before{content:"";position:absolute;right:14px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--score-color,#cbd5e1);box-shadow:0 0 0 4px color-mix(in srgb,var(--score-color) 15%,transparent)}
 .quality-summary{border:1px solid #dfe8f3;border-radius:16px;background:linear-gradient(135deg,#edf4fc,#f8fbff);padding:17px 18px}
 .quality-summary strong{font-size:21px;color:#102f57;font-variant-numeric:tabular-nums}
@@ -3040,7 +3041,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
    if(!card) return;
    const score=parseFloat(value.textContent.replace(',','.'));
    if(Number.isFinite(score)&&score>=1&&score<=4){
-    const band=score<1.9?'red':score<=2.4?'orange':score<=2.9?'light-green':'dark-green';
+    const band=score<=1.5?'red':score<=2.4?'orange':score<=2.8?'light-green':score<=3.3?'green':'dark-green';
     card.dataset.scoreBand=band;
     card.dataset.score=String(score);
     const fill=card.querySelector('i em');
