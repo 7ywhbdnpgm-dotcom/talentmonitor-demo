@@ -617,6 +617,15 @@ body[data-active-page="dashboard"] .kpi-drill-item strong{color:#0b3470!importan
  .dev-score-mount .quality-score i{grid-column:1/-1}
 }
 </style><style id="parkhout-development-layout-finish">
+body[data-active-page="development"] .dev-plan-points-group{margin:0 0 18px;border:2px solid #16834b;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 5px 16px rgba(16,47,92,.07)}
+body[data-active-page="development"] .dev-plan-points-group>.dev-key-highlights{display:block!important;margin:0!important;padding:0!important}
+body[data-active-page="development"] .dev-plan-points-group .dev-plan-highlight{margin:0!important;border-radius:0!important;box-shadow:none!important}
+body[data-active-page="development"] .dev-plan-points-group>.dev-points-accordion{margin:0!important;border:0!important;border-top:4px solid #fff!important;border-radius:0!important;box-shadow:none!important}
+body[data-active-page="development"] .dev-plan-points-group>.dev-points-accordion>summary{border-radius:0!important;min-height:64px;padding:17px 22px!important;background:#c9233a!important;color:#fff!important;font-size:17px!important;font-weight:800!important}
+body[data-active-page="development"] .dev-plan-points-group>.dev-points-accordion>.dev-section{margin:0!important;border-radius:0!important;border-top:1px solid #e4eaf2;padding:16px!important;background:#fff!important}
+body[data-active-page="development"] .dev-plan-points-group>.dev-points-accordion>summary::-webkit-details-marker{display:none}
+body[data-active-page="development"] .dev-plan-points-group>.dev-points-accordion>summary:after{content:"＋";float:right;font-size:23px;line-height:1}
+body[data-active-page="development"] .dev-plan-points-group>.dev-points-accordion[open]>summary:after{content:"−"}
 body[data-active-page="development"] .player-detail-host>.panelhead{display:none!important}
 body[data-active-page="development"] .development-dossier .dev-dossier-head{margin:-18px -18px 15px!important;padding:18px!important;background:#102f5c!important;border-radius:15px 15px 0 0!important;border-bottom:5px solid #c9233a!important}
 body[data-active-page="development"] .development-dossier .dev-dossier-head h3{color:#fff!important}
@@ -5372,9 +5381,17 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    // Ontwikkelpunten staat direct onder Ontwikkelplan, maar is standaard ingeklapt.
    if(points.parentElement?.tagName!=='DETAILS'){
     const details=document.createElement('details');details.className='dev-accordion dev-points-accordion';
-    const summary=document.createElement('summary');summary.textContent='Ontwikkelpunten';
+    const summary=document.createElement('summary');summary.textContent='Ontwikkelpunten invullen';
     details.append(summary);points.parentNode.insertBefore(details,points);details.append(points);
    }
+  }
+  const plan=dossier.querySelector('.dev-key-highlights');
+  const pointsAccordion=dossier.querySelector('.dev-points-accordion');
+  if(plan&&pointsAccordion){
+   let group=dossier.querySelector('.dev-plan-points-group');
+   if(!group){group=document.createElement('div');group.className='dev-plan-points-group';plan.parentNode.insertBefore(group,plan);}
+   if(plan.parentElement!==group)group.append(plan);
+   if(pointsAccordion.parentElement!==group)group.append(pointsAccordion);
   }
  }
  document.addEventListener('click',event=>{
