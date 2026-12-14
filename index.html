@@ -6956,7 +6956,7 @@ body[data-active-page="development"] #playerCard{display:none!important}
  function aggregate(){
   const byKey=new Map();
   for(const p of state.players){
-   const key=norm(p.full_name)+'|'+norm(p.position||'');
+   const key=norm(p.full_name)+'|'+norm(p.position||'')+'|'+norm(teamName(p.current_team_id||p.team_id));
    if(!key.trim())continue;
    const old=byKey.get(key);
    if(!old){byKey.set(key,{...p,allIds:[p.id]});continue;}
@@ -6964,7 +6964,7 @@ body[data-active-page="development"] #playerCard{display:none!important}
    if(String(p.season||'')>String(old.season||''))Object.assign(old,{...p,allIds:old.allIds});
   }
   return [...byKey.values()].map(p=>{
-   const ids=p.allIds||[p.id],ass=state.assessments.filter(a=>ids.includes(a.player_id));
+   const ids=p.allIds||[p.id],ass=state.assessments.filter(a=>ids.includes(a.player_id)||a.id===p.legacyAssessmentId);
    const latestAssessment=newest(ass);
    const trs=state.trajectories.filter(t=>ids.includes(t.player_id));
    const perf=state.performance.filter(x=>ids.includes(x.player_id));
@@ -7020,6 +7020,23 @@ body[data-active-page="development"] #playerCard{display:none!important}
    ]);
    if(pr.error)throw pr.error;
    state.players=pr.data||[];state.trajectories=tr.error?[]:(tr.data||[]);state.assessments=as.error?[]:(as.data||[]);state.teams=teams.error?[]:(teams.data||[]);
+   // Vul spelers die al wel in beoordelingen staan maar niet in de actieve spelerslijst
+   // aan als leesbare dossierregels. Er wordt niets naar de database geschreven.
+   const knownIds=new Set(state.players.map(p=>p.id));
+   for(const a of state.assessments){
+    if(!a.player_id||knownIds.has(a.player_id))continue;
+    const matchedTeam=state.teams.find(t=>norm(t.name)===norm(a.team_name));
+    state.players.push({id:a.player_id,full_name:a.player_name||'Onbekende speler',position:a.position||'',team_id:matchedTeam?.id||null,current_team_id:matchedTeam?.id||null,season:a.season||'',active:true,source:'assessment'});
+    knownIds.add(a.player_id);
+   }
+   // Als een oudere beoordeling geen player_id heeft, toon die ook als afzonderlijk dossier.
+   for(const a of state.assessments){
+    if(a.player_id||!a.player_name)continue;
+    const key=norm(a.player_name)+'|'+norm(a.position||'')+'|'+norm(a.team_name||'');
+    if(state.players.some(p=>norm(p.full_name)+'|'+norm(p.position||'')+'|'+norm(teamName(p.current_team_id||p.team_id))===key))continue;
+    const matchedTeam=state.teams.find(t=>norm(t.name)===norm(a.team_name));
+    state.players.push({id:'legacy:'+a.id,full_name:a.player_name,position:a.position||'',team_id:matchedTeam?.id||null,current_team_id:matchedTeam?.id||null,season:a.season||'',active:true,legacyAssessmentId:a.id});
+   }
    const perf=await db.from('trainer_performance_assessments').select('*').order('created_at',{ascending:false});
    state.performance=perf.error?[]:(perf.data||[]);
    if(document.body.dataset.authRole==='selection_trainer'){
