@@ -1479,7 +1479,7 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
  <div class="performance-hero"><div><small>SV PARKHOUT · SPELERSONTWIKKELING</small><h2>Spelersmonitor Performance</h2><p>Beoordelen · Vergelijken · Ontwikkelen</p></div><b id="performanceSeason">2026–2027</b></div>
  <div id="performanceNotice" class="performance-notice">Log in om teams en spelers te laden.</div>
  <div id="performanceAdmin" class="performance-panel" hidden><h3>Teamtoewijzing trainers</h3><p>Wijs een selectieteam toe aan een trainer. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><label>Team<select id="performanceAssignTeam"></select></label><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div>
- <div class="universal-filter-toggle-row performance-filter-toggle-row"><button type="button" class="universal-filter-toggle" data-filter-toggle="performanceFilters" aria-expanded="false"><span>Filters</span><small>Team, speler en positie</small><b>＋</b></button></div>
+ <div class="universal-filter-toggle-row performance-filter-toggle-row"><button type="button" class="universal-filter-toggle performance-filter-banner" data-filter-toggle="performanceFilters" aria-expanded="false"><span>Speler beoordeling en ontwikkelmonitor</span><b aria-hidden="true">＋</b></button></div>
  <div class="performance-toolbar performance-toolbar-main" id="performanceFilters" data-collapsible-filter-panel hidden><label>Team<select id="performanceTeamFilter"><option value="">Selecteer team</option></select></label><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Typ een spelersnaam"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label><button id="performanceAddPlayer" type="button" class="performance-button">+ Speler toevoegen</button></div><div id="performanceAddForm" class="performance-panel" hidden></div>
  <div id="performanceTeamSummary" class="performance-panel" hidden></div>
  <details class="performance-list-section performance-pending-section"><summary><span><strong>Nog te beoordelen</strong><small>Spelers die nog een beoordeling nodig hebben</small></span><b id="performancePendingCount">0</b></summary><div id="performancePlayerList" class="performance-player-list"></div></details>
@@ -6485,6 +6485,22 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
  #performancePage .performance-filter-toggle-row .universal-filter-toggle{min-height:70px;padding:17px 18px}
  #performancePage .performance-filter-toggle-row .universal-filter-toggle>span{font-size:20px}
  #performancePage .performance-filter-toggle-row .universal-filter-toggle>small{font-size:12px}
+}
+</style>
+<style id="performance-filter-banner-red">
+#performancePage .performance-filter-toggle-row{margin:18px 0 14px}
+#performancePage .performance-filter-toggle-row .performance-filter-banner{
+ width:100%;min-height:88px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;
+ gap:16px;padding:20px 28px;border:0;border-left:8px solid #86172b;border-radius:22px;
+ background:#b51f36;color:#fff;text-align:left;box-shadow:0 9px 22px rgba(8,38,83,.13);
+}
+#performancePage .performance-filter-banner>span{color:#fff;font-size:clamp(18px,3vw,27px);font-weight:900;line-height:1.2}
+#performancePage .performance-filter-banner>b{color:#fff;font-size:46px;font-weight:500;line-height:1}
+#performancePage .performance-filter-banner:focus-visible{outline:3px solid #e6b94a;outline-offset:3px}
+@media(max-width:650px){
+ #performancePage .performance-filter-toggle-row .performance-filter-banner{min-height:78px;padding:17px 22px;border-radius:20px}
+ #performancePage .performance-filter-banner>span{font-size:20px}
+ #performancePage .performance-filter-banner>b{font-size:42px}
 }
 </style>
 <style id="performance-compact-team-overview">
