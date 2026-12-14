@@ -1220,6 +1220,25 @@ body[data-active-page="development"] .dev-points-accordion>.dev-section{
 }
 body[data-active-page="development"] .dev-points-accordion>.dev-section>h4{display:none!important}
 </style>
+<style id="parkyscout-development-plan-green">
+body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight{
+ background:#16834a!important;border:1px solid #16834a!important;border-top:3px solid #16834a!important;
+ color:#fff!important
+}
+body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight h4,
+body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight p{
+ color:#fff!important
+}
+body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight h4:before{
+ background:#fff!important
+}
+body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight .dev-plan-description{
+ margin:0 0 7px!important;font-size:13px!important;line-height:1.4!important;opacity:.95
+}
+body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #devPlanSummary{
+ font-size:14px!important;line-height:1.45!important;font-weight:700!important
+}
+</style>
 </head>
 <body>
 
@@ -1482,7 +1501,7 @@ body[data-active-page="development"] .dev-points-accordion>.dev-section>h4{displ
 <div id="developmentDossier" class="development-dossier" hidden>
  <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><div class="dev-scout-advice"><small>Advies scout</small><strong id="devScoutAdvice">Nog geen advies</strong></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true).catch(e=>{console.error(e);alert(&quot;Het voorbeeld kon niet worden gemaakt. Probeer opnieuw.&quot;)})">Voorbeeld bekijken</button></div>
 <div class="dev-primary-grid"><div class="dev-score-mount" id="devScoreMount"></div><div class="dev-radar-mount" id="devRadarMount"></div></div>
- <div class="dev-key-highlights"><section class="dev-highlight"><h4>Kwaliteiten</h4><p id="devWeapons" class="dev-weapons">Nog geen wapens ingevuld</p></section><section class="dev-highlight"><h4>Ontwikkelplan</h4><p id="devPlanSummary">Ontwikkelpunten en doelstellingen staan hieronder.</p></section></div>
+ <div class="dev-key-highlights"><section class="dev-highlight"><h4>Kwaliteiten</h4><p id="devWeapons" class="dev-weapons">Nog geen wapens ingevuld</p></section><section class="dev-highlight dev-plan-highlight"><h4>Ontwikkelplan</h4><p class="dev-plan-description">Hier staan de persoonlijke ontwikkelpunten en doelen waaraan de speler gericht werkt.</p><p id="devPlanSummary">Nog geen ontwikkelpunten ingevuld.</p></section></div>
  <div class="dev-section"><h4>Ontwikkelpunten</h4><p class="dev-help">Selecteer per onderdeel één of meerdere ontwikkelpunten. Klik op ‘Keuzes opslaan’ om alleen de geselecteerde punten in het spelersoverzicht te tonen.</p>
  <div class="dev-points-grid" id="devPointsGrid">
   <div class="dev-point" data-dev-category="Tactisch"><b>Tactisch</b><div class="dev-choice-options"></div><div class="dev-selected-list" hidden></div></div>
