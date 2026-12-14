@@ -2248,7 +2248,7 @@ const empty=document.getElementById('playerDetailEmpty');
    }
    const metricNames=['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'];
    metricNames.forEach((name,i)=>{const val=values[i],score=document.getElementById('metric'+name),bar=document.getElementById('bar'+name);if(score)score.textContent=val.toFixed(1)+' / 4';if(bar)bar.style.width=(val/4*100)+'%';});
-   const psMapScore=value=>value<=2?60+(value-1)*20:value<=3?80+(value-2)*10:90+(value-3)*5;
+   const psCardMapScore=value=>value<=2?60+(value-1)*20:value<=3?80+(value-2)*10:90+(value-3)*5;
    const psValues=values.map(psMapScore),psAvg=Math.round(psValues.reduce((a,b)=>a+b,0)/psValues.length);
    setText('psAverage',psAvg);setText('psStatus',psAvg>=95?'TALENT++':psAvg>=90?'TALENT':psAvg>=85?'POTENTIEEL':psAvg>=75?'OP NIVEAU':'ONDER NIVEAU');
    setText('psStars','★'.repeat(psAvg>=90?4:psAvg>=81?3:psAvg>=71?2:psAvg>=60?1:0));
@@ -2384,7 +2384,7 @@ const empty=document.getElementById('playerDetailEmpty');
  setText('pcFinal',String(d.average||'0').replace('.',','));
 
  const psMapScore=value=>value<=2?60+(value-1)*20:value<=3?80+(value-2)*10:90+(value-3)*5;
- const psValues=keys.map(key=>psMapScore(Math.max(1,Math.min(4,Number(d[key])||1))));
+ const psValues=keys.map(key=>psCardMapScore(Math.max(1,Math.min(4,Number(d[key])||1))));
  const psAvg=Math.round(psValues.reduce((sum,value)=>sum+value,0)/psValues.length);
  const psStatus=psAvg>=95?'TALENT++':psAvg>=90?'TALENT':psAvg>=85?'POTENTIEEL':psAvg>=75?'OP NIVEAU':'ONDER NIVEAU';
  setText('psAverage',psAvg);
