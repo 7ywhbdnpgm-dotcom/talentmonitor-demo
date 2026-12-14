@@ -5839,14 +5839,19 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const rows=[...document.querySelectorAll('#rows tr[data-name]')].filter(row=>['Speler','Keeper'].includes(row.dataset.type));
   const wantedName=normalize(playerNameValue),wantedTeam=normalize(currentTeamValue),wantedSeason=String(currentSeasonValue||'');
   // Gebruik uitsluitend het spelers-ID; een traject-ID of beoordelings-ID is geen spelers-ID.
+  // Eerst exact op speler-ID én seizoen zoeken.
   let row=rows.find(candidate=>String(candidate.dataset.playerId||'')===String(playerId||'')&&
    (!wantedSeason||String(candidate.dataset.season||'')===wantedSeason));
-  // Als de ID-koppeling ontbreekt (bijvoorbeeld bij oudere keeperbeoordelingen),
-  // koppel dan op naam, huidig team én seizoen.
+  // Een traject kan in een ander seizoen staan dan de meest recente beoordeling.
+  // Val daarom terug op hetzelfde speler-ID, ook als het beoordelingsseizoen afwijkt.
+  if(!row&&playerId)row=rows.find(candidate=>String(candidate.dataset.playerId||'')===String(playerId));
+  // Oudere keeperbeoordelingen kunnen nog geen speler-ID bevatten: zoek dan op naam en team.
   if(!row&&wantedName){
    row=rows.find(candidate=>normalize(candidate.dataset.name)===wantedName&&
     normalize(candidate.dataset.team)===wantedTeam&&
     (!wantedSeason||String(candidate.dataset.season||'')===wantedSeason));
+   if(!row)row=rows.find(candidate=>normalize(candidate.dataset.name)===wantedName&&
+    normalize(candidate.dataset.team)===wantedTeam);
   }
   if(!row){
    alert('Het spelersdossier voor '+(playerNameValue||'deze speler')+' is nog niet gekoppeld aan een spelerbeoordeling in het gekozen seizoen. Er zijn geen gegevens gewijzigd.');
@@ -5858,8 +5863,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const dossier=document.getElementById('developmentDossier');
   if(dossier){
    dossier.hidden=false;
-   dossier.dataset.playerId=row.dataset.playerId||'';
-   dossier.dataset.season=row.dataset.season||wantedSeason;
+   dossier.style.display='block';
+   dossier.dataset.playerId=row.dataset.playerId||playerId||'';
+   // Het ontwikkelplan volgt het seizoen van het traject, niet per se het seizoen
+   // van de beoordeling waarmee de speler aan het dossier is gekoppeld.
+   dossier.dataset.season=wantedSeason||row.dataset.season||'';
    dossier.dataset.playerType=row.dataset.type||'Speler';
   }
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
