@@ -6946,9 +6946,9 @@ body[data-active-page="development"] #playerCard{display:none!important}
 (function(){
  const $=id=>document.getElementById(id);
  const state={players:[],teams:[],assessments:[],trajectories:[],performance:[],filtered:[]};
- const norm=v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
+ const norm=v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const ageOf=t=>{const n=parseInt(String(t||'').replace(/\\D/g,''),10);return !n?'':n<=12?'Onderbouw':n<=15?'Middenbouw':'Bovenbouw'};
+ const ageOf=t=>{const n=parseInt(String(t||'').replace(/\D/g,''),10);return !n?'':n<=12?'Onderbouw':n<=15?'Middenbouw':'Bovenbouw'};
  const teamName=id=>state.teams.find(t=>t.id===id)?.name||'—';
  const statusOf=a=>String(a?.talent_status||a?.scores?.talent_status||'').trim();
  const scoreOf=a=>{const x=a?.scores||{};const v=Number(x.average??a?.average);return Number.isFinite(v)?v:null};
