@@ -2392,6 +2392,7 @@ const empty=document.getElementById('playerDetailEmpty');
  if(historyBox&&historyRows){
   const records=[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>d.playerId?String(r.dataset.playerId||'')===String(d.playerId):(r.dataset.name===d.name&&r.dataset.team===d.team)).sort((a,b)=>String(b.dataset.visitDate||'').localeCompare(String(a.dataset.visitDate||'')));
   const seasonChoice=document.getElementById('playerHistorySeason'),ratingChoice=document.getElementById('playerHistoryRating'),ratingStatus=document.getElementById('playerHistoryRatingStatus'),saveRating=document.getElementById('savePlayerHistoryRating');
+  window.currentPlayerHistoryContext={playerId:d.playerId||'',season:d.season||'2026-2027'};
   const renderSeasonHistory=()=>{
    const selectedSeason=seasonChoice?.value||'2026-2027';historyRows.innerHTML='';
    records.filter(record=>String(record.dataset.season||'')===selectedSeason).forEach(record=>{
@@ -2401,33 +2402,28 @@ const empty=document.getElementById('playerDetailEmpty');
     const tr=document.createElement('tr');cells.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td);});historyRows.appendChild(tr);
    });
   };
-  if(seasonChoice&&!seasonChoice.dataset.bound){seasonChoice.dataset.bound='1';seasonChoice.addEventListener('change',async()=>{
-   renderSeasonHistory();
-   if(ratingChoice&&d.playerId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'){
+  if(seasonChoice)seasonChoice.onchange=async()=>{
+   renderSeasonHistory();const ctx=window.currentPlayerHistoryContext;
+   if(ratingChoice&&ctx?.playerId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'){
     ratingChoice.value='';if(ratingStatus)ratingStatus.textContent='Beoordeling laden…';
-    const {data,error}=await window.parkyscoutSupabase.from('player_season_development_rating').select('rating').eq('player_id',d.playerId).eq('season',seasonChoice.value).maybeSingle();
+    const {data,error}=await window.parkyscoutSupabase.from('player_season_development_rating').select('rating').eq('player_id',ctx.playerId).eq('season',seasonChoice.value).maybeSingle();
     if(error){if(ratingStatus)ratingStatus.textContent='Beoordeling kon niet worden geladen.';console.error(error);return;}
     ratingChoice.value=data?.rating||'';if(ratingStatus)ratingStatus.textContent=data?'Opgeslagen beoordeling: '+data.rating:'Nog geen beoordeling voor dit seizoen.';
    }
-  });}
-  if(saveRating&&!saveRating.dataset.bound){saveRating.dataset.bound='1';saveRating.addEventListener('click',async()=>{
-   if(!d.playerId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){if(ratingStatus)ratingStatus.textContent='Geen gekoppeld spelersrecord of geen verbinding.';return;}
+  };
+  if(saveRating)saveRating.onclick=async()=>{
+   const ctx=window.currentPlayerHistoryContext;
+   if(!ctx?.playerId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){if(ratingStatus)ratingStatus.textContent='Geen gekoppeld spelersrecord of geen verbinding.';return;}
    if(document.body.dataset.authRole!=='head_scout'){if(ratingStatus)ratingStatus.textContent='Alleen de hoofdscout kan deze beoordeling aanpassen.';return;}
    const value=ratingChoice?.value;if(!value){if(ratingStatus)ratingStatus.textContent='Kies eerst een beoordeling.';return;}
    saveRating.disabled=true;if(ratingStatus)ratingStatus.textContent='Opslaan…';
-   try{const payload={player_id:d.playerId,season:seasonChoice.value,rating:value,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()};
+   try{const payload={player_id:ctx.playerId,season:seasonChoice.value,rating:value,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()};
     const {error}=await window.parkyscoutSupabase.from('player_season_development_rating').upsert(payload,{onConflict:'player_id,season'});if(error)throw error;
     if(ratingStatus)ratingStatus.textContent='Beoordeling opgeslagen: '+value+' ('+seasonChoice.value+').';
    }catch(error){console.error('Seizoensbeoordeling opslaan mislukt:',error);if(ratingStatus)ratingStatus.textContent='Niet opgeslagen: '+(error.message||'controleer de verbinding.');}
    finally{saveRating.disabled=false;}
-  });}
-  if(seasonChoice){seasonChoice.value=String(d.season||'2026-2027');}
-  renderSeasonHistory();
-  if(seasonChoice)seasonChoice.dispatchEvent(new Event('change'));
-  // Toon de ontwikkelingshistorie ook wanneer er nog maar één beoordeling is.
-  // Zo blijft de sectie 'Ontwikkeling door de jaren heen' altijd vindbaar bij spelers.
-  historyBox.hidden=records.length<1;
-  const historyTitle=historyBox.querySelector('.history-head h4');if(historyTitle)historyTitle.textContent=d.type==='Keeper'?'Keeperontwikkeling door de jaren heen':'Ontwikkeling door de jaren heen';
+  };
+  if(seasonChoice){seasonChoice.value=String(d.season||'2026-2027');seasonChoice.dispatchEvent(new Event('change'));}
   window.currentHeadScoutDecisionRow=row;
 
   const decision=document.getElementById('headScoutFinalDecision'),decisionStatus=document.getElementById('headScoutDecisionStatus');
