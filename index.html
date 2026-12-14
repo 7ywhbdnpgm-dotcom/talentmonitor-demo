@@ -2025,7 +2025,7 @@ function showDetail(row){
      const heading=document.createElement('h3');heading.textContent='Indicatoren bewerken';heading.style.cssText='margin:0 0 6px;font-size:21px;color:#123b70';
      const intro=document.createElement('p');intro.textContent='Pas de vijf scores aan. Het gemiddelde wordt automatisch opnieuw berekend.';intro.style.cssText='margin:0 0 18px;color:#64748b;font-size:14px;line-height:1.45';
      const fields=document.createElement('div');fields.style.cssText='display:grid;gap:15px';
-     const scoreBand=value=>value<=1.5?{label:'Ver onder niveau',color:'#dc2626',soft:'#fee2e2'}:value<=2.4?{label:'Onder niveau',color:'#f59e0b',soft:'#fef3c7'}:value<=2.8?{label:'Op niveau',color:'#86c96b',soft:'#ecf8e7'}:value<=3.3?{label:'Potentieel',color:'#16a34a',soft:'#dcfce7'}:{label:'Talent',color:'#166534',soft:'#d1fae5'};
+     const scoreBand=value=>value<=1.5?{label:'Ver onder niveau',color:'#dc2626',soft:'#fee2e2'}:value<=2.4?{label:'Onder niveau',color:'#f59e0b',soft:'#fef3c7'}:value<=2.8?{label:'Op niveau',color:'#86c96b',soft:'#ecf8e7'}:value<=3.4?{label:'Potentieel',color:'#16a34a',soft:'#dcfce7'}:{label:'Talent',color:'#166534',soft:'#d1fae5'};
      const controls=[];
      const valueLabels=[];
      keys.forEach((key,index)=>{
@@ -3041,7 +3041,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
    if(!card) return;
    const score=parseFloat(value.textContent.replace(',','.'));
    if(Number.isFinite(score)&&score>=1&&score<=4){
-    const band=score<=1.5?'red':score<=2.4?'orange':score<=2.8?'light-green':score<=3.3?'green':'dark-green';
+    const band=score<=1.5?'red':score<=2.4?'orange':score<=2.8?'light-green':score<=3.4?'green':'dark-green';
     card.dataset.scoreBand=band;
     card.dataset.score=String(score);
     const fill=card.querySelector('i em');
