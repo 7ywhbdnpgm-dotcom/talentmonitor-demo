@@ -778,7 +778,7 @@ body[data-active-page="reviews"] #playerCard .pc-next{border-radius:12px}
   const panel=document.getElementById(button.dataset.filterToggle);if(!panel)return;
   const opening=panel.hidden;panel.hidden=!opening;button.setAttribute('aria-expanded',String(opening));
   const symbol=button.querySelector('b');if(symbol)symbol.textContent=opening?'−':'＋';
-  const hint=button.querySelector('small');if(hint)hint.textContent=opening?'Verberg filters':'Toon filters';
+  const hint=button.querySelector('small');if(hint)hint.textContent=opening?'Sluit filters':'Open filters';
  });
 })();
 </script>
@@ -6460,6 +6460,33 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
  new MutationObserver(()=>{if(document.body.dataset.activePage==='performance')load()}).observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
 })();
 </script>
+<style id="performance-filter-bar-emphasis">
+/* Duidelijke, grote blauwe open-/sluitbalk voor de team- en spelersfilters. */
+#performancePage .performance-filter-toggle-row{margin:18px 0 12px}
+#performancePage .performance-filter-toggle-row .universal-filter-toggle{
+ min-height:66px;padding:17px 20px;border:0;border-radius:14px;
+ background:#123b70;color:#fff;box-shadow:0 4px 12px rgba(8,38,83,.16);
+}
+#performancePage .performance-filter-toggle-row .universal-filter-toggle>span{
+ color:#fff;font-size:19px;font-weight:900;letter-spacing:.1px
+}
+#performancePage .performance-filter-toggle-row .universal-filter-toggle>small{
+ color:#e5efff;font-size:13px;font-weight:700
+}
+#performancePage .performance-filter-toggle-row .universal-filter-toggle>b{
+ display:flex;align-items:center;justify-content:center;min-width:34px;height:34px;
+ border-radius:9px;background:#fff;color:#c9233a;font-size:23px;font-weight:900
+}
+#performancePage .performance-filter-toggle-row .universal-filter-toggle:focus-visible{
+ outline:3px solid #e6b94a;outline-offset:3px
+}
+@media(max-width:650px){
+ #performancePage .performance-filter-toggle-row{margin:16px 0 11px}
+ #performancePage .performance-filter-toggle-row .universal-filter-toggle{min-height:70px;padding:17px 18px}
+ #performancePage .performance-filter-toggle-row .universal-filter-toggle>span{font-size:20px}
+ #performancePage .performance-filter-toggle-row .universal-filter-toggle>small{font-size:12px}
+}
+</style>
 <style id="performance-compact-team-overview">
 /* Compact team overview: keep four KPI tiles in two columns on mobile. */
 #performancePage .performance-summary-grid{
