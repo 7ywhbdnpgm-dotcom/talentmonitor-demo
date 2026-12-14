@@ -757,9 +757,15 @@ body[data-active-page="reviews"] #playerCard .pc-next{border-radius:12px}
 </style>
 <script id="home-refresh-button-script">
 (function(){
- const button=document.getElementById('homeRefreshButton');
- if(button)button.addEventListener('click',function(){
-  button.disabled=true;button.innerHTML='<span aria-hidden="true">↻</span> Vernieuwen…';
+ // Dit script staat vóór de HTML van de startpagina. Gebruik daarom event delegation,
+ // zodat de knop ook op iPhone/Safari betrouwbaar wordt herkend.
+ document.addEventListener('click',function(event){
+  const button=event.target.closest('#homeRefreshButton');
+  if(!button)return;
+  event.preventDefault();
+  if(button.disabled)return;
+  button.disabled=true;
+  button.innerHTML='<span aria-hidden="true">↻</span> Vernieuwen…';
   window.location.reload();
  });
 })();
