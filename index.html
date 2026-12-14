@@ -5305,7 +5305,15 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const advice=dossier.querySelector('#devHeadAdvice')?.parentElement;
   if(advice)addAccordion('Advies hoofdscout',advice);
   const points=document.getElementById('devPointsGrid')?.closest('.dev-section');
-  if(points)points.id='devPointsSection';
+  if(points){
+   points.id='devPointsSection';
+   // Ontwikkelpunten staat direct onder Ontwikkelplan, maar is standaard ingeklapt.
+   if(points.parentElement?.tagName!=='DETAILS'){
+    const details=document.createElement('details');details.className='dev-accordion dev-points-accordion';
+    const summary=document.createElement('summary');summary.textContent='Ontwikkelpunten';
+    details.append(summary);points.parentNode.insertBefore(details,points);details.append(points);
+   }
+  }
  }
  document.addEventListener('click',event=>{
   if(event.target.closest('#rows tr[data-name]'))setTimeout(mount,220);
