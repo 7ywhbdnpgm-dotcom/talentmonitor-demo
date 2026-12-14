@@ -2122,6 +2122,19 @@ const empty=document.getElementById('playerDetailEmpty');
   if(score) score.textContent=value+' / 4';
   if(bar) bar.style.width=(value/4*100)+'%';
  });
+ // PS Card altijd opnieuw opbouwen vanuit de actuele vijf indicatoren.
+ // Zo blijft de kaart synchroon bij openen én na het aanpassen van scores.
+ const psMapScore=value=>value<=2?60+(value-1)*20:value<=3?80+(value-2)*10:90+(value-3)*5;
+ const currentPsValues=metricKeys.map(([,key])=>psMapScore(Number(d[key])||0));
+ const currentPsAverage=Math.round(currentPsValues.reduce((sum,value)=>sum+value,0)/currentPsValues.length);
+ setText('psAverage',currentPsAverage);
+ setText('psStatus',currentPsAverage>=95?'TALENT++':currentPsAverage>=90?'TALENT':currentPsAverage>=85?'POTENTIEEL':currentPsAverage>=75?'OP NIVEAU':'ONDER NIVEAU');
+ setText('psStars','★'.repeat(currentPsAverage>=90?4:currentPsAverage>=81?3:currentPsAverage>=71?2:currentPsAverage>=60?1:0));
+ ['Snelheid','Techniek','Tactisch','Fysiek','Mentaliteit'].forEach((label,index)=>{
+  const score=document.getElementById('ps'+label),bar=document.getElementById('psBar'+label);
+  if(score)score.textContent=String(Math.round(currentPsValues[index]));
+  if(bar)bar.style.width=currentPsValues[index]+'%';
+ });
  const keeperScoreSection=document.getElementById('keeperScoreSection');
  const isKeeperAssessment=d.type==='Keeper';
  if(keeperScoreSection)keeperScoreSection.hidden=!isKeeperAssessment;
