@@ -5732,16 +5732,24 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  async function resetAllTrajectories(){
   if(!isHeadScout()){msg('Alleen de hoofdscout kan alle trajecten resetten.',true);return;}
   const count=records.length;
-  if(!count){msg('Er staan geen trajecten in het overzicht.');return;}
-  const first=window.confirm('LET OP: je staat op het punt ALLE '+count+' trajecten uit alle seizoenen te verwijderen. Dit omvat stages hoger team, BVO-trajecten, meer uitdaging en afgeronde trajecten. Spelers, beoordelingen en Talentmonitor-selecties blijven behouden. Wil je doorgaan?');
+  if(!count){msg('Er staan geen stageopdrachten of trajecten in het overzicht.');return;}
+  const first=window.confirm('LET OP: je verwijdert ALLE '+count+' ingevulde stageopdrachten en ontwikkelingstrajecten uit alle seizoenen, inclusief lopende en afgeronde trajecten. Alleen trajectgegevens worden verwijderd. Spelers, beoordelingen, PS Card-scores en ontwikkelplannen blijven behouden. Wil je doorgaan?');
   if(!first)return;
-  const typed=window.prompt('Typ RESET ALLE STAGES om definitief te bevestigen.');
-  if(typed!=='RESET ALLE STAGES'){msg('Reset geannuleerd. Er is niets verwijderd.');return;}
-  const button=$('tdmResetAll');button.disabled=true;button.textContent='Bezig met resetten…';
-  const result=await sb().from('talent_development_trajectories').delete().not('id','is',null);
-  button.disabled=false;button.textContent='Alle stages resetten';
-  if(result.error){msg('Reset mislukt: '+result.error.message,true);return;}
-  editing=null;activeType='';await load();reset();msg(count+' trajecten zijn verwijderd. Spelers en beoordelingen zijn behouden.');
+  const typed=window.prompt('Typ RESET ALLE STAGEOPDRACHTEN om definitief te bevestigen.');
+  if(typed!=='RESET ALLE STAGEOPDRACHTEN'){msg('Reset geannuleerd. Er is niets verwijderd.');return;}
+  const button=$('tdmResetAll');
+  if(button){button.disabled=true;button.textContent='Bezig met wissen…';}
+  try{
+   const result=await sb().from('talent_development_trajectories').delete().not('id','is',null);
+   if(result.error)throw result.error;
+   editing=null;activeType='';await load();reset();
+   msg(count+' stageopdrachten en trajecten zijn gewist. Spelers, beoordelingen en ontwikkelplannen zijn behouden.');
+  }catch(error){
+   console.error('Alle stageopdrachten wissen mislukt:',error);
+   msg('Wissen is niet gelukt: '+(error.message||'Controleer de databaseverbinding en verwijderrechten.'),true);
+  }finally{
+   if(button){button.disabled=false;button.textContent='Alle stages resetten';}
+  }
  }
  function reset(){editing=null;$('tdmEditorTitle').textContent='Nieuw traject toevoegen';$('tdmPlayer').disabled=false;$('tdmPlayer').value='';$('tdmFormType').value='Stage hoger team';fillStatus('Stage hoger team');$('tdmCurrentTeam').value='';$('tdmFormTargetTeam').value='';$('tdmBvo').value='';$('tdmStartDate').value='';$('tdmDuration').value='';$('tdmEvaluation').value='';$('tdmSave').textContent='Traject opslaan';msg('');}
  function edit(id){const r=records.find(x=>x.id===id);if(!r)return;editing=id;$('tdmEditorTitle').textContent='Traject aanpassen';$('tdmPlayer').value=r.player_id;$('tdmPlayer').disabled=true;$('tdmFormType').value=r.trajectory_type;fillStatus(r.trajectory_type,r.status);$('tdmCurrentTeam').value=teamName(r.current_team_id);$('tdmFormTargetTeam').value=r.target_team_id||'';$('tdmBvo').value=r.bvo_name||'';$('tdmStartDate').value=r.start_date||'';$('tdmDuration').value=r.duration_weeks||'';$('tdmEvaluation').value=r.evaluation||'';$('tdmSave').textContent='Wijzigingen opslaan';$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});msg('Je bewerkt het traject van '+playerName(r.player_id)+'.');}
@@ -5815,36 +5823,40 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const groups=order.map(type=>({type,items:list.filter(r=>r.trajectory_type===type)})).filter(g=>g.items.length);
   host.innerHTML=groups.length?groups.map(g=>'<section class="tdm-modal-group"><h4>'+esc(g.type)+' <span>'+g.items.length+' spelers</span></h4>'+g.items.map(r=>{
    const destination=r.trajectory_type==='BVO-traject'?(r.bvo_name||'BVO nog niet ingevuld'):r.target_team_id?teamName(r.target_team_id):r.trajectory_type;
-   return '<article class="tdm-modal-item" data-id="'+esc(r.id)+'" data-player-id="'+esc(r.player_id)+'" data-player-name="'+esc(playerName(r.player_id))+'" data-current-team="'+esc(teamName(r.current_team_id))+'"><div class="tdm-modal-player"><b>'+esc(playerName(r.player_id))+'</b><small>Huidig team · '+esc(teamName(r.current_team_id))+'</small></div><div class="tdm-modal-destination"><b>'+esc(destination)+'</b><small>'+(r.start_date?'Start · '+new Date(r.start_date+'T00:00:00').toLocaleDateString('nl-NL'):'Startdatum niet ingevuld')+'</small></div><div class="tdm-modal-status"><span>'+esc(r.status)+'</span><small>'+(r.duration_weeks?esc(r.duration_weeks)+' weken':'')+'</small></div><button type="button" class="tdm-modal-player-open" data-open-player>Bekijk spelersdossier</button></article>';
+   return '<article class="tdm-modal-item" data-id="'+esc(r.id)+'" data-player-id="'+esc(r.player_id)+'" data-player-name="'+esc(playerName(r.player_id))+'" data-current-team="'+esc(teamName(r.current_team_id))+'" data-season="'+esc(r.season)+'"><div class="tdm-modal-player"><b>'+esc(playerName(r.player_id))+'</b><small>Huidig team · '+esc(teamName(r.current_team_id))+'</small></div><div class="tdm-modal-destination"><b>'+esc(destination)+'</b><small>'+(r.start_date?'Start · '+new Date(r.start_date+'T00:00:00').toLocaleDateString('nl-NL'):'Startdatum niet ingevuld')+'</small></div><div class="tdm-modal-status"><span>'+esc(r.status)+'</span><small>'+(r.duration_weeks?esc(r.duration_weeks)+' weken':'')+'</small></div><button type="button" class="tdm-modal-player-open" data-open-player>Bekijk spelersdossier</button></article>';
   }).join('')+'</section>').join(''):'<div class="tdm-modal-empty">Geen spelers gevonden binnen deze selectie.</div>';
   modal.hidden=false;document.body.style.overflow='hidden';
  }
- function openPlayerDevelopment(playerId,playerNameValue='',currentTeamValue=''){
+ function openPlayerDevelopment(playerId,playerNameValue='',currentTeamValue='',currentSeasonValue=''){
   closeRunningModal();
   if(typeof showPage==='function')showPage('development');
   const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
-  const rows=[...document.querySelectorAll('#rows tr[data-name]')];
-  let row=rows.find(candidate=>
-   String(candidate.dataset.playerId||'')===String(playerId||'')||
-   String(candidate.dataset.databaseId||'')===String(playerId||'')||
-   String(candidate.dataset.id||'')===String(playerId||'')
-  );
-  // Fallback: sommige trajecten verwijzen naar een spelersrecord, terwijl de zichtbare beoordeling
-  // alleen via spelernaam en huidig team aan dat record gekoppeld is.
-  if(!row&&playerNameValue){
-   const wantedName=normalize(playerNameValue),wantedTeam=normalize(currentTeamValue);
+  const rows=[...document.querySelectorAll('#rows tr[data-name]')].filter(row=>['Speler','Keeper'].includes(row.dataset.type));
+  const wantedName=normalize(playerNameValue),wantedTeam=normalize(currentTeamValue),wantedSeason=String(currentSeasonValue||'');
+  // Gebruik uitsluitend het spelers-ID; een traject-ID of beoordelings-ID is geen spelers-ID.
+  let row=rows.find(candidate=>String(candidate.dataset.playerId||'')===String(playerId||'')&&
+   (!wantedSeason||String(candidate.dataset.season||'')===wantedSeason));
+  // Als de ID-koppeling ontbreekt (bijvoorbeeld bij oudere keeperbeoordelingen),
+  // koppel dan op naam, huidig team én seizoen.
+  if(!row&&wantedName){
    row=rows.find(candidate=>normalize(candidate.dataset.name)===wantedName&&
-    (!wantedTeam||normalize(candidate.dataset.team)===wantedTeam));
+    normalize(candidate.dataset.team)===wantedTeam&&
+    (!wantedSeason||String(candidate.dataset.season||'')===wantedSeason));
   }
   if(!row){
-   alert('Het spelersdossier kon niet worden gekoppeld aan een beoordeling in het Totaaloverzicht. Controleer of deze speler een beoordeling heeft en in de Talentmonitor is opgenomen.');
+   alert('Het spelersdossier voor '+(playerNameValue||'deze speler')+' is nog niet gekoppeld aan een spelerbeoordeling in het gekozen seizoen. Er zijn geen gegevens gewijzigd.');
    return;
   }
-  row.hidden=false;
-  row.classList.add('selected');
+  document.querySelectorAll('#rows tr').forEach(candidate=>candidate.classList.remove('selected'));
+  row.hidden=false;row.style.display='table-row';row.classList.add('selected');
   if(typeof showDetail==='function')showDetail(row);
   const dossier=document.getElementById('developmentDossier');
-  if(dossier){dossier.hidden=false;dossier.dataset.playerId=dossier.dataset.playerId||row.dataset.playerId||'';}
+  if(dossier){
+   dossier.hidden=false;
+   dossier.dataset.playerId=row.dataset.playerId||'';
+   dossier.dataset.season=row.dataset.season||wantedSeason;
+   dossier.dataset.playerType=row.dataset.type||'Speler';
+  }
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    const target=dossier&&!dossier.hidden?dossier:document.querySelector('.player-detail-host');
    target?.scrollIntoView({behavior:'smooth',block:'start'});
@@ -5853,7 +5865,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function closeRunningModal(){const modal=$('tdmRunningModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
  function updateFilterSummary(){const ids=['tdmAge','tdmTeam','tdmTargetTeam','tdmType','tdmStatus','tdmSeason','tdmSearch'];const active=ids.filter(id=>{const el=$(id);return el&&String(el.value||'').trim()!==''&&!(id==='tdmSeason'&&el.value==='2026-2027');}).length;const summary=$('tdmFilterSummary');if(summary)summary.textContent=active?active+' actieve filters':'Geen filters actief';}
  function toggleFilters(){const panel=$('tdmFilters'),button=$('tdmFilterToggle');if(!panel||!button)return;const opening=panel.hidden;panel.hidden=!opening;button.setAttribute('aria-expanded',String(opening));$('tdmFilterSummary').textContent=opening?'Verberg filters':$('tdmFilterSummary').textContent;$('tdmFilterChevron').textContent=opening?'−':'＋';}
- function init(){if(!$('talentDevelopmentMonitorPage'))return;$('tdmFilterToggle').addEventListener('click',toggleFilters);updateFilterSummary();$('tdmResetAll').hidden=!isHeadScout();$('tdmResetAll').addEventListener('click',resetAllTrajectories);$('tdmPlayer').addEventListener('change',updateTeam);$('tdmFormType').addEventListener('change',()=>fillStatus($('tdmFormType').value));['tdmAge','tdmTeam','tdmTargetTeam','tdmType','tdmStatus','tdmSeason'].forEach(id=>$(id).addEventListener('change',()=>{render();updateFilterSummary();}));$('tdmSearch').addEventListener('input',()=>{render();updateFilterSummary();});document.querySelectorAll('.tdm-tile').forEach(t=>t.addEventListener('click',()=>{activeType=activeType===t.dataset.tdmType?'':t.dataset.tdmType;render();$('tdmListTitle').scrollIntoView({behavior:'smooth',block:'start'});}));$('tdmRows').addEventListener('click',e=>{const row=e.target.closest('tr[data-id]');if(row&&isHeadScout())edit(row.dataset.id);});$('tdmOpenRunning').addEventListener('click',()=>openRunningModal('active'));$('tdmRunningModal').addEventListener('click',e=>{if(e.target.closest('[data-tdm-close]'))closeRunningModal();const openButton=e.target.closest('[data-open-player]');if(openButton){const item=openButton.closest('.tdm-modal-item[data-player-id]');if(item)openPlayerDevelopment(item.dataset.playerId,item.dataset.playerName,item.dataset.currentTeam);return;}const item=e.target.closest('.tdm-modal-item[data-id]');if(item&&isHeadScout()){closeRunningModal();edit(item.dataset.id);}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tdmRunningModal').hidden)closeRunningModal();});$('tdmSave').addEventListener('click',save);$('tdmNew').addEventListener('click',reset);document.addEventListener('click',e=>{if(e.target.closest('[data-home-page="talentdevelopmentmonitor"]'))setTimeout(load,150);});window.addEventListener('parkyscout:authenticated',load);if(document.body.dataset.authenticated==='true')load();}
+ function init(){if(!$('talentDevelopmentMonitorPage'))return;$('tdmFilterToggle').addEventListener('click',toggleFilters);updateFilterSummary();$('tdmResetAll').hidden=!isHeadScout();$('tdmResetAll').addEventListener('click',resetAllTrajectories);$('tdmPlayer').addEventListener('change',updateTeam);$('tdmFormType').addEventListener('change',()=>fillStatus($('tdmFormType').value));['tdmAge','tdmTeam','tdmTargetTeam','tdmType','tdmStatus','tdmSeason'].forEach(id=>$(id).addEventListener('change',()=>{render();updateFilterSummary();}));$('tdmSearch').addEventListener('input',()=>{render();updateFilterSummary();});document.querySelectorAll('.tdm-tile').forEach(t=>t.addEventListener('click',()=>{activeType=activeType===t.dataset.tdmType?'':t.dataset.tdmType;render();$('tdmListTitle').scrollIntoView({behavior:'smooth',block:'start'});}));$('tdmRows').addEventListener('click',e=>{const row=e.target.closest('tr[data-id]');if(row&&isHeadScout())edit(row.dataset.id);});$('tdmOpenRunning').addEventListener('click',()=>openRunningModal('active'));$('tdmRunningModal').addEventListener('click',e=>{if(e.target.closest('[data-tdm-close]'))closeRunningModal();const openButton=e.target.closest('[data-open-player]');if(openButton){const item=openButton.closest('.tdm-modal-item[data-player-id]');if(item)openPlayerDevelopment(item.dataset.playerId,item.dataset.playerName,item.dataset.currentTeam,item.dataset.season);return;}const item=e.target.closest('.tdm-modal-item[data-id]');if(item&&isHeadScout()){closeRunningModal();edit(item.dataset.id);}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tdmRunningModal').hidden)closeRunningModal();});$('tdmSave').addEventListener('click',save);$('tdmNew').addEventListener('click',reset);document.addEventListener('click',e=>{if(e.target.closest('[data-home-page="talentdevelopmentmonitor"]'))setTimeout(load,150);});window.addEventListener('parkyscout:authenticated',load);if(document.body.dataset.authenticated==='true')load();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
