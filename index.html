@@ -3726,7 +3726,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
- window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(page&&!page.hidden&&page.style.display!=='none')document.getElementById('apRefresh')?.click();};
+ window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
  nav.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{showPage(tile.dataset.homePage);history.replaceState(null,'','#'+tile.dataset.homePage);}));
@@ -7100,8 +7100,9 @@ body[data-active-page="development"] #playerCard{display:none!important}
    const teamIds=[...new Set(state.players.map(p=>p.current_team_id||p.team_id).filter(Boolean))];
    $('apTeam').innerHTML='<option value="">Alle teams</option>'+teamIds.map(id=>'<option value="'+esc(id)+'">'+esc(teamName(id))+'</option>').join('');
    render();
-  }catch(e){console.error('Centraal spelersoverzicht laden mislukt:',e);host.innerHTML='<tr><td colspan="9">Laden mislukt: '+esc(e.message||'Controleer de verbinding en toegangsrechten.')+'</td></tr>';}
+  }catch(e){console.error('Centraal spelersoverzicht laden mislukt:',e);const message='Het spelersoverzicht kon niet worden geladen: '+(e.message||'Controleer de verbinding en toegangsrechten.');host.innerHTML='<tr><td colspan="9">'+esc(message)+'</td></tr>';$('allPlayersCount').textContent='Laden mislukt';$('apTotal').textContent='!';$('apPotential').textContent='—';$('apTalent').textContent='—';$('apTrajectories').textContent='—';$('allPlayersMobile').innerHTML='<div class="all-players-load-error" role="alert">'+esc(message)+'<button type="button" class="ap-refresh" onclick="window.loadAllPlayersData&&window.loadAllPlayersData()">Opnieuw proberen</button></div>';}
  }
+ window.loadAllPlayersData=load;
  ['apSeason','apAge','apTeam','apStatus'].forEach(id=>$(id)?.addEventListener('change',render));
  $('apSearch')?.addEventListener('input',render);$('apRefresh')?.addEventListener('click',load);
  $('allPlayersRows')?.addEventListener('click',e=>{const row=e.target.closest('tr[data-ap-index]');if(row)openDetail(Number(row.dataset.apIndex));});
