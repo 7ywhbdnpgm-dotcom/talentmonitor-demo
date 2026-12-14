@@ -5617,7 +5617,27 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   $('tdmEditor').hidden=!isHeadScout();
   $('tdmEditor').style.display=isHeadScout()?'':'none';
  }
- async function save(){if(!isHeadScout()){msg('Alleen de hoofdscout kan trajecten wijzigen.',true);return;}const player=$('tdmPlayer').value,type=$('tdmFormType').value,status=$('tdmFormStatus').value;if(!player){msg('Selecteer eerst een speler.',true);return;}if(type==='Stage hoger team'&&!$('tdmFormTargetTeam').value){msg('Selecteer het stageteam.',true);return;}if(type==='BVO-traject'&&!$('tdmBvo').value.trim()){msg('Vul de naam van de BVO in.',true);return;}const closed=/afgerond|definitief naar bvo|doorgestroomd naar hoger team|terug naar eigen team/i.test(status),p=players.find(x=>x.id===player),auth=await sb().auth.getUser(),payload={player_id:player,season:season(),trajectory_type:type,status,current_team_id:p?.current_team_id||p?.team_id||null,target_team_id:$('tdmFormTargetTeam').value||null,bvo_name:$('tdmBvo').value.trim()||null,start_date:$('tdmStartDate').value||null,duration_weeks:$('tdmDuration').value?Number($('tdmDuration').value):null,evaluation:$('tdmEvaluation').value.trim()||null,updated_at:new Date().toISOString(),updated_by:auth.data.user?.id,closed_at:closed?new Date().toISOString():null};$('tdmSave').disabled=true;const result=editing?await sb().from('talent_development_trajectories').update(payload).eq('id',editing):await sb().from('talent_development_trajectories').insert({...payload,created_by:auth.data.user?.id});$('tdmSave').disabled=false;if(result.error){msg('Niet opgeslagen: '+result.error.message,true);return;}msg('Traject succesvol opgeslagen.');await load();reset();}
+ async function save(){
+  if(!isHeadScout()){msg('Alleen de hoofdscout kan trajecten wijzigen.',true);return;}
+  const player=$('tdmPlayer').value,type=$('tdmFormType').value,status=$('tdmFormStatus').value,startDate=$('tdmStartDate').value;
+  if(!player){msg('Selecteer eerst een speler.',true);return;}
+  if(type==='Stage hoger team'&&!$('tdmFormTargetTeam').value){msg('Selecteer het stageteam.',true);return;}
+  if(type==='BVO-traject'&&!$('tdmBvo').value.trim()){msg('Vul de naam van de BVO in.',true);return;}
+  const p=players.find(x=>x.id===player),currentTeamId=p?.current_team_id||p?.team_id||null,targetTeamId=$('tdmFormTargetTeam').value||null;
+  const otherRecords=records.filter(r=>r.id!==editing&&r.player_id===player);
+  const sameStage=type==='Stage hoger team'&&otherRecords.some(r=>r.trajectory_type==='Stage hoger team'&&r.current_team_id===currentTeamId&&r.target_team_id===targetTeamId);
+  if(sameStage){msg('Deze speler is al toegevoegd aan Ontwikkeling voor deze stage in dit team. Je kunt dezelfde stage niet opnieuw toevoegen.',true);return;}
+  const stageOrDevelopment=['Stage hoger team','Meer uitdaging'];
+  const sameDateSameTeam=!!startDate&&stageOrDevelopment.includes(type)&&otherRecords.some(r=>stageOrDevelopment.includes(r.trajectory_type)&&r.start_date===startDate&&r.current_team_id===currentTeamId);
+  if(sameDateSameTeam){msg('Deze speler heeft op deze datum al een stage of ontwikkeling in dit team. Kies een andere datum of controleer het bestaande traject.',true);return;}
+  const closed=/afgerond|definitief naar bvo|doorgestroomd naar hoger team|terug naar eigen team/i.test(status),auth=await sb().auth.getUser();
+  const payload={player_id:player,season:season(),trajectory_type:type,status,current_team_id:currentTeamId,target_team_id:targetTeamId,bvo_name:$('tdmBvo').value.trim()||null,start_date:startDate||null,duration_weeks:$('tdmDuration').value?Number($('tdmDuration').value):null,evaluation:$('tdmEvaluation').value.trim()||null,updated_at:new Date().toISOString(),updated_by:auth.data.user?.id,closed_at:closed?new Date().toISOString():null};
+  $('tdmSave').disabled=true;
+  const result=editing?await sb().from('talent_development_trajectories').update(payload).eq('id',editing):await sb().from('talent_development_trajectories').insert({...payload,created_by:auth.data.user?.id});
+  $('tdmSave').disabled=false;
+  if(result.error){msg('Niet opgeslagen: '+result.error.message,true);return;}
+  msg('Traject succesvol opgeslagen.');await load();reset();
+ }
  function init(){if(!$('talentDevelopmentMonitorPage'))return;$('tdmPlayer').addEventListener('change',updateTeam);$('tdmFormType').addEventListener('change',()=>fillStatus($('tdmFormType').value));['tdmAge','tdmTeam','tdmTargetTeam','tdmType','tdmStatus','tdmSeason'].forEach(id=>$(id).addEventListener('change',render));$('tdmSearch').addEventListener('input',render);document.querySelectorAll('.tdm-tile').forEach(t=>t.addEventListener('click',()=>{activeType=activeType===t.dataset.tdmType?'':t.dataset.tdmType;render();$('tdmListTitle').scrollIntoView({behavior:'smooth',block:'start'});}));$('tdmRows').addEventListener('click',e=>{const row=e.target.closest('tr[data-id]');if(row&&isHeadScout())edit(row.dataset.id);});$('tdmSave').addEventListener('click',save);$('tdmNew').addEventListener('click',reset);document.addEventListener('click',e=>{if(e.target.closest('[data-home-page="talentdevelopmentmonitor"]'))setTimeout(load,150);});window.addEventListener('parkyscout:authenticated',load);if(document.body.dataset.authenticated==='true')load();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
