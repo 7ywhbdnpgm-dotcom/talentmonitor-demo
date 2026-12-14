@@ -2239,6 +2239,35 @@ function showDetail(row){
    const decisionPanel=historyPanel?.querySelector('.headscout-decision');
    if(decisionPanel)decisionPanel.before(overview);
    else assessmentCard.insertBefore(overview,assessmentCard.firstChild);
+   // Haal de bestaande trainersbeoordeling op voor exact hetzelfde speler-ID en seizoen.
+   // Toon deze alleen bij een bestaand spelersdossier; maak nooit een nieuw spelersrecord aan.
+   if(d.type==='Speler'&&d.playerId&&d.season&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'){
+    const overviewPlayerId=String(d.playerId),overviewSeason=String(d.season);
+    overview.dataset.trainerPlayerId=overviewPlayerId;
+    window.parkyscoutSupabase.from('trainer_performance_assessments')
+     .select('total_score,tactical,technical,physical,speed,mentality,updated_at')
+     .eq('player_id',overviewPlayerId).eq('season',overviewSeason).is('archived_at',null)
+     .order('updated_at',{ascending:false}).limit(1).maybeSingle()
+     .then(({data:trainerAssessment,error})=>{
+      if(error){console.error('Trainersscore ophalen voor Totaaloverzicht mislukt:',error);return;}
+      if(!trainerAssessment||!overview.isConnected||overview.dataset.trainerPlayerId!==overviewPlayerId)return;
+      const comparisonHost=overview.querySelector('.ao-comparisons');
+      if(!comparisonHost||comparisonHost.querySelector('.ao-trainer-comparison'))return;
+      const values=['tactical','technical','physical','speed','mentality'].map(key=>Number(trainerAssessment[key]));
+      const stored=Number(trainerAssessment.total_score);
+      const trainerAverage=Number.isFinite(stored)?stored:(values.every(Number.isFinite)?values.reduce((sum,value)=>sum+value,0)/5:NaN);
+      if(!Number.isFinite(trainerAverage))return;
+      const trainerCard=document.createElement('div');trainerCard.className='ao-comparison ao-trainer-comparison';
+      const label=document.createElement('b');label.textContent='Score trainer';
+      const score=document.createElement('strong');score.textContent=trainerAverage.toFixed(1).replace('.',',')+' / 4,0';
+      const pct=document.createElement('em');pct.textContent=Math.round(Math.max(0,Math.min(4,trainerAverage))/4*100)+'%';
+      const track=document.createElement('div');track.className='ao-mini-track';
+      const fill=document.createElement('i');fill.style.width=(Math.max(0,Math.min(4,trainerAverage))/4*100)+'%';track.appendChild(fill);
+      trainerCard.append(label,score,pct,track);
+      const scoutCard=comparisonHost.querySelector('.ao-comparison');
+      if(scoutCard)scoutCard.insertAdjacentElement('afterend',trainerCard);else comparisonHost.prepend(trainerCard);
+     });
+   }
    const selection=document.getElementById('talentMonitorSelection');
    const overviewInfo=overview.querySelector('.ao-info');
    if(selection){if(overviewInfo)overviewInfo.before(selection);else overview.append(selection);}
