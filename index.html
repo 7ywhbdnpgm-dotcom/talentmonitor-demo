@@ -1659,7 +1659,71 @@ function closeAssessmentDossier(){
 }
 document.addEventListener('click',event=>{if(event.target.closest('[data-close-dossier]'))closeAssessmentDossier();});
 
-const headAdviceOptions=['Speler met potentie','Keeper met Potentie','Talent','Meer uitdaging nodig','NPP','Stage hoger team','BVO kandidaat','Top talent','Speelt op niveau','Advies lager niveau','Selectie kandidaat'];
+let headAdviceOptions=['Speler met potentie','Keeper met potentie','Talent','Meer uitdaging nodig','Selectie kandidaat','Stage hoger team','BVO kandidaat','NPP','Young potential','Advies lager niveau','Definitief naar BVO'];
+let headAdviceOptionsLoadPromise=null;
+function refreshHeadAdviceFilter(){
+ const filter=document.getElementById('headAdviceFilter');if(!filter)return;
+ const current=filter.value;filter.innerHTML='';
+ const all=document.createElement('option');all.value='Alle';all.textContent='Alle adviezen';filter.appendChild(all);
+ headAdviceOptions.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;filter.appendChild(option);});
+ filter.value=headAdviceOptions.includes(current)?current:'Alle';
+}
+async function loadHeadAdviceOptions(){
+ if(headAdviceOptionsLoadPromise)return headAdviceOptionsLoadPromise;
+ headAdviceOptionsLoadPromise=(async()=>{
+  if(!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true')return;
+  const {data,error}=await window.parkyscoutSupabase.from('app_settings').select('setting_value').eq('setting_key','head_scout_advice_options').maybeSingle();
+  if(error){console.error('Advieskeuzes ophalen mislukt:',error);return;}
+  if(Array.isArray(data?.setting_value)&&data.setting_value.length)headAdviceOptions=data.setting_value.map(x=>String(x).trim()).filter(Boolean);
+  refreshHeadAdviceFilter();
+  const row=document.querySelector('#rows tr.selected');
+  if(row)renderHeadAdviceChoices(row.dataset.headAdvice||'');
+ })();
+ return headAdviceOptionsLoadPromise;
+}
+function openHeadAdviceOptionsManager(){
+ if(document.body.dataset.authRole!=='head_scout')return;
+ let values=[...headAdviceOptions];
+ const overlay=document.createElement('div');overlay.className='head-advice-manager-overlay';
+ overlay.style.cssText='position:fixed;inset:0;z-index:10050;background:#071b35aa;display:flex;align-items:center;justify-content:center;padding:14px';
+ const card=document.createElement('div');card.style.cssText='width:min(620px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 20px 60px #0005;color:#10294d';
+ const title=document.createElement('h3');title.textContent='Advieskeuzes beheren';title.style.cssText='margin:0 0 6px;color:#10294d';
+ const hint=document.createElement('p');hint.textContent='Pas namen aan, verplaats keuzes, verwijder ze of voeg een nieuwe toe. De bijgewerkte lijst wordt centraal gedeeld met alle gebruikers.';hint.style.cssText='margin:0 0 14px;color:#64748b;font-size:14px';
+ const list=document.createElement('div');list.style.cssText='display:grid;gap:8px';
+ const addRow=document.createElement('div');addRow.style.cssText='display:flex;gap:8px;margin:14px 0';
+ const newInput=document.createElement('input');newInput.type='text';newInput.placeholder='Nieuwe advieskeuze';newInput.style.cssText='min-width:0;flex:1;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit';
+ const addButton=document.createElement('button');addButton.type='button';addButton.textContent='+ Toevoegen';addButton.style.cssText='border:0;border-radius:9px;padding:10px 12px;background:#e8eef8;color:#10294d;font-weight:700';
+ const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:-18px;background:#fff;padding:12px 0 0';
+ const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='border:1px solid #cbd5e1;border-radius:9px;padding:11px 14px;background:#fff;color:#10294d;font-weight:700';
+ const save=document.createElement('button');save.type='button';save.textContent='Wijzigingen opslaan';save.style.cssText='border:0;border-radius:9px;padding:11px 14px;background:#08744b;color:#fff;font-weight:700';
+ function draw(){
+  list.innerHTML='';
+  values.forEach((value,index)=>{
+   const line=document.createElement('div');line.style.cssText='display:flex;align-items:center;gap:6px;border:1px solid #dbe3ee;border-radius:10px;padding:7px';
+   const input=document.createElement('input');input.type='text';input.value=value;input.setAttribute('aria-label','Naam advieskeuze');input.style.cssText='min-width:0;flex:1;border:0;outline:0;padding:7px;font:600 15px inherit;color:#10294d';
+   input.addEventListener('change',()=>{values[index]=input.value.trim();});
+   const makeButton=(label,disabled,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.style.cssText='width:34px;height:34px;border:1px solid #cbd5e1;border-radius:50%;background:#fff;color:#10294d;font-size:17px;opacity:'+(disabled?'.35':'1');b.addEventListener('click',fn);return b;};
+   line.append(input,makeButton('↑',index===0,()=>{[values[index-1],values[index]]=[values[index],values[index-1]];draw();}),makeButton('↓',index===values.length-1,()=>{[values[index+1],values[index]]=[values[index],values[index+1]];draw();}),makeButton('×',false,()=>{values.splice(index,1);draw();}));
+   list.appendChild(line);
+  });
+ }
+ addButton.addEventListener('click',()=>{const value=newInput.value.trim();if(!value)return;if(values.some(x=>x.toLowerCase()===value.toLowerCase())){alert('Deze keuze bestaat al.');return;}values.push(value);newInput.value='';draw();});
+ newInput.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();addButton.click();}});
+ cancel.addEventListener('click',()=>overlay.remove());
+ overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});
+ save.addEventListener('click',async()=>{
+  values=values.map(x=>String(x||'').trim()).filter(Boolean);
+  if(!values.length){alert('Er moet minimaal één advieskeuze overblijven.');return;}
+  if(new Set(values.map(x=>x.toLowerCase())).size!==values.length){alert('Elke advieskeuze moet een unieke naam hebben.');return;}
+  save.disabled=true;save.textContent='Opslaan…';
+  const {error}=await window.parkyscoutSupabase.from('app_settings').update({setting_value:values,updated_at:new Date().toISOString(),updated_by:document.body.dataset.authUserId||null}).eq('setting_key','head_scout_advice_options');
+  if(error){console.error('Advieskeuzes opslaan mislukt:',error);alert('Opslaan is niet gelukt: '+(error.message||'controleer de verbinding'));save.disabled=false;save.textContent='Wijzigingen opslaan';return;}
+  headAdviceOptions=[...values];refreshHeadAdviceFilter();overlay.remove();
+  const selected=document.querySelector('#rows tr.selected');if(selected)renderHeadAdviceChoices(selected.dataset.headAdvice||'');
+  const msg=document.getElementById('parkyscoutAuthMessage');if(msg)msg.textContent='De advieskeuzes zijn centraal opgeslagen en worden gedeeld met alle gebruikers.';
+ });
+ addRow.append(newInput,addButton);actions.append(cancel,save);card.append(title,hint,list,addRow,actions);overlay.appendChild(card);document.body.appendChild(overlay);draw();
+}
 function renderHeadAdviceChoices(values){
  const host=document.getElementById('pcHeadAdviceChoices');if(!host)return;
  const chosen=Array.isArray(values)?values:String(values||'').split(' | ').filter(Boolean);
@@ -1672,6 +1736,7 @@ function renderHeadAdviceChoices(values){
  chosen.forEach(value=>{const chip=document.createElement('span');chip.className='head-advice-chip';chip.textContent=value;chips.appendChild(chip);});
  host.appendChild(chips);
  if(readonly)return;
+ if(!headAdviceOptionsLoadPromise&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true')loadHeadAdviceOptions();
  const controls=document.createElement('div');controls.className='head-advice-controls';
  const edit=document.createElement('button');edit.type='button';edit.className='head-advice-edit';edit.textContent='✎ Bewerken';
  const done=document.createElement('button');done.type='button';done.className='head-advice-done';done.textContent='✓ Klaar';
@@ -1684,7 +1749,9 @@ function renderHeadAdviceChoices(values){
  edit.addEventListener('click',()=>{options.style.display='grid';edit.style.display='none';done.style.display='inline-flex';});
  done.style.display='none';
  done.addEventListener('click',async()=>{const current=Array.from(options.querySelectorAll('input:checked')).map(x=>x.value);done.disabled=true;done.textContent='Opslaan…';const ok=await updateHeadScoutAdvice(current);done.disabled=false;done.textContent='✓ Klaar';if(!ok)return;chips.innerHTML='';if(!current.length){const empty=document.createElement('span');empty.className='head-advice-empty';empty.textContent='Nog geen definitief oordeel';chips.appendChild(empty);}current.forEach(value=>{const chip=document.createElement('span');chip.className='head-advice-chip';chip.textContent=value;chips.appendChild(chip);});options.style.display='none';edit.style.display='inline-flex';done.style.display='none';});
- controls.append(edit,done);host.append(controls,options);
+ controls.append(edit,done);
+ if(document.body.dataset.authRole==='head_scout'){const manage=document.createElement('button');manage.type='button';manage.className='head-advice-edit';manage.textContent='⚙ Keuzes beheren';manage.addEventListener('click',openHeadAdviceOptionsManager);controls.appendChild(manage);}
+ host.append(controls,options);
 }
 async function updateHeadScoutAdvice(values){
  if(document.body.dataset.activePage!=='reviews')return;
