@@ -2383,7 +2383,7 @@ const empty=document.getElementById('playerDetailEmpty');
  setText('pcAverage',String(d.average||'0').replace('.',','));
  setText('pcFinal',String(d.average||'0').replace('.',','));
 
- const psMapScore=value=>value<=2?60+(value-1)*20:value<=3?80+(value-2)*10:90+(value-3)*5;
+ const psCardMapScore=value=>value<=2?60+(value-1)*20:value<=3?80+(value-2)*10:90+(value-3)*5;
  const psValues=keys.map(key=>psCardMapScore(Math.max(1,Math.min(4,Number(d[key])||1))));
  const psAvg=Math.round(psValues.reduce((sum,value)=>sum+value,0)/psValues.length);
  const psStatus=psAvg>=95?'TALENT++':psAvg>=90?'TALENT':psAvg>=85?'POTENTIEEL':psAvg>=75?'OP NIVEAU':'ONDER NIVEAU';
