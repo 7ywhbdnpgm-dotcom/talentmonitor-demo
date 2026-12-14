@@ -1337,6 +1337,16 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
 .tdm-modal-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-top:1px solid #dce5f0;color:#718096;font-size:11px}.tdm-modal-foot button{border:0;border-radius:9px;background:#c9233a;color:#fff;font-weight:800;padding:9px 16px}
 @media(max-width:540px){.tdm-list-actions{gap:6px}.tdm-list-actions #tdmRecordCount{font-size:10px}.tdm-list-actions .tdm-overview-button{padding:7px 8px}.tdm-modal{padding:8px;align-items:center}.tdm-modal-card{max-height:90vh;border-radius:15px}.tdm-modal-head{padding:15px}.tdm-modal-head h3{font-size:17px}.tdm-modal-content{padding:9px}.tdm-modal-item{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px}.tdm-modal-destination{grid-column:1/-1;grid-row:2}.tdm-modal-status{grid-column:2;grid-row:1}.tdm-modal-foot span{max-width:65%}.tdm-overview-button{font-size:11px;padding:7px 9px}}
 </style>
+
+<style id="parkyscout-all-players-style">
+.all-players-page{color:#17243a}.all-players-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 17px}.all-players-head h2{margin:4px 0;color:#082653;font-size:clamp(22px,3vw,30px)}.all-players-head p{margin:0;color:#718096}.all-players-kicker{font-size:10px;font-weight:900;letter-spacing:1.3px;color:#c92736}.all-players-count{background:#082653;color:white;border-radius:12px;padding:10px 14px;font-weight:800;white-space:nowrap}
+.all-players-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.all-players-kpis>div{background:linear-gradient(140deg,#082653,#1455a3);color:#fff;padding:13px 15px;border-radius:13px;box-shadow:0 5px 15px #08265318}.all-players-kpis strong{display:block;font-size:27px}.all-players-kpis span{font-size:11px;color:#e0eafa}
+.all-players-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(160px,1.3fr) auto;gap:9px;align-items:end;background:#fff;padding:13px;border:1px solid #e4eaf2;border-radius:14px;margin-bottom:14px}.all-players-filters label{font-size:10px;color:#718096;font-weight:800}.all-players-filters select,.all-players-filters input{width:100%;margin-top:5px;padding:10px;border:1px solid #d6e0ed;border-radius:9px;background:#fff;color:#17243a;font:inherit;font-size:13px}.ap-refresh{border:0;border-radius:9px;background:#082653;color:#fff;padding:11px 14px;font-weight:800;cursor:pointer}
+.all-players-table-wrap{overflow:auto;background:#fff;border:1px solid #e4eaf2;border-radius:14px;box-shadow:0 5px 18px #0826530b}.all-players-table{width:100%;border-collapse:collapse;min-width:920px}.all-players-table th{background:#082653;color:#fff;padding:12px 10px;font-size:10px;white-space:nowrap}.all-players-table td{padding:11px 10px;border-bottom:1px solid #edf1f6;font-size:12px}.all-players-table tbody tr{cursor:pointer}.all-players-table tbody tr:hover{background:#f2f7fd}.ap-player-name{font-weight:850;color:#082653}.ap-score{display:inline-flex;min-width:40px;justify-content:center;padding:5px 8px;border-radius:20px;background:#e8f1fb;color:#082653;font-weight:900}.ap-status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:850;white-space:nowrap}.ap-status.talent{background:#fff0bf;color:#7a5100}.ap-status.potential{background:#e2f5e8;color:#146b38}.ap-status.level{background:#e8f1fb;color:#1b4e83}.ap-status.low{background:#ffe5e7;color:#a91f2c}.ap-mini{color:#66758a;font-size:11px}.ap-open{border:1px solid #d92d3a;background:#fff;color:#c92736;border-radius:8px;padding:6px 9px;font-weight:900}
+.all-players-mobile{display:none}.all-players-mobile-card{background:#fff;border:1px solid #dce5ef;border-left:4px solid #1455a3;border-radius:13px;padding:12px;margin:9px 0;box-shadow:0 4px 12px #0826530a}.apm-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.apm-name{font-weight:900;color:#082653}.apm-meta{font-size:11px;color:#718096;margin:3px 0 9px}.apm-tags{display:flex;flex-wrap:wrap;gap:6px}.apm-tags span{font-size:10px;font-weight:800;border-radius:16px;padding:5px 8px;background:#edf4fd;color:#123b70}.apm-tags .apm-red{background:#ffe7e9;color:#a91f2c}.all-players-detail{margin-top:14px;background:#fff;border:1px solid #dce5ef;border-radius:14px;padding:16px}.all-players-detail h3{margin:0 0 10px;color:#082653}.ap-detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ap-detail-grid>div{padding:10px;background:#f3f7fc;border-radius:9px}.ap-detail-grid small{display:block;color:#718096;font-size:10px}.ap-detail-grid b{color:#082653}.all-players-footnote{font-size:11px;color:#718096;margin-top:12px}
+@media(max-width:850px){.all-players-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.all-players-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.all-players-head{align-items:flex-start;flex-direction:column}.all-players-count{align-self:stretch;text-align:center}.all-players-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.all-players-filters .ap-search{grid-column:1/-1}.ap-refresh{width:100%}.all-players-table-wrap{display:none}.all-players-mobile{display:block}.all-players-kpis>div{padding:11px}.all-players-kpis strong{font-size:24px}.ap-detail-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
 </head>
 <body>
 
@@ -1379,6 +1389,7 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
   <button class="home-tile home-tile-red" data-home-page="dashboard"><span>▦</span><strong>Dashboard</strong><small>KPI's, grafieken en scoutingresultaten</small></button>
   <button class="home-tile home-tile-red" data-home-page="talentdevelopmentmonitor"><span>↗</span><strong>Talent- en Ontwikkelmonitor</strong><small>Stages, BVO-trajecten en extra uitdaging opvolgen</small></button>
   <button class="home-tile" data-home-page="development"><span>◉</span><strong>Ontwikkeling & Talentmonitor</strong><small>PS Card, talenten, stages en ontwikkelplannen</small></button>
+  <button class="home-tile home-tile-red" data-home-page="allplayers"><span>👥</span><strong>Alle spelers – Totaaloverzicht</strong><small>Eén overzicht met beoordelingen, PS Card, ontwikkeling en stages</small></button>
  </div>
  <section class="home-performance-area" id="homePerformanceArea">
   <div class="home-performance-heading"><small>AFZONDERLIJKE OMGEVING</small><h3>Spelersmonitor Performance</h3><p>Trainerbeoordelingen · spelersontwikkeling · teamresultaten</p></div>
@@ -1838,6 +1849,33 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
 
 
 <p class="notice">Testomgeving: er zijn nog geen beoordelingen ingevoerd. Nieuwe formulieren verschijnen in de overzichten zodra ze zijn aangemaakt.</p>
+
+<section id="allPlayersPage" class="all-players-page" hidden style="display:none">
+ <div class="all-players-head">
+  <div><span class="all-players-kicker">CENTRAAL SPELERSDOSSIER</span><h2>Alle spelers – Totaaloverzicht</h2><p>Iedere speler één keer, met gekoppelde informatie uit Parkyscout.</p></div>
+  <div class="all-players-count" id="allPlayersCount">Laden…</div>
+ </div>
+ <div class="all-players-kpis">
+  <div><strong id="apTotal">—</strong><span>Unieke spelers</span></div>
+  <div><strong id="apPotential">—</strong><span>Potentie</span></div>
+  <div><strong id="apTalent">—</strong><span>Talent</span></div>
+  <div><strong id="apTrajectories">—</strong><span>Trajecten</span></div>
+ </div>
+ <div class="all-players-filters">
+  <label>Seizoen<select id="apSeason"><option value="all">Alle seizoenen</option></select></label>
+  <label>Leeftijdscategorie<select id="apAge"><option value="">Alle categorieën</option><option>Onderbouw</option><option>Middenbouw</option><option>Bovenbouw</option></select></label>
+  <label>Team<select id="apTeam"><option value="">Alle teams</option></select></label>
+  <label>Talentstatus<select id="apStatus"><option value="">Alle statussen</option><option value="TALENT++">Talent++</option><option value="TALENT">Talent</option><option value="POTENTIEEL">Potentieel</option><option value="OP NIVEAU">Op niveau</option><option value="ONDER NIVEAU">Onder niveau</option></select></label>
+  <label class="ap-search">Zoek speler<input id="apSearch" type="search" placeholder="Naam of positie…"></label>
+  <button type="button" id="apRefresh" class="ap-refresh">↻ Verversen</button>
+ </div>
+ <div class="all-players-table-wrap">
+  <table class="all-players-table"><thead><tr><th>Speler</th><th>Team</th><th>Positie</th><th>PS Card</th><th>Talentstatus</th><th>Beoordelingen</th><th>Ontwikkeling</th><th>Stage / traject</th><th></th></tr></thead><tbody id="allPlayersRows"><tr><td colspan="9">Spelers worden geladen…</td></tr></tbody></table>
+ </div>
+ <div id="allPlayersMobile" class="all-players-mobile"></div>
+ <div id="allPlayersDetail" class="all-players-detail" hidden></div>
+ <p class="all-players-footnote">Dit overzicht bundelt bestaande gegevens. Het maakt geen nieuwe spelers of beoordelingen aan en wijzigt niets in de andere onderdelen.</p>
+</section>
 </main>
 <nav class="bottom app-nav"><a href="#start" data-page="home"><b>⌂</b>Start</a><a href="#scoutformulieren" data-page="forms"><b>＋</b>Scoutformulieren</a><a href="#dashboard" data-page="dashboard"><b>▦</b>Dashboard</a><a href="#beoordelingen" data-page="reviews"><b>◎</b>Beoordelingen</a><a href="#talentontwikkeling" data-page="development"><b>◉</b>Talentontwikkeling</a><a href="#talentherkenning" data-page="talentrecognition"><b>✧</b>Talentherkenning</a></nav>
 <script>
@@ -3679,7 +3717,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   if(reviewTable&&page==='reviews'){reviewTable.classList.add('review-list-collapsed');if(reviewToggle){reviewToggle.textContent='Toon volledige lijst';reviewToggle.setAttribute('aria-expanded','false');}}
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
-  set(homeScreen,page==='home');set(homeBackBar,page!=='home');const performancePage=document.getElementById('performancePage');if(performancePage){performancePage.hidden=page!=='performance';performancePage.style.display=page==='performance'?'block':'none';}const tdmPage=document.getElementById('talentDevelopmentMonitorPage');if(tdmPage)tdmPage.hidden=page!=='talentdevelopmentmonitor';set(tdmPage,page==='talentdevelopmentmonitor');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
+  set(homeScreen,page==='home');set(homeBackBar,page!=='home');const allPlayersPage=document.getElementById('allPlayersPage');set(allPlayersPage,page==='allplayers');const performancePage=document.getElementById('performancePage');if(performancePage){performancePage.hidden=page!=='performance';performancePage.style.display=page==='performance'?'block':'none';}const tdmPage=document.getElementById('talentDevelopmentMonitorPage');if(tdmPage)tdmPage.hidden=page!=='talentdevelopmentmonitor';set(tdmPage,page==='talentdevelopmentmonitor');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
   set(intro,page==='dashboard'||page==='reviews');
   const introTitle=intro?.querySelector('h2');if(introTitle)introTitle.textContent=page==='dashboard'?'SV Parkhout Talentmonitor Dashboard':'SV Parkhout Talentmonitor Totaaloverzicht';set(teamMonitor,false);set(filters,['dashboard','reviews','development'].includes(page));filters?.classList.toggle('dashboard-season-only',page==='dashboard');filters?.classList.toggle('reviews-original-filters',page==='reviews');set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['reviews','development'].includes(page),'grid');set(listPanel,['reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
@@ -6903,4 +6941,107 @@ body[data-active-page="development"] #playerCard{display:none!important}
 .parkyscout-indicator-modal .radar-mobile-controls[hidden]{display:none!important}
 @media(max-width:650px){.parkyscout-indicator-modal>div{padding:16px!important}.parkyscout-indicator-modal .radar-mobile-controls>div{grid-template-columns:minmax(0,1fr) 48px 42px 42px!important;gap:6px!important}}
 </style>
+
+<script id="parkyscout-all-players-script">
+(function(){
+ const $=id=>document.getElementById(id);
+ const state={players:[],teams:[],assessments:[],trajectories:[],performance:[],filtered:[]};
+ const norm=v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const ageOf=t=>{const n=parseInt(String(t||'').replace(/\\D/g,''),10);return !n?'':n<=12?'Onderbouw':n<=15?'Middenbouw':'Bovenbouw'};
+ const teamName=id=>state.teams.find(t=>t.id===id)?.name||'—';
+ const statusOf=a=>String(a?.talent_status||a?.scores?.talent_status||'').trim();
+ const scoreOf=a=>{const x=a?.scores||{};const v=Number(x.average??a?.average);return Number.isFinite(v)?v:null};
+ const newest=(list)=>[...list].sort((a,b)=>String(b.created_at||b.visit_date||'').localeCompare(String(a.created_at||a.visit_date||'')))[0]||null;
+ function aggregate(){
+  const byKey=new Map();
+  for(const p of state.players){
+   const key=norm(p.full_name)+'|'+norm(p.position||'');
+   if(!key.trim())continue;
+   const old=byKey.get(key);
+   if(!old){byKey.set(key,{...p,allIds:[p.id]});continue;}
+   if(!old.allIds.includes(p.id))old.allIds.push(p.id);
+   if(String(p.season||'')>String(old.season||''))Object.assign(old,{...p,allIds:old.allIds});
+  }
+  return [...byKey.values()].map(p=>{
+   const ids=p.allIds||[p.id],ass=state.assessments.filter(a=>ids.includes(a.player_id));
+   const latestAssessment=newest(ass);
+   const trs=state.trajectories.filter(t=>ids.includes(t.player_id));
+   const perf=state.performance.filter(x=>ids.includes(x.player_id));
+   const teamId=p.current_team_id||p.team_id;
+   const seasonList=[...new Set([p.season,...ass.map(a=>a.season),...trs.map(t=>t.season)].filter(Boolean))].sort().reverse();
+   return {...p,teamId,assessment:latestAssessment,assessmentCount:ass.length,trajectoryCount:trs.length,trajectories:trs,performanceCount:perf.length,status:statusOf(latestAssessment),score:scoreOf(latestAssessment),seasons:seasonList};
+  });
+ }
+ function render(){
+  const season=$('apSeason')?.value||'all',age=$('apAge')?.value||'',team=$('apTeam')?.value||'',status=$('apStatus')?.value||'',q=norm($('apSearch')?.value);
+  let rows=aggregate();
+  if(season!=='all')rows=rows.filter(p=>p.seasons.includes(season)||String(p.season||'')===season);
+  if(age)rows=rows.filter(p=>ageOf(teamName(p.teamId))===age);
+  if(team)rows=rows.filter(p=>p.teamId===team);
+  if(status)rows=rows.filter(p=>p.status.toUpperCase()===status);
+  if(q)rows=rows.filter(p=>norm(p.full_name+' '+p.position+' '+teamName(p.teamId)).includes(q));
+  rows.sort((a,b)=>String(a.full_name||'').localeCompare(String(b.full_name||''),'nl'));
+  state.filtered=rows;
+  $('allPlayersCount').textContent=rows.length+' unieke spelers';
+  $('apTotal').textContent=rows.length;
+  $('apPotential').textContent=rows.filter(p=>p.status.toUpperCase()==='POTENTIEEL').length;
+  $('apTalent').textContent=rows.filter(p=>['TALENT','TALENT++'].includes(p.status.toUpperCase())).length;
+  $('apTrajectories').textContent=rows.reduce((n,p)=>n+p.trajectoryCount,0);
+  const html=rows.map((p,i)=>{
+   const status=p.status||'Nog niet beoordeeld',cls=/TALENT/.test(status.toUpperCase())?'talent':/POTENTIEEL/.test(status.toUpperCase())?'potential':/ONDER/.test(status.toUpperCase())?'low':'level';
+   return '<tr data-ap-index="'+i+'"><td><span class="ap-player-name">'+esc(p.full_name)+'</span></td><td>'+esc(teamName(p.teamId))+'</td><td>'+esc(p.position||'—')+'</td><td><span class="ap-score">'+(p.score===null?'—':p.score.toLocaleString('nl-NL'))+'</span></td><td><span class="ap-status '+cls+'">'+esc(status)+'</span></td><td>'+p.assessmentCount+'</td><td>'+p.performanceCount+' beoordelingen</td><td>'+p.trajectoryCount+' traject(en)</td><td><button class="ap-open" type="button">Open</button></td></tr>';
+  }).join('');
+  $('allPlayersRows').innerHTML=html||'<tr><td colspan="9">Geen spelers gevonden voor deze selectie.</td></tr>';
+  $('allPlayersMobile').innerHTML=rows.map((p,i)=>{
+   const status=p.status||'Nog niet beoordeeld';
+   return '<button type="button" class="all-players-mobile-card" data-ap-index="'+i+'" style="display:block;width:100%;text-align:left"><div class="apm-top"><span class="apm-name">'+esc(p.full_name)+'</span><span class="ap-score">PS '+(p.score===null?'—':p.score.toLocaleString('nl-NL'))+'</span></div><div class="apm-meta">'+esc(teamName(p.teamId))+' · '+esc(p.position||'Positie onbekend')+'</div><div class="apm-tags"><span>'+esc(status)+'</span><span>'+p.assessmentCount+' beoordelingen</span><span>'+p.trajectoryCount+' trajecten</span>'+(p.performanceCount?'<span>'+p.performanceCount+' performance</span>':'')+'</div></button>';
+  }).join('')||'<p class="player-detail-empty">Geen spelers gevonden voor deze selectie.</p>';
+ }
+ function openDetail(index){
+  const p=state.filtered[index];if(!p)return;
+  const status=p.status||'Nog niet beoordeeld';
+  const trs=p.trajectories.map(t=>'<div><small>'+esc(t.trajectory_type||'Traject')+'</small><b>'+esc(t.status||'Status onbekend')+'</b></div>').join('');
+  $('allPlayersDetail').hidden=false;
+  $('allPlayersDetail').innerHTML='<h3>'+esc(p.full_name)+' · Spelersdossier</h3><div class="ap-detail-grid"><div><small>Team</small><b>'+esc(teamName(p.teamId))+'</b></div><div><small>Positie</small><b>'+esc(p.position||'—')+'</b></div><div><small>Seizoen</small><b>'+esc(p.season||'—')+'</b></div><div><small>PS Card gemiddelde</small><b>'+(p.score===null?'—':p.score.toLocaleString('nl-NL'))+'</b></div><div><small>Talentstatus</small><b>'+esc(status)+'</b></div><div><small>Aantal beoordelingen</small><b>'+p.assessmentCount+'</b></div><div><small>Performance beoordelingen</small><b>'+p.performanceCount+'</b></div><div><small>Trajecten / stages</small><b>'+p.trajectoryCount+'</b></div></div><h3 style="margin-top:15px">Gekoppelde trajecten</h3>'+(trs||'<p class="ap-mini">Geen trajecten gekoppeld.</p>')+'<p class="ap-mini" style="margin-top:12px">Dit dossier toont gegevens die via hetzelfde spelersrecord zijn gekoppeld. Historische spelersrecords met dezelfde naam en positie zijn samengevoegd voor dit overzicht.</p>';
+  $('allPlayersDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+ async function load(){
+  const host=$('allPlayersRows');if(!host)return;
+  const db=window.parkyscoutSupabase;
+  if(!db||document.body.dataset.authenticated!=='true'){host.innerHTML='<tr><td colspan="9">Log in om het centrale spelersoverzicht te laden.</td></tr>';return;}
+  host.innerHTML='<tr><td colspan="9">Spelers en gekoppelde gegevens worden geladen…</td></tr>';
+  try{
+   const [pr,tr,as,teams]=await Promise.all([
+    db.from('players').select('id,full_name,position,team_id,current_team_id,season,active,archived_at').eq('active',true).is('archived_at',null).order('full_name'),
+    db.from('talent_development_trajectories').select('*').order('updated_at',{ascending:false}),
+    db.from('assessments').select('id,player_id,season,scores,talent_status,player_name,team_name,position,created_at,visit_date,assessment_type,archived_at').eq('assessment_type','player').is('archived_at',null).order('created_at',{ascending:false}),
+    db.from('teams').select('id,name,age_category,season').eq('active',true).order('name')
+   ]);
+   if(pr.error)throw pr.error;
+   state.players=pr.data||[];state.trajectories=tr.error?[]:(tr.data||[]);state.assessments=as.error?[]:(as.data||[]);state.teams=teams.error?[]:(teams.data||[]);
+   const perf=await db.from('trainer_performance_assessments').select('*').order('created_at',{ascending:false});
+   state.performance=perf.error?[]:(perf.data||[]);
+   if(document.body.dataset.authRole==='selection_trainer'){
+    const uid=document.body.dataset.authUserId;
+    const assignments=await db.from('team_trainer_assignments').select('team_id').eq('user_id',uid).eq('season','2026-2027');
+    if(assignments.error)throw assignments.error;
+    const allowed=new Set((assignments.data||[]).map(x=>x.team_id));
+    state.players=state.players.filter(p=>allowed.has(p.current_team_id||p.team_id));
+   }
+   const seasons=[...new Set(state.players.map(p=>p.season).filter(Boolean))].sort().reverse();
+   $('apSeason').innerHTML='<option value="all">Alle seizoenen</option>'+seasons.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+   const teamIds=[...new Set(state.players.map(p=>p.current_team_id||p.team_id).filter(Boolean))];
+   $('apTeam').innerHTML='<option value="">Alle teams</option>'+teamIds.map(id=>'<option value="'+esc(id)+'">'+esc(teamName(id))+'</option>').join('');
+   render();
+  }catch(e){console.error('Centraal spelersoverzicht laden mislukt:',e);host.innerHTML='<tr><td colspan="9">Laden mislukt: '+esc(e.message||'Controleer de verbinding en toegangsrechten.')+'</td></tr>';}
+ }
+ ['apSeason','apAge','apTeam','apStatus'].forEach(id=>$(id)?.addEventListener('change',render));
+ $('apSearch')?.addEventListener('input',render);$('apRefresh')?.addEventListener('click',load);
+ $('allPlayersRows')?.addEventListener('click',e=>{const row=e.target.closest('tr[data-ap-index]');if(row)openDetail(Number(row.dataset.apIndex));});
+ $('allPlayersMobile')?.addEventListener('click',e=>{const row=e.target.closest('[data-ap-index]');if(row)openDetail(Number(row.dataset.apIndex));});
+ document.querySelectorAll('[data-home-page="allplayers"]').forEach(tile=>tile.addEventListener('click',()=>setTimeout(load,0)));
+ window.addEventListener('parkyscout:authenticated',()=>{if(document.body.dataset.activePage==='allplayers')load();});
+})();
+</script>
 </body></html>
