@@ -1263,6 +1263,24 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
  font-size:14px!important;line-height:1.45!important;font-weight:700!important
 }
 </style>
+<style id="tdm-running-modal-style">
+.tdm-total h3{flex-wrap:wrap}
+.tdm-overview-button{margin-left:auto;border:1px solid #ffffff70;border-radius:9px;padding:8px 12px;background:#fff;color:#102f5c;font-size:12px;font-weight:800;cursor:pointer}
+.tdm-modal[hidden]{display:none!important}.tdm-modal{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px}
+.tdm-modal-backdrop{position:absolute;inset:0;background:rgba(5,19,40,.68);backdrop-filter:blur(3px)}
+.tdm-modal-card{position:relative;width:min(760px,100%);max-height:min(86vh,850px);display:flex;flex-direction:column;overflow:hidden;background:#f4f7fc;border-radius:18px;box-shadow:0 24px 80px #06172e66}
+.tdm-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px;background:#102f5c;color:#fff;border-bottom:5px solid #c9233a}
+.tdm-modal-head small{font-size:10px;letter-spacing:1px;color:#dbe7f6;font-weight:800}.tdm-modal-head h3{margin:4px 0;color:#fff;font-size:20px}.tdm-modal-head p{margin:0;color:#dbe7f6;font-size:12px}
+.tdm-modal-close{border:0;background:#ffffff20;color:#fff;border-radius:10px;width:38px;height:38px;font-size:26px;line-height:1;cursor:pointer}
+.tdm-modal-content{overflow:auto;padding:14px;overscroll-behavior:contain}.tdm-modal-group{margin-bottom:14px}.tdm-modal-group h4{margin:0 0 8px;padding:0 2px;color:#102f5c;font-size:13px;display:flex;justify-content:space-between}.tdm-modal-group h4 span{color:#718096;font-weight:600}
+.tdm-modal-item{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;margin:7px 0;background:#fff;border:1px solid #dce5f0;border-radius:12px}
+.tdm-modal-item[data-id]{cursor:pointer}.tdm-modal-item[data-id]:active{background:#edf4fd}
+.tdm-modal-player b{display:block;color:#102f5c;font-size:14px}.tdm-modal-player small,.tdm-modal-destination small{display:block;color:#718096;font-size:10px;margin-top:3px}
+.tdm-modal-destination b{display:block;color:#263b59;font-size:12px}.tdm-modal-status{text-align:right}.tdm-modal-status span{display:inline-block;padding:5px 8px;border-radius:20px;background:#e8f4ec;color:#176b3b;font-size:10px;font-weight:800}.tdm-modal-status small{display:block;color:#718096;font-size:10px;margin-top:5px}
+.tdm-modal-empty{padding:28px 14px;text-align:center;color:#60718a;background:#fff;border:1px dashed #cbd9eb;border-radius:12px}
+.tdm-modal-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-top:1px solid #dce5f0;color:#718096;font-size:11px}.tdm-modal-foot button{border:0;border-radius:9px;background:#c9233a;color:#fff;font-weight:800;padding:9px 16px}
+@media(max-width:540px){.tdm-modal{padding:8px;align-items:center}.tdm-modal-card{max-height:90vh;border-radius:15px}.tdm-modal-head{padding:15px}.tdm-modal-head h3{font-size:17px}.tdm-modal-content{padding:9px}.tdm-modal-item{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px}.tdm-modal-destination{grid-column:1/-1;grid-row:2}.tdm-modal-status{grid-column:2;grid-row:1}.tdm-modal-foot span{max-width:65%}.tdm-overview-button{font-size:11px;padding:7px 9px}}
+</style>
 </head>
 <body>
 
@@ -1340,7 +1358,15 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
   <button type="button" class="tdm-tile" data-tdm-type="Meer uitdaging"><span>◎</span><b>Meer uitdaging</b><small>Extra ontwikkelmogelijkheden voor spelers.</small><strong id="tdmCountChallenge">0</strong></button>
   <button type="button" class="tdm-tile" data-tdm-type="Afgeronde trajecten"><span>▤</span><b>Afgeronde trajecten</b><small>Historie en eerdere ontwikkelstappen.</small><strong id="tdmCountClosed">0</strong></button>
  </div>
- <section class="tdm-total"><h3>Totaal overzicht trajecten <small id="tdmSeasonLabel">seizoen 2026-2027</small></h3><div><article><b id="tdmTotalInternal">0</b><span>Stage hoger team</span></article><article><b id="tdmTotalBvo">0</b><span>BVO-traject</span></article><article><b id="tdmTotalChallenge">0</b><span>Meer uitdaging</span></article><article><b id="tdmTotalClosed">0</b><span>Afgerond</span></article></div></section>
+ <section class="tdm-total"><h3>Totaal overzicht trajecten <small id="tdmSeasonLabel">seizoen 2026-2027</small><button type="button" id="tdmOpenRunning" class="tdm-overview-button">Bekijk lopende stages</button></h3><div><article><b id="tdmTotalInternal">0</b><span>Stage hoger team</span></article><article><b id="tdmTotalBvo">0</b><span>BVO-traject</span></article><article><b id="tdmTotalChallenge">0</b><span>Meer uitdaging</span></article><article><b id="tdmTotalClosed">0</b><span>Afgerond</span></article></div></section>
+ <div class="tdm-modal" id="tdmRunningModal" hidden role="dialog" aria-modal="true" aria-labelledby="tdmRunningTitle">
+  <div class="tdm-modal-backdrop" data-tdm-close></div>
+  <section class="tdm-modal-card">
+   <header class="tdm-modal-head"><div><small>SV PARKHOUT · SEIZOEN 2026-2027</small><h3 id="tdmRunningTitle">Lopende stages en ontwikkeling</h3><p id="tdmRunningCount">0 actieve trajecten</p></div><button type="button" class="tdm-modal-close" data-tdm-close aria-label="Sluiten">×</button></header>
+   <div class="tdm-modal-content" id="tdmRunningContent"></div>
+   <footer class="tdm-modal-foot"><span>Hoofdscout kan een traject openen om het te wijzigen.</span><button type="button" data-tdm-close>Sluiten</button></footer>
+  </section>
+ </div>
  <section class="tdm-panel"><div class="tdm-panel-head"><h3 id="tdmListTitle">Alle trajecten</h3><span id="tdmRecordCount">0 trajecten</span></div>
   <div class="tdm-filters">
    <label>Leeftijdscategorie<select id="tdmAge"><option value="">Alle leeftijden</option><option>Onderbouw</option><option>Middenbouw</option><option>Bovenbouw</option></select></label>
@@ -5638,7 +5664,20 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(result.error){msg('Niet opgeslagen: '+result.error.message,true);return;}
   msg('Traject succesvol opgeslagen.');await load();reset();
  }
- function init(){if(!$('talentDevelopmentMonitorPage'))return;$('tdmPlayer').addEventListener('change',updateTeam);$('tdmFormType').addEventListener('change',()=>fillStatus($('tdmFormType').value));['tdmAge','tdmTeam','tdmTargetTeam','tdmType','tdmStatus','tdmSeason'].forEach(id=>$(id).addEventListener('change',render));$('tdmSearch').addEventListener('input',render);document.querySelectorAll('.tdm-tile').forEach(t=>t.addEventListener('click',()=>{activeType=activeType===t.dataset.tdmType?'':t.dataset.tdmType;render();$('tdmListTitle').scrollIntoView({behavior:'smooth',block:'start'});}));$('tdmRows').addEventListener('click',e=>{const row=e.target.closest('tr[data-id]');if(row&&isHeadScout())edit(row.dataset.id);});$('tdmSave').addEventListener('click',save);$('tdmNew').addEventListener('click',reset);document.addEventListener('click',e=>{if(e.target.closest('[data-home-page="talentdevelopmentmonitor"]'))setTimeout(load,150);});window.addEventListener('parkyscout:authenticated',load);if(document.body.dataset.authenticated==='true')load();}
+ function openRunningModal(){
+  const modal=$('tdmRunningModal'),host=$('tdmRunningContent');
+  const active=records.filter(r=>r.season===season()&&!r.closed_at);
+  $('tdmRunningCount').textContent=active.length+' actieve trajecten · seizoen '+season();
+  const order=['Stage hoger team','BVO-traject','Meer uitdaging'];
+  const groups=order.map(type=>({type,items:active.filter(r=>r.trajectory_type===type)})).filter(g=>g.items.length);
+  host.innerHTML=groups.length?groups.map(g=>'<section class="tdm-modal-group"><h4>'+esc(g.type)+' <span>'+g.items.length+' spelers</span></h4>'+g.items.map(r=>{
+   const destination=r.trajectory_type==='BVO-traject'?(r.bvo_name||'BVO nog niet ingevuld'):r.target_team_id?teamName(r.target_team_id):r.trajectory_type;
+   return '<article class="tdm-modal-item" data-id="'+esc(r.id)+'"><div class="tdm-modal-player"><b>'+esc(playerName(r.player_id))+'</b><small>Huidig team · '+esc(teamName(r.current_team_id))+'</small></div><div class="tdm-modal-destination"><b>'+esc(destination)+'</b><small>'+(r.start_date?'Start · '+new Date(r.start_date+'T00:00:00').toLocaleDateString('nl-NL'):'Startdatum niet ingevuld')+'</small></div><div class="tdm-modal-status"><span>'+esc(r.status)+'</span><small>'+(r.duration_weeks?esc(r.duration_weeks)+' weken':'')+'</small></div></article>';
+  }).join('')+'</section>').join(''):'<div class="tdm-modal-empty">Er zijn geen lopende stages of ontwikkelingstrajecten voor seizoen '+esc(season())+'.</div>';
+  modal.hidden=false;document.body.style.overflow='hidden';
+ }
+ function closeRunningModal(){const modal=$('tdmRunningModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
+ function init(){if(!$('talentDevelopmentMonitorPage'))return;$('tdmPlayer').addEventListener('change',updateTeam);$('tdmFormType').addEventListener('change',()=>fillStatus($('tdmFormType').value));['tdmAge','tdmTeam','tdmTargetTeam','tdmType','tdmStatus','tdmSeason'].forEach(id=>$(id).addEventListener('change',render));$('tdmSearch').addEventListener('input',render);document.querySelectorAll('.tdm-tile').forEach(t=>t.addEventListener('click',()=>{activeType=activeType===t.dataset.tdmType?'':t.dataset.tdmType;render();$('tdmListTitle').scrollIntoView({behavior:'smooth',block:'start'});}));$('tdmRows').addEventListener('click',e=>{const row=e.target.closest('tr[data-id]');if(row&&isHeadScout())edit(row.dataset.id);});$('tdmOpenRunning').addEventListener('click',openRunningModal);$('tdmRunningModal').addEventListener('click',e=>{if(e.target.closest('[data-tdm-close]'))closeRunningModal();const item=e.target.closest('.tdm-modal-item[data-id]');if(item&&isHeadScout()){closeRunningModal();edit(item.dataset.id);}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tdmRunningModal').hidden)closeRunningModal();});$('tdmSave').addEventListener('click',save);$('tdmNew').addEventListener('click',reset);document.addEventListener('click',e=>{if(e.target.closest('[data-home-page="talentdevelopmentmonitor"]'))setTimeout(load,150);});window.addEventListener('parkyscout:authenticated',load);if(document.body.dataset.authenticated==='true')load();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
