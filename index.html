@@ -1340,7 +1340,6 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
   <button class="home-tile home-tile-red" data-home-page="dashboard"><span>▦</span><strong>Dashboard</strong><small>KPI's, grafieken en scoutingresultaten</small></button>
   <button class="home-tile home-tile-red" data-home-page="talentdevelopmentmonitor"><span>↗</span><strong>Talent- en Ontwikkelmonitor</strong><small>Stages, BVO-trajecten en extra uitdaging opvolgen</small></button>
   <button class="home-tile" data-home-page="development"><span>◉</span><strong>Ontwikkeling & Talentmonitor</strong><small>PS Card, talenten, stages en ontwikkelplannen</small></button>
-  <button type="button" class="home-tile home-tile-red" id="homeDevelopmentPlayersOpen"><span>👥</span><strong>Alle spelers & keepers</strong><small>Bekijk iedereen die is opgenomen in Ontwikkeling & Talentmonitor</small><b id="homeDevelopmentPlayersCount">Laden…</b></button>
  </div>
  <section class="home-performance-area" id="homePerformanceArea">
   <div class="home-performance-heading"><small>AFZONDERLIJKE OMGEVING</small><h3>Spelersmonitor Performance</h3><p>Trainerbeoordelingen · spelersontwikkeling · teamresultaten</p></div>
@@ -1412,7 +1411,7 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
  }
  function closeModal(){const modal=$('homeDevelopmentPlayersModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
  document.addEventListener('click',event=>{
-  if(event.target.closest('#homeDevelopmentPlayersOpen')){refreshCount();openModal();return;}
+  if(event.target.closest('#tdmOpenPlayers')){refreshCount();openModal();return;}
   if(event.target.closest('[data-home-development-close]')){closeModal();return;}
  });
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('homeDevelopmentPlayersModal')?.hidden)closeModal();});
@@ -1453,7 +1452,7 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
    <footer class="tdm-modal-foot"><span>Hoofdscout kan een traject openen om het te wijzigen.</span><button type="button" data-tdm-close>Sluiten</button></footer>
   </section>
  </div>
- <section class="tdm-panel"><div class="tdm-panel-head"><h3 id="tdmListTitle">Alle trajecten</h3><div class="tdm-list-actions"><span id="tdmRecordCount">0 trajecten</span><button type="button" id="tdmOpenPlayers" class="tdm-overview-button">Bekijk spelers</button></div></div>
+ <section class="tdm-panel"><div class="tdm-panel-head"><h3 id="tdmListTitle">Alle trajecten</h3><div class="tdm-list-actions"><span id="tdmRecordCount">0 trajecten</span><button type="button" id="tdmOpenPlayers" class="tdm-overview-button">Alle spelers & keepers</button></div></div>
   <div class="tdm-filters">
    <label>Leeftijdscategorie<select id="tdmAge"><option value="">Alle leeftijden</option><option>Onderbouw</option><option>Middenbouw</option><option>Bovenbouw</option></select></label>
    <label>Huidig team<select id="tdmTeam"><option value="">Alle teams</option></select></label>
@@ -5795,7 +5794,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   }));
  }
  function closeRunningModal(){const modal=$('tdmRunningModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
- function init(){if(!$('talentDevelopmentMonitorPage'))return;$('tdmPlayer').addEventListener('change',updateTeam);$('tdmFormType').addEventListener('change',()=>fillStatus($('tdmFormType').value));['tdmAge','tdmTeam','tdmTargetTeam','tdmType','tdmStatus','tdmSeason'].forEach(id=>$(id).addEventListener('change',render));$('tdmSearch').addEventListener('input',render);document.querySelectorAll('.tdm-tile').forEach(t=>t.addEventListener('click',()=>{activeType=activeType===t.dataset.tdmType?'':t.dataset.tdmType;render();$('tdmListTitle').scrollIntoView({behavior:'smooth',block:'start'});}));$('tdmRows').addEventListener('click',e=>{const row=e.target.closest('tr[data-id]');if(row&&isHeadScout())edit(row.dataset.id);});$('tdmOpenRunning').addEventListener('click',()=>openRunningModal('active'));$('tdmOpenPlayers').addEventListener('click',()=>openRunningModal('filtered'));$('tdmRunningModal').addEventListener('click',e=>{if(e.target.closest('[data-tdm-close]'))closeRunningModal();const openButton=e.target.closest('[data-open-player]');if(openButton){const item=openButton.closest('.tdm-modal-item[data-player-id]');if(item)openPlayerDevelopment(item.dataset.playerId,item.dataset.playerName,item.dataset.currentTeam);return;}const item=e.target.closest('.tdm-modal-item[data-id]');if(item&&isHeadScout()){closeRunningModal();edit(item.dataset.id);}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tdmRunningModal').hidden)closeRunningModal();});$('tdmSave').addEventListener('click',save);$('tdmNew').addEventListener('click',reset);document.addEventListener('click',e=>{if(e.target.closest('[data-home-page="talentdevelopmentmonitor"]'))setTimeout(load,150);});window.addEventListener('parkyscout:authenticated',load);if(document.body.dataset.authenticated==='true')load();}
+ function init(){if(!$('talentDevelopmentMonitorPage'))return;$('tdmPlayer').addEventListener('change',updateTeam);$('tdmFormType').addEventListener('change',()=>fillStatus($('tdmFormType').value));['tdmAge','tdmTeam','tdmTargetTeam','tdmType','tdmStatus','tdmSeason'].forEach(id=>$(id).addEventListener('change',render));$('tdmSearch').addEventListener('input',render);document.querySelectorAll('.tdm-tile').forEach(t=>t.addEventListener('click',()=>{activeType=activeType===t.dataset.tdmType?'':t.dataset.tdmType;render();$('tdmListTitle').scrollIntoView({behavior:'smooth',block:'start'});}));$('tdmRows').addEventListener('click',e=>{const row=e.target.closest('tr[data-id]');if(row&&isHeadScout())edit(row.dataset.id);});$('tdmOpenRunning').addEventListener('click',()=>openRunningModal('active'));$('tdmRunningModal').addEventListener('click',e=>{if(e.target.closest('[data-tdm-close]'))closeRunningModal();const openButton=e.target.closest('[data-open-player]');if(openButton){const item=openButton.closest('.tdm-modal-item[data-player-id]');if(item)openPlayerDevelopment(item.dataset.playerId,item.dataset.playerName,item.dataset.currentTeam);return;}const item=e.target.closest('.tdm-modal-item[data-id]');if(item&&isHeadScout()){closeRunningModal();edit(item.dataset.id);}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tdmRunningModal').hidden)closeRunningModal();});$('tdmSave').addEventListener('click',save);$('tdmNew').addEventListener('click',reset);document.addEventListener('click',e=>{if(e.target.closest('[data-home-page="talentdevelopmentmonitor"]'))setTimeout(load,150);});window.addEventListener('parkyscout:authenticated',load);if(document.body.dataset.authenticated==='true')load();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
