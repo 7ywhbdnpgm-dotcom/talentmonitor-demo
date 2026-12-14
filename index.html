@@ -3666,6 +3666,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
+ window.showParkyscoutPage=showPage;
  nav.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{showPage(tile.dataset.homePage);history.replaceState(null,'','#'+tile.dataset.homePage);}));
@@ -5842,7 +5843,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  }
  function openPlayerDevelopment(playerId,playerNameValue='',currentTeamValue='',currentSeasonValue=''){
   closeRunningModal();
-  if(typeof showPage==='function')showPage('development');
+  if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('development');
   const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
   const rows=[...document.querySelectorAll('#rows tr[data-name]')].filter(row=>['Speler','Keeper'].includes(row.dataset.type));
   const wantedName=normalize(playerNameValue),wantedTeam=normalize(currentTeamValue),wantedSeason=String(currentSeasonValue||'');
