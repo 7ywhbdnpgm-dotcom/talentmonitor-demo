@@ -1714,6 +1714,7 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
 </div>
 <button type="button" id="developmentBackToNames" class="development-back-names">← Terug naar namen spelers</button>
 <div id="developmentDossier" class="development-dossier" hidden>
+ <button type="button" id="parkyscoutReturnToOrigin" class="development-back-names" style="margin:0 0 14px">← Terug naar vorig overzicht</button>
  <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><div class="dev-scout-advice"><small>Advies scout</small><strong id="devScoutAdvice">Nog geen advies</strong></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true).catch(e=>{console.error(e);alert(&quot;Het voorbeeld kon niet worden gemaakt. Probeer opnieuw.&quot;)})">Voorbeeld bekijken</button></div>
 <div class="dev-primary-grid"><div class="dev-score-mount" id="devScoreMount"></div><div class="dev-radar-mount" id="devRadarMount"></div></div>
  <div class="dev-key-highlights"><section class="dev-highlight dev-plan-highlight"><h4>Ontwikkelplan</h4><p class="dev-plan-description">Hier staan de persoonlijke ontwikkelpunten en doelen waaraan de speler gericht werkt.</p><p id="devPlanSummary">Nog geen ontwikkelpunten ingevuld.</p></section></div>
@@ -1880,6 +1881,20 @@ function backToPlayerList(){
  if(listPanel) listPanel.scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.getElementById('mobileBack')?.addEventListener('click',backToPlayerList);
+document.getElementById('parkyscoutReturnToOrigin')?.addEventListener('click',()=>{
+ const origin=window.parkyscoutDossierReturn||{page:'home',modal:''};
+ const dossier=document.getElementById('developmentDossier');
+ if(dossier){dossier.hidden=true;dossier.style.display='none';}
+ const metrics=document.getElementById('selectedPlayerMetrics');if(metrics)metrics.hidden=true;
+ const card=document.getElementById('playerCard');if(card)card.hidden=true;
+ if(typeof backToPlayerList==='function')backToPlayerList();
+ if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage(origin.page||'home');
+ window.scrollTo({top:0,behavior:'auto'});
+ setTimeout(()=>{
+  if(origin.modal==='bluePlayers')document.getElementById('tdmOpenPlayers')?.click();
+  else if(origin.modal==='redTrajectories')document.getElementById('tdmOpenRunning')?.click();
+ },180);
+});
 function closeAssessmentDossier(){
  // Herstel eerst de oorspronkelijke mobiele/desktop plaatsing van de spelerspanelen.
  restoreDesktopPlayerDetails();
@@ -5842,6 +5857,9 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   modal.hidden=false;document.body.style.overflow='hidden';
  }
  function openPlayerDevelopment(playerId,playerNameValue='',currentTeamValue='',currentSeasonValue=''){
+  const returnPage=document.body.dataset.activePage||'home';
+  const returnModal=returnPage==='home'?'bluePlayers':returnPage==='talentdevelopmentmonitor'?'redTrajectories':'';
+  window.parkyscoutDossierReturn={page:returnPage,modal:returnModal};
   closeRunningModal();
   if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('development');
   const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
