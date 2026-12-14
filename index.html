@@ -2100,7 +2100,53 @@ function showDetail(row){
     };
    }
 
-  put('devWeapons',d.weapons,'Nog geen wapens ingevuld');put('devHeadAdvice',d.headAdvice,'Nog geen advies ingevuld');
+  put('devWeapons',d.weapons,'Nog geen wapens ingevuld');
+  const devAdvice=document.getElementById('devHeadAdvice');
+  if(devAdvice){
+   const section=devAdvice.closest('.dev-section');
+   const selected=Array.isArray(d.headAdvice)?d.headAdvice:String(d.headAdvice||'').split(' | ').filter(Boolean);
+   if(section){
+    section.innerHTML='<h4>Advies hoofdscout</h4><div id="devHeadAdviceChoices" class="head-advice-selected"></div><button type="button" id="devHeadAdviceEdit" class="head-advice-edit" style="margin-top:10px">Advies aanpassen</button><small id="devHeadAdviceStatus" aria-live="polite"></small>';
+    const host=section.querySelector('#devHeadAdviceChoices'),edit=section.querySelector('#devHeadAdviceEdit'),status=section.querySelector('#devHeadAdviceStatus');
+    const draw=values=>{host.innerHTML='';if(!values.length){const empty=document.createElement('span');empty.className='head-advice-empty';empty.textContent='Nog geen definitief oordeel';host.append(empty);}values.forEach(value=>{const chip=document.createElement('span');chip.className='head-advice-chip';chip.textContent=value;host.append(chip);});};
+    draw(selected);
+    edit.disabled=document.body.dataset.authRole!=='head_scout'||!d.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true';
+    if(edit.disabled)status.textContent='Alleen de hoofdscout kan dit advies aanpassen.';
+    edit.addEventListener('click',async()=>{
+     await loadHeadAdviceOptions();
+     const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,40,.72);box-sizing:border-box';
+     const dialog=document.createElement('div');dialog.style.cssText='width:min(100%,520px);max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box';
+     const heading=document.createElement('h3');heading.textContent='Advies hoofdscout aanpassen';heading.style.cssText='margin:0 0 8px;color:#123b70';
+     const hint=document.createElement('p');hint.textContent='Selecteer één of meerdere adviezen.';hint.style.cssText='margin:0 0 12px;color:#64748b;font-size:14px';
+     const options=document.createElement('div');options.style.cssText='display:grid;grid-template-columns:1fr;gap:8px';
+     headAdviceOptions.forEach(value=>{const label=document.createElement('label');label.className='head-advice-option';const input=document.createElement('input');input.type='checkbox';input.value=value;input.checked=selected.includes(value);const span=document.createElement('span');span.textContent=value;label.append(input,span);options.append(label);});
+     const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:8px;margin-top:16px';
+     const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.className='secondary';
+     const save=document.createElement('button');save.type='button';save.textContent='Advies opslaan';save.className='primary';
+     actions.append(cancel,save);dialog.append(heading,hint,options,actions);overlay.append(dialog);document.body.append(overlay);
+     const close=()=>overlay.remove();cancel.addEventListener('click',close);overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+     save.addEventListener('click',async()=>{
+      const values=Array.from(options.querySelectorAll('input:checked')).map(input=>input.value);
+      save.disabled=true;save.textContent='Opslaan…';
+      const normalized=values.map(value=>value.toLowerCase());let nextStatus='';
+      if(normalized.includes('talent')||normalized.includes('top talent'))nextStatus='Talent';
+      else if(normalized.includes('speler met potentie')||normalized.includes('keeper met potentie'))nextStatus='Potentie';
+      else if(normalized.includes('stage hoger team')||normalized.includes('bvo kandidaat')||normalized.includes('npp'))nextStatus='Stage';
+      else if(normalized.includes('meer uitdaging nodig'))nextStatus='Meer uitdaging';
+      else if(normalized.includes('speelt op niveau'))nextStatus='Op niveau';
+      else if(normalized.includes('advies lager niveau'))nextStatus='Advies lager niveau';
+      const payload={head_scout_advice:values};if(nextStatus)payload.talent_status=nextStatus;
+      const result=await window.parkyscoutSupabase.from('assessments').update(payload).eq('id',d.databaseId);
+      if(result.error){status.textContent='Niet opgeslagen: '+result.error.message;save.disabled=false;save.textContent='Opnieuw proberen';return;}
+      d.headAdvice=values.join(' | ');row.dataset.headAdvice=d.headAdvice;
+      if(nextStatus){row.dataset.status=nextStatus;d.status=nextStatus;}
+      draw(values);status.textContent='Advies opgeslagen.';close();
+      const overviewAdvice=document.querySelector('#assessmentOverview .ao-advice strong');if(overviewAdvice)overviewAdvice.textContent=values.join(' · ')||'Nog geen definitief advies';
+      if(typeof applyAllFilters==='function')applyAllFilters();
+     });
+    });
+   }
+  }
  }
  const card=document.getElementById('playerCard');
  if(card)card.hidden=document.body.dataset.activePage==='development';
