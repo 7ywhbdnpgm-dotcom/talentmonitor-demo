@@ -3726,6 +3726,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   document.body.dataset.activePage=page;const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
+ window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(page&&!page.hidden&&page.style.display!=='none')document.getElementById('apRefresh')?.click();};
  nav.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{showPage(tile.dataset.homePage);history.replaceState(null,'','#'+tile.dataset.homePage);}));
@@ -7016,10 +7017,15 @@ body[data-active-page="development"] #playerCard{display:none!important}
     db.from('players').select('id,full_name,position,team_id,current_team_id,season,active,archived_at').eq('active',true).is('archived_at',null).order('full_name'),
     db.from('talent_development_trajectories').select('*').order('updated_at',{ascending:false}),
     db.from('assessments').select('id,player_id,season,scores,talent_status,player_name,team_name,position,created_at,visit_date,assessment_type,archived_at').eq('assessment_type','player').is('archived_at',null).order('created_at',{ascending:false}),
-    db.from('teams').select('id,name,age_category,season').eq('active',true).order('name')
+    db.from('teams').select('id,name,age_category,season').order('name')
    ]);
-   if(pr.error)throw pr.error;
-   state.players=pr.data||[];state.trajectories=tr.error?[]:(tr.data||[]);state.assessments=as.error?[]:(as.data||[]);state.teams=teams.error?[]:(teams.data||[]);
+   if(as.error)throw new Error('Spelerbeoordelingen ophalen mislukt: '+as.error.message);
+   state.players=pr.error?[]:(pr.data||[]);
+   state.trajectories=tr.error?[]:(tr.data||[]);
+   state.assessments=as.data||[];
+   state.teams=teams.error?[]:(teams.data||[]);
+   if(pr.error)console.warn('Spelerstabel niet beschikbaar; bestaande beoordelingen worden als bron gebruikt:',pr.error);
+   if(teams.error)console.warn('Teamnamen niet beschikbaar:',teams.error);
    // Vul spelers die al wel in beoordelingen staan maar niet in de actieve spelerslijst
    // aan als leesbare dossierregels. Er wordt niets naar de database geschreven.
    const knownIds=new Set(state.players.map(p=>p.id));
