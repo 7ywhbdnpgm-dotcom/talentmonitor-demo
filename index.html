@@ -1199,6 +1199,27 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 }
 @media(max-width:380px){#assessmentOverview .ao-score-head{align-items:flex-start;flex-direction:column;gap:2px}#assessmentOverview .ao-score-percent{text-align:left}}
 </style>
+<style id="parkyscout-development-points-accordion-style">
+body[data-active-page="development"] .dev-points-accordion{
+ border:1px solid #d8e2ef!important;border-radius:13px!important;overflow:hidden!important;
+ margin-top:8px!important;background:#fff!important
+}
+body[data-active-page="development"] .dev-points-accordion>summary{
+ list-style:none;cursor:pointer;padding:18px 20px!important;
+ background:#102f5c!important;color:#fff!important;font-weight:800!important;
+ display:flex;align-items:center;justify-content:space-between;
+ border-left:6px solid #c9233a!important
+}
+body[data-active-page="development"] .dev-points-accordion>summary::-webkit-details-marker{display:none}
+body[data-active-page="development"] .dev-points-accordion>summary:after{
+ content:"＋";font-size:24px;color:#fff
+}
+body[data-active-page="development"] .dev-points-accordion[open]>summary:after{content:"−"}
+body[data-active-page="development"] .dev-points-accordion>.dev-section{
+ margin:0!important;padding:14px!important
+}
+body[data-active-page="development"] .dev-points-accordion>.dev-section>h4{display:none!important}
+</style>
 </head>
 <body>
 
