@@ -753,6 +753,14 @@ body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead{
 body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead h3,
 body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead small{color:#fff!important}
 body[data-active-page="reviews"] #toggleReviewList{background:#c9233a!important;color:#fff!important;border-radius:10px!important}
+body[data-active-page="reviews"] .lower>.panel:first-child>.potential-talent-sticky-banner{display:flex;align-items:center;gap:14px;min-height:66px;margin:0 12px 0;padding:13px 18px;background:linear-gradient(110deg,#0b2d59,#123f78);border-left:7px solid #c9233a;border-radius:13px;color:#fff;box-shadow:0 4px 12px rgba(11,52,112,.14)}
+body[data-active-page="reviews"] .potential-talent-sticky-banner>span{font-size:28px;line-height:1;color:#fff}
+body[data-active-page="reviews"] .potential-talent-sticky-banner strong{font-size:clamp(17px,2.5vw,23px);font-weight:850;line-height:1.2;color:#fff}
+body[data-active-page="reviews"] .lower>.panel:first-child>.tablewrap{max-height:68vh;overflow:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body[data-active-page="reviews"] .lower>.panel:first-child>.tablewrap thead th{position:sticky;top:0;z-index:5;background:#f7f9fc;box-shadow:0 1px 0 #dce5f0}
+body[data-active-page="reviews"] .lower>.panel:first-child>.tablewrap thead{position:relative;z-index:5}
+@media(max-width:650px){body[data-active-page="reviews"] .lower>.panel:first-child>.potential-talent-sticky-banner{margin:0 8px;min-height:62px;padding:12px 14px}body[data-active-page="reviews"] .lower>.panel:first-child>.tablewrap{max-height:66vh}}
+body[data-active-page="reviews"] .lower.mobile-selected>.panel:first-child>.tablewrap{max-height:none;overflow:visible!important}
 body[data-active-page="reviews"] .lower .tablewrap{padding:10px!important}
 body[data-active-page="reviews"] #rows tr{border-bottom:1px solid #e1e8f1}
 body[data-active-page="reviews"] #rows tr:hover{background:#f2f6fc!important}
@@ -1485,7 +1493,7 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
 <label class="wide-label">Opmerkingen / verslag<textarea name="notes" rows="3" placeholder="Bijzonderheden, sterke punten en ontwikkelpunten"></textarea></label>
 <div class="entry-actions"><button class="save-entry" type="submit">Verstuur formulier</button></div><p class="entry-note">Prototype-invoer: gegevens worden in het dashboard getoond. Databasekoppeling volgt later.</p></form></section>
 <section class="lower">
-<div class="panel"><div class="panelhead"><h3 id="reviewListTitle">Beoordelingen</h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Toon volledige lijst</button></div></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h3 id="reviewListTitle">Beoordelingen</h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Toon volledige lijst</button></div></div><div class="potential-talent-sticky-banner" aria-label="Potentieel en talentenoverzicht"><span aria-hidden="true">▥</span><strong>Potentieel en talentenoverzicht</strong></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Beoordelingsdossier</h3><div class="selected-identity"><strong id="selectedPlayerTitle">Selecteer een speler</strong><span id="selectedPlayerType">Selecteer een beoordeling</span></div><button type="button" class="mobile-back" id="mobileBack">← Terug naar namen</button></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
