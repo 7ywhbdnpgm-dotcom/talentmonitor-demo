@@ -1496,6 +1496,17 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
    <footer class="tdm-modal-foot"><span>Hoofdscout kan een traject openen om het te wijzigen.</span><button type="button" data-tdm-close>Sluiten</button></footer>
   </section>
  </div>
+ <section class="tdm-panel tdm-editor" id="tdmEditor"><div class="tdm-panel-head"><h3 id="tdmEditorTitle">Nieuw traject toevoegen</h3><span class="tdm-lock">🔒 Alleen hoofdscout kan wijzigen</span><button type="button" class="tdm-editor-toggle" id="tdmEditorToggle" aria-expanded="false" aria-controls="tdmEditorBody" aria-label="Nieuw trajectformulier openen">＋</button></div>
+  <div id="tdmEditorBody" hidden>
+  <div class="tdm-form-grid">
+   <label>Speler<select id="tdmPlayer"><option value="">Selecteer speler</option></select></label><label>Traject<select id="tdmFormType"><option>Stage hoger team</option><option>BVO-traject</option><option>Meer uitdaging</option></select></label>
+   <label>Huidig team<input id="tdmCurrentTeam" readonly placeholder="Wordt automatisch ingevuld"></label><label>Stageteam / bestemming<select id="tdmFormTargetTeam"><option value="">Niet van toepassing</option></select></label>
+   <label>BVO-naam<input id="tdmBvo" placeholder="Naam BVO (bij BVO-traject)"></label><label>Status<select id="tdmFormStatus"></select></label>
+   <label>Startdatum<input id="tdmStartDate" type="date"></label><label>Duur (weken)<select id="tdmDuration"><option value="">Niet ingevuld</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></label>
+   <label class="tdm-full">Evaluatie / opmerkingen<textarea id="tdmEvaluation" rows="3" placeholder="Afspraken, observaties en vervolgactie"></textarea></label>
+  </div><div class="tdm-actions"><button type="button" class="tdm-secondary" id="tdmNew">Nieuw traject</button><button type="button" class="tdm-primary" id="tdmSave">Traject opslaan</button></div><p id="tdmMessage" role="status" aria-live="polite"></p>
+  </div>
+ </section>
  <section class="tdm-panel"><div class="tdm-panel-head"><h3 id="tdmListTitle">Alle trajecten</h3><div class="tdm-list-actions"><span id="tdmRecordCount">0 trajecten</span><button type="button" id="tdmOpenPlayers" class="tdm-overview-button">Alle spelers & keepers</button></div></div>
   <div class="tdm-filter-toggle-row"><button type="button" id="tdmFilterToggle" class="tdm-filter-toggle" aria-expanded="false" aria-controls="tdmFilters"><span>Filters</span><small id="tdmFilterSummary">Filters tonen</small><b id="tdmFilterChevron">＋</b></button></div>
   <div class="tdm-filters" id="tdmFilters" hidden>
@@ -1508,17 +1519,6 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
    <label class="tdm-search">Zoeken<input id="tdmSearch" type="search" placeholder="Zoek speler of BVO"></label>
   </div>
   <div class="tdm-table-wrap" hidden><table class="tdm-table"><thead><tr><th>Speler</th><th>Huidig team</th><th>Traject / bestemming</th><th>Status</th><th>Startdatum</th><th></th></tr></thead><tbody id="tdmRows"><tr><td colspan="6">Trajecten worden geladen…</td></tr></tbody></table></div>
- </section>
- <section class="tdm-panel tdm-editor" id="tdmEditor"><div class="tdm-panel-head"><h3 id="tdmEditorTitle">Nieuw traject toevoegen</h3><span class="tdm-lock">🔒 Alleen hoofdscout kan wijzigen</span><button type="button" class="tdm-editor-toggle" id="tdmEditorToggle" aria-expanded="false" aria-controls="tdmEditorBody" aria-label="Nieuw trajectformulier openen">＋</button></div>
-  <div id="tdmEditorBody" hidden>
-  <div class="tdm-form-grid">
-   <label>Speler<select id="tdmPlayer"><option value="">Selecteer speler</option></select></label><label>Traject<select id="tdmFormType"><option>Stage hoger team</option><option>BVO-traject</option><option>Meer uitdaging</option></select></label>
-   <label>Huidig team<input id="tdmCurrentTeam" readonly placeholder="Wordt automatisch ingevuld"></label><label>Stageteam / bestemming<select id="tdmFormTargetTeam"><option value="">Niet van toepassing</option></select></label>
-   <label>BVO-naam<input id="tdmBvo" placeholder="Naam BVO (bij BVO-traject)"></label><label>Status<select id="tdmFormStatus"></select></label>
-   <label>Startdatum<input id="tdmStartDate" type="date"></label><label>Duur (weken)<select id="tdmDuration"><option value="">Niet ingevuld</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></label>
-   <label class="tdm-full">Evaluatie / opmerkingen<textarea id="tdmEvaluation" rows="3" placeholder="Afspraken, observaties en vervolgactie"></textarea></label>
-  </div><div class="tdm-actions"><button type="button" class="tdm-secondary" id="tdmNew">Nieuw traject</button><button type="button" class="tdm-primary" id="tdmSave">Traject opslaan</button></div><p id="tdmMessage" role="status" aria-live="polite"></p>
-  </div>
  </section>
  <details class="tdm-functional-admin" id="tdmFunctionalAdmin"><summary>⚙ Functioneel beheer</summary><div class="tdm-functional-admin-content"><p>Beheer hier de stage-toewijzingen van het geselecteerde seizoen. Vink één of meer opdrachten aan om alleen die toewijzingen te verwijderen. De spelers en hun beoordelingen blijven behouden.</p><div class="tdm-admin-list-head"><strong id="tdmAdminCount">Stageopdrachten laden…</strong><button type="button" id="tdmAdminRefresh" class="tdm-overview-button">Vernieuwen</button></div><div id="tdmAdminAssignments" class="tdm-admin-assignments"><p>Open Functioneel beheer om de toegewezen spelers te bekijken.</p></div><div class="tdm-admin-actions"><button type="button" id="tdmDeleteSelected" class="tdm-reset-button" disabled>Geselecteerde stages verwijderen</button></div><p id="tdmAdminMessage" role="status" aria-live="polite"></p></div></details>
  <p class="tdm-permission-note">🔒 Trajecten en statussen kunnen uitsluitend door de hoofdscout worden aangemaakt, gewijzigd en afgerond. Andere gebruikers kunnen het overzicht bekijken.</p>
