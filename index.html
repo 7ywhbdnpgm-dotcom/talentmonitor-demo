@@ -2274,6 +2274,7 @@ function showDetail(row){
   const put=(id,value,fallback='Nog niet ingevuld')=>{const el=document.getElementById(id);if(el)el.textContent=value||fallback;};
   put('devPlayerName',d.name);put('devPlayerMeta',[d.team,d.position].filter(Boolean).join(' · '));put('devScoutAdvice',d.advice,'Nog geen advies');
   dev.dataset.playerId=d.playerId||'';dev.dataset.season=d.season||'';dev.dataset.playerType=d.type||'Speler';
+  if(document.body.dataset.activePage==='development'){dev.hidden=false;dev.style.setProperty('display','block','important');}
   // Keeperbeoordelingen zijn nog niet via de spelers-RPC aan een spelerrecord gekoppeld.
   // Koppel op naam + team aan het bestaande spelerrecord wanneer dat bestaat.
   window.dispatchEvent(new CustomEvent('parkyscout:development-player-selected',{detail:{playerId:d.playerId||'',season:d.season||'',playerType:d.type||'Speler',name:d.name||'',team:d.team||''}}));
@@ -2571,6 +2572,12 @@ function showDetail(row){
    const selection=document.getElementById('talentMonitorSelection');
    const overviewInfo=overview.querySelector('.ao-info');
    if(selection){if(overviewInfo)overviewInfo.before(selection);else overview.append(selection);}
+   // In de blauwe Talentmonitor hoort het complete bestaande beoordelingsblok direct in het ontwikkelingsdossier.
+   if(document.body.dataset.activePage==='development'&&dev){
+    const scoreMount=document.getElementById('devScoreMount');
+    if(scoreMount&&overview.parentElement!==scoreMount)scoreMount.appendChild(overview);
+    dev.hidden=false;dev.style.setProperty('display','block','important');
+   }
   }
 const empty=document.getElementById('playerDetailEmpty');
  if(empty) empty.hidden=true;
@@ -5615,10 +5622,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(!radarHome){radarHome=document.createComment('player radar original position');radarSource.parentNode.insertBefore(radarHome,radarSource);}
    radarMount.append(radarSource);
   }
-  if(psCardSource&&psCardMount){
-   if(!psCardHome){psCardHome=document.createComment('PS Card original position');psCardSource.parentNode.insertBefore(psCardHome,psCardSource);}
-   psCardMount.append(psCardSource);
-  }
+  // PS Card wordt bewust niet opgenomen in het dossier Ontwikkeling & Talentmonitor.
+  if(psCardMount)psCardMount.replaceChildren();
   addAccordion('Ontwikkeling door de jaren heen',history,'history');
   const inclusion=document.getElementById('developmentInclusionControl');
   if(inclusion)addAccordion('Deelname Talentmonitor',inclusion);
@@ -6808,7 +6813,7 @@ body[data-active-page="development"] #developmentDossier .dev-primary-grid{displ
 /* In Ontwikkeling wordt één totaaloverzicht getoond; verberg het losse beoordelingskaartje onder het dossier. */
 body[data-active-page="development"] #playerCard{display:none!important}
 /* PS Card blijft zichtbaar in het spelersdossier; alleen de oude omringende kaart blijft verborgen. */
-#devPsCardMount{margin:14px 0 0;width:100%}
+#devPsCardMount{display:none!important;margin:0!important;width:100%}
 #devPsCardMount .pc-shield-column{display:block!important;width:100%;max-width:none!important}
 #devPsCardMount .pscard-art{width:100%;max-width:100%;box-sizing:border-box}
 /* Verplaats de bestaande live scorebediening mee naar het dossier, zonder event-handlers te verliezen. */
