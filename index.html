@@ -1415,6 +1415,7 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
 .home-development-modal-card>header button{flex:0 0 42px;height:42px;border:0;border-radius:10px;background:#234777;color:#fff;font-size:29px;line-height:1;cursor:pointer}
 .home-development-modal-list{overflow-y:auto;overscroll-behavior:contain;padding:12px;display:grid;gap:8px}
 .home-development-player-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 13px;border:1px solid #dce5f0;border-radius:11px;background:#fff}
+.home-development-player-row[data-player-id]{cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}.home-development-player-row[data-player-id]:hover,.home-development-player-row[data-player-id]:focus-visible{border-color:#1d5795;box-shadow:0 0 0 3px #1d579522;outline:none}
 .home-development-player-row strong{display:block;color:#12345e;font-size:14px}
 .home-development-player-row small{display:block;margin-top:3px;color:#718096;font-size:12px}
 .home-development-player-row em{font-style:normal;white-space:nowrap;border-radius:20px;padding:5px 8px;background:#e8f0fb;color:#1455a3;font-size:11px;font-weight:800}
@@ -1431,7 +1432,7 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
   const rows=[...document.querySelectorAll('#rows tr[data-name]')].filter(row=>
    String(row.dataset.developmentIncluded||'false')==='true'&&['Speler','Keeper'].includes(String(row.dataset.type||'')));
   const seen=new Set();
-  return rows.map(row=>({name:String(row.dataset.name||'').trim(),team:String(row.dataset.team||'').trim(),type:String(row.dataset.type||'Speler')}))
+  return rows.map(row=>({playerId:String(row.dataset.playerId||''),name:String(row.dataset.name||'').trim(),team:String(row.dataset.team||'').trim(),type:String(row.dataset.type||'Speler')}))
    .filter(player=>{const key=(player.name+'|'+player.team+'|'+player.type).toLocaleLowerCase('nl-NL');if(!player.name||seen.has(key))return false;seen.add(key);return true;})
    .sort((a,b)=>a.name.localeCompare(b.name,'nl',{sensitivity:'base'}));
  }
@@ -1445,15 +1446,17 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
   const players=getIncluded(),season=$('period')?.value||'2026-2027';
   $('homeDevelopmentPlayersSubtitle').textContent='Seizoen '+season.replace('-','–')+' · '+players.length+' opgenomen';
   $('homeDevelopmentPlayersFooterCount').textContent=players.length+' spelers en keepers';
-  list.innerHTML=players.length?players.map(player=>'<article class="home-development-player-row"><div><strong>'+escapeHtml(player.name)+'</strong><small>'+escapeHtml(player.team||'Team niet ingevuld')+'</small></div><em>'+escapeHtml(player.type)+'</em></article>').join(''):'<div class="empty">Er zijn nog geen spelers of keepers opgenomen in Ontwikkeling & Talentmonitor.</div>';
+  list.innerHTML=players.length?players.map(player=>'<article class="home-development-player-row" role="button" tabindex="0" data-player-id="'+escapeHtml(player.playerId)+'" data-player-name="'+escapeHtml(player.name)+'" data-player-team="'+escapeHtml(player.team)+'" data-player-season="'+escapeHtml(season)+'"><div><strong>'+escapeHtml(player.name)+'</strong><small>'+escapeHtml(player.team||'Team niet ingevuld')+'</small></div><em>'+escapeHtml(player.type)+'</em></article>').join(''):'<div class="empty">Er zijn nog geen spelers of keepers opgenomen in Ontwikkeling & Talentmonitor.</div>';
   modal.hidden=false;document.body.style.overflow='hidden';
  }
  function closeModal(){const modal=$('homeDevelopmentPlayersModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
  document.addEventListener('click',event=>{
   if(event.target.closest('#tdmOpenPlayers')){refreshCount();openModal();return;}
   if(event.target.closest('[data-home-development-close]')){closeModal();return;}
+  const playerRow=event.target.closest('.home-development-player-row[data-player-id]');
+  if(playerRow){closeModal();if(typeof window.openPlayerDevelopment==='function')window.openPlayerDevelopment(playerRow.dataset.playerId,playerRow.dataset.playerName,playerRow.dataset.playerTeam,playerRow.dataset.playerSeason);else alert('Het spelersdossier kan nog niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');return;}
  });
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('homeDevelopmentPlayersModal')?.hidden)closeModal();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('homeDevelopmentPlayersModal')?.hidden){closeModal();return;}if((event.key==='Enter'||event.key===' ')&&!$('homeDevelopmentPlayersModal')?.hidden&&event.target.closest('.home-development-player-row[data-player-id]')){event.preventDefault();event.target.closest('.home-development-player-row[data-player-id]').click();}});
  window.addEventListener('parkyscout:authenticated',()=>setTimeout(refreshCount,300));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCount();});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refreshCount);else refreshCount();
@@ -5880,6 +5883,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    target?.scrollIntoView({behavior:'smooth',block:'start'});
   }));
  }
+ window.openPlayerDevelopment=openPlayerDevelopment;
  function closeRunningModal(){const modal=$('tdmRunningModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
  function updateFilterSummary(){const ids=['tdmAge','tdmTeam','tdmTargetTeam','tdmType','tdmStatus','tdmSeason','tdmSearch'];const active=ids.filter(id=>{const el=$(id);return el&&String(el.value||'').trim()!==''&&!(id==='tdmSeason'&&el.value==='2026-2027');}).length;const summary=$('tdmFilterSummary');if(summary)summary.textContent=active?active+' actieve filters':'Geen filters actief';}
  function toggleFilters(){const panel=$('tdmFilters'),button=$('tdmFilterToggle');if(!panel||!button)return;const opening=panel.hidden;panel.hidden=!opening;button.setAttribute('aria-expanded',String(opening));$('tdmFilterSummary').textContent=opening?'Verberg filters':$('tdmFilterSummary').textContent;$('tdmFilterChevron').textContent=opening?'−':'＋';}
