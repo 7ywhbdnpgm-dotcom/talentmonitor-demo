@@ -2173,6 +2173,68 @@ function showDetail(row){
     averageTrigger.addEventListener('click',openIndicatorEditor);
     averageTrigger.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openIndicatorEditor();}});
    }
+   // Hoofdscout kan de wapens rechtstreeks vanuit het Totaaloverzicht aanvullen.
+   const weaponsCard=overview.querySelector('.ao-info .ao-info-card:nth-child(2)');
+   if(weaponsCard&&document.body.dataset.authRole==='head_scout'){
+    weaponsCard.style.cursor='pointer';
+    weaponsCard.setAttribute('role','button');weaponsCard.setAttribute('tabindex','0');
+    weaponsCard.setAttribute('aria-label',d.type==='Keeper'?'Keeperwapens aanvullen':'Spelerwapens aanvullen');
+    weaponsCard.title='Klik om wapens aan te vullen';
+    weaponsCard.style.outline='none';
+    const openWeaponsEditor=()=>{
+     if(document.body.dataset.authRole!=='head_scout')return;
+     const isKeeper=d.type==='Keeper';
+     const playerChoices=['Technisch en balvaardig in kleine ruimtes','Hoge intensiteit','Fysiek sterk','Voetbalslim / tactisch sterk','Opbouwende kwaliteiten','Goede dribbel','Voetballend vermogen onder druk','Snelheid / acceleratie','Coaching','Effectief in de 16','Goede voorzet / pass','Links- en rechtsbenig','Kopsterk','Groot loopvermogen'];
+     const keeperChoices=['Sterk in 1-tegen-1','Uitstekende reflexen','Goede coaching en aansturing','Sterk in hoge ballen','Goede traptechniek','Sterk meevoetballend','Goede positionering','Explosief en atletisch','Uitstekende spelhervatting','Straalt rust en vertrouwen uit'];
+     const choices=isKeeper?keeperChoices:playerChoices;
+     const selectedNow=String(row.dataset.weapons||'').split(' · ').filter(x=>x&&x!=='Geen wapens geselecteerd');
+     const overlay=document.createElement('div');
+     overlay.style.cssText='position:fixed;inset:0;z-index:100020;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,18,40,.72);box-sizing:border-box;';
+     const dialog=document.createElement('div');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
+     dialog.style.cssText='width:min(100%,560px);max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;color:#17365f;';
+     const heading=document.createElement('div');heading.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;';
+     const title=document.createElement('strong');title.textContent=isKeeper?'Wapens / sterke punten keeper':'Wapens / voetbalkwaliteiten';title.style.cssText='font-size:19px;color:#123b70;';
+     const closeButton=document.createElement('button');closeButton.type='button';closeButton.textContent='✕';closeButton.setAttribute('aria-label','Sluiten');closeButton.style.cssText='width:38px;height:38px;border:0;border-radius:50%;background:#edf2f8;color:#123b70;font-size:18px;';
+     heading.append(title,closeButton);
+     const hint=document.createElement('p');hint.textContent='Meerdere keuzes mogelijk. Vink de sterke punten aan en sla ze op.';hint.style.cssText='margin:0 0 14px;color:#64748b;font-size:13px;';
+     const list=document.createElement('div');list.style.cssText='display:grid;gap:8px;';
+     choices.forEach(choice=>{
+      const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:11px;padding:12px;background:#f1f5fb;border-radius:10px;color:#19375e;font-size:14px;line-height:1.35;cursor:pointer;';
+      const input=document.createElement('input');input.type='checkbox';input.value=choice;input.checked=selectedNow.includes(choice);input.style.cssText='width:20px;height:20px;flex:0 0 20px;accent-color:#123b70;';
+      const textNode=document.createElement('span');textNode.textContent=choice;label.append(input,textNode);list.appendChild(label);
+     });
+     const status=document.createElement('p');status.setAttribute('aria-live','polite');status.style.cssText='min-height:18px;margin:12px 0 0;color:#b45309;font-size:13px;';
+     const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;margin-top:12px;';
+     const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='min-height:42px;padding:0 15px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#18385f;font-weight:700;';
+     const save=document.createElement('button');save.type='button';save.textContent='Wapens opslaan';save.style.cssText='min-height:42px;padding:0 17px;border:0;border-radius:9px;background:#123b70;color:#fff;font-weight:800;';
+     actions.append(cancel,save);dialog.append(heading,hint,list,status,actions);overlay.appendChild(dialog);document.body.appendChild(overlay);
+     const close=()=>overlay.remove();
+     closeButton.addEventListener('click',close);cancel.addEventListener('click',close);
+     overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+     const escapeHandler=event=>{if(event.key==='Escape'&&overlay.isConnected){close();document.removeEventListener('keydown',escapeHandler);}};
+     document.addEventListener('keydown',escapeHandler);
+     save.addEventListener('click',async()=>{
+      if(!row.dataset.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){
+       status.textContent='Geen actieve centrale databaseverbinding. Log opnieuw in; er is niets gewijzigd.';return;
+      }
+      const selected=[...list.querySelectorAll('input:checked')].map(input=>input.value);
+      save.disabled=true;save.textContent='Opslaan…';status.textContent='Wapens worden centraal opgeslagen…';
+      try{
+       const {error}=await window.parkyscoutSupabase.from('assessments').update({weapons:selected}).eq('id',row.dataset.databaseId);
+       if(error)throw error;
+       const display=selected.length?selected.join(' · '):'Geen wapens geselecteerd';
+       row.dataset.weapons=display;d.weapons=display;
+       const weaponText=weaponsCard.querySelector('p');if(weaponText)weaponText.textContent=display==='Geen wapens geselecteerd'?'Nog geen wapens ingevuld':display;
+       const pcWeapons=document.getElementById('pcWeapons');if(pcWeapons)pcWeapons.textContent=display==='Geen wapens geselecteerd'?'Nog invullen':display;
+       const devWeapons=document.getElementById('devWeapons');if(devWeapons)devWeapons.textContent=display==='Geen wapens geselecteerd'?'Nog geen wapens ingevuld':display;
+       close();const msg=document.getElementById('parkyscoutAuthMessage');if(msg)msg.textContent='De wapens zijn centraal opgeslagen en bijgewerkt.';
+      }catch(error){console.error('Wapens bijwerken mislukt:',error);status.textContent='Niet opgeslagen: '+(error.message||'controleer de verbinding en rechten.');save.disabled=false;save.textContent='Wapens opslaan';}
+     });
+     closeButton.focus();
+    };
+    weaponsCard.addEventListener('click',openWeaponsEditor);
+    weaponsCard.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openWeaponsEditor();}});
+   }
    const historyPanel=document.getElementById('playerHistory');
    const decisionPanel=historyPanel?.querySelector('.headscout-decision');
    if(decisionPanel)decisionPanel.before(overview);
