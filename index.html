@@ -1462,10 +1462,6 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
  <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><div class="dev-scout-advice"><small>Advies scout</small><strong id="devScoutAdvice">Nog geen advies</strong></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true).catch(e=>{console.error(e);alert(&quot;Het voorbeeld kon niet worden gemaakt. Probeer opnieuw.&quot;)})">Voorbeeld bekijken</button></div>
 <div class="dev-primary-grid"><div class="dev-score-mount" id="devScoreMount"></div><div class="dev-radar-mount" id="devRadarMount"></div></div>
  <div class="dev-key-highlights"><section class="dev-highlight"><h4>Kwaliteiten</h4><p id="devWeapons" class="dev-weapons">Nog geen wapens ingevuld</p></section><section class="dev-highlight"><h4>Ontwikkelplan</h4><p id="devPlanSummary">Ontwikkelpunten en doelstellingen staan hieronder.</p></section></div>
- <div class="dev-accordion-list" id="devAccordionList"></div>
-  <div class="dev-section dev-inclusion-control" id="developmentInclusionControl"><h4>Deelname Talentmonitor</h4><label for="developmentInclusionChoice">Neemt deel aan Ontwikkeling en Talentmonitor</label><select id="developmentInclusionChoice"><option value="true">Ja – opnemen</option><option value="false">Nee – uit dit overzicht halen</option></select><small id="developmentInclusionStatus" aria-live="polite"></small></div>
- <div class="dev-section"><h4>Advies hoofdscout</h4><p id="devHeadAdvice"></p></div>
-
  <div class="dev-section"><h4>Ontwikkelpunten</h4><p class="dev-help">Selecteer per onderdeel één of meerdere ontwikkelpunten. Klik op ‘Keuzes opslaan’ om alleen de geselecteerde punten in het spelersoverzicht te tonen.</p>
  <div class="dev-points-grid" id="devPointsGrid">
   <div class="dev-point" data-dev-category="Tactisch"><b>Tactisch</b><div class="dev-choice-options"></div><div class="dev-selected-list" hidden></div></div>
@@ -1477,6 +1473,11 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
  </div>
  <div class="dev-choice-actions"><button type="button" id="saveDevChoices">✓ Keuzes opslaan</button><button type="button" id="clearDevChoices" class="dev-clear-button">Ontwikkelpunten leegmaken</button><span id="devChoicesStatus" aria-live="polite"></span></div>
 </div>
+
+ <div class="dev-accordion-list" id="devAccordionList"></div>
+  <div class="dev-section dev-inclusion-control" id="developmentInclusionControl"><h4>Deelname Talentmonitor</h4><label for="developmentInclusionChoice">Neemt deel aan Ontwikkeling en Talentmonitor</label><select id="developmentInclusionChoice"><option value="true">Ja – opnemen</option><option value="false">Nee – uit dit overzicht halen</option></select><small id="developmentInclusionStatus" aria-live="polite"></small></div>
+ <div class="dev-section"><h4>Advies hoofdscout</h4><p id="devHeadAdvice"></p></div>
+
  <div class="dev-pscard-mount" id="devPsCardMount"></div>
  <div class="dev-dossier-footer"><span>SV PARKHOUT · ONTDEKKEN • ONTWIKKELEN • DOORGROEIEN</span><span>VERTROUWELIJK · SPELERSONTWIKKELING</span></div>
 </div>
@@ -5304,7 +5305,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const advice=dossier.querySelector('#devHeadAdvice')?.parentElement;
   if(advice)addAccordion('Advies hoofdscout',advice);
   const points=document.getElementById('devPointsGrid')?.closest('.dev-section');
-  if(points){points.id='devPointsSection';addAccordion('Ontwikkelpunten & doelstellingen',points);}
+  if(points)points.id='devPointsSection';
  }
  document.addEventListener('click',event=>{
   if(event.target.closest('#rows tr[data-name]'))setTimeout(mount,220);
