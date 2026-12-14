@@ -2383,33 +2383,18 @@ const empty=document.getElementById('playerDetailEmpty');
  setText('pcAverage',String(d.average||'0').replace('.',','));
  setText('pcFinal',String(d.average||'0').replace('.',','));
 
- const psMap={1:60,2:80,3:90,4:95};
- const playerRecords=[...document.querySelectorAll('#rows tr[data-name]')].filter(record=>record.dataset.name===d.name&&record.dataset.team===d.team);
- const makePsResult=data=>{
-   const values=keys.map(key=>psMap[Number(data[key])||1]);
-   return {average:Math.round(values.reduce((a,b)=>a+b,0)/values.length),qualities:Object.fromEntries(keys.map(key=>[key,psMap[Number(data[key])||1]]))};
- };
- const storageKey='parkyscout_pscard_highest_'+(d.name+'_'+d.team).toLowerCase().replace(/[^a-z0-9]+/g,'_');
- let highest=null;
- try{highest=JSON.parse(localStorage.getItem(storageKey)||'null');}catch(e){}
- playerRecords.forEach(record=>{
-   const candidate=makePsResult(record.dataset);
-   if(!highest||candidate.average>Number(highest.average))highest=candidate;
- });
- const current=makePsResult(d);
- if(!highest||current.average>Number(highest.average))highest=current;
- if(highest){try{localStorage.setItem(storageKey,JSON.stringify(highest));}catch(e){}}
- const psAvg=Number(highest?.average)||current.average;
+ const psMapScore=value=>value<=2?60+(value-1)*20:value<=3?80+(value-2)*10:90+(value-3)*5;
+ const psValues=keys.map(key=>psMapScore(Math.max(1,Math.min(4,Number(d[key])||1))));
+ const psAvg=Math.round(psValues.reduce((sum,value)=>sum+value,0)/psValues.length);
  const psStatus=psAvg>=95?'TALENT++':psAvg>=90?'TALENT':psAvg>=85?'POTENTIEEL':psAvg>=75?'OP NIVEAU':'ONDER NIVEAU';
  setText('psAverage',psAvg);
  setText('psStatus',psStatus);
  const starCount=psAvg>=90?4:psAvg>=81?3:psAvg>=71?2:psAvg>=60?1:0;
  setText('psStars','★'.repeat(starCount));
- ['Snelheid','Techniek','Tactisch','Fysiek','Mentaliteit'].forEach(k=>{
-   const val=Number(highest?.qualities?.[k.toLowerCase()])||psMap[Number(d[k.toLowerCase()])||1];
-   const score=document.getElementById('ps'+k),bar=document.getElementById('psBar'+k);
-   if(score) score.textContent=val;
-   if(bar) bar.style.width=val+'%';
+ ['Snelheid','Techniek','Tactisch','Fysiek','Mentaliteit'].forEach((label,index)=>{
+  const score=document.getElementById('ps'+label),bar=document.getElementById('psBar'+label);
+  if(score)score.textContent=Math.round(psValues[index]);
+  if(bar)bar.style.width=psValues[index]+'%';
  });
 }
 // De oude automatisch gegenereerde fictieve spelers zijn verwijderd.
