@@ -1519,8 +1519,9 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
    <label class="tdm-full">Evaluatie / opmerkingen<textarea id="tdmEvaluation" rows="3" placeholder="Afspraken, observaties en vervolgactie"></textarea></label>
   </div><div class="tdm-actions"><button type="button" class="tdm-secondary" id="tdmNew">Nieuw traject</button><button type="button" class="tdm-primary" id="tdmSave">Traject opslaan</button></div><p id="tdmMessage" role="status" aria-live="polite"></p>
   </div>
- <details class="tdm-functional-admin"><summary>⚙ Functioneel beheer</summary><div class="tdm-functional-admin-content"><p>Alleen bedoeld voor de hoofdscout. Reset verwijdert alle stageopdrachten en afgeronde trajecten van het geselecteerde seizoen.</p><button type="button" id="tdmResetAll" class="tdm-reset-button" hidden>↻ Alle stages resetten</button></div></details>
- </section><p class="tdm-permission-note">🔒 Trajecten en statussen kunnen uitsluitend door de hoofdscout worden aangemaakt, gewijzigd en afgerond. Andere gebruikers kunnen het overzicht bekijken.</p>
+ </section>
+ <details class="tdm-functional-admin" id="tdmFunctionalAdmin"><summary>⚙ Functioneel beheer</summary><div class="tdm-functional-admin-content"><p>Alleen bedoeld voor de hoofdscout. Reset verwijdert alle stageopdrachten en afgeronde trajecten van het geselecteerde seizoen.</p><button type="button" id="tdmResetAll" class="tdm-reset-button" hidden>↻ Alle stages resetten</button></div></details>
+ <p class="tdm-permission-note">🔒 Trajecten en statussen kunnen uitsluitend door de hoofdscout worden aangemaakt, gewijzigd en afgerond. Andere gebruikers kunnen het overzicht bekijken.</p>
 </section>
 <section id="talentRecognitionPage" class="talent-recognition-page" hidden>
  <div class="intro talent-recognition-intro"><div><h2>Talentherkenning</h2><p>Een afzonderlijke analyse op basis van de beoordelingen uit het Totaaloverzicht.</p></div><span class="demo">● Head Scout · Analyse</span></div>
@@ -5791,7 +5792,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function setEditorOpen(open){const body=$('tdmEditorBody'),button=$('tdmEditorToggle');if(!body||!button)return;body.hidden=!open;button.setAttribute('aria-expanded',String(open));button.textContent=open?'−':'＋';button.setAttribute('aria-label',open?'Nieuw trajectformulier sluiten':'Nieuw trajectformulier openen');}
  function reset(){editing=null;$('tdmEditorTitle').textContent='Nieuw traject toevoegen';$('tdmPlayer').disabled=false;$('tdmPlayer').value='';$('tdmFormType').value='Stage hoger team';fillStatus('Stage hoger team');$('tdmCurrentTeam').value='';$('tdmFormTargetTeam').value='';$('tdmBvo').value='';$('tdmStartDate').value='';$('tdmDuration').value='';$('tdmEvaluation').value='';$('tdmSave').textContent='Traject opslaan';msg('');}
  function edit(id){const r=records.find(x=>x.id===id);if(!r)return;setEditorOpen(true);editing=id;$('tdmEditorTitle').textContent='Traject aanpassen';$('tdmPlayer').value=r.player_id;$('tdmPlayer').disabled=true;$('tdmFormType').value=r.trajectory_type;fillStatus(r.trajectory_type,r.status);$('tdmCurrentTeam').value=teamName(r.current_team_id);$('tdmFormTargetTeam').value=r.target_team_id||'';$('tdmBvo').value=r.bvo_name||'';$('tdmStartDate').value=r.start_date||'';$('tdmDuration').value=r.duration_weeks||'';$('tdmEvaluation').value=r.evaluation||'';$('tdmSave').textContent='Wijzigingen opslaan';$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});msg('Je bewerkt het traject van '+playerName(r.player_id)+'.');}
- function syncResetButton(){const button=$('tdmResetAll');if(button)button.hidden=!(document.body.dataset.authenticated==='true'&&isHeadScout());}
+ function syncResetButton(){const allowed=document.body.dataset.authenticated==='true'&&isHeadScout();const button=$('tdmResetAll'),admin=$('tdmFunctionalAdmin');if(button)button.hidden=!allowed;if(admin)admin.hidden=!allowed;}
  async function load(){
   syncResetButton();
   if(!sb())return;
