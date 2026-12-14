@@ -5641,8 +5641,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(!radarHome){radarHome=document.createComment('player radar original position');radarSource.parentNode.insertBefore(radarHome,radarSource);}
    radarMount.append(radarSource);
   }
-  // PS Card wordt bewust niet opgenomen in het dossier Ontwikkeling & Talentmonitor.
-  if(psCardMount)psCardMount.replaceChildren();
+  // Verplaats de bestaande PS Card naar het spelersdossier zodat de live kaart zichtbaar blijft.
+  if(psCardSource&&psCardMount){
+   if(!psCardHome){psCardHome=document.createComment('PS Card original position');psCardSource.parentNode.insertBefore(psCardHome,psCardSource);}
+   psCardMount.append(psCardSource);
+  }
   addAccordion('Ontwikkeling door de jaren heen',history,'history');
   const inclusion=document.getElementById('developmentInclusionControl');
   if(inclusion)addAccordion('Deelname Talentmonitor',inclusion);
@@ -6835,8 +6838,8 @@ body[data-active-page="development"] #developmentDossier .dev-primary-grid{displ
 <style id="parkyscout-development-view-fixes">
 /* In Ontwikkeling wordt één totaaloverzicht getoond; verberg het losse beoordelingskaartje onder het dossier. */
 body[data-active-page="development"] #playerCard{display:none!important}
-/* PS Card blijft zichtbaar in het spelersdossier; alleen de oude omringende kaart blijft verborgen. */
-#devPsCardMount{display:none!important;margin:0!important;width:100%}
+/* Toon de bestaande PS Card in het spelersdossier; verberg alleen de oude omringende kaart. */
+#devPsCardMount{display:block!important;margin:14px 0 0!important;width:100%}
 #devPsCardMount .pc-shield-column{display:block!important;width:100%;max-width:none!important}
 #devPsCardMount .pscard-art{width:100%;max-width:100%;box-sizing:border-box}
 /* Verplaats de bestaande live scorebediening mee naar het dossier, zonder event-handlers te verliezen. */
