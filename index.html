@@ -1732,45 +1732,56 @@ function renderHeadAdviceChoices(values){
  const readonly=document.body.dataset.activePage!=='reviews';
  host.className=readonly?'head-advice-choices head-advice-readonly':'head-advice-editor';
  const chips=document.createElement('div');chips.className='head-advice-selected';
- if(!chosen.length){const empty=document.createElement('span');empty.className='head-advice-empty';empty.textContent='Nog geen definitief oordeel';chips.appendChild(empty);}
- chosen.forEach(value=>{const chip=document.createElement('span');chip.className='head-advice-chip';chip.textContent=value;chips.appendChild(chip);});
- host.appendChild(chips);
- if(readonly)return;
+ const drawChips=list=>{
+  chips.innerHTML='';
+  if(!list.length){const empty=document.createElement('span');empty.className='head-advice-empty';empty.textContent='Nog geen definitief oordeel';chips.appendChild(empty);}
+  list.forEach(value=>{const chip=document.createElement('span');chip.className='head-advice-chip';chip.textContent=value;chips.appendChild(chip);});
+ };
+ drawChips(chosen);host.appendChild(chips);
+ if(readonly||document.body.dataset.authRole!=='head_scout')return;
  if(!headAdviceOptionsLoadPromise&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true')loadHeadAdviceOptions();
+
+ // Eén klein, rustig icoon. Alle keuze-opties openen uitsluitend in een pop-up.
  const controls=document.createElement('div');controls.className='head-advice-controls';
- const edit=document.createElement('button');edit.type='button';edit.className='head-advice-edit';edit.textContent='✎ Bewerken';
- const done=document.createElement('button');done.type='button';done.className='head-advice-done';done.textContent='✓ Klaar';
- const options=document.createElement('div');options.className='head-advice-choices';options.style.display='none';
- headAdviceOptions.forEach(value=>{
+ controls.style.cssText='display:flex;justify-content:flex-end;gap:0;margin:5px 0 0;';
+ const open=document.createElement('button');open.type='button';open.className='head-advice-edit';
+ open.textContent='✎';open.setAttribute('aria-label','Advies hoofdscout aanpassen');open.title='Advies aanpassen';
+ open.style.cssText='width:28px;height:28px;min-width:28px;padding:0;border:1px solid #ffffff55;border-radius:50%;background:transparent;color:#dce7f5;font-size:13px;font-weight:500;opacity:.65;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;';
+
+ const overlay=document.createElement('div');overlay.className='parkyscout-head-advice-modal';
+ overlay.style.cssText='position:fixed;inset:0;z-index:100001;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,40,.72);box-sizing:border-box;';
+ const dialog=document.createElement('div');dialog.style.cssText='width:min(100%,520px);max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;';
+ const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;';
+ const title=document.createElement('strong');title.textContent='Advies hoofdscout aanpassen';title.style.cssText='font-size:19px;color:#123b70;';
+ const close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','Sluiten');close.style.cssText='width:38px;height:38px;border:0;border-radius:50%;background:#edf2f8;color:#123b70;font-size:18px;';
+ top.append(title,close);
+ const hint=document.createElement('p');hint.textContent='Selecteer één of meerdere adviezen.';hint.style.cssText='margin:0 0 12px;color:#64748b;font-size:14px;';
+ const options=document.createElement('div');options.className='head-advice-choices';options.style.cssText='display:grid;grid-template-columns:1fr;gap:8px;margin:0;';
+ const currentOptions=[...headAdviceOptions];
+ currentOptions.forEach(value=>{
   const label=document.createElement('label');label.className='head-advice-option';
   const input=document.createElement('input');input.type='checkbox';input.value=value;input.checked=chosen.includes(value);
   const span=document.createElement('span');span.textContent=value;label.append(input,span);options.appendChild(label);
  });
- const openAdviceChoices=()=>{options.style.display='grid';edit.style.display='none';done.style.display='inline-flex';};
- edit.addEventListener('click',openAdviceChoices);
- // Op mobiel kan de hoofdscout het advies ook openen door de bestaande advieskeuze 1 seconde ingedrukt te houden.
- if(document.body.dataset.authRole==='head_scout'){
-  let pressTimer=null,pressTriggered=false;
-  const startAdvicePress=event=>{
-   if(event.pointerType==='mouse'&&event.button!==0)return;
-   pressTriggered=false;clearTimeout(pressTimer);
-   pressTimer=setTimeout(()=>{pressTriggered=true;openAdviceChoices();},1000);
-  };
-  const cancelAdvicePress=()=>{clearTimeout(pressTimer);pressTimer=null;};
-  chips.style.touchAction='pan-y';
-  chips.addEventListener('pointerdown',startAdvicePress);
-  ['pointerup','pointerleave','pointercancel','pointermove'].forEach(name=>chips.addEventListener(name,cancelAdvicePress));
-  chips.addEventListener('contextmenu',event=>event.preventDefault());
- }
- // Rustige, minder opvallende bediening; de advieskeuzes zelf blijven centraal staan.
- edit.style.cssText='background:transparent;color:#dce7f5;border:1px solid #ffffff55;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:600;opacity:.78;';
- done.style.cssText='background:#e8eef8;color:#173b68;border:0;border-radius:7px;padding:6px 11px;font-size:12px;font-weight:700;';
- done.style.display='none';
- done.addEventListener('click',async()=>{const current=Array.from(options.querySelectorAll('input:checked')).map(x=>x.value);done.disabled=true;done.textContent='Opslaan…';const ok=await updateHeadScoutAdvice(current);done.disabled=false;done.textContent='✓ Klaar';if(!ok)return;chips.innerHTML='';if(!current.length){const empty=document.createElement('span');empty.className='head-advice-empty';empty.textContent='Nog geen definitief oordeel';chips.appendChild(empty);}current.forEach(value=>{const chip=document.createElement('span');chip.className='head-advice-chip';chip.textContent=value;chips.appendChild(chip);});options.style.display='none';edit.style.display='inline-flex';done.style.display='none';});
- controls.append(edit,done);
- if(document.body.dataset.authRole==='head_scout'){const manage=document.createElement('button');manage.type='button';manage.className='head-advice-edit';manage.textContent='Keuzes beheren';manage.style.cssText='background:transparent;color:#dce7f5;border:0;padding:5px 7px;font-size:11px;font-weight:500;opacity:.62;';manage.addEventListener('click',openHeadAdviceOptionsManager);controls.appendChild(manage);}
- host.append(controls,options);
+ const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:8px;margin-top:16px;';
+ const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='min-height:42px;padding:0 15px;border:1px solid #d5deea;border-radius:10px;background:#fff;color:#123b70;font-weight:700;';
+ const save=document.createElement('button');save.type='button';save.textContent='Advies opslaan';save.style.cssText='min-height:42px;padding:0 17px;border:0;border-radius:10px;background:#123b70;color:#fff;font-weight:800;';
+ actions.append(cancel,save);dialog.append(top,hint,options,actions);overlay.append(dialog);document.body.append(overlay);
+ const closeModal=()=>{overlay.style.display='none';};
+ open.addEventListener('click',()=>{overlay.style.display='flex';});
+ close.addEventListener('click',closeModal);cancel.addEventListener('click',closeModal);
+ overlay.addEventListener('click',event=>{if(event.target===overlay)closeModal();});
+ save.addEventListener('click',async()=>{
+  const selected=Array.from(options.querySelectorAll('input:checked')).map(input=>input.value);
+  save.disabled=true;save.textContent='Opslaan…';
+  const ok=await updateHeadScoutAdvice(selected);
+  save.disabled=false;save.textContent='Advies opslaan';
+  if(!ok)return;
+  drawChips(selected);closeModal();
+ });
+ controls.append(open);host.appendChild(controls);
 }
+
 async function updateHeadScoutAdvice(values){
  if(document.body.dataset.activePage!=='reviews')return;
  const row=document.querySelector('#rows tr.selected');if(!row)return;
