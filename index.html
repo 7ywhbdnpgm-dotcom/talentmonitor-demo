@@ -5730,23 +5730,25 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function filtered(){let a=records.filter(r=>r.season===season());const type=$('tdmType').value,status=$('tdmStatus').value,team=$('tdmTeam').value,target=$('tdmTargetTeam').value,age=$('tdmAge').value,q=$('tdmSearch').value.trim().toLowerCase();if(activeType)a=a.filter(r=>activeType==='Afgeronde trajecten'?!!r.closed_at:r.trajectory_type===activeType);if(type)a=a.filter(r=>r.trajectory_type===type);if(status)a=a.filter(r=>r.status===status);if(team)a=a.filter(r=>r.current_team_id===team);if(target)a=a.filter(r=>r.target_team_id===target);if(age)a=a.filter(r=>ageOf(teamName(r.current_team_id))===age);if(q)a=a.filter(r=>(playerName(r.player_id)+' '+(r.bvo_name||'')).toLowerCase().includes(q));return a;}
  function render(){const a=filtered();$('tdmRecordCount').textContent=a.length+' trajecten';$('tdmListTitle').textContent=activeType||'Alle trajecten';$('tdmRows').innerHTML=a.length?a.map(r=>'<tr data-id="'+r.id+'"><td data-label="Speler"><b>'+esc(playerName(r.player_id))+'</b></td><td data-label="Huidig team">'+esc(teamName(r.current_team_id))+'</td><td data-label="Traject / bestemming">'+esc(r.trajectory_type==='BVO-traject'?(r.bvo_name||'BVO nog niet ingevuld'):r.target_team_id?teamName(r.target_team_id):r.trajectory_type)+'</td><td data-label="Status"><span class="tdm-status '+statusClass(r.status)+'">'+esc(r.status)+'</span></td><td data-label="Startdatum">'+(r.start_date?new Date(r.start_date+'T00:00:00').toLocaleDateString('nl-NL'):'Niet ingevuld')+'</td><td class="tdm-row-arrow">›</td></tr>').join(''):'<tr><td colspan="6">Geen trajecten gevonden voor deze selectie.</td></tr>';const all=records.filter(r=>r.season===season()),count=t=>all.filter(r=>r.trajectory_type===t&&!r.closed_at).length,closed=all.filter(r=>r.closed_at).length;$('tdmCountInternal').textContent=count('Stage hoger team');$('tdmCountBvo').textContent=count('BVO-traject');$('tdmCountChallenge').textContent=count('Meer uitdaging');$('tdmCountClosed').textContent=closed;$('tdmTotalInternal').textContent=count('Stage hoger team');$('tdmTotalBvo').textContent=count('BVO-traject');$('tdmTotalChallenge').textContent=count('Meer uitdaging');$('tdmTotalClosed').textContent=closed;$('tdmSeasonLabel').textContent='seizoen '+season();document.querySelectorAll('.tdm-tile').forEach(t=>t.classList.toggle('active',t.dataset.tdmType===activeType));const opts=[...new Set(all.map(r=>r.status))].sort(),old=$('tdmStatus').value;$('tdmStatus').innerHTML='<option value="">Alle statussen</option>'+opts.map(v=>'<option>'+esc(v)+'</option>').join('');$('tdmStatus').value=opts.includes(old)?old:'';}
  async function resetAllTrajectories(){
-  if(!isHeadScout()){msg('Alleen de hoofdscout kan alle trajecten resetten.',true);return;}
-  const count=records.length;
-  if(!count){msg('Er staan geen stageopdrachten of trajecten in het overzicht.');return;}
-  const first=window.confirm('LET OP: je verwijdert ALLE '+count+' ingevulde stageopdrachten en ontwikkelingstrajecten uit alle seizoenen, inclusief lopende en afgeronde trajecten. Alleen trajectgegevens worden verwijderd. Spelers, beoordelingen, PS Card-scores en ontwikkelplannen blijven behouden. Wil je doorgaan?');
+  if(!isHeadScout()){msg('Alleen de hoofdscout kan alle stageopdrachten wissen.',true);return;}
+  const selectedSeason=season();
+  const seasonRecords=records.filter(record=>String(record.season||'')===String(selectedSeason));
+  const count=seasonRecords.length;
+  if(!count){msg('Er staan geen stageopdrachten of trajecten in seizoen '+selectedSeason+'.');return;}
+  const first=window.confirm('LET OP: je wist ALLE '+count+' stageopdrachten en ontwikkelingstrajecten van seizoen '+selectedSeason+', inclusief lopende en afgeronde trajecten. Gegevens uit andere seizoenen blijven staan. Wil je doorgaan?');
   if(!first)return;
-  const typed=window.prompt('Typ RESET ALLE STAGEOPDRACHTEN om definitief te bevestigen.');
-  if(typed!=='RESET ALLE STAGEOPDRACHTEN'){msg('Reset geannuleerd. Er is niets verwijderd.');return;}
+  const typed=window.prompt('Typ WIS '+selectedSeason+' om alle stageopdrachten van dit seizoen definitief te wissen.');
+  if(typed!=='WIS '+selectedSeason){msg('Reset geannuleerd. Er is niets verwijderd.');return;}
   const button=$('tdmResetAll');
   if(button){button.disabled=true;button.textContent='Bezig met wissen…';}
   try{
-   const result=await sb().from('talent_development_trajectories').delete().not('id','is',null);
+   const result=await sb().from('talent_development_trajectories').delete().eq('season',selectedSeason);
    if(result.error)throw result.error;
    editing=null;activeType='';await load();reset();
-   msg(count+' stageopdrachten en trajecten zijn gewist. Spelers, beoordelingen en ontwikkelplannen zijn behouden.');
+   msg(count+' stageopdrachten en trajecten van seizoen '+selectedSeason+' zijn gewist. Andere seizoenen zijn behouden.');
   }catch(error){
-   console.error('Alle stageopdrachten wissen mislukt:',error);
-   msg('Wissen is niet gelukt: '+(error.message||'Controleer de databaseverbinding en verwijderrechten.'),true);
+   console.error('Stageopdrachten wissen mislukt:',error);
+   msg('Wissen van seizoen '+selectedSeason+' is niet gelukt: '+(error.message||'Controleer de databaseverbinding en verwijderrechten.'),true);
   }finally{
    if(button){button.disabled=false;button.textContent='Alle stages resetten';}
   }
