@@ -7063,12 +7063,14 @@ body[data-active-page="development"] #playerCard{display:none!important}
     db.from('teams').select('id,name,age_category,season').order('name')
    ]);
    if(as.error)throw new Error('Spelerbeoordelingen ophalen mislukt: '+as.error.message);
-   state.players=pr.error?[]:(pr.data||[]);
-   state.trajectories=tr.error?[]:(tr.data||[]);
+   // Maak fouten bij de hoofdbronnen zichtbaar; nooit een stille lege spelerslijst tonen.
+   if(pr.error)throw new Error('Spelers ophalen mislukt (toegangsrechten of database): '+pr.error.message);
+   if(tr.error)throw new Error('Ontwikkeltrajecten ophalen mislukt: '+tr.error.message);
+   if(teams.error)throw new Error('Teams ophalen mislukt: '+teams.error.message);
+   state.players=pr.data||[];
+   state.trajectories=tr.data||[];
    state.assessments=as.data||[];
-   state.teams=teams.error?[]:(teams.data||[]);
-   if(pr.error)console.warn('Spelerstabel niet beschikbaar; bestaande beoordelingen worden als bron gebruikt:',pr.error);
-   if(teams.error)console.warn('Teamnamen niet beschikbaar:',teams.error);
+   state.teams=teams.data||[];
    // Vul spelers die al wel in beoordelingen staan maar niet in de actieve spelerslijst
    // aan als leesbare dossierregels. Er wordt niets naar de database geschreven.
    const knownIds=new Set(state.players.map(p=>p.id));
