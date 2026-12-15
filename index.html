@@ -687,6 +687,13 @@ body[data-active-page="development"] .development-dossier .dev-pdf{background:#c
 /* Zelfde SV Parkhout-dossieruitstraling in Totaaloverzicht beoordelingen */
 body[data-active-page="reviews"] .player-detail-host{border:1px solid #dce5f0!important;border-top:5px solid #c9233a!important;border-radius:18px!important;overflow:hidden}
 body[data-active-page="reviews"] .player-detail-host>.panelhead{background:#102f5c!important;color:#fff!important;padding:16px 18px!important;border-bottom:4px solid #c9233a!important}
+/* In het geopende spelersontwikkeldossier tonen we één contextuele terugknop. */
+body[data-active-page="development"]:has(#developmentDossier:not([hidden])) #developmentBackToNames{display:none!important}
+#parkyscoutReturnToOrigin.development-back-names{display:inline-flex;align-items:center;gap:9px;margin:0 0 16px!important;padding:11px 16px!important;border:1px solid #c5d5e8!important;border-radius:11px!important;background:#102f5c!important;color:#fff!important;font-size:14px!important;font-weight:800!important;box-shadow:0 4px 12px rgba(16,47,92,.14);transition:background .15s,transform .15s}
+#parkyscoutReturnToOrigin.development-back-names:hover{background:#174b82!important;transform:translateY(-1px)}
+#parkyscoutReturnToOrigin.development-back-names:focus-visible{outline:3px solid #e6bd43;outline-offset:3px}
+@media(max-width:650px){#parkyscoutReturnToOrigin.development-back-names{width:100%;justify-content:flex-start;padding:12px 14px!important}}
+
 body[data-active-page="reviews"] .player-detail-host>.panelhead h3,
 body[data-active-page="reviews"] .player-detail-host .selected-identity strong,
 body[data-active-page="reviews"] .player-detail-host .selected-identity span{color:#fff!important}
@@ -2296,7 +2303,7 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
 
 <button type="button" id="developmentBackToNames" class="development-back-names">← Terug naar namen spelers</button>
 <div id="developmentDossier" class="development-dossier" hidden>
- <button type="button" id="parkyscoutReturnToOrigin" class="development-back-names" style="margin:0 0 14px">← Terug naar vorig overzicht</button>
+ <button type="button" id="parkyscoutReturnToOrigin" class="development-back-names" aria-label="Terug naar het overzicht waar dit spelersdossier is geopend">← Terug naar overzicht</button>
  <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><div class="dev-scout-advice"><small>Advies scout</small><strong id="devScoutAdvice">Nog geen advies</strong></div><button type="button" class="dev-pdf" onclick="saveDevelopmentImage(true).catch(e=>{console.error(e);alert(&quot;Het voorbeeld kon niet worden gemaakt. Probeer opnieuw.&quot;)})">Voorbeeld bekijken</button></div>
 <div class="dev-primary-grid"><div class="dev-score-mount" id="devScoreMount"></div><div class="dev-radar-mount" id="devRadarMount"></div></div>
  <div class="dev-key-highlights"><section class="dev-highlight dev-plan-highlight"><h4>Ontwikkelplan</h4><p class="dev-plan-description">Hier staan de persoonlijke ontwikkelpunten en doelen waaraan de speler gericht werkt.</p><p id="devPlanSummary">Nog geen ontwikkelpunten ingevuld.</p></section></div>
