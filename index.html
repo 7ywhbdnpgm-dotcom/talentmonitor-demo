@@ -1780,6 +1780,14 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
 }
 </style>
 
+
+<style id="parkyscout-reference-icons-only">
+/* Alleen de pictogrammen op de starttegels vervangen; tekst, tegels en navigatie blijven intact. */
+.home-screen .home-tile-grid:not(.home-tile-grid-three)>.home-tile .home-tile-icon{display:block;width:52px;height:52px;flex:0 0 52px;font-size:0!important;line-height:1}
+.home-screen .home-tile-grid:not(.home-tile-grid-three)>.home-tile .home-tile-icon svg{display:block;width:100%;height:100%;overflow:visible}
+.home-screen .home-stagemonitor-icon{font-size:0!important}
+.home-screen .home-stagemonitor-icon svg{display:block;width:100%;height:100%;padding:7px}
+</style>
 </head>
 <body>
 
@@ -1817,12 +1825,12 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
  <div class="home-welcome"><div><small>SV PARKHOUT · TALENTMONITOR</small><h2>Welkom in de Talentmonitor ParkYscout</h2><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="home-welcome-actions"><span class="home-season">SEIZOEN <b id="homeSeasonLabel">2026–2027</b></span><button type="button" class="home-refresh-button" id="homeRefreshButton" title="Ververs de pagina en laad gegevens opnieuw"><span aria-hidden="true">↻</span> Verversen</button></div></div>
  <h3>Scouting & beoordelingen</h3>
  <div class="home-tile-grid">
-  <button class="home-tile" data-home-page="forms"><span>＋</span><strong>Scoutingsformulieren</strong><small>Nieuwe scouting en beoordelingen invullen</small></button>
-  <button class="home-tile home-tile-red" data-home-page="reviews"><span>◎</span><strong>Totaaloverzicht beoordelingen</strong><small>Teams, spelers, keepers en staf bekijken</small></button>
-  <button class="home-tile home-tile-red" data-home-page="dashboard"><span>▦</span><strong>Dashboard</strong><small>KPI's, grafieken en scoutingresultaten</small></button>
-  <button class="home-tile" data-home-page="development"><span>◉</span><strong>Talentmonitor</strong><small>Persoonlijke ontwikkeling module</small></button>
+  <button class="home-tile" data-home-page="forms"><span class="home-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M19 11h-5a5 5 0 0 0-5 5v38a5 5 0 0 0 5 5h37a5 5 0 0 0 5-5V16a5 5 0 0 0-5-5h-5" fill="#fff" stroke="#164779" stroke-width="3.5" stroke-linejoin="round"/><rect x="22" y="6" width="20" height="11" rx="3" fill="#fff" stroke="#164779" stroke-width="3.5"/><path d="m18 29 4 4 8-9M18 42l4 4 8-9M36 29h10M36 43h8" fill="none" stroke="#164779" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="49" r="11" fill="#c5223b" stroke="#fff" stroke-width="2"/><path d="M49 42v14M42 49h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span><strong>Scoutingsformulieren</strong><small>Nieuwe scouting en beoordelingen invullen</small></button>
+  <button class="home-tile home-tile-red" data-home-page="reviews"><span class="home-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="7" y="34" width="13" height="23" rx="2" fill="#164779"/><rect x="26" y="23" width="13" height="34" rx="2" fill="#164779"/><rect x="45" y="11" width="13" height="46" rx="2" fill="#c5223b"/></svg></span><strong>Totaaloverzicht beoordelingen</strong><small>Teams, spelers, keepers en staf bekijken</small></button>
+  <button class="home-tile home-tile-red" data-home-page="dashboard"><span class="home-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="6" y="8" width="52" height="37" rx="4" fill="#fff" stroke="#164779" stroke-width="4"/><path d="M22 56h20M32 45v11" stroke="#164779" stroke-width="4" stroke-linecap="round"/><rect x="14" y="29" width="8" height="10" fill="#c5223b"/><rect x="28" y="20" width="8" height="19" fill="#c5223b"/><rect x="42" y="13" width="8" height="26" fill="#c5223b"/></svg></span><strong>Dashboard</strong><small>KPI's, grafieken en scoutingresultaten</small></button>
+  <button class="home-tile" data-home-page="development"><span class="home-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="#164779"><circle cx="32" cy="13" r="8"/><circle cx="14" cy="25" r="7"/><circle cx="50" cy="25" r="7"/><path d="M19 49c0-9 5-15 13-15s13 6 13 15v4H19zM2 49c0-8 4-13 12-13 3 0 5 1 7 3-3 4-4 8-4 14H2zM47 39c2-2 5-3 8-3 7 0 9 5 9 13v4H48c0-6-1-10-4-14z"/></g><circle cx="32" cy="46" r="11" fill="#c5223b" stroke="#fff" stroke-width="2"/><path d="m32 38 2.4 5 5.5.8-4 3.9.9 5.5-4.8-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z" fill="#fff"/></svg></span><strong>Talentmonitor</strong><small>Persoonlijke ontwikkeling module</small></button>
   <button class="home-tile home-stagemonitor-tile" data-home-page="talentdevelopmentmonitor">
-   <span class="home-stagemonitor-icon">⚽</span>
+   <span class="home-stagemonitor-icon" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M10 73 28 55M18 88 39 66" stroke="#c5223b" stroke-width="8" stroke-linecap="round"/><circle cx="53" cy="48" r="36" fill="#123f78"/><path d="m53 20 12 9-5 14H46l-5-14zM25 42l14-4 9 12-8 12-15-5zM66 50l10-12 12 7-1 16-14 5zM43 69l10-9 12 9-4 15H47z" fill="#fff" stroke="#dce8f8" stroke-width="2.5"/></svg></span>
    <span class="home-stagemonitor-copy"><strong>Stagemonitor</strong><small>Stages en ontwikkeling aanmaken, beheren en volgen</small></span>
    <span class="home-stagemonitor-actions" aria-hidden="true">
     <span>▦ &nbsp;Stage aanvragen</span><span>♟ &nbsp;Lopende stages</span><span>▥ &nbsp;Stageoverzicht</span>
