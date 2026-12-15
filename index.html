@@ -4145,7 +4145,7 @@ async function loadDashboardRunningStages(openDetails=false){
    .select('id,player_id,season,trajectory_type,status,current_team_id,target_team_id,bvo_name,start_date,closed_at')
    .eq('season',seasonValue).in('trajectory_type',['Stage hoger team','BVO-traject']).order('start_date',{ascending:false});
   if(result.error)throw result.error;
-  const isRunning=r=>!r.closed_at&&!/afgerond|evaluatie gevraagd|evaluatie ontvangen|terugkoppeling nodig|looptijd verstreken|definitief|doorgestroomd|terug naar|geannuleerd|afgesloten/i.test(String(r.status||''));
+  const isRunning=r=>!r.closed_at;
   const active=(result.data||[]).filter(isRunning),internal=active.filter(r=>r.trajectory_type==='Stage hoger team'),bvo=active.filter(r=>r.trajectory_type==='BVO-traject');
   if(totalEl)totalEl.textContent=String(active.length);
   if(internalEl)internalEl.textContent=String(internal.length);
