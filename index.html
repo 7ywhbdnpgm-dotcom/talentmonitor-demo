@@ -715,6 +715,15 @@ body[data-active-page="reviews"] .lower>.panel:first-child>.potential-talent-sti
 /* Verberg de compacte naam/team-kop boven het ontwikkelingsdossier.
    Alleen de kopregel verdwijnt; de grote dossierkaart en terugknop blijven staan. */
 body:has(#developmentDossier:not([hidden])) .player-detail-host>.panelhead{display:none!important}
+</style><style id="parkhout-hide-duplicate-identity-final">
+/* De compacte identiteitskaart wordt op mobiel expliciet opnieuw getoond door
+   mobile-detail-bundle CSS. Deze gerichte regel wint daarvan zolang het grote dossier open is. */
+html body:has(#developmentDossier:not([hidden])) .mobile-detail-bundle #playerCard,
+html body:has(#developmentDossier:not([hidden])) .player-detail-host #playerCard,
+html body:has(#developmentDossier:not([hidden])) #playerCard{
+ display:none!important;visibility:hidden!important;max-height:0!important;
+ margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
+}
 </style><style id="parkhout-totaloverview-detail-layout">
 /* Zelfde SV Parkhout-dossieruitstraling in Totaaloverzicht beoordelingen */
 body[data-active-page="reviews"] .player-detail-host{border:1px solid #dce5f0!important;border-top:5px solid #c9233a!important;border-radius:18px!important;overflow:hidden}
