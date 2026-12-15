@@ -724,6 +724,13 @@ html body:has(#developmentDossier:not([hidden])) #playerCard{
  display:none!important;visibility:hidden!important;max-height:0!important;
  margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
 }
+</style><style id="parkhout-hide-pc-identitybar-when-development-open">
+/* De extra compacte naam/team/type-balk wordt dynamisch als #pcIdentityBar aangemaakt.
+   Verberg uitsluitend deze dubbele balk zolang het grote ontwikkelingsdossier open is. */
+html body:has(#developmentDossier:not([hidden])) .player-detail-host #pcIdentityBar{
+ display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;
+ margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
+}
 </style><style id="parkhout-totaloverview-detail-layout">
 /* Zelfde SV Parkhout-dossieruitstraling in Totaaloverzicht beoordelingen */
 body[data-active-page="reviews"] .player-detail-host{border:1px solid #dce5f0!important;border-top:5px solid #c9233a!important;border-radius:18px!important;overflow:hidden}
