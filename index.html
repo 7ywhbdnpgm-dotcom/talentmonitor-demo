@@ -1456,7 +1456,24 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 .pc-evaluation-field{display:grid;gap:3px;padding:8px 10px;border:1px solid #d6e2ef;border-radius:9px;background:#fff;min-width:0}
 .pc-evaluation-field strong{font-size:11px;color:#60758f;text-transform:uppercase}
 .pc-evaluation-field span{font-size:13px;line-height:1.4;color:#243d5c;overflow-wrap:anywhere;white-space:pre-wrap}
-</style></head>
+<style id="pc-development-collapsible-style">
+.pc-trajectory-card.pc-development-collapsible{display:block;padding:0;overflow:hidden}
+.pc-development-summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none;min-width:0}
+.pc-development-summary::-webkit-details-marker{display:none}
+.pc-development-summary .pc-trajectory-icon{flex:0 0 52px;height:52px}
+.pc-development-summary .pc-trajectory-copy{flex:1;min-width:0}
+.pc-development-summary .pc-trajectory-copy strong{display:block}
+.pc-development-toggle-label{font-size:12px;font-weight:750;color:#087b36}
+.pc-development-chevron{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#d9f0df;color:#087b36;font-size:23px;font-weight:800;transition:transform .15s ease}
+.pc-development-collapsible[open] .pc-development-chevron{transform:rotate(180deg)}
+.pc-development-expanded{padding:0 14px 14px 78px}
+.pc-development-expanded-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:3px}
+.pc-development-expanded-field{display:grid;gap:3px;padding:9px 10px;border:1px solid #cfe5d4;border-radius:9px;background:rgba(255,255,255,.72);min-width:0}
+.pc-development-expanded-field small{font-size:10px;font-weight:850;color:#60758f;text-transform:uppercase}
+.pc-development-expanded-field span{font-size:13px;line-height:1.35;color:#263e5d;overflow-wrap:anywhere}
+.pc-development-expanded .pc-development-points{margin-top:7px}
+@media(max-width:520px){.pc-development-expanded{padding-left:14px}.pc-development-expanded-fields{grid-template-columns:1fr}}
+</style></style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -3070,13 +3087,17 @@ const empty=document.getElementById('playerDetailEmpty');
       destination?('Bestemming: '+destination):''
      ].filter(Boolean).map(escStatus).join('　 |　 ');
      // In het spelersdossier tonen we alleen de compacte trajectkaart; de volledige trajectgegevens staan in de Talent- en Ontwikkelmonitor.
-     const details='';
-     cards.push('<article class="pc-trajectory-card '+(isStage?'is-stage':'is-development')+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">'+(isStage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong>'+details+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Werk de stage af via het aparte stage-evaluatieonderdeel.</p>':'')+'</div></article>');
+     const details=fields.length?'<div class="pc-development-expanded-fields">'+fields.map(([label,value])=>'<div class="pc-development-expanded-field"><small>'+escStatus(label)+'</small><span>'+escStatus(value)+'</span></div>').join('')+'</div>':'';
+     if(isStage){
+      cards.push('<article class="pc-trajectory-card is-stage'+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">⚽</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong>'+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Werk de stage af via het aparte stage-evaluatieonderdeel.</p>':'')+'</div></article>');
+     }else{
+      cards.push('<details class="pc-trajectory-card is-development pc-development-collapsible"><summary class="pc-development-summary"><span class="pc-trajectory-icon">🌱</span><span class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'ONTWIKKELPLAN')+'</span><strong>'+heading+'</strong><span class="pc-development-toggle-label">Bekijk ontwikkelplan</span></span><span class="pc-development-chevron">⌄</span></summary><div class="pc-development-expanded">'+details+(expired?'<p class="pc-trajectory-feedback-warning">De periode is verstreken. Werk het traject bij in de Talent- en Ontwikkelmonitor.</p>':'')+'</div></details>');
+     }
     });
     plans.forEach(p=>{
      const points=pointsByPlan.get(p.id)||[];
      const pointList=points.length?'<div class="pc-development-points">'+points.map(point=>'<div class="pc-development-point"><strong>'+escStatus(point.category||'Ontwikkelpunt')+'</strong><span>'+escStatus(point.point_text||'Nog geen omschrijving ingevuld')+'</span></div>').join('')+'</div>':'<p class="pc-development-empty">Ontwikkeling is toegewezen; de ontwikkelonderdelen zijn nog niet ingevuld.</p>';
-     cards.push('<article class="pc-trajectory-card is-development"><span class="pc-trajectory-icon">🌱</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">ONTWIKKELPLAN</span><strong>Ontwikkeling toegewezen</strong><p>Status: '+escStatus(p.status)+'　|　Aangemaakt: '+date(p.created_at)+'</p>'+pointList+'</div></article>');
+     cards.push('<details class="pc-trajectory-card is-development pc-development-collapsible"><summary class="pc-development-summary"><span class="pc-trajectory-icon">🌱</span><span class="pc-trajectory-copy"><span class="pc-trajectory-tag">ONTWIKKELPLAN</span><strong>Ontwikkeling toegewezen</strong><span class="pc-development-toggle-label">Bekijk ontwikkelplan</span></span><span class="pc-development-chevron">⌄</span></summary><div class="pc-development-expanded"><p>Status: '+escStatus(p.status)+'　|　Aangemaakt: '+date(p.created_at)+'</p>'+pointList+'</div></details>');
     });
     if(!cards.length)cards.push('<article class="pc-trajectory-card is-empty"><span class="pc-trajectory-icon">ℹ️</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">STAGE & ONTWIKKELING</span><strong>Er is nog geen stage toegewezen</strong><p>Voor deze speler is nog geen stage of ontwikkelingstraject opgeslagen.</p></div></article>');
     items.innerHTML=cards.join('');box.hidden=false;
