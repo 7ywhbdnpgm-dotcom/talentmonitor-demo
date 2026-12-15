@@ -1542,7 +1542,37 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 .pc-development-point-copy span{font-size:14px;line-height:1.45;color:#263e5d;overflow-wrap:anywhere}
 .pc-development-empty{padding:12px;border-radius:9px;background:#fff8e8;color:#805600!important;font-size:13px}
 @media(max-width:520px){.pc-development-summary{padding:12px;gap:9px}.pc-development-summary .pc-trajectory-icon{flex-basis:46px;height:46px}.pc-development-expanded{padding:12px}.pc-development-summary .pc-trajectory-copy strong{font-size:16px}}
-</style></style><style id="tdm-professional-evaluation-report">
+</style></style><style id="tdm-parkhout-stage-archive-polish">
+/* Parkhout-uitstraling voor het overzicht ontwikkelingsstages */
+#tdmStageArchive .tdm-stage-archive-list-head{padding:4px 3px 11px;border-bottom:2px solid #e4ebf4;margin-bottom:8px}
+#tdmStageArchive .tdm-stage-archive-list-head strong{font-size:17px;font-weight:900;color:#102f5c}
+#tdmStageArchive .tdm-stage-archive-list-head span{font-size:11px;font-weight:800;color:#64748b}
+#tdmStageArchive .tdm-archive-row{
+ position:relative;grid-template-columns:minmax(0,1.25fr) minmax(110px,1fr) minmax(110px,.95fr) minmax(110px,.85fr) minmax(175px,1.15fr);
+ gap:12px;padding:15px 14px 15px 18px;margin:10px 0;border:1px solid #d7e1ee;border-left:5px solid #c9233a;
+ border-radius:14px;background:linear-gradient(115deg,#fff 0%,#f8faff 100%);box-shadow:0 3px 10px rgba(16,47,92,.06)
+}
+#tdmStageArchive .tdm-archive-player strong{font-size:14px;font-weight:900;color:#102f5c}
+#tdmStageArchive .tdm-archive-player small,#tdmStageArchive .tdm-archive-cell small{font-size:11px;color:#718096}
+#tdmStageArchive .tdm-archive-cell b{font-size:12px;font-weight:800;color:#243c5b}
+#tdmStageArchive .tdm-archive-status{padding:7px 10px;font-size:11px;font-weight:850}
+#tdmStageArchive .tdm-archive-open{
+ min-height:42px;width:100%;padding:9px 12px;border:0;border-radius:9px;background:#c9233a;color:#fff;
+ font-size:12px;line-height:1.3;font-weight:850;box-shadow:0 3px 8px rgba(201,35,58,.16)
+}
+#tdmStageArchive .tdm-archive-open:not(:disabled):active{background:#a91e32}
+#tdmStageArchive .tdm-archive-open:disabled{border:1px solid #d6e0ed;background:#edf2f8;color:#718096;opacity:1;box-shadow:none}
+#tdmStageArchive .tdm-archive-report{margin-top:8px}
+@media(max-width:700px){
+ #tdmStageArchive .tdm-archive-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:14px 12px 13px 15px;border-left-width:5px}
+ #tdmStageArchive .tdm-archive-player{grid-column:1;grid-row:1}
+ #tdmStageArchive .tdm-archive-row .tdm-archive-trajectory{grid-column:1;grid-row:2}
+ #tdmStageArchive .tdm-archive-row .tdm-archive-period{grid-column:1;grid-row:3}
+ #tdmStageArchive .tdm-archive-row .tdm-archive-status-wrap{grid-column:2;grid-row:1/3;align-self:center}
+ #tdmStageArchive .tdm-archive-row .tdm-archive-action{grid-column:1/-1;grid-row:4}
+ #tdmStageArchive .tdm-archive-row .tdm-archive-action button{width:100%;max-width:none;min-height:46px;font-size:13px}
+}
+</style><style id="tdm-professional-evaluation-report">
 .tdm-modal-item [data-evaluation-report]{grid-column:1/-1!important;justify-self:stretch!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;margin:14px 0 0!important;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important}
 .tdm-eval-report{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere;background:#fff;border:1px solid #d5e0ed;border-radius:15px;overflow:hidden;color:#193455}
 .tdm-eval-report-head{padding:20px 18px;background:linear-gradient(120deg,#102e59,#17477a);border-bottom:5px solid #cf2038;color:#fff}
@@ -2129,7 +2159,7 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
     <label>Status<select id="tdmArchiveStatus"><option value="">Alle statussen</option><option value="running">Lopend</option><option value="completed">Afgerond</option><option value="received">Evaluatie ontvangen</option><option value="pending">Evaluatie in afwachting</option></select></label>
     <label>Team<select id="tdmArchiveTeam"><option value="">Alle teams</option></select></label>
    </div>
-   <div class="tdm-stage-archive-list-head"><strong>Stagehistorie</strong><span id="tdmArchiveCount">0 stages</span></div>
+   <div class="tdm-stage-archive-list-head"><strong>Ontwikkelingsstages</strong><span id="tdmArchiveCount">0 ontwikkelingsstages</span></div>
    <div id="tdmStageArchiveList" class="tdm-stage-archive-list"><div class="tdm-archive-empty">Stagegegevens worden geladen…</div></div>
    <p class="tdm-stage-archive-note">Vertrouwelijk · Stagegegevens en evaluaties zijn alleen zichtbaar volgens de ingestelde gebruikersrechten.</p>
   </div>
@@ -6762,12 +6792,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(teamSelect.dataset.options!==opts){teamSelect.innerHTML=opts;teamSelect.value=teamIds.includes(priorTeam)?priorTeam:'';teamSelect.dataset.options=opts;}
   const q=$('tdmArchiveSearch').value.trim().toLocaleLowerCase('nl-NL'),type=$('tdmArchiveType').value,status=$('tdmArchiveStatus').value,team=$('tdmArchiveTeam').value;
   const filtered=all.filter(r=>(!q||playerName(r.player_id).toLocaleLowerCase('nl-NL').includes(q))&&(!type||r.trajectory_type===type)&&(!team||r.current_team_id===team)&&(!status||archiveStatus(r)===status));
-  $('tdmArchiveCount').textContent=filtered.length+' stages';
+  $('tdmArchiveCount').textContent=filtered.length+' ontwikkelingsstages';
   host.innerHTML=filtered.length?filtered.map(r=>{
    const state=archiveStatus(r),receivedEval=state==='received',end=stageEndDate(r),period=(r.start_date?new Date(r.start_date+'T00:00:00').toLocaleDateString('nl-NL'):'Startdatum onbekend')+(end?' t/m '+end.toLocaleDateString('nl-NL'):'');
    const label=state==='received'?'Evaluatie ontvangen':state==='pending'?'Evaluatie in afwachting':state==='completed'?'Afgerond':'Lopend';
    const destination=r.trajectory_type==='BVO-traject'?(r.bvo_name||'BVO-traject'):r.target_team_id?teamName(r.target_team_id):r.trajectory_type;
-   return '<article class="tdm-archive-row" data-archive-id="'+esc(r.id)+'"><div class="tdm-archive-player"><strong>'+esc(playerName(r.player_id))+'</strong><small>'+esc(teamName(r.current_team_id))+'</small></div><div class="tdm-archive-cell tdm-archive-trajectory"><b>'+esc(r.trajectory_type)+'</b><small>'+esc(destination)+'</small></div><div class="tdm-archive-cell tdm-archive-period"><b>'+esc(period)+'</b><small>'+(r.duration_weeks?esc(r.duration_weeks)+' weken':'Duur niet ingevuld')+'</small></div><div class="tdm-archive-status-wrap"><span class="tdm-archive-status '+(state==='completed'?'done':state==='pending'?'wait':'')+'">'+label+'</span></div><div class="tdm-archive-action">'+(receivedEval?'<button type="button" class="tdm-archive-open" data-archive-evaluation>Open terugkoppeling</button>':'<button type="button" class="tdm-archive-open" disabled>'+(state==='pending'?'Evaluatie nog niet ontvangen':'Nog geen evaluatie')+'</button>')+'</div><div class="tdm-archive-report" data-archive-report hidden></div></article>';
+   return '<article class="tdm-archive-row" data-archive-id="'+esc(r.id)+'"><div class="tdm-archive-player"><strong>'+esc(playerName(r.player_id))+'</strong><small>'+esc(teamName(r.current_team_id))+'</small></div><div class="tdm-archive-cell tdm-archive-trajectory"><b>'+esc(r.trajectory_type)+'</b><small>'+esc(destination)+'</small></div><div class="tdm-archive-cell tdm-archive-period"><b>'+esc(period)+'</b><small>'+(r.duration_weeks?esc(r.duration_weeks)+' weken':'Duur niet ingevuld')+'</small></div><div class="tdm-archive-status-wrap"><span class="tdm-archive-status '+(state==='completed'?'done':state==='pending'?'wait':'')+'">'+label+'</span></div><div class="tdm-archive-action">'+(receivedEval?'<button type="button" class="tdm-archive-open" data-archive-evaluation>Open terugkoppeling ontwikkelingsstage</button>':'<button type="button" class="tdm-archive-open" disabled>'+(state==='pending'?'Evaluatie nog niet ontvangen':'Nog geen evaluatie')+'</button>')+'</div><div class="tdm-archive-report" data-archive-report hidden></div></article>';
   }).join(''):'<div class="tdm-archive-empty">Geen stagegegevens gevonden voor deze selectie.</div>';
  }
  function renderArchiveEvaluation(record,host){
