@@ -7034,6 +7034,18 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
 #selectedPlayerMetrics{display:none!important}
 </style>
 
+<style id="parkyscout-close-player-dossier-gaps">
+/* Sluit lege tussenruimtes in het geopende spelersdossier; behoud drie kleine witruimtes als visuele ademruimte. */
+body.non-player-dossier-open .player-detail-host #playerDetailEmpty,
+body.non-player-dossier-open .player-detail-host #selectedPlayerMetrics{display:none!important}
+body[data-active-page="development"] .player-detail-host{gap:0!important}
+body[data-active-page="development"] .player-detail-host #playerCard{margin:0!important;padding:0!important}
+body[data-active-page="development"] .player-detail-host #playerCard .pc-inner,
+body[data-active-page="development"] .player-detail-host #playerCard .pc-bottom{margin-top:0!important}
+body[data-active-page="development"] .player-detail-host #pcTrajectoryStatus{margin-top:9px!important}
+body[data-active-page="development"] .player-detail-host #assessmentOverview{margin-top:9px!important}
+body[data-active-page="development"] .player-detail-host #developmentDossier{margin-top:0!important}
+</style>
 <style id="parkyscout-development-compact-total-overview">
 /* Toon hetzelfde complete beoordelingsblok in het geopende Talentmonitor-dossier. */
 body[data-active-page="development"] #developmentDossier #assessmentOverview{
