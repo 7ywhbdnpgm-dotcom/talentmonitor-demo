@@ -2703,7 +2703,19 @@ function showDetail(row){
     }catch(error){console.error('Volledig beoordelingsformulier ophalen mislukt:',error);alert('Het formulier kon niet worden opgehaald. '+(error.message||'Controleer de databaseverbinding en rechten.'));}
     finally{fullFormButton.disabled=false;fullFormButton.textContent='Bekijk volledig ingevuld beoordelingsformulier';}
    });
-   overview.appendChild(fullFormButton);
+   const scoutFormSection=document.createElement('section');
+   scoutFormSection.className='ao-scout-form-section';
+   scoutFormSection.style.cssText='margin:16px 0 4px;padding:15px;border:1px solid #d5e1f0;border-left:6px solid #1455a3;border-radius:14px;background:#f4f8fd';
+   const scoutFormHeading=document.createElement('h4');
+   scoutFormHeading.textContent='Oorspronkelijk scoutformulier';
+   scoutFormHeading.style.cssText='margin:0 0 5px;color:#123b70;font-size:16px;font-weight:850';
+   const scoutFormNote=document.createElement('p');
+   scoutFormNote.textContent='De volledige scoutingbeoordeling, los van een eventuele terugkoppeling van de trainer na een stage.';
+   scoutFormNote.style.cssText='margin:0 0 12px;color:#64748b;font-size:13px;line-height:1.4';
+   fullFormButton.textContent='Bekijk volledig ingevuld scoutformulier';
+   fullFormButton.style.cssText='display:block;width:100%;margin:0;padding:14px 16px;border:0;border-radius:12px;background:#1455a3;color:#fff;font-size:15px;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(20,85,163,.18)';
+   scoutFormSection.append(scoutFormHeading,scoutFormNote,fullFormButton);
+   overview.appendChild(scoutFormSection);
    const averageTrigger=overview.querySelector('.ao-total strong');
    if(averageTrigger&&document.body.dataset.authRole==='head_scout'){
     averageTrigger.style.cssText+=';cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:5px';
@@ -2994,22 +3006,22 @@ const empty=document.getElementById('playerDetailEmpty');
    const box=document.getElementById('pcTrajectoryStatus'),items=document.getElementById('pcTrajectoryItems');
    if(!box||!items||!d.playerId||!window.parkyscoutSupabase){if(box)box.hidden=true;return;}
    try{
-    const [plansResult,trajectoriesResult,selectionResult,teamsResult,evaluationRequestsResult]=await Promise.all([
+    // Trajectstatus staat los van het oorspronkelijke scoutformulier en van de trainersevaluatie na stage.
+    // Alleen de twee eigen trajectbronnen zijn noodzakelijk om de status te tonen.
+    const [plansResult,trajectoriesResult,teamsResult]=await Promise.all([
      window.parkyscoutSupabase.from('development_plans').select('id,season,status,created_at,archived_at').eq('player_id',d.playerId).eq('status','active').is('archived_at',null).order('created_at',{ascending:false}),
      window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,bvo_name,target_team_id,current_team_id,start_date,duration_weeks,evaluation,closed_at').eq('player_id',d.playerId).order('start_date',{ascending:false}),
-     window.parkyscoutSupabase.from('talent_development_selection').select('included').eq('player_id',d.playerId).maybeSingle(),
-     window.parkyscoutSupabase.from('teams').select('id,name'),
-     window.parkyscoutSupabase.from('stage_evaluation_requests').select('id,trajectory_id,status,evaluation,trainer_name,submitted_at,sent_at,created_at').eq('player_id',d.playerId).order('created_at',{ascending:false})
+     window.parkyscoutSupabase.from('teams').select('id,name')
     ]);
-    if(plansResult.error)throw plansResult.error;if(trajectoriesResult.error)throw trajectoriesResult.error;if(selectionResult.error)throw selectionResult.error;if(teamsResult.error)throw teamsResult.error;if(trajectoriesResult.error)throw trajectoriesResult.error;
-    if(evaluationRequestsResult.error)throw evaluationRequestsResult.error;
+    if(plansResult.error)throw plansResult.error;
+    if(trajectoriesResult.error)throw trajectoriesResult.error;
+    if(teamsResult.error)throw teamsResult.error;
     const teamNames=new Map((teamsResult.data||[]).map(team=>[String(team.id),team.name]));
     const today=new Date(new Date().toDateString());
     const endDate=t=>{if(!t.start_date||!Number(t.duration_weeks))return null;const end=new Date(String(t.start_date).slice(0,10)+'T00:00:00');if(Number.isNaN(end.getTime()))return null;end.setDate(end.getDate()+Number(t.duration_weeks)*7);return end;};
     const activeStatuses=['afgerond','afgesloten','gesloten','geannuleerd','cancelled','completed'];
     const trajectories=(trajectoriesResult.data||[]).filter(t=>!activeStatuses.includes(String(t.status||'').trim().toLowerCase()));
-    const selectedForDevelopment=selectionResult.data?.included===true;
-    const plans=selectedForDevelopment?(plansResult.data||[]):[];
+    const plans=plansResult.data||[];
     let pointsByPlan=new Map();
     if(plans.length){
      const pointsResult=await window.parkyscoutSupabase.from('development_points').select('id,plan_id,category,point_text').in('plan_id',plans.map(p=>p.id)).order('created_at',{ascending:true});
@@ -3020,7 +3032,6 @@ const empty=document.getElementById('playerDetailEmpty');
     const date=v=>v?new Date(String(v).slice(0,10)+'T12:00:00').toLocaleDateString('nl-NL'):'—';
     const stageTypes=['Stage hoger team','BVO-traject'];
     const cards=[];
-    const evaluationRequests=evaluationRequestsResult.data||[];
     const formatEvaluation=(value)=>{
      if(value==null||value==='')return '';
      let data=value;if(typeof data==='string'){try{data=JSON.parse(data);}catch(e){return '<p><strong>Terugkoppeling:</strong> '+escStatus(data)+'</p>';}}
@@ -3036,10 +3047,7 @@ const empty=document.getElementById('playerDetailEmpty');
      const heading=isStage?(type==='BVO-traject'?'BVO-traject toegewezen':'Stage hoger team toegewezen'):'Ontwikkeling toegewezen';
      const fields=[['Seizoen',t.season],['Huidig team',teamNames.get(String(t.current_team_id))],['Bestemming / stageteam',destination],['BVO-naam',t.bvo_name],['Status',t.status||'Toegewezen'],['Startdatum',date(t.start_date)],['Duur',t.duration_weeks?t.duration_weeks+' weken':'—'],['Einddatum',end?date(end.toISOString()):'—'],['Opmerkingen / evaluatie',t.evaluation]].filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='');
      const details='<div class="pc-trajectory-details">'+fields.map(([label,value])=>'<div class="pc-trajectory-detail"><strong>'+escStatus(label)+'</strong><span>'+escStatus(value)+'</span></div>').join('')+'</div>';
-     const requests=evaluationRequests.filter(r=>String(r.trajectory_id)===String(t.id));
-     const evaluationHtml=requests.map(r=>'<div class="pc-evaluation-request"><p class="pc-trajectory-evaluation '+(r.submitted_at?'received':r.sent_at?'requested':'pending')+'"><strong>'+(r.submitted_at?'✓ Evaluatie ontvangen':r.sent_at?'◷ Evaluatie verstuurd':'! Evaluatie nog niet verstuurd')+'</strong></p>'+(r.trainer_name?'<p><strong>Ingevuld door:</strong> '+escStatus(r.trainer_name)+'</p>':'')+(r.submitted_at?'<p><strong>Ontvangen op:</strong> '+date(r.submitted_at)+'</p>':'')+formatEvaluation(r.evaluation)+'</div>').join('');
-     const evaluationStatus=isStage&&!requests.length?'<p class="pc-trajectory-evaluation pending"><strong>! Evaluatieformulier nog niet verstuurd</strong></p>':'';
-     cards.push('<article class="pc-trajectory-card '+(isStage?'is-stage':'is-development')+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">'+(isStage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong>'+details+evaluationStatus+evaluationHtml+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Open het traject, vul de terugkoppeling in en kies daarna de juiste eindstatus.</p>':'')+'</div></article>');
+     cards.push('<article class="pc-trajectory-card '+(isStage?'is-stage':'is-development')+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">'+(isStage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong>'+details+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Werk de stage af via het aparte stage-evaluatieonderdeel.</p>':'')+'</div></article>');
     });
     plans.forEach(p=>{
      const points=pointsByPlan.get(p.id)||[];
@@ -3048,7 +3056,7 @@ const empty=document.getElementById('playerDetailEmpty');
     });
     if(!cards.length)cards.push('<article class="pc-trajectory-card is-empty"><span class="pc-trajectory-icon">ℹ️</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">STAGE & ONTWIKKELING</span><strong>Er is nog geen stage toegewezen</strong><p>Voor deze speler is nog geen stage of ontwikkelingstraject opgeslagen.</p></div></article>');
     items.innerHTML=cards.join('');box.hidden=false;
-   }catch(error){console.error('Trajectstatus speler laden mislukt:',error);items.innerHTML='<article class="pc-trajectory-card is-empty"><span class="pc-trajectory-icon">⚠️</span><div class="pc-trajectory-copy"><strong>Status kon niet worden geladen</strong><p>Ververs het dossier en probeer opnieuw.</p></div></article>';box.hidden=false;}
+   }catch(error){console.error('Trajectstatus speler laden mislukt:',error);const message=String(error?.message||error||'Onbekende fout');items.innerHTML='<article class="pc-trajectory-card is-empty"><span class="pc-trajectory-icon">⚠️</span><div class="pc-trajectory-copy"><strong>Trajectstatus tijdelijk niet beschikbaar</strong><p>'+String(message).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p><p>Het scoutformulier en de beoordeling blijven gewoon beschikbaar.</p></div></article>';box.hidden=false;}
   };
   loadPlayerTrajectoryStatus();
   document.getElementById('pcOpenTalentMonitor')?.addEventListener('click',()=>{if(typeof window.showTalentPage==='function')window.showTalentPage();});
