@@ -1347,7 +1347,9 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
 @media(max-width:850px){.all-players-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.all-players-kpis{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.all-players-head{align-items:flex-start;flex-direction:column}.all-players-count{align-self:stretch;text-align:center}.all-players-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.all-players-filters .ap-search{grid-column:1/-1}.ap-refresh{width:100%}.all-players-table-wrap{display:none}.all-players-mobile{display:block}.all-players-kpis>div{padding:11px}.all-players-kpis strong{font-size:24px}.ap-detail-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
-</head>
+<style id="player-history-development-modal-style">
+.history-development-tile{margin:12px 0;padding:12px;border:1px solid #e8dcae;border-radius:15px;background:#fff9e9}.history-development-trigger{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;border:0;border-radius:11px;background:#fff1c9;padding:14px;text-align:left;color:#12345b;cursor:pointer}.history-development-trigger strong{display:block;font-size:15px}.history-development-trigger small{display:block;margin-top:4px;color:#66758a;font-size:12px}.history-development-trigger b{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:50%;background:#0b3470;color:#fff;font-size:23px}.history-development-list{display:grid;gap:8px;margin-top:10px}.history-development-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:11px 12px;border:1px solid #e3eaf2;border-radius:10px;background:#fff;color:#12345b}.history-development-row strong{font-size:13px}.history-development-row span,.history-development-row small{font-size:11px;color:#64748b}.history-development-row b{grid-column:1/-1;font-size:13px}.history-development-row small{grid-column:1/-1}.history-development-empty{margin:5px 2px;color:#718096;font-size:12px}.history-development-modal[hidden]{display:none!important}.history-development-modal{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:18px}.history-development-backdrop{position:absolute;inset:0;background:rgba(5,20,43,.66)}.history-development-dialog{position:relative;width:min(520px,100%);max-height:90vh;overflow:auto;padding:20px;border-radius:18px;background:#fff;box-shadow:0 20px 70px #0005;color:#12345b}.history-development-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}.history-development-modal-head small{font-size:10px;letter-spacing:1px;font-weight:900;color:#c9233a}.history-development-modal-head h3{margin:5px 0 0;font-size:21px}.history-development-close{width:36px;height:36px;border:0;border-radius:50%;background:#edf2f8;color:#12345b;font-size:25px;cursor:pointer}.history-development-form{display:grid;gap:12px}.history-development-form label{display:grid;gap:6px;color:#12345b;font-size:13px;font-weight:800}.history-development-form select{width:100%;min-height:46px;padding:10px 12px;border:1px solid #d5dfeb;border-radius:10px;background:#fff;color:#17243a;font:inherit}.history-development-status{display:block;min-height:18px;margin-top:12px;color:#64748b;font-size:12px}.history-development-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:14px}.history-development-actions button{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer}.history-development-cancel{background:#edf2f8;color:#12345b}.history-development-actions #savePlayerHistoryRating{background:#0b3470;color:#fff}.history-development-table-wrap{overflow:auto;margin:12px 0}.history-development-table-wrap table{width:100%;border-collapse:collapse;min-width:520px}.history-development-table-wrap th{padding:9px;background:#0b3470;color:#fff;text-align:left;font-size:11px}.history-development-table-wrap td{padding:10px 9px;border-bottom:1px solid #e8edf3;font-size:12px}@media(max-width:600px){.history-development-dialog{padding:17px}.history-development-actions button{flex:1}.history-development-row{padding:10px}}
+</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -1712,7 +1714,14 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Beoordelingsdossier</h3><div class="selected-identity"><strong id="selectedPlayerTitle">Selecteer een speler</strong><span id="selectedPlayerType">Selecteer een beoordeling</span></div><button type="button" class="mobile-back" id="mobileBack">← Terug naar namen</button></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
-<section id="playerHistory" class="player-history" hidden><div class="history-head"><div><strong id="playerHistoryIdentity" class="player-history-identity"></strong><h4>Ontwikkeling door de jaren heen</h4></div><small>Bekijk de beoordeling en ontwikkeling per seizoen</small></div><div class="headscout-decision"><label for="playerHistorySeason">Seizoen</label><select id="playerHistorySeason"><option value="2026-2027">2026-2027</option><option value="2027-2028">2027-2028</option><option value="2028-2029">2028-2029</option><option value="2029-2030">2029-2030</option><option value="2030-2031">2030-2031</option><option value="2031-2032">2031-2032</option><option value="2032-2033">2032-2033</option><option value="2033-2034">2033-2034</option><option value="2034-2035">2034-2035</option><option value="2035-2036">2035-2036</option><option value="2036-2037">2036-2037</option><option value="2037-2038">2037-2038</option><option value="2038-2039">2038-2039</option><option value="2039-2040">2039-2040</option><option value="2040-2041">2040-2041</option></select><label for="playerHistoryRating">Beoordeling</label><select id="playerHistoryRating"><option value="">Maak een keuze</option><option>Onder niveau</option><option>Op niveau</option><option>Potentieel</option><option>Talent</option></select><button type="button" id="savePlayerHistoryRating">Beoordeling opslaan</button><small id="playerHistoryRatingStatus" aria-live="polite">Kies een seizoen en leg het niveau vast.</small></div><div class="history-table-wrap"><table><thead><tr><th>Datum</th><th>Seizoen</th><th>Team</th><th>Gemiddelde</th><th>Score scout</th><th>Scout</th></tr></thead><tbody id="playerHistoryRows"></tbody></table></div></section>
+<section id="playerHistory" class="player-history" hidden><div class="history-head"><div><strong id="playerHistoryIdentity" class="player-history-identity"></strong><h4>Ontwikkeling door de jaren heen</h4></div><small>Bekijk de beoordeling en ontwikkeling per seizoen</small></div><div class="history-development-tile"><button type="button" class="history-development-trigger" id="openPlayerHistoryEditor"><span><strong>Ontwikkeling door de jaren heen</strong><small>Leg talentstatus en niveau per seizoen en periode vast</small></span><b>＋</b></button><div class="history-development-list" id="playerSeasonDevelopmentRows" aria-live="polite"><p class="history-development-empty">Ontwikkelingshistorie wordt geladen…</p></div></div>
+<div class="history-development-modal" id="playerHistoryEditor" hidden><div class="history-development-backdrop" data-close-player-history></div><div class="history-development-dialog" role="dialog" aria-modal="true" aria-labelledby="playerHistoryEditorTitle"><div class="history-development-modal-head"><div><small>ONTWIKKELING PER SEIZOEN</small><h3 id="playerHistoryEditorTitle">Ontwikkeling vastleggen</h3></div><button type="button" class="history-development-close" data-close-player-history aria-label="Sluiten">×</button></div><div class="history-development-form">
+<label>Seizoen<select id="playerHistorySeason"><option>2026-2027</option><option>2027-2028</option><option>2028-2029</option><option>2029-2030</option><option>2030-2031</option><option>2031-2032</option><option>2032-2033</option><option>2033-2034</option><option>2034-2035</option><option>2035-2036</option><option>2036-2037</option><option>2037-2038</option><option>2038-2039</option><option>2039-2040</option><option>2040-2041</option></select></label>
+<label>Periode<select id="playerHistoryPeriod"><option value="">Kies periode</option><option>Periode 1</option><option>Periode 2</option><option>Periode 3</option><option>Periode 4</option></select></label>
+<label>Talentstatus<select id="playerHistoryRating"><option value="">Maak een keuze</option><option>Onder niveau</option><option>Op niveau</option><option>Potentieel</option><option>Talent</option></select></label>
+<label>Ontwikkelingsniveau<select id="playerHistoryDevelopmentLevel"><option value="">Maak een keuze</option><option>Op niveau in breedte team</option><option>Op niveau in selectie</option><option>Op niveau pre selectie</option><option>Op niveau binnen het team</option></select></label></div><small id="playerHistoryRatingStatus" class="history-development-status" aria-live="polite">Vul de gegevens in en sla de registratie op.</small><div class="history-development-actions"><button type="button" class="history-development-cancel" data-close-player-history>Annuleren</button><button type="button" id="savePlayerHistoryRating">Registratie opslaan</button></div></div></div>
+<div class="history-development-table-wrap"><table><thead><tr><th>Seizoen</th><th>Periode</th><th>Talentstatus</th><th>Ontwikkelingsniveau</th></tr></thead><tbody id="playerSeasonDevelopmentRowsTable"><tr><td colspan="4">Nog geen registraties.</td></tr></tbody></table></div>
+<div class="history-table-wrap"><table><thead><tr><th>Datum</th><th>Seizoen</th><th>Team</th><th>Gemiddelde</th><th>Score scout</th><th>Scout</th></tr></thead><tbody id="playerHistoryRows"></tbody></table></div></section>
 <div id="selectedPlayerMetrics" class="selected-player-metrics" hidden>
 <div class="quality-score"><span class="quality-label"><span class="quality-icon quality-icon-svg" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="8" width="52" height="48" rx="2" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M32 8v7m0 34v7M6 32h7m38 0h7M23 8v5h18V8M23 56v-5h18v5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 39l9-8 8 4 13-17" fill="none" stroke="#c9233a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 18l7 0-1 7" fill="none" stroke="#c9233a" stroke-width="3" stroke-linecap="round"/><path d="M18 19l4 4m-4 0l4-4M43 39l4 4m-4 0l4-4" stroke="currentColor" stroke-width="2"/></svg></span>Tactisch</span><strong id="metricTactisch">–</strong><i><em id="barTactisch"></em></i></div>
 <div class="quality-score"><span class="quality-label"><span class="quality-icon quality-icon-svg" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M32 21l9 6-3.5 11H26.5L23 27z" fill="currentColor"/><path d="M32 21l0-13M23 27l-12-5m15 16-8 11m20-11 8 11m-5-22 12-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 8l-5 5m5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Techniek</span><strong id="metricTechniek">–</strong><i><em id="barTechniek"></em></i></div>
@@ -2728,15 +2737,6 @@ const empty=document.getElementById('playerDetailEmpty');
     const cells=[date,rd.season||'—',rd.team||'—',scoreText(rd.average)+' / 4',scoreText(rd.final)+' / 4',rd.scout||'—'];
     const tr=document.createElement('tr');cells.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td);});historyRows.appendChild(tr);
    });
-  };
-  if(seasonChoice)seasonChoice.onchange=async()=>{
-   renderSeasonHistory();const ctx=window.currentPlayerHistoryContext;
-   if(ratingChoice&&ctx?.playerId&&window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'){
-    ratingChoice.value='';if(ratingStatus)ratingStatus.textContent='Beoordeling laden…';
-    const {data,error}=await window.parkyscoutSupabase.from('player_season_development_rating').select('rating').eq('player_id',ctx.playerId).eq('season',seasonChoice.value).maybeSingle();
-    if(error){if(ratingStatus)ratingStatus.textContent='Beoordeling kon niet worden geladen.';console.error(error);return;}
-    ratingChoice.value=data?.rating||'';if(ratingStatus)ratingStatus.textContent=data?'Opgeslagen beoordeling: '+data.rating:'Nog geen beoordeling voor dit seizoen.';
-   }
   };
   if(saveRating)saveRating.onclick=async()=>{
    const ctx=window.currentPlayerHistoryContext;
@@ -7120,4 +7120,46 @@ body[data-active-page="development"] #playerCard{display:none!important}
  window.addEventListener('parkyscout:authenticated',()=>{if(document.body.dataset.activePage==='allplayers')load();});
 })();
 </script>
-</body></html>
+<script id="player-history-development-editor-script">
+(function(){
+ const get=id=>document.getElementById(id);
+ let boundPlayer='';
+ const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function bindEditor(){
+  const ctx=window.currentPlayerHistoryContext;if(!ctx?.playerId)return;
+  const editor=get('playerHistoryEditor'),open=get('openPlayerHistoryEditor'),save=get('savePlayerHistoryRating'),status=get('playerHistoryRatingStatus'),season=get('playerHistorySeason'),period=get('playerHistoryPeriod'),rating=get('playerHistoryRating'),level=get('playerHistoryDevelopmentLevel');
+  if(!editor||!open||!save)return;
+  if(boundPlayer!==ctx.playerId){
+   boundPlayer=ctx.playerId;
+   season.value=String(ctx.season||'2026-2027');
+   loadRows(ctx.playerId);
+  }
+  open.onclick=()=>{if(document.body.dataset.authRole!=='head_scout'){status.textContent='Alleen de hoofdscout kan deze ontwikkeling vastleggen.';return;}editor.hidden=false;};
+  editor.querySelectorAll('[data-close-player-history]').forEach(b=>b.onclick=()=>editor.hidden=true);
+  save.onclick=async()=>{
+   if(document.body.dataset.authRole!=='head_scout'){status.textContent='Alleen de hoofdscout kan deze ontwikkeling aanpassen.';return;}
+   if(!period.value||!rating.value||!level.value){status.textContent='Vul alle vier de velden in.';return;}
+   save.disabled=true;status.textContent='Opslaan…';
+   try{
+    const payload={player_id:ctx.playerId,season:season.value,period:period.value,rating:rating.value,development_level:level.value,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()};
+    const {error}=await window.parkyscoutSupabase.from('player_season_development_rating').upsert(payload,{onConflict:'player_id,season,period'});
+    if(error)throw error;
+    await loadRows(ctx.playerId);editor.hidden=true;period.value='';rating.value='';level.value='';status.textContent='Registratie opgeslagen.';
+   }catch(e){console.error(e);status.textContent='Niet opgeslagen: '+(e.message||'controleer de verbinding.');}
+   finally{save.disabled=false;}
+  };
+ }
+ async function loadRows(playerId){
+  const list=get('playerSeasonDevelopmentRows'),table=get('playerSeasonDevelopmentRowsTable');if(!list||!table)return;
+  if(!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){list.innerHTML='<p class="history-development-empty">Geen verbinding met de database.</p>';return;}
+  const {data,error}=await window.parkyscoutSupabase.from('player_season_development_rating').select('id,season,period,rating,development_level,updated_at').eq('player_id',playerId).order('season',{ascending:false}).order('period',{ascending:true});
+  if(error){list.innerHTML='<p class="history-development-empty">Historie laden mislukt: '+esc(error.message)+'</p>';return;}
+  const rows=data||[];
+  list.innerHTML=rows.length?rows.map(r=>'<div class="history-development-row"><strong>Seizoen '+esc(r.season)+'</strong><span>'+esc(r.period==='Niet vastgelegd'?'Historisch':r.period)+'</span><b>'+esc(r.development_level||'Niveau niet vastgelegd')+'</b><small>'+esc(r.rating||'Talentstatus niet vastgelegd')+'</small></div>').join(''):'<p class="history-development-empty">Nog geen ontwikkelingsregistraties vastgelegd.</p>';
+  table.innerHTML=rows.length?rows.map(r=>'<tr><td>Seizoen '+esc(r.season)+'</td><td>'+esc(r.period==='Niet vastgelegd'?'—':r.period)+'</td><td>'+esc(r.rating||'—')+'</td><td>'+esc(r.development_level||'Nog niet vastgelegd')+'</td></tr>').join(''):'<tr><td colspan="4">Nog geen registraties.</td></tr>';
+ }
+ const observer=new MutationObserver(()=>{if(!get('playerHistory')?.hidden)bindEditor();else boundPlayer='';});
+ const history=get('playerHistory');if(history)observer.observe(history,{attributes:true,attributeFilter:['hidden','class']});
+ document.addEventListener('click',e=>{if(e.target.closest('#openPlayerHistoryEditor'))bindEditor();});
+})();
+</script></body></html>
