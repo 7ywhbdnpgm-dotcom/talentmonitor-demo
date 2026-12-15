@@ -2221,8 +2221,15 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="players"><small>Spelers beoordeeld</small><div class="num" id="kpiPlayersCount">0</div><div class="sub">Unieke spelers met beoordeling</div></div>
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="potential"><small>Potentie</small><div class="num" id="kpiPotentialCount">0</div><div class="sub">Kenmerk Potentie</div></div>
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="talent"><small>Talent</small><div class="num" id="kpiTalentCount">0</div><div class="sub">Kenmerk Talent</div></div>
- <div class="card kpi-click" role="button" tabindex="0" data-kpi="bvoStage"><small>BVO-stage</small><div class="num" id="kpiBvoStageCount">0</div><div class="sub">Uitsluitend kenmerk BVO-stage</div></div>
- <div class="card kpi-click" role="button" tabindex="0" data-kpi="internalStage"><small>Interne stage</small><div class="num" id="kpiInternalStageCount">0</div><div class="sub">Kenmerk Interne stage</div></div>
+ <div class="card kpi-click" id="dashboardRunningStages" role="button" tabindex="0" aria-label="Open overzicht lopende stages" style="border-top:5px solid #c9233a;cursor:pointer;min-height:180px;display:flex;flex-direction:column;justify-content:space-between">
+  <small style="font-size:16px;font-weight:850;color:#123b70">Lopende stages</small>
+  <div class="num" id="kpiRunningStagesCount">0</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+   <div style="padding:9px;border-radius:10px;background:#edf3fa"><small style="display:block;color:#526987;font-weight:800">Intern</small><strong id="kpiRunningInternalCount" style="font-size:22px;color:#123b70">0</strong></div>
+   <div style="padding:9px;border-radius:10px;background:#fff0f2"><small style="display:block;color:#9e1d32;font-weight:800">BVO</small><strong id="kpiRunningBvoCount" style="font-size:22px;color:#c9233a">0</strong></div>
+  </div>
+  <div class="sub">Klik voor spelers en status</div>
+ </div>
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="staff"><small>Stafbeoordelingen</small><div class="num" id="kpiStaffCount">0</div><div class="sub">Ingevulde stafbeoordelingen</div></div>
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="npp"><small>NPP-programma</small><div class="num" id="kpiNppCount">0</div><div class="sub">Spelers met kenmerk NPP</div></div>
  </section>
@@ -4128,6 +4135,58 @@ function hasExactStandoutAdvice(row){
  // Alleen de ene hoofdscout-advieswaarde "Speler met potentie" telt mee.
  return String(row?.dataset?.headAdvice||'').trim().toLocaleLowerCase('nl-NL')==='speler met potentie';
 }
+async function loadDashboardRunningStages(openDetails=false){
+ const client=window.parkyscoutSupabase,seasonValue=document.getElementById('period')?.value||'2026-2027';
+ const totalEl=document.getElementById('kpiRunningStagesCount'),internalEl=document.getElementById('kpiRunningInternalCount'),bvoEl=document.getElementById('kpiRunningBvoCount');
+ if(!client||document.body.dataset.authenticated!=='true')return;
+ try{
+  const result=await client.from('talent_development_trajectories')
+   .select('id,player_id,season,trajectory_type,status,current_team_id,target_team_id,bvo_name,start_date,closed_at')
+   .eq('season',seasonValue).in('trajectory_type',['Stage hoger team','BVO-traject']).order('start_date',{ascending:false});
+  if(result.error)throw result.error;
+  const isRunning=r=>!r.closed_at&&!/afgerond|evaluatie gevraagd|evaluatie ontvangen|terugkoppeling nodig|looptijd verstreken|definitief|doorgestroomd|terug naar|geannuleerd|afgesloten/i.test(String(r.status||''));
+  const active=(result.data||[]).filter(isRunning),internal=active.filter(r=>r.trajectory_type==='Stage hoger team'),bvo=active.filter(r=>r.trajectory_type==='BVO-traject');
+  if(totalEl)totalEl.textContent=String(active.length);
+  if(internalEl)internalEl.textContent=String(internal.length);
+  if(bvoEl)bvoEl.textContent=String(bvo.length);
+  if(!openDetails)return;
+  const playerIds=[...new Set(active.map(r=>r.player_id).filter(Boolean))],teamIds=[...new Set(active.flatMap(r=>[r.current_team_id,r.target_team_id]).filter(Boolean))];
+  const [playerResult,teamResult]=await Promise.all([
+   playerIds.length?client.from('players').select('id,full_name,team_id,current_team_id').in('id',playerIds):Promise.resolve({data:[],error:null}),
+   teamIds.length?client.from('teams').select('id,name').in('id',teamIds):Promise.resolve({data:[],error:null})
+  ]);
+  if(playerResult.error)throw playerResult.error;if(teamResult.error)throw teamResult.error;
+  const playerNames=Object.fromEntries((playerResult.data||[]).map(p=>[String(p.id),p.full_name]));
+  const teamNames=Object.fromEntries((teamResult.data||[]).map(t=>[String(t.id),t.name]));
+  const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const overlay=document.createElement('div');overlay.id='dashboardRunningStagesModal';
+  overlay.style.cssText='position:fixed;inset:0;z-index:100300;background:rgba(4,18,40,.78);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
+  const dialog=document.createElement('div');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Lopende stages');
+  dialog.style.cssText='width:min(720px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;box-sizing:border-box;color:#17365f;box-shadow:0 24px 80px #0006';
+  const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='float:right;padding:10px 15px;border:0;border-radius:9px;background:#e8eef6;color:#17365f;font-weight:800';
+  close.addEventListener('click',()=>overlay.remove());
+  const heading=document.createElement('h3');heading.textContent='Lopende stages';heading.style.cssText='margin:2px 0 4px;color:#123b70;font-size:22px;padding-right:90px';
+  const sub=document.createElement('p');sub.textContent='Seizoen '+seasonValue+' · '+active.length+' actieve stages';sub.style.cssText='margin:0 0 16px;color:#64748b;font-size:13px';
+  dialog.append(close,heading,sub);
+  const renderGroup=(title,rows,color)=>{
+   const section=document.createElement('section');section.style.cssText='margin:14px 0;padding:13px;border:1px solid #dbe4ef;border-radius:13px;border-top:4px solid '+color;
+   const h=document.createElement('h4');h.textContent=title+' ('+rows.length+')';h.style.cssText='margin:0 0 10px;color:#123b70;font-size:16px';section.appendChild(h);
+   if(!rows.length){const empty=document.createElement('p');empty.textContent='Geen lopende '+title.toLowerCase()+'.';empty.style.cssText='margin:0;color:#64748b;font-size:13px';section.appendChild(empty);}
+   rows.forEach(r=>{
+    const item=document.createElement('div');item.style.cssText='padding:10px 0;border-top:1px solid #e8eef6;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap';
+    const name=document.createElement('strong');name.textContent=playerNames[String(r.player_id)]||'Speler niet gevonden';name.style.cssText='color:#17365f;font-size:14px';
+    const meta=document.createElement('small');const current=teamNames[String(r.current_team_id)]||'Team onbekend',destination=r.trajectory_type==='BVO-traject'?(r.bvo_name||'BVO'):teamNames[String(r.target_team_id)]||'Hoger team';meta.textContent=current+' · '+destination;meta.style.cssText='display:block;color:#64748b;font-size:12px;margin-top:3px';
+    const status=document.createElement('span');status.textContent=r.status||'Lopend';status.style.cssText='padding:5px 9px;border-radius:20px;background:#e7f5ec;color:#176b3a;font-size:11px;font-weight:800';
+    const textWrap=document.createElement('div');textWrap.append(name,meta);item.append(textWrap,status);section.appendChild(item);
+   });
+   dialog.appendChild(section);
+  };
+  renderGroup('Interne stage',internal,'#123b70');renderGroup('BVO-stage',bvo,'#c9233a');
+  overlay.appendChild(dialog);overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});
+  document.addEventListener('keydown',function closeStages(event){if(event.key==='Escape'&&overlay.isConnected){overlay.remove();document.removeEventListener('keydown',closeStages);}});
+  document.body.appendChild(overlay);
+ }catch(error){console.error('Lopende stages dashboard laden mislukt:',error);if(openDetails)alert('Het stageoverzicht kon niet worden opgehaald. '+(error.message||''));}
+}
 function updateTalentKpiCounts(){
  const visible=[...document.querySelectorAll('#rows tr:not(.empty-result)')].filter(r=>!r.hidden&&r.style.display!=='none');
  const season=document.getElementById('period')?.value||'2026-2027';
@@ -4212,6 +4271,12 @@ function openKpiList(kind){
 
 document.querySelectorAll('#dashboardKpis [data-kpi]').forEach(card=>{card.addEventListener('click',()=>openKpiList(card.dataset.kpi));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKpiList(card.dataset.kpi);}});});
 document.getElementById('closeKpiDrill')?.addEventListener('click',()=>{document.getElementById('kpiDrilldown').hidden=true;});
+const runningStagesTile=document.getElementById('dashboardRunningStages');
+if(runningStagesTile){
+ runningStagesTile.addEventListener('click',()=>loadDashboardRunningStages(true));
+ runningStagesTile.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();loadDashboardRunningStages(true);}});
+ loadDashboardRunningStages(false);
+}
 document.getElementById('toggleAllTalent')?.addEventListener('click',()=>{
  const list=document.getElementById('dashAllTalentList'),button=document.getElementById('toggleAllTalent');
  if(!list||!button)return;
