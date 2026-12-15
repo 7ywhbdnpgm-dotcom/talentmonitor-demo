@@ -7254,4 +7254,22 @@ body[data-active-page="development"] #playerCard{display:none!important}
  const history=get('playerHistory');if(history){const observer=new MutationObserver(()=>{if(!history.hidden)bindEditor();else boundPlayer='';});observer.observe(history,{attributes:true,attributeFilter:['hidden','class']});}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const modal=get('playerHistoryDeleteConfirm');if(modal)modal.hidden=true;const editor=get('playerHistoryEditor');if(editor)editor.hidden=true;}});
 })();
-</script><div class="history-delete-confirm" id="playerHistoryDeleteConfirm" hidden><div class="history-delete-backdrop" data-cancel-delete-history></div><div class="history-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="playerHistoryDeleteTitle"><h3 id="playerHistoryDeleteTitle">Registratie verwijderen?</h3><p>Weet je zeker dat je deze ontwikkelingsregel wilt verwijderen? Dit kan niet ongedaan worden gemaakt.</p><small id="playerHistoryDeleteStatus" aria-live="polite"></small><div><button type="button" data-cancel-delete-history>Annuleren</button><button type="button" id="confirmDeletePlayerHistory">Ja, verwijderen</button></div></div></div></body></html>
+</script><div class="history-delete-confirm" id="playerHistoryDeleteConfirm" hidden><div class="history-delete-backdrop" data-cancel-delete-history></div><div class="history-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="playerHistoryDeleteTitle"><h3 id="playerHistoryDeleteTitle">Registratie verwijderen?</h3><p>Weet je zeker dat je deze ontwikkelingsregel wilt verwijderen? Dit kan niet ongedaan worden gemaakt.</p><small id="playerHistoryDeleteStatus" aria-live="polite"></small><div><button type="button" data-cancel-delete-history>Annuleren</button><button type="button" id="confirmDeletePlayerHistory">Ja, verwijderen</button></div></div></div>
+<script id="parkyscout-trajectory-before-assessment">
+(function(){
+  function placeTrajectoryStatus(){
+    const trajectory=document.getElementById('pcTrajectoryStatus');
+    const overview=document.getElementById('assessmentOverview');
+    if(!trajectory||!overview||!overview.parentNode)return;
+    const parent=overview.parentNode;
+    if(trajectory.parentNode!==parent || trajectory.nextElementSibling!==overview){
+      parent.insertBefore(trajectory,overview);
+    }
+  }
+  placeTrajectoryStatus();
+  const observer=new MutationObserver(placeTrajectoryStatus);
+  observer.observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('click',()=>requestAnimationFrame(placeTrajectoryStatus),true);
+})();
+</script>
+</body></html>
