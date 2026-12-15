@@ -1652,6 +1652,87 @@ body[data-active-page="reviews"] .potential-talent-sticky-banner strong{
  .modules>.module p{font-size:12px!important}
 }
 </style>
+<style id="parkyscout-compact-professional-form-tiles">
+/* Compacte, gelijkmatige formuliertegels – vervangt de eerdere te hoge variant */
+.modules{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-auto-rows:auto!important;
+ align-items:stretch!important;
+ gap:14px!important;
+}
+.modules>.module{
+ display:grid!important;
+ grid-template-columns:42px minmax(0,1fr)!important;
+ grid-template-rows:minmax(76px,1fr) 44px!important;
+ align-content:stretch!important;
+ align-items:start!important;
+ gap:12px 11px!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:172px!important;
+ height:172px!important;
+ padding:15px!important;
+ box-sizing:border-box!important;
+ border:1px solid #dce5f0!important;
+ border-radius:17px!important;
+ background:linear-gradient(155deg,#fff 0%,#fbfdff 100%)!important;
+ box-shadow:0 5px 16px rgba(8,38,83,.07)!important;
+}
+.modules>.module>.ico{
+ grid-column:1!important;grid-row:1!important;
+ width:42px!important;height:42px!important;
+ border-radius:12px!important;
+ background:#edf4fd!important;
+ color:#17477d!important;
+ font-size:22px!important;
+ align-self:start!important;
+}
+.modules>.module>div:not(.ico){
+ grid-column:2!important;grid-row:1!important;
+ min-width:0!important;align-self:start!important;
+ padding-top:2px!important;
+}
+.modules>.module h4{
+ margin:0!important;color:#102f5c!important;
+ font-size:18px!important;font-weight:850!important;
+ line-height:1.25!important;letter-spacing:-.2px!important;
+}
+.modules>.module p{
+ margin:5px 0 0!important;color:#718096!important;
+ font-size:13px!important;line-height:1.4!important;
+ overflow-wrap:anywhere!important;
+}
+.modules>.module>button{
+ grid-column:1/-1!important;grid-row:2!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;height:44px!important;min-height:44px!important;
+ margin:0!important;padding:0 14px!important;
+ border:0!important;border-radius:10px!important;
+ background:linear-gradient(105deg,#082653,#123d72)!important;
+ color:#fff!important;font-size:14px!important;font-weight:800!important;
+ letter-spacing:.15px!important;
+ box-shadow:0 3px 8px rgba(8,38,83,.15)!important;
+}
+.modules>.module>button:active{transform:translateY(1px)!important}
+@media(min-width:851px){
+ .modules{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .modules>.module{min-height:180px!important;height:180px!important}
+}
+@media(max-width:540px){
+ .modules{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ .modules>.module{height:172px!important;min-height:172px!important;padding:12px!important;gap:10px 9px!important;grid-template-columns:38px minmax(0,1fr)!important;grid-template-rows:minmax(76px,1fr) 42px!important}
+ .modules>.module>.ico{width:38px!important;height:38px!important;font-size:20px!important}
+ .modules>.module h4{font-size:16px!important}
+ .modules>.module p{font-size:12px!important;line-height:1.35!important}
+ .modules>.module>button{height:42px!important;min-height:42px!important;font-size:13px!important}
+}
+@media(max-width:350px){
+ .modules>.module{padding:10px!important;grid-template-columns:34px minmax(0,1fr)!important}
+ .modules>.module>.ico{width:34px!important;height:34px!important;font-size:18px!important}
+ .modules>.module h4{font-size:15px!important}
+}
+</style>
 </head>
 <body>
 
