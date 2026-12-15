@@ -1603,7 +1603,7 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
    <label>Huidig team<input id="tdmCurrentTeam" readonly placeholder="Wordt automatisch ingevuld"></label><label>Stageteam / bestemming<select id="tdmFormTargetTeam"><option value="">Niet van toepassing</option></select></label>
    <label>BVO-naam<input id="tdmBvo" placeholder="Naam BVO (bij BVO-traject)"></label><label>Status<select id="tdmFormStatus"></select></label>
    <label>Startdatum<input id="tdmStartDate" type="date"></label><label>Duur (weken)<select id="tdmDuration"><option value="">Niet ingevuld</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></label>
-   <label class="tdm-full">Evaluatie / opmerkingen<textarea id="tdmEvaluation" rows="3" placeholder="Afspraken, observaties en vervolgactie"></textarea></label>
+   <label class="tdm-full">Terugkoppeling / evaluatie<textarea id="tdmEvaluation" rows="3" placeholder="Vul na afloop van de stage de terugkoppeling, beoordeling en vervolgafspraken in"></textarea></label>
   </div><div class="tdm-actions"><button type="button" class="tdm-secondary" id="tdmNew">Nieuw traject</button><button type="button" class="tdm-primary" id="tdmSave">Traject opslaan</button></div><p id="tdmMessage" role="status" aria-live="polite"></p>
   </div>
  </section>
@@ -2892,7 +2892,7 @@ const empty=document.getElementById('playerDetailEmpty');
      const end=endDate(t),expired=isStage&&end&&end.getTime()<=today.getTime()&&!t.closed_at;
      const heading=expired?'Stageperiode verstreken – terugkoppeling vereist':isStage?(type==='BVO-traject'?'BVO-stage toegewezen':'Stage bij hoger team toegewezen'):'Ontwikkeling toegewezen';
      const details=['Status: '+escStatus(t.status||'Toegewezen'),'Start: '+date(t.start_date),'Looptijd: '+(t.duration_weeks?t.duration_weeks+' weken':'—'),end?'Einddatum: '+date(end.toISOString()):'',destination? 'Bestemming: '+escStatus(destination):''].filter(Boolean).join('　|　')+(expired?'　|　TERUGKOPPELING VEREIST':'');
-     cards.push('<article class="pc-trajectory-card '+(isStage?'is-stage':'is-development')+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">'+(isStage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong><p>'+details+'</p></div></article>');
+     cards.push('<article class="pc-trajectory-card '+(isStage?'is-stage':'is-development')+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">'+(isStage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong><p>'+details+'</p>'+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Open het traject, vul de terugkoppeling in en kies daarna de juiste eindstatus.</p>':'')+(t.evaluation?'<p><strong>Terugkoppeling:</strong> '+escStatus(t.evaluation)+'</p>':'')+'</div></article>');
     });
     plans.filter(p=>plansWithContent.has(p.id)).forEach(p=>{
      cards.push('<article class="pc-trajectory-card is-development"><span class="pc-trajectory-icon">🌱</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">ONTWIKKELPLAN</span><strong>Ontwikkeling aangemaakt</strong><p>Status: '+escStatus(p.status)+'　|　Aangemaakt: '+date(p.created_at)+'</p></div></article>');
