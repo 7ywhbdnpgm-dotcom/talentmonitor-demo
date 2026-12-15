@@ -4111,6 +4111,7 @@ function syncTeamOptions(){
  applyAllFilters();
 }
 ['type','team','scout','period','teamAge'].forEach(id=>document.getElementById(id).addEventListener('change',applyAllFilters));
+document.getElementById('period').addEventListener('change',()=>loadDashboardRunningStages(false));
 document.getElementById('ageCategory').addEventListener('change',syncTeamOptions);
 document.getElementById('globalSearch').addEventListener('input',applyAllFilters);
 
