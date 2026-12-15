@@ -1448,6 +1448,16 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 .pc-development-point strong{font-size:12px;color:#087b36}
 .pc-development-point span{font-size:13px;line-height:1.4;color:#263e5d}
 .pc-development-empty{padding:8px 10px;border-radius:9px;background:#fff8e8;color:#805600!important}
+</style><style id="pc-full-trajectory-details">
+.pc-trajectory-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.pc-trajectory-detail,.pc-evaluation-field{display:grid;gap:3px;padding:8px 10px;border:1px solid #d6e2ef;border-radius:9px;background:rgba(255,255,255,.72);min-width:0}
+.pc-trajectory-detail strong,.pc-evaluation-field strong{font-size:11px;color:#60758f;text-transform:uppercase}
+.pc-trajectory-detail span,.pc-evaluation-field span{font-size:13px;line-height:1.4;color:#243d5c;overflow-wrap:anywhere;white-space:pre-wrap}
+.pc-evaluation-results{display:grid;gap:7px;margin-top:10px;padding:11px;border-radius:11px;background:#f2f7fc}
+.pc-evaluation-results>strong{font-size:14px;color:#123765;margin-bottom:2px}
+.pc-evaluation-request{margin-top:10px;padding-top:8px;border-top:1px solid #d9e3ed}
+.pc-evaluation-field{background:#fff}
+@media(max-width:520px){.pc-trajectory-details{grid-template-columns:1fr}}
 </style></head>
 <body>
 
@@ -2878,13 +2888,15 @@ const empty=document.getElementById('playerDetailEmpty');
    const box=document.getElementById('pcTrajectoryStatus'),items=document.getElementById('pcTrajectoryItems');
    if(!box||!items||!d.playerId||!window.parkyscoutSupabase){if(box)box.hidden=true;return;}
    try{
-    const [plansResult,trajectoriesResult,selectionResult,teamsResult]=await Promise.all([
+    const [plansResult,trajectoriesResult,selectionResult,teamsResult,evaluationRequestsResult]=await Promise.all([
      window.parkyscoutSupabase.from('development_plans').select('id,season,status,created_at,archived_at').eq('player_id',d.playerId).eq('status','active').is('archived_at',null).order('created_at',{ascending:false}),
-     window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,bvo_name,target_team_id,current_team_id,start_date,duration_weeks,evaluation,closed_at').eq('player_id',d.playerId).is('closed_at',null).order('start_date',{ascending:false}),
+     window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,bvo_name,target_team_id,current_team_id,start_date,duration_weeks,evaluation,closed_at').eq('player_id',d.playerId).order('start_date',{ascending:false}),
      window.parkyscoutSupabase.from('talent_development_selection').select('included').eq('player_id',d.playerId).maybeSingle(),
-     window.parkyscoutSupabase.from('teams').select('id,name')
+     window.parkyscoutSupabase.from('teams').select('id,name'),
+     window.parkyscoutSupabase.from('stage_evaluation_requests').select('id,trajectory_id,status,evaluation,submitted_by_name,submitted_at,sent_at,created_at').eq('player_id',d.playerId).order('created_at',{ascending:false})
     ]);
-    if(plansResult.error)throw plansResult.error;if(trajectoriesResult.error)throw trajectoriesResult.error;if(selectionResult.error)throw selectionResult.error;if(teamsResult.error)throw teamsResult.error;
+    if(plansResult.error)throw plansResult.error;if(trajectoriesResult.error)throw trajectoriesResult.error;if(selectionResult.error)throw selectionResult.error;if(teamsResult.error)throw teamsResult.error;if(trajectoriesResult.error)throw trajectoriesResult.error;
+    if(evaluationRequestsResult.error)throw evaluationRequestsResult.error;
     const teamNames=new Map((teamsResult.data||[]).map(team=>[String(team.id),team.name]));
     const today=new Date(new Date().toDateString());
     const endDate=t=>{if(!t.start_date||!Number(t.duration_weeks))return null;const end=new Date(String(t.start_date).slice(0,10)+'T00:00:00');if(Number.isNaN(end.getTime()))return null;end.setDate(end.getDate()+Number(t.duration_weeks)*7);return end;};
@@ -2902,14 +2914,26 @@ const empty=document.getElementById('playerDetailEmpty');
     const date=v=>v?new Date(String(v).slice(0,10)+'T12:00:00').toLocaleDateString('nl-NL'):'—';
     const stageTypes=['Stage hoger team','BVO-traject'];
     const cards=[];
+    const evaluationRequests=evaluationRequestsResult.data||[];
+    const formatEvaluation=(value)=>{
+     if(value==null||value==='')return '';
+     let data=value;if(typeof data==='string'){try{data=JSON.parse(data);}catch(e){return '<p><strong>Terugkoppeling:</strong> '+escStatus(data)+'</p>';}}
+     if(typeof data!=='object')return '<p><strong>Terugkoppeling:</strong> '+escStatus(data)+'</p>';
+     const labels={technical:'Technische ontwikkeling',tactical:'Tactisch inzicht',physical:'Snelheid en fysieke ontwikkeling',mentality:'Mentaliteit en inzet',adaptation:'Aanpassing aan het hogere team',development:'Ontwikkeling tijdens de stage',strengths:'Sterke punten',development_points:'Ontwikkelpunten',recommendation:'Eindadvies trainer'};
+     const rows=Object.entries(data).filter(([k,v])=>v!==null&&v!==undefined&&String(v).trim()!=='').map(([k,v])=>'<div class="pc-evaluation-field"><strong>'+escStatus(labels[k]||k.replace(/_/g,' '))+'</strong><span>'+escStatus(typeof v==='object'?JSON.stringify(v):v)+'</span></div>');
+     return rows.length?'<div class="pc-evaluation-results"><strong>Ingevulde stage-evaluatie</strong>'+rows.join('')+'</div>':'';
+    };
     trajectories.forEach(t=>{
      const type=String(t.trajectory_type||'').trim(),isStage=stageTypes.includes(type);
-     const destination=type==='Stage hoger team'?(teamNames.get(String(t.target_team_id))||'Hoger team'):type==='BVO-traject'?(t.bvo_name||'BVO'):t.target_team_id?(teamNames.get(String(t.target_team_id))||''): '';
+     const destination=type==='Stage hoger team'?(teamNames.get(String(t.target_team_id))||'Hoger team'):type==='BVO-traject'?(t.bvo_name||'BVO'):t.target_team_id?(teamNames.get(String(t.target_team_id))||''):'';
      const end=endDate(t),expired=isStage&&end&&end.getTime()<=today.getTime()&&!t.closed_at&&!/evaluatie ontvangen|stage afgerond|definitief|doorgestroomd|terug naar eigen team/i.test(String(t.status||''));
-     const heading=expired?(String(t.status||'').toLowerCase().includes('evaluatie gevraagd')?'Stageperiode verstreken – evaluatie gevraagd':'Stageperiode verstreken – terugkoppeling vereist'):isStage?(type==='BVO-traject'?'BVO-stage toegewezen':'Stage bij hoger team toegewezen'):'Ontwikkeling toegewezen';
-     const details=['Status: '+escStatus(t.status||'Toegewezen'),'Start: '+date(t.start_date),'Looptijd: '+(t.duration_weeks?t.duration_weeks+' weken':'—'),end?'Einddatum: '+date(end.toISOString()):'',destination? 'Bestemming: '+escStatus(destination):''].filter(Boolean).join('　|　')+(expired?'　|　TERUGKOPPELING VEREIST':'');
-     const evaluationStatus=isStage?(/evaluatie ontvangen/i.test(String(t.status||''))?'<p class="pc-trajectory-evaluation received"><strong>✓ Evaluatie ontvangen</strong></p>':/evaluatie gevraagd/i.test(String(t.status||''))?'<p class="pc-trajectory-evaluation requested"><strong>◷ Evaluatie gevraagd</strong></p>':'<p class="pc-trajectory-evaluation pending"><strong>! Evaluatie nog niet verstuurd</strong></p>'):'';
-     cards.push('<article class="pc-trajectory-card '+(isStage?'is-stage':'is-development')+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">'+(isStage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong><p>'+details+'</p>'+evaluationStatus+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Open het traject, vul de terugkoppeling in en kies daarna de juiste eindstatus.</p>':'')+(t.evaluation?'<p><strong>Terugkoppeling:</strong> '+escStatus(t.evaluation)+'</p>':'')+'</div></article>');
+     const heading=isStage?(type==='BVO-traject'?'BVO-traject toegewezen':'Stage hoger team toegewezen'):'Ontwikkeling toegewezen';
+     const fields=[['Seizoen',t.season],['Huidig team',teamNames.get(String(t.current_team_id))],['Bestemming / stageteam',destination],['BVO-naam',t.bvo_name],['Status',t.status||'Toegewezen'],['Startdatum',date(t.start_date)],['Duur',t.duration_weeks?t.duration_weeks+' weken':'—'],['Einddatum',end?date(end.toISOString()):'—'],['Opmerkingen / evaluatie',t.evaluation]].filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='');
+     const details='<div class="pc-trajectory-details">'+fields.map(([label,value])=>'<div class="pc-trajectory-detail"><strong>'+escStatus(label)+'</strong><span>'+escStatus(value)+'</span></div>').join('')+'</div>';
+     const requests=evaluationRequests.filter(r=>String(r.trajectory_id)===String(t.id));
+     const evaluationHtml=requests.map(r=>'<div class="pc-evaluation-request"><p class="pc-trajectory-evaluation '+(r.submitted_at?'received':r.sent_at?'requested':'pending')+'"><strong>'+(r.submitted_at?'✓ Evaluatie ontvangen':r.sent_at?'◷ Evaluatie verstuurd':'! Evaluatie nog niet verstuurd')+'</strong></p>'+(r.submitted_by_name?'<p><strong>Ingevuld door:</strong> '+escStatus(r.submitted_by_name)+'</p>':'')+(r.submitted_at?'<p><strong>Ontvangen op:</strong> '+date(r.submitted_at)+'</p>':'')+formatEvaluation(r.evaluation)+'</div>').join('');
+     const evaluationStatus=isStage&&!requests.length?'<p class="pc-trajectory-evaluation pending"><strong>! Evaluatieformulier nog niet verstuurd</strong></p>':'';
+     cards.push('<article class="pc-trajectory-card '+(isStage?'is-stage':'is-development')+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">'+(isStage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong>'+details+evaluationStatus+evaluationHtml+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Open het traject, vul de terugkoppeling in en kies daarna de juiste eindstatus.</p>':'')+'</div></article>');
     });
     plans.forEach(p=>{
      const points=pointsByPlan.get(p.id)||[];
