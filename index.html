@@ -2703,10 +2703,9 @@ function showDetail(row){
      const teamIds=[...new Set(trajectories.flatMap(t=>[t.current_team_id,t.target_team_id]).filter(Boolean))];
      let teamNames={};if(teamIds.length){const teamResult=await window.parkyscoutSupabase.from('teams').select('id,name').in('id',teamIds);if(teamResult.error)throw teamResult.error;teamNames=Object.fromEntries((teamResult.data||[]).map(t=>[String(t.id),t.name]));}
      // Herken alle trajecttypen uit het formulier Nieuw traject, niet alleen Stage hoger team en BVO.
-     const knownTrajectoryTypes=['Stage hoger team','BVO-traject','Meer uitdaging','Eigen team','NPP','Young potential'];
-     const normalizeTrajectoryType=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
-     const knownTrajectoryKeys=new Set(knownTrajectoryTypes.map(normalizeTrajectoryType));
-     const stageHistory=trajectories.filter(t=>{const type=normalizeTrajectoryType(t.trajectory_type);return type&& (knownTrajectoryKeys.has(type)||Boolean(t.trajectory_type));});
+     const normalizeTrajectoryType=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
+     // Neem elk opgeslagen trajecttype mee: Stage hoger team, BVO-traject, Meer uitdaging, Eigen team, NPP, Young potential en eventuele nieuwe typen.
+     const stageHistory=trajectories.filter(t=>Boolean(normalizeTrajectoryType(t.trajectory_type)));
      const completedTrajectoryStatuses=['afgerond','afgesloten','gesloten','completed','complete','done'];
      const hasCompletedStage=stageHistory.some(t=>Boolean(t.closed_at)||completedTrajectoryStatuses.includes(normalizeTrajectoryType(t.status)));
      const escForm=value=>String(value===null||value===undefined||value===''?'—':Array.isArray(value)?value.join(' · '):typeof value==='object'?JSON.stringify(value):value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
