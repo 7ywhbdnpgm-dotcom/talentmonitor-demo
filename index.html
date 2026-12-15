@@ -1544,7 +1544,91 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 .tdm-stage-archive-note{margin:13px 2px 0;padding:10px 12px;border-radius:10px;background:#edf3fb;color:#526b8b;font-size:10px;line-height:1.4}
 @media(max-width:700px){.tdm-stage-archive-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.tdm-stage-archive-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.tdm-archive-row{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px}.tdm-archive-player{grid-column:1;grid-row:1}.tdm-archive-row .tdm-archive-trajectory{grid-column:1;grid-row:2}.tdm-archive-row .tdm-archive-period{grid-column:1;grid-row:3}.tdm-archive-row .tdm-archive-status-wrap{grid-column:2;grid-row:1/3;align-self:center}.tdm-archive-row .tdm-archive-action{grid-column:1/-1;grid-row:4}.tdm-archive-row .tdm-archive-action button{max-width:100%}}
 @media(max-width:390px){.tdm-stage-archive-body{padding:10px}.tdm-stage-archive-kpis{gap:6px}.tdm-stage-archive-kpis>div{padding:9px 5px}.tdm-stage-archive-kpis strong{font-size:22px}.tdm-stage-archive-kpis span{font-size:9px}.tdm-stage-archive-heading small{font-size:11px}}
-</style></head>
+</style>
+<style id="parkyscout-professional-review-tiles">
+/* Professionele, rustig uitgelijnde beoordelingsbalken */
+body[data-active-page="reviews"] .lower>.panel:first-child{
+ border:1px solid #d6e0ed!important;border-top:0!important;
+ border-radius:17px!important;overflow:hidden!important;
+ background:#fff!important;
+ box-shadow:0 7px 22px rgba(8,38,83,.075)!important;
+}
+body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex-wrap:wrap!important;gap:12px 16px!important;
+ min-height:82px!important;padding:16px 18px!important;
+ background:linear-gradient(112deg,#0b2d59 0%,#16477e 100%)!important;
+ border:0!important;border-top:5px solid #c9233a!important;
+ border-bottom:3px solid #c9233a!important;
+}
+body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead h3{
+ margin:0!important;color:#fff!important;font-size:clamp(18px,2.4vw,23px)!important;
+ font-weight:850!important;line-height:1.2!important;letter-spacing:.1px!important;
+}
+body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead .review-head-actions{
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ flex-wrap:wrap!important;gap:10px!important;margin-left:auto!important;
+}
+body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead .review-head-actions small{
+ color:#e4edf8!important;font-size:13px!important;font-weight:650!important;
+ white-space:nowrap!important;
+}
+body[data-active-page="reviews"] #toggleReviewList{
+ min-height:42px!important;padding:10px 15px!important;
+ border:1px solid #e34b5b!important;border-radius:10px!important;
+ background:#c9233a!important;color:#fff!important;
+ font-size:12px!important;font-weight:850!important;
+ box-shadow:0 3px 8px rgba(0,0,0,.13)!important;
+}
+body[data-active-page="reviews"] #toggleReviewList:hover{background:#a91e32!important}
+body[data-active-page="reviews"] .lower>.panel:first-child>.potential-talent-sticky-banner{
+ display:flex!important;align-items:center!important;gap:13px!important;
+ min-height:68px!important;margin:13px 14px 12px!important;padding:13px 17px!important;
+ border:1px solid #d8e3f0!important;border-left:5px solid #c9233a!important;
+ border-radius:13px!important;
+ background:linear-gradient(110deg,#102f5c 0%,#17477d 100%)!important;
+ color:#fff!important;box-shadow:0 4px 12px rgba(8,38,83,.12)!important;
+}
+body[data-active-page="reviews"] .potential-talent-sticky-banner>span{
+ display:grid!important;place-items:center!important;flex:0 0 39px!important;
+ width:39px!important;height:39px!important;border-radius:10px!important;
+ background:#ffffff18!important;color:#fff!important;font-size:24px!important;
+ line-height:1!important;
+}
+body[data-active-page="reviews"] .potential-talent-sticky-banner strong{
+ color:#fff!important;font-size:clamp(16px,2.2vw,21px)!important;
+ font-weight:850!important;line-height:1.25!important;letter-spacing:.1px!important;
+}
+@media(max-width:650px){
+ body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead{
+  min-height:76px!important;padding:13px 14px!important;gap:9px!important;
+ }
+ body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead .review-head-actions{
+  gap:8px!important;
+ }
+ body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead .review-head-actions small{
+  font-size:12px!important;
+ }
+ body[data-active-page="reviews"] #toggleReviewList{
+  min-height:39px!important;padding:9px 12px!important;font-size:11px!important;
+ }
+ body[data-active-page="reviews"] .lower>.panel:first-child>.potential-talent-sticky-banner{
+  min-height:62px!important;margin:11px 9px 10px!important;padding:11px 12px!important;gap:10px!important;
+ }
+ body[data-active-page="reviews"] .potential-talent-sticky-banner>span{
+  flex-basis:34px!important;width:34px!important;height:34px!important;font-size:21px!important;
+ }
+ body[data-active-page="reviews"] .potential-talent-sticky-banner strong{
+  font-size:17px!important;
+ }
+}
+@media(max-width:390px){
+ body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead{padding:11px 12px!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead h3{font-size:17px!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead .review-head-actions{width:100%;justify-content:space-between!important}
+}
+</style>
+</head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -1928,7 +2012,7 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 <label class="wide-label">Opmerkingen / verslag<textarea name="notes" rows="3" placeholder="Bijzonderheden, sterke punten en ontwikkelpunten"></textarea></label>
 <div class="entry-actions"><button class="save-entry" type="submit">Verstuur formulier</button></div><p class="entry-note">Prototype-invoer: gegevens worden in het dashboard getoond. Databasekoppeling volgt later.</p></form></section>
 <section class="lower">
-<div class="panel"><div class="panelhead"><h3 id="reviewListTitle">Beoordelingen</h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Toon volledige lijst</button></div></div><div class="potential-talent-sticky-banner" aria-label="Potentieel en talentenoverzicht"><span aria-hidden="true">▥</span><strong>Potentieel en talentenoverzicht</strong></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h3 id="reviewListTitle">Beoordelingen</h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Toon volledige lijst</button></div></div><div class="potential-talent-sticky-banner" aria-label="Totaal overzicht beoordeling"><span aria-hidden="true">▥</span><strong>Totaal overzicht beoordeling</strong></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Beoordelingsdossier</h3><div class="selected-identity"><strong id="selectedPlayerTitle">Selecteer een speler</strong><span id="selectedPlayerType">Selecteer een beoordeling</span></div><button type="button" class="mobile-back" id="mobileBack">← Terug naar namen</button></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
