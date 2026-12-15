@@ -2848,15 +2848,17 @@ const empty=document.getElementById('playerDetailEmpty');
    const box=document.getElementById('pcTrajectoryStatus'),items=document.getElementById('pcTrajectoryItems');
    if(!box||!items||!d.playerId||!window.parkyscoutSupabase){if(box)box.hidden=true;return;}
    try{
-    const [plansResult,stagesResult]=await Promise.all([
+    const [plansResult,stagesResult,selectionResult]=await Promise.all([
      window.parkyscoutSupabase.from('development_plans').select('id,season,status,created_at,archived_at').eq('player_id',d.playerId).eq('status','active').is('archived_at',null).order('created_at',{ascending:false}),
-     window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,bvo_name,start_date,duration_weeks,closed_at').eq('player_id',d.playerId).is('closed_at',null).order('start_date',{ascending:false})
+     window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,bvo_name,start_date,duration_weeks,closed_at').eq('player_id',d.playerId).is('closed_at',null).order('start_date',{ascending:false}),
+     window.parkyscoutSupabase.from('talent_development_selection').select('included').eq('player_id',d.playerId).maybeSingle()
     ]);
-    if(plansResult.error)throw plansResult.error;if(stagesResult.error)throw stagesResult.error;
+    if(plansResult.error)throw plansResult.error;if(stagesResult.error)throw stagesResult.error;if(selectionResult.error)throw selectionResult.error;
     const plans=plansResult.data||[],trajectories=(stagesResult.data||[]).filter(t=>!['afgerond','afgesloten','gesloten','geannuleerd','cancelled','completed'].includes(String(t.status||'').toLowerCase()));
-    /* Een lege development_plans-regel wordt automatisch aangemaakt bij openen van het dossier.
-       Toon pas een actief ontwikkeltraject als er daadwerkelijk ontwikkelpunten zijn vastgelegd. */
-    const planIds=plans.map(p=>p.id).filter(Boolean);
+    /* Een ontwikkelplan kan als concept worden opgeslagen. Het telt pas als toegewezen traject
+       wanneer de hoofdscout de speler expliciet heeft opgenomen in Ontwikkeling en Talentmonitor. */
+    const developmentAssigned=selectionResult.data?.included===true;
+    const planIds=developmentAssigned?plans.map(p=>p.id).filter(Boolean):[];
     let plansWithContent=new Set();
     if(planIds.length){
      const pointsResult=await window.parkyscoutSupabase.from('development_points').select('plan_id').in('plan_id',planIds);
