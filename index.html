@@ -8390,13 +8390,19 @@ header.parkyscout-site-header .parkyscout-refresh{display:grid!important;visibil
 /* Meer herkenbare Parkhout-kleur, zonder de indeling of tegelinhoud te veranderen. */
 #homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile){
  position:relative!important;isolation:isolate!important;
- border:1.5px solid #d5dfed!important;border-left:5px solid #174b83!important;
- background:linear-gradient(110deg,#f2f6fc 0%,#fff 72%)!important;
- box-shadow:0 3px 10px rgba(8,38,83,.09)!important;
+ border:1.5px solid #d5dfed!important;border-left:1.5px solid #d5dfed!important;
+ background:#fff!important;
+ box-shadow:0 3px 10px rgba(8,38,83,.07)!important;
 }
 #homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile.home-tile-red:not(.home-stagemonitor-tile){
- border-left-color:#c9233a!important;
- background:linear-gradient(110deg,#fff1f2 0%,#fff 72%)!important;
+ border-left:1.5px solid #d5dfed!important;
+ background:#fff!important;
+}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>span:first-child{
+ border-right:0!important;
+}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile{
+ background:#fff!important;
 }
 #homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>span:first-child{
  border-right:1px solid #d5dfed!important;
