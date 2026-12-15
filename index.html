@@ -8284,4 +8284,88 @@ header.parkyscout-site-header .parkyscout-refresh{display:grid!important;visibil
 }
 </style>
 
+
+<style id="parkyscout-reference-photo2-correction">
+/* Correctie op basis van referentiefoto 2: geen harde driehoek die tekst afsnijdt.
+   De kaart krijgt de zachte, gelaagde golfhoek uit het voorbeeld. */
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile){
+ grid-template-columns:58px minmax(0,1fr)!important;
+ column-gap:9px!important;
+ min-height:132px!important;
+ padding:13px 15px 13px 10px!important;
+ border:1.6px solid #123f78!important;
+ border-radius:17px!important;
+ background:#fff!important;
+ color:#102f5c!important;
+}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>span:first-child{
+ grid-column:1!important;grid-row:1/3!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-width:0!important;width:100%!important;min-height:64px!important;
+ margin:0!important;padding:0 7px 0 0!important;
+ border-right:1px solid #d5e0ee!important;
+ color:#123f78!important;font-size:30px!important;line-height:1!important;
+}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>strong{
+ grid-column:2!important;grid-row:1!important;display:block!important;
+ min-width:0!important;margin:0!important;padding:0!important;
+ color:#102f5c!important;font-size:15px!important;font-weight:850!important;
+ line-height:1.18!important;white-space:normal!important;
+ overflow-wrap:anywhere!important;word-break:normal!important;
+}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>small{
+ grid-column:2!important;grid-row:2!important;display:block!important;
+ min-width:0!important;margin:0!important;padding:0 0 4px!important;
+ color:#52647d!important;font-size:11.5px!important;line-height:1.3!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
+/* Vervang de harde diagonale hoek door de afgeronde, gelaagde boog uit foto 2. */
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)::after{
+ content:""!important;position:absolute!important;right:-1px!important;bottom:-1px!important;
+ width:83px!important;height:39px!important;
+ background:#0b3470!important;
+ border-radius:100% 0 15px 0!important;
+ clip-path:none!important;z-index:0!important;
+}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)::before{
+ content:""!important;position:absolute!important;right:0!important;bottom:0!important;
+ width:93px!important;height:49px!important;
+ background:#dce8f5!important;
+ border-radius:100% 0 0 0!important;
+ clip-path:none!important;z-index:0!important;
+}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>strong,
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>small,
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>span:first-child{position:relative!important;z-index:1!important}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)::marker{display:none!important}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile){isolation:isolate!important}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile) .tile-arrow{display:none!important}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile{
+ grid-template-columns:112px minmax(0,1fr) 32px!important;
+ grid-template-rows:auto auto!important;min-height:150px!important;
+ padding:16px 18px!important;gap:8px 14px!important;
+ border:1.6px solid #123f78!important;border-radius:18px!important;
+ background:#fff!important;box-shadow:0 4px 11px rgba(10,45,91,.08)!important;
+}
+#homeScreen .home-stagemonitor-icon{grid-column:1!important;grid-row:1/3!important;width:88px!important;height:88px!important}
+#homeScreen .home-stagemonitor-copy{grid-column:2!important;grid-row:1!important;min-width:0!important}
+#homeScreen .home-stagemonitor-copy strong{font-size:22px!important;color:#102f5c!important}
+#homeScreen .home-stagemonitor-copy small{font-size:13px!important;color:#52647d!important}
+#homeScreen .home-stagemonitor-actions{grid-column:2!important;grid-row:2!important;display:flex!important;flex-wrap:wrap!important;gap:7px!important;min-width:0!important}
+#homeScreen .home-stagemonitor-actions>span{display:inline-flex!important;padding:7px 9px!important;border-radius:18px!important;background:#edf3fa!important;color:#123f78!important;font-size:10px!important;font-weight:800!important;white-space:nowrap!important}
+#homeScreen .home-stagemonitor-arrow{grid-column:3!important;grid-row:1/3!important;align-self:center!important;justify-self:end!important;width:34px!important;height:42px!important;border-radius:10px!important;background:#123f78!important;color:#fff!important}
+@media(max-width:650px){
+ #homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile){grid-template-columns:52px minmax(0,1fr)!important;column-gap:8px!important;min-height:126px!important;padding:11px 13px 11px 8px!important}
+ #homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>strong{font-size:14px!important}
+ #homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>small{font-size:10.5px!important}
+ #homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile{grid-template-columns:76px minmax(0,1fr) 27px!important;grid-template-rows:auto auto!important;min-height:148px!important;padding:13px!important;gap:7px 9px!important}
+ #homeScreen .home-stagemonitor-icon{width:66px!important;height:66px!important;font-size:37px!important}
+ #homeScreen .home-stagemonitor-copy strong{font-size:19px!important}
+ #homeScreen .home-stagemonitor-copy small{font-size:11.5px!important}
+ #homeScreen .home-stagemonitor-actions{gap:5px!important}
+ #homeScreen .home-stagemonitor-actions>span{padding:6px 7px!important;font-size:9px!important}
+ #homeScreen .home-stagemonitor-arrow{width:27px!important;height:34px!important;font-size:23px!important}
+}
+</style>
+
 </body></html>
