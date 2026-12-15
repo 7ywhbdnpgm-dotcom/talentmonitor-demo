@@ -1442,7 +1442,13 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 .pc-trajectory-evaluation.requested{background:#fff7e6;color:#8a5700;border:1px solid #f1d59a}
 .pc-trajectory-evaluation.received{background:#e8f6ee;color:#176b3b;border:1px solid #b9e2c8}
 </style>
-</head>
+<style id="pc-development-points-list">
+.pc-development-points{display:grid;gap:7px;margin-top:8px;width:100%}
+.pc-development-point{display:grid;gap:3px;padding:9px 11px;border:1px solid #cfe5d4;border-radius:10px;background:rgba(255,255,255,.72)}
+.pc-development-point strong{font-size:12px;color:#087b36}
+.pc-development-point span{font-size:13px;line-height:1.4;color:#263e5d}
+.pc-development-empty{padding:8px 10px;border-radius:9px;background:#fff8e8;color:#805600!important}
+</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -2886,11 +2892,11 @@ const empty=document.getElementById('playerDetailEmpty');
     const trajectories=(trajectoriesResult.data||[]).filter(t=>!activeStatuses.includes(String(t.status||'').trim().toLowerCase()));
     const selectedForDevelopment=selectionResult.data?.included===true;
     const plans=selectedForDevelopment?(plansResult.data||[]):[];
-    let plansWithContent=new Set();
+    let pointsByPlan=new Map();
     if(plans.length){
-     const pointsResult=await window.parkyscoutSupabase.from('development_points').select('plan_id').in('plan_id',plans.map(p=>p.id));
+     const pointsResult=await window.parkyscoutSupabase.from('development_points').select('id,plan_id,category,point_text').in('plan_id',plans.map(p=>p.id)).order('created_at',{ascending:true});
      if(pointsResult.error)throw pointsResult.error;
-     plansWithContent=new Set((pointsResult.data||[]).map(point=>point.plan_id));
+     (pointsResult.data||[]).forEach(point=>{if(!pointsByPlan.has(point.plan_id))pointsByPlan.set(point.plan_id,[]);pointsByPlan.get(point.plan_id).push(point);});
     }
     const escStatus=v=>String(v||'Actief').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const date=v=>v?new Date(String(v).slice(0,10)+'T12:00:00').toLocaleDateString('nl-NL'):'—';
@@ -2905,8 +2911,10 @@ const empty=document.getElementById('playerDetailEmpty');
      const evaluationStatus=isStage?(/evaluatie ontvangen/i.test(String(t.status||''))?'<p class="pc-trajectory-evaluation received"><strong>✓ Evaluatie ontvangen</strong></p>':/evaluatie gevraagd/i.test(String(t.status||''))?'<p class="pc-trajectory-evaluation requested"><strong>◷ Evaluatie gevraagd</strong></p>':'<p class="pc-trajectory-evaluation pending"><strong>! Evaluatie nog niet verstuurd</strong></p>'):'';
      cards.push('<article class="pc-trajectory-card '+(isStage?'is-stage':'is-development')+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">'+(isStage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong><p>'+details+'</p>'+evaluationStatus+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Open het traject, vul de terugkoppeling in en kies daarna de juiste eindstatus.</p>':'')+(t.evaluation?'<p><strong>Terugkoppeling:</strong> '+escStatus(t.evaluation)+'</p>':'')+'</div></article>');
     });
-    plans.filter(p=>plansWithContent.has(p.id)).forEach(p=>{
-     cards.push('<article class="pc-trajectory-card is-development"><span class="pc-trajectory-icon">🌱</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">ONTWIKKELPLAN</span><strong>Ontwikkeling aangemaakt</strong><p>Status: '+escStatus(p.status)+'　|　Aangemaakt: '+date(p.created_at)+'</p></div></article>');
+    plans.forEach(p=>{
+     const points=pointsByPlan.get(p.id)||[];
+     const pointList=points.length?'<div class="pc-development-points">'+points.map(point=>'<div class="pc-development-point"><strong>'+escStatus(point.category||'Ontwikkelpunt')+'</strong><span>'+escStatus(point.point_text||'Nog geen omschrijving ingevuld')+'</span></div>').join('')+'</div>':'<p class="pc-development-empty">Ontwikkeling is toegewezen; de ontwikkelonderdelen zijn nog niet ingevuld.</p>';
+     cards.push('<article class="pc-trajectory-card is-development"><span class="pc-trajectory-icon">🌱</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">ONTWIKKELPLAN</span><strong>Ontwikkeling toegewezen</strong><p>Status: '+escStatus(p.status)+'　|　Aangemaakt: '+date(p.created_at)+'</p>'+pointList+'</div></article>');
     });
     if(!cards.length)cards.push('<article class="pc-trajectory-card is-empty"><span class="pc-trajectory-icon">ℹ️</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">STAGE & ONTWIKKELING</span><strong>Er is nog geen stage toegewezen</strong><p>Voor deze speler is nog geen stage of ontwikkelingstraject opgeslagen.</p></div></article>');
     items.innerHTML=cards.join('');box.hidden=false;
