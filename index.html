@@ -711,6 +711,10 @@ body[data-active-page="reviews"] .lower>.panel:first-child>.potential-talent-sti
 #potentialTalentTitleBar>span{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;border-radius:9px!important;background:#ffffff20!important;color:#fff!important;font-size:23px!important}
 #potentialTalentTitleBar>strong{display:block!important;color:#fff!important;font-size:clamp(16px,2.2vw,22px)!important;font-weight:850!important;line-height:1.25!important}
 @media(max-width:650px){#potentialTalentTitleBar{width:calc(100% - 18px)!important;min-height:62px!important;margin:10px 9px!important;padding:11px 12px!important;gap:10px!important}#potentialTalentTitleBar>strong{font-size:17px!important}}
+</style><style id="parkhout-hide-duplicate-player-header-final">
+/* Verberg de compacte naam/team-kop boven het ontwikkelingsdossier.
+   Alleen de kopregel verdwijnt; de grote dossierkaart en terugknop blijven staan. */
+body:has(#developmentDossier:not([hidden])) .player-detail-host>.panelhead{display:none!important}
 </style><style id="parkhout-totaloverview-detail-layout">
 /* Zelfde SV Parkhout-dossieruitstraling in Totaaloverzicht beoordelingen */
 body[data-active-page="reviews"] .player-detail-host{border:1px solid #dce5f0!important;border-top:5px solid #c9233a!important;border-radius:18px!important;overflow:hidden}
