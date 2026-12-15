@@ -1940,12 +1940,19 @@ function restoreDesktopPlayerDetails(){
  if(playerCardPlaceholder.parentNode) playerCardPlaceholder.parentNode.insertBefore(playerCardElement,playerCardPlaceholder.nextSibling);
 }
 function backToPlayerList(){
- const lower=document.querySelector('.lower');
- if(lower) lower.classList.remove('mobile-selected');
- document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));
- restoreDesktopPlayerDetails();
+ // De knop 'Terug naar namen' moet het volledige spelersdossier sluiten,
+ // niet alleen terugschakelen naar de lijstweergave.
+ if(typeof closeAssessmentDossier==='function')closeAssessmentDossier();
+ else{
+  const lower=document.querySelector('.lower');
+  if(lower)lower.classList.remove('mobile-selected');
+  document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));
+  restoreDesktopPlayerDetails();
+  const card=document.getElementById('playerCard');if(card)card.hidden=true;
+  ['playerHistory','selectedPlayerMetrics','developmentDossier'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+ }
  const listPanel=document.querySelector('.lower>.panel:first-child');
- if(listPanel) listPanel.scrollIntoView({behavior:'smooth',block:'start'});
+ if(listPanel)listPanel.scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.getElementById('mobileBack')?.addEventListener('click',backToPlayerList);
 document.getElementById('parkyscoutReturnToOrigin')?.addEventListener('click',()=>{
