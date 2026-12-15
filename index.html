@@ -1513,6 +1513,37 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 .tdm-eval-advice{margin-top:8px;padding:12px;background:#eef4fc;border:1px solid #d6e3f3;border-radius:10px}
 .tdm-eval-report-foot{padding:11px 14px;background:#f5f7fa;color:#78889c;font-size:10px;text-align:center;letter-spacing:.3px}
 @media(min-width:560px){.tdm-eval-report-meta{grid-template-columns:repeat(3,minmax(0,1fr))}.tdm-eval-score-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style><style id="tdm-stage-archive-style">
+.tdm-stage-archive{margin:0 0 20px;border:1px solid #d5e0ed;border-radius:20px;background:#fff;box-shadow:0 7px 18px #102f5c14;overflow:hidden}
+.tdm-stage-archive-toggle{display:flex;width:100%;min-height:88px;align-items:center;gap:14px;padding:17px 18px;border:0;border-bottom:5px solid #c9233a;background:linear-gradient(115deg,#102f5c,#174477);color:#fff;text-align:left;cursor:pointer}
+.tdm-stage-archive-icon{flex:0 0 42px;font-size:30px;text-align:center;border-right:2px solid #ffffff65;padding-right:12px}
+.tdm-stage-archive-heading{display:grid;gap:4px;flex:1;min-width:0}
+.tdm-stage-archive-heading strong{font-size:clamp(17px,4vw,23px);line-height:1.2}
+.tdm-stage-archive-heading small{font-size:12px;line-height:1.4;color:#e3edfa}
+.tdm-stage-archive-chevron{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#ffffff20;font-size:25px;font-weight:800}
+.tdm-stage-archive-body{padding:14px}
+.tdm-stage-archive-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:13px}
+.tdm-stage-archive-kpis>div{min-width:0;padding:11px 8px;text-align:center;border:1px solid #dce6f2;border-radius:11px;background:linear-gradient(145deg,#fff,#f3f7fc)}
+.tdm-stage-archive-kpis strong{display:block;color:#102f5c;font-size:25px;line-height:1.1}
+.tdm-stage-archive-kpis>div:nth-child(2) strong{color:#16834d}.tdm-stage-archive-kpis>div:nth-child(5) strong{color:#c9233a}
+.tdm-stage-archive-kpis span{display:block;margin-top:5px;color:#60738d;font-size:10px;line-height:1.25}
+.tdm-stage-archive-filters{display:grid;grid-template-columns:minmax(170px,1.4fr) repeat(3,minmax(120px,1fr));gap:8px;margin-bottom:15px}
+.tdm-stage-archive-filters label{min-width:0;color:#526781;font-size:10px;font-weight:800}
+.tdm-stage-archive-filters input,.tdm-stage-archive-filters select{display:block;width:100%;min-width:0;box-sizing:border-box;margin-top:5px;padding:10px;border:1px solid #ccd8e7;border-radius:9px;background:#fff;color:#203653;font:inherit;font-size:12px}
+.tdm-stage-archive-list-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 2px 8px;color:#12345f}
+.tdm-stage-archive-list-head strong{font-size:15px}.tdm-stage-archive-list-head span{font-size:11px;color:#718096}
+.tdm-archive-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(110px,1fr) minmax(110px,.9fr) minmax(110px,.9fr) minmax(140px,1fr);gap:10px;align-items:center;padding:12px;margin:7px 0;border:1px solid #dce5f0;border-radius:12px;background:#fff}
+.tdm-archive-player strong{display:block;color:#102f5c;font-size:13px}.tdm-archive-player small,.tdm-archive-cell small{display:block;margin-top:3px;color:#718096;font-size:10px;line-height:1.35}
+.tdm-archive-cell b{display:block;color:#314761;font-size:11px;line-height:1.35}
+.tdm-archive-status{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border-radius:20px;background:#e8f4ec;color:#176b3b;font-size:10px;font-weight:850;line-height:1.2}
+.tdm-archive-status.done{background:#edf0f4;color:#536273}.tdm-archive-status.wait{background:#fff3df;color:#95600b}
+.tdm-archive-open{width:100%;border:1px solid #173d6d;border-radius:9px;padding:9px 10px;background:#fff;color:#123b70;font-size:11px;font-weight:850;cursor:pointer}
+.tdm-archive-open:disabled{opacity:.55;cursor:not-allowed}
+.tdm-archive-report{grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box}
+.tdm-archive-empty{padding:25px 12px;text-align:center;border:1px dashed #cbd9eb;border-radius:12px;color:#718096;font-size:13px}
+.tdm-stage-archive-note{margin:13px 2px 0;padding:10px 12px;border-radius:10px;background:#edf3fb;color:#526b8b;font-size:10px;line-height:1.4}
+@media(max-width:700px){.tdm-stage-archive-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.tdm-stage-archive-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.tdm-archive-row{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px}.tdm-archive-player{grid-column:1;grid-row:1}.tdm-archive-row .tdm-archive-trajectory{grid-column:1;grid-row:2}.tdm-archive-row .tdm-archive-period{grid-column:1;grid-row:3}.tdm-archive-row .tdm-archive-status-wrap{grid-column:2;grid-row:1/3;align-self:center}.tdm-archive-row .tdm-archive-action{grid-column:1/-1;grid-row:4}.tdm-archive-row .tdm-archive-action button{max-width:100%}}
+@media(max-width:390px){.tdm-stage-archive-body{padding:10px}.tdm-stage-archive-kpis{gap:6px}.tdm-stage-archive-kpis>div{padding:9px 5px}.tdm-stage-archive-kpis strong{font-size:22px}.tdm-stage-archive-kpis span{font-size:9px}.tdm-stage-archive-heading small{font-size:11px}}
 </style></head>
 <body>
 
@@ -1691,6 +1722,25 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
   </div>
  </section>
  <button type="button" id="tdmOpenPlayers" class="tdm-eligible-cta"><span class="tdm-eligible-icon">♙</span><span class="tdm-eligible-copy"><strong>Spelers in aanmerking</strong><small>Overzicht van alle spelers voor ontwikkeling en stage</small></span><span class="tdm-eligible-arrow">›</span></button>
+ <section class="tdm-stage-archive" id="tdmStageArchive">
+  <button type="button" class="tdm-stage-archive-toggle" id="tdmStageArchiveToggle" aria-expanded="false" aria-controls="tdmStageArchiveBody">
+   <span class="tdm-stage-archive-icon">♟</span><span class="tdm-stage-archive-heading"><strong>Stageoverzicht – alle spelers</strong><small>Overzicht van spelers die een stage hebben gelopen of momenteel volgen.</small></span><span class="tdm-stage-archive-chevron" id="tdmStageArchiveChevron">⌄</span>
+  </button>
+  <div class="tdm-stage-archive-body" id="tdmStageArchiveBody" hidden>
+   <div class="tdm-stage-archive-kpis">
+    <div><strong id="tdmArchiveTotal">0</strong><span>Totaal spelers</span></div><div><strong id="tdmArchiveRunning">0</strong><span>Lopende stages</span></div><div><strong id="tdmArchiveCompleted">0</strong><span>Afgeronde stages</span></div><div><strong id="tdmArchiveReceived">0</strong><span>Evaluaties ontvangen</span></div><div><strong id="tdmArchivePending">0</strong><span>Evaluatie in afwachting</span></div>
+   </div>
+   <div class="tdm-stage-archive-filters">
+    <label class="tdm-archive-search">Zoeken op speler<input id="tdmArchiveSearch" type="search" placeholder="Zoek op speler…"></label>
+    <label>Traject<select id="tdmArchiveType"><option value="">Alle trajecten</option><option>Stage hoger team</option><option>BVO-traject</option></select></label>
+    <label>Status<select id="tdmArchiveStatus"><option value="">Alle statussen</option><option value="running">Lopend</option><option value="completed">Afgerond</option><option value="received">Evaluatie ontvangen</option><option value="pending">Evaluatie in afwachting</option></select></label>
+    <label>Team<select id="tdmArchiveTeam"><option value="">Alle teams</option></select></label>
+   </div>
+   <div class="tdm-stage-archive-list-head"><strong>Stagehistorie</strong><span id="tdmArchiveCount">0 stages</span></div>
+   <div id="tdmStageArchiveList" class="tdm-stage-archive-list"><div class="tdm-archive-empty">Stagegegevens worden geladen…</div></div>
+   <p class="tdm-stage-archive-note">Vertrouwelijk · Stagegegevens en evaluaties zijn alleen zichtbaar volgens de ingestelde gebruikersrechten.</p>
+  </div>
+ </section>
  <section class="tdm-panel tdm-legacy-list" hidden><div class="tdm-panel-head"><h3 id="tdmListTitle">Spelers in aanmerking</h3><div class="tdm-list-actions"><span id="tdmRecordCount">0 trajecten</span></div></div>
   <div class="tdm-filter-toggle-row"><button type="button" id="tdmFilterToggle" class="tdm-filter-toggle" aria-expanded="false" aria-controls="tdmFilters"><span>Filters</span><small id="tdmFilterSummary">Filters tonen</small><b id="tdmFilterChevron">＋</b></button></div>
   <div class="tdm-filters" id="tdmFilters" hidden>
@@ -6277,6 +6327,33 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function statusClass(s){return /evaluatie ontvangen/i.test(s)?'closed':/terugkoppeling nodig|evaluatie gevraagd/i.test(s)?'warning':/afgerond|definitief|doorgestroomd|terug naar eigen team/i.test(s)?'closed':/verlengd/i.test(s)?'warning':/loopt|actief/i.test(s)?'active':'';}
  function filtered(){let a=records.filter(r=>r.season===season());const type=$('tdmType').value,status=$('tdmStatus').value,team=$('tdmTeam').value,target=$('tdmTargetTeam').value,age=$('tdmAge').value,q=$('tdmSearch').value.trim().toLowerCase();if(activeType)a=a.filter(r=>activeType==='Afgeronde trajecten'?!!r.closed_at:r.trajectory_type===activeType);if(type)a=a.filter(r=>r.trajectory_type===type);if(status)a=a.filter(r=>r.status===status);if(team)a=a.filter(r=>r.current_team_id===team);if(target)a=a.filter(r=>r.target_team_id===target);if(age)a=a.filter(r=>ageOf(teamName(r.current_team_id))===age);if(q)a=a.filter(r=>(playerName(r.player_id)+' '+(r.bvo_name||'')).toLowerCase().includes(q));return a;}
  function render(){const a=filtered();$('tdmRecordCount').textContent=a.length+' trajecten';$('tdmListTitle').textContent=activeType||'Alle trajecten';$('tdmRows').innerHTML=a.length?a.map(r=>'<tr data-id="'+r.id+'"><td data-label="Speler"><b>'+esc(playerName(r.player_id))+'</b></td><td data-label="Huidig team">'+esc(teamName(r.current_team_id))+'</td><td data-label="Traject / bestemming">'+esc(r.trajectory_type==='BVO-traject'?(r.bvo_name||'BVO nog niet ingevuld'):r.target_team_id?teamName(r.target_team_id):r.trajectory_type)+'</td><td data-label="Status"><span class="tdm-status '+statusClass(r.status)+'">'+esc(r.status)+'</span></td><td data-label="Startdatum">'+(r.start_date?new Date(r.start_date+'T00:00:00').toLocaleDateString('nl-NL'):'Niet ingevuld')+'</td><td class="tdm-row-arrow">›</td></tr>').join(''):'<tr><td colspan="6">Geen trajecten gevonden voor deze selectie.</td></tr>';const all=records.filter(r=>r.season===season()),count=t=>all.filter(r=>r.trajectory_type===t&&!r.closed_at).length,closed=all.filter(r=>r.closed_at).length;$('tdmCountInternal').textContent=count('Stage hoger team');$('tdmCountBvo').textContent=count('BVO-traject');$('tdmCountChallenge').textContent=count('Meer uitdaging');$('tdmCountOwnTeam').textContent=count('Eigen team');$('tdmCountNpp').textContent=count('NPP');$('tdmCountYoungPotential').textContent=count('Young potential');$('tdmCountClosed').textContent=closed;$('tdmTotalInternal').textContent=count('Stage hoger team');$('tdmTotalBvo').textContent=count('BVO-traject');$('tdmTotalChallenge').textContent=count('Meer uitdaging');$('tdmTotalOwnTeam').textContent=count('Eigen team');$('tdmTotalNpp').textContent=count('NPP');$('tdmTotalYoungPotential').textContent=count('Young potential');$('tdmTotalClosed').textContent=closed;$('tdmTotalEvalPending').textContent=all.filter(r=>r.status==='Evaluatie gevraagd').length;$('tdmTotalEvalReceived').textContent=all.filter(r=>r.status==='Evaluatie ontvangen').length;$('tdmSeasonLabel').textContent='seizoen '+season();document.querySelectorAll('.tdm-tile').forEach(t=>t.classList.toggle('active',t.dataset.tdmType===activeType));const opts=[...new Set(all.map(r=>r.status))].sort(),old=$('tdmStatus').value;$('tdmStatus').innerHTML='<option value="">Alle statussen</option>'+opts.map(v=>'<option>'+esc(v)+'</option>').join('');$('tdmStatus').value=opts.includes(old)?old:'';if($('tdmFunctionalAdmin')?.open)renderAdminAssignments();}
+ function archiveIsCompleted(r){return !!r.closed_at||/afgerond|definitief naar bvo|doorgestroomd|terug naar de club|terug naar eigen team|geannuleerd|afgesloten/i.test(String(r.status||''));}
+ function archiveStatus(r){if(r._evaluationRequest?.status==='submitted'||/evaluatie ontvangen/i.test(r.status||''))return 'received';if(/evaluatie gevraagd|terugkoppeling nodig/i.test(r.status||''))return 'pending';return archiveIsCompleted(r)?'completed':'running';}
+ function renderStageArchive(){
+  const host=$('tdmStageArchiveList');if(!host)return;
+  const all=records.filter(isStageRecord).slice().sort((a,b)=>String(b.start_date||'').localeCompare(String(a.start_date||'')));
+  const totalPlayers=new Set(all.map(r=>r.player_id)).size,received=all.filter(r=>archiveStatus(r)==='received').length,pending=all.filter(r=>archiveStatus(r)==='pending').length,running=all.filter(r=>archiveStatus(r)==='running').length,completed=all.filter(r=>archiveIsCompleted(r)).length;
+  $('tdmArchiveTotal').textContent=totalPlayers;$('tdmArchiveRunning').textContent=running;$('tdmArchiveCompleted').textContent=completed;$('tdmArchiveReceived').textContent=received;$('tdmArchivePending').textContent=pending;
+  const teamSelect=$('tdmArchiveTeam'),priorTeam=teamSelect.value,teamIds=[...new Set(all.map(r=>r.current_team_id).filter(Boolean))].sort((a,b)=>teamName(a).localeCompare(teamName(b),'nl'));
+  const opts='<option value="">Alle teams</option>'+teamIds.map(id=>'<option value="'+esc(id)+'">'+esc(teamName(id))+'</option>').join('');
+  if(teamSelect.dataset.options!==opts){teamSelect.innerHTML=opts;teamSelect.value=teamIds.includes(priorTeam)?priorTeam:'';teamSelect.dataset.options=opts;}
+  const q=$('tdmArchiveSearch').value.trim().toLocaleLowerCase('nl-NL'),type=$('tdmArchiveType').value,status=$('tdmArchiveStatus').value,team=$('tdmArchiveTeam').value;
+  const filtered=all.filter(r=>(!q||playerName(r.player_id).toLocaleLowerCase('nl-NL').includes(q))&&(!type||r.trajectory_type===type)&&(!team||r.current_team_id===team)&&(!status||archiveStatus(r)===status));
+  $('tdmArchiveCount').textContent=filtered.length+' stages';
+  host.innerHTML=filtered.length?filtered.map(r=>{
+   const state=archiveStatus(r),receivedEval=state==='received',end=stageEndDate(r),period=(r.start_date?new Date(r.start_date+'T00:00:00').toLocaleDateString('nl-NL'):'Startdatum onbekend')+(end?' t/m '+end.toLocaleDateString('nl-NL'):'');
+   const label=state==='received'?'Evaluatie ontvangen':state==='pending'?'Evaluatie in afwachting':state==='completed'?'Afgerond':'Lopend';
+   const destination=r.trajectory_type==='BVO-traject'?(r.bvo_name||'BVO-traject'):r.target_team_id?teamName(r.target_team_id):r.trajectory_type;
+   return '<article class="tdm-archive-row" data-archive-id="'+esc(r.id)+'"><div class="tdm-archive-player"><strong>'+esc(playerName(r.player_id))+'</strong><small>'+esc(teamName(r.current_team_id))+'</small></div><div class="tdm-archive-cell tdm-archive-trajectory"><b>'+esc(r.trajectory_type)+'</b><small>'+esc(destination)+'</small></div><div class="tdm-archive-cell tdm-archive-period"><b>'+esc(period)+'</b><small>'+(r.duration_weeks?esc(r.duration_weeks)+' weken':'Duur niet ingevuld')+'</small></div><div class="tdm-archive-status-wrap"><span class="tdm-archive-status '+(state==='completed'?'done':state==='pending'?'wait':'')+'">'+label+'</span></div><div class="tdm-archive-action">'+(receivedEval?'<button type="button" class="tdm-archive-open" data-archive-evaluation>Open terugkoppeling</button>':'<button type="button" class="tdm-archive-open" disabled>'+(state==='pending'?'Evaluatie nog niet ontvangen':'Nog geen evaluatie')+'</button>')+'</div><div class="tdm-archive-report" data-archive-report hidden></div></article>';
+  }).join(''):'<div class="tdm-archive-empty">Geen stagegegevens gevonden voor deze selectie.</div>';
+ }
+ function renderArchiveEvaluation(record,host){
+  const v=record?._evaluationRequest?.evaluation;if(!v||!host)return;
+  const sc=v.scores||{},labels=[['technical','Techniek'],['tactical','Tactiek'],['speed','Snelheid'],['physical','Fysiek'],['mentality','Mentaliteit']],valid=labels.map(x=>Number(sc[x[0]])).filter(x=>Number.isFinite(x)&&x>=1&&x<=4),average=valid.length?valid.reduce((a,b)=>a+b,0)/valid.length:null,received=record._evaluationRequest.submitted_at?new Date(record._evaluationRequest.submitted_at).toLocaleString('nl-NL'):'—';
+  const report=host.querySelector('.tdm-eval-report')||document.createElement('div');report.className='tdm-eval-report';
+  report.innerHTML='<header class="tdm-eval-report-head"><div class="tdm-eval-kicker">SV PARKHOUT · PARKYSCOUT</div><h2>Stage-evaluatie</h2><p>Officiële terugkoppeling stage</p></header><div class="tdm-eval-report-meta"><div><small>Speler</small><strong>'+esc(playerName(record.player_id))+'</strong></div><div><small>Traject</small><strong>'+esc(record.trajectory_type)+'</strong></div><div><small>Seizoen</small><strong>'+esc(record.season||'—')+'</strong></div><div><small>Ingevuld door</small><strong>'+esc(record._evaluationRequest.submitted_by_name||v.trainer_name||'Trainer')+'</strong></div><div><small>Ontvangen op</small><strong>'+esc(received)+'</strong></div></div><section class="tdm-eval-report-section"><h3>Beoordeling per ontwikkelgebied</h3><div class="tdm-eval-score-grid">'+labels.map(x=>'<div class="tdm-eval-score"><span>'+x[1]+'</span><strong>'+esc(sc[x[0]]??'—')+'<small> / 4</small></strong></div>').join('')+(average!==null?'<div class="tdm-eval-score tdm-eval-average"><span>Gemiddelde score</span><strong>'+average.toFixed(1).replace('.',',')+'<small> / 4</small></strong></div>':'')+'</div></section><section class="tdm-eval-report-section"><h3>Terugkoppeling trainer</h3><div class="tdm-eval-answer"><h4>Ontwikkeling tijdens de stage</h4><p>'+esc(v.development||'Niet ingevuld')+'</p></div><div class="tdm-eval-answer"><h4>Sterke punten</h4><p>'+esc(v.strengths||'Niet ingevuld')+'</p></div><div class="tdm-eval-answer"><h4>Ontwikkelpunten</h4><p>'+esc(v.development_points||'Niet ingevuld')+'</p></div><div class="tdm-eval-answer tdm-eval-advice"><h4>Eindadvies trainer</h4><p>'+esc(v.recommendation||'Niet ingevuld')+'</p></div></section><footer class="tdm-eval-report-foot">Vertrouwelijk · SV Parkhout Talentmonitor</footer>';
+  host.replaceChildren(report);host.hidden=false;
+ }
  async function loadNotifications(){
   const button=$('tdmNotificationsButton');if(!button||!isHeadScout()||document.body.dataset.authenticated!=='true'){if(button)button.hidden=true;return;}
   try{
