@@ -2454,7 +2454,7 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
     <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
     <div class="pc-info pc-next"><h4>▣ Vervolgstappen</h4><p id="pcNext">Nog invullen</p></div>
     <section class="pc-trajectory-status" id="pcTrajectoryStatus" hidden>
-      <div class="pc-trajectory-head"><div><h3>Trajectstatus</h3><p>Lopende trajecten voor deze speler</p></div><button type="button" id="pcOpenTalentMonitor">↗ Bekijk in Talent- en Ontwikkelmonitor <span>›</span></button></div>
+      <div class="pc-trajectory-head"><div><h3>Trajectstatus</h3><p>Lopende trajecten voor deze speler</p></div></div>
       <div class="pc-trajectory-items" id="pcTrajectoryItems"></div>
     </section>
   </div>
@@ -3617,7 +3617,7 @@ const empty=document.getElementById('playerDetailEmpty');
    }catch(error){console.error('Trajectstatus speler laden mislukt:',error);const message=String(error?.message||error||'Onbekende fout');items.innerHTML='<article class="pc-trajectory-card is-empty"><span class="pc-trajectory-icon">⚠️</span><div class="pc-trajectory-copy"><strong>Trajectstatus tijdelijk niet beschikbaar</strong><p>'+String(message).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p><p>Het scoutformulier en de beoordeling blijven gewoon beschikbaar.</p></div></article>';box.hidden=false;}
   };
   loadPlayerTrajectoryStatus();
-  document.getElementById('pcOpenTalentMonitor')?.addEventListener('click',()=>{if(typeof window.openPlayerDevelopment==='function'){window.openPlayerDevelopment(d.playerId||'',d.name||'',d.team||'',d.season||'2026-2027');}else if(typeof window.showTalentPage==='function'){window.showTalentPage();}});
+
 
 
   const records=[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>d.playerId?String(r.dataset.playerId||'')===String(d.playerId):(r.dataset.name===d.name&&r.dataset.team===d.team)).sort((a,b)=>String(b.dataset.visitDate||'').localeCompare(String(a.dataset.visitDate||'')));
