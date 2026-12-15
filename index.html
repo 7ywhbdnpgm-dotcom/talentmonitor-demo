@@ -8423,48 +8423,5 @@ header.parkyscout-site-header .parkyscout-refresh{display:grid!important;visibil
 }
 </style>
 
-<script id="parkyscout-home-tile-click-recovery">
-(function(){
- if(window.__parkyscoutHomeTileClickRecovery)return;
- window.__parkyscoutHomeTileClickRecovery=true;
- document.addEventListener('click',function(event){
-  const tile=event.target&&event.target.closest&&event.target.closest('[data-home-page]');
-  if(!tile)return;
-  const page=tile.dataset.homePage;
-  if(!page||typeof window.showParkyscoutPage!=='function')return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  try{
-   window.showParkyscoutPage(page);
-  }catch(error){
-   console.error('Parkyscout navigatie hersteld via noodroute:',error);
-   const show=(id,on,display)=>{const el=document.getElementById(id);if(el){el.hidden=!on;el.style.display=on?(display||''):'none';}};
-   const home=page==='home';
-   show('homeScreen',home);
-   show('homeBackBar',!home,'block');
-   show('allPlayersPage',page==='allplayers','block');
-   show('performancePage',page==='performance','block');
-   show('talentDevelopmentMonitorPage',page==='talentdevelopmentmonitor','block');
-   show('informationPage',page==='information','block');
-   show('handoutsPage',page==='handouts','block');
-   show('youthpolicyPage',page==='youthpolicy','block');
-   show('talentRecognitionPage',page==='talentrecognition','block');
-   document.body.dataset.activePage=page;
-   const intro=document.querySelector('main>.intro'),filters=document.querySelector('main>.filters'),kpis=document.querySelector('main>.kpis'),sect=document.querySelector('main>.sect'),modules=document.querySelector('main>.modules'),lower=document.querySelector('main>.lower'),submissions=document.getElementById('allSubmissions'),card=document.getElementById('playerCard');
-   [[intro,['dashboard','reviews'].includes(page)],[filters,['dashboard','reviews','development'].includes(page)],[kpis,page==='dashboard'],[sect,page==='forms'],[modules,page==='forms'],[lower,['reviews','development'].includes(page)],[submissions,page==='reviews'],[card,page==='dashboard'||page==='reviews']].forEach(([el,on])=>{if(el)el.style.display=on?'':'none';});
-  }
-  try{history.replaceState(null,'','#'+page);}catch(error){console.warn('Parkyscout navigatiegeschiedenis niet bijgewerkt',error);}
- },true);
-})();
-</script>
-<style id="parkyscout-home-tile-click-recovery-style">
-#homeScreen [data-home-page]{
- position:relative!important;
- z-index:2!important;
- pointer-events:auto!important;
- cursor:pointer!important;
- touch-action:manipulation!important;
-}
-</style>
 
 </body></html>
