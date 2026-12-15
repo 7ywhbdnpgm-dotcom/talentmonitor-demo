@@ -452,7 +452,11 @@ body[data-active-page="development"] .development-back-names{display:inline-flex
 .pc-trajectory-card.is-expired{background:#fff7e8;border-color:#e6b85c;border-left-color:#d58a16}
 .pc-trajectory-feedback-warning{margin-top:8px;padding:9px 11px;border-radius:8px;background:#fff0d2;color:#814507;font-weight:700}
 
-.tdm-evaluation-send{display:flex;flex-direction:column;gap:7px}.tdm-evaluation-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tdm-evaluation-actions button,.tdm-evaluation-actions a{font:inherit;font-size:13px;font-weight:800;cursor:pointer}.tdm-evaluation-actions a{display:inline-block;text-decoration:none;padding:12px 16px;border-radius:10px}.tdm-evaluation-actions button{padding:11px 14px;border:1px solid #cbd7e5;border-radius:10px;background:#f4f7fc;color:#12345b}.tdm-evaluation-send small{font-size:12px;color:#526987}.tdm-notification-item{padding:12px;border:1px solid #dbe5f0;border-radius:12px;background:#fff;margin-bottom:9px}.tdm-notification-item.unread{border-left:4px solid #c9233a;background:#f7faff}.tdm-notification-item b{display:block;color:#12345b}.tdm-notification-item p{margin:5px 0;color:#526987;font-size:13px}.tdm-notification-item small{color:#718096;font-size:11px}
+.tdm-evaluation-send{display:flex;flex-direction:column;gap:10px}
+.tdm-whatsapp-share{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:14px 18px;border:0;border-radius:13px;background:#087b48;color:#fff;font:inherit;font-size:15px;font-weight:900;box-shadow:0 4px 0 #056438;cursor:pointer}
+.tdm-whatsapp-share span{font-size:22px;line-height:1}
+.tdm-whatsapp-share:disabled{opacity:.65;cursor:wait}
+.tdm-whatsapp-share:focus-visible{outline:3px solid #f2c94c;outline-offset:3px}.tdm-evaluation-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tdm-evaluation-actions button,.tdm-evaluation-actions a{font:inherit;font-size:13px;font-weight:800;cursor:pointer}.tdm-evaluation-actions a{display:inline-block;text-decoration:none;padding:12px 16px;border-radius:10px}.tdm-evaluation-actions button{padding:11px 14px;border:1px solid #cbd7e5;border-radius:10px;background:#f4f7fc;color:#12345b}.tdm-evaluation-send small{font-size:12px;color:#526987}.tdm-notification-item{padding:12px;border:1px solid #dbe5f0;border-radius:12px;background:#fff;margin-bottom:9px}.tdm-notification-item.unread{border-left:4px solid #c9233a;background:#f7faff}.tdm-notification-item b{display:block;color:#12345b}.tdm-notification-item p{margin:5px 0;color:#526987;font-size:13px}.tdm-notification-item small{color:#718096;font-size:11px}
 </style>
 
 <style>
@@ -1647,7 +1651,7 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
    <label>Huidig team<input id="tdmCurrentTeam" readonly placeholder="Wordt automatisch ingevuld"></label><label>Stageteam / bestemming<select id="tdmFormTargetTeam"><option value="">Niet van toepassing</option></select></label>
    <label>BVO-naam<input id="tdmBvo" placeholder="Naam BVO (bij BVO-traject)"></label><label>Status<select id="tdmFormStatus"></select></label>
    <label>Startdatum<input id="tdmStartDate" type="date"></label><label>Duur (weken)<select id="tdmDuration"><option value="">Niet ingevuld</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></label>
-   <label class="tdm-full">Terugkoppeling / evaluatie<textarea id="tdmEvaluation" rows="3" placeholder="Vul na afloop van de stage de terugkoppeling, beoordeling en vervolgafspraken in"></textarea></label>\n   <div class="tdm-full tdm-evaluation-send"><button type="button" class="tdm-secondary" id="tdmSendEvaluation">Deel evaluatieformulier via WhatsApp</button><small id="tdmEvaluationShareStatus" aria-live="polite"></small></div>
+   <label class="tdm-full">Terugkoppeling / evaluatie<textarea id="tdmEvaluation" rows="3" placeholder="Vul na afloop van de stage de terugkoppeling, beoordeling en vervolgafspraken in"></textarea></label>\n   <div class="tdm-full tdm-evaluation-send"><button type="button" class="tdm-whatsapp-share" id="tdmSendEvaluation"><span aria-hidden="true">↗</span> Deel evaluatieformulier via WhatsApp</button><small id="tdmEvaluationShareStatus" aria-live="polite"></small></div>
   </div><div class="tdm-actions"><button type="button" class="tdm-secondary" id="tdmNew">Nieuw traject</button><button type="button" class="tdm-primary" id="tdmSave">Traject opslaan</button></div><p id="tdmMessage" role="status" aria-live="polite"></p>
   </div>
  </section>
@@ -6262,8 +6266,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const message='Beste trainer, de stageperiode van '+(p?.full_name||'de speler')+' is afgelopen. Wil je het evaluatieformulier voor '+type+' invullen?\n\n'+link+'\n\nAlvast bedankt namens SV Parkhout.';
    status.innerHTML='<div class="tdm-evaluation-actions"><button type="button" class="tdm-secondary" data-eval-copy="'+esc(link)+'">Kopieer evaluatielink</button><button type="button" class="tdm-secondary" data-eval-share="'+esc(message)+'">Deel evaluatielink</button><a href="https://wa.me/?text='+encodeURIComponent(message)+'" target="_blank" rel="noopener" class="tdm-primary">Deel via WhatsApp</a></div><small>De persoonlijke link is 14 dagen geldig en kan één keer worden ingevuld. Kies zelf de trainer in WhatsApp.</small>';
    button.hidden=true;msg('Evaluatielink aangemaakt. Je kunt de link kopiëren, delen of direct via WhatsApp versturen.');
-  }catch(error){console.error('Evaluatieverzoek maken mislukt:',error);status.textContent=error.message||'Evaluatieverzoek kon niet worden aangemaakt.';msg('Evaluatieverzoek niet aangemaakt.',true);}
-  finally{button.disabled=false;button.textContent='Evaluatieformulier via WhatsApp versturen';}
+  }catch(error){console.error('Evaluatieverzoek maken mislukt:',error);status.textContent=error.message||'Evaluatieverzoek kon niet worden aangemaakt.';button.hidden=false;msg('De evaluatielink kon niet worden aangemaakt: '+(error.message||'controleer de verbinding.'),true);}
+  finally{button.disabled=false;button.innerHTML='<span aria-hidden="true">↗</span> Deel evaluatieformulier via WhatsApp';}
  }
  async function resetAllTrajectories(){
   if(!isHeadScout()){msg('Alleen de hoofdscout kan alle stageopdrachten wissen.',true);return;}
