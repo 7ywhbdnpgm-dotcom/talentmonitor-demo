@@ -1436,6 +1436,12 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
  }
 }
 </style>
+<style id="pc-trajectory-evaluation-status">
+.pc-trajectory-evaluation{display:inline-flex!important;align-items:center;width:fit-content;margin:7px 0 2px!important;padding:5px 9px;border-radius:8px;font-size:12px!important;line-height:1.3;font-weight:800}
+.pc-trajectory-evaluation.pending{background:#fff1f0;color:#a52832;border:1px solid #f3c4c6}
+.pc-trajectory-evaluation.requested{background:#fff7e6;color:#8a5700;border:1px solid #f1d59a}
+.pc-trajectory-evaluation.received{background:#e8f6ee;color:#176b3b;border:1px solid #b9e2c8}
+</style>
 </head>
 <body>
 
@@ -2896,8 +2902,8 @@ const empty=document.getElementById('playerDetailEmpty');
      const end=endDate(t),expired=isStage&&end&&end.getTime()<=today.getTime()&&!t.closed_at&&!/evaluatie ontvangen|stage afgerond|definitief|doorgestroomd|terug naar eigen team/i.test(String(t.status||''));
      const heading=expired?(String(t.status||'').toLowerCase().includes('evaluatie gevraagd')?'Stageperiode verstreken – evaluatie gevraagd':'Stageperiode verstreken – terugkoppeling vereist'):isStage?(type==='BVO-traject'?'BVO-stage toegewezen':'Stage bij hoger team toegewezen'):'Ontwikkeling toegewezen';
      const details=['Status: '+escStatus(t.status||'Toegewezen'),'Start: '+date(t.start_date),'Looptijd: '+(t.duration_weeks?t.duration_weeks+' weken':'—'),end?'Einddatum: '+date(end.toISOString()):'',destination? 'Bestemming: '+escStatus(destination):''].filter(Boolean).join('　|　')+(expired?'　|　TERUGKOPPELING VEREIST':'');
-     const evaluationLine=t.evaluation?'<p class="pc-trajectory-feedback-warning"><strong>Terugkoppeling:</strong> '+escStatus(t.evaluation)+'</p>':'';
-     cards.push('<article class="pc-trajectory-card '+(isStage?'is-stage':'is-development')+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">'+(isStage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong><p>'+details+'</p>'+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Open het traject, vul de terugkoppeling in en kies daarna de juiste eindstatus.</p>':'')+(t.evaluation?'<p><strong>Terugkoppeling:</strong> '+escStatus(t.evaluation)+'</p>':'')+'</div></article>');
+     const evaluationStatus=isStage?(/evaluatie ontvangen/i.test(String(t.status||''))?'<p class="pc-trajectory-evaluation received"><strong>✓ Evaluatie ontvangen</strong></p>':/evaluatie gevraagd/i.test(String(t.status||''))?'<p class="pc-trajectory-evaluation requested"><strong>◷ Evaluatie gevraagd</strong></p>':'<p class="pc-trajectory-evaluation pending"><strong>! Evaluatie nog niet verstuurd</strong></p>'):'';
+     cards.push('<article class="pc-trajectory-card '+(isStage?'is-stage':'is-development')+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">'+(isStage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong><p>'+details+'</p>'+evaluationStatus+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Open het traject, vul de terugkoppeling in en kies daarna de juiste eindstatus.</p>':'')+(t.evaluation?'<p><strong>Terugkoppeling:</strong> '+escStatus(t.evaluation)+'</p>':'')+'</div></article>');
     });
     plans.filter(p=>plansWithContent.has(p.id)).forEach(p=>{
      cards.push('<article class="pc-trajectory-card is-development"><span class="pc-trajectory-icon">🌱</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">ONTWIKKELPLAN</span><strong>Ontwikkeling aangemaakt</strong><p>Status: '+escStatus(p.status)+'　|　Aangemaakt: '+date(p.created_at)+'</p></div></article>');
