@@ -7285,4 +7285,29 @@ body[data-active-page="development"] #playerCard{display:none!important}
   document.addEventListener('click',()=>requestAnimationFrame(placeTrajectoryStatus),true);
 })();
 </script>
+
+<script id="parkyscout-history-above-review-pscard">
+(function(){
+ const history=document.getElementById('playerHistory');
+ if(!history)return;
+ function place(){
+  if(document.body.dataset.activePage!=='reviews')return;
+  const card=document.getElementById('playerCard');
+  const ps=card&&card.querySelector('.pc-shield-column');
+  if(!card||!ps)return;
+  history.hidden=false;
+  history.classList.add('history-before-pscard');
+  card.insertBefore(history,ps);
+ }
+ function later(){requestAnimationFrame(()=>requestAnimationFrame(place));}
+ document.addEventListener('click',function(e){
+  if(e.target.closest('#rows tr[data-name],#mobileBack,#developmentBackToNames'))setTimeout(later,320);
+ },true);
+ window.addEventListener('parkyscout:development-player-selected',()=>setTimeout(later,320));
+ const pageObserver=new MutationObserver(later);
+ pageObserver.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
+ const playerObserver=new MutationObserver(later);
+ playerObserver.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body></html>
