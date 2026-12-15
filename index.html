@@ -1391,6 +1391,14 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 #playerHistory.history-before-pscard table{min-width:680px}
 #playerHistory.history-before-pscard .history-development-tile{margin-bottom:16px}
 </style>
+
+<style id="parkyscout-player-quick-summary-style">
+#playerCard .pc-quick-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px;padding:16px;border-radius:18px;background:linear-gradient(115deg,#082653,#174b82);border:1px solid #28558a;border-bottom:5px solid #c9233a;color:#fff;box-shadow:0 8px 22px rgba(8,38,83,.16);box-sizing:border-box}
+#playerCard .pc-quick-summary-item{min-width:0;padding:9px 11px;border:1px solid rgba(255,255,255,.2);border-radius:11px;background:rgba(255,255,255,.08)}
+#playerCard .pc-quick-summary-item small{display:block;margin-bottom:5px;color:#dce8f8;font-size:11px;font-weight:850;letter-spacing:.06em}
+#playerCard .pc-quick-summary-item strong{display:block;color:#fff;font-size:16px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:650px){#playerCard .pc-quick-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}#playerCard .pc-quick-summary-item{padding:9px}#playerCard .pc-quick-summary-item strong{font-size:14px}}
+</style>
 </head>
 <body>
 
@@ -2717,6 +2725,20 @@ const empty=document.getElementById('playerDetailEmpty');
  if(position) position.textContent=d.position||'Nog invullen';
  const setText=(id,value,fallback='Nog invullen')=>{const el=document.getElementById(id);if(el)el.textContent=value||fallback;};
  setText('pcStatus',d.status);
+ // Compacte blauwe samenvatting in het voormalige witte vlak boven Trajectstatus.
+ const quickSummary=document.getElementById('pcQuickSummary')||document.createElement('section');
+ quickSummary.id='pcQuickSummary';
+ quickSummary.className='pc-quick-summary';
+ const safeSummary=value=>String(value??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const averageSummary=Number.parseFloat(String(d.average??'').replace(',','.'));
+ const averageLabel=Number.isFinite(averageSummary)?averageSummary.toFixed(2).replace('.',',')+' / 4':'Nog niet ingevuld';
+ quickSummary.innerHTML='<div class="pc-quick-summary-item"><small>TEAM</small><strong>'+safeSummary(d.team||'Nog niet ingevuld')+'</strong></div>'+
+  '<div class="pc-quick-summary-item"><small>ADVIES SCOUT</small><strong>'+safeSummary(d.advice||'Nog niet ingevuld')+'</strong></div>'+
+  '<div class="pc-quick-summary-item"><small>TALENTSTATUS</small><strong>'+safeSummary(d.status||'Nog niet ingevuld')+'</strong></div>'+
+  '<div class="pc-quick-summary-item"><small>GEMIDDELDE SCORE</small><strong>'+safeSummary(averageLabel)+'</strong></div>';
+ const quickSummaryHost=document.querySelector('#playerCard .pc-bottom');
+ if(quickSummaryHost&&quickSummary.parentElement!==quickSummaryHost)quickSummaryHost.insertBefore(quickSummary,quickSummaryHost.firstChild);
+
  setText('pcWeapons',d.weapons);
  setText('pcAdvice',d.advice);
  setText('pcHeadAdvice',d.headAdvice,'Nog geen definitief oordeel');
