@@ -2230,6 +2230,15 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
   </div>
   <div class="sub">Klik voor spelers en status</div>
  </div>
+ <div class="card kpi-click" id="dashboardCompletedStages" role="button" tabindex="0" aria-label="Open overzicht afgeronde stages" style="border-top:5px solid #16834a;cursor:pointer;min-height:180px;display:flex;flex-direction:column;justify-content:space-between">
+  <small style="font-size:16px;font-weight:850;color:#123b70">Afgeronde stages</small>
+  <div class="num" id="kpiCompletedStagesCount">0</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+   <div style="padding:9px;border-radius:10px;background:#edf3fa"><small style="display:block;color:#526987;font-weight:800">Intern</small><strong id="kpiCompletedInternalCount" style="font-size:22px;color:#123b70">0</strong></div>
+   <div style="padding:9px;border-radius:10px;background:#e8f5ed"><small style="display:block;color:#176b3a;font-weight:800">BVO</small><strong id="kpiCompletedBvoCount" style="font-size:22px;color:#16834a">0</strong></div>
+  </div>
+  <div class="sub">Klik voor afgeronde stages</div>
+ </div>
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="staff"><small>Stafbeoordelingen</small><div class="num" id="kpiStaffCount">0</div><div class="sub">Ingevulde stafbeoordelingen</div></div>
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="npp"><small>NPP-programma</small><div class="num" id="kpiNppCount">0</div><div class="sub">Spelers met kenmerk NPP</div></div>
  </section>
@@ -4142,16 +4151,26 @@ async function loadDashboardRunningStages(openDetails=false){
  if(!client||document.body.dataset.authenticated!=='true')return;
  try{
   const result=await client.from('talent_development_trajectories')
-   .select('id,player_id,season,trajectory_type,status,current_team_id,target_team_id,bvo_name,start_date,closed_at')
+   .select('id,player_id,season,trajectory_type,status,current_team_id,target_team_id,bvo_name,start_date,duration_weeks,closed_at')
    .eq('season',seasonValue).in('trajectory_type',['Stage hoger team','BVO-traject']).order('start_date',{ascending:false});
   if(result.error)throw result.error;
-  const isRunning=r=>!r.closed_at;
-  const active=(result.data||[]).filter(isRunning),internal=active.filter(r=>r.trajectory_type==='Stage hoger team'),bvo=active.filter(r=>r.trajectory_type==='BVO-traject');
+  const today=new Date();today.setHours(0,0,0,0);
+  const endDate=r=>{if(!r.start_date||!Number(r.duration_weeks))return null;const d=new Date(String(r.start_date).slice(0,10)+'T00:00:00');if(Number.isNaN(d.getTime()))return null;d.setDate(d.getDate()+Number(r.duration_weeks)*7);return d;};
+  const terminal=/afgerond|definitief|doorgestroomd|terug naar de club|terug naar eigen team|geannuleerd|afgesloten/i;
+  const isCompleted=r=>!!r.closed_at||terminal.test(String(r.status||''))||!!(endDate(r)&&endDate(r)<=today);
+  const allStages=result.data||[],completed=allStages.filter(isCompleted),active=allStages.filter(r=>!isCompleted(r));
+  const internal=active.filter(r=>r.trajectory_type==='Stage hoger team'),bvo=active.filter(r=>r.trajectory_type==='BVO-traject');
+  const completedInternal=completed.filter(r=>r.trajectory_type==='Stage hoger team'),completedBvo=completed.filter(r=>r.trajectory_type==='BVO-traject');
   if(totalEl)totalEl.textContent=String(active.length);
   if(internalEl)internalEl.textContent=String(internal.length);
   if(bvoEl)bvoEl.textContent=String(bvo.length);
+  const completedTotalEl=document.getElementById('kpiCompletedStagesCount'),completedInternalEl=document.getElementById('kpiCompletedInternalCount'),completedBvoEl=document.getElementById('kpiCompletedBvoCount');
+  if(completedTotalEl)completedTotalEl.textContent=String(completed.length);
+  if(completedInternalEl)completedInternalEl.textContent=String(completedInternal.length);
+  if(completedBvoEl)completedBvoEl.textContent=String(completedBvo.length);
   if(!openDetails)return;
-  const playerIds=[...new Set(active.map(r=>r.player_id).filter(Boolean))],teamIds=[...new Set(active.flatMap(r=>[r.current_team_id,r.target_team_id]).filter(Boolean))];
+  const shown=openDetails==='completed'?completed:active;
+  const playerIds=[...new Set(shown.map(r=>r.player_id).filter(Boolean))],teamIds=[...new Set(shown.flatMap(r=>[r.current_team_id,r.target_team_id]).filter(Boolean))];
   const [playerResult,teamResult]=await Promise.all([
    playerIds.length?client.from('players').select('id,full_name,team_id,current_team_id').in('id',playerIds):Promise.resolve({data:[],error:null}),
    teamIds.length?client.from('teams').select('id,name').in('id',teamIds):Promise.resolve({data:[],error:null})
@@ -4166,8 +4185,8 @@ async function loadDashboardRunningStages(openDetails=false){
   dialog.style.cssText='width:min(720px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;box-sizing:border-box;color:#17365f;box-shadow:0 24px 80px #0006';
   const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='float:right;padding:10px 15px;border:0;border-radius:9px;background:#e8eef6;color:#17365f;font-weight:800';
   close.addEventListener('click',()=>overlay.remove());
-  const heading=document.createElement('h3');heading.textContent='Lopende stages';heading.style.cssText='margin:2px 0 4px;color:#123b70;font-size:22px;padding-right:90px';
-  const sub=document.createElement('p');sub.textContent='Seizoen '+seasonValue+' · '+active.length+' actieve stages';sub.style.cssText='margin:0 0 16px;color:#64748b;font-size:13px';
+  const heading=document.createElement('h3');heading.textContent=openDetails==='completed'?'Afgeronde stages':'Lopende stages';heading.style.cssText='margin:2px 0 4px;color:#123b70;font-size:22px;padding-right:90px';
+  const sub=document.createElement('p');sub.textContent='Seizoen '+seasonValue+' · '+shown.length+(openDetails==='completed'?' afgeronde stages':' lopende stages');sub.style.cssText='margin:0 0 16px;color:#64748b;font-size:13px';
   dialog.append(close,heading,sub);
   const renderGroup=(title,rows,color)=>{
    const section=document.createElement('section');section.style.cssText='margin:14px 0;padding:13px;border:1px solid #dbe4ef;border-radius:13px;border-top:4px solid '+color;
@@ -4182,7 +4201,7 @@ async function loadDashboardRunningStages(openDetails=false){
    });
    dialog.appendChild(section);
   };
-  renderGroup('Interne stage',internal,'#123b70');renderGroup('BVO-stage',bvo,'#c9233a');
+  renderGroup('Interne stage',shown.filter(r=>r.trajectory_type==='Stage hoger team'),'#123b70');renderGroup('BVO-stage',shown.filter(r=>r.trajectory_type==='BVO-traject'),'#c9233a');
   overlay.appendChild(dialog);overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});
   document.addEventListener('keydown',function closeStages(event){if(event.key==='Escape'&&overlay.isConnected){overlay.remove();document.removeEventListener('keydown',closeStages);}});
   document.body.appendChild(overlay);
@@ -4276,8 +4295,13 @@ const runningStagesTile=document.getElementById('dashboardRunningStages');
 if(runningStagesTile){
  runningStagesTile.addEventListener('click',()=>loadDashboardRunningStages(true));
  runningStagesTile.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();loadDashboardRunningStages(true);}});
- loadDashboardRunningStages(false);
 }
+const completedStagesTile=document.getElementById('dashboardCompletedStages');
+if(completedStagesTile){
+ completedStagesTile.addEventListener('click',()=>loadDashboardRunningStages('completed'));
+ completedStagesTile.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();loadDashboardRunningStages('completed');}});
+}
+loadDashboardRunningStages(false);
 document.getElementById('toggleAllTalent')?.addEventListener('click',()=>{
  const list=document.getElementById('dashAllTalentList'),button=document.getElementById('toggleAllTalent');
  if(!list||!button)return;
