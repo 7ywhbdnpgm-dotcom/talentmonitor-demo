@@ -1733,6 +1733,13 @@ body[data-active-page="reviews"] .potential-talent-sticky-banner strong{
  .modules>.module h4{font-size:15px!important}
 }
 </style>
+
+<style id="parkyscout-form-tiles-page-scope">
+/* Formulierkaarten uitsluitend tonen op de pagina Scoutingsformulieren.
+   Dit overschrijft de eerdere .modules display:grid!important-regels. */
+body[data-active-page]:not([data-active-page="forms"]) main>.modules{display:none!important}
+body[data-active-page="forms"] main>.modules{display:grid!important}
+</style>
 </head>
 <body>
 
