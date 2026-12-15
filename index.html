@@ -4264,7 +4264,7 @@ function updateTalentKpiCounts(){
 function openKpiList(kind){
  const box=document.getElementById('kpiDrilldown'),title=document.getElementById('kpiDrillTitle'),list=document.getElementById('kpiDrillList');
  if(!box||!title||!list)return;
- const fullScreen=kind==='talent'||kind==='potential';
+ const fullScreen=['talent','potential','staff','npp','players','teamsAssessed'].includes(kind);
  box.classList.toggle('kpi-fullscreen',fullScreen);
  document.body.style.overflow=fullScreen?'hidden':'';
 
