@@ -7034,6 +7034,22 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
 #selectedPlayerMetrics{display:none!important}
 </style>
 
+<style id="parkyscout-remove-empty-player-host-height">
+/* De lege witte ruimte is de vaste minimumhoogte van het detailpaneel, niet een marge tussen de tegels. */
+body[data-active-page="development"] .player-detail-host,
+body[data-active-page="development"] .mobile-detail-bundle .player-detail-host{
+ min-height:0!important;
+ height:auto!important;
+ padding-bottom:0!important;
+ margin-bottom:0!important;
+}
+body[data-active-page="development"] .mobile-detail-bundle{
+ min-height:0!important;
+ height:auto!important;
+ margin-bottom:0!important;
+ padding-bottom:0!important;
+}
+</style>
 <style id="parkyscout-close-player-dossier-gaps">
 /* Sluit lege tussenruimtes in het geopende spelersdossier; behoud drie kleine witruimtes als visuele ademruimte. */
 body.non-player-dossier-open .player-detail-host #playerDetailEmpty,
