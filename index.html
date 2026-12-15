@@ -3093,7 +3093,7 @@ const empty=document.getElementById('playerDetailEmpty');
      if(value==null||value==='')return '';
      let data=value;if(typeof data==='string'){try{data=JSON.parse(data);}catch(e){return '<p><strong>Terugkoppeling:</strong> '+escStatus(data)+'</p>';}}
      if(typeof data!=='object')return '<p><strong>Terugkoppeling:</strong> '+escStatus(data)+'</p>';
-     const labels={technical:'Technische ontwikkeling',tactical:'Tactisch inzicht',physical:'Snelheid en fysieke ontwikkeling',mentality:'Mentaliteit en inzet',adaptation:'Aanpassing aan het hogere team',development:'Ontwikkeling tijdens de stage',strengths:'Sterke punten',development_points:'Ontwikkelpunten',recommendation:'Eindadvies trainer'};
+     const labels={technical:'Techniek',tactical:'Tactiek',speed:'Snelheid',physical:'Fysiek',mentality:'Mentaliteit',development:'Ontwikkeling tijdens de stage',strengths:'Sterke punten',development_points:'Ontwikkelpunten',recommendation:'Eindadvies trainer'};
      const rows=Object.entries(data).filter(([k,v])=>v!==null&&v!==undefined&&String(v).trim()!=='').map(([k,v])=>'<div class="pc-evaluation-field"><strong>'+escStatus(labels[k]||k.replace(/_/g,' '))+'</strong><span>'+escStatus(typeof v==='object'?JSON.stringify(v):v)+'</span></div>');
      return rows.length?'<div class="pc-evaluation-results"><strong>Ingevulde stage-evaluatie</strong>'+rows.join('')+'</div>':'';
     };
