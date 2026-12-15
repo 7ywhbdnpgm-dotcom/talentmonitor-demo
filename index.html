@@ -3249,7 +3249,7 @@ function showDetail(row){
      const title=document.createElement('h3');title.textContent='Samenvatting spelersdossier';title.style.cssText='margin:2px 0 5px;color:#123b70;font-size:21px;padding-right:80px';
      const subtitle=document.createElement('p');subtitle.textContent=(record.player_name||d.name||'Speler')+' · '+(record.team_name||d.team||'')+' · Seizoen '+(record.season||d.season||'—');subtitle.style.cssText='margin:0 0 16px;color:#64748b;font-size:13px';
      const section=(heading,items)=>{if(!items.length)return '';return '<section style="margin:15px 0"><h4 style="margin:0 0 9px;color:#123b70;font-size:14px">'+heading+'</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">'+items.join('')+'</div></section>';};
-     const identity=[field('Naam speler',record.player_name||d.name),field('Team',record.team_name||d.team),field('Positie',record.position||d.position),field('Datum scouting',record.visit_date||d.visitDate),field('Seizoen',record.season||d.season),field('Scout',d.scout||'Niet beschikbaar')];
+     const identity=[field('Naam speler',record.player_name||d.name),field('Team',record.team_name||d.team),field('Positie',record.position||d.position),field('Datum scouting',record.visit_date||d.visitDate),field('Seizoen',record.season||d.season)];
      const scoreHtml=scoreFields.map(([label,value])=>field(label,value+' / 4'));
      const weapons=record.weapons??d.weapons;
      const advice=record.scout_advice??record.advice??d.advice;
