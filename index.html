@@ -6377,7 +6377,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   teams=t.data||[];
   records=r.data||[];
   const evaluationByTrajectory=new Map();
-  (evaluations.data||[]).forEach(x=>{if(!evaluationByTrajectory.has(x.trajectory_id))evaluationByTrajectory.set(x.trajectory_id,x);});
+  (evaluations.data||[]).forEach(x=>{const prior=evaluationByTrajectory.get(x.trajectory_id);if(!prior||x.status==='submitted'||(prior.status!=='submitted'&&new Date(x.created_at||0)>new Date(prior.created_at||0)))evaluationByTrajectory.set(x.trajectory_id,x);});
   records=records.map(x=>({...x,_evaluationRequest:evaluationByTrajectory.get(x.id)||null}));
   records.forEach(x=>{if(x._evaluationRequest?.status==='submitted')x.status='Evaluatie ontvangen';});
   await markExpiredStages(records);
