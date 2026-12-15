@@ -2802,7 +2802,7 @@ const empty=document.getElementById('playerDetailEmpty');
     const development=[...plans.map(p=>({kind:'development',status:p.status,start:p.created_at,season:p.season,duration:null})),...trajectories.filter(t=>/ontwikkel|intern/i.test(String(t.trajectory_type||''))).map(t=>({kind:'development',status:t.status,start:t.start_date,season:t.season,duration:t.duration_weeks}))];
     const stages=trajectories.filter(t=>/stage|bvo/i.test(String(t.trajectory_type||''))).map(t=>({kind:'stage',status:t.status,start:t.start_date,season:t.season,duration:t.duration_weeks,name:t.bvo_name}));
     const escStatus=v=>String(v||'Actief').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const date=v=>v?new Date(v+'T12:00:00').toLocaleDateString('nl-NL'):'—';
+    const date=v=>v?new Date(String(v).slice(0,10)+'T12:00:00').toLocaleDateString('nl-NL'):'—';
     const card=(kind,row)=>'<article class="pc-trajectory-card '+(kind==='stage'?'is-stage':'is-development')+'"><span class="pc-trajectory-icon">'+(kind==='stage'?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+(kind==='stage'?'STAGE BVO':'ONTWIKKELING')+'</span><strong>'+(kind==='stage'?'Stage loopt':'Ontwikkeltraject actief')+'</strong><p>Status: '+escStatus(row.status)+'　|　Start: '+date(row.start)+'　|　Looptijd: '+(row.duration?row.duration+' weken':'—')+(row.name?'　|　'+escStatus(row.name):'')+'</p></div></article>';
     const html=[...development.map(r=>card('development',r)),...stages.map(r=>card('stage',r))];
     items.innerHTML=html.join('');box.hidden=!html.length;
