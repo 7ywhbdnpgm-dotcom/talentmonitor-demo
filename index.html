@@ -1383,7 +1383,15 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 .pc-trajectory-copy{display:grid;gap:4px;min-width:0}.pc-trajectory-tag{justify-self:start;padding:4px 12px;border-radius:30px;background:#078c36;color:white;font-size:11px;font-weight:900}.is-stage .pc-trajectory-tag{background:#d51f35}
 .pc-trajectory-copy strong{font-size:16px}.pc-trajectory-copy p{margin:0;color:#34465f;font-size:13px;line-height:1.45}
 @media(max-width:600px){.pc-trajectory-head{align-items:flex-start;flex-direction:column}.pc-trajectory-head button{width:100%;max-width:none;justify-content:space-between}.pc-trajectory-card{padding:12px;gap:10px}.pc-trajectory-icon{flex-basis:52px;height:52px}}
-</style></head>
+</style>
+<style id="parkyscout-history-before-pscard">
+#playerHistory.history-before-pscard{display:block!important;margin:18px 0 22px!important;width:100%;max-width:100%;box-sizing:border-box}
+#playerHistory.history-before-pscard .history-development-table-wrap,
+#playerHistory.history-before-pscard .scout-assessment-history{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#playerHistory.history-before-pscard table{min-width:680px}
+#playerHistory.history-before-pscard .history-development-tile{margin-bottom:16px}
+</style>
+</head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -5782,7 +5790,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(!psCardHome){psCardHome=document.createComment('PS Card original position');psCardSource.parentNode.insertBefore(psCardHome,psCardSource);}
    psCardMount.append(psCardSource);
   }
-  addAccordion('Ontwikkeling door de jaren heen',history,'history');
+  // Toon beide ontwikkelingsoverzichten direct boven de PS Card, niet meer ingeklapt in het accordionmenu.
+  if(psCardMount&&history){
+   history.hidden=false;
+   history.classList.add('history-before-pscard');
+   if(history.parentElement!==dossier||history.nextElementSibling!==psCardMount)dossier.insertBefore(history,psCardMount);
+  }
   const inclusion=document.getElementById('developmentInclusionControl');
   if(inclusion)addAccordion('Deelname Talentmonitor',inclusion);
   const advice=dossier.querySelector('#devHeadAdvice')?.parentElement;
