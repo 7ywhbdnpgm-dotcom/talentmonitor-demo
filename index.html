@@ -1363,7 +1363,14 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .mobile-detail-bun
 body[data-active-page="reviews"] .lower.review-list-collapsed .potential-talent-sticky-banner{display:none!important}
 body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child .tablewrap{display:none!important}
 </style>
-</head>
+<style id="player-history-under-next-steps-style">
+#playerCard #playerHistory{display:block;width:100%;margin:16px 0 0;padding:16px;border:1px solid #d9e3ef;border-radius:18px;background:#fff}
+#playerCard #playerHistory[hidden]{display:none!important}
+#playerCard #playerHistory .history-head{margin-bottom:14px}
+#playerCard #playerHistory .scout-assessment-history{margin-top:16px;padding:14px;border:1px solid #d9e3ef;border-radius:14px;background:#f7f9fc;overflow-x:auto}
+#playerCard #playerHistory .scout-assessment-history table{width:100%;min-width:560px}
+#playerCard #playerHistory .history-development-table-wrap{overflow-x:auto}
+</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -1734,7 +1741,7 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 <label>Periode<select id="playerHistoryPeriod"><option value="">Kies periode</option><option>Periode 1</option><option>Periode 2</option><option>Periode 3</option><option>Periode 4</option></select></label>
 <label>Talentstatus<select id="playerHistoryRating"><option value="">Maak een keuze</option><option>Onder niveau</option><option>Op niveau</option><option>Potentieel</option><option>Talent</option></select></label>
 <label>Ontwikkelingsniveau<select id="playerHistoryDevelopmentLevel"><option value="">Maak een keuze</option><option>Op niveau in breedte team</option><option>Op niveau in selectie</option><option>Op niveau pre selectie</option><option>Op niveau binnen het team</option></select></label></div><small id="playerHistoryRatingStatus" class="history-development-status" aria-live="polite">Vul de gegevens in en sla de registratie op.</small><div class="history-development-actions"><button type="button" class="history-development-cancel" data-close-player-history>Annuleren</button><button type="button" id="savePlayerHistoryRating">Registratie opslaan</button></div></div></div>
-<div class="history-development-table-wrap"><table><thead><tr><th>Seizoen</th><th>Periode</th><th>Talentstatus</th><th>Ontwikkelingsniveau</th><th></th></tr></thead><tbody id="playerSeasonDevelopmentRowsTable"><tr><td colspan="5">Nog geen registraties.</td></tr></tbody></table></div></section>
+<div class="history-development-table-wrap"><table><thead><tr><th>Seizoen</th><th>Periode</th><th>Talentstatus</th><th>Ontwikkelingsniveau</th><th></th></tr></thead><tbody id="playerSeasonDevelopmentRowsTable"><tr><td colspan="5">Nog geen registraties.</td></tr></tbody></table></div><div class="history-table-wrap scout-assessment-history"><h4>Ingevulde beoordeling door scout</h4><p>Overzicht van de oorspronkelijke spelersbeoordelingen.</p><table><thead><tr><th>Datum</th><th>Seizoen</th><th>Team</th><th>Gemiddelde</th><th>Score scout</th><th>Scout</th></tr></thead><tbody id="playerHistoryRows"></tbody></table></div></section>
 <div id="selectedPlayerMetrics" class="selected-player-metrics" hidden>
 <div class="quality-score"><span class="quality-label"><span class="quality-icon quality-icon-svg" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="8" width="52" height="48" rx="2" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M32 8v7m0 34v7M6 32h7m38 0h7M23 8v5h18V8M23 56v-5h18v5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 39l9-8 8 4 13-17" fill="none" stroke="#c9233a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 18l7 0-1 7" fill="none" stroke="#c9233a" stroke-width="3" stroke-linecap="round"/><path d="M18 19l4 4m-4 0l4-4M43 39l4 4m-4 0l4-4" stroke="currentColor" stroke-width="2"/></svg></span>Tactisch</span><strong id="metricTactisch">–</strong><i><em id="barTactisch"></em></i></div>
 <div class="quality-score"><span class="quality-label"><span class="quality-icon quality-icon-svg" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M32 21l9 6-3.5 11H26.5L23 27z" fill="currentColor"/><path d="M32 21l0-13M23 27l-12-5m15 16-8 11m20-11 8 11m-5-22 12-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 8l-5 5m5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Techniek</span><strong id="metricTechniek">–</strong><i><em id="barTechniek"></em></i></div>
@@ -1751,7 +1758,7 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 </div>
 <div class="quality-summary"><span>Gemiddelde totaalscore</span><strong id="selectedAverage">– / 4</strong><span>Score scout</span><strong id="selectedFinal">– / 4</strong><span>Advies hoofdscout</span><strong id="selectedHeadAdvice">Nog geen definitief advies</strong></div>
 </div>
-<div class="history-table-wrap scout-assessment-history"><h4>Ingevulde beoordeling door scout</h4><p>Overzicht van de oorspronkelijke spelersbeoordelingen.</p><table><thead><tr><th>Datum</th><th>Seizoen</th><th>Team</th><th>Gemiddelde</th><th>Score scout</th><th>Scout</th></tr></thead><tbody id="playerHistoryRows"></tbody></table></div>
+
 <button type="button" id="developmentBackToNames" class="development-back-names">← Terug naar namen spelers</button>
 <div id="developmentDossier" class="development-dossier" hidden>
  <button type="button" id="parkyscoutReturnToOrigin" class="development-back-names" style="margin:0 0 14px">← Terug naar vorig overzicht</button>
@@ -2747,6 +2754,25 @@ const empty=document.getElementById('playerDetailEmpty');
  if(historyIdentity)historyIdentity.textContent=[d.name,d.team,d.type==='Keeper'?'Keeperbeoordeling':'Spelerbeoordeling'].filter(Boolean).join(' - ');
  const historyBox=document.getElementById('playerHistory'),historyRows=document.getElementById('playerHistoryRows');
  if(historyBox&&historyRows){
+  const playerCard=document.getElementById('playerCard'),pcBottom=playerCard?.querySelector('.pc-bottom');
+  if(pcBottom&&historyBox.parentElement!==playerCard)pcBottom.after(historyBox);
+  const renderScoutAssessments=async()=>{
+   historyRows.innerHTML='<tr><td colspan="6">Beoordelingen laden…</td></tr>';
+   if(!d.playerId||!window.parkyscoutSupabase){historyRows.innerHTML='<tr><td colspan="6">Geen gekoppeld spelersrecord.</td></tr>';return;}
+   const {data,error}=await window.parkyscoutSupabase.from('assessments').select('id,visit_date,season,team_name,scores,scout_id').eq('player_id',d.playerId).eq('assessment_type','player').is('archived_at',null).order('visit_date',{ascending:false});
+   if(error){console.error('Scoutbeoordelingen laden mislukt:',error);historyRows.innerHTML='<tr><td colspan="6">Beoordelingen konden niet worden geladen.</td></tr>';return;}
+   if(!data?.length){historyRows.innerHTML='<tr><td colspan="6">Nog geen gekoppelde scoutbeoordelingen.</td></tr>';return;}
+   const scoutIds=[...new Set(data.map(a=>a.scout_id).filter(Boolean))],scoutNames={};
+   if(scoutIds.length){const profiles=await window.parkyscoutSupabase.from('profiles').select('id,display_name').in('id',scoutIds);(profiles.data||[]).forEach(p=>scoutNames[p.id]=p.display_name||'—');}
+   historyRows.innerHTML='';
+   data.forEach(a=>{
+    const scores=a.scores||{},fmt=v=>{const n=Number(v);return Number.isFinite(n)?n.toFixed(2).replace('.',','):'—';};
+    const values=[a.visit_date?new Date(a.visit_date+'T12:00:00').toLocaleDateString('nl-NL'):'—',a.season||'—',a.team_name||'—',fmt(scores.average)+' / 4',fmt(scores.final)+' / 4',scoutNames[a.scout_id]||'—'];
+    const tr=document.createElement('tr');values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td);});historyRows.appendChild(tr);
+   });
+  };
+  renderScoutAssessments();
+
   const records=[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>d.playerId?String(r.dataset.playerId||'')===String(d.playerId):(r.dataset.name===d.name&&r.dataset.team===d.team)).sort((a,b)=>String(b.dataset.visitDate||'').localeCompare(String(a.dataset.visitDate||'')));
   const historyHead=document.querySelector('#playerHistory .history-head');if(historyHead&&!historyHead.dataset.collapseBound){historyHead.dataset.collapseBound='true';historyHead.style.cursor='pointer';historyHead.addEventListener('click',()=>document.getElementById('playerHistory')?.classList.toggle('history-collapsed'));}const seasonChoice=document.getElementById('playerHistorySeason'),ratingChoice=document.getElementById('playerHistoryRating'),ratingStatus=document.getElementById('playerHistoryRatingStatus'),saveRating=document.getElementById('savePlayerHistoryRating');
   window.currentPlayerHistoryContext={playerId:d.playerId||'',season:d.season||'2026-2027'};
