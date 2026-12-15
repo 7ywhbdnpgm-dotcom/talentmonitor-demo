@@ -2598,6 +2598,54 @@ function showDetail(row){
     '<div class="ao-scores">'+metricCards+'</div>'+
     '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><strong>'+safe(advice)+'</strong></div></div></div>'+
     '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.status||'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
+   // Volledig opgeslagen spelersformulier rechtstreeks uit de centrale database tonen.
+   const fullFormButton=document.createElement('button');
+   fullFormButton.type='button';
+   fullFormButton.id='openFullPlayerAssessment';
+   fullFormButton.textContent='Bekijk volledig ingevuld beoordelingsformulier';
+   fullFormButton.style.cssText='display:block;width:calc(100% - 28px);margin:14px auto 4px;padding:14px 16px;border:0;border-radius:12px;background:#1455a3;color:#fff;font-size:15px;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(20,85,163,.18)';
+   fullFormButton.addEventListener('click',async()=>{
+    if(!d.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){
+     alert('Het volledige formulier kan niet worden opgehaald: er is geen gekoppelde databasebeoordeling of actieve verbinding.');
+     return;
+    }
+    fullFormButton.disabled=true;fullFormButton.textContent='Formulier ophalen…';
+    try{
+     const {data:record,error}=await window.parkyscoutSupabase.from('assessments').select('*').eq('id',d.databaseId).single();
+     if(error)throw error;
+     if(!record)throw new Error('De opgeslagen beoordeling is niet gevonden.');
+     const scores=record.scores&&typeof record.scores==='object'?record.scores:{};
+     const escForm=value=>String(value===null||value===undefined||value===''?'—':Array.isArray(value)?value.join(' · '):typeof value==='object'?JSON.stringify(value):value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+     const field=(label,value)=>'<div style="padding:11px 12px;border:1px solid #dbe4ef;border-radius:10px;background:#f7f9fc;min-width:0"><small style="display:block;color:#64748b;font-size:11px;font-weight:800;text-transform:uppercase;margin-bottom:4px">'+label+'</small><strong style="display:block;color:#17365f;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere">'+escForm(value)+'</strong></div>';
+     const scoreFields=[['Tactisch',scores.tactisch],['Techniek',scores.techniek],['Snelheid',scores.snelheid],['Fysiek',scores.fysiek],['Mentaliteit',scores.mentaliteit],['Gemiddelde',scores.average],['Score scout',scores.final]].filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=='');
+     const modal=document.createElement('div');
+     modal.id='fullPlayerAssessmentModal';
+     modal.style.cssText='position:fixed;inset:0;z-index:100200;background:rgba(4,18,40,.78);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';
+     const dialog=document.createElement('div');
+     dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Volledig ingevuld beoordelingsformulier');
+     dialog.style.cssText='width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 80px #0006;color:#17365f;padding:18px;box-sizing:border-box';
+     const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='float:right;padding:9px 14px;border:0;border-radius:9px;background:#e8eef6;color:#17365f;font-weight:800;cursor:pointer';
+     close.addEventListener('click',()=>modal.remove());
+     const title=document.createElement('h3');title.textContent='Volledig ingevuld beoordelingsformulier';title.style.cssText='margin:2px 0 5px;color:#123b70;font-size:21px;padding-right:80px';
+     const subtitle=document.createElement('p');subtitle.textContent=(record.player_name||d.name||'Speler')+' · '+(record.team_name||d.team||'')+' · Seizoen '+(record.season||d.season||'—');subtitle.style.cssText='margin:0 0 16px;color:#64748b;font-size:13px';
+     const section=(heading,items)=>{if(!items.length)return '';return '<section style="margin:15px 0"><h4 style="margin:0 0 9px;color:#123b70;font-size:14px">'+heading+'</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">'+items.join('')+'</div></section>';};
+     const identity=[field('Naam speler',record.player_name||d.name),field('Team',record.team_name||d.team),field('Positie',record.position||d.position),field('Datum scouting',record.visit_date||d.visitDate),field('Seizoen',record.season||d.season),field('Scout',d.scout||'Niet beschikbaar')];
+     const scoreHtml=scoreFields.map(([label,value])=>field(label,value+' / 4'));
+     const weapons=record.weapons??d.weapons;
+     const advice=record.scout_advice??record.advice??d.advice;
+     const headAdvice=record.head_scout_advice??d.headAdvice;
+     const notes=record.notes??d.notes;
+     const follow=scores.follow??d.follow;
+     dialog.append(close,title,subtitle);
+     dialog.insertAdjacentHTML('beforeend',section('Spelersgegevens',identity)+section('Ingevulde kwaliteitsscores',scoreHtml)+section('Wapens / sterke punten',[field('Geselecteerde wapens',weapons)])+section('Advies scout',[field('Advies',advice)])+section('Advies hoofdscout',[field('Advies hoofdscout',headAdvice)])+section('Overige formuliergegevens',[field('Vervolg / follow-up',follow),field('Talentstatus',record.talent_status||d.status)])+section('Opmerkingen / verslag',[field('Opmerkingen',notes)]));
+     const foot=document.createElement('p');foot.textContent='Dit is een alleen-lezen weergave van de centraal opgeslagen beoordeling. Er worden geen gegevens gewijzigd.';foot.style.cssText='margin:16px 0 0;color:#64748b;font-size:11px;line-height:1.4';dialog.appendChild(foot);
+     modal.appendChild(dialog);modal.addEventListener('click',event=>{if(event.target===modal)modal.remove();});
+     document.addEventListener('keydown',function closeFullForm(event){if(event.key==='Escape'&&modal.isConnected){modal.remove();document.removeEventListener('keydown',closeFullForm);}});
+     document.body.appendChild(modal);
+    }catch(error){console.error('Volledig beoordelingsformulier ophalen mislukt:',error);alert('Het formulier kon niet worden opgehaald. '+(error.message||'Controleer de databaseverbinding en rechten.'));}
+    finally{fullFormButton.disabled=false;fullFormButton.textContent='Bekijk volledig ingevuld beoordelingsformulier';}
+   });
+   overview.appendChild(fullFormButton);
    const averageTrigger=overview.querySelector('.ao-total strong');
    if(averageTrigger&&document.body.dataset.authRole==='head_scout'){
     averageTrigger.style.cssText+=';cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:5px';
