@@ -1745,6 +1745,7 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
 </div>
 <div class="quality-summary"><span>Gemiddelde totaalscore</span><strong id="selectedAverage">– / 4</strong><span>Score scout</span><strong id="selectedFinal">– / 4</strong><span>Advies hoofdscout</span><strong id="selectedHeadAdvice">Nog geen definitief advies</strong></div>
 </div>
+<div class="history-table-wrap scout-assessment-history"><h4>Ingevulde beoordeling door scout</h4><p>Overzicht van de oorspronkelijke spelersbeoordelingen.</p><table><thead><tr><th>Datum</th><th>Seizoen</th><th>Team</th><th>Gemiddelde</th><th>Score scout</th><th>Scout</th></tr></thead><tbody id="playerHistoryRows"></tbody></table></div>
 <button type="button" id="developmentBackToNames" class="development-back-names">← Terug naar namen spelers</button>
 <div id="developmentDossier" class="development-dossier" hidden>
  <button type="button" id="parkyscoutReturnToOrigin" class="development-back-names" style="margin:0 0 14px">← Terug naar vorig overzicht</button>
@@ -2731,6 +2732,33 @@ const empty=document.getElementById('playerDetailEmpty');
  document.getElementById('selectedFinal').innerHTML=scoreMeterMarkup(d.average);
  const historyIdentity=document.getElementById('playerHistoryIdentity');
  if(historyIdentity)historyIdentity.textContent=[d.name,d.team,d.type==='Keeper'?'Keeperbeoordeling':'Spelerbeoordeling'].filter(Boolean).join(' - ');
+ const historyBox=document.getElementById('playerHistory'),historyRows=document.getElementById('playerHistoryRows');
+ if(historyBox&&historyRows){
+  const records=[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>d.playerId?String(r.dataset.playerId||'')===String(d.playerId):(r.dataset.name===d.name&&r.dataset.team===d.team)).sort((a,b)=>String(b.dataset.visitDate||'').localeCompare(String(a.dataset.visitDate||'')));
+  const historyHead=document.querySelector('#playerHistory .history-head');if(historyHead&&!historyHead.dataset.collapseBound){historyHead.dataset.collapseBound='true';historyHead.style.cursor='pointer';historyHead.addEventListener('click',()=>document.getElementById('playerHistory')?.classList.toggle('history-collapsed'));}const seasonChoice=document.getElementById('playerHistorySeason'),ratingChoice=document.getElementById('playerHistoryRating'),ratingStatus=document.getElementById('playerHistoryRatingStatus'),saveRating=document.getElementById('savePlayerHistoryRating');
+  window.currentPlayerHistoryContext={playerId:d.playerId||'',season:d.season||'2026-2027'};
+  const renderSeasonHistory=()=>{
+   const selectedSeason=seasonChoice?.value||'2026-2027';historyRows.innerHTML='';
+   records.filter(record=>String(record.dataset.season||'')===selectedSeason).forEach(record=>{
+    const rd=record.dataset,date=rd.visitDate?new Date(rd.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
+    const scoreText=value=>{const number=Number(String(value??'').replace(',','.'));return Number.isFinite(number)?number.toFixed(2).replace('.',','):'—';};
+    const cells=[date,rd.season||'—',rd.team||'—',scoreText(rd.average)+' / 4',scoreText(rd.final)+' / 4',rd.scout||'—'];
+    const tr=document.createElement('tr');cells.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td);});historyRows.appendChild(tr);
+   });
+  };
+  if(saveRating)saveRating.onclick=async()=>{
+   const ctx=window.currentPlayerHistoryContext;
+   if(!ctx?.playerId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){if(ratingStatus)ratingStatus.textContent='Geen gekoppeld spelersrecord of geen verbinding.';return;}
+   if(document.body.dataset.authRole!=='head_scout'){if(ratingStatus)ratingStatus.textContent='Alleen de hoofdscout kan deze beoordeling aanpassen.';return;}
+   const value=ratingChoice?.value;if(!value){if(ratingStatus)ratingStatus.textContent='Kies eerst een beoordeling.';return;}
+   saveRating.disabled=true;if(ratingStatus)ratingStatus.textContent='Opslaan…';
+   try{const payload={player_id:ctx.playerId,season:seasonChoice.value,rating:value,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()};
+    const {error}=await window.parkyscoutSupabase.from('player_season_development_rating').upsert(payload,{onConflict:'player_id,season'});if(error)throw error;
+    if(ratingStatus)ratingStatus.textContent='Beoordeling opgeslagen: '+value+' ('+seasonChoice.value+').';const historySection=document.getElementById('playerHistory');if(historySection)historySection.classList.add('history-collapsed');
+   }catch(error){console.error('Seizoensbeoordeling opslaan mislukt:',error);if(ratingStatus)ratingStatus.textContent='Niet opgeslagen: '+(error.message||'controleer de verbinding.');}
+   finally{saveRating.disabled=false;}
+  };
+  if(seasonChoice){seasonChoice.value=String(d.season||'2026-2027');seasonChoice.dispatchEvent(new Event('change'));}
   window.currentHeadScoutDecisionRow=row;
 
   const decision=document.getElementById('headScoutFinalDecision'),decisionStatus=document.getElementById('headScoutDecisionStatus');
