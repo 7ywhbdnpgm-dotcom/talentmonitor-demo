@@ -1894,6 +1894,36 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
   <article class="admin-settings-card"><div class="admin-card-icon">♙</div><div class="admin-card-kicker">02 · SPELERS- EN TEAMBEHEER</div><h3>Nieuwe spelerslijst controleren</h3><p>Upload een CSV-bestand om de indeling lokaal te controleren. Er worden nog geen spelers of teams opgeslagen.</p><label for="adminRosterFile">Spelerslijst (CSV)</label><input id="adminRosterFile" type="file" accept=".csv,text/csv"><div class="admin-inline-status" id="adminRosterStatus" aria-live="polite">Wacht op een CSV-bestand.</div><div id="adminRosterPreview" class="admin-roster-preview" hidden></div></article>
   <article class="admin-settings-card"><div class="admin-card-icon">▤</div><div class="admin-card-kicker">03 · GEGEVENSBEHEER</div><h3>Database controleren</h3><p>Lees actuele aantallen uit de centrale database. Deze controle wijzigt of verwijdert geen gegevens.</p><button type="button" class="admin-secondary-button" id="adminCheckDatabase">Controleer database</button><div id="adminDatabaseStatus" class="admin-inline-status" aria-live="polite">Controle nog niet uitgevoerd.</div><div id="adminDatabaseCounts" class="admin-count-grid"></div><div class="admin-danger-note"><strong>Demo-/testgegevens opschonen</strong><span>De resetfunctie wordt pas beschikbaar nadat alle gekoppelde tabellen, relaties en back-upmogelijkheden zijn gecontroleerd. Er wordt nu niets verwijderd.</span></div></article>
   <article class="admin-settings-card"><div class="admin-card-icon">♧</div><div class="admin-card-kicker">04 · GEBRUIKERSBEHEER</div><h3>Gebruikers en rollen</h3><p>Overzicht van de beoogde toegangsverdeling.</p><div class="admin-role-list"><div><b>Hoofdscout</b><span>Volledig beheer en alle gegevens</span></div><div><b>Scouts</b><span>Formulieren invullen en beoordelingen bekijken</span></div><div><b>TC Selectie</b><span>Toegang volgens toegekende rol</span></div><div><b>Trainers</b><span>Alleen toegewezen spelers en ontwikkeling</span></div></div><div class="admin-inline-status">Accounts en toegangsrechten worden apart gekoppeld. De lijst hieronder bepaalt welke scoutnamen in de beoordelingsformulieren gekozen kunnen worden.</div>
+<div class="access-manager" id="adminAccessManager">
+ <h4>Gebruikersrechten instellen</h4>
+ <p class="admin-help-text">Selecteer een bestaand account, bepaal de rol en stel per onderdeel in wat de gebruiker mag doen. Nieuwe inlogaccounts moeten eerst afzonderlijk worden aangemaakt.</p>
+ <div id="adminAccessStatus" class="admin-inline-status" aria-live="polite">Gebruikers worden geladen…</div>
+ <div id="adminAccessUsers" class="access-user-list"></div>
+ <div id="adminAccessEditor" class="access-editor" hidden>
+  <div class="access-editor-heading"><strong id="adminAccessUserName">Gebruiker</strong><span id="adminAccessUserEmail"></span></div>
+  <label for="adminAccessRole">Gebruikersrol</label>
+  <select id="adminAccessRole">
+   <option value="head_scout">Hoofdscout</option><option value="scout">Scout</option><option value="selection_trainer">Selectietrainer</option><option value="coach">Kadercoach</option>
+  </select>
+  <label class="access-active"><input type="checkbox" id="adminAccessActive"> Account actief</label>
+  <div class="access-permission-grid">
+   <label><input type="checkbox" data-permission="view_dashboard"> Dashboard bekijken</label>
+   <label><input type="checkbox" data-permission="view_players"> Spelers bekijken</label>
+   <label><input type="checkbox" data-permission="view_assessments"> Beoordelingen bekijken</label>
+   <label><input type="checkbox" data-permission="create_assessments"> Scoutingformulieren invullen</label>
+   <label><input type="checkbox" data-permission="edit_own_assessments"> Eigen invoer aanpassen</label>
+   <label><input type="checkbox" data-permission="view_development"> Ontwikkeling bekijken</label>
+   <label><input type="checkbox" data-permission="edit_development"> Ontwikkelplannen aanpassen</label>
+   <label><input type="checkbox" data-permission="manage_users"> Gebruikers beheren</label>
+   <label><input type="checkbox" data-permission="manage_settings"> Instellingen beheren</label>
+  </div>
+  <label for="adminAssignedTeams">Toegewezen team-ID's (komma-gescheiden)</label>
+  <input id="adminAssignedTeams" type="text" placeholder="Team-ID's, alleen nodig voor trainers">
+  <label for="adminAssignedPlayers">Toegewezen speler-ID's (komma-gescheiden)</label>
+  <input id="adminAssignedPlayers" type="text" placeholder="Speler-ID's, alleen indien van toepassing">
+  <div class="access-editor-actions"><button type="button" class="admin-secondary-button" id="adminAccessCancel">Annuleren</button><button type="button" class="admin-primary-button" id="adminAccessSave">Rechten opslaan</button></div>
+ </div>
+</div>
 <div class="scout-directory-manager">
  <h4>Scouts toevoegen aan de keuzelijst</h4>
  <form id="adminScoutAddForm" class="scout-directory-add">
@@ -8177,6 +8207,25 @@ body[data-active-page="development"] #playerCard{display:none!important}
  playerObserver.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<style id="admin-access-manager-style">
+.access-manager{margin:14px 0;padding:14px;border:1px solid #dce5f0;border-radius:12px;background:#f7f9fc}
+.access-manager h4{margin:0 0 7px;color:#153b69;font-size:14px}
+.access-user-list{display:grid;gap:8px;margin-top:12px}
+.access-user-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;background:#fff;border:1px solid #dce5f0;border-radius:9px}
+.access-user-row strong{display:block;color:#173b67;font-size:13px}.access-user-row small{display:block;margin-top:3px;color:#6b7b90;font-size:11px}
+.access-user-row button{border:0;border-radius:7px;background:#123d70;color:#fff;padding:8px 11px;font-weight:700}
+.access-editor{display:grid;gap:9px;margin-top:13px;padding:13px;background:#fff;border:1px solid #cbd8e8;border-radius:10px}
+.access-editor[hidden]{display:none}
+.access-editor-heading{display:flex;flex-direction:column;gap:3px;color:#153b69}.access-editor-heading span{font-size:11px;color:#6b7b90}
+.access-editor>label{font-size:12px;font-weight:800;color:#29486e}
+.access-editor>select,.access-editor>input{width:100%;min-width:0;padding:10px;border:1px solid #cbd6e4;border-radius:8px;background:#fff;font:inherit}
+.access-active{display:flex;align-items:center;gap:8px}
+.access-permission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;background:#f5f8fc;border-radius:8px}
+.access-permission-grid label{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#29486e;line-height:1.35}
+.access-permission-grid input,.access-active input{accent-color:#174c85}
+.access-editor-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){.access-permission-grid{grid-template-columns:1fr}.access-user-row{align-items:flex-start}.access-editor-actions>*{flex:1}}
+</style>
 <style id="scout-directory-manager-style">
 .scout-directory-manager{margin-top:14px;padding:14px;border:1px solid #dce5f0;border-radius:12px;background:#f7f9fc}
 .scout-directory-manager h4{margin:0 0 12px;color:#153b69;font-size:14px}
@@ -8254,6 +8303,63 @@ body[data-active-page="development"] #playerCard{display:none!important}
  });
  window.addEventListener('parkyscout:authenticated',()=>setTimeout(load,150));
  if(document.body.dataset.authenticated==='true')load();
+})();
+</script>
+<script id="parkyscout-user-access-manager">
+(function(){
+ const $=id=>document.getElementById(id);
+ const root=$('adminAccessManager');if(!root)return;
+ const client=()=>window.parkyscoutSupabase;
+ const isHead=()=>document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';
+ const status=$('adminAccessStatus'),usersBox=$('adminAccessUsers'),editor=$('adminAccessEditor');
+ let profiles=[],selected=null;
+ const roles={head_scout:'Hoofdscout',scout:'Scout',selection_trainer:'Selectietrainer',coach:'Kadercoach'};
+ function say(t,bad){status.textContent=t;status.style.color=bad?'#a51e32':'';}
+ function render(){
+  usersBox.replaceChildren();
+  if(!profiles.length){usersBox.textContent='Er zijn nog geen gebruikersaccounts gekoppeld.';return;}
+  profiles.forEach(p=>{
+   const row=document.createElement('div');row.className='access-user-row';
+   const info=document.createElement('div'),name=document.createElement('strong'),meta=document.createElement('small'),button=document.createElement('button');
+   name.textContent=p.display_name||'Naam nog niet ingesteld';
+   meta.textContent=(roles[p.role]||p.role)+' · '+(p.active?'Actief':'Inactief');
+   info.append(name,meta);button.type='button';button.textContent='Rechten instellen';button.addEventListener('click',()=>openEditor(p));
+   row.append(info,button);usersBox.append(row);
+  });
+ }
+ function openEditor(p){
+  selected=p;$('adminAccessUserName').textContent=p.display_name||'Naam nog niet ingesteld';
+  $('adminAccessUserEmail').textContent='Account-ID: '+p.id;
+  $('adminAccessRole').value=p.role;$('adminAccessActive').checked=!!p.active;
+  const perms=p.permissions||{};
+  root.querySelectorAll('[data-permission]').forEach(c=>c.checked=perms[c.dataset.permission]===true);
+  $('adminAssignedTeams').value=(p.assigned_team_ids||[]).join(', ');
+  $('adminAssignedPlayers').value=(p.assigned_player_ids||[]).join(', ');
+  editor.hidden=false;editor.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+ function parseIds(v){return v.split(',').map(x=>x.trim()).filter(Boolean);}
+ $('adminAccessCancel').addEventListener('click',()=>{selected=null;editor.hidden=true;});
+ $('adminAccessSave').addEventListener('click',async()=>{
+  if(!isHead()||!selected){say('Alleen de hoofdscout kan gebruikersrechten wijzigen.',true);return;}
+  const permissions={};root.querySelectorAll('[data-permission]').forEach(c=>permissions[c.dataset.permission]=c.checked);
+  const assigned_team_ids=parseIds($('adminAssignedTeams').value),assigned_player_ids=parseIds($('adminAssignedPlayers').value);
+  const invalid=[...assigned_team_ids,...assigned_player_ids].some(x=>!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x));
+  if(invalid){say('Controleer de team- en speler-ID’s. Gebruik geldige UUID’s, gescheiden door komma’s.',true);return;}
+  const save=$('adminAccessSave');save.disabled=true;say('Rechten worden opgeslagen…');
+  const payload={role:$('adminAccessRole').value,active:$('adminAccessActive').checked,permissions,assigned_team_ids,assigned_player_ids};
+  const {error}=await client().from('profiles').update(payload).eq('id',selected.id);
+  save.disabled=false;
+  if(error){say('Opslaan mislukt: '+error.message,true);return;}
+  selected=null;editor.hidden=true;say('Gebruikersrechten opgeslagen.');await load();
+ });
+ async function load(){
+  if(!client()||!isHead())return;
+  const {data,error}=await client().from('profiles').select('id,display_name,role,active,permissions,assigned_team_ids,assigned_player_ids').order('display_name');
+  if(error){say('Gebruikers konden niet worden geladen: '+error.message,true);return;}
+  profiles=data||[];render();say(profiles.length+' account(s) gevonden. Selecteer een account om de rechten in te stellen.');
+ }
+ window.addEventListener('parkyscout:authenticated',()=>setTimeout(load,200));
+ if(isHead())load();
 })();
 </script>
 </body></html>
