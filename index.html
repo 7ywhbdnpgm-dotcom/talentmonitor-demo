@@ -5760,7 +5760,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function restore(){
   if(overviewHome&&overviewHome.parentNode&&overview&&overview.parentNode!==overviewHome.parentNode)overviewHome.parentNode.insertBefore(overview,overviewHome.nextSibling);
   if(metricHome.parentNode)metricHome.parentNode.insertBefore(metrics,metricHome.nextSibling);
-  if(historyHome.parentNode)historyHome.parentNode.insertBefore(history,historyHome.nextSibling);
+  if(document.body.dataset.activePage!=='reviews'&&historyHome.parentNode)historyHome.parentNode.insertBefore(history,historyHome.nextSibling);
   if(radarHome&&radarHome.parentNode&&radarSource&&radarSource.parentNode!==radarHome.parentNode)radarHome.parentNode.insertBefore(radarSource,radarHome.nextSibling);
   if(psCardHome&&psCardHome.parentNode&&psCardSource&&psCardSource.parentNode!==psCardHome.parentNode)psCardHome.parentNode.insertBefore(psCardSource,psCardHome.nextSibling);
   scoreMount.innerHTML='';radarMount.innerHTML='';if(psCardMount)psCardMount.innerHTML='';
