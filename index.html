@@ -3069,7 +3069,8 @@ const empty=document.getElementById('playerDetailEmpty');
       end?('Einddatum: '+date(end.toISOString())):'',
       destination?('Bestemming: '+destination):''
      ].filter(Boolean).map(escStatus).join('　 |　 ');
-     const details=compactDetails?'<p class="pc-trajectory-compact-details">'+compactDetails+'</p>':'';
+     // In het spelersdossier tonen we alleen de compacte trajectkaart; de volledige trajectgegevens staan in de Talent- en Ontwikkelmonitor.
+     const details='';
      cards.push('<article class="pc-trajectory-card '+(isStage?'is-stage':'is-development')+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">'+(isStage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong>'+details+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Werk de stage af via het aparte stage-evaluatieonderdeel.</p>':'')+'</div></article>');
     });
     plans.forEach(p=>{
