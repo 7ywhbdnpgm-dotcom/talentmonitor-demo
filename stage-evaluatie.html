@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123765"><title>Stage-evaluatie · SV Parkhout</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#142e50;font-family:Arial,Helvetica,sans-serif}.wrap{max-width:760px;margin:0 auto;padding:18px 14px 42px}.hero{background:linear-gradient(135deg,#102c55,#1c4d7e);color:#fff;border-bottom:7px solid #c9233a;border-radius:18px;padding:24px 22px;margin-bottom:18px}.brand{font-size:12px;letter-spacing:2px;font-weight:900;color:#d9e8f7}.hero h1{font-size:25px;margin:8px 0}.hero p{margin:4px 0;color:#dce8f7}.card{background:#fff;border:1px solid #d8e2ee;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 6px 20px #17365e0b}.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.meta div{background:#f1f5fa;border-radius:10px;padding:11px}.meta small{display:block;color:#637792;font-size:11px;font-weight:800;text-transform:uppercase}.meta strong{display:block;margin-top:5px;font-size:15px}.field{display:grid;gap:7px;margin:14px 0}.field label,.score label{font-weight:800;font-size:14px}.field input,.field textarea,.field select{width:100%;border:1px solid #cbd7e5;border-radius:10px;padding:12px;font:inherit;color:#142e50;background:#fff}.field textarea{min-height:90px;resize:vertical}.score{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #e6edf5}.score select{min-width:100px;padding:9px;border:1px solid #cbd7e5;border-radius:9px;background:#fff;font:inherit}.btn{width:100%;border:0;border-radius:12px;padding:15px;background:#c9233a;color:#fff;font-size:16px;font-weight:900;cursor:pointer}.btn:disabled{opacity:.55}.hint{font-size:12px;color:#667993;line-height:1.5}.status{padding:14px;border-radius:12px;margin:14px 0;display:none;line-height:1.5}.status.error{display:block;background:#fff0f0;color:#a21c2c}.status.success{display:block;background:#eaf7ef;color:#116235}.hidden{display:none!important}@media(max-width:480px){.meta{grid-template-columns:1fr 1fr}.card{padding:16px}.score{align-items:flex-start;flex-direction:column}.score select{width:100%}}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><div class="brand">SV PARKHOUT · PARKYSCOUT</div><h1>Stage-evaluatieformulier</h1><p>Terugkoppeling door de trainer</p></header>
+<div id="status" class="status"></div>
+<section id="loading" class="card">Evaluatieformulier wordt geladen…</section>
+<form id="form" class="hidden">
+<section class="card"><h2>Gegevens stage</h2><div class="meta"><div><small>Speler</small><strong id="player">—</strong></div><div><small>Traject</small><strong id="type">—</strong></div><div><small>Stage bij</small><strong id="destination">—</strong></div><div><small>Seizoen</small><strong id="season">—</strong></div><div><small>Startdatum</small><strong id="start">—</strong></div><div><small>Looptijd</small><strong id="duration">—</strong></div></div></section>
+<section class="card"><h2>1. Beoordeling door trainer</h2><p class="hint">Geef per onderdeel een beoordeling van 1 (onvoldoende) tot 4 (uitstekend).</p>
+<div class="score"><label for="technical">Technische ontwikkeling</label><select id="technical" required><option value="">Kies</option><option value="1">1 – Onvoldoende</option><option value="2">2 – Matig</option><option value="3">3 – Goed</option><option value="4">4 – Uitstekend</option></select></div>
+<div class="score"><label for="tactical">Tactisch inzicht</label><select id="tactical" required><option value="">Kies</option><option value="1">1 – Onvoldoende</option><option value="2">2 – Matig</option><option value="3">3 – Goed</option><option value="4">4 – Uitstekend</option></select></div>
+<div class="score"><label for="physical">Snelheid en fysieke ontwikkeling</label><select id="physical" required><option value="">Kies</option><option value="1">1 – Onvoldoende</option><option value="2">2 – Matig</option><option value="3">3 – Goed</option><option value="4">4 – Uitstekend</option></select></div>
+<div class="score"><label for="mentality">Mentaliteit en inzet</label><select id="mentality" required><option value="">Kies</option><option value="1">1 – Onvoldoende</option><option value="2">2 – Matig</option><option value="3">3 – Goed</option><option value="4">4 – Uitstekend</option></select></div>
+<div class="score"><label for="adaptation">Aanpassing aan het hogere team</label><select id="adaptation" required><option value="">Kies</option><option value="1">1 – Onvoldoende</option><option value="2">2 – Matig</option><option value="3">3 – Goed</option><option value="4">4 – Uitstekend</option></select></div>
+</section>
+<section class="card"><h2>2. Terugkoppeling</h2>
+<div class="field"><label for="trainerName">Naam trainer</label><input id="trainerName" maxlength="120" required></div>
+<div class="field"><label for="development">Hoe heeft de speler zich ontwikkeld?</label><textarea id="development" maxlength="3000" required placeholder="Beschrijf de ontwikkeling tijdens de stage…"></textarea></div>
+<div class="field"><label for="strengths">Wat zijn de sterke punten?</label><textarea id="strengths" maxlength="2000" placeholder="Sterke punten van de speler…"></textarea></div>
+<div class="field"><label for="developmentPoints">Welke ontwikkelpunten zijn er?</label><textarea id="developmentPoints" maxlength="2000" placeholder="Aandachtspunten en verbeteringen…"></textarea></div>
+<div class="field"><label for="recommendation">Eindadvies trainer</label><select id="recommendation" required><option value="">Kies een advies</option><option>Doorgaan met ontwikkeling</option><option>Speler kan aansluiten bij hoger team</option><option>Terug naar eigen team</option><option>Stage verlengen</option></select></div>
+</section>
+<p class="hint">Na verzending wordt de evaluatie opgeslagen bij SV Parkhout. Je ontvangt direct een bevestiging. Deze link kan één keer worden gebruikt.</p>
+<button class="btn" id="submit" type="submit">Evaluatie verzenden</button>
+</form>
+<footer class="hint" style="text-align:center;padding:22px 8px">SV Parkhout · Parkyscout · Stage-evaluatie</footer>
+</main>
+<script>
+const API="https://ssvkcsuvgipiwuttfavl.supabase.co/functions/v1/stage-evaluation";
+const KEY="sb_publishable_RLuE8soe6tOXO1O97nO5Fw_8ACwmIuf";
+const token=new URLSearchParams(location.search).get("token");
+const $=id=>document.getElementById(id);
+function show(message,kind){const el=$("status");el.className="status "+kind;el.textContent=message;}
+async function call(body){const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify(body)});const data=await res.json().catch(()=>({error:"Onverwacht antwoord van de server"}));if(!res.ok)throw new Error(data.error||"Verzoek mislukt");return data;}
+function date(v){return v?new Date(v+"T12:00:00").toLocaleDateString("nl-NL"):"—";}
+async function init(){if(!token){$("loading").textContent="Deze evaluatielink is ongeldig of onvolledig.";return;}try{const d=await call({action:"load",token});$("loading").classList.add("hidden");if(d.submitted){show("Bedankt! Deze evaluatie is al eerder verzonden. Je hoeft niets meer te doen.","success");return;}$("player").textContent=d.player_name;$("type").textContent=d.trajectory_type;$("destination").textContent=d.destination||"—";$("season").textContent=d.season;$("start").textContent=date(d.start_date);$("duration").textContent=d.duration_weeks?d.duration_weeks+" weken":"—";$("trainerName").value=d.trainer_name||"";$("form").classList.remove("hidden");}catch(e){$("loading").textContent=e.message;}}
+$("form").addEventListener("submit",async e=>{e.preventDefault();const button=$("submit");button.disabled=true;button.textContent="Bezig met verzenden…";try{const data=await call({action:"submit",token,scores:{technical:$("technical").value,tactical:$("tactical").value,physical:$("physical").value,mentality:$("mentality").value,adaptation:$("adaptation").value},submitted_by_name:$("trainerName").value,development:$("development").value,strengths:$("strengths").value,development_points:$("developmentPoints").value,recommendation:$("recommendation").value});$("form").classList.add("hidden");show(data.message||"Bedankt! Je evaluatie is verzonden naar SV Parkhout.","success");}catch(e){show(e.message,"error");button.disabled=false;button.textContent="Opnieuw proberen";}});
+init();
+</script></body></html>
