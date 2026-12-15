@@ -1407,6 +1407,19 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 .player-detail-host .pc-identity-type{flex:0 0 auto;padding:8px 11px;border-radius:9px;background:#fff;color:#123765;font-size:11px;letter-spacing:.04em;font-weight:900}
 @media(max-width:540px){.player-detail-host .pc-identity-bar{margin:10px 10px 14px;padding:13px;gap:8px}.player-detail-host .pc-identity-main strong{font-size:16px}.player-detail-host .pc-identity-main span{font-size:12px}.player-detail-host .pc-identity-type{font-size:10px;padding:7px 8px}}
 </style>
+<style id="parkyscout-mobile-detail-column-compact">
+/* Mobiele dossierkolom mag niet kunstmatig 320px hoog blijven wanneer alleen de spelerskop zichtbaar is. */
+@media(max-width:650px){
+ .lower{align-items:start!important}
+ .lower>.player-detail-host,
+ .lower.mobile-selected>.player-detail-host,
+ .mobile-detail-bundle>.player-detail-host{
+  min-height:0!important;
+  height:auto!important;
+  align-self:start!important;
+ }
+}
+</style>
 </head>
 <body>
 
