@@ -1864,12 +1864,12 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
  
  <h3>Scouting & beoordelingen</h3>
  <div class="home-tile-grid">
-  <button class="home-tile" data-home-page="forms"><span aria-hidden="true">📋</span><strong>Scoutings-<br>formulieren</strong><small>Nieuwe scouting en beoordelingen invullen</small></button>
-  <button class="home-tile home-tile-red" data-home-page="reviews"><span aria-hidden="true">📊</span><strong>Totaaloverzicht<br>beoordelingen</strong><small>Teams, spelers, keepers en staf bekijken</small></button>
-  <button class="home-tile home-tile-red" data-home-page="dashboard"><span aria-hidden="true">🖥️</span><strong>Dashboard</strong><small>KPI's, grafieken en scoutingresultaten</small></button>
-  <button class="home-tile" data-home-page="development"><span aria-hidden="true">👥</span><strong>Talentmonitor</strong><small>Persoonlijke ontwikkeling module</small></button>
+  <button class="home-tile" data-home-page="forms"><span class="home-tile-icon home-icon-forms" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M22 10h20a4 4 0 0 1 4 4v4h6a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4h6v-4a4 4 0 0 1 4-4Z" fill="white" stroke="#123f78" stroke-width="3.5"/><path d="M23 10V7h18v7H23z" fill="#dce8f5" stroke="#123f78" stroke-width="3"/><path d="m18 29 3 3 6-7m-9 17 3 3 6-7m5-9h13m-13 16h10" fill="none" stroke="#123f78" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="49" r="11" fill="#c9233a" stroke="white" stroke-width="2.5"/><path d="M49 42v14m-7-7h14" stroke="white" stroke-width="3.2" stroke-linecap="round"/></svg></span><strong>Scoutings-<br>formulieren</strong><small>Nieuwe scouting en beoordelingen invullen</small></button>
+  <button class="home-tile home-tile-red" data-home-page="reviews"><span class="home-tile-icon home-icon-overview" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="8" y="35" width="12" height="21" rx="2" fill="#123f78"/><rect x="26" y="24" width="12" height="32" rx="2" fill="#123f78"/><rect x="44" y="10" width="12" height="46" rx="2" fill="#c9233a"/></svg></span><strong>Totaaloverzicht<br>beoordelingen</strong><small>Teams, spelers, keepers en staf bekijken</small></button>
+  <button class="home-tile home-tile-red" data-home-page="dashboard"><span class="home-tile-icon home-icon-dashboard" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="6" y="8" width="52" height="38" rx="5" fill="white" stroke="#123f78" stroke-width="4"/><path d="M14 37V29h9v8m5 0V20h9v17m5 0V14h9v23" fill="#c9233a"/><path d="M25 47v6m14-6v6m-19 2h29" stroke="#123f78" stroke-width="3.5" stroke-linecap="round"/></svg></span><strong>Dashboard</strong><small>KPI's, grafieken en scoutingresultaten</small></button>
+  <button class="home-tile" data-home-page="development"><span class="home-tile-icon home-icon-talent" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="15" r="9" fill="#123f78"/><circle cx="13" cy="23" r="7" fill="#123f78"/><circle cx="51" cy="23" r="7" fill="#123f78"/><path d="M17 49V42a15 15 0 0 1 30 0v7H17Zm-14 0v-7a11 11 0 0 1 8-10 12 12 0 0 1 7 2m43 15v-7a11 11 0 0 0-8-10 12 12 0 0 0-7 2" fill="#123f78"/><circle cx="32" cy="47" r="12" fill="#c9233a" stroke="white" stroke-width="2.5"/><path d="m32 39 2.4 5 5.5.8-4 3.9.9 5.5-4.8-2.6-4.8 2.6.9-5.5-4-3.9 5.5-.8L32 39Z" fill="white"/></svg></span><strong>Talentmonitor</strong><small>Persoonlijke ontwikkeling module</small></button>
   <button class="home-tile home-stagemonitor-tile" data-home-page="talentdevelopmentmonitor">
-   <span class="home-stagemonitor-icon">⚽</span>
+   <span class="home-stagemonitor-icon" aria-hidden="true"><svg viewBox="0 0 96 96"><path d="M8 61 25 43M4 75 29 51M15 83 34 64" fill="none" stroke="#c9233a" stroke-width="6" stroke-linecap="round"/><circle cx="57" cy="46" r="34" fill="#123f78"/><path d="m57 23 10 7-4 12H51l-4-12 10-7Zm-21 17 11 2 4 12-9 8-11-8 5-14Zm42 0 5 14-11 8-9-8 4-12 11-2ZM44 68l9-8h9l9 8-5 13H49l-5-13Z" fill="#fff" stroke="#dce8f5" stroke-width="2.5" stroke-linejoin="round"/></svg></span>
    <span class="home-stagemonitor-copy"><strong>Stagemonitor</strong><small>Stages en ontwikkeling aanmaken, beheren en volgen</small></span>
    <span class="home-stagemonitor-arrow" aria-hidden="true">›</span>
   </button>
@@ -8364,6 +8364,17 @@ header.parkyscout-site-header .parkyscout-refresh{display:grid!important;visibil
  #homeScreen .home-stagemonitor-actions{gap:5px!important}
  #homeScreen .home-stagemonitor-actions>span{padding:6px 7px!important;font-size:9px!important}
  #homeScreen .home-stagemonitor-arrow{width:27px!important;height:34px!important;font-size:23px!important}
+}
+</style>
+
+
+<style id="parkyscout-reference-icons">
+#homeScreen .home-tile-icon{display:flex!important;align-items:center!important;justify-content:center!important}
+#homeScreen .home-tile-icon svg{display:block!important;width:48px!important;height:48px!important;max-width:100%!important;overflow:visible!important}
+#homeScreen .home-stagemonitor-icon{display:grid!important;place-items:center!important}
+#homeScreen .home-stagemonitor-icon svg{display:block!important;width:100%!important;height:100%!important;max-width:100%!important}
+@media(max-width:650px){
+ #homeScreen .home-tile-icon svg{width:43px!important;height:43px!important}
 }
 </style>
 
