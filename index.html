@@ -3948,16 +3948,24 @@ function applyAllFilters(){
  updateTalentKpiCounts();
 }
 document.getElementById('developmentBackToNames')?.addEventListener('click',()=>{
+ // Sluit het geopende dossier en herstel expliciet de spelersnamenlijst.
  const dossier=document.getElementById('developmentDossier');
- if(dossier)dossier.hidden=true;
+ if(dossier){dossier.hidden=true;dossier.style.removeProperty('display');}
  const metrics=document.getElementById('selectedPlayerMetrics');
  if(metrics)metrics.hidden=true;
  const card=document.getElementById('playerCard');
- if(card)card.hidden=true;
- // Gebruik dezelfde herstelroutine als de werkende knop 'Terug naar namen'.
- if(typeof backToPlayerList==='function')backToPlayerList();
+ if(card){card.hidden=true;card.style.removeProperty('display');}
+ if(typeof closeAssessmentDossier==='function')closeAssessmentDossier();
+ else if(typeof backToPlayerList==='function')backToPlayerList();
+ const lower=document.querySelector('.lower');
+ if(lower)lower.classList.remove('mobile-selected');
  const listPanel=document.querySelector('.lower>.panel:first-child');
- if(listPanel)listPanel.scrollIntoView({behavior:'smooth',block:'start'});
+ const tableWrap=listPanel?.querySelector('.tablewrap');
+ if(tableWrap){tableWrap.hidden=false;tableWrap.style.removeProperty('display');}
+ document.querySelectorAll('#rows tr').forEach(row=>row.classList.remove('selected'));
+ const namesList=document.getElementById('rows');
+ if(namesList)namesList.scrollIntoView({behavior:'smooth',block:'center'});
+ else if(tableWrap)tableWrap.scrollIntoView({behavior:'smooth',block:'start'});
 });
 function enforceTalentDevelopmentFilter(){
  if(document.body.dataset.activePage!=='development')return;
