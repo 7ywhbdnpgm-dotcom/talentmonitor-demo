@@ -1370,6 +1370,19 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 #playerCard #playerHistory .scout-assessment-history{margin-top:16px;padding:14px;border:1px solid #d9e3ef;border-radius:14px;background:#f7f9fc;overflow-x:auto}
 #playerCard #playerHistory .scout-assessment-history table{width:100%;min-width:560px}
 #playerCard #playerHistory .history-development-table-wrap{overflow-x:auto}
+</style><style id="pc-player-trajectory-status-style">
+.pc-trajectory-status{grid-column:1/-1;margin:18px 0 6px;padding:14px;border:1px solid #d8e2ef;border-radius:20px;background:linear-gradient(180deg,#f7faff,#fff)}
+.pc-trajectory-status[hidden]{display:none!important}
+.pc-trajectory-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 4px 14px}
+.pc-trajectory-head h3{margin:0;color:#12345b;font-size:21px}.pc-trajectory-head p{margin:5px 0 0;color:#52647e;font-size:14px}
+.pc-trajectory-head button{display:flex;align-items:center;gap:10px;max-width:290px;padding:12px 15px;border:0;border-radius:13px;background:#c91f36;color:#fff;font-weight:800;text-align:left;cursor:pointer}
+.pc-trajectory-head button span{font-size:25px}.pc-trajectory-items{display:grid;gap:12px}
+.pc-trajectory-card{display:flex;align-items:center;gap:14px;padding:15px;border-radius:17px;border:1px solid #d9e8dc;border-left:8px solid #0b963e;background:linear-gradient(100deg,#eff9f0,#eaf5ed);color:#11294d}
+.pc-trajectory-card.is-stage{border-color:#f0d7dc;border-left-color:#d51f35;background:linear-gradient(100deg,#fff1f2,#fcebed)}
+.pc-trajectory-icon{display:grid;place-items:center;flex:0 0 62px;height:62px;border-radius:13px;background:#078c36;color:white;font-size:28px}.pc-trajectory-card.is-stage .pc-trajectory-icon{background:#d51f35}
+.pc-trajectory-copy{display:grid;gap:4px;min-width:0}.pc-trajectory-tag{justify-self:start;padding:4px 12px;border-radius:30px;background:#078c36;color:white;font-size:11px;font-weight:900}.is-stage .pc-trajectory-tag{background:#d51f35}
+.pc-trajectory-copy strong{font-size:16px}.pc-trajectory-copy p{margin:0;color:#34465f;font-size:13px;line-height:1.45}
+@media(max-width:600px){.pc-trajectory-head{align-items:flex-start;flex-direction:column}.pc-trajectory-head button{width:100%;max-width:none;justify-content:space-between}.pc-trajectory-card{padding:12px;gap:10px}.pc-trajectory-icon{flex-basis:52px;height:52px}}
 </style></head>
 <body>
 
@@ -1863,6 +1876,10 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
     <div class="pc-report"><h4>Opmerkingen / verslag</h4><p id="pcReport">Verslag wordt zichtbaar zodra de scout dit bij de beoordeling invult.</p></div>
     <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
     <div class="pc-info pc-next"><h4>▣ Vervolgstappen</h4><p id="pcNext">Nog invullen</p></div>
+    <section class="pc-trajectory-status" id="pcTrajectoryStatus" hidden>
+      <div class="pc-trajectory-head"><div><h3>Trajectstatus</h3><p>Lopende trajecten voor deze speler</p></div><button type="button" id="pcOpenTalentMonitor">↗ Bekijk in Talent- en Ontwikkelmonitor <span>›</span></button></div>
+      <div class="pc-trajectory-items" id="pcTrajectoryItems"></div>
+    </section>
   </div>
 </section>
 
@@ -2772,6 +2789,28 @@ const empty=document.getElementById('playerDetailEmpty');
    });
   };
   renderScoutAssessments();
+  const loadPlayerTrajectoryStatus=async()=>{
+   const box=document.getElementById('pcTrajectoryStatus'),items=document.getElementById('pcTrajectoryItems');
+   if(!box||!items||!d.playerId||!window.parkyscoutSupabase){if(box)box.hidden=true;return;}
+   try{
+    const [plansResult,stagesResult]=await Promise.all([
+     window.parkyscoutSupabase.from('development_plans').select('id,season,status,created_at,archived_at').eq('player_id',d.playerId).eq('status','active').is('archived_at',null).order('created_at',{ascending:false}),
+     window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,bvo_name,start_date,duration_weeks,closed_at').eq('player_id',d.playerId).is('closed_at',null).order('start_date',{ascending:false})
+    ]);
+    if(plansResult.error)throw plansResult.error;if(stagesResult.error)throw stagesResult.error;
+    const plans=plansResult.data||[],trajectories=(stagesResult.data||[]).filter(t=>!['afgerond','afgesloten','gesloten','geannuleerd','cancelled','completed'].includes(String(t.status||'').toLowerCase()));
+    const development=[...plans.map(p=>({kind:'development',status:p.status,start:p.created_at,season:p.season,duration:null})),...trajectories.filter(t=>/ontwikkel|intern/i.test(String(t.trajectory_type||''))).map(t=>({kind:'development',status:t.status,start:t.start_date,season:t.season,duration:t.duration_weeks}))];
+    const stages=trajectories.filter(t=>/stage|bvo/i.test(String(t.trajectory_type||''))).map(t=>({kind:'stage',status:t.status,start:t.start_date,season:t.season,duration:t.duration_weeks,name:t.bvo_name}));
+    const escStatus=v=>String(v||'Actief').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const date=v=>v?new Date(v+'T12:00:00').toLocaleDateString('nl-NL'):'—';
+    const card=(kind,row)=>'<article class="pc-trajectory-card '+(kind==='stage'?'is-stage':'is-development')+'"><span class="pc-trajectory-icon">'+(kind==='stage'?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+(kind==='stage'?'STAGE BVO':'ONTWIKKELING')+'</span><strong>'+(kind==='stage'?'Stage loopt':'Ontwikkeltraject actief')+'</strong><p>Status: '+escStatus(row.status)+'　|　Start: '+date(row.start)+'　|　Looptijd: '+(row.duration?row.duration+' weken':'—')+(row.name?'　|　'+escStatus(row.name):'')+'</p></div></article>';
+    const html=[...development.map(r=>card('development',r)),...stages.map(r=>card('stage',r))];
+    items.innerHTML=html.join('');box.hidden=!html.length;
+   }catch(error){console.error('Trajectstatus speler laden mislukt:',error);box.hidden=true;}
+  };
+  loadPlayerTrajectoryStatus();
+  document.getElementById('pcOpenTalentMonitor')?.addEventListener('click',()=>{if(typeof window.showTalentPage==='function')window.showTalentPage();});
+
 
   const records=[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>d.playerId?String(r.dataset.playerId||'')===String(d.playerId):(r.dataset.name===d.name&&r.dataset.team===d.team)).sort((a,b)=>String(b.dataset.visitDate||'').localeCompare(String(a.dataset.visitDate||'')));
   const historyHead=document.querySelector('#playerHistory .history-head');if(historyHead&&!historyHead.dataset.collapseBound){historyHead.dataset.collapseBound='true';historyHead.style.cursor='pointer';historyHead.addEventListener('click',()=>document.getElementById('playerHistory')?.classList.toggle('history-collapsed'));}const seasonChoice=document.getElementById('playerHistorySeason'),ratingChoice=document.getElementById('playerHistoryRating'),ratingStatus=document.getElementById('playerHistoryRatingStatus'),saveRating=document.getElementById('savePlayerHistoryRating');
