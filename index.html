@@ -8423,4 +8423,30 @@ header.parkyscout-site-header .parkyscout-refresh{display:grid!important;visibil
 }
 </style>
 
+<script id="parkyscout-home-tile-click-recovery">
+(function(){
+ if(window.__parkyscoutHomeTileClickRecovery)return;
+ window.__parkyscoutHomeTileClickRecovery=true;
+ document.addEventListener('click',function(event){
+  const tile=event.target&&event.target.closest&&event.target.closest('[data-home-page]');
+  if(!tile)return;
+  const page=tile.dataset.homePage;
+  if(!page||typeof window.showParkyscoutPage!=='function')return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  window.showParkyscoutPage(page);
+  try{history.replaceState(null,'','#'+page);}catch(error){console.warn('Parkyscout navigatiegeschiedenis niet bijgewerkt',error);}
+ },true);
+})();
+</script>
+<style id="parkyscout-home-tile-click-recovery-style">
+#homeScreen [data-home-page]{
+ position:relative!important;
+ z-index:2!important;
+ pointer-events:auto!important;
+ cursor:pointer!important;
+ touch-action:manipulation!important;
+}
+</style>
+
 </body></html>
