@@ -2736,8 +2736,13 @@ const empty=document.getElementById('playerDetailEmpty');
   '<div class="pc-quick-summary-item"><small>ADVIES SCOUT</small><strong>'+safeSummary(d.advice||'Nog niet ingevuld')+'</strong></div>'+
   '<div class="pc-quick-summary-item"><small>TALENTSTATUS</small><strong>'+safeSummary(d.status||'Nog niet ingevuld')+'</strong></div>'+
   '<div class="pc-quick-summary-item"><small>GEMIDDELDE SCORE</small><strong>'+safeSummary(averageLabel)+'</strong></div>';
- const quickSummaryHost=document.querySelector('#playerCard .pc-bottom');
- if(quickSummaryHost&&quickSummary.parentElement!==quickSummaryHost)quickSummaryHost.insertBefore(quickSummary,quickSummaryHost.firstChild);
+ const quickSummaryHost=document.getElementById('playerCard');
+ const quickSummaryAnchor=quickSummaryHost&&quickSummaryHost.querySelector('.pc-top');
+ if(quickSummaryHost&&quickSummaryAnchor&&quickSummary.parentElement!==quickSummaryHost){
+  quickSummaryHost.insertBefore(quickSummary,quickSummaryAnchor);
+ }
+ quickSummary.hidden=false;
+ quickSummary.style.setProperty('display','grid','important');
 
  setText('pcWeapons',d.weapons);
  setText('pcAdvice',d.advice);
