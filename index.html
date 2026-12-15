@@ -3094,10 +3094,14 @@ const empty=document.getElementById('playerDetailEmpty');
      const details=fields.length?'<div class="pc-development-expanded-fields">'+fields.map(([label,value])=>'<div class="pc-development-expanded-field"><small>'+escStatus(label)+'</small><span>'+escStatus(value)+'</span></div>').join('')+'</div>':'';
      if(isStage){
       cards.push('<article class="pc-trajectory-card is-stage'+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">⚽</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong>'+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Werk de stage af via het aparte stage-evaluatieonderdeel.</p>':'')+'</div></article>');
+     }else{
+      // Compacte ontwikkelingstoewijzing: exact de samenvatting uit het gewenste dossieroverzicht.
+      const compact=compactDetails?'<p class="pc-trajectory-compact-details">'+compactDetails+'</p>':'';
+      const badge=type||'Meer uitdaging';
+      cards.push('<article class="pc-trajectory-card is-development"><span class="pc-trajectory-icon">🌱</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(badge)+'</span><strong>Ontwikkeling toegewezen</strong>'+compact+'</div></article>');
      }
     });
-    // Ontwikkelplannen worden niet in dit spelersdossier-overzicht getoond.
-    // Ze blijven beschikbaar in de aparte Talent- en Ontwikkelmonitor.
+    // Ontwikkelplan en ontwikkelpunten blijven buiten dit dossieroverzicht; alleen de compacte toewijzingskaart wordt getoond.
     if(!cards.length)cards.push('<article class="pc-trajectory-card is-empty"><span class="pc-trajectory-icon">ℹ️</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">STAGE & ONTWIKKELING</span><strong>Er is nog geen stage toegewezen</strong><p>Voor deze speler is nog geen stage of ontwikkelingstraject opgeslagen.</p></div></article>');
     items.innerHTML=cards.join('');box.hidden=false;
    }catch(error){console.error('Trajectstatus speler laden mislukt:',error);const message=String(error?.message||error||'Onbekende fout');items.innerHTML='<article class="pc-trajectory-card is-empty"><span class="pc-trajectory-icon">⚠️</span><div class="pc-trajectory-copy"><strong>Trajectstatus tijdelijk niet beschikbaar</strong><p>'+String(message).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p><p>Het scoutformulier en de beoordeling blijven gewoon beschikbaar.</p></div></article>';box.hidden=false;}
