@@ -6655,12 +6655,23 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(!psCardHome){psCardHome=document.createComment('PS Card original position');psCardSource.parentNode.insertBefore(psCardHome,psCardSource);}
    psCardMount.append(psCardSource);
   }
-  // Toon beide ontwikkelingsoverzichten direct boven de PS Card, niet meer ingeklapt in het accordionmenu.
-  if(psCardMount&&history){
-   history.hidden=false;
-   history.classList.add('history-before-pscard');
-   if(history.parentElement!==dossier||history.nextElementSibling!==psCardMount)dossier.insertBefore(history,psCardMount);
+  // Verdeel de bestaande onderdelen in drie afzonderlijke inklapvelden.
+  if(history){
+   let yearContent=history.querySelector('.parkyscout-years-content');
+   if(!yearContent){
+    yearContent=document.createElement('div');yearContent.className='parkyscout-years-content';
+    ['.history-head','.history-development-tile','.history-development-modal','.history-development-table-wrap'].forEach(selector=>{const node=history.querySelector(selector);if(node)yearContent.append(node);});
+   }
+   let scoutContent=history.querySelector('.parkyscout-scout-content');
+   if(!scoutContent){
+    scoutContent=document.createElement('div');scoutContent.className='parkyscout-scout-content';
+    const node=history.querySelector('.scout-assessment-history');if(node)scoutContent.append(node);
+   }
+   history.hidden=true;
+   if(yearContent.childElementCount)addAccordion('Ontwikkeling door de jaren heen',yearContent,'history');
+   if(scoutContent.childElementCount)addAccordion('Ingevulde beoordeling scout',scoutContent,'scout-history');
   }
+  if(psCardMount)addAccordion('PS Card',psCardMount,'ps-card');
   const inclusion=document.getElementById('developmentInclusionControl');
   if(inclusion)addAccordion('Deelname Talentmonitor',inclusion);
   const advice=dossier.querySelector('#devHeadAdvice')?.parentElement;
@@ -8078,6 +8089,17 @@ body[data-active-page="development"] #playerCard{display:none!important}
 @media(max-width:650px){#devRadarMount .pc-radar-block{padding:10px}#devRadarMount .radar-mobile-controls>div{grid-template-columns:minmax(0,1fr) 48px 42px 42px!important;gap:6px!important}}
 </style>
 
+<style id="parkyscout-three-development-accordions">
+#devAccordionList details.dev-accordion{margin:12px 0;border:1px solid #d6e0ed;border-left:5px solid #c9233a;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 3px 10px rgba(16,47,92,.06)}
+#devAccordionList details.dev-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:14px 16px;background:linear-gradient(110deg,#102f5c,#174b82);color:#fff;font-size:16px;font-weight:900;cursor:pointer;list-style:none}
+#devAccordionList details.dev-accordion>summary::-webkit-details-marker{display:none}
+#devAccordionList details.dev-accordion>summary:after{content:'＋';display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#fff;color:#102f5c;font-size:20px;font-weight:900}
+#devAccordionList details.dev-accordion[open]>summary:after{content:'−'}
+#devAccordionList details.dev-accordion>*:not(summary){margin:14px}
+#devAccordionList #devPsCardMount{margin:14px!important}
+#devAccordionList .history-development-table-wrap,#devAccordionList .scout-assessment-history{margin:0!important}
+@media(max-width:650px){#devAccordionList details.dev-accordion>summary{font-size:14px;min-height:54px;padding:12px}}
+</style>
 <style id="parkyscout-development-pscard-compact">
 #devPsCardMount .pc-shield-column{padding:14px!important;border-radius:16px!important;background:#071a36!important}
 #devPsCardMount .pc-shield-column .pc-kicker{display:block!important;text-align:center}
