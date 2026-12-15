@@ -2848,15 +2848,15 @@ const empty=document.getElementById('playerDetailEmpty');
    const box=document.getElementById('pcTrajectoryStatus'),items=document.getElementById('pcTrajectoryItems');
    if(!box||!items||!d.playerId||!window.parkyscoutSupabase){if(box)box.hidden=true;return;}
    try{
-    const [plansResult,stagesResult,selectionResult]=await Promise.all([
+    const [plansResult,stagesResult,selectionResult,teamsResult]=await Promise.all([
      window.parkyscoutSupabase.from('development_plans').select('id,season,status,created_at,archived_at').eq('player_id',d.playerId).eq('status','active').is('archived_at',null).order('created_at',{ascending:false}),
-     window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,bvo_name,start_date,duration_weeks,closed_at').eq('player_id',d.playerId).is('closed_at',null).order('start_date',{ascending:false}),
-     window.parkyscoutSupabase.from('talent_development_selection').select('included').eq('player_id',d.playerId).maybeSingle()
+     window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,bvo_name,target_team_id,current_team_id,start_date,duration_weeks,closed_at').eq('player_id',d.playerId).is('closed_at',null).order('start_date',{ascending:false}),
+     window.parkyscoutSupabase.from('talent_development_selection').select('included').eq('player_id',d.playerId).maybeSingle(),
+     window.parkyscoutSupabase.from('teams').select('id,name')
     ]);
-    if(plansResult.error)throw plansResult.error;if(stagesResult.error)throw stagesResult.error;if(selectionResult.error)throw selectionResult.error;
+    if(plansResult.error)throw plansResult.error;if(stagesResult.error)throw stagesResult.error;if(selectionResult.error)throw selectionResult.error;if(teamsResult.error)throw teamsResult.error;
     const plans=plansResult.data||[],trajectories=(stagesResult.data||[]).filter(t=>!['afgerond','afgesloten','gesloten','geannuleerd','cancelled','completed'].includes(String(t.status||'').toLowerCase()));
-    /* Een ontwikkelplan kan als concept worden opgeslagen. Het telt pas als toegewezen traject
-       wanneer de hoofdscout de speler expliciet heeft opgenomen in Ontwikkeling en Talentmonitor. */
+    const teamNames=new Map((teamsResult.data||[]).map(team=>[String(team.id),team.name]));
     const developmentAssigned=selectionResult.data?.included===true;
     const planIds=developmentAssigned?plans.map(p=>p.id).filter(Boolean):[];
     let plansWithContent=new Set();
@@ -2866,13 +2866,19 @@ const empty=document.getElementById('playerDetailEmpty');
      plansWithContent=new Set((pointsResult.data||[]).map(point=>point.plan_id));
     }
     const isBvoStage=t=>/bvo/i.test(String(t.trajectory_type||''))||(/stage/i.test(String(t.trajectory_type||''))&&Boolean(t.bvo_name));
-    const isDevelopment=t=>!isBvoStage(t)&&(/ontwikkel|intern|uitdag/i.test(String(t.trajectory_type||''))||/ontwikkeling/i.test(String(t.status||'')));
+    const isHigherTeamStage=t=>String(t.trajectory_type||'').trim().toLowerCase()==='stage hoger team';
+    const isDevelopment=t=>!isBvoStage(t)&&!isHigherTeamStage(t)&&(/ontwikkel|intern|uitdag/i.test(String(t.trajectory_type||''))||/ontwikkeling/i.test(String(t.status||'')));
     const development=[...plans.filter(p=>plansWithContent.has(p.id)).map(p=>({kind:'development',status:p.status,start:p.created_at,season:p.season,duration:null})),...trajectories.filter(isDevelopment).map(t=>({kind:'development',status:t.status,start:t.start_date,season:t.season,duration:t.duration_weeks}))];
-    const stages=trajectories.filter(isBvoStage).map(t=>({kind:'stage',status:t.status,start:t.start_date,season:t.season,duration:t.duration_weeks,name:t.bvo_name}));
+    const stages=trajectories.filter(t=>isBvoStage(t)||isHigherTeamStage(t)).map(t=>({kind:isHigherTeamStage(t)?'higher-team-stage':'stage',status:t.status,start:t.start_date,season:t.season,duration:t.duration_weeks,name:isHigherTeamStage(t)?(teamNames.get(String(t.target_team_id))||'Hoger team'):t.bvo_name}));
     const escStatus=v=>String(v||'Actief').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const date=v=>v?new Date(String(v).slice(0,10)+'T12:00:00').toLocaleDateString('nl-NL'):'—';
-    const card=(kind,row)=>'<article class="pc-trajectory-card '+(kind==='stage'?'is-stage':'is-development')+'"><span class="pc-trajectory-icon">'+(kind==='stage'?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+(kind==='stage'?'STAGE BVO':'ONTWIKKELING')+'</span><strong>'+(kind==='stage'?'Stage loopt':'Ontwikkeltraject actief')+'</strong><p>Status: '+escStatus(row.status)+'　|　Start: '+date(row.start)+'　|　Looptijd: '+(row.duration?row.duration+' weken':'—')+(row.name?'　|　'+escStatus(row.name):'')+'</p></div></article>';
-    const html=[...development.map(r=>card('development',r)),...stages.map(r=>card('stage',r))];
+    const card=(kind,row)=>{
+     const higher=kind==='higher-team-stage',stage=kind==='stage'||higher;
+     const tag=higher?'STAGE HOGER TEAM':stage?'STAGE BVO':'ONTWIKKELING';
+     const heading=higher?'Stage hoger team':stage?'Stage loopt':'Ontwikkeltraject actief';
+     return '<article class="pc-trajectory-card '+(stage?'is-stage':'is-development')+'"><span class="pc-trajectory-icon">'+(stage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+tag+'</span><strong>'+heading+'</strong><p>Status: '+escStatus(row.status)+'　|　Start: '+date(row.start)+'　|　Looptijd: '+(row.duration?row.duration+' weken':'—')+(row.name?'　|　'+escStatus(row.name):'')+'</p></div></article>';
+    };
+    const html=[...development.map(r=>card('development',r)),...stages.map(r=>card(r.kind,r))];
     if(!html.length)html.push('<article class="pc-trajectory-card is-empty"><span class="pc-trajectory-icon">ℹ️</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">ONTWIKKELING & STAGE</span><strong>Ontwikkeling nog niet toegewezen</strong><p>Voor deze speler is nog geen ontwikkelingstraject toegewezen of stage gestart.</p></div></article>');
     items.innerHTML=html.join('');box.hidden=false;
    }catch(error){console.error('Trajectstatus speler laden mislukt:',error);box.hidden=true;}
