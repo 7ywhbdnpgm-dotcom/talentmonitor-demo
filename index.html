@@ -1778,6 +1778,25 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
  .home-stagemonitor-icon{width:50px;height:50px;font-size:29px!important}
  .home-stagemonitor-actions>span{font-size:9px;padding:6px}
 }
+
+/* Professionele Parkhout-accenten: alleen een korte kleurstrook links, geen omlijning rondom. */
+.home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile{
+ position:relative!important;overflow:hidden!important;border:1px solid #d8e1eb!important;
+ border-radius:17px!important;box-shadow:0 5px 15px rgba(10,45,91,.08)!important;
+}
+.home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:before{
+ content:"";position:absolute;left:0;top:18px;bottom:18px;width:6px;border-radius:0 5px 5px 0;background:#164779;
+}
+.home-screen>.home-tile-grid:not(.home-tile-grid-three)> .home-tile:nth-child(2):before,
+.home-screen>.home-tile-grid:not(.home-tile-grid-three)> .home-tile:nth-child(3):before{background:#c5223b}
+.home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile:before{top:22px;bottom:22px;background:#164779}
+.home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile{padding-left:22px!important}
+.home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile{padding-left:22px!important}
+@media(max-width:650px){
+ .home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:before{top:16px;bottom:16px;width:5px}
+ .home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile{padding-left:19px!important}
+ .home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile{padding-left:15px!important}
+}
 </style>
 
 
