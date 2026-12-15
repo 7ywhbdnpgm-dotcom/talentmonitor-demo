@@ -1399,6 +1399,14 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 #playerCard .pc-quick-summary-item strong{display:block;color:#fff;font-size:16px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}
 @media(max-width:650px){#playerCard .pc-quick-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}#playerCard .pc-quick-summary-item{padding:9px}#playerCard .pc-quick-summary-item strong{font-size:14px}}
 </style>
+<style id="parkyscout-simple-identity-bar">
+.player-detail-host .pc-identity-bar{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:12px 18px 16px;padding:15px 17px;border-radius:13px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #c9233a;color:#fff;box-sizing:border-box}
+.player-detail-host .pc-identity-main{display:flex;flex-direction:column;gap:5px;min-width:0}
+.player-detail-host .pc-identity-main strong{font-size:18px;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
+.player-detail-host .pc-identity-main span{font-size:13px;color:#e1ebf8;font-weight:700}
+.player-detail-host .pc-identity-type{flex:0 0 auto;padding:8px 11px;border-radius:9px;background:#fff;color:#123765;font-size:11px;letter-spacing:.04em;font-weight:900}
+@media(max-width:540px){.player-detail-host .pc-identity-bar{margin:10px 10px 14px;padding:13px;gap:8px}.player-detail-host .pc-identity-main strong{font-size:16px}.player-detail-host .pc-identity-main span{font-size:12px}.player-detail-host .pc-identity-type{font-size:10px;padding:7px 8px}}
+</style>
 </head>
 <body>
 
@@ -2725,24 +2733,23 @@ const empty=document.getElementById('playerDetailEmpty');
  if(position) position.textContent=d.position||'Nog invullen';
  const setText=(id,value,fallback='Nog invullen')=>{const el=document.getElementById(id);if(el)el.textContent=value||fallback;};
  setText('pcStatus',d.status);
- // Compacte blauwe samenvatting in het voormalige witte vlak boven Trajectstatus.
- const quickSummary=document.getElementById('pcQuickSummary')||document.createElement('section');
- quickSummary.id='pcQuickSummary';
- quickSummary.className='pc-quick-summary';
- const safeSummary=value=>String(value??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
- const averageSummary=Number.parseFloat(String(d.average??'').replace(',','.'));
- const averageLabel=Number.isFinite(averageSummary)?averageSummary.toFixed(2).replace('.',',')+' / 4':'Nog niet ingevuld';
- quickSummary.innerHTML='<div class="pc-quick-summary-item"><small>TEAM</small><strong>'+safeSummary(d.team||'Nog niet ingevuld')+'</strong></div>'+
-  '<div class="pc-quick-summary-item"><small>ADVIES SCOUT</small><strong>'+safeSummary(d.advice||'Nog niet ingevuld')+'</strong></div>'+
-  '<div class="pc-quick-summary-item"><small>TALENTSTATUS</small><strong>'+safeSummary(d.status||'Nog niet ingevuld')+'</strong></div>'+
-  '<div class="pc-quick-summary-item"><small>GEMIDDELDE SCORE</small><strong>'+safeSummary(averageLabel)+'</strong></div>';
- const quickSummaryHost=document.getElementById('playerCard');
- const quickSummaryAnchor=quickSummaryHost&&quickSummaryHost.querySelector('.pc-top');
- if(quickSummaryHost&&quickSummaryAnchor&&quickSummary.parentElement!==quickSummaryHost){
-  quickSummaryHost.insertBefore(quickSummary,quickSummaryAnchor);
+ // Eenvoudige blauwe identiteitsbalk: naam, team en type beoordeling.
+ const identityHost=document.querySelector('.player-detail-host');
+ if(identityHost){
+  let identityBar=document.getElementById('pcIdentityBar');
+  if(!identityBar){
+   identityBar=document.createElement('section');
+   identityBar.id='pcIdentityBar';
+   identityBar.className='pc-identity-bar';
+   const panelHead=identityHost.querySelector(':scope > .panelhead');
+   if(panelHead)panelHead.insertAdjacentElement('afterend',identityBar);
+   else identityHost.insertBefore(identityBar,identityHost.firstChild);
+  }
+  const safeIdentity=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const typeLabel=d.type==='Keeper'?'KEEPER':d.type==='Team'?'TEAMBEORDELING':d.type==='Staf'?'STAF':'SPELER';
+  identityBar.innerHTML='<div class="pc-identity-main"><strong>'+safeIdentity(d.name||'Naam onbekend')+'</strong><span>TEAM · '+safeIdentity(d.team||'Niet ingevuld')+'</span></div><b class="pc-identity-type">'+typeLabel+'</b>';
+  identityBar.hidden=false;
  }
- quickSummary.hidden=false;
- quickSummary.style.setProperty('display','grid','important');
 
  setText('pcWeapons',d.weapons);
  setText('pcAdvice',d.advice);
