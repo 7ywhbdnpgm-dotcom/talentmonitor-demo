@@ -6937,7 +6937,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    fillTeams();if(!$('performanceTeamFilter').value)$('performanceTeamFilter').value=teams[0]?.id||'';if(head())await loadAssignments();await loadPlayers();note(teams.length+' selectieteams beschikbaar · '+season());
   }catch(e){console.error(e);note('Laden mislukt: '+(e.message||'controleer verbinding en toegangsrechten.'))}
  }
- function fillTeams(){let o=teams.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');$('performanceTeamFilter').innerHTML='<option value="">Selecteer team</option>'+o;$('performanceAssignTeam').innerHTML=o}
+ function fillTeams(){const picker=$('performanceTeamFilter'),selected=picker?.value||'';let o=teams.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');if(picker){picker.innerHTML='<option value="">Selecteer team</option>'+o;if(teams.some(t=>String(t.id)===String(selected)))picker.value=selected;}$('performanceAssignTeam').innerHTML=o}
  async function loadAssignments(){let a=await c().from('team_trainer_assignments').select('id,team_id,user_id,season').eq('season',season());if(a.error)throw a.error;assignments=a.data||[];let names=Object.fromEntries(profiles.map(p=>[p.id,p.display_name||'Trainer']));$('performanceAssignments').innerHTML=assignments.map(a=>'<div class="performance-notice">'+esc(teamName(a.team_id))+' · '+esc(names[a.user_id]||'Trainer')+'</div>').join('')||'<div class="performance-empty">Nog geen trainers gekoppeld.</div>'}
  async function loadPlayers(){let id=$('performanceTeamFilter').value;players=[];assessments=[];if(!id){render();return}
   let a=await Promise.all([c().from('players').select('id,full_name,team_id,position,season,active,performance_status').eq('team_id',id).eq('season',season()).eq('active',true).is('archived_at',null).order('full_name'),c().from('trainer_performance_assessments').select('*').eq('team_id',id).eq('season',season()).order('created_at',{ascending:false})]);
@@ -8375,6 +8375,45 @@ header.parkyscout-site-header .parkyscout-refresh{display:grid!important;visibil
 #homeScreen .home-stagemonitor-icon svg{display:block!important;width:100%!important;height:100%!important;max-width:100%!important}
 @media(max-width:650px){
  #homeScreen .home-tile-icon svg{width:43px!important;height:43px!important}
+}
+</style>
+
+
+<style id="parkyscout-dec15-ui-stability">
+/* Terug naar de bestaande Parkyscout-bovenbalk; verversknop blijft zichtbaar en klikbaar. */
+.parkyscout-site-header{display:block!important;position:relative!important;z-index:30!important}
+.parkyscout-accountbar{display:flex!important;visibility:visible!important;pointer-events:auto!important}
+#homeRefreshButton{display:inline-flex!important;visibility:visible!important;pointer-events:auto!important}
+/* Geen decoratieve blauwe hoekvlakken of driehoekjes op de starttegels. */
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)::before,
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)::after{content:none!important;display:none!important}
+/* Meer herkenbare Parkhout-kleur, zonder de indeling of tegelinhoud te veranderen. */
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile){
+ position:relative!important;isolation:isolate!important;
+ border:1.5px solid #d5dfed!important;border-left:5px solid #174b83!important;
+ background:linear-gradient(110deg,#f2f6fc 0%,#fff 72%)!important;
+ box-shadow:0 3px 10px rgba(8,38,83,.09)!important;
+}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile.home-tile-red:not(.home-stagemonitor-tile){
+ border-left-color:#c9233a!important;
+ background:linear-gradient(110deg,#fff1f2 0%,#fff 72%)!important;
+}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>span:first-child{
+ border-right:1px solid #d5dfed!important;
+}
+#homeScreen>.home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile{
+ border:1.5px solid #d5dfed!important;
+ background:linear-gradient(110deg,#edf4fc 0%,#fff 72%)!important;
+}
+/* Teamkeuze Performance altijd boven de omliggende filters en volledig bedienbaar. */
+#performancePage #performanceTeamSelectPanel{
+ position:relative!important;z-index:25!important;isolation:isolate!important;
+ display:block!important;visibility:visible!important;pointer-events:auto!important;
+}
+#performancePage #performanceTeamFilter{
+ position:relative!important;z-index:26!important;display:block!important;
+ visibility:visible!important;pointer-events:auto!important;cursor:pointer!important;
+ touch-action:manipulation!important;
 }
 </style>
 
