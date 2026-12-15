@@ -1893,7 +1893,18 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
   <article class="admin-settings-card admin-season-card"><div class="admin-card-icon">▣</div><div class="admin-card-kicker">01 · SEIZOENSBEHEER</div><h3>Nieuw seizoen voorbereiden</h3><p>Maak de voorbereiding voor 2027–2028 klaar. Het huidige seizoen blijft actief totdat jij de definitieve start bevestigt.</p><label for="adminTargetSeason">Nieuw seizoen</label><select id="adminTargetSeason"><option value="2027-2028" selected>2027–2028</option><option value="2028-2029">2028–2029</option></select><button type="button" class="admin-primary-button" id="adminPrepareSeason">Voorbereiding starten</button><div class="admin-inline-status" id="adminSeasonStatus" aria-live="polite">Nog niet gestart.</div><ul class="admin-checklist"><li>Nieuw seizoen aanmaken</li><li>Teamindeling importeren en controleren</li><li>Spelers controleren en koppelen</li><li>Gegevensreset beoordelen</li><li>Seizoen pas na akkoord activeren</li></ul></article>
   <article class="admin-settings-card"><div class="admin-card-icon">♙</div><div class="admin-card-kicker">02 · SPELERS- EN TEAMBEHEER</div><h3>Nieuwe spelerslijst controleren</h3><p>Upload een CSV-bestand om de indeling lokaal te controleren. Er worden nog geen spelers of teams opgeslagen.</p><label for="adminRosterFile">Spelerslijst (CSV)</label><input id="adminRosterFile" type="file" accept=".csv,text/csv"><div class="admin-inline-status" id="adminRosterStatus" aria-live="polite">Wacht op een CSV-bestand.</div><div id="adminRosterPreview" class="admin-roster-preview" hidden></div></article>
   <article class="admin-settings-card"><div class="admin-card-icon">▤</div><div class="admin-card-kicker">03 · GEGEVENSBEHEER</div><h3>Database controleren</h3><p>Lees actuele aantallen uit de centrale database. Deze controle wijzigt of verwijdert geen gegevens.</p><button type="button" class="admin-secondary-button" id="adminCheckDatabase">Controleer database</button><div id="adminDatabaseStatus" class="admin-inline-status" aria-live="polite">Controle nog niet uitgevoerd.</div><div id="adminDatabaseCounts" class="admin-count-grid"></div><div class="admin-danger-note"><strong>Demo-/testgegevens opschonen</strong><span>De resetfunctie wordt pas beschikbaar nadat alle gekoppelde tabellen, relaties en back-upmogelijkheden zijn gecontroleerd. Er wordt nu niets verwijderd.</span></div></article>
-  <article class="admin-settings-card"><div class="admin-card-icon">♧</div><div class="admin-card-kicker">04 · GEBRUIKERSBEHEER</div><h3>Gebruikers en rollen</h3><p>Overzicht van de beoogde toegangsverdeling.</p><div class="admin-role-list"><div><b>Hoofdscout</b><span>Volledig beheer en alle gegevens</span></div><div><b>Scouts</b><span>Formulieren invullen en beoordelingen bekijken</span></div><div><b>TC Selectie</b><span>Toegang volgens toegekende rol</span></div><div><b>Trainers</b><span>Alleen toegewezen spelers en ontwikkeling</span></div></div><div class="admin-inline-status">Wijzigen van accounts en rollen is nog niet gekoppeld aan een beheeractie.</div></article>
+  <article class="admin-settings-card"><div class="admin-card-icon">♧</div><div class="admin-card-kicker">04 · GEBRUIKERSBEHEER</div><h3>Gebruikers en rollen</h3><p>Overzicht van de beoogde toegangsverdeling.</p><div class="admin-role-list"><div><b>Hoofdscout</b><span>Volledig beheer en alle gegevens</span></div><div><b>Scouts</b><span>Formulieren invullen en beoordelingen bekijken</span></div><div><b>TC Selectie</b><span>Toegang volgens toegekende rol</span></div><div><b>Trainers</b><span>Alleen toegewezen spelers en ontwikkeling</span></div></div><div class="admin-inline-status">Accounts en toegangsrechten worden apart gekoppeld. De lijst hieronder bepaalt welke scoutnamen in de beoordelingsformulieren gekozen kunnen worden.</div>
+<div class="scout-directory-manager">
+ <h4>Scouts toevoegen aan de keuzelijst</h4>
+ <form id="adminScoutAddForm" class="scout-directory-add">
+  <label for="adminScoutName">Naam scout</label>
+  <input id="adminScoutName" name="display_name" type="text" maxlength="100" required placeholder="Voor- en achternaam">
+  <button type="submit" class="admin-primary-button">Scout toevoegen</button>
+ </form>
+ <div id="adminScoutDirectoryStatus" class="admin-inline-status" aria-live="polite">Scouts worden geladen na inloggen.</div>
+ <div id="adminScoutDirectoryList" class="scout-directory-list"></div>
+ <p class="admin-help-text">Een scoutnaam toevoegen maakt nog geen gebruikersaccount aan. De naam wordt wel direct beschikbaar in de scoutkeuze bij speler-, keeper-, team- en stafbeoordelingen. De accountrol en inloggegevens stel je later afzonderlijk in.</p>
+</div></article>
  </div>
  <div class="admin-history-card"><h3>Seizoenshistorie</h3><p>Het huidige seizoen 2026–2027 blijft behouden. Historische seizoenen worden hier getoond zodra ze centraal zijn afgesloten.</p><div class="admin-inline-status">Nog geen seizoenen afgesloten via deze beheeromgeving.</div></div>
 </section>
@@ -2125,7 +2136,7 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
    <label>Team<select name="team" id="stafAssessmentTeam" required><option value="">Selecteer team</option></select></label>
    <label>Naam staflid / trainer<input name="staffName" required placeholder="Naam staflid of trainer"></label>
    <label>Datum bezoek<input type="date" name="visitDate" required></label>
-   <label>Naam scout<input name="scout" required placeholder="Naam scout"></label>
+   <label>Scout<select name="scout" class="scout-directory-select" required><option value="">Scouts laden…</option></select></label>
   </div>
   <div class="team-assessment-fields staf-assessment-fields">
    <h4>HOUDING, GEDRAG EN COACHING – SV PARKHOUT</h4>
@@ -2156,7 +2167,7 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
   <div class="entry-grid">
    <label>Team<select name="team" id="teamAssessmentTeam" required><option value="">Selecteer team</option></select></label>
    <label>Datum bezoek<input type="date" name="visitDate" required></label>
-   <label>Naam scout<input name="scout" required placeholder="Naam scout"></label>
+   <label>Scout<select name="scout" class="scout-directory-select" required><option value="">Scouts laden…</option></select></label>
    <label>Type beoordeling<select name="assessment" id="teamAssessmentType" required><option value="">Selecteer beoordeling</option><option>Teambeoordeling</option><option>Herbeoordeling</option><option>Team opnieuw bekeken</option><option>Vervolgbezoek</option></select></label>
    <div class="team-assessment-fields">
     <h4>TEAM BEOORDELING – SV PARKHOUT</h4>
@@ -2190,7 +2201,7 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
    
 
    <label>Positie<select name="position" required><option value="">Selecteer positie</option><option value="Keeper">Keeper</option><option value="Verdediging">Verdediging</option><option value="Middenveld">Middenveld</option><option value="Aanvaller">Aanvaller</option><option value="Meerdere posities">Meerdere posities</option><option value="RB">RB</option><option value="LB">LB</option><option value="Wingback">Wingback</option><option value="CV">CV</option><option value="LM">LM</option><option value="CM">CM</option><option value="RM">RM</option><option value="VM">VM</option><option value="AM">AM</option><option value="LV">LV</option><option value="Spits">Spits</option><option value="RV">RV</option></select></label>
-   <label>Naam scout<input name="scout" required placeholder="Naam scout"></label>
+   <label>Scout<select name="scout" class="scout-directory-select" required><option value="">Scouts laden…</option></select></label>
   </div>
   <h4>Beoordeling per kwaliteit (1–4)</h4><div class="score-legend"><span class="score-key score-key-4">4 · Uitstekend</span><span class="score-key score-key-3">3 · Zeer goed</span><span class="score-key score-key-2">2 · Op niveau</span><span class="score-key score-key-1">1 · Onder niveau</span></div><div class="entry-grid scores-entry"><label>Tactisch<select name="tactisch" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label><label>Techniek<select name="techniek" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label><label>Snelheid<select name="snelheid" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label><label>Fysiek<select name="fysiek" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label><label>Mentaliteit<select name="mentaliteit" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label></div>
   
@@ -2213,7 +2224,7 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
 <label>Naam keeper<input name="name" required placeholder="Naam keeper"></label>
 <label>Datum scouting<input type="date" name="visitDate" required></label>
 <label>Team<select name="team" required><option value="">Selecteer team</option><option>O19-1</option><option>O19-2</option><option>O19-3</option><option>O19-4</option><option>O17-1</option><option>O17-2</option><option>O17-3</option><option>O17-4</option><option>O16-1</option><option>O16-2</option><option>O16-3</option><option>O16-4</option><option>O15-1</option><option>O15-2</option><option>O15-3</option><option>O15-4</option><option>O15-5</option><option>O15-6</option><option>O14-1</option><option>O14-2</option><option>O14-3</option><option>O14-4</option><option>O14-5</option><option>O14-6</option><option>O13-1</option><option>O13-2</option><option>O13-3</option><option>O13-4</option><option>O12-1</option><option>O12-2</option><option>O12-3</option><option>O12-4</option><option>O12-5</option><option>O12-6</option><option>O12-7</option><option>O11-1</option><option>O11-2</option><option>O11-3</option><option>O11-4</option><option>O11-5</option><option>O11-6</option><option>O11-7</option><option>O10-1</option><option>O10-2</option><option>O10-3</option><option>O10-4</option><option>O10-5</option><option>O10-6</option><option>O10-7</option><option>O10-8</option><option>O10-9</option><option>O9-1</option><option>O9-2</option><option>O9-3</option><option>O9-4</option><option>O9-5</option><option>O9-6</option><option>O9-7</option><option>O9-8</option><option>M20-1</option><option>M20-2</option><option>M17-1</option><option>M17-2</option><option>M15-1</option><option>M15-2</option><option>M13-1</option><option>M13-2</option><option>M12-1</option><option>M12-2</option><option>M11-1</option></select></label>
-<label>Naam scout<input name="scout" required placeholder="Naam scout"></label></div>
+<label>Scout<select name="scout" class="scout-directory-select" required><option value="">Scouts laden…</option></select></label></div>
 <h4>Beoordeling algemene kwaliteiten (1–4)</h4>
 <div class="score-legend"><span class="score-key score-key-4">4 · Uitstekend</span><span class="score-key score-key-3">3 · Zeer goed</span><span class="score-key score-key-2">2 · Op niveau</span><span class="score-key score-key-1">1 · Onder niveau</span></div>
 <div class="entry-grid scores-entry"><label>Tactisch<select name="tactisch" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label><label>Techniek<select name="techniek" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label><label>Snelheid<select name="snelheid" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label><label>Fysiek<select name="fysiek" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label><label>Mentaliteit<select name="mentaliteit" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label></div>
@@ -8164,6 +8175,85 @@ body[data-active-page="development"] #playerCard{display:none!important}
  pageObserver.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
  const playerObserver=new MutationObserver(later);
  playerObserver.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style id="scout-directory-manager-style">
+.scout-directory-manager{margin-top:14px;padding:14px;border:1px solid #dce5f0;border-radius:12px;background:#f7f9fc}
+.scout-directory-manager h4{margin:0 0 12px;color:#153b69;font-size:14px}
+.scout-directory-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.scout-directory-add label{grid-column:1/-1;font-size:12px;font-weight:800;color:#29486e}
+.scout-directory-add input{min-width:0;width:100%;padding:10px;border:1px solid #cbd6e4;border-radius:8px;font:inherit;background:#fff}
+.scout-directory-add .admin-primary-button{margin:0;white-space:nowrap}
+.scout-directory-list{display:grid;gap:7px;margin-top:12px}
+.scout-directory-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;background:#fff;border:1px solid #e0e7f0;border-radius:8px;font-size:13px}
+.scout-directory-row strong{color:#193b65}
+.scout-directory-row button{border:1px solid #cbd6e4;border-radius:7px;padding:6px 9px;background:#f2f5f9;color:#29486e;font-weight:700;cursor:pointer}
+.scout-directory-row button[data-action="deactivate"]{color:#a51e32}
+.scout-directory-row button[data-action="activate"]{color:#187346}
+.scout-directory-manager .admin-help-text{margin:12px 0 0;color:#62738a;font-size:11px;line-height:1.5}
+@media(max-width:520px){.scout-directory-add{grid-template-columns:1fr}.scout-directory-add label{grid-column:auto}.scout-directory-add .admin-primary-button{width:100%}}
+</style>
+<script id="parkyscout-scout-directory">
+(function(){
+ const form=document.getElementById('adminScoutAddForm');
+ const nameInput=document.getElementById('adminScoutName');
+ const list=document.getElementById('adminScoutDirectoryList');
+ const status=document.getElementById('adminScoutDirectoryStatus');
+ if(!form||!list||!status)return;
+ let scouts=[];
+ const client=()=>window.parkyscoutSupabase;
+ const isHead=()=>document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';
+ function setStatus(message,error){status.textContent=message;status.style.color=error?'#a51e32':'';}
+ function fillScoutChoices(){
+  document.querySelectorAll('.scout-directory-select').forEach(select=>{
+   const current=select.value;
+   select.replaceChildren();
+   const first=document.createElement('option');first.value='';first.textContent=scouts.some(x=>x.active)?'Selecteer scout':'Nog geen actieve scouts';select.appendChild(first);
+   scouts.filter(x=>x.active).forEach(scout=>{const option=document.createElement('option');option.value=scout.display_name;option.textContent=scout.display_name;select.appendChild(option);});
+   if(current&&scouts.some(x=>x.active&&x.display_name===current))select.value=current;
+   select.disabled=!scouts.some(x=>x.active);
+  });
+ }
+ function render(){
+  list.replaceChildren();
+  if(!scouts.length){const p=document.createElement('p');p.className='admin-inline-status';p.textContent='Er zijn nog geen scouts toegevoegd.';list.appendChild(p);}
+  scouts.forEach(scout=>{
+   const row=document.createElement('div');row.className='scout-directory-row';
+   const label=document.createElement('strong');label.textContent=scout.display_name+(scout.active?'':' · Inactief');row.appendChild(label);
+   if(isHead()){
+    const button=document.createElement('button');button.type='button';button.dataset.action=scout.active?'deactivate':'activate';button.textContent=scout.active?'Deactiveren':'Activeren';button.addEventListener('click',()=>setActive(scout.id,!scout.active));row.appendChild(button);
+   }
+   list.appendChild(row);
+  });
+  fillScoutChoices();
+ }
+ async function load(){
+  if(!client()||document.body.dataset.authenticated!=='true')return;
+  const {data,error}=await client().from('scout_directory').select('id,display_name,active').order('display_name');
+  if(error){setStatus('Scoutlijst kon niet worden geladen: '+error.message,true);return;}
+  scouts=data||[];render();setStatus(scouts.length+' scout(s) in de centrale keuzelijst.');
+ }
+ async function setActive(id,active){
+  if(!isHead())return;
+  const {error}=await client().from('scout_directory').update({active}).eq('id',id);
+  if(error){setStatus('Wijzigen mislukt: '+error.message,true);return;}
+  await load();
+ }
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!isHead()){setStatus('Alleen de hoofdscout kan scouts beheren.',true);return;}
+  const display_name=nameInput.value.trim();
+  if(!display_name)return;
+  const duplicate=scouts.some(x=>x.display_name.toLocaleLowerCase('nl-NL')===display_name.toLocaleLowerCase('nl-NL'));
+  if(duplicate){setStatus('Deze scout staat al in de lijst.',true);return;}
+  const submit=form.querySelector('button[type="submit"]');submit.disabled=true;
+  const {error}=await client().from('scout_directory').insert({display_name,active:true,created_by:(await client().auth.getUser()).data.user?.id||null});
+  submit.disabled=false;
+  if(error){setStatus('Toevoegen mislukt: '+error.message,true);return;}
+  nameInput.value='';await load();setStatus(display_name+' is toegevoegd aan de scoutkeuzelijst.');
+ });
+ window.addEventListener('parkyscout:authenticated',()=>setTimeout(load,150));
+ if(document.body.dataset.authenticated==='true')load();
 })();
 </script>
 </body></html>
