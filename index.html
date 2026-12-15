@@ -6994,7 +6994,7 @@ body[data-active-page="development"] #playerCard{display:none!important}
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const ageOf=t=>{const n=parseInt(String(t||'').replace(/\D/g,''),10);return !n?'':n<=12?'Onderbouw':n<=15?'Middenbouw':'Bovenbouw'};
  const teamName=id=>state.teams.find(t=>t.id===id)?.name||'—';
- const statusOf=a=>String(a?.talent_status||a?.scores?.talent_status||'').trim();
+ const statusOf=a=>{const v=String(a?.talent_status||a?.scores?.talent_status||'').trim();const n=v.toLocaleUpperCase('nl-NL');return n==='POTENTIE'?'POTENTIEEL':n==='OP NIVEAU'?'OP NIVEAU':n==='ONDER NIVEAU'?'ONDER NIVEAU':n;};
  const scoreOf=a=>{const x=a?.scores||{};const v=Number(x.average??a?.average);return Number.isFinite(v)?v:null};
  const newest=(list)=>[...list].sort((a,b)=>String(b.created_at||b.visit_date||'').localeCompare(String(a.created_at||a.visit_date||'')))[0]||null;
  function aggregate(){
@@ -7059,7 +7059,7 @@ body[data-active-page="development"] #playerCard{display:none!important}
    const [pr,tr,as,teams]=await Promise.all([
     db.from('players').select('id,full_name,position,team_id,current_team_id,season,active,archived_at').eq('active',true).is('archived_at',null).order('full_name'),
     db.from('talent_development_trajectories').select('*').order('updated_at',{ascending:false}),
-    db.from('assessments').select('id,player_id,season,scores,talent_status,player_name,team_name,position,created_at,visit_date,assessment_type,archived_at').eq('assessment_type','player').is('archived_at',null).order('created_at',{ascending:false}),
+    db.from('assessments').select('id,player_id,scout_id,season,scores,talent_status,player_name,team_name,position,created_at,visit_date,assessment_type,archived_at').eq('assessment_type','player').is('archived_at',null).order('created_at',{ascending:false}),
     db.from('teams').select('id,name,age_category,season').order('name')
    ]);
    if(as.error)throw new Error('Spelerbeoordelingen ophalen mislukt: '+as.error.message);
@@ -7071,6 +7071,13 @@ body[data-active-page="development"] #playerCard{display:none!important}
    state.trajectories=tr.data||[];
    state.assessments=as.data||[];
    state.teams=teams.data||[];
+   // Toon uitsluitend spelers met een spelerbeoordeling die door de ingelogde hoofdscout is vastgelegd.
+   // De players-tabel heeft geen created_by-kolom; scout_id op de gekoppelde beoordeling is de controleerbare herkomst.
+   const headScoutId=document.body.dataset.authUserId||'';
+   state.assessments=state.assessments.filter(a=>a.assessment_type==='player'&&a.scout_id===headScoutId&&a.player_id);
+   const ownPlayerIds=new Set(state.assessments.map(a=>a.player_id));
+   state.players=state.players.filter(p=>ownPlayerIds.has(p.id));
+   state.trajectories=state.trajectories.filter(t=>ownPlayerIds.has(t.player_id));
    // Vul spelers die al wel in beoordelingen staan maar niet in de actieve spelerslijst
    // aan als leesbare dossierregels. Er wordt niets naar de database geschreven.
    const knownIds=new Set(state.players.map(p=>p.id));
