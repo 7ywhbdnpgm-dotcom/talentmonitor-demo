@@ -1357,7 +1357,13 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #de
 .history-delete-confirm[hidden]{display:none!important}.history-delete-confirm{position:fixed;inset:0;z-index:13000;display:flex;align-items:center;justify-content:center;padding:18px}.history-delete-backdrop{position:absolute;inset:0;background:#071b36aa}.history-delete-dialog{position:relative;width:min(420px,100%);padding:22px;border-radius:17px;background:#fff;box-shadow:0 20px 70px #0005;color:#12345b}.history-delete-dialog h3{margin:0 0 9px}.history-delete-dialog p{line-height:1.45}.history-delete-dialog small{display:block;color:#b42336}.history-delete-dialog>div:last-child{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.history-delete-dialog button{border:0;border-radius:9px;padding:11px 14px;font-weight:800;cursor:pointer}.history-delete-dialog [data-cancel-delete-history]{background:#edf2f8;color:#12345b}.history-delete-dialog #confirmDeletePlayerHistory{background:#c9233a;color:white}
 .scout-assessment-history{margin:28px 0 16px;padding:16px;border:1px solid #dbe4ef;border-radius:14px;background:#f8fafc}.scout-assessment-history h4{margin:0 0 4px;color:#12345b}.scout-assessment-history p{margin:0 0 12px;color:#64748b;font-size:12px}
 @media(max-width:600px){.scout-assessment-history{margin-top:32px}.history-delete-dialog{padding:18px}}
-</style></head>
+</style><style id="review-list-collapse-complete-style">
+body[data-active-page="reviews"] .lower.review-list-collapsed .panel.player-detail-host,
+body[data-active-page="reviews"] .lower.review-list-collapsed .mobile-detail-bundle,
+body[data-active-page="reviews"] .lower.review-list-collapsed .potential-talent-sticky-banner{display:none!important}
+body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child .tablewrap{display:none!important}
+</style>
+</head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -3722,7 +3728,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   }
   const reviewTable=document.querySelector('.lower .tablewrap');
   const reviewToggle=document.getElementById('toggleReviewList');
-  if(reviewTable&&page==='reviews'){reviewTable.classList.add('review-list-collapsed');if(reviewToggle){reviewToggle.textContent='Toon volledige lijst';reviewToggle.setAttribute('aria-expanded','false');}}
+  const reviewSection=document.querySelector('.lower');
+  if(reviewTable&&page==='reviews'){reviewTable.classList.add('review-list-collapsed');reviewSection?.classList.add('review-list-collapsed');if(reviewToggle){reviewToggle.textContent='Toon volledige lijst';reviewToggle.setAttribute('aria-expanded','false');}}
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
   set(homeScreen,page==='home');set(homeBackBar,page!=='home');const allPlayersPage=document.getElementById('allPlayersPage');if(allPlayersPage){allPlayersPage.hidden=page!=='allplayers';allPlayersPage.style.display=page==='allplayers'?'block':'none';}const performancePage=document.getElementById('performancePage');if(performancePage){performancePage.hidden=page!=='performance';performancePage.style.display=page==='performance'?'block':'none';}const tdmPage=document.getElementById('talentDevelopmentMonitorPage');if(tdmPage)tdmPage.hidden=page!=='talentdevelopmentmonitor';set(tdmPage,page==='talentdevelopmentmonitor');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
@@ -3741,7 +3748,9 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  const reviewToggle=document.getElementById('toggleReviewList');
  reviewToggle?.addEventListener('click',()=>{
   const table=document.querySelector('.lower .tablewrap');if(!table)return;
+  const section=document.querySelector('.lower');
   const collapsed=table.classList.toggle('review-list-collapsed');
+  section?.classList.toggle('review-list-collapsed',collapsed);
   reviewToggle.textContent=collapsed?'Toon volledige lijst':'Klap lijst in';
   reviewToggle.setAttribute('aria-expanded',String(!collapsed));
  });
