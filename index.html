@@ -1628,6 +1628,30 @@ body[data-active-page="reviews"] .potential-talent-sticky-banner strong{
  body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead .review-head-actions{width:100%;justify-content:space-between!important}
 }
 </style>
+<style id="parkyscout-equal-form-tiles">
+/* Formuliertegels: identieke hoogte en vaste knoppositie */
+.modules{align-items:stretch!important;grid-auto-rows:1fr!important}
+.modules>.module{
+ display:grid!important;
+ grid-template-columns:42px minmax(0,1fr)!important;
+ grid-template-rows:minmax(76px,1fr) 44px!important;
+ align-items:center!important;align-content:stretch!important;
+ gap:12px!important;min-width:0!important;min-height:188px!important;
+ height:100%!important;box-sizing:border-box!important;padding:15px!important;
+}
+.modules>.module>.ico{grid-column:1;grid-row:1;align-self:start!important}
+.modules>.module>div:not(.ico){grid-column:2;grid-row:1;min-width:0!important;align-self:start!important;padding-top:3px}
+.modules>.module h4{font-size:clamp(16px,2vw,20px)!important;line-height:1.25!important;overflow-wrap:anywhere}
+.modules>.module p{font-size:clamp(12px,1.5vw,14px)!important;line-height:1.4!important;overflow-wrap:anywhere}
+.modules>.module>button{grid-column:1/-1!important;grid-row:2!important;width:100%!important;min-height:44px!important;margin:0!important;align-self:end!important;box-sizing:border-box!important}
+@media(max-width:540px){
+ .modules{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;grid-auto-rows:1fr!important;gap:12px!important}
+ .modules>.module{min-height:205px!important;padding:12px!important;grid-template-columns:42px minmax(0,1fr)!important;grid-template-rows:minmax(100px,1fr) 44px!important;gap:9px!important}
+ .modules>.module>.ico{width:42px!important;height:42px!important}
+ .modules>.module h4{font-size:16px!important}
+ .modules>.module p{font-size:12px!important}
+}
+</style>
 </head>
 <body>
 
