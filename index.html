@@ -687,6 +687,9 @@ body[data-active-page="development"] .development-dossier .dev-pdf{background:#c
 /* Verberg de geselecteerde naamregel zolang het spelersdossier open is, op mobiel én desktop.
    De rij en alle data blijven bestaan en worden weer zichtbaar bij terugkeer naar de namenlijst. */
 body:has(#developmentDossier:not([hidden])) .lower #rows tr.selected{display:none!important}
+</style><style id="parkhout-hide-duplicate-player-card">
+/* Verberg de compacte spelerskaart zolang het grote ontwikkelingsdossier openstaat. */
+body:has(#developmentDossier:not([hidden])) #playerCard{display:none!important}
 </style><style id="parkhout-totaloverview-detail-layout">
 /* Zelfde SV Parkhout-dossieruitstraling in Totaaloverzicht beoordelingen */
 body[data-active-page="reviews"] .player-detail-host{border:1px solid #dce5f0!important;border-top:5px solid #c9233a!important;border-radius:18px!important;overflow:hidden}
@@ -2983,7 +2986,7 @@ function showDetail(row){
  const dev=document.getElementById('developmentDossier');
  if(dev){dev.hidden=document.body.dataset.activePage!=='development';
   const put=(id,value,fallback='Nog niet ingevuld')=>{const el=document.getElementById(id);if(el)el.textContent=value||fallback;};
-  put('devPlayerName',d.name);put('devPlayerMeta',[d.team,d.position].filter(Boolean).join(' · '));put('devScoutAdvice',d.advice,'Nog geen advies');
+  put('devPlayerName',d.name);put('devPlayerMeta',[d.team,d.position,d.type||'Speler'].filter(Boolean).join(' · '));put('devScoutAdvice',d.advice,'Nog geen advies');
   dev.dataset.playerId=d.playerId||'';dev.dataset.season=d.season||'';dev.dataset.playerType=d.type||'Speler';
   if(document.body.dataset.activePage==='development'){dev.hidden=false;dev.style.setProperty('display','block','important');}
   // Keeperbeoordelingen zijn nog niet via de spelers-RPC aan een spelerrecord gekoppeld.
