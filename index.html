@@ -1966,7 +1966,7 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
  <div class="sub-head"><div><h3>Alle scoutingformulieren</h3><p>Iedere inzending krijgt een eigen formuliernummer en een afzonderlijke regel.</p></div><div class="sub-count" id="submissionCount">0 formulieren</div></div>
  <div class="shared-filter-note">Deze lijst gebruikt dezelfde filters bovenaan het dashboard. Pas daar leeftijdscategorie, team, onderdeel, scout of zoekterm aan.</div>
  <div class="sub-table-wrap"><table><thead><tr><th>Formuliernummer</th><th>Datum</th><th>Categorie</th><th>Team</th><th>Speler / onderwerp</th><th>Scout</th><th>Score scout</th><th>Status</th></tr></thead><tbody id="submissionRows"></tbody></table></div>
- <div class="sub-detail" id="submissionDetail"><h4>Inzending openen</h4><p id="submissionDetailText"></p><p><strong>Let op:</strong> dit is een voorbeeldweergave. In de definitieve app opent hier het volledige ingevulde formulier.</p></div>
+ <div class="sub-detail" id="submissionDetail"><h4>Inzending openen</h4><p id="submissionDetailText"></p><button type="button" id="openSubmissionSummary" hidden style="display:none;width:100%;margin:16px 0 4px;padding:18px 20px;border:0;border-radius:18px;background:#1455a3;color:#fff;font-size:clamp(17px,4.2vw,24px);font-weight:850;line-height:1.25;cursor:pointer;box-shadow:0 10px 24px rgba(20,85,163,.16)">Bekijk volledig ingevuld beoordelingsformulier</button></div>
  
 </section>
 </details>
@@ -2000,6 +2000,64 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
  <div id="allPlayersDetail" class="all-players-detail" hidden></div>
  <p class="all-players-footnote">Dit overzicht bundelt bestaande gegevens. Het maakt geen nieuwe spelers of beoordelingen aan en wijzigt niets in de andere onderdelen.</p>
 </section>
+
+<script id="parkyscout-submission-summary">
+(function(){
+ const body=document.getElementById('submissionRows');
+ const button=document.getElementById('openSubmissionSummary');
+ const detail=document.getElementById('submissionDetail');
+ if(!body||!button||!detail)return;
+ const escapeHtml=value=>String(value===null||value===undefined||value===''?'—':Array.isArray(value)?value.join(' · '):typeof value==='object'?JSON.stringify(value,null,2):value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const labels={player_name:'Naam speler',team_name:'Team',position:'Positie',visit_date:'Datum scouting',season:'Seizoen',scout_name:'Scout',assessment_type:'Soort beoordeling',scores:'Scores',weapons:'Wapens / sterke punten',scout_advice:'Advies scout',head_scout_advice:'Advies hoofdscout',talent_status:'Talentstatus',notes:'Opmerkingen / verslag',football_quality:'Voetbalkwaliteit',team_balance:'Team in balans',game_intelligence:'Spelinzicht',notable_player:'Opvallende speler',overall_score:'Eindscore',staff_name:'Naam staflid',attitude:'Houding',positive_coaching:'Positief coachen',player_interaction:'Omgang met spelers',tc_follow_up:'Vervolg TC',follow_up_status:'Opvolgstatus'};
+ const niceLabel=key=>labels[key]||key.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+ const showModal=(row,record)=>{
+  const old=document.getElementById('incomingSubmissionSummaryModal');if(old)old.remove();
+  const overlay=document.createElement('div');overlay.id='incomingSubmissionSummaryModal';
+  overlay.style.cssText='position:fixed;inset:0;z-index:100250;background:rgba(4,18,40,.78);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';
+  const dialog=document.createElement('div');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Samenvatting volledig ingevuld formulier');
+  dialog.style.cssText='width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 80px #0006;color:#17365f;padding:18px;box-sizing:border-box';
+  const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='float:right;padding:9px 14px;border:0;border-radius:9px;background:#e8eef6;color:#17365f;font-weight:800;cursor:pointer';close.addEventListener('click',()=>overlay.remove());
+  const title=document.createElement('h3');title.textContent='Samenvatting ingekomen formulier';title.style.cssText='margin:2px 0 5px;color:#123b70;font-size:21px;padding-right:80px';
+  const subject=record.player_name||record.staff_name||record.team_name||row.dataset.name||'Ingekomen formulier';
+  const subtitle=document.createElement('p');subtitle.textContent=subject+' · '+(record.team_name||row.dataset.team||'')+' · '+(record.season||row.dataset.season||'')+' · '+(record.visit_date||row.dataset.visitDate||'');subtitle.style.cssText='margin:0 0 16px;color:#64748b;font-size:13px';
+  const content=document.createElement('div');content.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px';
+  const addField=(label,value)=>{const card=document.createElement('div');card.style.cssText='padding:11px 12px;border:1px solid #dbe4ef;border-radius:10px;background:#f7f9fc;min-width:0';const small=document.createElement('small');small.textContent=label;small.style.cssText='display:block;color:#64748b;font-size:11px;font-weight:800;text-transform:uppercase;margin-bottom:4px';const strong=document.createElement('strong');strong.textContent=escapeHtml(value);strong.style.cssText='display:block;color:#17365f;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere';card.append(small,strong);content.appendChild(card);};
+  const skip=new Set(['id','player_id','team_id','scout_id','created_at','updated_at','archived_at','archived_by','created_by','updated_by','token_hash']);
+  Object.entries(record).forEach(([key,value])=>{
+   if(skip.has(key)||value===null||value===undefined||value==='')return;
+   if(key==='scores'&&typeof value==='object'&&!Array.isArray(value)){
+    Object.entries(value).forEach(([scoreKey,scoreValue])=>{if(scoreValue!==null&&scoreValue!==undefined&&scoreValue!=='')addField(niceLabel(scoreKey),scoreValue);});
+   }else addField(niceLabel(key),value);
+  });
+  const foot=document.createElement('p');foot.textContent='Alleen-lezen samenvatting van de ingekomen inzending. De toewijzing aan Ontwikkeling of een stage heeft hier geen invloed op.';foot.style.cssText='margin:16px 0 0;color:#64748b;font-size:12px;line-height:1.45';
+  dialog.append(close,title,subtitle,content,foot);overlay.appendChild(dialog);overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});
+  const escListener=event=>{if(event.key==='Escape'&&overlay.isConnected){overlay.remove();document.removeEventListener('keydown',escListener);}};document.addEventListener('keydown',escListener);
+  document.body.appendChild(overlay);
+ };
+ let selected=null;
+ body.addEventListener('click',event=>{
+  const row=event.target.closest('tr');if(!row||row.classList.contains('empty-result'))return;
+  selected=row;
+  button.hidden=false;button.style.display='block';
+ });
+ button.addEventListener('click',async()=>{
+  if(!selected)return;
+  if(!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){alert('Log in om het volledige ingekomen formulier op te halen.');return;}
+  const type=selected.dataset.type||'Speler';
+  const table=type==='Team'?'team_assessments':type==='Staf'?'staff_assessments':'assessments';
+  const id=selected.dataset.databaseId;
+  if(!id){alert('Deze inzending heeft nog geen centraal database-ID en kan daarom niet veilig volledig worden opgehaald.');return;}
+  button.disabled=true;button.textContent='Formulier ophalen…';
+  try{
+   let query=window.parkyscoutSupabase.from(table).select('*').eq('id',id);
+   if(table==='assessments')query=query.eq('assessment_type',type==='Keeper'?'keeper':'player');
+   const {data,error}=await query.single();if(error)throw error;if(!data)throw new Error('De ingekomen inzending is niet gevonden.');
+   showModal(selected,data);
+  }catch(error){console.error('Ingekomen formulier ophalen mislukt:',error);alert('Het formulier kon niet worden opgehaald. '+(error.message||'Controleer de databaseverbinding en rechten.'));}
+  finally{button.disabled=false;button.textContent='Bekijk volledig ingevuld beoordelingsformulier';}
+ });
+})();
+</script>
 </main>
 <nav class="bottom app-nav"><a href="#start" data-page="home"><b>⌂</b>Start</a><a href="#scoutformulieren" data-page="forms"><b>＋</b>Scoutformulieren</a><a href="#dashboard" data-page="dashboard"><b>▦</b>Dashboard</a><a href="#beoordelingen" data-page="reviews"><b>◎</b>Beoordelingen</a><a href="#talentontwikkeling" data-page="development"><b>◉</b>Talentontwikkeling</a><a href="#talentherkenning" data-page="talentrecognition"><b>✧</b>Talentherkenning</a></nav>
 <script>
@@ -3597,7 +3655,7 @@ function createStaffSubmissionRow(data){
  if(duplicate)return;
  const formId=data.formId||('ST-'+String(Date.now()).slice(-6));
  const dateText=date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—';
- const tr=document.createElement('tr');Object.assign(tr.dataset,{type:'Staf',team:data.team||'',scout:data.scout||'',name:data.staffName||'Teamstaf',visitDate:date,season:data.season||'2026-2027',score:'—',status,search:[formId,data.staffName,data.team,data.scout,'staf',status].join(' ').toLowerCase()});
+ const tr=document.createElement('tr');Object.assign(tr.dataset,{databaseId:data.databaseId||'',type:'Staf',team:data.team||'',scout:data.scout||'',name:data.staffName||'Teamstaf',visitDate:date,season:data.season||'2026-2027',score:'—',status,search:[formId,data.staffName,data.team,data.scout,'staf',status].join(' ').toLowerCase()});
  tr.innerHTML='<td class="form-id"></td><td></td><td><span class="type-chip">Staf</span></td><td></td><td></td><td></td><td>—</td><td><span class="pill"></span></td>';
  tr.cells[0].textContent=formId;tr.cells[1].textContent=dateText;tr.cells[3].textContent=data.team||'—';tr.cells[4].textContent=data.staffName||'Teamstaf';tr.cells[5].textContent=data.scout||'—';
  const pill=tr.querySelector('.pill');pill.textContent=status;pill.className='pill '+(status==='Positief'?'staff-positive':'staff-negative');body.prepend(tr);
@@ -3673,7 +3731,7 @@ function addKeeperSubmissionRow(data){
  if(existing)return;
  const dateText=data.visitDate?new Date(data.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
  const formId='KP-'+String(Date.now()).slice(-6);
- const tr=document.createElement('tr');Object.assign(tr.dataset,{type:'Keeper',team:data.team||'',scout:data.scout||'',name:data.name||'',visitDate:data.visitDate||'',season:data.season||'',score:data.final||'—',average:data.average||'',search:[formId,data.name,data.team,data.scout,'keeper'].join(' ').toLowerCase()});
+ const tr=document.createElement('tr');Object.assign(tr.dataset,{databaseId:data.databaseId||'',type:'Keeper',team:data.team||'',scout:data.scout||'',name:data.name||'',visitDate:data.visitDate||'',season:data.season||'',score:data.final||'—',average:data.average||'',search:[formId,data.name,data.team,data.scout,'keeper'].join(' ').toLowerCase()});
  tr.innerHTML='<td class="form-id"></td><td></td><td><span class="type-chip">Keeper</span></td><td></td><td></td><td></td><td></td><td><span class="pill talent">Ingediend</span></td>';
  tr.cells[0].textContent=formId;tr.cells[1].textContent=dateText;tr.cells[3].textContent=data.team||'—';tr.cells[4].textContent=data.name||'Onbekende keeper';tr.cells[5].textContent=data.scout||'—';tr.cells[6].textContent=(data.final||'—')+' / 4';
  tr.addEventListener('click',()=>{body.querySelectorAll('tr').forEach(r=>r.classList.remove('selected'));tr.classList.add('selected');document.getElementById('submissionDetail').classList.add('open');document.getElementById('submissionDetailText').textContent='Keeperbeoordeling · '+(data.name||'')+' · Team '+(data.team||'')+' · '+dateText+' · Scout: '+(data.scout||'')+' · Score scout: '+(data.final||'—')+'/4 · Gemiddelde keeperkwaliteiten: '+(data.average||'—')+'/4';});
@@ -4232,7 +4290,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
  function dateLabel(value){if(!value)return'—';const p=value.split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:value;}
  function addSubmissionRow(item){
   if(!tbody.querySelector('[data-team-entry-id="'+item.id+'"]')){
-   const dateObj=new Date(item.visitDate+'T12:00:00');const seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1;const season=seasonStart+'-'+(seasonStart+1);const tr=document.createElement('tr');tr.dataset.visitDate=item.visitDate;tr.dataset.season=season;tr.dataset.type='Team';tr.dataset.team=item.team;tr.dataset.scout=item.scout;tr.dataset.name=item.team+' · '+item.assessment;tr.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();tr.dataset.teamEntryId=item.id;
+   const dateObj=new Date(item.visitDate+'T12:00:00');const seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1;const season=seasonStart+'-'+(seasonStart+1);const tr=document.createElement('tr');tr.dataset.visitDate=item.visitDate;tr.dataset.season=season;tr.dataset.type='Team';tr.dataset.team=item.team;tr.dataset.scout=item.scout;tr.dataset.name=item.team+' · '+item.assessment;tr.dataset.search=(item.id+' '+item.team+' '+item.scout+' '+item.assessment).toLowerCase();tr.dataset.teamEntryId=item.id;if(item.databaseId)tr.dataset.databaseId=item.databaseId;
    const cells=[item.id,dateLabel(item.visitDate),'Team',item.team,item.team+' · '+item.assessment,item.scout,'—','Ingediend'];
    cells.forEach((value,index)=>{const td=document.createElement('td');td.textContent=value;if(index===0)td.className='form-id';if(index===2){td.textContent='';const chip=document.createElement('span');chip.className='type-chip';chip.textContent='Team';td.appendChild(chip);}if(index===7){td.textContent='';const pill=document.createElement('span');pill.className='pill talent';pill.textContent='Ingediend';td.appendChild(pill);}tr.appendChild(td);});
    tbody.prepend(tr);
@@ -5521,7 +5579,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     // Altijd beide overzichten aanvullen. addSubmissionRow voorkomt zelf
     // dubbele regels afzonderlijk in de inzendhistorie en de hoofdbeoordelingen.
     const scout=r.scout_name||names[r.scout_id]||'Scout';
-    const item={id:r.id,team:r.team_name,visitDate:r.visit_date,createdAt:r.created_at||r.visit_date,scout,assessment:r.assessment_type,
+    const item={id:r.id,databaseId:r.id,team:r.team_name,visitDate:r.visit_date,createdAt:r.created_at||r.visit_date,scout,assessment:r.assessment_type,
      footballQuality:r.football_quality||'',teamBalance:r.team_balance||'',
      gameIntelligence:r.game_intelligence||'',notablePlayer:r.notable_player||'',
      overallScore:r.overall_score==null?'':String(r.overall_score),
