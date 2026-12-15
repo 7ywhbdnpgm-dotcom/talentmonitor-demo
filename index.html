@@ -1449,15 +1449,13 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 .pc-development-point span{font-size:13px;line-height:1.4;color:#263e5d}
 .pc-development-empty{padding:8px 10px;border-radius:9px;background:#fff8e8;color:#805600!important}
 </style><style id="pc-full-trajectory-details">
-.pc-trajectory-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
-.pc-trajectory-detail,.pc-evaluation-field{display:grid;gap:3px;padding:8px 10px;border:1px solid #d6e2ef;border-radius:9px;background:rgba(255,255,255,.72);min-width:0}
-.pc-trajectory-detail strong,.pc-evaluation-field strong{font-size:11px;color:#60758f;text-transform:uppercase}
-.pc-trajectory-detail span,.pc-evaluation-field span{font-size:13px;line-height:1.4;color:#243d5c;overflow-wrap:anywhere;white-space:pre-wrap}
+.pc-trajectory-compact-details{margin:2px 0 0;color:#34465f;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .pc-evaluation-results{display:grid;gap:7px;margin-top:10px;padding:11px;border-radius:11px;background:#f2f7fc}
 .pc-evaluation-results>strong{font-size:14px;color:#123765;margin-bottom:2px}
 .pc-evaluation-request{margin-top:10px;padding-top:8px;border-top:1px solid #d9e3ed}
-.pc-evaluation-field{background:#fff}
-@media(max-width:520px){.pc-trajectory-details{grid-template-columns:1fr}}
+.pc-evaluation-field{display:grid;gap:3px;padding:8px 10px;border:1px solid #d6e2ef;border-radius:9px;background:#fff;min-width:0}
+.pc-evaluation-field strong{font-size:11px;color:#60758f;text-transform:uppercase}
+.pc-evaluation-field span{font-size:13px;line-height:1.4;color:#243d5c;overflow-wrap:anywhere;white-space:pre-wrap}
 </style></head>
 <body>
 
@@ -3046,7 +3044,14 @@ const empty=document.getElementById('playerDetailEmpty');
      const end=endDate(t),expired=isStage&&end&&end.getTime()<=today.getTime()&&!t.closed_at&&!/evaluatie ontvangen|stage afgerond|definitief|doorgestroomd|terug naar eigen team/i.test(String(t.status||''));
      const heading=isStage?(type==='BVO-traject'?'BVO-traject toegewezen':'Stage hoger team toegewezen'):'Ontwikkeling toegewezen';
      const fields=[['Seizoen',t.season],['Huidig team',teamNames.get(String(t.current_team_id))],['Bestemming / stageteam',destination],['BVO-naam',t.bvo_name],['Status',t.status||'Toegewezen'],['Startdatum',date(t.start_date)],['Duur',t.duration_weeks?t.duration_weeks+' weken':'—'],['Einddatum',end?date(end.toISOString()):'—'],['Opmerkingen / evaluatie',t.evaluation]].filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='');
-     const details='<div class="pc-trajectory-details">'+fields.map(([label,value])=>'<div class="pc-trajectory-detail"><strong>'+escStatus(label)+'</strong><span>'+escStatus(value)+'</span></div>').join('')+'</div>';
+     const compactDetails=[
+      t.status?('Status: '+t.status):'',
+      t.start_date?('Start: '+date(t.start_date)):'',
+      t.duration_weeks?('Looptijd: '+t.duration_weeks+' weken'):'',
+      end?('Einddatum: '+date(end.toISOString())):'',
+      destination?('Bestemming: '+destination):''
+     ].filter(Boolean).map(escStatus).join('　 |　 ');
+     const details=compactDetails?'<p class="pc-trajectory-compact-details">'+compactDetails+'</p>':'';
      cards.push('<article class="pc-trajectory-card '+(isStage?'is-stage':'is-development')+(expired?' is-expired':'')+'"><span class="pc-trajectory-icon">'+(isStage?'⚽':'🌱')+'</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(type||'TRAJECT')+'</span><strong>'+heading+'</strong>'+details+(expired?'<p class="pc-trajectory-feedback-warning">De stageperiode is verstreken. Werk de stage af via het aparte stage-evaluatieonderdeel.</p>':'')+'</div></article>');
     });
     plans.forEach(p=>{
