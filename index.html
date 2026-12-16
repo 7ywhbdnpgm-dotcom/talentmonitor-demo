@@ -2654,6 +2654,16 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
 <nav class="bottom app-nav"><a href="#start" data-page="home"><b>⌂</b>Start</a><a href="#scoutformulieren" data-page="forms"><b>＋</b>Scoutformulieren</a><a href="#dashboard" data-page="dashboard"><b>▦</b>Dashboard</a><a href="#beoordelingen" data-page="reviews"><b>◎</b>Beoordelingen</a><a href="#talentontwikkeling" data-page="development"><b>◉</b>Talentontwikkeling</a><a href="#talentherkenning" data-page="talentrecognition"><b>✧</b>Talentherkenning</a></nav>
 <script>
 
+// Globale scoreweergave: moet beschikbaar zijn voor alle detail- en dashboardfuncties.
+var scoreMeterMarkup = window.scoreMeterMarkup = function(value,compact=false){
+ const n=parseFloat(String(value??'').replace(',','.'));
+ if(value===null||value===undefined||value===''||!Number.isFinite(n))return '<span class="score-meter-empty">—</span>';
+ const pct=Math.max(0,Math.min(100,n/4*100));
+ const color=pct>=70?'#16803d':pct>=40?'#e58a16':'#c9233a';
+ const number=n.toFixed(1).replace('.',',');
+ return '<span class="score-meter '+(compact?'score-meter-compact':'')+'"><span class="score-meter-top"><strong>'+number+' <small>/ 4,0</small></strong><b style="color:'+color+'">'+Math.round(pct)+'%</b></span><span class="score-meter-track"><i style="width:'+pct+'%;background:'+color+'"></i></span></span>';
+};
+
 /* Desktopweergave handmatig omschakelen naar de compacte telefoonindeling */
 (function(){
  const button=document.getElementById('layoutToggle');
