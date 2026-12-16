@@ -4790,15 +4790,74 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  adminCheck?.addEventListener('click',async()=>{if(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout'||!window.parkyscoutSupabase)return;const status=document.getElementById('adminDatabaseStatus'),host=document.getElementById('adminDatabaseCounts');adminCheck.disabled=true;status.textContent='Centrale database wordt gecontroleerd…';host.replaceChildren();const db=window.parkyscoutSupabase;const tables=[['players','Spelers'],['teams','Teams'],['assessments','Spelerbeoordelingen'],['team_assessments','Teambeoordelingen'],['staff_assessments','Stafbeoordelingen'],['talent_development_trajectories','Ontwikkelingstrajecten'],['profiles','Gebruikers']];let failures=0;for(const [table,label] of tables){const result=await db.from(table).select('*',{count:'exact',head:true});const item=document.createElement('div');item.className='admin-count-item';const count=document.createElement('b');count.textContent=result.error?'—':String(result.count??0);const name=document.createElement('span');name.textContent=label+(result.error?' · niet toegankelijk':'');item.append(count,name);host.append(item);if(result.error)failures++;}status.textContent=failures?'Controle afgerond met '+failures+' tabel(len) die niet konden worden uitgelezen.':'Controle afgerond. Dit zijn actuele aantallen; er zijn geen gegevens gewijzigd.';adminCheck.disabled=false;});
  
  const reviewToggle=document.getElementById('toggleReviewList');
- reviewToggle?.addEventListener('click',()=>{
-  const table=document.querySelector('.lower .tablewrap');if(!table)return;
-  const section=document.querySelector('.lower');
-  const collapsed=table.classList.toggle('review-list-collapsed');
-  section?.classList.toggle('review-list-collapsed',collapsed);
-  const titleBar=document.getElementById('potentialTalentTitleBar');if(titleBar)titleBar.style.display=collapsed?'none':'flex';
-  reviewToggle.textContent=collapsed?'Bekijk overzicht':'Klap overzicht in';
-  reviewToggle.setAttribute('aria-expanded',String(!collapsed));
- });
+ let parkyscoutOverviewModal=null,parkyscoutOverviewSelected=null;
+ const closeParkyscoutOverview=()=>{
+  if(!parkyscoutOverviewModal)return;
+  parkyscoutOverviewModal.remove();parkyscoutOverviewModal=null;parkyscoutOverviewSelected=null;
+  document.body.style.overflow='';
+  if(reviewToggle){reviewToggle.textContent='Bekijk overzicht';reviewToggle.setAttribute('aria-expanded','false');}
+ };
+ const openParkyscoutOverview=()=>{
+  const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
+  if(!sourceTable)return;
+  closeParkyscoutOverview();
+  const overlay=document.createElement('div');overlay.id='parkyscout-full-overview-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','parkyscoutOverviewTitle');
+  const shell=document.createElement('section');shell.className='parkyscout-overview-shell';
+  const header=document.createElement('header');header.className='parkyscout-overview-header';
+  const brand=document.createElement('div');brand.className='parkyscout-overview-brand';brand.textContent='SV PARKHOUT';
+  const heading=document.createElement('div');heading.className='parkyscout-overview-heading';
+  const title=document.createElement('h2');title.id='parkyscoutOverviewTitle';title.textContent='Totaaloverzicht potentiële spelers en talenten';
+  const subtitle=document.createElement('p');subtitle.textContent='Overzicht van beoordelingen, scores en ontwikkeling';
+  heading.append(title,subtitle);
+  const close=document.createElement('button');close.type='button';close.className='parkyscout-overview-close';close.textContent='×';close.setAttribute('aria-label','Overzicht sluiten');close.addEventListener('click',closeParkyscoutOverview);
+  header.append(brand,heading,close);
+  const tools=document.createElement('div');tools.className='parkyscout-overview-tools';
+  const count=document.createElement('span');count.className='parkyscout-overview-count';count.textContent=(sourceTable.tBodies[0]?.rows.length||0)+' beoordelingen';
+  const search=document.createElement('input');search.type='search';search.className='parkyscout-overview-search';search.placeholder='Zoek speler, team of beoordeling…';search.setAttribute('aria-label','Zoek speler, team of beoordeling');
+  tools.append(count,search);
+  const scroller=document.createElement('div');scroller.className='parkyscout-overview-scroll';scroller.tabIndex=0;scroller.setAttribute('aria-label','Beoordelingstabel. Horizontaal en verticaal scrollen.');
+  const table=sourceTable.cloneNode(true);table.className='parkyscout-overview-table';
+  table.querySelectorAll('tr').forEach(row=>{row.classList.remove('selected');row.removeAttribute('style');});
+  scroller.appendChild(table);
+  const footer=document.createElement('footer');footer.className='parkyscout-overview-footer';
+  const selectedLabel=document.createElement('span');selectedLabel.className='parkyscout-overview-selected';selectedLabel.textContent='Selecteer een speler of beoordeling';
+  const openButton=document.createElement('button');openButton.type='button';openButton.className='parkyscout-overview-open-player';openButton.textContent='Open selectie';openButton.disabled=true;
+  openButton.addEventListener('click',()=>{
+   if(!parkyscoutOverviewSelected)return;
+   const d=parkyscoutOverviewSelected.dataset;
+   const original=[...document.querySelectorAll('#rows tr[data-name]')].find(row=>
+    row.dataset.name===d.name&&row.dataset.team===d.team&&row.dataset.type===d.type&&
+    (row.dataset.databaseId||'')===(d.databaseId||'')&&(row.dataset.season||'')===(d.season||''));
+   if(!original){selectedLabel.textContent='Deze beoordeling is niet meer beschikbaar in de huidige lijst.';return;}
+   showDetail(original);closeParkyscoutOverview();
+   requestAnimationFrame(()=>document.querySelector('.player-detail-host')?.scrollIntoView({behavior:'smooth',block:'start'}));
+  });
+  footer.append(selectedLabel,openButton);
+  shell.append(header,tools,scroller,footer);overlay.appendChild(shell);document.body.appendChild(overlay);
+  parkyscoutOverviewModal=overlay;document.body.style.overflow='hidden';
+  if(reviewToggle){reviewToggle.textContent='Overzicht geopend';reviewToggle.setAttribute('aria-expanded','true');}
+  const rows=[...table.tBodies[0].rows];
+  search.addEventListener('input',()=>{
+   const q=search.value.trim().toLocaleLowerCase('nl');
+   let visible=0;rows.forEach(row=>{const match=!q||row.textContent.toLocaleLowerCase('nl').includes(q);row.hidden=!match;if(match)visible++;});
+   count.textContent=visible+' beoordelingen';
+  });
+  table.addEventListener('click',event=>{
+   const row=event.target.closest('tbody tr');if(!row||row.classList.contains('empty-result'))return;
+   table.querySelectorAll('tbody tr').forEach(item=>item.classList.remove('overview-selected-row'));
+   row.classList.add('overview-selected-row');
+   const d=row.dataset||{};
+   parkyscoutOverviewSelected=d.name?d:null;
+   selectedLabel.textContent=d.name?(d.name+' · '+(d.team||'')+' · '+(d.type||'Beoordeling')):'Beoordeling geselecteerd';
+   openButton.disabled=!parkyscoutOverviewSelected;
+  });
+  overlay.addEventListener('click',event=>{if(event.target===overlay)closeParkyscoutOverview();});
+  const esc=event=>{if(event.key==='Escape'&&parkyscoutOverviewModal){closeParkyscoutOverview();document.removeEventListener('keydown',esc);}};
+  document.addEventListener('keydown',esc);
+  close.addEventListener('click',()=>document.removeEventListener('keydown',esc),{once:true});
+  search.focus({preventScroll:true});
+ };
+ reviewToggle?.addEventListener('click',openParkyscoutOverview);
 
  const rows=document.getElementById('rows'); /* spelerselectie wordt op dezelfde tab getoond */
  window.showTalentPage=()=>showPage('development');window.showTalentPageFromSelection=()=>showPage('development');
@@ -8645,4 +8704,48 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
 }
 </style>
 
-\n<style id="parkyscout-overview-banner-toggle-v1">\nbody[data-active-page="reviews"] .lower.review-list-collapsed #potentialTalentTitleBar{display:none!important}\nbody[data-active-page="reviews"] .lower:not(.review-list-collapsed) #potentialTalentTitleBar{display:flex!important}\n</style>\n</body></html>
+\n<style id="parkyscout-overview-banner-toggle-v1">\nbody[data-active-page="reviews"] .lower.review-list-collapsed #potentialTalentTitleBar{display:none!important}\nbody[data-active-page="reviews"] .lower:not(.review-list-collapsed) #potentialTalentTitleBar{display:flex!important}\n</style>\n
+<style id="parkyscout-fullscreen-overview-modal-v1">
+#parkyscout-full-overview-modal{position:fixed;inset:0;z-index:100500;display:flex;align-items:stretch;justify-content:center;background:#071b35;box-sizing:border-box;padding:0}
+#parkyscout-full-overview-modal *{box-sizing:border-box}
+.parkyscout-overview-shell{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;background:#f3f6fb;color:#10294d;overflow:hidden}
+.parkyscout-overview-header{display:flex;align-items:center;gap:14px;padding:14px 18px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #d21f39;color:#fff;flex:0 0 auto}
+.parkyscout-overview-brand{display:flex;align-items:center;justify-content:center;flex:0 0 64px;height:64px;border:2px solid #e8c64b;border-radius:14px;background:#d21f39;color:#fff;font-size:13px;font-weight:950;text-align:center;line-height:1.1}
+.parkyscout-overview-heading{min-width:0;flex:1}
+.parkyscout-overview-heading h2{margin:0;color:#fff;font-size:clamp(18px,2.4vw,27px);line-height:1.15;font-weight:900}
+.parkyscout-overview-heading p{margin:5px 0 0;color:#e3ebf7;font-size:13px;line-height:1.3}
+.parkyscout-overview-close{flex:0 0 46px;width:46px;height:46px;border:0;border-radius:12px;background:#d21f39;color:#fff;font-size:32px;line-height:1;cursor:pointer}
+.parkyscout-overview-tools{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid #dce5f0;flex:0 0 auto}
+.parkyscout-overview-count{font-size:14px;font-weight:850;white-space:nowrap;color:#17375f}
+.parkyscout-overview-search{min-width:0;flex:1;padding:11px 14px;border:1px solid #cbd7e6;border-radius:10px;background:#f8fafc;color:#10294d;font-size:15px}
+.parkyscout-overview-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px;background:#f3f6fb}
+.parkyscout-overview-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #dce5f0;border-radius:12px;overflow:hidden}
+.parkyscout-overview-table th{position:sticky;top:0;z-index:2;padding:13px 12px;background:#103d72;color:#fff;text-align:left;font-size:13px;font-weight:900;white-space:nowrap;border-bottom:3px solid #d21f39}
+.parkyscout-overview-table td{padding:12px;border-bottom:1px solid #e2e9f2;color:#182b45;font-size:14px;vertical-align:middle;white-space:nowrap}
+.parkyscout-overview-table tbody tr{cursor:pointer}
+.parkyscout-overview-table tbody tr:hover{background:#f1f6fc}
+.parkyscout-overview-table tbody tr.overview-selected-row{background:#dcecff;outline:2px solid #2872bd;outline-offset:-2px}
+.parkyscout-overview-table .name{color:#1456a0;font-weight:850}
+.parkyscout-overview-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff;border-top:1px solid #dce5f0;flex:0 0 auto}
+.parkyscout-overview-selected{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#536780;font-size:13px;font-weight:750}
+.parkyscout-overview-open-player{padding:11px 16px;border:0;border-radius:10px;background:#c9233a;color:#fff;font-size:14px;font-weight:850;white-space:nowrap;cursor:pointer}
+.parkyscout-overview-open-player:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:650px){
+ #parkyscout-full-overview-modal{height:100dvh;min-height:100dvh}
+ .parkyscout-overview-header{gap:9px;padding:10px 11px}
+ .parkyscout-overview-brand{flex-basis:48px;height:48px;font-size:10px;border-radius:10px}
+ .parkyscout-overview-heading h2{font-size:17px}
+ .parkyscout-overview-heading p{font-size:11px}
+ .parkyscout-overview-close{flex-basis:40px;width:40px;height:40px;font-size:28px}
+ .parkyscout-overview-tools{padding:9px 10px;gap:8px}
+ .parkyscout-overview-count{font-size:12px}
+ .parkyscout-overview-search{font-size:14px;padding:10px}
+ .parkyscout-overview-scroll{padding:8px}
+ .parkyscout-overview-table th{padding:11px 9px;font-size:12px}
+ .parkyscout-overview-table td{padding:11px 9px;font-size:13px}
+ .parkyscout-overview-footer{padding:10px;gap:8px}
+ .parkyscout-overview-selected{font-size:11px}
+ .parkyscout-overview-open-player{padding:10px 12px;font-size:12px}
+}
+</style>
+</body></html>
