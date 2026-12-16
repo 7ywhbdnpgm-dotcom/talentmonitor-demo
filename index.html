@@ -5132,18 +5132,22 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    let visible=0;rows.forEach(row=>{const match=!q||row.textContent.toLocaleLowerCase('nl').includes(q);row.hidden=!match;if(match)visible++;});
    count.textContent=visible+' beoordelingen';
   });
+  // Selecteer in de capture-fase: ook wanneer een cel/link een eigen klikafhandeling heeft,
+  // wordt de gekozen rij altijd eerst aan het juiste oorspronkelijke beoordelingsrecord gekoppeld.
   table.addEventListener('click',event=>{
-   const row=event.target.closest('tbody tr');if(!row||row.classList.contains('empty-result'))return;
+   const row=event.target instanceof Element?event.target.closest('tbody tr'):null;
+   if(!row||row.classList.contains('empty-result')||row.hidden)return;
+   const index=rows.indexOf(row);
+   if(index<0)return;
+   const original=sourceRows[index];
+   if(!original||!original.dataset?.name)return;
    table.querySelectorAll('tbody tr').forEach(item=>item.classList.remove('overview-selected-row'));
    row.classList.add('overview-selected-row');
-   const index=rows.indexOf(row);
-   parkyscoutOverviewSelected=index>=0?sourceRows[index]||null:null;
-   const d=parkyscoutOverviewSelected?.dataset||{};
-   selectedLabel.textContent=parkyscoutOverviewSelected
-     ?((d.name||row.textContent.trim())+' · '+(d.team||'')+' · '+(d.type||'Beoordeling'))
-     :'Beoordeling geselecteerd';
-   openButton.disabled=!parkyscoutOverviewSelected;
-  });
+   parkyscoutOverviewSelected=original;
+   const d=original.dataset;
+   selectedLabel.textContent=(d.name||row.textContent.trim())+' · '+(d.team||'')+' · '+(d.type||'Beoordeling');
+   openButton.disabled=false;
+  },true);
   overlay.addEventListener('click',event=>{if(event.target===overlay)closeParkyscoutOverview();});
   const esc=event=>{if(event.key==='Escape'&&parkyscoutOverviewModal){closeParkyscoutOverview();document.removeEventListener('keydown',esc);}};
   document.addEventListener('keydown',esc);
