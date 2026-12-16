@@ -8944,7 +8944,7 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
  const list=document.getElementById('adminPlayerLayoutList');
  const status=document.getElementById('adminPlayerLayoutStatus');
  if(!list||list.dataset.ready==='yes')return;list.dataset.ready='yes';
- const defaults=labels.map(x=>x[0]);let order=defaults.slice(),loading=false,saving=false;
+ const defaults=labels.map(x=>x[0]);let order=defaults.slice(),loading=false,saving=false,loaded=false;
  const client=()=>window.parkyscoutSupabase;
  const labelFor=k=>labels.find(x=>x[0]===k)?.[1]||k;
  function normalize(value){
@@ -9022,6 +9022,8 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
   return {parent:dossier,nodes};
  }
  function apply(){
+  // Nooit een standaardvolgorde toepassen voordat de centrale instelling is opgehaald.
+  if(!loaded)return;
   window.parkyscoutDossierLayoutActive=true;
   const review=getReviewNodes();
   if(review){
@@ -9074,9 +9076,11 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
    const {data,error}=await client().from('player_dossier_layout_settings').select('item_order').eq('setting_key',key).maybeSingle();
    if(error)throw error;
    if(data?.item_order)order=normalize(data.item_order);
+   else order=defaults.slice();
+   loaded=true;
    render();apply();
    if(status)status.textContent=data?'Centrale dossierindeling geladen.':'Nog geen aangepaste indeling opgeslagen. De standaardindeling is actief.';
-  }catch(error){if(status)status.textContent='De centrale indeling kon niet worden geladen: '+(error.message||'controleer de verbinding.');}
+  }catch(error){loaded=false;if(status)status.textContent='De centrale indeling kon niet worden geladen: '+(error.message||'controleer de verbinding. De bestaande indeling is niet overschreven.');}
   finally{loading=false;}
  }
  document.getElementById('adminPlayerLayoutSave')?.addEventListener('click',async()=>{
@@ -9087,7 +9091,11 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
   try{
    const {error}=await client().from('player_dossier_layout_settings').upsert({setting_key:key,item_order:order,updated_by:(await client().auth.getUser()).data.user?.id,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
    if(error)throw error;
-   apply();if(status)status.textContent='Opgeslagen in de centrale database. Dezelfde indeling wordt gebruikt op iPhone en MacBook.';
+   loaded=true;apply();
+   const check=await client().from('player_dossier_layout_settings').select('item_order').eq('setting_key',key).maybeSingle();
+   if(check.error)throw check.error;
+   order=normalize(check.data?.item_order);render();apply();
+   if(status)status.textContent='Opgeslagen en gecontroleerd in de centrale database. Dezelfde indeling wordt gebruikt op iPhone en MacBook.';
   }catch(error){if(status)status.textContent='Opslaan is niet gelukt: '+(error.message||'controleer de rechten en verbinding.');}
   finally{saving=false;if(button){button.disabled=false;button.textContent='Volgorde opslaan';}}
  });
@@ -9096,7 +9104,7 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
   if(status)status.textContent='Standaardvolgorde ingesteld. Klik op “Volgorde opslaan” om deze centraal vast te leggen.';
  });
  render();
- window.parkyscoutReloadDossierLayout=()=>{if(!loading&&!saving)load();};
+ window.parkyscoutReloadDossierLayout=()=>{if(!loading&&!saving){loaded=false;load();}};
  window.parkyscoutDossierLayoutReady=true;
  const startLoad=()=>load();
  if(document.body.dataset.authenticated==='true')startLoad();
