@@ -2524,7 +2524,7 @@ body[data-active-page="development"] #developmentDossier:not([hidden]){display:b
 <label class="wide-label">Opmerkingen / verslag<textarea name="notes" rows="3" placeholder="Bijzonderheden, sterke punten en ontwikkelpunten"></textarea></label>
 <div class="entry-actions"><button class="save-entry" type="submit">Verstuur formulier</button></div><p class="entry-note">Prototype-invoer: gegevens worden in het dashboard getoond. Databasekoppeling volgt later.</p></form></section>
 <section class="lower">
-<div class="panel"><div class="panelhead"><h3 id="reviewListTitle"><span class="reviews-panel-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="7" y="34" width="13" height="23" rx="2" fill="#ffffff"/><rect x="26" y="23" width="13" height="34" rx="2" fill="#ffffff"/><rect x="45" y="11" width="13" height="46" rx="2" fill="#d92d3a"/></svg></span><span>Overzicht Talent &amp; Ontwikkelmonitor</span></h3></div><section class="assessment-summary" aria-label="Aantal spelers per talentstatus"><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 5 8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z"/></svg></span><strong id="summaryTalent">0</strong><span>Spelers met talent</span></article><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 5 8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z"/></svg></span><strong id="summaryPotential">0</strong><span>Spelers met potentie</span></article><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="m19 32 9 9 18-19"/></svg></span><strong id="summaryOnLevel">0</strong><span>Spelers op niveau</span></article></section><div class="assessment-summary-footer"><small id="count">0 beoordelingen totaal</small><button type="button" id="toggleReviewList" aria-expanded="false">Bekijk overzicht <span aria-hidden="true">›</span></button></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h3 id="reviewListTitle"><span class="reviews-panel-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="7" y="34" width="13" height="23" rx="2" fill="#ffffff"/><rect x="26" y="23" width="13" height="34" rx="2" fill="#ffffff"/><rect x="45" y="11" width="13" height="46" rx="2" fill="#d92d3a"/></svg></span><span>Overzicht Talent &amp; Ontwikkelmonitor</span></h3></div><section class="assessment-summary" aria-label="Aantal spelers per talentstatus"><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 5 8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z"/></svg></span><strong id="summaryTalent">0</strong><span>Spelers met talent</span></article><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 5 8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z"/></svg></span><strong id="summaryPotential">0</strong><span>Spelers met potentie</span></article><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="m19 32 9 9 18-19"/></svg></span><strong id="summaryOnLevel">0</strong><span>Spelers op niveau</span></article></section><div class="assessment-summary-footer"><small id="count">0 beoordelingen totaal</small></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Beoordelingsdossier</h3><div class="selected-identity"><strong id="selectedPlayerTitle">Selecteer een speler</strong><span id="selectedPlayerType">Selecteer een beoordeling</span></div><button type="button" class="mobile-back development-back-names" id="mobileBack">← Terug naar overzicht</button></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
@@ -5195,9 +5195,14 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  }
  window.showParkyscoutPage=showPage;
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
- nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
+ nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
- document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{showPage(tile.dataset.homePage);history.replaceState(null,'','#'+tile.dataset.homePage);}));
+ document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{
+  const destination=tile.dataset.homePage;
+  showPage(destination);
+  history.replaceState(null,'','#'+destination);
+  if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));
+ }));
  const adminTile=document.getElementById('homeAdminSettingsTile');
  const syncAdminTile=()=>{const allowed=document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';if(adminTile){adminTile.hidden=!allowed;adminTile.style.display=allowed?'':'none';}};
  window.addEventListener('parkyscout:authenticated',syncAdminTile);syncAdminTile();
@@ -5260,7 +5265,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const title=document.createElement('h2');title.id='parkyscoutOverviewTitle';title.textContent='Totaaloverzicht Beoordelingen';
   const subtitle=document.createElement('p');subtitle.textContent='Overzicht van beoordelingen, scores en ontwikkeling';
   heading.append(title,subtitle);
-  const close=document.createElement('button');close.type='button';close.className='parkyscout-overview-close';close.textContent='×';close.setAttribute('aria-label','Overzicht sluiten');close.addEventListener('click',closeParkyscoutOverview);
+  const close=document.createElement('button');close.type='button';close.className='parkyscout-overview-close parkyscout-overview-back';close.textContent='← Terug naar dashboard';close.setAttribute('aria-label','Terug naar dashboard');close.addEventListener('click',()=>closeParkyscoutOverview(true));
   header.append(brand,heading,close);
   const tools=document.createElement('div');tools.className='parkyscout-overview-tools';
   const count=document.createElement('span');count.className='parkyscout-overview-count';count.textContent=sourceRows.length+' beoordelingen';
@@ -9385,7 +9390,8 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
 .parkyscout-overview-heading{min-width:0;flex:1}
 .parkyscout-overview-heading h2{margin:0;color:#fff;font-size:clamp(18px,2.4vw,27px);line-height:1.15;font-weight:900}
 .parkyscout-overview-heading p{margin:5px 0 0;color:#e3ebf7;font-size:13px;line-height:1.3}
-.parkyscout-overview-close{flex:0 0 46px;width:46px;height:46px;border:0;border-radius:12px;background:#d21f39;color:#fff;font-size:32px;line-height:1;cursor:pointer}
+.parkyscout-overview-close{flex:0 0 auto;width:auto;min-height:46px;padding:0 16px;border:0;border-radius:12px;background:#d21f39;color:#fff;font-size:15px;font-weight:850;line-height:1.2;white-space:nowrap;cursor:pointer}
+.parkyscout-overview-back{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .parkyscout-overview-tools{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid #dce5f0;flex:0 0 auto}
 .parkyscout-overview-count{font-size:14px;font-weight:850;white-space:nowrap;color:#17375f}
 .parkyscout-overview-search{min-width:0;flex:1;padding:11px 14px;border:1px solid #cbd7e6;border-radius:10px;background:#f8fafc;color:#10294d;font-size:15px}
@@ -9407,7 +9413,7 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
  .parkyscout-overview-brand{flex-basis:48px;height:48px;font-size:10px;border-radius:10px}
  .parkyscout-overview-heading h2{font-size:17px}
  .parkyscout-overview-heading p{font-size:11px}
- .parkyscout-overview-close{flex-basis:40px;width:40px;height:40px;font-size:28px}
+ .parkyscout-overview-close{flex:0 0 auto;width:auto;min-height:40px;padding:0 11px;font-size:12px}
  .parkyscout-overview-tools{padding:9px 10px;gap:8px}
  .parkyscout-overview-count{font-size:12px}
  .parkyscout-overview-search{font-size:14px;padding:10px}
