@@ -6721,9 +6721,10 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const accordion=document.getElementById('devAccordionList');
  const dossier=document.getElementById('developmentDossier');
  if(!metrics||!history||!scoreMount||!radarMount||!accordion||!dossier)return;
- const adviceSection=dossier.querySelector('#devHeadAdvice')?.parentElement||null;
- let adviceHome=null;
- if(adviceSection?.parentNode){adviceHome=document.createComment('head scout advice original position');adviceSection.parentNode.insertBefore(adviceHome,adviceSection);}
+ // Dit is de zichtbare advieskaart met de gele advieskeuzes en de knop 'Advies aanpassen'.
+ const headAdviceCard=document.querySelector('#playerCard .pc-head-advice');
+ let headAdviceHome=null;
+ if(headAdviceCard?.parentNode){headAdviceHome=document.createComment('head scout advice card original position');headAdviceCard.parentNode.insertBefore(headAdviceHome,headAdviceCard);}
  const metricHome=document.createComment('selectedPlayerMetrics original position');
  const historyHome=document.createComment('playerHistory original position');
  metrics.parentNode.insertBefore(metricHome,metrics);
@@ -6731,7 +6732,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  let overviewHome=null,radarHome=null,psCardHome=null;
  function restore(){
   if(overviewHome&&overviewHome.parentNode&&overview&&overview.parentNode!==overviewHome.parentNode)overviewHome.parentNode.insertBefore(overview,overviewHome.nextSibling);
-  if(adviceHome&&adviceHome.parentNode&&adviceSection&&adviceSection.parentNode!==adviceHome.parentNode)adviceHome.parentNode.insertBefore(adviceSection,adviceHome.nextSibling);
+  if(headAdviceHome&&headAdviceHome.parentNode&&headAdviceCard&&headAdviceCard.parentNode!==headAdviceHome.parentNode)headAdviceHome.parentNode.insertBefore(headAdviceCard,headAdviceHome.nextSibling);
   if(metricHome.parentNode)metricHome.parentNode.insertBefore(metrics,metricHome.nextSibling);
   if(document.body.dataset.activePage!=='reviews'&&historyHome.parentNode)historyHome.parentNode.insertBefore(history,historyHome.nextSibling);
   if(radarHome&&radarHome.parentNode&&radarSource&&radarSource.parentNode!==radarHome.parentNode)radarHome.parentNode.insertBefore(radarSource,radarHome.nextSibling);
@@ -6752,8 +6753,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(!overviewHome){overviewHome=document.createComment('assessmentOverview original position');liveOverview.parentNode.insertBefore(overviewHome,liveOverview);}
    if(liveOverview.parentElement!==dossier||liveOverview.nextElementSibling!==primaryGrid)dossier.insertBefore(liveOverview,primaryGrid);
   }
-  // Plaats het bestaande advies van de hoofdscout boven de samenvatting van het spelersdossier.
-  if(adviceSection&&liveOverview&&adviceSection.nextElementSibling!==liveOverview)dossier.insertBefore(adviceSection,liveOverview);
+  // Verplaats de volledige zichtbare tegel (inclusief advieskeuzes en bewerkknop) boven de samenvatting.
+  if(headAdviceCard&&liveOverview&&headAdviceCard.nextElementSibling!==liveOverview)dossier.insertBefore(headAdviceCard,liveOverview);
   scoreMount.append(metrics);
   metrics.hidden=false;
   if(radarSource){
