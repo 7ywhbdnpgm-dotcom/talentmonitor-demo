@@ -6567,7 +6567,43 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   message.textContent='';
  }
  setResetMode(false);
+ // Voorkom dubbele herstelverzoeken (bijvoorbeeld door dubbele tikken of opnieuw laden).
+ // De serverlimiet van Supabase blijft ongewijzigd; de knop toont lokaal de resterende wachttijd.
+ const recoveryCooldownKey='parkyscoutRecoveryCooldown';
+ let recoveryCooldownTimer=null;
+ function applyRecoveryCooldown(email,until){
+  if(recoveryCooldownTimer)clearInterval(recoveryCooldownTimer);
+  const tick=function(){
+   const remaining=Math.max(0,Math.ceil((until-Date.now())/1000));
+   if(remaining<=0){
+    if(recoveryCooldownTimer)clearInterval(recoveryCooldownTimer);
+    recoveryCooldownTimer=null;
+    forgotButton.disabled=false;
+    forgotButton.textContent='Herstelmail opnieuw versturen';
+    try{localStorage.removeItem(recoveryCooldownKey);}catch(_){}
+    return;
+   }
+   forgotButton.disabled=true;
+   forgotButton.textContent='Opnieuw aanvragen over '+remaining+' sec';
+  };
+  tick();
+  if(until>Date.now())recoveryCooldownTimer=setInterval(tick,1000);
+ }
+ function readRecoveryCooldown(email){
+  try{
+   const saved=JSON.parse(localStorage.getItem(recoveryCooldownKey)||'null');
+   if(saved&&saved.email===email.toLowerCase()&&Number(saved.until)>Date.now())return Number(saved.until);
+  }catch(_){}
+  return 0;
+ }
+ const initialEmail=String(form.querySelector('input[type="email"]')?.value||'').trim().toLowerCase();
+ if(initialEmail){
+  const savedUntil=readRecoveryCooldown(initialEmail);
+  if(savedUntil)applyRecoveryCooldown(initialEmail,savedUntil);
+ }
+ let recoveryRequestInFlight=false;
  forgotButton.addEventListener('click',async function(){
+  if(recoveryRequestInFlight||forgotButton.disabled||window.__parkyscoutRecoveryRequestInFlight)return;
   if(!resetMode){setResetMode(true);}
   message.style.color='#a52828';
   message.textContent='';
@@ -6583,6 +6619,16 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    emailInput?.focus();
    return;
   }
+  const existingUntil=readRecoveryCooldown(email);
+  if(existingUntil){
+   applyRecoveryCooldown(email,existingUntil);
+   message.textContent='Er is kort geleden al een herstelverzoek gedaan. Wacht tot de teller is afgelopen.';
+   return;
+  }
+  recoveryRequestInFlight=true;
+  window.__parkyscoutRecoveryRequestInFlight=true;
+  const cooldownUntil=Date.now()+60000;
+  try{localStorage.setItem(recoveryCooldownKey,JSON.stringify({email:email.toLowerCase(),until:cooldownUntil}));}catch(_){}
   forgotButton.disabled=true;
   forgotButton.textContent='Herstelmail aanvragen…';
   try{
@@ -6596,8 +6642,9 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    message.style.color='#a52828';
    message.textContent='Herstelmail kon niet worden verstuurd: '+(error?.message||'Verbindingsfout. Controleer je internetverbinding en probeer later opnieuw.');
   }finally{
-   forgotButton.disabled=false;
-   forgotButton.textContent='Herstelmail opnieuw versturen';
+   recoveryRequestInFlight=false;
+   window.__parkyscoutRecoveryRequestInFlight=false;
+   applyRecoveryCooldown(email,cooldownUntil);
   }
  });
  backToLoginButton.addEventListener('click',function(){setResetMode(false);});
