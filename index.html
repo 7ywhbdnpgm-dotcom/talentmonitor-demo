@@ -8603,4 +8603,33 @@ body[data-active-page="development"] #playerCard{display:none!important}
  if(isHead())load();
 })();
 </script>
+
+<style id="parkyscout-promoted-head-advice-style">
+#playerCard>.pc-head-advice{display:block!important;width:auto;min-width:0;margin:14px 0!important;padding:14px!important;background:#123b70!important;border:2px solid #123b70!important;border-radius:12px!important;color:#fff!important;box-sizing:border-box}
+#playerCard>.pc-head-advice h4,#playerCard>.pc-head-advice p,#playerCard>.pc-head-advice small,#playerCard>.pc-head-advice .head-advice-empty{color:#fff!important}
+#playerCard>.pc-head-advice .head-advice-chip{background:#fff!important;border:1px solid #fff!important;color:#123b70!important}
+#playerCard>.pc-head-advice .head-advice-edit{background:#fff!important;color:#123b70!important}
+#playerCard>.pc-head-advice .head-advice-done{background:#08744b!important;color:#fff!important}
+#playerCard>.pc-head-advice .head-advice-option{background:#fff!important;border-color:#dce5f0!important;color:#10294d!important}
+#playerCard>.pc-head-advice .head-advice-option:has(input:checked){background:#e8f1ff!important;border-color:#8bb5e8!important;color:#10294d!important}
+</style>
+<script id="parkyscout-head-advice-above-player-summary">
+(function(){
+ function placeHeadAdvice(){
+  const card=document.getElementById('playerCard');
+  if(!card)return;
+  const advice=card.querySelector('.pc-head-advice');
+  const overview=card.querySelector('#assessmentOverview');
+  if(!advice||!overview)return;
+  if(advice.parentElement!==card||advice.nextElementSibling!==overview){
+   card.insertBefore(advice,overview);
+  }
+ }
+ placeHeadAdvice();
+ const observer=new MutationObserver(placeHeadAdvice);
+ observer.observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('click',()=>requestAnimationFrame(placeHeadAdvice),true);
+})();
+</script>
+
 </body></html>
