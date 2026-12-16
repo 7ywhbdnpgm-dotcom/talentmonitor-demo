@@ -3793,10 +3793,12 @@ const empty=document.getElementById('playerDetailEmpty');
      const type=String(t.trajectory_type||'').trim(),isStage=stageTypes.includes(type);
      const destination=type==='Stage hoger team'?(teamNames.get(String(t.target_team_id))||'Hoger team'):type==='BVO-traject'?(t.bvo_name||'BVO'):t.target_team_id?(teamNames.get(String(t.target_team_id))||''):'';
      const end=endDate(t),expired=isStage&&end&&end.getTime()<=today.getTime()&&!t.closed_at&&!/evaluatie ontvangen|stage afgerond|definitief|doorgestroomd|terug naar eigen team/i.test(String(t.status||''));
+     const savedStatus=String(t.status||'').trim();
+     const statusLabel=savedStatus||(isStage&&t.start_date&&new Date(String(t.start_date).slice(0,10)+'T00:00:00')>today?'Stage gepland':'Status niet ingevuld');
      const heading=isStage?(type==='BVO-traject'?'BVO-traject toegewezen':'Stage hoger team toegewezen'):'Ontwikkeling toegewezen';
-     const fields=[['Seizoen',t.season],['Huidig team',teamNames.get(String(t.current_team_id))],['Bestemming / stageteam',destination],['BVO-naam',t.bvo_name],['Status',t.status||'Toegewezen'],['Startdatum',date(t.start_date)],['Duur',t.duration_weeks?t.duration_weeks+' weken':'—'],['Einddatum',end?date(end.toISOString()):'—'],['Opmerkingen / evaluatie',t.evaluation]].filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='');
+     const fields=[['Seizoen',t.season],['Huidig team',teamNames.get(String(t.current_team_id))],['Bestemming / stageteam',destination],['BVO-naam',t.bvo_name],['Status',statusLabel],['Startdatum',date(t.start_date)],['Duur',t.duration_weeks?t.duration_weeks+' weken':'—'],['Einddatum',end?date(end.toISOString()):'—'],['Opmerkingen / evaluatie',t.evaluation]].filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='');
      const compactDetails=[
-      t.status?('Status: '+t.status):'',
+      statusLabel?('Status: '+statusLabel):'',
       t.start_date?('Start: '+date(t.start_date)):'',
       t.duration_weeks?('Looptijd: '+t.duration_weeks+' weken'):'',
       end?('Einddatum: '+date(end.toISOString())):'',
