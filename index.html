@@ -3429,6 +3429,17 @@ function showDetail(row){
     headAdviceTile.querySelectorAll('.head-advice-chip').forEach(el=>{el.style.background='#fff';el.style.color='#123b70';el.style.border='1px solid #fff';});
     overview.appendChild(headAdviceTile);
    }
+   const reportTile=document.querySelector('#playerCard .pc-report');
+   if(reportTile){
+    // Zet Opmerkingen / verslag één positie omhoog: direct onder Advies hoofdscout en boven de samenvatting.
+    reportTile.hidden=false;
+    reportTile.style.display='block';
+    reportTile.style.gridColumn='1 / -1';
+    reportTile.style.width='100%';
+    reportTile.style.maxWidth='none';
+    reportTile.style.boxSizing='border-box';
+    overview.appendChild(reportTile);
+   }
    overview.appendChild(scoutFormSection);
    scoutFormSection.style.gridColumn='1 / -1';
    scoutFormSection.style.width='100%';
