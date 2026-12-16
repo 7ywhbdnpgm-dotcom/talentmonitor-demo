@@ -3389,15 +3389,23 @@ function showDetail(row){
    fullFormButton.textContent='Bekijk samenvatting spelersdossier';
    fullFormButton.style.cssText='display:block;width:100%;margin:0;padding:14px 16px;border:0;border-radius:12px;background:#1455a3;color:#fff;font-size:15px;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(20,85,163,.18)';
    scoutFormSection.append(scoutFormHeading,scoutFormNote,fullFormButton);
-   const fiveTileGroup=document.getElementById('pcOverviewFive');
    const headAdviceChoices=document.getElementById('pcHeadAdviceChoices');
    const headAdviceTile=headAdviceChoices?.closest('.pc-head-advice')||document.querySelector('#playerCard .pc-head-advice');
-   if(fiveTileGroup&&headAdviceTile){
+   if(headAdviceTile){
+    // Verplaats de tegel uit #playerCard (dat verborgen blijft) naar het zichtbare totaaloverzicht.
     headAdviceTile.hidden=false;
-    fiveTileGroup.after(headAdviceTile);
-    headAdviceTile.after(scoutFormSection);
-   }else if(fiveTileGroup)fiveTileGroup.after(scoutFormSection);
-   else overview.appendChild(scoutFormSection);
+    headAdviceTile.style.display='block';
+    headAdviceTile.style.gridColumn='1 / -1';
+    headAdviceTile.style.width='100%';
+    headAdviceTile.style.boxSizing='border-box';
+    headAdviceTile.style.background='#123b70';
+    headAdviceTile.style.border='2px solid #123b70';
+    headAdviceTile.style.color='#fff';
+    headAdviceTile.querySelectorAll('h4,p,small,.head-advice-empty').forEach(el=>{el.style.color='#fff';});
+    headAdviceTile.querySelectorAll('.head-advice-chip').forEach(el=>{el.style.background='#fff';el.style.color='#123b70';el.style.border='1px solid #fff';});
+    overview.appendChild(headAdviceTile);
+   }
+   overview.appendChild(scoutFormSection);
    scoutFormSection.style.gridColumn='1 / -1';
    scoutFormSection.style.width='100%';
    scoutFormSection.style.maxWidth='none';
