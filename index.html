@@ -8697,33 +8697,26 @@ body[data-active-page="development"] #playerCard{display:none!important}
  let scheduled=false;
  function place(){
   scheduled=false;
+  if(document.body.dataset.activePage!=='reviews')return;
   const card=document.getElementById('playerCard');
-  if(!card||card.hidden)return;
-  // De volledige tegel moet vóór de container staan waarin de PS Card wordt getoond.
-  const holder=card.querySelector('.player-scorecards-bottom');
-  const shield=card.querySelector('.pc-shield-column');
-  if(!holder||!shield)return;
+  const host=history.parentElement;
+  if(!card||!host||card.parentElement!==host)return;
+  // playerHistory is a sibling of playerCard, not a child of it.
+  // Place the complete history section immediately before the card that contains the PS Card.
   history.hidden=false;
   history.style.setProperty('display','block','important');
   history.classList.add('history-before-pscard');
-  if(history.parentElement!==card||history.nextElementSibling!==holder){
-   card.insertBefore(history,holder);
+  if(history.parentElement!==host||history.nextElementSibling!==card){
+   host.insertBefore(history,card);
   }
  }
- function later(){
-  if(scheduled)return;
-  scheduled=true;
-  requestAnimationFrame(()=>requestAnimationFrame(place));
- }
- // Ook uitvoeren als de speler en de PS Card al zichtbaar zijn wanneer dit script start.
+ function later(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(place));}
  later();
  document.addEventListener('click',function(e){
   if(e.target.closest('#rows tr[data-name],#mobileBack'))setTimeout(later,350);
  },true);
- const pageObserver=new MutationObserver(later);
- pageObserver.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
- const playerObserver=new MutationObserver(later);
- playerObserver.observe(document.body,{childList:true,subtree:true});
+ const observer=new MutationObserver(later);
+ observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-active-page','hidden']});
 })();
 </script>
 <style id="admin-access-manager-style">
