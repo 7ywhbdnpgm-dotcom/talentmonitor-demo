@@ -3441,6 +3441,10 @@ function showDetail(row){
     overview.appendChild(reportTile);
    }
    overview.appendChild(scoutFormSection);
+   // Leg de volgorde expliciet vast: verslag altijd direct vóór de samenvatting.
+   if(reportTile&&scoutFormSection&&reportTile.parentElement===overview&&scoutFormSection.parentElement===overview){
+    overview.insertBefore(reportTile,scoutFormSection);
+   }
    scoutFormSection.style.gridColumn='1 / -1';
    scoutFormSection.style.width='100%';
    scoutFormSection.style.maxWidth='none';
