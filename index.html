@@ -6061,7 +6061,8 @@ body[data-active-page="dashboard"] .lower{display:none!important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script id="parkyscout-supabase-auth">
-(function(){
+
+function initParkyscoutAuth(){
  const SUPABASE_URL='https://ssvkcsuvgipiwuttfavl.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_RLuE8soe6tOXO1O97nO5Fw_8ACwmIuf';
  const gate=document.getElementById('parkyscoutAuthGate');
@@ -6074,14 +6075,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  const forgotButton=document.getElementById('parkyscoutForgotPasswordButton');
  const userBar=document.getElementById('parkyscoutAuthUser');
  if(!gate||!form)return;
- // Geef altijd zichtbare feedback, ook als de Supabase-bibliotheek niet geladen is.
- if(!window.supabase){
-  if(forgotButton)forgotButton.addEventListener('click',function(){
-   message.style.color='#a52828';
-   message.textContent='De herstelservice is nog niet geladen. Vernieuw de pagina en probeer het opnieuw. Er is geen herstelmail aangevraagd.';
-  });
-  return;
- }
+ if(!window.supabase) throw new Error('Supabase-bibliotheek ontbreekt tijdens initialisatie.');
  // Lees het type auth-link vóórdat Supabase de URL-token verwerkt en de hash kan opschonen.
  const authParams=new URLSearchParams(location.hash.slice(1));
  const searchParams=new URLSearchParams(location.search);
@@ -6249,7 +6243,44 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    else {gate.hidden=false;form.hidden=false;resetForm.hidden=true;}
   }
  });
+}
+
+(function loadParkyscoutAuth(){
+ if(window.__parkyscoutAuthInitialized)return;
+ function start(){
+  if(window.__parkyscoutAuthInitialized||!window.supabase)return;
+  window.__parkyscoutAuthInitialized=true;
+  try{initParkyscoutAuth();}
+  catch(error){
+   window.__parkyscoutAuthInitialized=false;
+   const msg=document.getElementById('parkyscoutAuthMessage');
+   if(msg){msg.style.color='#a52828';msg.textContent='Inlogscherm kon niet worden gestart: '+(error?.message||'Onbekende fout');}
+   console.error('Parkyscout auth init error',error);
+  }
+ }
+ if(window.supabase){start();return;}
+ const sources=[
+  'https://unpkg.com/@supabase/supabase-js@2',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
+ ];
+ let index=0;
+ function loadNext(){
+  if(window.supabase){start();return;}
+  if(index>=sources.length){
+   const msg=document.getElementById('parkyscoutAuthMessage');
+   if(msg){msg.style.color='#a52828';msg.textContent='De beveiligde inlogservice is niet bereikbaar. Controleer je internetverbinding en laad Parkyscout opnieuw.';}
+   return;
+  }
+  const script=document.createElement('script');
+  script.src=sources[index++];
+  script.async=true;
+  script.onload=function(){if(window.supabase)start();else loadNext();};
+  script.onerror=loadNext;
+  document.head.appendChild(script);
+ }
+ loadNext();
 })();
+
 </script>
 <script id="parkyscout-central-staff-load">
 (function(){
