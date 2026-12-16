@@ -6621,7 +6621,11 @@ body[data-active-page="dashboard"] .lower{display:none!important}
 </script>
 <script id="parkyscout-central-team-load">
 (function(){
- let loading=false;
+ let loading=false,loaded=false,retryCount=0,retryTimer=null;
+ const scheduleRetry=()=>{
+  if(loaded||retryTimer||retryCount>=5)return;
+  retryTimer=setTimeout(()=>{retryTimer=null;if(!loaded)loadCentralTeamAssessments();},Math.min(12000,1500*Math.pow(2,retryCount++)));
+ };
  async function loadCentralTeamAssessments(){
   if(loading||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true')return;
   loading=true;
@@ -6631,6 +6635,11 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     .select('id,team_name,scout_id,scout_name,visit_date,season,assessment_type,football_quality,team_balance,game_intelligence,notable_player,overall_score,notes,created_at')
     .order('created_at',{ascending:false});
    if(error)throw error;
+   if(!(records||[]).length){
+    const countCheck=await client.from('team_assessments').select('id',{count:'exact',head:true});
+    if(countCheck.error)throw countCheck.error;
+    if((countCheck.count||0)>0)throw new Error('De database bevat teambeoordelingen, maar deze sessie ontvangt tijdelijk geen records. De gegevens worden opnieuw opgehaald.');
+   }
    const profiles=[...new Set((records||[]).map(r=>r.scout_id).filter(Boolean))];
    let names={};
    if(profiles.length){
@@ -6654,13 +6663,18 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    });
    if(typeof window.parkyscoutRefreshTeamOverview==='function')window.parkyscoutRefreshTeamOverview();
    if(typeof applyAllFilters==='function')applyAllFilters();
+   loaded=true;retryCount=0;if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
   }catch(error){
    console.error('Centrale teambeoordelingen ophalen mislukt:',error);
+   const detail='Teambeoordelingen konden niet worden geladen: '+(error.message||'Onbekende fout');
    const msg=document.getElementById('parkyscoutAuthMessage');
-   if(msg)msg.textContent='Teambeoordelingen konden niet worden geladen: '+(error.message||'Onbekende fout');
+   if(msg)msg.textContent=detail;
+   const notice=document.querySelector('.notice');if(notice)notice.textContent=detail+' De bestaande gegevens zijn niet verwijderd. Parkyscout probeert automatisch opnieuw te verbinden.';
+   scheduleRetry();
   }finally{loading=false;}
  }
  window.addEventListener('parkyscout:authenticated',loadCentralTeamAssessments);
+ window.addEventListener('pageshow',()=>setTimeout(()=>{if(!loaded)loadCentralTeamAssessments();},900));
  if(window.parkyscoutSupabase&&document.body.dataset.authenticated==='true')loadCentralTeamAssessments();
 })();
 </script>
