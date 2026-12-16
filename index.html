@@ -6933,8 +6933,15 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function mount(){
   if(document.body.dataset.activePage!=='development'){restore();return;}
   if(!dossier.dataset.playerId&&!dossier.dataset.season)return;
+  const trajectoryStatus=document.getElementById('pcTrajectoryStatus');
   const liveOverview=document.getElementById('assessmentOverview');
   const primaryGrid=dossier.querySelector('.dev-primary-grid');
+  // Vaste dossierstart: Trajectstatus altijd boven Totaaloverzicht Beoordeling.
+  if(trajectoryStatus){
+   if(trajectoryStatus.parentElement!==dossier||trajectoryStatus.nextElementSibling!==liveOverview){
+    dossier.insertBefore(trajectoryStatus,liveOverview||primaryGrid||dossier.firstChild);
+   }
+  }
   if(liveOverview&&primaryGrid){
    if(!overviewHome){overviewHome=document.createComment('assessmentOverview original position');liveOverview.parentNode.insertBefore(overviewHome,liveOverview);}
    if(liveOverview.parentElement!==dossier||liveOverview.nextElementSibling!==primaryGrid)dossier.insertBefore(liveOverview,primaryGrid);
@@ -9029,7 +9036,8 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
    const topKeys=['trajectory','overview'];
    const first=dev.nodes.overview||dev.nodes.trajectory;
    if(first&&first.parentNode===dev.parent){
-    const desired=order.filter(k=>topKeys.includes(k)&&dev.nodes[k]);
+    // De bovenste twee onderdelen hebben een vaste volgorde, onafhankelijk van persoonlijke instellingen.
+    const desired=['trajectory','overview'].filter(k=>dev.nodes[k]);
     const current=[...dev.parent.children].filter(el=>topKeys.some(k=>dev.nodes[k]===el));
     if(desired.length!==current.length||desired.some((k,i)=>dev.nodes[k]!==current[i])){
      const marker=document.createComment('Parkyscout development order');dev.parent.insertBefore(marker,first);
