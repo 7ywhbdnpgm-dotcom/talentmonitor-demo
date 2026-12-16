@@ -8794,4 +8794,15 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
  .parkyscout-overview-open-player{padding:10px 12px;font-size:12px}
 }
 </style>
+<style id="parkyscout-overview-sticky-column-header-v1">
+/* Houd de blauwe kolomkoppen zichtbaar tijdens verticaal scrollen in het totaaloverzicht. */
+#parkyscout-full-overview-modal .parkyscout-overview-scroll{position:relative;overflow:auto;isolation:isolate}
+#parkyscout-full-overview-modal .parkyscout-overview-table{overflow:visible}
+#parkyscout-full-overview-modal .parkyscout-overview-table thead th,
+#parkyscout-full-overview-modal .parkyscout-overview-table th{
+ position:sticky!important;top:0!important;z-index:30!important;
+ background:#103d72!important;color:#fff!important;
+ box-shadow:0 2px 0 #d21f39;
+}
+</style>
 </body></html>
