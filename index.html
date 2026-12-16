@@ -7002,7 +7002,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     const row=document.createElement('tr');
     row.dataset.databaseId=record.id;
     Object.assign(row.dataset,{
-     visitDate:date,createdAt:record.created_at||date,season:record.season||'',type:'Speler',developmentIncluded:String(!!selectionByAssessment[record.id]),
+     visitDate:date,createdAt:record.created_at||date,season:record.season||'',type:'Speler',developmentIncluded:String(selectionByAssessment[record.id]!==false),
      age:team.match(/^O\d+/)?.[0]||'Overig',team,scout,name,
      playerId:record.player_id||'',position:record.position||'',tactisch:vals[0],techniek:vals[1],
      snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],
@@ -7120,7 +7120,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
    const selectionByAssessment=Object.fromEntries(selectionRows.map(x=>[x.assessment_id,!!x.included]));
    const ids=[...new Set((records||[]).map(x=>x.scout_id).filter(Boolean))];let profiles={};
    if(ids.length){const p=await client.from('profiles').select('id,display_name').in('id',ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>profiles[x.id]=x.display_name||'');}
-   (records||[]).forEach(record=>{const data=rowData(record,profiles[record.scout_id]);data.developmentIncluded=String(!!selectionByAssessment[record.id]);addCentralKeeper(data);});
+   (records||[]).forEach(record=>{const data=rowData(record,profiles[record.scout_id]);data.developmentIncluded=String(selectionByAssessment[record.id]!==false);addCentralKeeper(data);});
    if(typeof applyAllFilters==='function')applyAllFilters();
    loaded=true;retryCount=0;if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
   }catch(error){
@@ -9830,5 +9830,11 @@ body[data-active-page="reviews"] .assessment-summary-footer button span{font-siz
  body[data-active-page="reviews"] .lower:not(.mobile-selected) .mobile-detail-bundle{display:none!important}
  body[data-active-page="reviews"] .lower.mobile-selected .mobile-detail-bundle{display:block!important}
 }
+</style>
+<style id="parkyscout-talentmonitor-default-include-new-assessments-v1">
+/* Nieuwe beoordelingen zijn standaard zichtbaar in de Talentmonitor; expliciet uitgeschakelde selecties blijven uitgeschakeld. */
+body[data-active-page="development"] .lower .tablewrap{display:block!important}
+body[data-active-page="development"] .lower .tablewrap table{display:table!important}
+body[data-active-page="development"] .lower .tablewrap tr:not(.empty-result)[hidden]{display:none!important}
 </style>
 </body></html>
