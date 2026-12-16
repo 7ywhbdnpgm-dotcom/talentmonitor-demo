@@ -2382,7 +2382,7 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
 <label class="wide-label">Opmerkingen / verslag<textarea name="notes" rows="3" placeholder="Bijzonderheden, sterke punten en ontwikkelpunten"></textarea></label>
 <div class="entry-actions"><button class="save-entry" type="submit">Verstuur formulier</button></div><p class="entry-note">Prototype-invoer: gegevens worden in het dashboard getoond. Databasekoppeling volgt later.</p></form></section>
 <section class="lower">
-<div class="panel"><div class="panelhead"><h3 id="reviewListTitle">Beoordelingen</h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Toon volledige lijst</button></div></div><div id="potentialTalentTitleBar" class="potential-talent-sticky-banner" aria-label="Totaaloverzicht potentiële spelers en talenten"><strong>Totaaloverzicht potentiële spelers en talenten</strong></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h3 id="reviewListTitle">Beoordelingen</h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Bekijk overzicht</button></div></div><div id="potentialTalentTitleBar" class="potential-talent-sticky-banner" aria-label="Totaaloverzicht potentiële spelers en talenten"><strong>Totaaloverzicht potentiële spelers en talenten</strong></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Beoordelingsdossier</h3><div class="selected-identity"><strong id="selectedPlayerTitle">Selecteer een speler</strong><span id="selectedPlayerType">Selecteer een beoordeling</span></div><button type="button" class="mobile-back" id="mobileBack">← Terug naar namen</button></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
@@ -4760,7 +4760,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const reviewTable=document.querySelector('.lower .tablewrap');
   const reviewToggle=document.getElementById('toggleReviewList');
   const reviewSection=document.querySelector('.lower');
-  if(reviewTable&&page==='reviews'){reviewTable.classList.add('review-list-collapsed');reviewSection?.classList.add('review-list-collapsed');if(reviewToggle){reviewToggle.textContent='Toon volledige lijst';reviewToggle.setAttribute('aria-expanded','false');}}
+  if(reviewTable&&page==='reviews'){reviewTable.classList.add('review-list-collapsed');reviewSection?.classList.add('review-list-collapsed');const titleBar=document.getElementById('potentialTalentTitleBar');if(titleBar)titleBar.style.display='none';if(reviewToggle){reviewToggle.textContent='Bekijk overzicht';reviewToggle.setAttribute('aria-expanded','false');}}
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
   set(homeScreen,page==='home');set(homeBackBar,page!=='home');const allPlayersPage=document.getElementById('allPlayersPage');if(allPlayersPage){allPlayersPage.hidden=page!=='allplayers';allPlayersPage.style.display=page==='allplayers'?'block':'none';}const adminSettingsPage=document.getElementById('adminSettingsPage');if(adminSettingsPage){adminSettingsPage.hidden=page!=='admin';adminSettingsPage.style.display=page==='admin'?'block':'none';}const performancePage=document.getElementById('performancePage');if(performancePage){performancePage.hidden=page!=='performance';performancePage.style.display=page==='performance'?'block':'none';}const tdmPage=document.getElementById('talentDevelopmentMonitorPage');if(tdmPage)tdmPage.hidden=page!=='talentdevelopmentmonitor';set(tdmPage,page==='talentdevelopmentmonitor');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
@@ -4795,7 +4795,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const section=document.querySelector('.lower');
   const collapsed=table.classList.toggle('review-list-collapsed');
   section?.classList.toggle('review-list-collapsed',collapsed);
-  reviewToggle.textContent=collapsed?'Toon volledige lijst':'Klap lijst in';
+  const titleBar=document.getElementById('potentialTalentTitleBar');if(titleBar)titleBar.style.display=collapsed?'none':'flex';
+  reviewToggle.textContent=collapsed?'Bekijk overzicht':'Klap overzicht in';
   reviewToggle.setAttribute('aria-expanded',String(!collapsed));
  });
 
@@ -8644,4 +8645,4 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
 }
 </style>
 
-</body></html>
+\n<style id="parkyscout-overview-banner-toggle-v1">\nbody[data-active-page="reviews"] .lower.review-list-collapsed #potentialTalentTitleBar{display:none!important}\nbody[data-active-page="reviews"] .lower:not(.review-list-collapsed) #potentialTalentTitleBar{display:flex!important}\n</style>\n</body></html>
