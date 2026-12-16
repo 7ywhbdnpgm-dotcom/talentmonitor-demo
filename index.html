@@ -6606,6 +6606,9 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     addStaffAssessment(data);
    });
    if(typeof applyAllFilters==='function')applyAllFilters();
+   loaded=true;retryCount=0;if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
+   const notice=document.querySelector('.notice');
+   if(notice)notice.textContent=(records||[]).length?'Centrale spelersbeoordelingen geladen.':'Er zijn nog geen spelersbeoordelingen ingevoerd.';
   }catch(error){
    console.error('Centrale stafbeoordelingen ophalen mislukt:',error);
    const msg=document.getElementById('parkyscoutAuthMessage');
@@ -6663,8 +6666,13 @@ body[data-active-page="dashboard"] .lower{display:none!important}
 </script>
 <script id="parkyscout-central-player-load">
 (function(){
- let loading=false;
+ let loading=false,loaded=false,retryCount=0,retryTimer=null;
  const clientReady=()=>window.parkyscoutSupabase&&document.body.dataset.authenticated==='true';
+ const scheduleRetry=()=>{
+  if(loaded||retryTimer||retryCount>=5)return;
+  const delay=Math.min(12000,1500*Math.pow(2,retryCount++));
+  retryTimer=setTimeout(()=>{retryTimer=null;if(!loaded)loadCentralPlayerAssessments();},delay);
+ };
  async function loadCentralPlayerAssessments(){
   if(loading||!clientReady())return;
   loading=true;
@@ -6684,6 +6692,13 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     .eq('assessment_type','player').is('archived_at',null)
     .order('created_at',{ascending:false});
    if(error)throw error;
+   // Controleer of een leeg antwoord echt betekent dat er geen gegevens zijn.
+   // Dit voorkomt dat een tijdelijke sessie-/RLS-race als een lege spelerslijst wordt getoond.
+   if(!(records||[]).length){
+    const countCheck=await client.from('assessments').select('id',{count:'exact',head:true}).eq('assessment_type','player').is('archived_at',null);
+    if(countCheck.error)throw countCheck.error;
+    if((countCheck.count||0)>0)throw new Error('De database bevat spelersbeoordelingen, maar deze sessie ontvangt tijdelijk geen records. De gegevens worden opnieuw opgehaald.');
+   }
    let selectionRows=[];const selectionResult=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
    if(selectionResult.error){console.error('Talentmonitor-keuzes ophalen mislukt; beoordelingen blijven zichtbaar:',selectionResult.error);}else{selectionRows=selectionResult.data||[];}
    const selectionByAssessment=Object.fromEntries(selectionRows.map(x=>[x.assessment_id,!!x.included]));
@@ -6768,12 +6783,13 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    const message=document.getElementById('parkyscoutAuthMessage');
    if(message)message.textContent=detail;
    const notice=document.querySelector('.notice');
-   if(notice)notice.textContent=detail+' De bestaande gegevens zijn niet verwijderd; probeer Verversen of open het overzicht opnieuw.';
+   if(notice)notice.textContent=detail+' De bestaande gegevens zijn niet verwijderd. Parkyscout probeert automatisch opnieuw te verbinden.';
+   scheduleRetry();
   }finally{loading=false;}
  }
  // Herstel bij een trage mobiele verbinding of wanneer de app eerder opent dan de sessie volledig klaarstaat.
  const retryIfEmpty=()=>{
-  if(!clientReady()||document.querySelector('#rows tr[data-database-id]'))return;
+  if(!clientReady()||loaded||document.querySelector('#rows tr[data-database-id]'))return;
   loadCentralPlayerAssessments();
  };
  window.addEventListener('parkyscout:authenticated',loadCentralPlayerAssessments);
