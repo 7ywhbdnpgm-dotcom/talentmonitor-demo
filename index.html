@@ -2660,8 +2660,8 @@ function restoreDesktopPlayerDetails(){
  if(playerCardPlaceholder.parentNode) playerCardPlaceholder.parentNode.insertBefore(playerCardElement,playerCardPlaceholder.nextSibling);
 }
 function backToPlayerList(){
- // De knop 'Terug naar namen' moet het volledige spelersdossier sluiten,
- // niet alleen terugschakelen naar de lijstweergave.
+ // Vanuit het dossier terug naar het beeldvullende namenoverzicht (foto 1),
+ // niet naar de onderliggende tabel op de pagina.
  if(typeof closeAssessmentDossier==='function')closeAssessmentDossier();
  else{
   const lower=document.querySelector('.lower');
@@ -2671,8 +2671,17 @@ function backToPlayerList(){
   const card=document.getElementById('playerCard');if(card)card.hidden=true;
   ['playerHistory','selectedPlayerMetrics','developmentDossier'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
  }
- const listPanel=document.querySelector('.lower>.panel:first-child');
- if(listPanel)listPanel.scrollIntoView({behavior:'smooth',block:'start'});
+ const lower=document.querySelector('.lower');
+ lower?.classList.remove('review-list-collapsed');
+ const tableWrap=document.querySelector('.lower>.panel:first-child .tablewrap');
+ if(tableWrap){tableWrap.classList.remove('review-list-collapsed');tableWrap.hidden=false;tableWrap.style.removeProperty('display');}
+ const titleBar=document.getElementById('potentialTalentTitleBar');if(titleBar)titleBar.style.display='flex';
+ if(typeof window.openParkyscoutOverview==='function'){
+  requestAnimationFrame(()=>window.openParkyscoutOverview());
+ }else{
+  const listPanel=document.querySelector('.lower>.panel:first-child');
+  if(listPanel)listPanel.scrollIntoView({behavior:'smooth',block:'start'});
+ }
 }
 document.getElementById('mobileBack')?.addEventListener('click',backToPlayerList);
 document.getElementById('parkyscoutReturnToOrigin')?.addEventListener('click',()=>{
@@ -4869,7 +4878,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   document.addEventListener('keydown',esc);
   close.addEventListener('click',()=>document.removeEventListener('keydown',esc),{once:true});
  };
- reviewToggle?.addEventListener('click',openParkyscoutOverview);
+ window.openParkyscoutOverview=openParkyscoutOverview;\n reviewToggle?.addEventListener('click',openParkyscoutOverview);
 
  const rows=document.getElementById('rows'); /* spelerselectie wordt op dezelfde tab getoond */
  window.showTalentPage=()=>showPage('development');window.showTalentPageFromSelection=()=>showPage('development');
