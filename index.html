@@ -4901,7 +4901,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const overlay=document.createElement('div');overlay.id='parkyscout-full-overview-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','parkyscoutOverviewTitle');
   const shell=document.createElement('section');shell.className='parkyscout-overview-shell';
   const header=document.createElement('header');header.className='parkyscout-overview-header';
-  const brand=document.createElement('div');brand.className='parkyscout-overview-brand';brand.textContent='SV PARKHOUT';
+  const brand=document.createElement('div');brand.className='parkyscout-overview-brand';const brandLogo=document.createElement('img');brandLogo.src='https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg';brandLogo.alt='Parkyscout';brand.appendChild(brandLogo);
   const heading=document.createElement('div');heading.className='parkyscout-overview-heading';
   const title=document.createElement('h2');title.id='parkyscoutOverviewTitle';title.textContent='Totaaloverzicht potentiële spelers en talenten';
   const subtitle=document.createElement('p');subtitle.textContent='Overzicht van beoordelingen, scores en ontwikkeling';
@@ -8838,7 +8838,7 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
 #parkyscout-full-overview-modal *{box-sizing:border-box}
 .parkyscout-overview-shell{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;background:#f3f6fb;color:#10294d;overflow:hidden}
 .parkyscout-overview-header{display:flex;align-items:center;gap:14px;padding:14px 18px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #d21f39;color:#fff;flex:0 0 auto}
-.parkyscout-overview-brand{display:flex;align-items:center;justify-content:center;flex:0 0 64px;height:64px;border:2px solid #e8c64b;border-radius:14px;background:#d21f39;color:#fff;font-size:13px;font-weight:950;text-align:center;line-height:1.1}
+.parkyscout-overview-brand{display:flex;align-items:center;justify-content:center;flex:0 0 64px;width:64px;height:64px;border:0;border-radius:10px;background:transparent;overflow:hidden}.parkyscout-overview-brand img{display:block;width:64px;height:64px;object-fit:contain}
 .parkyscout-overview-heading{min-width:0;flex:1}
 .parkyscout-overview-heading h2{margin:0;color:#fff;font-size:clamp(18px,2.4vw,27px);line-height:1.15;font-weight:900}
 .parkyscout-overview-heading p{margin:5px 0 0;color:#e3ebf7;font-size:13px;line-height:1.3}
