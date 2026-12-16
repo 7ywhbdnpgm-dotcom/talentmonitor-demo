@@ -4800,14 +4800,19 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  
  const reviewToggle=document.getElementById('toggleReviewList');
  let parkyscoutOverviewModal=null,parkyscoutOverviewSelected=null;
- const closeParkyscoutOverview=()=>{
-  if(!parkyscoutOverviewModal)return;
-  parkyscoutOverviewModal.remove();parkyscoutOverviewModal=null;parkyscoutOverviewSelected=null;
+ const closeParkyscoutOverview=(returnToStart=true)=>{
+  if(parkyscoutOverviewModal){parkyscoutOverviewModal.remove();parkyscoutOverviewModal=null;}
+  parkyscoutOverviewSelected=null;
   document.body.style.overflow='';
-  // Wis ook het laatst geopende spelersdossier; na sluiten blijft alleen de namen-/beoordelingenpagina over.
+  // Verwijder de oude tussenknop en wis de laatst geopende speler.
+  document.getElementById('parkyscout-modal-return-names')?.remove();
   if(typeof closeAssessmentDossier==='function')closeAssessmentDossier();
   if(reviewToggle){reviewToggle.textContent='Bekijk overzicht';reviewToggle.setAttribute('aria-expanded','false');}
-  showParkyscoutReturnToNames();
+  if(returnToStart){
+   if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('home');
+   history.replaceState(null,'','#start');
+   window.scrollTo({top:0,behavior:'auto'});
+  }
  };
  const showParkyscoutReturnToNames=()=>{
   if(document.body.dataset.activePage!=='reviews')return;
@@ -4825,7 +4830,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   document.getElementById('parkyscout-modal-return-names')?.remove();
   const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
   if(!sourceTable)return;
-  closeParkyscoutOverview();
+  closeParkyscoutOverview(false);
   const sourceRows=[...(sourceTable.tBodies[0]?.rows||[])];
   const overlay=document.createElement('div');overlay.id='parkyscout-full-overview-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','parkyscoutOverviewTitle');
   const shell=document.createElement('section');shell.className='parkyscout-overview-shell';
