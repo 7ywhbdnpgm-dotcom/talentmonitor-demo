@@ -9002,13 +9002,8 @@ body[data-active-page="development"] #playerCard{display:none!important}
    state.trajectories=tr.data||[];
    state.assessments=as.data||[];
    state.teams=teams.data||[];
-   // Toon uitsluitend spelers met een spelerbeoordeling die door de ingelogde hoofdscout is vastgelegd.
-   // De players-tabel heeft geen created_by-kolom; scout_id op de gekoppelde beoordeling is de controleerbare herkomst.
-   const headScoutId=document.body.dataset.authUserId||'';
-   state.assessments=state.assessments.filter(a=>a.assessment_type==='player'&&a.scout_id===headScoutId&&a.player_id);
-   const ownPlayerIds=new Set(state.assessments.map(a=>a.player_id));
-   state.players=state.players.filter(p=>ownPlayerIds.has(p.id));
-   state.trajectories=state.trajectories.filter(t=>ownPlayerIds.has(t.player_id));
+   // De Hoofdscout ziet het volledige centrale spelersbestand en beoordelingen van alle scouts.
+   // Beperk de lijst niet op scout_id: dat verbergt spelers die door andere scouts zijn beoordeeld.
    // Vul spelers die al wel in beoordelingen staan maar niet in de actieve spelerslijst
    // aan als leesbare dossierregels. Er wordt niets naar de database geschreven.
    const knownIds=new Set(state.players.map(p=>p.id));
