@@ -8606,7 +8606,7 @@ body[data-active-page="development"] #playerCard{display:none!important}
 <script id="parkyscout-trajectory-before-assessment">
 (function(){
  function placeTrajectoryStatus(){
-  if(window.parkyscoutDossierLayoutActive)return;
+  if(window.parkyscoutDossierLayoutActive||window.parkyscoutDossierLayoutReady)return;
   const trajectory=document.getElementById('pcTrajectoryStatus');
   const overview=document.getElementById('assessmentOverview');
   if(!trajectory||!overview||!overview.parentNode)return;
@@ -9013,19 +9013,21 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
   const review=getReviewNodes();
   if(review){
    const reviewKeys=['status','weapons','advice','follow','head','report','bio','next','trajectory'];
-   const anchor=document.createComment('Parkyscout review order');review.parent.insertBefore(anchor,review.parent.firstChild);
-   order.filter(k=>reviewKeys.includes(k)).forEach(k=>{if(review.nodes[k])review.parent.appendChild(review.nodes[k]);});
-   anchor.remove();
+   const desired=order.filter(k=>reviewKeys.includes(k)&&review.nodes[k]);
+   const current=[...review.parent.children].filter(el=>reviewKeys.some(k=>review.nodes[k]===el));
+   if(desired.length!==current.length||desired.some((k,i)=>review.nodes[k]!==current[i]))desired.forEach(k=>review.parent.appendChild(review.nodes[k]));
   }
   const dev=getDevelopmentNodes();
   if(dev){
    const topKeys=['trajectory','overview'];
    const first=dev.nodes.overview||dev.nodes.trajectory;
    if(first&&first.parentNode===dev.parent){
-    const marker=document.createComment('Parkyscout development order');
-    dev.parent.insertBefore(marker,first);
-    order.filter(k=>topKeys.includes(k)).forEach(k=>{const node=dev.nodes[k];if(node&&node.parentNode===dev.parent)dev.parent.insertBefore(node,marker);});
-    marker.remove();
+    const desired=order.filter(k=>topKeys.includes(k)&&dev.nodes[k]);
+    const current=[...dev.parent.children].filter(el=>topKeys.some(k=>dev.nodes[k]===el));
+    if(desired.length!==current.length||desired.some((k,i)=>dev.nodes[k]!==current[i])){
+     const marker=document.createComment('Parkyscout development order');dev.parent.insertBefore(marker,first);
+     desired.forEach(k=>{const node=dev.nodes[k];if(node&&node.parentNode===dev.parent)dev.parent.insertBefore(node,marker);});marker.remove();
+    }
    }
    const accordion=document.getElementById('devAccordionList');
    if(accordion){
@@ -9036,11 +9038,10 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
      if(title==='ingevulde beoordeling scout')map.scouthistory=d;
      if(title==='ps card')map.pscard=d;
     });
-    const firstNode=Object.values(map).find(Boolean);
-    if(firstNode){
-     const marker=document.createComment('Parkyscout accordion order');accordion.insertBefore(marker,firstNode);
-     order.filter(k=>['history','scouthistory','pscard'].includes(k)).forEach(k=>{if(map[k])accordion.insertBefore(map[k],marker);});
-     marker.remove();
+    const desired=order.filter(k=>['history','scouthistory','pscard'].includes(k)&&map[k]);
+    const current=[...accordion.querySelectorAll(':scope > details.dev-accordion')].filter(el=>Object.values(map).includes(el));
+    if(desired.length!==current.length||desired.some((k,i)=>map[k]!==current[i])){
+     const firstNode=current[0];if(firstNode){const marker=document.createComment('Parkyscout accordion order');accordion.insertBefore(marker,firstNode);desired.forEach(k=>accordion.insertBefore(map[k],marker));marker.remove();}
     }
    }
   }
@@ -9075,6 +9076,7 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
   if(status)status.textContent='Standaardvolgorde ingesteld. Klik op “Volgorde opslaan” om deze centraal vast te leggen.';
  });
  render();
+ window.parkyscoutDossierLayoutReady=true;
  const startLoad=()=>load();
  if(document.body.dataset.authenticated==='true')startLoad();
  document.addEventListener('parkyscout:authenticated',startLoad);
