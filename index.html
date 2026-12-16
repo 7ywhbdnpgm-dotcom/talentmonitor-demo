@@ -8772,4 +8772,96 @@ body[data-active-page="reviews"] #rows .score-meter-track{height:8px!important}
  new MutationObserver(format).observe(body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+
+<style id="parkyscout-review-table-layout-repair-v2">
+/* Herstel: op beoordelingspagina exact vijf zichtbare kolommen; voorkom verspringen en overlap. */
+body[data-active-page="reviews"] .lower>.panel:first-child>.tablewrap{
+ width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;
+ overflow-x:hidden!important;overflow-y:visible!important;
+}
+body[data-active-page="reviews"] .lower>.panel:first-child table{
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important
+}
+body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(n+6),
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(n+6){
+ display:none!important
+}
+body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(1),
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(1){width:25%!important}
+body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(2),
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(2){width:12%!important}
+body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(3),
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(3){width:15%!important}
+body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(4),
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(4){width:24%!important}
+body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(5),
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(5){width:24%!important}
+body[data-active-page="reviews"] .lower>.panel:first-child thead th{
+ box-sizing:border-box!important;padding:12px 7px!important;
+ white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;
+ font-size:clamp(9px,1.05vw,12px)!important;line-height:1.25!important
+}
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td{
+ box-sizing:border-box!important;min-width:0!important;padding:12px 7px!important;
+ vertical-align:middle!important;overflow:hidden!important
+}
+body[data-active-page="reviews"] #rows .name,
+body[data-active-page="reviews"] #rows .review-name-main,
+body[data-active-page="reviews"] #rows .review-name-type{
+ min-width:0!important;max-width:100%!important;
+ overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important
+}
+body[data-active-page="reviews"] #rows .review-name-main{
+ display:block!important;white-space:normal!important;font-size:clamp(12px,1.3vw,16px)!important;
+ line-height:1.25!important
+}
+body[data-active-page="reviews"] #rows .review-name-type{
+ display:block!important;white-space:normal!important;font-size:clamp(10px,1.05vw,12px)!important;
+ line-height:1.25!important
+}
+body[data-active-page="reviews"] #rows .score-meter{
+ display:flex!important;flex-direction:column!important;width:100%!important;
+ min-width:0!important;max-width:100%!important;gap:5px!important
+}
+body[data-active-page="reviews"] #rows .score-meter-top{
+ display:flex!important;align-items:baseline!important;justify-content:space-between!important;
+ flex-wrap:nowrap!important;gap:3px!important;white-space:nowrap!important
+}
+body[data-active-page="reviews"] #rows .score-meter-top strong{
+ font-size:clamp(12px,1.45vw,17px)!important;white-space:nowrap!important
+}
+body[data-active-page="reviews"] #rows .score-meter-top strong small{
+ font-size:clamp(8px,.9vw,10px)!important
+}
+body[data-active-page="reviews"] #rows .score-meter-top>b{
+ font-size:clamp(8px,.95vw,11px)!important;white-space:nowrap!important
+}
+body[data-active-page="reviews"] #rows .score-meter-track{
+ display:block!important;width:100%!important;height:7px!important
+}
+@media(max-width:650px){
+ body[data-active-page="reviews"] .lower>.panel:first-child>.tablewrap{
+  width:calc(100% - 16px)!important;max-width:calc(100% - 16px)!important;
+  margin-left:8px!important;margin-right:8px!important;overflow-x:hidden!important
+ }
+ body[data-active-page="reviews"] .lower>.panel:first-child thead th{padding:10px 4px!important;font-size:9px!important;line-height:1.2!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child tbody td{padding:10px 4px!important;font-size:11px!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(1),
+ body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(1){width:25%!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(2),
+ body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(2){width:12%!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(3),
+ body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(3){width:15%!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(4),
+ body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(4){width:24%!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(5),
+ body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(5){width:24%!important}
+ body[data-active-page="reviews"] #rows .review-name-main{font-size:12px!important}
+ body[data-active-page="reviews"] #rows .review-name-type{font-size:10px!important}
+ body[data-active-page="reviews"] #rows .score-meter-top strong{font-size:12px!important}
+ body[data-active-page="reviews"] #rows .score-meter-top strong small{font-size:8px!important}
+ body[data-active-page="reviews"] #rows .score-meter-top>b{font-size:8px!important}
+}
+</style>
 </body></html>
