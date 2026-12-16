@@ -1952,6 +1952,19 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
  #parkyscout-full-overview-modal .parkyscout-overview-open-player{width:100%;min-height:58px;font-size:18px;border-radius:15px;}
 }
 </style>
+
+<style id="header-admin-topright-fix">
+/* Beheerknop op de wit gemarkeerde plek: rechtsboven in de hoofdkop */
+header .brand{position:relative;padding-right:78px}
+header .header-tools{position:static;padding-right:78px;box-sizing:border-box}
+header .header-tools .header-admin-tile{position:absolute;top:0;right:0;z-index:5;flex:0 0 66px}
+@media(max-width:700px){
+ header .brand{padding-right:68px}
+ header .header-tools{padding-right:68px}
+ header .header-tools .header-admin-tile{top:0;right:0;flex-basis:60px}
+}
+</style>
+
 </head>
 <body>
 
