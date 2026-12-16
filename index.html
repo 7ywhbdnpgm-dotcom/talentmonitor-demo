@@ -5129,10 +5129,30 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const reviewToggle=document.getElementById('toggleReviewList');
   const reviewSection=document.querySelector('.lower');
   if(reviewTable&&page==='reviews'){
-   // Toon het namenoverzicht standaard na openen of verversen.
-   // De lijst mag niet automatisch inklappen; daardoor leken geladen spelers verdwenen.
+   // Herstel bij het openen van Totaaloverzicht altijd de volledige namenlijst.
+   // Oude mobiele dossier-/modalstatus mag na verversen of terugnavigeren niet blijven hangen.
+   document.getElementById('parkyscout-full-overview-modal')?.remove();
+   document.getElementById('parkyscout-modal-return-names')?.remove();
+   document.body.style.overflow='';
    reviewTable.classList.remove('review-list-collapsed');
-   reviewSection?.classList.remove('review-list-collapsed');
+   reviewTable.hidden=false;
+   reviewTable.style.removeProperty('display');
+   reviewSection?.classList.remove('review-list-collapsed','mobile-selected');
+   if(typeof restoreDesktopPlayerDetails==='function')restoreDesktopPlayerDetails();
+   document.querySelectorAll('#rows tr').forEach(row=>row.classList.remove('selected'));
+   const bundle=document.querySelector('.mobile-detail-bundle');
+   if(bundle){bundle.hidden=true;bundle.style.removeProperty('display');}
+   const host=document.querySelector('.player-detail-host');
+   if(host){
+    host.hidden=false;host.style.removeProperty('display');
+    Array.from(host.children).forEach(child=>{child.hidden=true;child.style.removeProperty('display');});
+    const empty=document.getElementById('playerDetailEmpty');
+    if(empty){empty.hidden=false;empty.style.removeProperty('display');}
+   }
+   const card=document.getElementById('playerCard');
+   if(card){card.hidden=true;card.style.removeProperty('display');}
+   const dossierColumn=document.querySelector('.lower>.panel:nth-child(2)');
+   if(dossierColumn)dossierColumn.style.display='none';
    const titleBar=document.getElementById('potentialTalentTitleBar');
    if(titleBar)titleBar.style.display='flex';
    if(reviewToggle){reviewToggle.textContent='Klap overzicht in';reviewToggle.setAttribute('aria-expanded','true');}
