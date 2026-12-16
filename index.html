@@ -4848,21 +4848,21 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   tools.append(count,search);
   const scroller=document.createElement('div');scroller.className='parkyscout-overview-scroll';scroller.tabIndex=0;scroller.setAttribute('aria-label','Beoordelingstabel. Horizontaal en verticaal scrollen.');
   const table=sourceTable.cloneNode(true);table.className='parkyscout-overview-table';
-  // Verplaats uitsluitend in de weergegeven kopie de Datum-kolom naar helemaal rechts.
-  // De oorspronkelijke tabel, database en alle celwaarden blijven ongewijzigd.
+  // Hernoem de juiste kolom via het vaste data-attribuut, vóórdat Datum naar rechts wordt verplaatst.
+  // Alleen de koptekst verandert; alle celwaarden en gegevens blijven ongewijzigd.
   const headerRow=table.tHead?.rows?.[0]||table.querySelector('tr');
+  const developmentHeader=table.querySelector('th[data-development-column]');
+  if(developmentHeader){
+   developmentHeader.textContent='Ontwikkeling gestart';
+   developmentHeader.classList.add('parkyscout-development-header');
+  }
+  // Verplaats uitsluitend in de weergegeven kopie de Datum-kolom naar helemaal rechts.
   const dateIndex=headerRow?[...headerRow.cells].findIndex(cell=>cell.textContent.trim().toLocaleLowerCase('nl')==='datum'):-1;
   if(dateIndex>=0&&dateIndex<headerRow.cells.length-1){
    [...table.rows].forEach(row=>{
     const cell=row.cells[dateIndex];
     if(cell)row.appendChild(cell);
    });
-  }
-  // Korte, duidelijke kolomkop; alle onderliggende Ja/Nee-waarden blijven ongewijzigd.
-  const developmentHeader=headerRow?.cells?.[headerRow.cells.length-1];
-  if(developmentHeader&&developmentHeader.textContent.trim().toLocaleLowerCase('nl').includes('ontwikkeling')){
-   developmentHeader.textContent='Ontwikkeling gestart';
-   developmentHeader.classList.add('parkyscout-development-header');
   }
   table.querySelectorAll('tr').forEach(row=>{row.classList.remove('selected');row.removeAttribute('style');});
   scroller.appendChild(table);
