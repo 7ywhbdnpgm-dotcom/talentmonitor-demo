@@ -4866,6 +4866,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const titleBar=document.getElementById('potentialTalentTitleBar');if(titleBar)titleBar.style.display='flex';
    if(reviewToggle){reviewToggle.textContent='Klap overzicht in';reviewToggle.setAttribute('aria-expanded','true');}
    showDetail(original);
+   // Houd de rode terugknop zichtbaar zolang het spelersdossier geopend is.
+   showParkyscoutReturnToNames();
    requestAnimationFrame(()=>{
     const target=window.matchMedia('(max-width: 650px)').matches
       ?(document.getElementById('mobileDetailBundle')||document.querySelector('.player-detail-host'))
