@@ -2016,6 +2016,7 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
   <article class="admin-settings-card admin-season-card"><div class="admin-card-icon">▣</div><div class="admin-card-kicker">01 · SEIZOENSBEHEER</div><h3>Nieuw seizoen voorbereiden</h3><p>Maak de voorbereiding voor 2027–2028 klaar. Het huidige seizoen blijft actief totdat jij de definitieve start bevestigt.</p><label for="adminTargetSeason">Nieuw seizoen</label><select id="adminTargetSeason"><option value="2027-2028" selected>2027–2028</option><option value="2028-2029">2028–2029</option></select><button type="button" class="admin-primary-button" id="adminPrepareSeason">Voorbereiding starten</button><div class="admin-inline-status" id="adminSeasonStatus" aria-live="polite">Nog niet gestart.</div><ul class="admin-checklist"><li>Nieuw seizoen aanmaken</li><li>Teamindeling importeren en controleren</li><li>Spelers controleren en koppelen</li><li>Gegevensreset beoordelen</li><li>Seizoen pas na akkoord activeren</li></ul></article>
   <article class="admin-settings-card"><div class="admin-card-icon">♙</div><div class="admin-card-kicker">02 · SPELERS- EN TEAMBEHEER</div><h3>Nieuwe spelerslijst controleren</h3><p>Upload een CSV-bestand om de indeling lokaal te controleren. Er worden nog geen spelers of teams opgeslagen.</p><label for="adminRosterFile">Spelerslijst (CSV)</label><input id="adminRosterFile" type="file" accept=".csv,text/csv"><div class="admin-inline-status" id="adminRosterStatus" aria-live="polite">Wacht op een CSV-bestand.</div><div id="adminRosterPreview" class="admin-roster-preview" hidden></div></article>
   <article class="admin-settings-card"><div class="admin-card-icon">▤</div><div class="admin-card-kicker">03 · GEGEVENSBEHEER</div><h3>Database controleren</h3><p>Lees actuele aantallen uit de centrale database. Deze controle wijzigt of verwijdert geen gegevens.</p><button type="button" class="admin-secondary-button" id="adminCheckDatabase">Controleer database</button><div id="adminDatabaseStatus" class="admin-inline-status" aria-live="polite">Controle nog niet uitgevoerd.</div><div id="adminDatabaseCounts" class="admin-count-grid"></div><div class="admin-danger-note"><strong>Demo-/testgegevens opschonen</strong><span>De resetfunctie wordt pas beschikbaar nadat alle gekoppelde tabellen, relaties en back-upmogelijkheden zijn gecontroleerd. Er wordt nu niets verwijderd.</span></div></article>
+  <article class="admin-settings-card" id="adminPlayerLayoutCard"><div class="admin-card-icon">▤</div><div class="admin-card-kicker">05 · WEERGAVE BEHEREN</div><h3>Indeling spelersdossier</h3><p>Bepaal zelf de volgorde van de bestaande informatieblokken wanneer je een speler opent. De inhoud en werking blijven hetzelfde.</p><div id="adminPlayerLayoutList" class="admin-player-layout-list"></div><button type="button" class="admin-primary-button" id="adminPlayerLayoutSave">Volgorde opslaan</button><button type="button" class="admin-secondary-button" id="adminPlayerLayoutReset">Standaardvolgorde herstellen</button><div class="admin-inline-status" id="adminPlayerLayoutStatus" aria-live="polite">Alleen zichtbaar voor de hoofdscout. De volgorde geldt voor het spelersdossier.</div></article>
   <article class="admin-settings-card"><div class="admin-card-icon">♧</div><div class="admin-card-kicker">04 · GEBRUIKERSBEHEER</div><h3>Gebruikers en rollen</h3><p>Overzicht van de beoogde toegangsverdeling.</p><div class="admin-role-list"><div><b>Hoofdscout</b><span>Volledig beheer en alle gegevens</span></div><div><b>Scouts</b><span>Formulieren invullen en beoordelingen bekijken</span></div><div><b>TC Selectie</b><span>Toegang volgens toegekende rol</span></div><div><b>Trainers</b><span>Alleen toegewezen spelers en ontwikkeling</span></div></div><div class="admin-inline-status">Accounts en toegangsrechten worden apart gekoppeld. De lijst hieronder bepaalt welke scoutnamen in de beoordelingsformulieren gekozen kunnen worden.</div>
 <div class="access-manager" id="adminAccessManager">
  <h4>Gebruikersrechten instellen</h4>
@@ -8918,4 +8919,69 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hide,{once:true});else hide();
 })();
 </script>
+
+<script id="parkyscout-player-layout-settings">
+(function(){
+ const key='parkyscout_player_dossier_layout_v1';
+ const labels=[
+  ['status','Talentstatus advies scout'],['weapons','Wapens'],['advice','Advies scout'],['follow','Volgen'],
+  ['head','Advies hoofdscout'],['report','Opmerkingen / verslag'],['bio','Biologische ontwikkeling'],
+  ['next','Vervolgstappen'],['trajectory','Trajectstatus']
+ ];
+ const list=document.getElementById('adminPlayerLayoutList');
+ const status=document.getElementById('adminPlayerLayoutStatus');
+ if(!list||list.dataset.ready==='yes')return;list.dataset.ready='yes';
+ let order=labels.map(x=>x[0]);
+ try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(saved))order=labels.map(x=>x[0]).filter(k=>saved.includes(k)).concat(saved.filter(k=>labels.some(x=>x[0]===k)&&!labels.map(x=>x[0]).includes(k)));}catch(_){}
+ const labelFor=k=>labels.find(x=>x[0]===k)?.[1]||k;
+ function render(){
+  list.innerHTML='';
+  order.forEach((k,i)=>{
+   const row=document.createElement('div');row.className='admin-player-layout-row';
+   const name=document.createElement('strong');name.textContent=(i+1)+'. '+labelFor(k);
+   const actions=document.createElement('span');
+   const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=i===0;up.setAttribute('aria-label','Omhoog');up.addEventListener('click',()=>{[order[i-1],order[i]]=[order[i],order[i-1]];render();});
+   const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=i===order.length-1;down.setAttribute('aria-label','Omlaag');down.addEventListener('click',()=>{[order[i+1],order[i]]=[order[i],order[i+1]];render();});
+   actions.append(up,down);row.append(name,actions);list.appendChild(row);
+  });
+ }
+ function apply(){
+  const bottom=document.querySelector('#playerCard .pc-bottom');if(!bottom)return;
+  const nodes=[...bottom.children];
+  const getKey=el=>{
+   if(el.classList.contains('pc-head-advice'))return 'head';
+   if(el.classList.contains('pc-report'))return 'report';
+   if(el.classList.contains('pc-next'))return 'next';
+   if(el.classList.contains('pc-trajectory-status'))return 'trajectory';
+   const h=el.querySelector('h4')?.textContent.toLowerCase()||'';
+   if(h.includes('talentstatus'))return 'status';
+   if(h.includes('wapens'))return 'weapons';
+   if(h.includes('advies scout'))return 'advice';
+   if(h.includes('volgen'))return 'follow';
+   if(h.includes('biologische'))return 'bio';
+   return null;
+  };
+  const map=new Map(nodes.map(el=>[getKey(el),el]).filter(x=>x[0]));
+  order.forEach(k=>{const el=map.get(k);if(el)bottom.appendChild(el);});
+ }
+ document.getElementById('adminPlayerLayoutSave')?.addEventListener('click',()=>{
+  try{localStorage.setItem(key,JSON.stringify(order));apply();if(status)status.textContent='Opgeslagen. De nieuwe volgorde wordt gebruikt bij geopende spelersdossiers.';}
+  catch(_){if(status)status.textContent='Opslaan is niet gelukt in deze browser.';}
+ });
+ document.getElementById('adminPlayerLayoutReset')?.addEventListener('click',()=>{
+  order=labels.map(x=>x[0]);try{localStorage.removeItem(key);}catch(_){}render();apply();if(status)status.textContent='Standaardvolgorde hersteld.';
+ });
+ render();
+ const player=document.getElementById('playerCard');
+ if(player){new MutationObserver(()=>{if(player.hidden===false)apply();}).observe(player,{attributes:true,attributeFilter:['hidden']});}
+ document.addEventListener('click',e=>{if(e.target.closest('[data-player],.player-row,.player-name'))setTimeout(apply,80);});
+})();
+</script>
+<style id="parkyscout-player-layout-settings-style">
+.admin-player-layout-list{display:grid;gap:7px;margin-top:14px}
+.admin-player-layout-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid #dce5f0;border-radius:9px;background:#f8fafd;color:#18345c;font-size:12px}
+.admin-player-layout-row span{display:flex;gap:5px}
+.admin-player-layout-row button{width:32px;height:30px;border:1px solid #cbd8e8;border-radius:7px;background:#fff;color:#123b70;font-size:17px;font-weight:900}
+.admin-player-layout-row button:disabled{opacity:.3}
+</style>
 </body></html>
