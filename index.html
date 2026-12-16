@@ -8901,13 +8901,13 @@ body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(5)
  if(!table||!body||!head||head.dataset.dateColumnMoved==='1')return;
  const dateHead=head.cells[2];
  if(!dateHead)return;
- head.insertBefore(dateHead,head.cells[4]||null);
+ head.insertBefore(dateHead,head.cells[5]||null);
  head.dataset.dateColumnMoved='1';
  const moveDateCell=row=>{
   if(!row||row.dataset.dateColumnMoved==='1'||row.cells.length<5)return;
   const dateCell=row.cells[2];
   if(!dateCell)return;
-  row.insertBefore(dateCell,row.cells[4]||null);
+  row.insertBefore(dateCell,row.cells[5]||null);
   row.dataset.dateColumnMoved='1';
  };
  [...body.rows].forEach(moveDateCell);
