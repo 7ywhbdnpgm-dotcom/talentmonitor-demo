@@ -9018,6 +9018,7 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
    const desired=order.filter(k=>reviewKeys.includes(k)&&review.nodes[k]);
    const current=[...review.parent.children].filter(el=>reviewKeys.some(k=>review.nodes[k]===el));
    if(desired.length!==current.length||desired.some((k,i)=>review.nodes[k]!==current[i]))desired.forEach(k=>review.parent.appendChild(review.nodes[k]));
+   if(order[order.length-1]==='pscard'&&review.nodes.pscard&&review.nodes.pscard.parentNode!==review.parent)review.parent.appendChild(review.nodes.pscard);
   }
   const dev=getDevelopmentNodes();
   if(dev){
