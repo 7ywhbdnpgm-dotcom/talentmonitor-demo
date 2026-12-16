@@ -784,6 +784,13 @@ body[data-active-page="reviews"] #playerCard .pc-next{border-radius:12px}
 .radar-mobile-controls[hidden]{display:none!important}
 .radar-edit-toggle:focus-visible,.radar-mobile-controls button:focus-visible{outline:3px solid #f2c94c;outline-offset:3px}
 </style>
+<style id="pc-overview-five-layout">
+#playerCard .pc-bottom>.pc-overview-five{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+#playerCard .pc-overview-five>.pc-info{min-width:0;min-height:110px;padding:18px 20px;border:2px solid #dfe6ef;border-radius:20px;background:#fff;display:flex;flex-direction:column;justify-content:flex-start}
+#playerCard .pc-overview-five>.pc-info h4{font-size:clamp(14px,1.35vw,19px);line-height:1.35;margin:0 0 14px;color:#123b70}
+#playerCard .pc-overview-five>.pc-info p{font-size:clamp(17px,1.6vw,23px);line-height:1.4;color:#203752}
+@media(max-width:540px){#playerCard .pc-bottom>.pc-overview-five{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#playerCard .pc-overview-five>.pc-info{padding:13px 12px;min-height:112px}#playerCard .pc-overview-five>.pc-info h4{font-size:13px;margin-bottom:10px}#playerCard .pc-overview-five>.pc-info p{font-size:16px}}
+</style>
 <style id="head-scout-advice-blue-total-overview">
 /* Totaaloverzicht: advies hoofdscout in de vaste SV Parkhout blauwe stijl */
 #playerCard .pc-bottom .pc-head-advice{
@@ -2529,13 +2536,15 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
     </div>
   </div>
   <div class="pc-bottom">
-    <div class="pc-info"><h4>★ Talentstatus advies scout</h4><p id="pcStatus">Top talent</p></div>
-    <div class="pc-info"><h4>⚡ Wapens</h4><p id="pcWeapons">Nog invullen</p></div>
-    <div class="pc-info"><h4>▥ Advies scout</h4><p id="pcAdvice">Nog invullen</p></div>
-    <div class="pc-info"><h4>◎ Volgen</h4><p id="pcFollow">Nog invullen</p></div>
+    <div class="pc-overview-five" id="pcOverviewFive">
+      <div class="pc-info"><h4>★ Talentstatus advies scout</h4><p id="pcStatus">Top talent</p></div>
+      <div class="pc-info"><h4>⚡ Wapens</h4><p id="pcWeapons">Nog invullen</p></div>
+      <div class="pc-info"><h4>▥ Advies scout</h4><p id="pcAdvice">Nog invullen</p></div>
+      <div class="pc-info"><h4>◎ Volgen</h4><p id="pcFollow">Nog invullen</p></div>
+      <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
+    </div>
     <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><div id="pcHeadAdviceChoices" class="head-advice-choices" aria-label="Advies hoofdscout, meerdere keuzes mogelijk"></div><small id="headAdviceEditHint" style="display:block;margin-top:6px;color:#718096">Meerdere keuzes mogelijk. Alleen aanpasbaar in Beoordelingen.</small><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
     <div class="pc-report"><h4>Opmerkingen / verslag</h4><p id="pcReport">Verslag wordt zichtbaar zodra de scout dit bij de beoordeling invult.</p></div>
-    <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
     <div class="pc-info pc-next"><h4>▣ Vervolgstappen</h4><p id="pcNext">Nog invullen</p></div>
     <section class="pc-trajectory-status" id="pcTrajectoryStatus" hidden>
       <div class="pc-trajectory-head"><div><h3>Trajectstatus</h3><p>Lopende trajecten voor deze speler</p></div></div>
