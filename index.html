@@ -2517,7 +2517,7 @@ header .header-tools .header-admin-tile{position:absolute;top:0;right:0;z-index:
 <label class="wide-label">Opmerkingen / verslag<textarea name="notes" rows="3" placeholder="Bijzonderheden, sterke punten en ontwikkelpunten"></textarea></label>
 <div class="entry-actions"><button class="save-entry" type="submit">Verstuur formulier</button></div><p class="entry-note">Prototype-invoer: gegevens worden in het dashboard getoond. Databasekoppeling volgt later.</p></form></section>
 <section class="lower">
-<div class="panel"><div class="panelhead"><h3 id="reviewListTitle">Beoordelingen</h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Bekijk overzicht</button></div></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h3 id="reviewListTitle"><span class="reviews-panel-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="7" y="34" width="13" height="23" rx="2" fill="#ffffff"/><rect x="26" y="23" width="13" height="34" rx="2" fill="#ffffff"/><rect x="45" y="11" width="13" height="46" rx="2" fill="#d92d3a"/></svg></span><span>Beoordelingen</span></h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Bekijk overzicht</button></div></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Beoordelingsdossier</h3><div class="selected-identity"><strong id="selectedPlayerTitle">Selecteer een speler</strong><span id="selectedPlayerType">Selecteer een beoordeling</span></div><button type="button" class="mobile-back" id="mobileBack">← Terug naar overzicht</button></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
@@ -9481,4 +9481,31 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
  window.addEventListener('pageshow',bind);
 })();
 </script>
+
+<style id="parkyscout-reviews-header-icon-height-v1">
+body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead{
+ min-height:116px!important;padding:20px 22px!important;
+}
+body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead h3{
+ display:flex!important;align-items:center!important;gap:14px!important;
+}
+body[data-active-page="reviews"] .reviews-panel-icon{
+ display:grid!important;place-items:center!important;flex:0 0 54px!important;
+ width:54px!important;height:54px!important;padding:8px!important;
+ border:1px solid #ffffff35!important;border-radius:13px!important;
+ background:#ffffff16!important;
+}
+body[data-active-page="reviews"] .reviews-panel-icon svg{
+ display:block!important;width:100%!important;height:100%!important;
+}
+@media(max-width:650px){
+ body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead{
+  min-height:108px!important;padding:16px 15px!important;
+ }
+ body[data-active-page="reviews"] .reviews-panel-icon{
+  flex-basis:46px!important;width:46px!important;height:46px!important;padding:7px!important;
+ }
+}
+</style>
+
 </body></html>
