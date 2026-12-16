@@ -2035,7 +2035,7 @@ header .header-tools .header-admin-tile{position:absolute;top:0;right:0;z-index:
   <button class="home-tile home-tile-red" data-home-page="youthpolicy"><span>◆</span><strong>Jeugdbeleid</strong><small>Visie, opleidings- en selectiebeleid</small></button>
  </div>
  
-<div class="home-admin-note"><strong>Beheeromgeving hoofdscout</strong><span>Spelersarchief · centrale beheerfuncties</span><small>Beheer en seizoenvoorbereiding zijn uitsluitend toegankelijk voor de hoofdscout.</small></div>
+
 </section>
 <section id="adminSettingsPage" class="admin-settings-page" hidden style="display:none" aria-label="Beheer en instellingen">
  <div class="admin-page-heading"><div><span>ALLEEN HOOFDSCOUT</span><h2>Beheer &amp; Instellingen</h2><p>Centraal beheer van Parkyscout en voorbereiding van een nieuw voetbalseizoen.</p></div><div class="admin-season-chip">Huidig seizoen <b>2026–2027</b></div></div>
@@ -2088,6 +2088,7 @@ header .header-tools .header-admin-tile{position:absolute;top:0;right:0;z-index:
 </div></article>
  </div>
  <div class="admin-history-card"><h3>Seizoenshistorie</h3><p>Het huidige seizoen 2026–2027 blijft behouden. Historische seizoenen worden hier getoond zodra ze centraal zijn afgesloten.</p><div class="admin-inline-status">Nog geen seizoenen afgesloten via deze beheeromgeving.</div></div>
+  <div id="adminArchiveMount" aria-label="Spelersarchief"></div>
 </section>
 <div class="home-development-modal" id="homeDevelopmentPlayersModal" hidden role="dialog" aria-modal="true" aria-labelledby="homeDevelopmentPlayersTitle">
  <div class="home-development-modal-backdrop" data-home-development-close></div>
@@ -8413,11 +8414,11 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
   if(!isHeadScout())return null;
   let panel=document.getElementById('parkyscoutArchivePanel');
   if(panel)return panel;
-  const note=document.querySelector('#homeScreen .home-admin-note');
-  if(!note)return null;
+  const mount=document.getElementById('adminArchiveMount');
+  if(!mount)return null;
   panel=document.createElement('details');panel.id='parkyscoutArchivePanel';
   panel.innerHTML='<summary>Spelersarchief <span id="parkyscoutArchiveCount">0</span></summary><p>Gearchiveerde spelers zijn niet zichtbaar in de gewone overzichten. Hun beoordelingen en ontwikkelhistorie blijven bewaard.</p><div id="parkyscoutArchivedPlayersList"><p>Prullenbak wordt geladen…</p></div>';
-  note.insertAdjacentElement('afterend',panel);
+  mount.appendChild(panel);
   return panel;
  }
  async function loadArchivedPlayers(){
