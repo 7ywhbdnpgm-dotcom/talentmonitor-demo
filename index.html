@@ -5009,7 +5009,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
 </style>
 <script>
 (function(){
- const nav=document.querySelector('.app-nav'); if(!nav)return;
+ const nav=document.querySelector('.app-nav'); // Optionele navigatiebalk; pagina-initialisatie loopt ook zonder deze balk door.
  const homeScreen=document.getElementById('homeScreen'),homeBackBar=document.getElementById('homeBackBar'),informationPage=document.getElementById('informationPage'),handoutsPage=document.getElementById('handoutsPage'),youthpolicyPage=document.getElementById('youthpolicyPage');
  const intro=document.querySelector('main>.intro'),filters=document.querySelector('main>.filters'),kpis=document.querySelector('main>.kpis'),sect=document.querySelector('main>.sect'),modules=document.querySelector('main>.modules'),entry=document.getElementById('playerEntry'),teamMonitor=document.getElementById('teamMonitor'),lower=document.querySelector('main>.lower'),listPanel=lower?.querySelector(':scope>.panel:first-child'),detailPanel=lower?.querySelector(':scope>.panel:nth-child(2)'),submissions=document.getElementById('allSubmissions'),card=document.getElementById('playerCard');
  const ids=['type','ageCategory','team','scout','period','globalSearch','teamAge'],saved={dashboard:null,reviews:null,development:null}; let current='home';
@@ -5043,12 +5043,12 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const introTitle=intro?.querySelector('h2');if(introTitle)introTitle.textContent=page==='dashboard'?'SV Parkhout Talentmonitor Dashboard':'SV Parkhout Talentmonitor Totaaloverzicht';set(teamMonitor,false);set(filters,['dashboard','reviews','development'].includes(page));filters?.classList.toggle('dashboard-season-only',page==='dashboard');filters?.classList.toggle('reviews-original-filters',page==='reviews');set(kpis,page==='dashboard');set(sect,page==='forms');set(modules,page==='forms');set(entry,page==='forms'&&!entry.hidden);
   set(lower,['reviews','development'].includes(page),'grid');set(listPanel,['reviews','development'].includes(page));set(detailPanel,page==='development');set(submissions,page==='reviews');set(card,page!=='development'&&['dashboard','reviews'].includes(page)&&!card.hidden);
   ['dashboardProgress','dashboardAccordions','dashboardRecentAssessments','dashboardTalentPanel'].forEach(id=>set(document.getElementById(id),page==='dashboard'));
-  nav.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  nav?.querySelectorAll('a[data-page]').forEach(a=>{const active=a.dataset.page===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
- nav.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
+ nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();showPage(a.dataset.page);history.replaceState(null,'','#'+a.dataset.page);});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{showPage(tile.dataset.homePage);history.replaceState(null,'','#'+tile.dataset.homePage);}));
  const adminTile=document.getElementById('homeAdminSettingsTile');
