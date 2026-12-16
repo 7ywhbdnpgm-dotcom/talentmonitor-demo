@@ -6966,7 +6966,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(yearContent.childElementCount)addAccordion('Ontwikkeling door de jaren heen',yearContent,'history');
    if(scoutContent.childElementCount)addAccordion('Ingevulde beoordeling scout',scoutContent,'scout-history');
   }
-  if(psCardMount)addAccordion('PS Card',psCardMount,'ps-card');
+  if(psCardMount){
+   // PS Card is a standalone final dossier section, never an accordion beside the scout status.
+   const footer=dossier.querySelector('.dev-dossier-footer');
+   if(footer)dossier.insertBefore(psCardMount,footer);else dossier.append(psCardMount);
+  }
   const inclusion=document.getElementById('developmentInclusionControl');
   if(inclusion)addAccordion('Deelname Talentmonitor',inclusion);
   const advice=dossier.querySelector('#devHeadAdvice')?.parentElement;
@@ -9046,6 +9050,11 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
     if(desired.length!==current.length||desired.some((k,i)=>map[k]!==current[i])){
      const firstNode=current[0];if(firstNode){const marker=document.createComment('Parkyscout accordion order');accordion.insertBefore(marker,firstNode);desired.forEach(k=>accordion.insertBefore(map[k],marker));marker.remove();}
     }
+   }
+   const psMount=document.getElementById('devPsCardMount');
+   const footer=dev.parent.querySelector('.dev-dossier-footer');
+   if(order[order.length-1]==='pscard'&&psMount&&psMount.parentNode===dev.parent){
+    if(footer)dev.parent.insertBefore(psMount,footer);else dev.parent.appendChild(psMount);
    }
   }
   window.parkyscoutDossierLayoutActive=false;
