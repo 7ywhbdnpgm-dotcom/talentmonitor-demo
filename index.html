@@ -1933,6 +1933,18 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
 /* Verberg de tegel Alle scoutingformulieren; de onderliggende inzendingen en databasekoppelingen blijven behouden. */
 #submissionsCollapse{display:none!important;}
 </style>
+
+<style id="parkyscout-open-player-button-prominent-v1">
+/* Duidelijke vaste actie onderin: geselecteerde speler direct openen. */
+#parkyscout-full-overview-modal .parkyscout-overview-footer{position:sticky;bottom:0;z-index:40;box-shadow:0 -5px 18px rgba(16,43,82,.12);padding:14px 16px calc(14px + env(safe-area-inset-bottom));}
+#parkyscout-full-overview-modal .parkyscout-overview-open-player{min-height:54px;padding:14px 22px;font-size:17px;font-weight:900;letter-spacing:.1px;border-radius:14px;box-shadow:0 5px 14px rgba(201,35,58,.22);}
+#parkyscout-full-overview-modal .parkyscout-overview-open-player:disabled{opacity:.38;box-shadow:none;}
+@media(max-width:650px){
+ #parkyscout-full-overview-modal .parkyscout-overview-footer{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));}
+ #parkyscout-full-overview-modal .parkyscout-overview-selected{width:100%;font-size:13px;text-align:center;}
+ #parkyscout-full-overview-modal .parkyscout-overview-open-player{width:100%;min-height:58px;font-size:18px;border-radius:15px;}
+}
+</style>
 </head>
 <body>
 
@@ -4879,7 +4891,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   scroller.appendChild(table);
   const footer=document.createElement('footer');footer.className='parkyscout-overview-footer';
   const selectedLabel=document.createElement('span');selectedLabel.className='parkyscout-overview-selected';selectedLabel.textContent='Selecteer een speler of beoordeling';
-  const openButton=document.createElement('button');openButton.type='button';openButton.className='parkyscout-overview-open-player';openButton.textContent='Open selectie';openButton.disabled=true;
+  const openButton=document.createElement('button');openButton.type='button';openButton.className='parkyscout-overview-open-player';openButton.textContent='Open spelersdossier';openButton.disabled=true;
   openButton.addEventListener('click',()=>{
    const original=parkyscoutOverviewSelected;
    if(!original)return;
