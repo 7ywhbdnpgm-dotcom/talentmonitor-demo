@@ -5145,7 +5145,10 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const host=document.querySelector('.player-detail-host');
    if(host){
     host.hidden=false;host.style.removeProperty('display');
-    Array.from(host.children).forEach(child=>{child.hidden=true;child.style.removeProperty('display');});
+    ['playerHistory','selectedPlayerMetrics','developmentDossier','teamDetailPanel','staffDetailPanel'].forEach(id=>{
+     const child=document.getElementById(id);
+     if(child){child.hidden=true;child.style.removeProperty('display');}
+    });
     const empty=document.getElementById('playerDetailEmpty');
     if(empty){empty.hidden=false;empty.style.removeProperty('display');}
    }
