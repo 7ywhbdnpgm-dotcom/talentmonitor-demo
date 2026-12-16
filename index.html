@@ -1922,10 +1922,6 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
 .header-admin-tile[hidden]{display:none!important}
 @media(max-width:700px){.header-admin-tile{flex-basis:60px;width:60px;height:60px;min-height:60px;padding:5px 3px}.header-admin-tile .home-tile-icon{width:26px;height:26px}.header-admin-tile svg{width:25px;height:25px;flex-basis:25px}.header-admin-tile strong{font-size:10px}}
 </style>
-<style id="parkyscout-auth-hidden-controls-fix">
-#parkyscoutAuthGate button[hidden],
-#parkyscoutAuthGate form[hidden]{display:none!important}
-</style>
 </head>
 <body>
 
@@ -6078,26 +6074,12 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  const forgotButton=document.getElementById('parkyscoutForgotPasswordButton');
  const userBar=document.getElementById('parkyscoutAuthUser');
  if(!gate||!form)return;
- // Herstel automatisch wanneer de primaire CDN de Supabase-inlogbibliotheek niet levert.
+ // Geef altijd zichtbare feedback, ook als de Supabase-bibliotheek niet geladen is.
  if(!window.supabase){
-  message.textContent='De beveiligde inlogservice wordt opnieuw geladen…';
-  const fallback=document.createElement('script');
-  fallback.src='https://unpkg.com/@supabase/supabase-js@2';
-  fallback.async=true;
-  fallback.onload=function(){
-   if(window.supabase){
-    const original=document.getElementById('parkyscout-supabase-auth');
-    if(original){const retry=document.createElement('script');retry.textContent=original.textContent;document.body.appendChild(retry);}
-   }else{
-    message.style.color='#a52828';
-    message.textContent='De inlogservice kon niet worden geladen. Controleer je internetverbinding en open Parkyscout opnieuw.';
-   }
-  };
-  fallback.onerror=function(){
+  if(forgotButton)forgotButton.addEventListener('click',function(){
    message.style.color='#a52828';
-   message.textContent='De inlogservice is momenteel niet bereikbaar. Probeer het later opnieuw.';
-  };
-  document.head.appendChild(fallback);
+   message.textContent='De herstelservice is nog niet geladen. Vernieuw de pagina en probeer het opnieuw. Er is geen herstelmail aangevraagd.';
+  });
   return;
  }
  // Lees het type auth-link vóórdat Supabase de URL-token verwerkt en de hash kan opschonen.
@@ -6227,16 +6209,10 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   e.preventDefault();message.textContent='';button.disabled=true;button.textContent='Bezig met inloggen…';
   const email=document.getElementById('parkyscoutLoginEmail').value.trim();
   const password=document.getElementById('parkyscoutLoginPassword').value;
-  try{
-   const {data,error}=await client.auth.signInWithPassword({email,password});
-   if(error){message.style.color='#a52828';message.textContent='Inloggen mislukt: '+(error.message||'Controleer je e-mailadres en wachtwoord.');}
-   else await applySession(data.session);
-  }catch(error){
-   message.style.color='#a52828';
-   message.textContent='Inloggen is niet gelukt door een verbindingsfout. Controleer je internetverbinding en probeer opnieuw.';
-  }finally{
-   button.disabled=false;button.textContent='Inloggen';
-  }
+  const {data,error}=await client.auth.signInWithPassword({email,password});
+  if(error){message.textContent='Inloggen mislukt. Controleer je e-mailadres en wachtwoord.';}
+  else await applySession(data.session);
+  button.disabled=false;button.textContent='Inloggen';
  });
  // Laat Supabase eerst zelf de eenmalige link verwerken. Gebruik daarna
  // uitsluitend de auth-state-events voor de schermkeuze; een parallelle
@@ -6777,14 +6753,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(!overviewHome){overviewHome=document.createComment('assessmentOverview original position');liveOverview.parentNode.insertBefore(overviewHome,liveOverview);}
    if(liveOverview.parentElement!==dossier||liveOverview.nextElementSibling!==primaryGrid)dossier.insertBefore(liveOverview,primaryGrid);
   }
-  // Plaats de volledige advieskaart direct boven de sectie 'Samenvatting spelersdossier'
-  // binnen het geopende Talentmonitor-overzicht (dus ná de score- en prestatieblokken).
-  const dossierSummary=liveOverview?.querySelector('.ao-scout-form-section');
-  if(headAdviceCard&&dossierSummary&&headAdviceCard.parentElement!==liveOverview){
-   liveOverview.insertBefore(headAdviceCard,dossierSummary);
-  }else if(headAdviceCard&&dossierSummary&&headAdviceCard.nextElementSibling!==dossierSummary){
-   liveOverview.insertBefore(headAdviceCard,dossierSummary);
-  }
+  // Verplaats de volledige zichtbare tegel (inclusief advieskeuzes en bewerkknop) boven de samenvatting.
+  if(headAdviceCard&&liveOverview&&headAdviceCard.nextElementSibling!==liveOverview)dossier.insertBefore(headAdviceCard,liveOverview);
   scoreMount.append(metrics);
   metrics.hidden=false;
   if(radarSource){
@@ -6840,17 +6810,10 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  });
  document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,140));
  const observer=new MutationObserver(()=>{
-  if(document.body.dataset.activePage!=='development'){restore();return;}
-  // Alleen opnieuw monteren zolang de advieskaart nog niet direct vóór de samenvatting staat.
-  const overviewNow=dossier.querySelector('#assessmentOverview');
-  const summaryNow=overviewNow?.querySelector('.ao-scout-form-section');
-  if(dossier.dataset.playerId&&headAdviceCard&&summaryNow&&
-     !(headAdviceCard.parentElement===overviewNow&&headAdviceCard.nextElementSibling===summaryNow)){
-   setTimeout(mount,80);
-  }
+  if(document.body.dataset.activePage!=='development')restore();
+  else if(document.getElementById('assessmentOverview')&&dossier.dataset.playerId)setTimeout(mount,80);
  });
- // De samenvattingssectie wordt pas na het openen van een speler opgebouwd.
- observer.observe(document.body,{attributes:true,attributeFilter:['data-active-page'],childList:true,subtree:true});
+ observer.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
  window.addEventListener('parkyscout:development-player-selected',()=>setTimeout(mount,220));
 })();
 </script><script id="talent-recognition-live-data">
