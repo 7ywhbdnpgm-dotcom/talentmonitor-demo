@@ -6795,8 +6795,17 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(plan&&pointsAccordion){
    let group=dossier.querySelector('.dev-plan-points-group');
    if(!group){group=document.createElement('div');group.className='dev-plan-points-group';plan.parentNode.insertBefore(group,plan);}
-   if(plan.parentElement!==group)group.append(plan);
-   if(pointsAccordion.parentElement!==group)group.append(pointsAccordion);
+   let toggle=group.querySelector('.dev-plan-points-toggle');
+   if(!toggle){
+    toggle=document.createElement('details');
+    toggle.className='dev-plan-points-toggle';
+    const summary=document.createElement('summary');
+    summary.innerHTML='<span>Zie ontwikkeling voor speler</span><span class="dev-plan-toggle-icon" aria-hidden="true">＋</span>';
+    toggle.append(summary);
+    group.append(toggle);
+   }
+   if(plan.parentElement!==toggle)toggle.append(plan);
+   if(pointsAccordion.parentElement!==toggle)toggle.append(pointsAccordion);
   }
  }
  document.addEventListener('click',event=>{
@@ -8603,4 +8612,35 @@ body[data-active-page="development"] #playerCard{display:none!important}
  if(isHead())load();
 })();
 </script>
+
+<style id="parkyscout-player-development-plan-collapse">
+body[data-active-page="development"] .dev-plan-points-group{
+ margin:0 0 18px!important;border:0!important;background:transparent!important;
+ box-shadow:none!important;overflow:visible!important
+}
+body[data-active-page="development"] .dev-plan-points-toggle{
+ display:block;margin:0;border:1px solid #d6e0ed;border-left:5px solid #16834a;
+ border-radius:14px;background:#fff;overflow:hidden;
+ box-shadow:0 3px 10px rgba(16,47,92,.07)
+}
+body[data-active-page="development"] .dev-plan-points-toggle>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ min-height:58px;padding:14px 16px;background:linear-gradient(110deg,#102f5c,#174b82);
+ color:#fff;font-size:16px;font-weight:900;cursor:pointer;list-style:none
+}
+body[data-active-page="development"] .dev-plan-points-toggle>summary::-webkit-details-marker{display:none}
+body[data-active-page="development"] .dev-plan-toggle-icon{font-size:25px;font-weight:800;line-height:1}
+body[data-active-page="development"] .dev-plan-points-toggle[open] .dev-plan-toggle-icon{transform:rotate(45deg)}
+body[data-active-page="development"] .dev-plan-points-toggle>.dev-key-highlights{
+ display:block!important;margin:0!important;padding:0!important
+}
+body[data-active-page="development"] .dev-plan-points-toggle .dev-plan-highlight{
+ margin:0!important;border-radius:0!important;box-shadow:none!important
+}
+body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordion{
+ margin:0!important;border:0!important;border-top:4px solid #fff!important;
+ border-radius:0!important;box-shadow:none!important
+}
+</style>
+
 </body></html>
