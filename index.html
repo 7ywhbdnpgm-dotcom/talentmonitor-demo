@@ -1922,6 +1922,12 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
 .header-admin-tile[hidden]{display:none!important}
 @media(max-width:700px){.header-admin-tile{flex-basis:60px;width:60px;height:60px;min-height:60px;padding:5px 3px}.header-admin-tile .home-tile-icon{width:26px;height:26px}.header-admin-tile svg{width:25px;height:25px;flex-basis:25px}.header-admin-tile strong{font-size:10px}}
 </style>
+
+<style id="hide-submission-technical-id">
+/* Technische database-ID blijft in de rij aanwezig voor koppelingen, maar is niet zichtbaar voor gebruikers. */
+#allSubmissions .sub-table-wrap thead th:first-child,
+#allSubmissions .sub-table-wrap tbody td:first-child{display:none!important;}
+</style>
 </head>
 <body>
 
@@ -2524,7 +2530,7 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
 <details class="submissions-collapse" id="submissionsCollapse">
  <summary><span>Alle scoutingformulieren</span><small>Bekijk alle inzendingen</small></summary>
  <section class="submissions" id="allSubmissions">
- <div class="sub-head"><div><h3>Alle scoutingformulieren</h3><p>Iedere inzending krijgt een eigen formuliernummer en een afzonderlijke regel.</p></div><div class="sub-count" id="submissionCount">0 formulieren</div></div>
+ <div class="sub-head"><div><h3>Alle scoutingformulieren</h3><p>Iedere inzending wordt afzonderlijk weergegeven.</p></div><div class="sub-count" id="submissionCount">0 formulieren</div></div>
  <div class="shared-filter-note">Deze lijst gebruikt dezelfde filters bovenaan het dashboard. Pas daar leeftijdscategorie, team, onderdeel, scout of zoekterm aan.</div>
  <div class="sub-table-wrap"><table><thead><tr><th>Formuliernummer</th><th>Datum</th><th>Categorie</th><th>Team</th><th>Speler / onderwerp</th><th>Scout</th><th>Score scout</th><th>Status</th></tr></thead><tbody id="submissionRows"></tbody></table></div>
  <div class="sub-detail" id="submissionDetail"><h4>Inzending openen</h4><p id="submissionDetailText"></p><button type="button" id="openSubmissionSummary" hidden style="display:none;width:100%;margin:16px 0 4px;padding:18px 20px;border:0;border-radius:18px;background:#1455a3;color:#fff;font-size:clamp(17px,4.2vw,24px);font-weight:850;line-height:1.25;cursor:pointer;box-shadow:0 10px 24px rgba(20,85,163,.16)">Bekijk volledig ingevuld beoordelingsformulier</button></div>
