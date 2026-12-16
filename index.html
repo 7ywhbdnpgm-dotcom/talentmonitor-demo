@@ -6695,6 +6695,17 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  if(window.parkyscoutSupabase&&document.body.dataset.authenticated==='true')loadCentralTeamAssessments();
 })();
 </script>
+<script id="parkyscout-score-meter-global">
+// Afzonderlijk script, direct vóór de centrale loaders: altijd beschikbaar als window-functie.
+window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=false){
+ const n=parseFloat(String(value??'').replace(',','.'));
+ if(value===null||value===undefined||value===''||!Number.isFinite(n))return '<span class="score-meter-empty">—</span>';
+ const pct=Math.max(0,Math.min(100,n/4*100));
+ const color=pct>=70?'#16803d':pct>=40?'#e58a16':'#c9233a';
+ const number=n.toFixed(1).replace('.',',');
+ return '<span class="score-meter '+(compact?'score-meter-compact':'')+'"><span class="score-meter-top"><strong>'+number+' <small>/ 4,0</small></strong><b style="color:'+color+'">'+Math.round(pct)+'%</b></span><span class="score-meter-track"><i style="width:'+pct+'%;background:'+color+'"></i></span></span>';
+};
+</script>
 <script id="parkyscout-central-player-load">
 (function(){
  let loading=false,loaded=false,retryCount=0,retryTimer=null;
@@ -6777,8 +6788,8 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     row.querySelector('.name').textContent=name+' · Speler';
     row.cells[1].textContent=team||'—';
     row.cells[2].textContent=date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—';
-    row.cells[3].innerHTML=scoreMeterMarkup(avg,true);
-    row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);
+    row.cells[3].innerHTML=window.scoreMeterMarkup(avg,true);
+    row.querySelector('.score-main').innerHTML=window.scoreMeterMarkup(final,true);
     row.cells[5].textContent=row.dataset.advice;
     row.querySelector('.pill').textContent=status;
     row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
