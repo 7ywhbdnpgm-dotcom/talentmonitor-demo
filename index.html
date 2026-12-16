@@ -4135,7 +4135,7 @@ function applyAllFilters(){
    // Gebruik alleen een echte bezoekdatum uit het record; genereer nooit testdatums.
    if(!r.dataset.visitDate){
     const dateText=r.cells.length>=3?String(r.cells[2]?.textContent||'').trim():'';
-    const match=dateText.match(/^(\\d{1,2})[-/](\\d{1,2})[-/](\\d{4})$/);
+    const match=dateText.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
     if(match)r.dataset.visitDate=match[3]+'-'+match[2].padStart(2,'0')+'-'+match[1].padStart(2,'0');
    }
    if(!r.dataset.season)r.dataset.season=r.dataset.visitDate?dateToSeason(r.dataset.visitDate):'2026-2027';
@@ -4171,8 +4171,8 @@ function applyAllFilters(){
  // Binnen een leeftijdscategorie worden teams natuurlijk oplopend gesorteerd.
  const sortByAgeAndTeam=(a,b)=>{
   const teamA=String(a.dataset.team||''),teamB=String(b.dataset.team||'');
-  const ageA=Number((teamA.match(/^O(\\d+)/i)||[])[1]||99);
-  const ageB=Number((teamB.match(/^O(\\d+)/i)||[])[1]||99);
+  const ageA=Number((teamA.match(/^O(\d+)/i)||[])[1]||99);
+  const ageB=Number((teamB.match(/^O(\d+)/i)||[])[1]||99);
   return ageA-ageB||teamA.localeCompare(teamB,'nl',{numeric:true,sensitivity:'base'})||
    String(a.dataset.name||'').localeCompare(String(b.dataset.name||''),'nl',{numeric:true,sensitivity:'base'});
  };
@@ -6642,7 +6642,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     row.dataset.databaseId=record.id;
     Object.assign(row.dataset,{
      visitDate:date,createdAt:record.created_at||date,season:record.season||'',type:'Speler',developmentIncluded:String(!!selectionByAssessment[record.id]),
-     age:team.match(/^O\\d+/)?.[0]||'Overig',team,scout,name,
+     age:team.match(/^O\d+/)?.[0]||'Overig',team,scout,name,
      playerId:record.player_id||'',position:record.position||'',tactisch:vals[0],techniek:vals[1],
      snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],
      average:avg.toFixed(2),final,status,
@@ -7579,7 +7579,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    original.forEach(node=>{
     if(node===head||node===scoreBox||node===score)return;
     if(node.tagName==='H4'){
-     const title=node.textContent.replace(/^\\d+\\.\\s*/,'').trim();
+     const title=node.textContent.replace(/^\d+\\.\\s*/,'').trim();
      const cls=title.toLowerCase().includes('wapens')?'performance-accordion-weapons':title.toLowerCase().includes('ontwikkelpunten')?'performance-accordion-development':title.toLowerCase().includes('ontwikkelbaarheid')?'performance-accordion-growth':title.toLowerCase().includes('talentstatus')?'performance-accordion-talent':'performance-accordion-notes';
      current=details(title,cls,false);editor.insertBefore(current, node);current.appendChild(node);
     }else if(node.id==='performanceSave'||node.id==='perfSaveStatus'){
