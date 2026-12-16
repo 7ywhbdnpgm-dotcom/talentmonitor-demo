@@ -4165,9 +4165,9 @@ function showParkyscoutMultipleAssessmentNotice(row){
  toast.setAttribute('role','status');
  toast.setAttribute('aria-live','polite');
  toast.textContent='Deze speler heeft '+count+' beoordelingen. Je vindt ze terug in het spelersdossier.';
- toast.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100700;width:min(calc(100% - 28px),440px);padding:13px 17px;border-radius:13px;background:#103d72;color:#fff;text-align:center;font-size:14px;font-weight:750;line-height:1.4;box-shadow:0 8px 28px #071b3550;box-sizing:border-box;';
+ toast.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100700;width:min(calc(100% - 32px),480px);padding:18px 22px;border-radius:15px;background:#103d72;color:#fff;text-align:center;font-size:16px;font-weight:800;line-height:1.5;box-shadow:0 12px 36px #071b3560;box-sizing:border-box;';
  document.body.appendChild(toast);
- window.setTimeout(()=>toast.remove(),4500);
+ window.setTimeout(()=>toast.remove(),7000);
 }
 // De oude automatisch gegenereerde fictieve spelers zijn verwijderd.
 // Eén centrale klikafhandeling voorkomt dubbele updates en vastlopers.
