@@ -4848,6 +4848,16 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   tools.append(count,search);
   const scroller=document.createElement('div');scroller.className='parkyscout-overview-scroll';scroller.tabIndex=0;scroller.setAttribute('aria-label','Beoordelingstabel. Horizontaal en verticaal scrollen.');
   const table=sourceTable.cloneNode(true);table.className='parkyscout-overview-table';
+  // Verplaats uitsluitend in de weergegeven kopie de Datum-kolom naar helemaal rechts.
+  // De oorspronkelijke tabel, database en alle celwaarden blijven ongewijzigd.
+  const headerRow=table.tHead?.rows?.[0]||table.querySelector('tr');
+  const dateIndex=headerRow?[...headerRow.cells].findIndex(cell=>cell.textContent.trim().toLocaleLowerCase('nl')==='datum'):-1;
+  if(dateIndex>=0&&dateIndex<headerRow.cells.length-1){
+   [...table.rows].forEach(row=>{
+    const cell=row.cells[dateIndex];
+    if(cell)row.appendChild(cell);
+   });
+  }
   table.querySelectorAll('tr').forEach(row=>{row.classList.remove('selected');row.removeAttribute('style');});
   scroller.appendChild(table);
   const footer=document.createElement('footer');footer.className='parkyscout-overview-footer';
