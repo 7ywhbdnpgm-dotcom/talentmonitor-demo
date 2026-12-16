@@ -4241,6 +4241,10 @@ function applyAllFilters(){
  // Sorteer de beoordelingen automatisch op leeftijdscategorie: O8, O9, O10 ... O19.
  // Binnen een leeftijdscategorie worden teams natuurlijk oplopend gesorteerd.
  const sortByAgeAndTeam=(a,b)=>{
+  // Eerst per beoordelingstype groeperen; daarna leeftijd en team oplopend.
+  const order={Team:0,Speler:1,Keeper:2,Staf:3};
+  const typeA=order[a.dataset.type]??9,typeB=order[b.dataset.type]??9;
+  if(typeA!==typeB)return typeA-typeB;
   const teamA=String(a.dataset.team||''),teamB=String(b.dataset.team||'');
   const ageA=Number((teamA.match(/^O(\\d+)/i)||[])[1]||99);
   const ageB=Number((teamB.match(/^O(\\d+)/i)||[])[1]||99);
@@ -4272,6 +4276,9 @@ function applyAllFilters(){
  submissionRows.sort(sortByAgeAndTeam).forEach(row=>document.getElementById('submissionRows').appendChild(row));
  let submissionEmpty=document.querySelector('#submissionRows .empty-result');
  if(!submissionCount){if(!submissionEmpty){submissionEmpty=document.createElement('tr');submissionEmpty.className='empty-result';submissionEmpty.innerHTML='<td colspan="8" style="text-align:center;padding:24px;color:#718096"></td>';document.getElementById('submissionRows').appendChild(submissionEmpty);}submissionEmpty.hidden=false;submissionEmpty.style.display='';submissionEmpty.querySelector('td').textContent='Geen scoutingformulieren gevonden met deze filters.';}else if(submissionEmpty){submissionEmpty.hidden=true;submissionEmpty.style.display='none';}
+ // De hoofdtegel telt alle zichtbare inzendingen, niet alleen spelersrijen.
+ const mainCount=document.getElementById('count');
+ if(mainCount)mainCount.textContent=submissionCount+(type==='Alle'?' beoordelingen':isStaffView?' stafbeoordelingen':type==='Team'?' teambeoordelingen':type==='Keeper'?' keeperbeoordelingen':' spelersbeoordelingen');
  document.getElementById('submissionCount').textContent=submissionCount+' formulieren';
  document.getElementById('submissionDetail').classList.remove('open');
  updateTalentKpiCounts();
@@ -6594,7 +6601,8 @@ body[data-active-page="dashboard"] .lower{display:none!important}
 </script>
 <script id="parkyscout-central-staff-load">
 (function(){
- let loading=false;
+ let loading=false,loaded=false,retryCount=0,retryTimer=null;
+ const scheduleRetry=()=>{if(loaded||retryTimer||retryCount>=5)return;retryTimer=setTimeout(()=>{retryTimer=null;if(!loaded)loadCentralStaffAssessments();},Math.min(12000,1500*Math.pow(2,retryCount++)));};
  async function loadCentralStaffAssessments(){
   if(loading||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true')return;
   loading=true;
@@ -6630,9 +6638,12 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    console.error('Centrale stafbeoordelingen ophalen mislukt:',error);
    const msg=document.getElementById('parkyscoutAuthMessage');
    if(msg)msg.textContent='Stafbeoordelingen konden niet worden geladen: '+(error.message||'Onbekende fout');
+   scheduleRetry();
   }finally{loading=false;}
  }
  window.addEventListener('parkyscout:authenticated',loadCentralStaffAssessments);
+ window.addEventListener('pageshow',()=>setTimeout(()=>{if(!loaded)loadCentralStaffAssessments();},900));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!loaded)setTimeout(loadCentralStaffAssessments,400);});
  if(window.parkyscoutSupabase&&document.body.dataset.authenticated==='true')loadCentralStaffAssessments();
 })();
 </script>
@@ -6843,7 +6854,8 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
 </script>
 <script id="parkyscout-central-keeper-load">
 (function(){
- let loading=false;
+ let loading=false,loaded=false,retryCount=0,retryTimer=null;
+ const scheduleRetry=()=>{if(loaded||retryTimer||retryCount>=5)return;retryTimer=setTimeout(()=>{retryTimer=null;if(!loaded)loadCentralKeeperAssessments();},Math.min(12000,1500*Math.pow(2,retryCount++)));};
  const clientReady=()=>window.parkyscoutSupabase&&document.body.dataset.authenticated==='true';
  function rowData(r,scout){
   const v=r.scores||{},weapons=Array.isArray(r.weapons)?r.weapons:[],advice=Array.isArray(r.scout_advice)?r.scout_advice:[];
@@ -6890,12 +6902,17 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
    if(ids.length){const p=await client.from('profiles').select('id,display_name').in('id',ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>profiles[x.id]=x.display_name||'');}
    (records||[]).forEach(record=>{const data=rowData(record,profiles[record.scout_id]);data.developmentIncluded=String(!!selectionByAssessment[record.id]);addCentralKeeper(data);});
    if(typeof applyAllFilters==='function')applyAllFilters();
+   loaded=true;retryCount=0;if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
   }catch(error){
    console.error('Centrale keeperbeoordelingen ophalen/migreren mislukt:',error);
    const msg=document.getElementById('parkyscoutAuthMessage');if(msg)msg.textContent='Keeperbeoordelingen konden niet centraal worden geladen: '+(error.message||'Onbekende fout');
+   const notice=document.querySelector('.notice');if(notice)notice.textContent='Keeperbeoordelingen konden niet worden geladen: '+(error.message||'Onbekende fout');
+   scheduleRetry();
   }finally{loading=false;}
  }
  window.addEventListener('parkyscout:authenticated',loadCentralKeeperAssessments);
+ window.addEventListener('pageshow',()=>setTimeout(()=>{if(!loaded)loadCentralKeeperAssessments();},900));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!loaded)setTimeout(loadCentralKeeperAssessments,400);});
  if(clientReady())loadCentralKeeperAssessments();
 })();
 </script>
