@@ -8694,19 +8694,29 @@ body[data-active-page="development"] #playerCard{display:none!important}
 (function(){
  const history=document.getElementById('playerHistory');
  if(!history)return;
+ let scheduled=false;
  function place(){
-  if(document.body.dataset.activePage!=='reviews')return;
+  scheduled=false;
   const card=document.getElementById('playerCard');
   if(!card||card.hidden)return;
+  // De volledige tegel moet vóór de container staan waarin de PS Card wordt getoond.
   const holder=card.querySelector('.player-scorecards-bottom');
   const shield=card.querySelector('.pc-shield-column');
   if(!holder||!shield)return;
   history.hidden=false;
   history.style.setProperty('display','block','important');
   history.classList.add('history-before-pscard');
-  if(history.parentElement!==card||history.nextElementSibling!==holder)card.insertBefore(history,holder);
+  if(history.parentElement!==card||history.nextElementSibling!==holder){
+   card.insertBefore(history,holder);
+  }
  }
- function later(){requestAnimationFrame(()=>requestAnimationFrame(place));}
+ function later(){
+  if(scheduled)return;
+  scheduled=true;
+  requestAnimationFrame(()=>requestAnimationFrame(place));
+ }
+ // Ook uitvoeren als de speler en de PS Card al zichtbaar zijn wanneer dit script start.
+ later();
  document.addEventListener('click',function(e){
   if(e.target.closest('#rows tr[data-name],#mobileBack'))setTimeout(later,350);
  },true);
