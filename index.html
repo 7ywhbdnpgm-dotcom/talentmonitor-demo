@@ -6816,11 +6816,16 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  });
  document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,140));
  const observer=new MutationObserver(()=>{
-  if(document.body.dataset.activePage!=='development')restore();
-  else if(dossier.dataset.playerId)setTimeout(mount,80);
+  if(document.body.dataset.activePage!=='development'){restore();return;}
+  // Alleen opnieuw monteren zolang de advieskaart nog niet direct vóór de samenvatting staat.
+  const overviewNow=dossier.querySelector('#assessmentOverview');
+  const summaryNow=overviewNow?.querySelector('.ao-scout-form-section');
+  if(dossier.dataset.playerId&&headAdviceCard&&summaryNow&&
+     !(headAdviceCard.parentElement===overviewNow&&headAdviceCard.nextElementSibling===summaryNow)){
+   setTimeout(mount,80);
+  }
  });
  // De samenvattingssectie wordt pas na het openen van een speler opgebouwd.
- // Observeer daarom ook nieuwe inhoud, zodat de advieskaart op het juiste moment wordt ingevoegd.
  observer.observe(document.body,{attributes:true,attributeFilter:['data-active-page'],childList:true,subtree:true});
  window.addEventListener('parkyscout:development-player-selected',()=>setTimeout(mount,220));
 })();
