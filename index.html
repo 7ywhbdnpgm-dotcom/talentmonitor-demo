@@ -3251,11 +3251,47 @@ function showDetail(row){
    const percent=value=>Math.round(numeric(value)/4*100);
    const scoreTone=value=>numeric(value)>=2.8?'green':numeric(value)>=2?'orange':'red';
    const dateValue=d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
+   // Verzamel alle afzonderlijke beoordelingen van dezelfde speler, seizoen en categorie.
+   // Een centrale databasebeoordeling vervangt alleen een identieke oude lokale kopie; echte beoordelingen blijven apart.
+   const normAssessmentValue=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
+   const samePlayerAssessment=row=>{
+    const x=row.dataset||{};
+    const sameIdentity=d.playerId&&x.playerId?String(x.playerId)===String(d.playerId):
+     normAssessmentValue(x.name)===normAssessmentValue(d.name)&&normAssessmentValue(x.team)===normAssessmentValue(d.team);
+    return sameIdentity&&x.type===d.type&&String(x.season||'')===String(d.season||'');
+   };
+   let relatedAssessments=[...document.querySelectorAll('#rows tr[data-name]')].filter(samePlayerAssessment);
+   const centralCopies=new Set(relatedAssessments.filter(x=>x.dataset.databaseId).map(x=>[x.dataset.visitDate,x.dataset.scout,x.dataset.type,x.dataset.name,x.dataset.team].map(normAssessmentValue).join('|')));
+   relatedAssessments=relatedAssessments.filter(x=>{
+    const xKey=[x.dataset.visitDate,x.dataset.scout,x.dataset.type,x.dataset.name,x.dataset.team].map(normAssessmentValue).join('|');
+    return !!x.dataset.databaseId||!centralCopies.has(xKey);
+   });
+   const seenAssessmentIds=new Set();
+   relatedAssessments=relatedAssessments.filter(x=>{
+    const id=x.dataset.databaseId||[x.dataset.visitDate,x.dataset.scout,x.dataset.type,x.dataset.name,x.dataset.team,x.dataset.average].map(normAssessmentValue).join('|');
+    if(seenAssessmentIds.has(id))return false;seenAssessmentIds.add(id);return true;
+   });
+   if(!relatedAssessments.some(x=>x===row))relatedAssessments.push(row);
+   const assessmentNumber=value=>{const n=parseFloat(String(value??'').replace(',','.'));return Number.isFinite(n)?n:null;};
+   const meanOf=values=>{const nums=values.map(assessmentNumber).filter(v=>v!==null);return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:null;};
+   const dateSortValue=x=>String(x.dataset.visitDate||x.dataset.createdAt||'');
+   relatedAssessments.sort((a,b)=>dateSortValue(a).localeCompare(dateSortValue(b))||String(a.dataset.createdAt||'').localeCompare(String(b.dataset.createdAt||'')));
+   const latestAssessment=relatedAssessments[relatedAssessments.length-1]||row;
+   const aggregateAverage=meanOf(relatedAssessments.map(x=>x.dataset.average));
+   const metricDefinitions=d.type==='Keeper'
+    ?[['Positiespel','positioning'],['Vangen','handling'],['Reflexen','reflexes'],['1-op-1','oneOnOne'],['Distributie','distribution']]
+    :[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
+   const aggregateMetrics=metricDefinitions.map(([label,key])=>({label,value:meanOf(relatedAssessments.map(x=>x.dataset[key]))}));
+   const latestDate=latestAssessment.dataset.visitDate?new Date(latestAssessment.dataset.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
+   const aggregateSummary='<section class="ao-aggregate" style="margin:12px 0;padding:16px;border:1px solid #cbd9e9;border-left:5px solid #16834a;border-radius:12px;background:#f7fafc">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h4 style="margin:0;color:#173b68;font-size:16px">Gezamenlijk spelersbeeld</h4><small style="color:#64748b">'+relatedAssessments.length+' beoordelingen · alle scouts tellen even zwaar mee</small></div><div style="text-align:right"><strong style="font-size:26px;color:#173b68">'+(aggregateAverage===null?'—':aggregateAverage.toFixed(2).replace('.',','))+' / 4</strong><small style="display:block;color:#64748b">Gemiddelde totaalscore</small></div></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-top:12px">'+aggregateMetrics.map(m=>'<div style="padding:9px;background:#fff;border:1px solid #e1e8f0;border-radius:9px"><small style="display:block;color:#64748b;font-weight:700">'+m.label+'</small><strong style="color:#173b68;font-size:17px">'+(m.value===null?'—':m.value.toFixed(2).replace('.',','))+' / 4</strong></div>').join('')+'</div>'+
+    '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #dbe4ef;font-size:13px;color:#475569"><span><strong>Meest recente beoordeling:</strong> '+safe(latestAssessment.dataset.scout||'Scout')+' · '+safe(latestDate)+' · '+safe(assessmentNumber(latestAssessment.dataset.average)===null?'—':assessmentNumber(latestAssessment.dataset.average).toFixed(2).replace('.',','))+'</span><span>De PS Card blijft afzonderlijk door de hoofdscout te bepalen.</span></div></section>';
    const metrics=[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
    const metricCards=metrics.map(([label,key])=>{const value=numeric(d[key]);const tone=scoreTone(value);return '<div class="ao-score '+(tone==='green'?'':tone)+'"><div class="ao-score-head"><span class="ao-score-name">'+label+'</span><strong class="ao-score-value">'+fmt(value)+' / 4</strong></div><span class="ao-score-percent">'+percent(value)+'%</span><div class="ao-track"><i style="width:'+percent(value)+'%"></i></div></div>';}).join('');
    const average=numeric(d.average),finalScore=average;
    const advice=String(d.headAdvice||'').split(' | ').filter(Boolean).join(' · ')||'Nog geen definitief advies';
-   overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div>'+
+   overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div>'+aggregateSummary+
     '<div class="ao-meta"><div class="ao-meta-item"><small>Datum</small><strong>'+safe(dateValue)+'</strong></div><div class="ao-meta-item"><small>Seizoen</small><strong>'+safe(d.season||'—')+'</strong></div><div class="ao-meta-item"><small>Team</small><strong>'+safe(d.team||'—')+'</strong></div><div class="ao-meta-item"><small>Gemiddelde</small><strong>'+fmtAverage(d.average)+' / 4</strong></div><div class="ao-meta-item"><small>Score scout</small><strong>'+fmt(finalScore)+' / 4</strong></div></div>'+
     '<div class="ao-scores">'+metricCards+'</div>'+
     '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><strong>'+safe(advice)+'</strong></div></div></div>'+
