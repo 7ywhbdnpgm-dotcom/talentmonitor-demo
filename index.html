@@ -4878,7 +4878,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   document.addEventListener('keydown',esc);
   close.addEventListener('click',()=>document.removeEventListener('keydown',esc),{once:true});
  };
- window.openParkyscoutOverview=openParkyscoutOverview;\n reviewToggle?.addEventListener('click',openParkyscoutOverview);
+ window.openParkyscoutOverview=openParkyscoutOverview;
+ reviewToggle?.addEventListener('click',openParkyscoutOverview);
 
  const rows=document.getElementById('rows'); /* spelerselectie wordt op dezelfde tab getoond */
  window.showTalentPage=()=>showPage('development');window.showTalentPageFromSelection=()=>showPage('development');
