@@ -4664,6 +4664,11 @@ function createKeeperDashboardRow(data){
  row.querySelector('.name').textContent=(data.name||'Onbekende keeper')+' · Keeperbeoordeling';row.children[1].textContent=data.team||'—';row.children[2].textContent=data.visitDate?new Date(data.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';row.children[3].innerHTML=scoreMeterMarkup(data.average,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(data.final,true);row.children[5].textContent=data.advice||'Geen advies scout ingevuld';row.querySelector('.pill').textContent=data.status||'Beoordeeld';row.querySelector('.pill').className='pill '+(Number(data.final)>=3?'talent':Number(data.final)===2?'potential':'stage');
  row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));return row;
 }
+// Maak keeperhelpers expliciet beschikbaar voor de aparte centrale loader-script.
+window.keeperStorageKey=keeperStorageKey;
+window.createKeeperDashboardRow=createKeeperDashboardRow;
+window.addKeeperSubmissionRow=addKeeperSubmissionRow;
+
 function addKeeperSubmissionRow(data){
  const body=document.getElementById('submissionRows');if(!body)return;
  const existing=[...body.querySelectorAll('tr[data-type="Keeper"]')].some(r=>r.dataset.name===data.name&&r.dataset.team===data.team&&r.dataset.visitDate===data.visitDate&&r.dataset.scout===data.scout);
@@ -6871,10 +6876,10 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
   const old=[...tbody.querySelectorAll('tr[data-type="Keeper"]')].find(x=>x.dataset.databaseId===data.databaseId||
    (x.dataset.name===data.name&&x.dataset.team===data.team&&x.dataset.visitDate===data.visitDate&&x.dataset.scout===data.scout));
   if(old){Object.assign(old.dataset,data);return;}
-  const row=createKeeperDashboardRow(data);tbody.prepend(row);addKeeperSubmissionRow(data);
+  const row=window.createKeeperDashboardRow(data);tbody.prepend(row);window.addKeeperSubmissionRow(data);
  }
  async function migrateLocalKeepers(client){
-  let saved=[];try{saved=JSON.parse(localStorage.getItem(keeperStorageKey)||'[]');}catch(e){return;}
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(window.keeperStorageKey)||'[]');}catch(e){return;}
   if(!Array.isArray(saved)||!saved.length)return;
   const uid=document.body.dataset.authUserId,userLabel=(document.getElementById('parkyscoutAuthUser')?.textContent||'').split(' · ')[0].trim();
   const mine=saved.filter(x=>!x.databaseId&&x.scout&&x.scout===userLabel);if(!mine.length)return;
@@ -6887,7 +6892,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
    const {data:created,error:insertError}=await client.from('assessments').insert({assessment_type:'keeper',scout_id:uid,visit_date:item.visitDate,season:item.season,scores,weapons,scout_advice:advice,head_scout_advice:[],talent_status:item.status||'Beoordeeld',notes:item.notes||'',player_name:item.name,team_name:item.team,position:'Keeper'}).select('id').single();
    if(insertError)throw insertError;item.databaseId=created.id;
   }
-  localStorage.setItem(keeperStorageKey,JSON.stringify(saved));
+  localStorage.setItem(window.keeperStorageKey,JSON.stringify(saved));
  }
  async function loadCentralKeeperAssessments(){
   if(loading||!clientReady())return;loading=true;
