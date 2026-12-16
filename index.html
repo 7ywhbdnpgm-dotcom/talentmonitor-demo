@@ -49,6 +49,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 .pc-shield{margin:14px auto 0;max-width:250px;padding:18px 15px 22px;text-align:center;border:3px solid #e6bd43;border-radius:48% 48% 18% 18% / 18% 18% 12% 12%;background:linear-gradient(155deg,#123b70,#04142c);box-shadow:inset 0 0 0 3px #ffffff20,0 0 20px #f2c94c22}
 .pc-shield .crest{font-size:37px}.pc-shield h4{margin:6px 0;color:#f5d46d;font-size:16px}.pc-shield .pc-big{font-size:42px;font-weight:900;color:#f4d15d;line-height:1.05}.pc-shield p{font-size:10px;color:#c5d5e9;margin:5px 0}
 .pc-bottom{background:#f8fbff;color:#10294d;padding:16px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.pc-bottom>.pc-shield-column{grid-column:1/-1;width:100%;border:0;border-radius:14px;box-sizing:border-box;}
 .pc-info{border-radius:12px;background:#fff;border:1px solid #e2e9f2;padding:12px;min-height:84px}.pc-info h4{font-size:12px;color:#0b3470;margin:0 0 8px;text-transform:uppercase}.pc-info p{margin:0;font-size:13px;font-weight:700}.pc-info .muted{font-size:11px;color:#718096;font-weight:400}
 .pc-head-advice{grid-column:1/-1;background:#fff7df;border:2px solid #e6bd43;min-height:76px}.pc-head-advice h4{color:#8a5a00}.pc-head-advice p{font-size:15px;color:#10294d}
 .pc-report{grid-column:1/-1;background:#edf3ff;border-radius:12px;padding:14px;color:#19375e}.pc-report h4,.pc-report p{margin:0}.pc-report h4{font-size:13px;text-transform:uppercase;color:#0b3470;margin-bottom:7px}.pc-report p{font-size:13px;line-height:1.55}
@@ -9013,7 +9014,7 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
   window.parkyscoutDossierLayoutActive=true;
   const review=getReviewNodes();
   if(review){
-   const reviewKeys=['status','weapons','advice','follow','head','report','bio','next','trajectory'];
+   const reviewKeys=['status','weapons','advice','follow','head','report','bio','next','trajectory','pscard'];
    const desired=order.filter(k=>reviewKeys.includes(k)&&review.nodes[k]);
    const current=[...review.parent.children].filter(el=>reviewKeys.some(k=>review.nodes[k]===el));
    if(desired.length!==current.length||desired.some((k,i)=>review.nodes[k]!==current[i]))desired.forEach(k=>review.parent.appendChild(review.nodes[k]));
