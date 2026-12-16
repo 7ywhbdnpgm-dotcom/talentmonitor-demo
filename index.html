@@ -5329,9 +5329,12 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   };
   rows.forEach(row=>row.addEventListener('click',event=>{
    if(event.target.closest('button,input,select,textarea,label'))return;
+   // Een tik op een naam selecteert alleen de regel. Het dossier opent uitsluitend
+   // via de expliciete knop onderaan; zo blijft het overzicht staan en kan de knop
+   // betrouwbaar worden ingeschakeld voordat de gebruiker verdergaat.
    event.preventDefault();
    event.stopPropagation();
-   if(selectOverviewRow(row))openSelectedOverviewRow();
+   selectOverviewRow(row);
   },true));
   table.addEventListener('click',event=>{
    const row=event.target instanceof Element?event.target.closest('tbody tr'):null;
