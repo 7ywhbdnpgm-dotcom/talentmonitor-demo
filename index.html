@@ -8864,4 +8864,60 @@ body[data-active-page="reviews"] #rows .score-meter-track{
  body[data-active-page="reviews"] #rows .score-meter-top>b{font-size:8px!important}
 }
 </style>
+
+<style id="parkyscout-date-column-right-v1">
+/* Datum als laatste zichtbare kolom in het totaaloverzicht. */
+body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(1),
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(1){width:25%!important}
+body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(2),
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(2){width:12%!important}
+body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(3),
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(3){width:24%!important}
+body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(4),
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(4){width:24%!important}
+body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(5),
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(5){width:15%!important}
+body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(5),
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(5){text-align:left!important}
+body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(5){white-space:normal!important}
+@media(max-width:650px){
+ body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(1),
+ body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(1){width:25%!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(2),
+ body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(2){width:12%!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(3),
+ body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(3){width:24%!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(4),
+ body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(4){width:24%!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child thead th:nth-child(5),
+ body[data-active-page="reviews"] .lower>.panel:first-child tbody td:nth-child(5){width:15%!important}
+}
+</style>
+<script id="parkyscout-date-column-right-v1">
+(()=>{
+ const table=document.querySelector('.lower>.panel:first-child table');
+ const body=document.getElementById('rows');
+ const head=table?.tHead?.rows?.[0];
+ if(!table||!body||!head||head.dataset.dateColumnMoved==='1')return;
+ const dateHead=head.cells[2];
+ if(!dateHead)return;
+ head.insertBefore(dateHead,head.cells[4]||null);
+ head.dataset.dateColumnMoved='1';
+ const moveDateCell=row=>{
+  if(!row||row.dataset.dateColumnMoved==='1'||row.cells.length<5)return;
+  const dateCell=row.cells[2];
+  if(!dateCell)return;
+  row.insertBefore(dateCell,row.cells[4]||null);
+  row.dataset.dateColumnMoved='1';
+ };
+ [...body.rows].forEach(moveDateCell);
+ new MutationObserver(records=>{
+  records.forEach(record=>record.addedNodes.forEach(node=>{
+   if(node.nodeType!==1)return;
+   if(node.tagName==='TR')moveDateCell(node);
+   else node.querySelectorAll?.('tr').forEach(moveDateCell);
+  }));
+ }).observe(body,{childList:true});
+})();
+</script>
 </body></html>
