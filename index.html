@@ -8998,4 +8998,41 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hide,{once:true});else hide();
 })();
 </script>
+<script id="parkyscout-force-history-before-pscard">
+(function(){
+ let queued=false;
+ function place(){
+  queued=false;
+  const history=document.getElementById('playerHistory');
+  const psMount=document.getElementById('devPsCardMount');
+  const accordion=document.getElementById('devAccordionList');
+  // Ontwikkelingsscherm: verplaats de complete inklapbare tegel vóór de inklapbare PS Card.
+  if(history&&accordion&&psMount){
+   const historyTile=history.closest('details.dev-accordion');
+   const psTile=psMount.closest('details.dev-accordion');
+   if(historyTile&&psTile&&historyTile.parentElement===accordion&&psTile.parentElement===accordion&&
+      (historyTile.compareDocumentPosition(psTile)&Node.DOCUMENT_POSITION_FOLLOWING)===0){
+    accordion.insertBefore(historyTile,psTile);
+   }
+  }
+  // Beoordelingsscherm: plaats de volledige geschiedenis-sectie vóór de PS Card-container.
+  const card=document.getElementById('playerCard');
+  if(history&&card&&card.contains(history)){
+   const holder=card.querySelector('.player-scorecards-bottom');
+   if(holder&&history.parentElement===card&&history.nextElementSibling!==holder){
+    card.insertBefore(history,holder);
+   }
+  }
+ }
+ function schedule(){
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(()=>requestAnimationFrame(place));
+ }
+ schedule();
+ const observer=new MutationObserver(schedule);
+ observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-active-page','hidden']});
+ document.addEventListener('click',schedule,true);
+})();
+</script>
 </body></html>
