@@ -5112,6 +5112,27 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    if(originalWrap){originalWrap.hidden=false;originalWrap.style.removeProperty('display');}
    const titleBar=document.getElementById('potentialTalentTitleBar');if(titleBar)titleBar.style.display='flex';
    if(reviewToggle){reviewToggle.textContent='Klap overzicht in';reviewToggle.setAttribute('aria-expanded','true');}
+   // Toon alleen bij een speler met meerdere opgeslagen beoordelingen een korte melding.
+   if(original.dataset.type==='Speler'){
+    const normalizePlayerName=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
+    const playerName=normalizePlayerName(original.dataset.name);
+    const matchingRows=[...document.querySelectorAll('#rows tr[data-name]')].filter(candidate=>
+     candidate.dataset.type==='Speler'&&normalizePlayerName(candidate.dataset.name)===playerName
+    );
+    const uniqueAssessments=new Set(matchingRows.map(candidate=>candidate.dataset.databaseId||candidate.dataset.id||candidate.dataset.visitDate||candidate));
+    const assessmentCount=uniqueAssessments.size;
+    if(assessmentCount>1){
+     document.getElementById('parkyscout-multiple-assessments-toast')?.remove();
+     const toast=document.createElement('div');
+     toast.id='parkyscout-multiple-assessments-toast';
+     toast.setAttribute('role','status');
+     toast.setAttribute('aria-live','polite');
+     toast.textContent='Deze speler heeft '+assessmentCount+' beoordelingen. Je vindt ze terug in het spelersdossier.';
+     toast.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100700;width:min( calc(100% - 28px), 440px);padding:13px 17px;border-radius:13px;background:#103d72;color:#fff;text-align:center;font-size:14px;font-weight:750;line-height:1.4;box-shadow:0 8px 28px #071b3550;box-sizing:border-box;';
+     document.body.appendChild(toast);
+     window.setTimeout(()=>toast.remove(),3200);
+    }
+   }
    showDetail(original);
    // Houd de rode terugknop zichtbaar zolang het spelersdossier geopend is.
    showParkyscoutReturnToNames();
