@@ -9861,9 +9861,12 @@ body[data-active-page="reviews"] .assessment-summary-footer button span{font-siz
 
 
 <style id="parkyscout-mobile-selected-dossier-clean-view-v2">
-/* Op mobiel toont een geopende speler alleen het dossier, niet het overzicht erboven. */
+/* Op mobiel staat de mobiele dossierbundel binnen het eerste paneel.
+   Verberg daarom alleen de lijst, nooit de oudercontainer van het dossier. */
 @media(max-width:650px){
- .lower.mobile-selected>.panel:first-child{display:none!important}
+ .lower.mobile-selected>.panel:first-child{display:block!important;width:100%!important;min-width:0!important}
+ .lower.mobile-selected>.panel:first-child>.panelhead,
+ .lower.mobile-selected>.panel:first-child>.tablewrap{display:none!important}
  .lower.mobile-selected>.player-detail-host{display:block!important;width:100%!important;min-width:0!important;margin:0!important}
  .lower.mobile-selected .mobile-detail-bundle{display:block!important;width:100%!important;min-width:0!important}
  .lower.mobile-selected .player-detail-host .mobile-back{display:inline-flex!important;align-items:center!important}
