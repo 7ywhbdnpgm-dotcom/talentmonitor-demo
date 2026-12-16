@@ -6764,12 +6764,23 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    if(typeof applyAllFilters==='function')applyAllFilters();
   }catch(error){
    console.error('Centrale spelersbeoordelingen ophalen mislukt:',error);
+   const detail='Ingelogd, maar centrale spelersbeoordelingen konden niet worden geladen: '+(error.message||'Onbekende fout');
    const message=document.getElementById('parkyscoutAuthMessage');
-   if(message)message.textContent='Ingelogd, maar centrale spelersbeoordelingen konden niet worden geladen: '+(error.message||'Onbekende fout');
+   if(message)message.textContent=detail;
+   const notice=document.querySelector('.notice');
+   if(notice)notice.textContent=detail+' De bestaande gegevens zijn niet verwijderd; probeer Verversen of open het overzicht opnieuw.';
   }finally{loading=false;}
  }
+ // Herstel bij een trage mobiele verbinding of wanneer de app eerder opent dan de sessie volledig klaarstaat.
+ const retryIfEmpty=()=>{
+  if(!clientReady()||document.querySelector('#rows tr[data-database-id]'))return;
+  loadCentralPlayerAssessments();
+ };
  window.addEventListener('parkyscout:authenticated',loadCentralPlayerAssessments);
+ window.addEventListener('pageshow',()=>setTimeout(retryIfEmpty,700));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(retryIfEmpty,400);});
  if(clientReady())loadCentralPlayerAssessments();
+ setTimeout(retryIfEmpty,1800);
 })();
 </script>
 <script id="parkyscout-central-keeper-load">
