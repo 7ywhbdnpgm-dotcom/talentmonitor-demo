@@ -8856,4 +8856,11 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
  }
 }
 </style>
+
+<script id="force-hide-all-submissions-tile">
+(function(){
+ const hide=()=>{const tile=document.getElementById('submissionsCollapse');if(tile){tile.hidden=true;tile.style.setProperty('display','none','important');tile.setAttribute('aria-hidden','true');}};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hide,{once:true});else hide();
+})();
+</script>
 </body></html>
