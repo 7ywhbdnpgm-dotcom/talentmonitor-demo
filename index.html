@@ -4804,6 +4804,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   if(!parkyscoutOverviewModal)return;
   parkyscoutOverviewModal.remove();parkyscoutOverviewModal=null;parkyscoutOverviewSelected=null;
   document.body.style.overflow='';
+  // Wis ook het laatst geopende spelersdossier; na sluiten blijft alleen de namen-/beoordelingenpagina over.
+  if(typeof closeAssessmentDossier==='function')closeAssessmentDossier();
   if(reviewToggle){reviewToggle.textContent='Bekijk overzicht';reviewToggle.setAttribute('aria-expanded','false');}
   showParkyscoutReturnToNames();
  };
