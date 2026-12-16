@@ -2552,9 +2552,8 @@ body[data-active-page="development"] #developmentDossier:not([hidden]){display:b
 <div class="quality-summary"><span>Gemiddelde totaalscore</span><strong id="selectedAverage">– / 4</strong><span>Score scout</span><strong id="selectedFinal">– / 4</strong><span>Advies hoofdscout</span><strong id="selectedHeadAdvice">Nog geen definitief advies</strong></div>
 </div>
 
-<button type="button" id="developmentBackToNames" class="development-back-names">← Terug naar overzicht spelers</button>
 <div id="developmentDossier" class="development-dossier" hidden>
- <button type="button" id="parkyscoutReturnToOrigin" class="development-back-names" aria-label="Terug naar overzicht spelers">← Terug naar overzicht spelers</button>
+ <button type="button" id="parkyscoutUnifiedBack" class="development-back-names" aria-label="Terug naar het vorige overzicht">← Terug naar overzicht</button>
  <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><div class="dev-scout-advice"><small>Advies scout</small><strong id="devScoutAdvice">Nog geen advies</strong></div></div>
 <div class="dev-primary-grid"><div class="dev-score-mount" id="devScoreMount"></div><div class="dev-radar-mount" id="devRadarMount"></div></div>
  <div class="dev-key-highlights"><section class="dev-highlight dev-plan-highlight"><h4>Ontwikkelplan</h4><p class="dev-plan-description">Hier staan de persoonlijke ontwikkelpunten en doelen waaraan de speler gericht werkt.</p><p id="devPlanSummary">Nog geen ontwikkelpunten ingevuld.</p></section></div>
@@ -2837,27 +2836,34 @@ function backToPlayerList(){
 }
 document.getElementById('mobileBack')?.addEventListener('click',backToPlayerList);
 function returnFromDevelopmentDossier(){
- // Sluit uitsluitend de geopende dossierweergave en herstel de bestaande beoordelingslijst.
+ // Eén centrale terugroute: herstel de pagina waaruit het spelersdossier is geopend.
+ const destination=window.parkyscoutDossierReturn||{page:'reviews'};
  const dossier=document.getElementById('developmentDossier');
  if(dossier){dossier.hidden=true;dossier.style.removeProperty('display');}
  if(typeof closeAssessmentDossier==='function')closeAssessmentDossier();
  const lower=document.querySelector('.lower');
- if(lower)lower.classList.remove('mobile-selected','review-list-collapsed');
- const listPanel=document.querySelector('.lower>.panel:first-child');
- const tableWrap=listPanel?.querySelector('.tablewrap');
+ lower?.classList.remove('mobile-selected','review-list-collapsed');
+ const tableWrap=document.querySelector('.lower>.panel:first-child .tablewrap');
  if(tableWrap){tableWrap.hidden=false;tableWrap.classList.remove('review-list-collapsed');tableWrap.style.removeProperty('display');}
- const host=document.querySelector('.player-detail-host');
- if(host){
-  const empty=document.getElementById('playerDetailEmpty');
-  if(empty){empty.hidden=true;empty.style.removeProperty('display');}
- }
+ const card=document.getElementById('playerCard');
+ if(card){card.hidden=true;card.style.removeProperty('display');}
  document.querySelectorAll('#rows tr').forEach(row=>row.classList.remove('selected'));
- const rows=document.getElementById('rows');
- if(rows)rows.scrollIntoView({behavior:'smooth',block:'center'});
- else if(tableWrap)tableWrap.scrollIntoView({behavior:'smooth',block:'start'});
+ document.querySelectorAll('.mobile-detail-bundle').forEach(bundle=>{bundle.hidden=true;bundle.style.removeProperty('display');});
+ const page=destination.page||'reviews';
+ if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage(page);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(page==='talentdevelopmentmonitor'&&typeof window.openParkyscoutRunningModal==='function'){
+   window.openParkyscoutRunningModal('filtered');
+  }else if(page==='reviews'&&typeof window.openParkyscoutOverview==='function'){
+   window.openParkyscoutOverview();
+  }else{
+   const target=page==='reviews'?tableWrap:document.querySelector('[data-home-page="'+page+'"]')||document.getElementById('talentDevelopmentMonitorPage');
+   target?.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+ }));
 }
 document.addEventListener('click',event=>{
- const back=event.target.closest('#parkyscoutReturnToOrigin');
+ const back=event.target.closest('#parkyscoutUnifiedBack,#developmentBackToNames,#parkyscoutReturnToOrigin');
  if(!back)return;
  event.preventDefault();
  event.stopPropagation();
@@ -4456,26 +4462,7 @@ function applyAllFilters(){
  document.getElementById('submissionDetail').classList.remove('open');
  updateTalentKpiCounts();
 }
-document.getElementById('developmentBackToNames')?.addEventListener('click',()=>{
- // Sluit het geopende dossier en herstel expliciet de spelersnamenlijst.
- const dossier=document.getElementById('developmentDossier');
- if(dossier){dossier.hidden=true;dossier.style.removeProperty('display');}
- const metrics=document.getElementById('selectedPlayerMetrics');
- if(metrics)metrics.hidden=true;
- const card=document.getElementById('playerCard');
- if(card){card.hidden=true;card.style.removeProperty('display');}
- if(typeof closeAssessmentDossier==='function')closeAssessmentDossier();
- else if(typeof backToPlayerList==='function')backToPlayerList();
- const lower=document.querySelector('.lower');
- if(lower)lower.classList.remove('mobile-selected');
- const listPanel=document.querySelector('.lower>.panel:first-child');
- const tableWrap=listPanel?.querySelector('.tablewrap');
- if(tableWrap){tableWrap.hidden=false;tableWrap.style.removeProperty('display');}
- document.querySelectorAll('#rows tr').forEach(row=>row.classList.remove('selected'));
- const namesList=document.getElementById('rows');
- if(namesList)namesList.scrollIntoView({behavior:'smooth',block:'center'});
- else if(tableWrap)tableWrap.scrollIntoView({behavior:'smooth',block:'start'});
-});
+// Oude losse dossier-teruglistener verwijderd; alle dossierknoppen gebruiken de centrale terugfunctie.
 function enforceTalentDevelopmentFilter(){
  if(document.body.dataset.activePage!=='development')return;
  const allowed=new Set(['speler met potentie','talent','top talent']);
@@ -7927,6 +7914,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   }));
  }
  window.openPlayerDevelopment=openPlayerDevelopment;
+ window.openParkyscoutRunningModal=openRunningModal;
  function closeRunningModal(){const modal=$('tdmRunningModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
  function updateFilterSummary(){const ids=['tdmAge','tdmTeam','tdmTargetTeam','tdmType','tdmStatus','tdmSeason','tdmSearch'];const active=ids.filter(id=>{const el=$(id);return el&&String(el.value||'').trim()!==''&&!(id==='tdmSeason'&&el.value==='2026-2027');}).length;const summary=$('tdmFilterSummary');if(summary)summary.textContent=active?active+' actieve filters':'Geen filters actief';}
  function toggleFilters(){const panel=$('tdmFilters'),button=$('tdmFilterToggle');if(!panel||!button)return;const opening=panel.hidden;panel.hidden=!opening;button.setAttribute('aria-expanded',String(opening));$('tdmFilterSummary').textContent=opening?'Verberg filters':$('tdmFilterSummary').textContent;$('tdmFilterChevron').textContent=opening?'−':'＋';}
