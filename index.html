@@ -2508,9 +2508,9 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
   <div class="pc-bottom">
     <div class="pc-info"><h4>★ Talentstatus advies scout</h4><p id="pcStatus">Top talent</p></div>
     <div class="pc-info"><h4>⚡ Wapens</h4><p id="pcWeapons">Nog invullen</p></div>
+    <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><div id="pcHeadAdviceChoices" class="head-advice-choices" aria-label="Advies hoofdscout, meerdere keuzes mogelijk"></div><small id="headAdviceEditHint" style="display:block;margin-top:6px;color:#718096">Meerdere keuzes mogelijk. Alleen aanpasbaar in Beoordelingen.</small><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
     <div class="pc-info"><h4>▥ Advies scout</h4><p id="pcAdvice">Nog invullen</p></div>
     <div class="pc-info"><h4>◎ Volgen</h4><p id="pcFollow">Nog invullen</p></div>
-    <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><div id="pcHeadAdviceChoices" class="head-advice-choices" aria-label="Advies hoofdscout, meerdere keuzes mogelijk"></div><small id="headAdviceEditHint" style="display:block;margin-top:6px;color:#718096">Meerdere keuzes mogelijk. Alleen aanpasbaar in Beoordelingen.</small><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
     <div class="pc-report"><h4>Opmerkingen / verslag</h4><p id="pcReport">Verslag wordt zichtbaar zodra de scout dit bij de beoordeling invult.</p></div>
     <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
     <div class="pc-info pc-next"><h4>▣ Vervolgstappen</h4><p id="pcNext">Nog invullen</p></div>
@@ -6752,10 +6752,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const accordion=document.getElementById('devAccordionList');
  const dossier=document.getElementById('developmentDossier');
  if(!metrics||!history||!scoreMount||!radarMount||!accordion||!dossier)return;
- // Dit is de zichtbare advieskaart met de gele advieskeuzes en de knop 'Advies aanpassen'.
- const headAdviceCard=document.querySelector('#playerCard .pc-head-advice');
- let headAdviceHome=null;
- if(headAdviceCard?.parentNode){headAdviceHome=document.createComment('head scout advice card original position');headAdviceCard.parentNode.insertBefore(headAdviceHome,headAdviceCard);}
  const metricHome=document.createComment('selectedPlayerMetrics original position');
  const historyHome=document.createComment('playerHistory original position');
  metrics.parentNode.insertBefore(metricHome,metrics);
@@ -6763,7 +6759,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  let overviewHome=null,radarHome=null,psCardHome=null;
  function restore(){
   if(overviewHome&&overviewHome.parentNode&&overview&&overview.parentNode!==overviewHome.parentNode)overviewHome.parentNode.insertBefore(overview,overviewHome.nextSibling);
-  if(headAdviceHome&&headAdviceHome.parentNode&&headAdviceCard&&headAdviceCard.parentNode!==headAdviceHome.parentNode)headAdviceHome.parentNode.insertBefore(headAdviceCard,headAdviceHome.nextSibling);
   if(metricHome.parentNode)metricHome.parentNode.insertBefore(metrics,metricHome.nextSibling);
   if(document.body.dataset.activePage!=='reviews'&&historyHome.parentNode)historyHome.parentNode.insertBefore(history,historyHome.nextSibling);
   if(radarHome&&radarHome.parentNode&&radarSource&&radarSource.parentNode!==radarHome.parentNode)radarHome.parentNode.insertBefore(radarSource,radarHome.nextSibling);
@@ -6784,8 +6779,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(!overviewHome){overviewHome=document.createComment('assessmentOverview original position');liveOverview.parentNode.insertBefore(overviewHome,liveOverview);}
    if(liveOverview.parentElement!==dossier||liveOverview.nextElementSibling!==primaryGrid)dossier.insertBefore(liveOverview,primaryGrid);
   }
-  // Verplaats de volledige zichtbare tegel (inclusief advieskeuzes en bewerkknop) boven de samenvatting.
-  if(headAdviceCard&&liveOverview&&headAdviceCard.nextElementSibling!==liveOverview)dossier.insertBefore(headAdviceCard,liveOverview);
   scoreMount.append(metrics);
   metrics.hidden=false;
   if(radarSource){
@@ -8641,32 +8634,6 @@ body[data-active-page="development"] #playerCard{display:none!important}
 })();
 </script>
 
-<style id="parkyscout-promoted-head-advice-style">
-#playerCard>.pc-head-advice{display:block!important;width:auto;min-width:0;margin:14px 0!important;padding:14px!important;background:#123b70!important;border:2px solid #123b70!important;border-radius:12px!important;color:#fff!important;box-sizing:border-box}
-#playerCard>.pc-head-advice h4,#playerCard>.pc-head-advice p,#playerCard>.pc-head-advice small,#playerCard>.pc-head-advice .head-advice-empty{color:#fff!important}
-#playerCard>.pc-head-advice .head-advice-chip{background:#fff!important;border:1px solid #fff!important;color:#123b70!important}
-#playerCard>.pc-head-advice .head-advice-edit{background:#fff!important;color:#123b70!important}
-#playerCard>.pc-head-advice .head-advice-done{background:#08744b!important;color:#fff!important}
-#playerCard>.pc-head-advice .head-advice-option{background:#fff!important;border-color:#dce5f0!important;color:#10294d!important}
-#playerCard>.pc-head-advice .head-advice-option:has(input:checked){background:#e8f1ff!important;border-color:#8bb5e8!important;color:#10294d!important}
-</style>
-<script id="parkyscout-head-advice-above-player-summary">
-(function(){
- function placeHeadAdvice(){
-  const card=document.getElementById('playerCard');
-  if(!card)return;
-  const advice=card.querySelector('.pc-head-advice');
-  const overview=card.querySelector('#assessmentOverview');
-  if(!advice||!overview)return;
-  if(advice.parentElement!==card||advice.nextElementSibling!==overview){
-   card.insertBefore(advice,overview);
-  }
- }
- placeHeadAdvice();
- const observer=new MutationObserver(placeHeadAdvice);
- observer.observe(document.body,{childList:true,subtree:true});
- document.addEventListener('click',()=>requestAnimationFrame(placeHeadAdvice),true);
-})();
-</script>
+
 
 </body></html>
