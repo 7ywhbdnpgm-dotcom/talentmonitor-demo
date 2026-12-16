@@ -9201,6 +9201,26 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
  document.addEventListener('click',schedule,true);
 })();
 </script>
+<script id="parkyscout-player-close-repair">
+(function(){
+ function closePlayerPanel(){
+  const panel=document.getElementById('playerEntry');
+  if(!panel)return;
+  panel.hidden=true;
+  panel.style.setProperty('display','none','important');
+  panel.setAttribute('aria-hidden','true');
+ }
+ // Expliciete globale functie voor de inline knop en bestaande aanroepen.
+ window.closePlayerForm=closePlayerPanel;
+ document.addEventListener('click',function(event){
+  const button=event.target&&event.target.closest?event.target.closest('#playerEntry .close-entry'):null;
+  if(!button)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  closePlayerPanel();
+ },true);
+})();
+</script>
 <script id="parkyscout-form-button-repair">
 (function(){
  function openPanel(id){
