@@ -8605,19 +8605,18 @@ body[data-active-page="development"] #playerCard{display:none!important}
 </script><div class="history-delete-confirm" id="playerHistoryDeleteConfirm" hidden><div class="history-delete-backdrop" data-cancel-delete-history></div><div class="history-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="playerHistoryDeleteTitle"><h3 id="playerHistoryDeleteTitle">Registratie verwijderen?</h3><p>Weet je zeker dat je deze ontwikkelingsregel wilt verwijderen? Dit kan niet ongedaan worden gemaakt.</p><small id="playerHistoryDeleteStatus" aria-live="polite"></small><div><button type="button" data-cancel-delete-history>Annuleren</button><button type="button" id="confirmDeletePlayerHistory">Ja, verwijderen</button></div></div></div>
 <script id="parkyscout-trajectory-before-assessment">
 (function(){
-  function placeTrajectoryStatus(){
-    const trajectory=document.getElementById('pcTrajectoryStatus');
-    const overview=document.getElementById('assessmentOverview');
-    if(!trajectory||!overview||!overview.parentNode)return;
-    const parent=overview.parentNode;
-    if(trajectory.parentNode!==parent || trajectory.nextElementSibling!==overview){
-      parent.insertBefore(trajectory,overview);
-    }
-  }
-  placeTrajectoryStatus();
-  const observer=new MutationObserver(placeTrajectoryStatus);
-  observer.observe(document.body,{childList:true,subtree:true});
-  document.addEventListener('click',()=>requestAnimationFrame(placeTrajectoryStatus),true);
+ function placeTrajectoryStatus(){
+  if(window.parkyscoutDossierLayoutActive)return;
+  const trajectory=document.getElementById('pcTrajectoryStatus');
+  const overview=document.getElementById('assessmentOverview');
+  if(!trajectory||!overview||!overview.parentNode)return;
+  const parent=overview.parentNode;
+  if(trajectory.parentNode!==parent || trajectory.nextElementSibling!==overview)parent.insertBefore(trajectory,overview);
+ }
+ placeTrajectoryStatus();
+ const observer=new MutationObserver(placeTrajectoryStatus);
+ observer.observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('click',()=>requestAnimationFrame(placeTrajectoryStatus),true);
 })();
 </script>
 
@@ -8922,59 +8921,168 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
 
 <script id="parkyscout-player-layout-settings">
 (function(){
- const key='parkyscout_player_dossier_layout_v1';
+ const key='default';
  const labels=[
+  ['trajectory','Trajectstatus'],['overview','Totaaloverzicht Beoordeling'],['pscard','PS Card'],
   ['status','Talentstatus advies scout'],['weapons','Wapens'],['advice','Advies scout'],['follow','Volgen'],
   ['head','Advies hoofdscout'],['report','Opmerkingen / verslag'],['bio','Biologische ontwikkeling'],
-  ['next','Vervolgstappen'],['trajectory','Trajectstatus']
+  ['next','Vervolgstappen'],['history','Ontwikkeling door de jaren heen'],['scouthistory','Ingevulde beoordeling scout']
  ];
  const list=document.getElementById('adminPlayerLayoutList');
  const status=document.getElementById('adminPlayerLayoutStatus');
  if(!list||list.dataset.ready==='yes')return;list.dataset.ready='yes';
- let order=labels.map(x=>x[0]);
- try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(saved)){const valid=saved.filter((k,i)=>labels.some(x=>x[0]===k)&&saved.indexOf(k)===i);order=valid.concat(labels.map(x=>x[0]).filter(k=>!valid.includes(k)));}}catch(_){}
+ const defaults=labels.map(x=>x[0]);let order=defaults.slice(),loading=false,saving=false;
+ const client=()=>window.parkyscoutSupabase;
  const labelFor=k=>labels.find(x=>x[0]===k)?.[1]||k;
+ function normalize(value){
+  if(!Array.isArray(value))return defaults.slice();
+  const valid=value.filter((k,i)=>defaults.includes(k)&&value.indexOf(k)===i);
+  return valid.concat(defaults.filter(k=>!valid.includes(k)));
+ }
  function render(){
   list.innerHTML='';
   order.forEach((k,i)=>{
    const row=document.createElement('div');row.className='admin-player-layout-row';
    const name=document.createElement('strong');name.textContent=(i+1)+'. '+labelFor(k);
    const actions=document.createElement('span');
-   const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=i===0;up.setAttribute('aria-label','Omhoog');up.addEventListener('click',()=>{[order[i-1],order[i]]=[order[i],order[i-1]];render();});
-   const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=i===order.length-1;down.setAttribute('aria-label','Omlaag');down.addEventListener('click',()=>{[order[i+1],order[i]]=[order[i],order[i+1]];render();});
+   const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=i===0;up.setAttribute('aria-label','Omhoog');
+   up.addEventListener('click',()=>{[order[i-1],order[i]]=[order[i],order[i-1]];render();});
+   const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=i===order.length-1;down.setAttribute('aria-label','Omlaag');
+   down.addEventListener('click',()=>{[order[i+1],order[i]]=[order[i],order[i+1]];render();});
    actions.append(up,down);row.append(name,actions);list.appendChild(row);
   });
  }
- function apply(){
-  const bottom=document.querySelector('#playerCard .pc-bottom');if(!bottom)return;
-  const nodes=[...bottom.children];
-  const getKey=el=>{
-   if(el.classList.contains('pc-head-advice'))return 'head';
-   if(el.classList.contains('pc-report'))return 'report';
-   if(el.classList.contains('pc-next'))return 'next';
-   if(el.classList.contains('pc-trajectory-status'))return 'trajectory';
-   const h=el.querySelector('h4')?.textContent.toLowerCase()||'';
-   if(h.includes('talentstatus'))return 'status';
-   if(h.includes('wapens'))return 'weapons';
-   if(h.includes('advies scout'))return 'advice';
-   if(h.includes('volgen'))return 'follow';
-   if(h.includes('biologische'))return 'bio';
-   return null;
-  };
-  const map=new Map(nodes.map(el=>[getKey(el),el]).filter(x=>x[0]));
-  order.forEach(k=>{const el=map.get(k);if(el)bottom.appendChild(el);});
+ function reorder(parent,items){
+  if(!parent)return;
+  const found=items.map(k=>items.nodes?.[k]).filter(Boolean);
+  if(!found.length)return;
+  const anchor=document.createComment('Parkyscout dossierindeling');
+  parent.insertBefore(anchor,found[0]);
+  order.forEach(k=>{const node=items.nodes?.[k];if(node&&node.parentNode===parent)parent.insertBefore(node,anchor);});
+  anchor.remove();
  }
- document.getElementById('adminPlayerLayoutSave')?.addEventListener('click',()=>{
-  try{localStorage.setItem(key,JSON.stringify(order));apply();if(status)status.textContent='Opgeslagen. De nieuwe volgorde wordt gebruikt bij geopende spelersdossiers.';}
-  catch(_){if(status)status.textContent='Opslaan is niet gelukt in deze browser.';}
+ function getReviewNodes(){
+  const card=document.getElementById('playerCard'),bottom=card?.querySelector('.pc-bottom');
+  if(!bottom)return null;
+  const nodes={};
+  [...bottom.children].forEach(el=>{
+   if(el.classList.contains('pc-head-advice'))nodes.head=el;
+   else if(el.classList.contains('pc-report'))nodes.report=el;
+   else if(el.classList.contains('pc-next'))nodes.next=el;
+   else if(el.id==='pcTrajectoryStatus'||el.classList.contains('pc-trajectory-status'))nodes.trajectory=el;
+   else{
+    const h=(el.querySelector('h4')?.textContent||'').trim().toLowerCase();
+    if(h.includes('talentstatus'))nodes.status=el;
+    else if(h.includes('wapens'))nodes.weapons=el;
+    else if(h.includes('advies scout'))nodes.advice=el;
+    else if(h.includes('volgen'))nodes.follow=el;
+    else if(h.includes('biologische'))nodes.bio=el;
+   }
+  });
+  const scoreHolder=card.querySelector('.player-scorecards-bottom');
+  const ps=card.querySelector('.pc-shield-column');
+  if(ps)nodes.pscard=ps;
+  if(scoreHolder&&ps&&ps.parentNode===scoreHolder){
+   // PS Card stays in its scorecard holder to preserve its two-column styling.
+  }
+  return {parent:bottom,nodes};
+ }
+ function getDevelopmentNodes(){
+  const dossier=document.getElementById('developmentDossier');
+  if(!dossier)return null;
+  const nodes={};
+  const overview=document.getElementById('assessmentOverview');
+  if(overview&&overview.parentNode===dossier)nodes.overview=overview;
+  const trajectory=document.getElementById('pcTrajectoryStatus');
+  if(trajectory&&trajectory.parentNode===dossier)nodes.trajectory=trajectory;
+  const psMount=document.getElementById('devPsCardMount');
+  if(psMount&&psMount.parentNode===dossier)nodes.pscard=psMount;
+  const accordion=document.getElementById('devAccordionList');
+  if(accordion){
+   [...accordion.querySelectorAll(':scope > details.dev-accordion')].forEach(d=>{
+    const title=(d.querySelector('summary')?.textContent||'').trim().toLowerCase();
+    if(title==='ontwikkeling door de jaren heen')nodes.history=d;
+    if(title==='ingevulde beoordeling scout')nodes.scouthistory=d;
+    if(title==='ps card')nodes.pscard=d;
+   });
+  }
+  return {parent:dossier,nodes};
+ }
+ function apply(){
+  window.parkyscoutDossierLayoutActive=true;
+  const review=getReviewNodes();
+  if(review){
+   const reviewKeys=['status','weapons','advice','follow','head','report','bio','next','trajectory'];
+   const anchor=document.createComment('Parkyscout review order');review.parent.insertBefore(anchor,review.parent.firstChild);
+   order.filter(k=>reviewKeys.includes(k)).forEach(k=>{if(review.nodes[k])review.parent.appendChild(review.nodes[k]);});
+   anchor.remove();
+  }
+  const dev=getDevelopmentNodes();
+  if(dev){
+   const topKeys=['trajectory','overview'];
+   const first=dev.nodes.overview||dev.nodes.trajectory;
+   if(first&&first.parentNode===dev.parent){
+    const marker=document.createComment('Parkyscout development order');
+    dev.parent.insertBefore(marker,first);
+    order.filter(k=>topKeys.includes(k)).forEach(k=>{const node=dev.nodes[k];if(node&&node.parentNode===dev.parent)dev.parent.insertBefore(node,marker);});
+    marker.remove();
+   }
+   const accordion=document.getElementById('devAccordionList');
+   if(accordion){
+    const map={};
+    [...accordion.querySelectorAll(':scope > details.dev-accordion')].forEach(d=>{
+     const title=(d.querySelector('summary')?.textContent||'').trim().toLowerCase();
+     if(title==='ontwikkeling door de jaren heen')map.history=d;
+     if(title==='ingevulde beoordeling scout')map.scouthistory=d;
+     if(title==='ps card')map.pscard=d;
+    });
+    const firstNode=Object.values(map).find(Boolean);
+    if(firstNode){
+     const marker=document.createComment('Parkyscout accordion order');accordion.insertBefore(marker,firstNode);
+     order.filter(k=>['history','scouthistory','pscard'].includes(k)).forEach(k=>{if(map[k])accordion.insertBefore(map[k],marker);});
+     marker.remove();
+    }
+   }
+  }
+  window.parkyscoutDossierLayoutActive=false;
+ }
+ async function load(){
+  if(loading||!client()||document.body.dataset.authenticated!=='true')return;
+  loading=true;
+  try{
+   const {data,error}=await client().from('player_dossier_layout_settings').select('item_order').eq('setting_key',key).maybeSingle();
+   if(error)throw error;
+   if(data?.item_order)order=normalize(data.item_order);
+   render();apply();
+   if(status)status.textContent=data?'Centrale dossierindeling geladen.':'Nog geen aangepaste indeling opgeslagen. De standaardindeling is actief.';
+  }catch(error){if(status)status.textContent='De centrale indeling kon niet worden geladen: '+(error.message||'controleer de verbinding.');}
+  finally{loading=false;}
+ }
+ document.getElementById('adminPlayerLayoutSave')?.addEventListener('click',async()=>{
+  if(document.body.dataset.authRole!=='head_scout'){if(status)status.textContent='Alleen de hoofdscout kan deze indeling opslaan.';return;}
+  if(!client()||document.body.dataset.authenticated!=='true'){if(status)status.textContent='Log in om de indeling centraal op te slaan.';return;}
+  if(saving)return;saving=true;
+  const button=document.getElementById('adminPlayerLayoutSave');if(button){button.disabled=true;button.textContent='Opslaan…';}
+  try{
+   const {error}=await client().from('player_dossier_layout_settings').upsert({setting_key:key,item_order:order,updated_by:(await client().auth.getUser()).data.user?.id,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+   if(error)throw error;
+   apply();if(status)status.textContent='Opgeslagen in de centrale database. Dezelfde indeling wordt gebruikt op iPhone en MacBook.';
+  }catch(error){if(status)status.textContent='Opslaan is niet gelukt: '+(error.message||'controleer de rechten en verbinding.');}
+  finally{saving=false;if(button){button.disabled=false;button.textContent='Volgorde opslaan';}}
  });
- document.getElementById('adminPlayerLayoutReset')?.addEventListener('click',()=>{
-  order=labels.map(x=>x[0]);try{localStorage.removeItem(key);}catch(_){}render();apply();if(status)status.textContent='Standaardvolgorde hersteld.';
+ document.getElementById('adminPlayerLayoutReset')?.addEventListener('click',async()=>{
+  order=defaults.slice();render();apply();
+  if(status)status.textContent='Standaardvolgorde ingesteld. Klik op “Volgorde opslaan” om deze centraal vast te leggen.';
  });
  render();
- const player=document.getElementById('playerCard');
- if(player){new MutationObserver(()=>{if(player.hidden===false)apply();}).observe(player,{attributes:true,attributeFilter:['hidden']});}
- document.addEventListener('click',e=>{if(e.target.closest('[data-player],.player-row,.player-name'))setTimeout(apply,80);});
+ const startLoad=()=>load();
+ if(document.body.dataset.authenticated==='true')startLoad();
+ document.addEventListener('parkyscout:authenticated',startLoad);
+ document.addEventListener('click',e=>{if(e.target.closest('#rows tr[data-name]'))setTimeout(apply,300);});
+ window.addEventListener('parkyscout:development-player-selected',()=>setTimeout(apply,350));
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(apply,400));
+ const observer=new MutationObserver(()=>{if(!loading&&!saving)setTimeout(apply,100);});
+ observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-active-page']});
 })();
 </script>
 <style id="parkyscout-player-layout-settings-style">
