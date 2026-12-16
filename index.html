@@ -2517,7 +2517,7 @@ header .header-tools .header-admin-tile{position:absolute;top:0;right:0;z-index:
 <label class="wide-label">Opmerkingen / verslag<textarea name="notes" rows="3" placeholder="Bijzonderheden, sterke punten en ontwikkelpunten"></textarea></label>
 <div class="entry-actions"><button class="save-entry" type="submit">Verstuur formulier</button></div><p class="entry-note">Prototype-invoer: gegevens worden in het dashboard getoond. Databasekoppeling volgt later.</p></form></section>
 <section class="lower">
-<div class="panel"><div class="panelhead"><h3 id="reviewListTitle"><span class="reviews-panel-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="7" y="34" width="13" height="23" rx="2" fill="#ffffff"/><rect x="26" y="23" width="13" height="34" rx="2" fill="#ffffff"/><rect x="45" y="11" width="13" height="46" rx="2" fill="#d92d3a"/></svg></span><span>Beoordelingen</span></h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Bekijk overzicht</button></div></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h3 id="reviewListTitle"><span class="reviews-panel-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="7" y="34" width="13" height="23" rx="2" fill="#ffffff"/><rect x="26" y="23" width="13" height="34" rx="2" fill="#ffffff"/><rect x="45" y="11" width="13" height="46" rx="2" fill="#d92d3a"/></svg></span><span>Totaal overzicht afgenomen beoordelingen</span></h3><div class="review-head-actions"><small id="count">0 resultaten</small><button type="button" id="toggleReviewList" aria-expanded="false">Bekijk overzicht</button></div></div><section class="assessment-summary" aria-label="Totaal beoordeelde spelers, teams en staf"><article><strong id="summaryPlayers">0</strong><span>Spelers beoordeeld</span></article><article><strong id="summaryTeams">0</strong><span>Teams beoordeeld</span></article><article><strong id="summaryStaff">0</strong><span>Staf beoordeeld</span></article></section><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Beoordelingsdossier</h3><div class="selected-identity"><strong id="selectedPlayerTitle">Selecteer een speler</strong><span id="selectedPlayerType">Selecteer een beoordeling</span></div><button type="button" class="mobile-back" id="mobileBack">← Terug naar overzicht</button></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
@@ -4386,6 +4386,19 @@ function applyAllFilters(){
  if(firstHeader)firstHeader.textContent=type==='Team'?'TEAM':isStaffView?'STAF / TRAINER':'SPELER';
  const mobileBack=document.getElementById('mobileBack');
  if(mobileBack)mobileBack.textContent=type==='Team'?'← Terug naar teams':'← Terug naar overzicht';const reviewTitle=document.getElementById('reviewListTitle');if(reviewTitle){const reviewTitleText=type==='Alle'?'Totaal overzicht afgenomen beoordelingen':isStaffView?'Stafbeoordelingen':type==='Team'?'Teambeoordelingen':type==='Keeper'?'Keeperbeoordelingen':'Spelersbeoordelingen';const reviewTitleLabel=reviewTitle.querySelector('span:last-child');if(reviewTitleLabel)reviewTitleLabel.textContent=reviewTitleText;else reviewTitle.textContent=reviewTitleText;}document.getElementById('count').textContent=playerCount+(type==='Alle'?' beoordelingen':isStaffView?' stafbeoordelingen':type==='Team'?' teambeoordelingen':type==='Keeper'?' keeperbeoordelingen':' spelersbeoordelingen');
+ const summaryRows=[...document.querySelectorAll('#rows tr[data-type]')].filter(r=>{
+  const selectedSeason=document.getElementById('period')?.value||'2026-2027';
+  return !r.dataset.season||r.dataset.season===selectedSeason;
+ });
+ const uniqueCount=(items,keyFn)=>new Set(items.map(keyFn).filter(Boolean)).size;
+ const players=summaryRows.filter(r=>['Speler','Keeper'].includes(r.dataset.type));
+ const teams=summaryRows.filter(r=>r.dataset.type==='Team');
+ const staff=summaryRows.filter(r=>r.dataset.type==='Staf');
+ const setSummary=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=String(value);};
+ setSummary('summaryPlayers',uniqueCount(players,r=>String(r.dataset.playerId||((r.dataset.name||'')+'|'+(r.dataset.team||'')).trim()).toLocaleLowerCase('nl-NL')));
+ setSummary('summaryTeams',uniqueCount(teams,r=>String(r.dataset.team||r.dataset.name||'').trim().toLocaleLowerCase('nl-NL')));
+ setSummary('summaryStaff',uniqueCount(staff,r=>String(r.dataset.name||'').trim().toLocaleLowerCase('nl-NL')));
+
  // Verberg het spelersdossier alleen wanneer de huidige selectie niet meer
  // binnen de actieve filters valt. Een klik op een speler blijft dus zichtbaar.
  const selectedRow=document.querySelector('#rows tr.selected:not(.empty-result)');
@@ -9571,6 +9584,37 @@ body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead{
   min-height:158px!important;
   padding:28px 20px!important;
  }
+}
+</style>
+
+
+<style id="parkyscout-assessment-summary-starttile-v1">
+body[data-active-page="reviews"] .lower>.panel:first-child>.assessment-summary{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
+ padding:8px 26px 26px!important;background:#fff!important;
+}
+body[data-active-page="reviews"] .assessment-summary article{
+ min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:8px;min-height:112px;padding:18px 12px;border:1px solid #d8e2ef;
+ border-top:5px solid #c9233a;border-left:5px solid #123665;
+ border-radius:12px;background:#f8fafd;text-align:center;box-sizing:border-box;
+}
+body[data-active-page="reviews"] .assessment-summary article strong{
+ color:#123665;font-size:clamp(30px,4vw,42px);line-height:1;font-weight:900;
+ font-variant-numeric:tabular-nums;
+}
+body[data-active-page="reviews"] .assessment-summary article span{
+ color:#526987;font-size:clamp(13px,1.5vw,16px);font-weight:800;line-height:1.25;
+}
+@media(max-width:650px){
+ body[data-active-page="reviews"] .lower>.panel:first-child>.assessment-summary{
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:4px 10px 18px!important;
+ }
+ body[data-active-page="reviews"] .assessment-summary article{
+  min-height:94px;padding:12px 5px;gap:7px;border-top-width:4px;border-left-width:4px;
+ }
+ body[data-active-page="reviews"] .assessment-summary article strong{font-size:30px}
+ body[data-active-page="reviews"] .assessment-summary article span{font-size:11px}
 }
 </style>
 
