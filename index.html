@@ -4969,7 +4969,17 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
   if(!sourceTable)return;
   closeParkyscoutOverview(false);
-  const sourceRows=[...(sourceTable.tBodies[0]?.rows||[])];
+  const allSourceRows=[...(sourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result'));
+  // Centrale databasebeoordelingen kunnen naast een oudere lokale weergaveregel staan.
+  // Toon in dat geval alleen de centrale regel; laat afzonderlijke databasebeoordelingen intact.
+  const rowIdentity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout]
+   .map(value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ')).join('|');
+  const identityGroups=new Map();
+  allSourceRows.forEach(row=>{const key=rowIdentity(row);if(!identityGroups.has(key))identityGroups.set(key,[]);identityGroups.get(key).push(row);});
+  const sourceRows=allSourceRows.filter(row=>{
+   const group=identityGroups.get(rowIdentity(row));
+   return !!row.dataset.databaseId||!group.some(item=>!!item.dataset.databaseId);
+  });
   const overlay=document.createElement('div');overlay.id='parkyscout-full-overview-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','parkyscoutOverviewTitle');
   const shell=document.createElement('section');shell.className='parkyscout-overview-shell';
   const header=document.createElement('header');header.className='parkyscout-overview-header';
@@ -4986,6 +4996,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   tools.append(count,search);
   const scroller=document.createElement('div');scroller.className='parkyscout-overview-scroll';scroller.tabIndex=0;scroller.setAttribute('aria-label','Beoordelingstabel. Horizontaal en verticaal scrollen.');
   const table=sourceTable.cloneNode(true);table.className='parkyscout-overview-table';
+  const modalBody=table.tBodies[0];
+  if(modalBody){modalBody.replaceChildren(...sourceRows.map(row=>row.cloneNode(true)));}
   // Hernoem de juiste kolom via het vaste data-attribuut, vóórdat Datum naar rechts wordt verplaatst.
   // Alleen de koptekst verandert; alle celwaarden en gegevens blijven ongewijzigd.
   const headerRow=table.tHead?.rows?.[0]||table.querySelector('tr');
