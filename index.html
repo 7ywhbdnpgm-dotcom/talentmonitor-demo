@@ -9011,7 +9011,7 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
    const historyTile=history.closest('details.dev-accordion');
    const psTile=psMount.closest('details.dev-accordion');
    if(historyTile&&psTile&&historyTile.parentElement===accordion&&psTile.parentElement===accordion&&
-      (historyTile.compareDocumentPosition(psTile)&Node.DOCUMENT_POSITION_FOLLOWING)===0){
+      (psTile.compareDocumentPosition(historyTile)&Node.DOCUMENT_POSITION_FOLLOWING)!==0){
     accordion.insertBefore(historyTile,psTile);
    }
   }
