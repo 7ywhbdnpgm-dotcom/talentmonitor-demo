@@ -5258,13 +5258,31 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    if(reviewToggle){reviewToggle.textContent='Klap overzicht in';reviewToggle.setAttribute('aria-expanded','true');}
    if(document.body.dataset.activePage!=='reviews'&&typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('reviews');
    showParkyscoutMultipleAssessmentNotice(original);
-   showDetail(original);
-   showParkyscoutReturnToNames();
+   // Laat de beoordelingspagina eerst de mobiele/desktop dossierkolom opbouwen.
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    const target=window.matchMedia('(max-width: 650px)').matches
-      ?(document.getElementById('mobileDetailBundle')||document.querySelector('.player-detail-host'))
-      :document.querySelector('.player-detail-host');
-    target?.scrollIntoView({behavior:'smooth',block:'start'});
+    showDetail(original);
+    const host=document.querySelector('.player-detail-host');
+    const card=document.getElementById('playerCard');
+    const empty=document.getElementById('playerDetailEmpty');
+    if(host){host.hidden=false;host.style.removeProperty('display');}
+    if(card){card.hidden=false;card.style.removeProperty('display');}
+    if(empty)empty.hidden=true;
+    if(window.matchMedia('(max-width: 650px)').matches){
+     const bundle=document.querySelector('.mobile-detail-bundle');
+     if(bundle){
+      if(host&&host.parentElement!==bundle)bundle.appendChild(host);
+      if(card&&card.parentElement!==bundle)bundle.appendChild(card);
+      bundle.hidden=false;bundle.style.removeProperty('display');
+     }
+    }else{
+     const detailColumn=document.querySelector('.lower>.panel:nth-child(2)');
+     if(detailColumn){detailColumn.hidden=false;detailColumn.style.display='block';}
+    }
+    showParkyscoutReturnToNames();
+    const target=window.matchMedia('(max-width: 650px)')
+      ?(document.querySelector('.mobile-detail-bundle')||host||card)
+      :(host||card);
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
    }));
   };
   openButton.addEventListener('click',openSelectedOverviewRow);
