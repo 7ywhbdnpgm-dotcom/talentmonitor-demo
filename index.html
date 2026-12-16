@@ -2508,9 +2508,9 @@ body[data-active-page="forms"] main>.modules{display:grid!important}
   <div class="pc-bottom">
     <div class="pc-info"><h4>★ Talentstatus advies scout</h4><p id="pcStatus">Top talent</p></div>
     <div class="pc-info"><h4>⚡ Wapens</h4><p id="pcWeapons">Nog invullen</p></div>
-    <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><div id="pcHeadAdviceChoices" class="head-advice-choices" aria-label="Advies hoofdscout, meerdere keuzes mogelijk"></div><small id="headAdviceEditHint" style="display:block;margin-top:6px;color:#718096">Meerdere keuzes mogelijk. Alleen aanpasbaar in Beoordelingen.</small><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
     <div class="pc-info"><h4>▥ Advies scout</h4><p id="pcAdvice">Nog invullen</p></div>
     <div class="pc-info"><h4>◎ Volgen</h4><p id="pcFollow">Nog invullen</p></div>
+    <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><div id="pcHeadAdviceChoices" class="head-advice-choices" aria-label="Advies hoofdscout, meerdere keuzes mogelijk"></div><small id="headAdviceEditHint" style="display:block;margin-top:6px;color:#718096">Meerdere keuzes mogelijk. Alleen aanpasbaar in Beoordelingen.</small><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
     <div class="pc-report"><h4>Opmerkingen / verslag</h4><p id="pcReport">Verslag wordt zichtbaar zodra de scout dit bij de beoordeling invult.</p></div>
     <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
     <div class="pc-info pc-next"><h4>▣ Vervolgstappen</h4><p id="pcNext">Nog invullen</p></div>
@@ -3219,8 +3219,8 @@ function showDetail(row){
    overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div>'+
     '<div class="ao-meta"><div class="ao-meta-item"><small>Datum</small><strong>'+safe(dateValue)+'</strong></div><div class="ao-meta-item"><small>Seizoen</small><strong>'+safe(d.season||'—')+'</strong></div><div class="ao-meta-item"><small>Team</small><strong>'+safe(d.team||'—')+'</strong></div><div class="ao-meta-item"><small>Gemiddelde</small><strong>'+fmtAverage(d.average)+' / 4</strong></div><div class="ao-meta-item"><small>Score scout</small><strong>'+fmt(finalScore)+' / 4</strong></div></div>'+
     '<div class="ao-scores">'+metricCards+'</div>'+
-    '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.status||'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>'+
-    '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><strong>'+safe(advice)+'</strong></div></div></div>';
+    '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><strong>'+safe(advice)+'</strong></div></div></div>'+
+    '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.status||'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
    // Volledig opgeslagen spelersformulier rechtstreeks uit de centrale database tonen.
    const fullFormButton=document.createElement('button');
    fullFormButton.type='button';
@@ -6061,8 +6061,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script id="parkyscout-supabase-auth">
-
-function initParkyscoutAuth(){
+(function(){
  const SUPABASE_URL='https://ssvkcsuvgipiwuttfavl.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_RLuE8soe6tOXO1O97nO5Fw_8ACwmIuf';
  const gate=document.getElementById('parkyscoutAuthGate');
@@ -6075,7 +6074,14 @@ function initParkyscoutAuth(){
  const forgotButton=document.getElementById('parkyscoutForgotPasswordButton');
  const userBar=document.getElementById('parkyscoutAuthUser');
  if(!gate||!form)return;
- if(!window.supabase) throw new Error('Supabase-bibliotheek ontbreekt tijdens initialisatie.');
+ // Geef altijd zichtbare feedback, ook als de Supabase-bibliotheek niet geladen is.
+ if(!window.supabase){
+  if(forgotButton)forgotButton.addEventListener('click',function(){
+   message.style.color='#a52828';
+   message.textContent='De herstelservice is nog niet geladen. Vernieuw de pagina en probeer het opnieuw. Er is geen herstelmail aangevraagd.';
+  });
+  return;
+ }
  // Lees het type auth-link vóórdat Supabase de URL-token verwerkt en de hash kan opschonen.
  const authParams=new URLSearchParams(location.hash.slice(1));
  const searchParams=new URLSearchParams(location.search);
@@ -6243,44 +6249,7 @@ function initParkyscoutAuth(){
    else {gate.hidden=false;form.hidden=false;resetForm.hidden=true;}
   }
  });
-}
-
-(function loadParkyscoutAuth(){
- if(window.__parkyscoutAuthInitialized)return;
- function start(){
-  if(window.__parkyscoutAuthInitialized||!window.supabase)return;
-  window.__parkyscoutAuthInitialized=true;
-  try{initParkyscoutAuth();}
-  catch(error){
-   window.__parkyscoutAuthInitialized=false;
-   const msg=document.getElementById('parkyscoutAuthMessage');
-   if(msg){msg.style.color='#a52828';msg.textContent='Inlogscherm kon niet worden gestart: '+(error?.message||'Onbekende fout');}
-   console.error('Parkyscout auth init error',error);
-  }
- }
- if(window.supabase){start();return;}
- const sources=[
-  'https://unpkg.com/@supabase/supabase-js@2',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
- ];
- let index=0;
- function loadNext(){
-  if(window.supabase){start();return;}
-  if(index>=sources.length){
-   const msg=document.getElementById('parkyscoutAuthMessage');
-   if(msg){msg.style.color='#a52828';msg.textContent='De beveiligde inlogservice is niet bereikbaar. Controleer je internetverbinding en laad Parkyscout opnieuw.';}
-   return;
-  }
-  const script=document.createElement('script');
-  script.src=sources[index++];
-  script.async=true;
-  script.onload=function(){if(window.supabase)start();else loadNext();};
-  script.onerror=loadNext;
-  document.head.appendChild(script);
- }
- loadNext();
 })();
-
 </script>
 <script id="parkyscout-central-staff-load">
 (function(){
@@ -6809,7 +6778,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(psCardMount)addAccordion('PS Card',psCardMount,'ps-card');
   const inclusion=document.getElementById('developmentInclusionControl');
   if(inclusion)addAccordion('Deelname Talentmonitor',inclusion);
-  // Advies hoofdscout staat bewust als zelfstandige tegel boven de spelersdossiersamenvatting.
+  const advice=dossier.querySelector('#devHeadAdvice')?.parentElement;
+  if(advice)addAccordion('Advies hoofdscout',advice);
   const points=document.getElementById('devPointsGrid')?.closest('.dev-section');
   if(points){
    points.id='devPointsSection';
@@ -8633,7 +8603,4 @@ body[data-active-page="development"] #playerCard{display:none!important}
  if(isHead())load();
 })();
 </script>
-
-
-
 </body></html>
