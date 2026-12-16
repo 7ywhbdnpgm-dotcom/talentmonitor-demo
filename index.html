@@ -5265,7 +5265,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    let visible=0;
    rows.forEach(row=>{
     const teamText=String(row.cells[1]?.textContent||'')+' '+String(row.cells[0]?.textContent||'');
-    const ageMatch=teamText.match(/O\\s*(\\d{1,2})/i);
+    const ageMatch=teamText.match(/O\s*(\d{1,2})/i);
     const age=ageMatch?Number(ageMatch[1]):null;
     const inCategory=category==='all'||
      (age!==null&&((category==='onderbouw'&&age>=8&&age<=12)||(category==='middenbouw'&&age>=13&&age<=15)||(category==='bovenbouw'&&age>=16&&age<=19)));
