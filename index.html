@@ -9156,4 +9156,39 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
  document.addEventListener('click',schedule,true);
 })();
 </script>
+<script id="parkyscout-form-button-repair">
+(function(){
+ function openPanel(id){
+  const panel=document.getElementById(id);
+  if(!panel)return;
+  const date=panel.querySelector('input[name="visitDate"]');
+  if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);
+  panel.hidden=false;
+  panel.style.display='';
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ function bind(){
+  document.querySelectorAll('.modules .module').forEach(module=>{
+   const heading=(module.querySelector('h4')?.textContent||'').trim().toLowerCase();
+   const button=module.querySelector('button');
+   if(!button||button.dataset.parkyscoutRepairBound==='true')return;
+   let panelId='';
+   if(heading==='speler')panelId='playerEntry';
+   else if(heading==='keeper')panelId='keeperEntry';
+   else if(heading==='staf')panelId='stafEntry';
+   else return; // Teamformulier blijft ongewijzigd.
+   button.dataset.parkyscoutRepairBound='true';
+   button.addEventListener('click',function(event){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const fn=heading==='speler'?window.openPlayerForm:heading==='keeper'?window.openKeeperForm:window.openStafForm;
+    if(typeof fn==='function'){fn();return;}
+    openPanel(panelId);
+   },true);
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
+ window.addEventListener('pageshow',bind);
+})();
+</script>
 </body></html>
