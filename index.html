@@ -4858,11 +4858,10 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     if(cell)row.appendChild(cell);
    });
   }
-  // Compacte laatste kolom: alleen de koptekst krijgt een regelafbreking; celwaarden blijven exact gelijk.
+  // Korte, duidelijke kolomkop; alle onderliggende Ja/Nee-waarden blijven ongewijzigd.
   const developmentHeader=headerRow?.cells?.[headerRow.cells.length-1];
   if(developmentHeader&&developmentHeader.textContent.trim().toLocaleLowerCase('nl').includes('ontwikkeling')){
-   developmentHeader.textContent='';
-   developmentHeader.append('Neemt deel aan',document.createElement('br'),'ontwikkeling en Talentmonitor');
+   developmentHeader.textContent='Ontwikkeling gestart';
    developmentHeader.classList.add('parkyscout-development-header');
   }
   table.querySelectorAll('tr').forEach(row=>{row.classList.remove('selected');row.removeAttribute('style');});
