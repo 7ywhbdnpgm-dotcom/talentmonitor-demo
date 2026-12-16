@@ -4385,7 +4385,7 @@ function applyAllFilters(){
  const firstHeader=document.querySelector('.lower>.panel:first-child thead th');
  if(firstHeader)firstHeader.textContent=type==='Team'?'TEAM':isStaffView?'STAF / TRAINER':'SPELER';
  const mobileBack=document.getElementById('mobileBack');
- if(mobileBack)mobileBack.textContent=type==='Team'?'← Terug naar teams':'← Terug naar overzicht';const reviewTitle=document.getElementById('reviewListTitle');if(reviewTitle)reviewTitle.textContent=type==='Alle'?'Beoordelingen':isStaffView?'Stafbeoordelingen':type==='Team'?'Teambeoordelingen':type==='Keeper'?'Keeperbeoordelingen':'Spelersbeoordelingen';document.getElementById('count').textContent=playerCount+(type==='Alle'?' beoordelingen':isStaffView?' stafbeoordelingen':type==='Team'?' teambeoordelingen':type==='Keeper'?' keeperbeoordelingen':' spelersbeoordelingen');
+ if(mobileBack)mobileBack.textContent=type==='Team'?'← Terug naar teams':'← Terug naar overzicht';const reviewTitle=document.getElementById('reviewListTitle');if(reviewTitle){const reviewTitleText=type==='Alle'?'Totaal overzicht afgenomen beoordelingen':isStaffView?'Stafbeoordelingen':type==='Team'?'Teambeoordelingen':type==='Keeper'?'Keeperbeoordelingen':'Spelersbeoordelingen';const reviewTitleLabel=reviewTitle.querySelector('span:last-child');if(reviewTitleLabel)reviewTitleLabel.textContent=reviewTitleText;else reviewTitle.textContent=reviewTitleText;}document.getElementById('count').textContent=playerCount+(type==='Alle'?' beoordelingen':isStaffView?' stafbeoordelingen':type==='Team'?' teambeoordelingen':type==='Keeper'?' keeperbeoordelingen':' spelersbeoordelingen');
  // Verberg het spelersdossier alleen wanneer de huidige selectie niet meer
  // binnen de actieve filters valt. Een klik op een speler blijft dus zichtbaar.
  const selectedRow=document.querySelector('#rows tr.selected:not(.empty-result)');
@@ -9552,6 +9552,24 @@ body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead .reviews-p
   min-height:138px!important;
   padding:24px 18px!important;
   margin-top:10px!important;
+ }
+}
+</style>
+
+
+<style id="parkyscout-reviews-header-spacing-v3">
+body[data-active-page="reviews"] .lower>.panel:first-child{
+ margin-top:30px!important;
+}
+body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead{
+ min-height:172px!important;
+ padding:34px 32px!important;
+}
+@media(max-width:650px){
+ body[data-active-page="reviews"] .lower>.panel:first-child{margin-top:24px!important}
+ body[data-active-page="reviews"] .lower>.panel:first-child>.panelhead{
+  min-height:158px!important;
+  padding:28px 20px!important;
  }
 }
 </style>
