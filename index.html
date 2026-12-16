@@ -3389,10 +3389,34 @@ function showDetail(row){
    fullFormButton.textContent='Bekijk samenvatting spelersdossier';
    fullFormButton.style.cssText='display:block;width:100%;margin:0;padding:14px 16px;border:0;border-radius:12px;background:#1455a3;color:#fff;font-size:15px;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(20,85,163,.18)';
    scoutFormSection.append(scoutFormHeading,scoutFormNote,fullFormButton);
+   const fiveTileGroup=document.getElementById('pcOverviewFive');
+   if(fiveTileGroup){
+    // Zet de drie aanvullende beoordelingstegels direct bij de twee bestaande samenvattingstegels.
+    fiveTileGroup.hidden=false;
+    fiveTileGroup.style.display='grid';
+    fiveTileGroup.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
+    fiveTileGroup.style.gap='10px';
+    fiveTileGroup.style.gridColumn='1 / -1';
+    fiveTileGroup.style.width='100%';
+    fiveTileGroup.style.margin='0';
+    fiveTileGroup.style.padding='0';
+    fiveTileGroup.style.background='transparent';
+    fiveTileGroup.style.boxSizing='border-box';
+    fiveTileGroup.querySelectorAll('.pc-info').forEach(tile=>{
+     tile.style.minWidth='0';
+     tile.style.minHeight='110px';
+     tile.style.padding='16px';
+     tile.style.border='2px solid #dfe6ef';
+     tile.style.borderRadius='18px';
+     tile.style.background='#fff';
+     tile.style.boxSizing='border-box';
+    });
+    overview.appendChild(fiveTileGroup);
+   }
    const headAdviceChoices=document.getElementById('pcHeadAdviceChoices');
    const headAdviceTile=headAdviceChoices?.closest('.pc-head-advice')||document.querySelector('#playerCard .pc-head-advice');
    if(headAdviceTile){
-    // Verplaats de tegel uit #playerCard (dat verborgen blijft) naar het zichtbare totaaloverzicht.
+    // Plaats het hoofdscoutadvies onder de complete groep van vijf beoordelingstegels.
     headAdviceTile.hidden=false;
     headAdviceTile.style.display='block';
     headAdviceTile.style.gridColumn='1 / -1';
