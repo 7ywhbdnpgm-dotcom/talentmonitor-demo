@@ -2055,7 +2055,14 @@ header .header-tools .header-admin-tile{position:absolute;top:0;right:0;z-index:
 }
 </style>
 
-</head>
+<style id="parkyscout-development-dossier-clean-header-v1">
+/* In de Talentmonitor is de compacte beoordelingskop dubbelop: de dossierkop
+   toont zelf al naam, team en spelerstype. Verberg daarom alleen die oude kop
+   zolang het grote ontwikkelingsdossier geopend is. */
+body[data-active-page="development"] .player-detail-host>.panelhead{display:none!important}
+body[data-active-page="development"] .player-detail-host #playerDetailEmpty{display:none!important}
+body[data-active-page="development"] #developmentDossier:not([hidden]){display:block!important}
+</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -2829,24 +2836,33 @@ function backToPlayerList(){
  }
 }
 document.getElementById('mobileBack')?.addEventListener('click',backToPlayerList);
-document.getElementById('parkyscoutReturnToOrigin')?.addEventListener('click',()=>{
- // Deze knop brengt de gebruiker terug naar de namenlijst in Totaaloverzicht Beoordeling.
+function returnFromDevelopmentDossier(){
+ // Sluit uitsluitend de geopende dossierweergave en herstel de bestaande beoordelingslijst.
  const dossier=document.getElementById('developmentDossier');
  if(dossier){dossier.hidden=true;dossier.style.removeProperty('display');}
- const metrics=document.getElementById('selectedPlayerMetrics');if(metrics)metrics.hidden=true;
- const card=document.getElementById('playerCard');if(card){card.hidden=true;card.style.removeProperty('display');}
  if(typeof closeAssessmentDossier==='function')closeAssessmentDossier();
- else if(typeof backToPlayerList==='function')backToPlayerList();
  const lower=document.querySelector('.lower');
- if(lower)lower.classList.remove('mobile-selected');
+ if(lower)lower.classList.remove('mobile-selected','review-list-collapsed');
  const listPanel=document.querySelector('.lower>.panel:first-child');
  const tableWrap=listPanel?.querySelector('.tablewrap');
- if(tableWrap){tableWrap.hidden=false;tableWrap.style.removeProperty('display');}
+ if(tableWrap){tableWrap.hidden=false;tableWrap.classList.remove('review-list-collapsed');tableWrap.style.removeProperty('display');}
+ const host=document.querySelector('.player-detail-host');
+ if(host){
+  const empty=document.getElementById('playerDetailEmpty');
+  if(empty){empty.hidden=true;empty.style.removeProperty('display');}
+ }
  document.querySelectorAll('#rows tr').forEach(row=>row.classList.remove('selected'));
  const rows=document.getElementById('rows');
  if(rows)rows.scrollIntoView({behavior:'smooth',block:'center'});
  else if(tableWrap)tableWrap.scrollIntoView({behavior:'smooth',block:'start'});
-});
+}
+document.addEventListener('click',event=>{
+ const back=event.target.closest('#parkyscoutReturnToOrigin');
+ if(!back)return;
+ event.preventDefault();
+ event.stopPropagation();
+ returnFromDevelopmentDossier();
+},true);
 function closeAssessmentDossier(){
  // Herstel eerst de oorspronkelijke mobiele/desktop plaatsing van de spelerspanelen.
  restoreDesktopPlayerDetails();
