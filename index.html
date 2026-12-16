@@ -6243,7 +6243,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   if(!radar||!shield||!next||!bottom)return;
   const holder=document.createElement('div');holder.className='player-scorecards-bottom';
   next.insertAdjacentElement('afterend',holder);
-  holder.append(radar,shield);
+  holder.append(radar);
   card.dataset.scorecardsMoved='1';
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveScorecards);else moveScorecards();
