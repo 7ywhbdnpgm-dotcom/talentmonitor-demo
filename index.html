@@ -5128,7 +5128,15 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const reviewTable=document.querySelector('.lower .tablewrap');
   const reviewToggle=document.getElementById('toggleReviewList');
   const reviewSection=document.querySelector('.lower');
-  if(reviewTable&&page==='reviews'){reviewTable.classList.add('review-list-collapsed');reviewSection?.classList.add('review-list-collapsed');const titleBar=document.getElementById('potentialTalentTitleBar');if(titleBar)titleBar.style.display='none';if(reviewToggle){reviewToggle.textContent='Bekijk overzicht';reviewToggle.setAttribute('aria-expanded','false');}}
+  if(reviewTable&&page==='reviews'){
+   // Toon het namenoverzicht standaard na openen of verversen.
+   // De lijst mag niet automatisch inklappen; daardoor leken geladen spelers verdwenen.
+   reviewTable.classList.remove('review-list-collapsed');
+   reviewSection?.classList.remove('review-list-collapsed');
+   const titleBar=document.getElementById('potentialTalentTitleBar');
+   if(titleBar)titleBar.style.display='flex';
+   if(reviewToggle){reviewToggle.textContent='Klap overzicht in';reviewToggle.setAttribute('aria-expanded','true');}
+  }
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
   set(homeScreen,page==='home');set(homeBackBar,page!=='home');const allPlayersPage=document.getElementById('allPlayersPage');if(allPlayersPage){allPlayersPage.hidden=page!=='allplayers';allPlayersPage.style.display=page==='allplayers'?'block':'none';}const adminSettingsPage=document.getElementById('adminSettingsPage');if(adminSettingsPage){adminSettingsPage.hidden=page!=='admin';adminSettingsPage.style.display=page==='admin'?'block':'none';}const performancePage=document.getElementById('performancePage');if(performancePage){performancePage.hidden=page!=='performance';performancePage.style.display=page==='performance'?'block':'none';}const tdmPage=document.getElementById('talentDevelopmentMonitorPage');if(tdmPage)tdmPage.hidden=page!=='talentdevelopmentmonitor';set(tdmPage,page==='talentdevelopmentmonitor');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
