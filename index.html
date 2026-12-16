@@ -3390,8 +3390,10 @@ function showDetail(row){
    fullFormButton.style.cssText='display:block;width:100%;margin:0;padding:14px 16px;border:0;border-radius:12px;background:#1455a3;color:#fff;font-size:15px;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(20,85,163,.18)';
    scoutFormSection.append(scoutFormHeading,scoutFormNote,fullFormButton);
    const fiveTileGroup=document.getElementById('pcOverviewFive');
-   const headAdviceTile=document.querySelector('#playerCard .pc-bottom .pc-head-advice');
+   const headAdviceChoices=document.getElementById('pcHeadAdviceChoices');
+   const headAdviceTile=headAdviceChoices?.closest('.pc-head-advice')||document.querySelector('#playerCard .pc-head-advice');
    if(fiveTileGroup&&headAdviceTile){
+    headAdviceTile.hidden=false;
     fiveTileGroup.after(headAdviceTile);
     headAdviceTile.after(scoutFormSection);
    }else if(fiveTileGroup)fiveTileGroup.after(scoutFormSection);
