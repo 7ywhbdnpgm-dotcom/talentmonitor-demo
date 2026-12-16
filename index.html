@@ -4113,8 +4113,7 @@ if(playerRowsHost){
  });
 }
 function applyAllFilters(){
- // Koppel bestaande demo-gegevens aan hun seizoen. Nieuwe invoer krijgt later het seizoen uit de bezoekdatum.
- document.querySelectorAll('#rows tr:not(.empty-result)').forEach(r=>{if(!r.dataset.season)r.dataset.season='2027-2028';});
+ // Behoud het werkelijk opgeslagen seizoen. Een filterverversing mag nooit seizoenen of datums verzinnen.
  document.querySelectorAll('#submissionRows tr:not(.empty-result)').forEach(r=>{
   if(!r.dataset.season){
    const dateText=r.cells[1]?.textContent||'';
@@ -4132,9 +4131,14 @@ function applyAllFilters(){
  const season=document.getElementById('period')?.value||'2026-2027';
   const dateToSeason=value=>{const d=new Date(value+'T12:00:00');if(!value||isNaN(d))return '2026-2027';const y=d.getFullYear(),m=d.getMonth()+1;return (m>=7?y:y-1)+'-'+(m>=7?y+1:y).toString();};
   const dateLabel=value=>value?new Date(value+'T12:00:00').toLocaleDateString('nl-NL'):'—';
-  document.querySelectorAll('#rows tr:not(.empty-result)').forEach((r,i)=>{
-   if(!r.dataset.visitDate){const date=i<12?'2026-11-'+String(i+1).padStart(2,'0'):'2027-08-'+String((i%28)+1).padStart(2,'0');r.dataset.visitDate=date;}
-   r.dataset.season=dateToSeason(r.dataset.visitDate);
+  document.querySelectorAll('#rows tr:not(.empty-result)').forEach(r=>{
+   // Gebruik alleen een echte bezoekdatum uit het record; genereer nooit testdatums.
+   if(!r.dataset.visitDate){
+    const dateText=r.cells.length>=3?String(r.cells[2]?.textContent||'').trim():'';
+    const match=dateText.match(/^(\\d{1,2})[-/](\\d{1,2})[-/](\\d{4})$/);
+    if(match)r.dataset.visitDate=match[3]+'-'+match[2].padStart(2,'0')+'-'+match[1].padStart(2,'0');
+   }
+   if(!r.dataset.season)r.dataset.season=r.dataset.visitDate?dateToSeason(r.dataset.visitDate):'2026-2027';
    if(r.cells.length===6){const td=document.createElement('td');td.textContent=dateLabel(r.dataset.visitDate);r.insertBefore(td,r.cells[2]);}
    else if(r.cells.length>=7)r.cells[2].textContent=dateLabel(r.dataset.visitDate);
   });
