@@ -5200,8 +5200,10 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   header.append(brand,heading,close);
   const tools=document.createElement('div');tools.className='parkyscout-overview-tools';
   const count=document.createElement('span');count.className='parkyscout-overview-count';count.textContent=sourceRows.length+' beoordelingen';
+  const ageFilter=document.createElement('select');ageFilter.className='parkyscout-overview-age-filter';ageFilter.setAttribute('aria-label','Filter op leeftijdscategorie');
+  ageFilter.innerHTML='<option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option>';
   const search=document.createElement('input');search.type='search';search.className='parkyscout-overview-search';search.placeholder='Zoek speler, team of beoordeling…';search.setAttribute('aria-label','Zoek speler, team of beoordeling');search.setAttribute('autocomplete','off');
-  tools.append(count,search);
+  tools.append(count,ageFilter,search);
   const scroller=document.createElement('div');scroller.className='parkyscout-overview-scroll';scroller.tabIndex=0;scroller.setAttribute('aria-label','Beoordelingstabel. Horizontaal en verticaal scrollen.');
   const table=sourceTable.cloneNode(true);table.className='parkyscout-overview-table';
   const modalBody=table.tBodies[0];
@@ -5257,11 +5259,25 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   parkyscoutOverviewModal=overlay;document.body.style.overflow='hidden';
   if(reviewToggle){reviewToggle.textContent='Overzicht geopend';reviewToggle.setAttribute('aria-expanded','true');}
   const rows=[...table.tBodies[0].rows];
-  search.addEventListener('input',()=>{
+  const applyOverviewFilters=()=>{
    const q=search.value.trim().toLocaleLowerCase('nl');
-   let visible=0;rows.forEach(row=>{const match=!q||row.textContent.toLocaleLowerCase('nl').includes(q);row.hidden=!match;if(match)visible++;});
+   const category=ageFilter.value;
+   let visible=0;
+   rows.forEach(row=>{
+    const teamText=String(row.cells[1]?.textContent||'')+' '+String(row.cells[0]?.textContent||'');
+    const ageMatch=teamText.match(/O\\s*(\\d{1,2})/i);
+    const age=ageMatch?Number(ageMatch[1]):null;
+    const inCategory=category==='all'||
+     (age!==null&&((category==='onderbouw'&&age>=8&&age<=12)||(category==='middenbouw'&&age>=13&&age<=15)||(category==='bovenbouw'&&age>=16&&age<=19)));
+    const searchMatch=!q||row.textContent.toLocaleLowerCase('nl').includes(q);
+    const match=inCategory&&searchMatch;
+    row.hidden=!match;
+    if(match)visible++;
+   });
    count.textContent=visible+' beoordelingen';
-  });
+  };
+  search.addEventListener('input',applyOverviewFilters);
+  ageFilter.addEventListener('change',applyOverviewFilters);
   // Selecteer in de capture-fase: ook wanneer een cel/link een eigen klikafhandeling heeft,
   // wordt de gekozen rij altijd eerst aan het juiste oorspronkelijke beoordelingsrecord gekoppeld.
   table.addEventListener('click',event=>{
@@ -9306,6 +9322,24 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
  .parkyscout-overview-footer{padding:10px;gap:8px}
  .parkyscout-overview-selected{font-size:11px}
  .parkyscout-overview-open-player{padding:10px 12px;font-size:12px}
+}
+</style>
+<style id="parkyscout-overview-age-filter-v1">
+#parkyscout-full-overview-modal .parkyscout-overview-age-filter{
+ min-width:205px;max-width:245px;flex:0 0 225px;padding:11px 34px 11px 12px;
+ border:1px solid #cbd7e6;border-radius:10px;background:#f8fafc;color:#10294d;
+ font-size:14px;font-weight:750;min-height:44px;
+}
+@media(max-width:650px){
+ #parkyscout-full-overview-modal .parkyscout-overview-tools{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);
+  gap:8px!important;padding:9px 10px!important;
+ }
+ #parkyscout-full-overview-modal .parkyscout-overview-count{grid-column:1/-1}
+ #parkyscout-full-overview-modal .parkyscout-overview-age-filter{
+  width:100%;min-width:0;max-width:none;flex:auto;padding:10px 7px;font-size:12px;
+ }
+ #parkyscout-full-overview-modal .parkyscout-overview-search{width:100%;min-width:0;font-size:13px;padding:10px 8px}
 }
 </style>
 <style id="parkyscout-overview-sticky-column-header-v1">
