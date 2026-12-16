@@ -5259,16 +5259,22 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    if(originalWrap){originalWrap.hidden=false;originalWrap.style.removeProperty('display');}
    const titleBar=document.getElementById('potentialTalentTitleBar');if(titleBar)titleBar.style.display='flex';
    if(reviewToggle){reviewToggle.textContent='Klap overzicht in';reviewToggle.setAttribute('aria-expanded','true');}
+   // Het Totaaloverzicht kan ook vanaf de startpagina zijn geopend.
+   // Toon eerst de beoordelingspagina: showDetail rendert het dossier in de
+   // detailkolom van die pagina en die kolom bestaat niet zichtbaar op Start.
+   if(document.body.dataset.activePage!=='reviews'&&typeof window.showParkyscoutPage==='function'){
+    window.showParkyscoutPage('reviews');
+   }
    showParkyscoutMultipleAssessmentNotice(original);
    showDetail(original);
    // Houd de rode terugknop zichtbaar zolang het spelersdossier geopend is.
    showParkyscoutReturnToNames();
-   requestAnimationFrame(()=>{
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     const target=window.matchMedia('(max-width: 650px)').matches
       ?(document.getElementById('mobileDetailBundle')||document.querySelector('.player-detail-host'))
       :document.querySelector('.player-detail-host');
     target?.scrollIntoView({behavior:'smooth',block:'start'});
-   });
+   }));
   });
   footer.append(selectedLabel,openButton);
   shell.append(header,tools,scroller,footer);overlay.appendChild(shell);document.body.appendChild(overlay);
