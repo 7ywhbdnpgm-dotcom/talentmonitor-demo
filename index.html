@@ -8879,6 +8879,23 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
  }
  window.addEventListener('parkyscout:development-player-selected',async event=>{const d=event.detail||{};if(!d.playerId||!c()||document.body.dataset.authenticated!=='true')return;try{const q=await c().from('trainer_performance_assessments').select('weapons,development_points').eq('player_id',d.playerId).eq('season',d.season||season()).order('updated_at',{ascending:false}).limit(1).maybeSingle();if(q.error)throw q.error;if(q.data){const w=document.getElementById('devWeapons'),summary=document.getElementById('devPlanSummary');if(w)w.textContent=(q.data.weapons||[]).join(' · ')||'Nog geen wapens ingevuld';if(summary){const points=Object.entries(q.data.development_points||{}).flatMap(([cat,labels])=>(labels||[]).map(label=>cat+': '+label));summary.textContent=points.length?points.join(' · '):'Nog geen ontwikkelpunten ingevuld.';}}}catch(error){console.warn('Trainerkwaliteiten voor Ontwikkeling laden mislukt:',error);}});
  document.addEventListener('click',e=>{let b=e.target.closest('[data-perf-open]');if(b){const isCompleted=!!document.getElementById('performanceCompletedList')?.contains(b);const readOnly=isCompleted&&tc();openPlayer(b.dataset.perfOpen,readOnly);return}b=e.target.closest('[data-perf-compare]');if(b){compare.has(b.dataset.perfCompare)?compare.delete(b.dataset.perfCompare):compare.add(b.dataset.perfCompare);render()}});
+ // Formulierbeheer staat in Beheer & Instellingen; gebruik gedelegeerde click-afhandeling.
+ document.addEventListener('click',async e=>{
+  const toggle=e.target.closest('#performanceFormManagerToggle');
+  if(toggle){
+   e.preventDefault();
+   if(!head())return;
+   const panel=$('performanceFormManager');
+   if(!panel)return;
+   if(panel.hidden){
+    try{await loadPerformanceFormConfig();renderPerformanceFormManager();panel.hidden=false;}
+    catch(error){console.error(error);panel.innerHTML='<p class="performance-notice">Formulierinstellingen laden mislukt: '+esc(error.message||'onbekende fout')+'</p>';panel.hidden=false;}
+    panel.scrollIntoView({behavior:'smooth',block:'start'});
+   }else panel.hidden=true;
+   return;
+  }
+  if(e.target.closest('#performanceFormManagerClose')){$('performanceFormManager').hidden=true;}
+ });
  // Eén open veld tegelijk op de hele Performance-pagina; ook tussen verschillende spelers.
  document.addEventListener('toggle',e=>{
   const opened=e.target;
