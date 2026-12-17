@@ -2940,7 +2940,7 @@ function closeAssessmentDossier(){
 }
 document.addEventListener('click',event=>{if(event.target.closest('[data-close-dossier]'))closeAssessmentDossier();});
 
-let headAdviceOptions=['Speler met potentie','Keeper met potentie','Talent','Meer uitdaging nodig','Selectie kandidaat','Stage hoger team','BVO kandidaat','NPP','Young potential','Advies lager niveau','Definitief naar BVO'];
+let headAdviceOptions=['Speler met potentie','Keeper met potentie','Talent','Meer uitdaging nodig','Selectie kandidaat','Stage hoger team','BVO kandidaat','NPP','Young potential','Advies lager niveau','Definitief naar BVO','Speler speelt op niveau'];
 let headAdviceOptionsLoadPromise=null;
 function refreshHeadAdviceFilter(){
  const filter=document.getElementById('headAdviceFilter');if(!filter)return;
@@ -2956,6 +2956,8 @@ async function loadHeadAdviceOptions(){
   const {data,error}=await window.parkyscoutSupabase.from('app_settings').select('setting_value').eq('setting_key','head_scout_advice_options').maybeSingle();
   if(error){console.error('Advieskeuzes ophalen mislukt:',error);return;}
   if(Array.isArray(data?.setting_value)&&data.setting_value.length)headAdviceOptions=data.setting_value.map(x=>String(x).trim()).filter(Boolean);
+  // Deze vaste keuze moet ook zichtbaar blijven bij accounts met een oudere centrale instellingenlijst.
+  if(!headAdviceOptions.some(x=>x.toLocaleLowerCase('nl-NL')==='speler speelt op niveau'))headAdviceOptions.push('Speler speelt op niveau');
   refreshHeadAdviceFilter();
   const row=document.querySelector('#rows tr.selected');
   if(row)renderHeadAdviceChoices(row.dataset.headAdvice||'');
