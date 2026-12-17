@@ -2062,7 +2062,42 @@ header .header-tools .header-admin-tile{position:absolute;top:0;right:0;z-index:
 body[data-active-page="development"] .player-detail-host>.panelhead{display:none!important}
 body[data-active-page="development"] .player-detail-host #playerDetailEmpty{display:none!important}
 body[data-active-page="development"] #developmentDossier:not([hidden]){display:block!important}
-</style></head>
+</style><style id="parkyscout-history-full-width-compact-v1">
+/* Totaaloverzicht: geschiedenis direct onder de PS Card, over de volle dossierbreedte. */
+body[data-active-page="reviews"] #playerHistory.history-before-pscard{
+ display:block!important;width:100%!important;max-width:none!important;min-width:0!important;
+ box-sizing:border-box!important;margin:10px 0 14px!important;padding:12px!important;
+ border:1px solid #d8e2ef!important;border-radius:14px!important;overflow:hidden!important;
+}
+body[data-active-page="reviews"] #playerHistory .history-head{
+ padding:10px 12px!important;margin:0 0 8px!important;gap:6px!important;
+}
+body[data-active-page="reviews"] #playerHistory .history-head h4{font-size:17px!important;line-height:1.2!important}
+body[data-active-page="reviews"] #playerHistory .history-head small{font-size:11px!important}
+body[data-active-page="reviews"] #playerHistory .history-development-tile{
+ width:100%!important;max-width:none!important;box-sizing:border-box!important;
+ margin:8px 0 10px!important;padding:8px!important;
+}
+body[data-active-page="reviews"] #playerHistory .history-development-trigger{
+ width:100%!important;min-width:0!important;box-sizing:border-box!important;
+ padding:10px 12px!important;gap:10px!important;
+}
+body[data-active-page="reviews"] #playerHistory .history-development-trigger strong{font-size:15px!important;line-height:1.2!important}
+body[data-active-page="reviews"] #playerHistory .history-development-trigger small{font-size:11px!important;line-height:1.3!important}
+body[data-active-page="reviews"] #playerHistory .history-development-trigger b{flex-basis:30px!important;height:30px!important;font-size:20px!important}
+body[data-active-page="reviews"] #playerHistory .history-development-table-wrap,
+body[data-active-page="reviews"] #playerHistory .scout-assessment-history{
+ width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;
+ margin:10px 0!important;padding:10px!important;overflow-x:auto!important;
+}
+body[data-active-page="reviews"] #playerHistory .scout-assessment-history h4{font-size:15px!important}
+body[data-active-page="reviews"] #playerHistory .scout-assessment-history p{font-size:11px!important;margin-bottom:8px!important}
+@media(max-width:650px){
+ body[data-active-page="reviews"] #playerHistory.history-before-pscard{padding:9px!important;margin:8px 0 12px!important}
+ body[data-active-page="reviews"] #playerHistory .history-development-trigger{align-items:center!important}
+}
+</style>
+</head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -9176,13 +9211,16 @@ body[data-active-page="development"] #playerCard{display:none!important}
   const card=document.getElementById('playerCard');
   const selected=document.querySelector('#rows tr.selected[data-type="Speler"],#rows tr.selected[data-type="Keeper"]');
   if(!card||!selected)return;
-  // De geschiedenis is een vast onderdeel van ieder spelersdossier.
-  // Verplaats dezelfde sectie na iedere spelersselectie naar de plek direct onder PS Card.
-  const anchor=card.querySelector('.player-scorecards-bottom')||card.querySelector('.pc-bottom');
-  if(!anchor)return;
-  if(history.parentElement!==card||history.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',history);
+  // Geschiedenis is een zelfstandig dossierblok: plaats het als volle-breedte sibling direct na de PS Card.
+  // Zo erft het niet de smalle interne gridkolom van de PS Card op mobiele schermen.
+  if(!card.parentElement)return;
+  if(history.parentElement!==card.parentElement||history.previousElementSibling!==card)card.insertAdjacentElement('afterend',history);
   history.hidden=false;
   history.style.setProperty('display','block','important');
+  history.style.setProperty('width','100%','important');
+  history.style.setProperty('max-width','none','important');
+  history.style.setProperty('min-width','0','important');
+  history.style.setProperty('box-sizing','border-box','important');
   history.classList.add('history-before-pscard');
  }
  function later(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(place));}
