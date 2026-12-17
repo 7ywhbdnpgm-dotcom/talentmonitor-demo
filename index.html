@@ -2222,7 +2222,19 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao
  #assessmentOverview .ao-scout-assessment .ao-meta-item:last-child{grid-column:1/-1}
 }
 </style>
-</head>
+<style id="trainer-tile-thin-accent-lines">
+/* Dunne Parkhout-accenten: expliciet zichtbaar op beide samenvattingstegels. */
+body[data-auth-role="selection_trainer"] #performancePage details.performance-pending-section>summary,
+body[data-auth-role="selection_trainer"] #performancePage details.performance-completed-section>summary{
+ background-image:linear-gradient(#164779,#164779),linear-gradient(#c9233a,#c9233a)!important;
+ background-size:100% 2px,2px 100%!important;
+ background-position:top left,top left!important;
+ background-repeat:no-repeat!important;
+ border-top:0!important;
+ border-left:0!important;
+ box-shadow:none!important;
+}
+</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -11032,15 +11044,7 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 #performancePage .performance-line-meter>i{display:block;height:100%;border-radius:8px;background:#16834a}
 #performancePage .performance-line-note{margin-top:9px;padding:9px 10px;border-radius:8px;background:#eaf1fa;color:#173b68;font-size:10px;line-height:1.45;font-weight:600}
 </style>
-<style id="trainer-tile-thin-accent-lines">
-/* Dunne Parkhout-accenten op beide trainertegels. */
-body[data-auth-role="selection_trainer"] #performancePage details.performance-pending-section>summary,
-body[data-auth-role="selection_trainer"] #performancePage details.performance-completed-section>summary{
- border-top:2px solid #164779!important;
- border-left:2px solid #c9233a!important;
- box-shadow:inset 0 2px 0 #164779,inset 2px 0 0 #c9233a!important;
-}
-</style>
+
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
