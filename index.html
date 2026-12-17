@@ -8283,26 +8283,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const season=()=>$('period')?.value||'2026-2027';
  const role=()=>document.body.dataset.authRole||'';
  const head=()=>role()==='head_scout',tc=()=>role()==='tc_selection',trainer=()=>role()==='selection_trainer';
- // Registreer formulierbeheer direct bij het starten van deze module.
- // Zo blijft de knop werken, ook als een later onderdeel van de Performance-module faalt.
- document.addEventListener('click',async e=>{
-  const toggle=e.target.closest('#performanceFormManagerToggle');
-  if(toggle){
-   e.preventDefault();
-   const panel=$('performanceFormManager');
-   if(!head()){alert('Je account wordt niet als Hoofdscout herkend. Log opnieuw in en probeer het nogmaals.');return;}
-   if(!panel){alert('Het formulierbeheer-paneel is niet gevonden. Vernieuw de pagina.');return;}
-   if(panel.hidden){
-    panel.hidden=false;
-    panel.innerHTML='<p class="performance-notice">Formulierinstellingen laden…</p>';
-    try{await loadPerformanceFormConfig();renderPerformanceFormManager();panel.hidden=false;}
-    catch(error){console.error('Formulierbeheer laden mislukt:',error);panel.innerHTML='<p class="performance-notice">Formulierinstellingen laden mislukt: '+esc(error.message||'onbekende fout')+'</p>';panel.hidden=false;}
-    panel.scrollIntoView({behavior:'smooth',block:'start'});
-   }else panel.hidden=true;
-   return;
-  }
-  if(e.target.closest('#performanceFormManagerClose')){$('performanceFormManager').hidden=true;}
- });
+ // Formulierbeheer wordt via één klikhandler geopend; zie de handler bij de overige Performance-knoppen.
  const selectionTeamNames=['O12-1','O13-1','O14-1','O15-1','O16-1','O17-1','O19-1','M13-1','M15-1','M17-1','M20-1','MO13-1','MO15-1','MO17-1','MO20-1'];
  const canUseSelectionMonitor=()=>head()||tc();
  let selectionMonitorRows=[];
@@ -8910,7 +8891,7 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
   document.querySelectorAll('#performanceEditor .performance-accordion[open]').forEach(other=>{if(other!==opened)other.open=false;});
  },true);
 
- $('performanceFormManagerToggle')?.addEventListener('click',()=>{if(!head())return;const panel=$('performanceFormManager');panel.hidden=!panel.hidden;if(!panel.hidden)renderPerformanceFormManager();});
+ $('performanceFormManagerToggle')?.addEventListener('click',async()=>{if(!head())return;const panel=$('performanceFormManager');if(!panel)return;if(!panel.hidden){panel.hidden=true;return;}panel.hidden=false;panel.innerHTML='<p class="performance-notice">Formulierinstellingen laden…</p>';try{await loadPerformanceFormConfig();renderPerformanceFormManager();panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'start'});}catch(error){console.error('Formulierbeheer laden mislukt:',error);panel.innerHTML='<p class="performance-notice">Formulierinstellingen laden mislukt: '+esc(error.message||'onbekende fout')+'</p>';panel.hidden=false;}});
  $('performanceAddPlayer')?.addEventListener('click',()=>{let box=$('performanceAddForm');if(box.hidden){let opts=players.slice().sort((a,b)=>(a.full_name||'').localeCompare(b.full_name||'')).map(p=>'<option value="'+p.id+'">'+esc(p.full_name)+'</option>').join('');box.hidden=false;box.innerHTML='<h3>Selecteer een bestaande speler</h3><p>Kies de naam van de speler uit de lijst van het geselecteerde team. Daarna opent het beoordelingsformulier.</p><label class="performance-field">Naam speler<select id="perfChoosePlayer"><option value="">Selecteer naam</option>'+opts+'</select></label><button id="perfOpenChosenPlayer" class="performance-button" type="button">Open beoordelingsformulier</button> <button id="perfCancelChoosePlayer" class="performance-button secondary" type="button">Annuleren</button><div id="perfChooseMessage" class="performance-notice"></div>';$('perfCancelChoosePlayer').onclick=()=>box.hidden=true;$('perfOpenChosenPlayer').onclick=()=>{let id=$('perfChoosePlayer').value;if(!id){$('perfChooseMessage').textContent='Selecteer eerst een spelernaam.';return}box.hidden=true;openPlayer(id)}}else box.hidden=true});
 
  function openSelectionMonitor(){const page=$('performancePage'),panel=$('performanceSelectionMonitor'),content=$('selectionMonitorContent'),tile=$('selectionMonitorToggle');if(!page||!panel||!content||!tile||!canUseSelectionMonitor())return;page.classList.add('selection-monitor-active');content.hidden=false;tile.hidden=true;loadSelectionMonitor();window.scrollTo({top:0,behavior:'smooth'});}
