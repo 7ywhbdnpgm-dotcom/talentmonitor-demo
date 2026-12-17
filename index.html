@@ -2416,11 +2416,16 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao
 
  <div class="performance-workspace" id="performanceWorkspace">
   <div class="performance-section-heading"><small>WERKOMGEVING</small><h3>Invoer & teambeheer</h3><p>Beheer de teamtoewijzing en werk beoordelingen bij.</p></div>
- <div id="performanceAdmin" class="performance-panel" hidden><h3>Teamtoewijzing trainers</h3><p>Wijs een selectieteam toe aan een trainer. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><label>Team<select id="performanceAssignTeam"></select></label><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div>
+  <div class="performance-shared-team"><label for="performanceTeamFilter">Geselecteerd selectieteam</label><select id="performanceTeamFilter"><option value="">Selecteer team</option></select><small>Deze teamkeuze geldt voor de trainerstoewijzing én de spelersbeoordelingen.</small></div>
+ <div id="performanceAdmin" class="performance-panel" hidden><h3>Teamtoewijzing trainers</h3><p>Koppel een trainer aan het hierboven geselecteerde team. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><select id="performanceAssignTeam" aria-hidden="true" tabindex="-1" style="display:none"></select><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div>
 
  <div class="universal-filter-toggle-row performance-filter-toggle-row"><button type="button" class="universal-filter-toggle performance-filter-banner" data-filter-toggle="performanceFilters" aria-expanded="false"><span>Speler beoordeling en ontwikkelmonitor</span><b aria-hidden="true">＋</b></button></div>
- <div class="performance-toolbar performance-toolbar-main" id="performanceFilters" data-collapsible-filter-panel hidden><label>Team<select id="performanceTeamFilter"><option value="">Selecteer team</option></select></label><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Typ een spelersnaam"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label><button id="performanceAddPlayer" type="button" class="performance-button">+ Speler toevoegen</button></div><div id="performanceAddForm" class="performance-panel" hidden></div>
+ <div class="performance-toolbar performance-toolbar-main" id="performanceFilters" data-collapsible-filter-panel hidden><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Typ een spelersnaam"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label><button id="performanceAddPlayer" type="button" class="performance-button">+ Speler toevoegen</button></div><div id="performanceAddForm" class="performance-panel" hidden></div>
  <div id="performanceTeamSummary" class="performance-panel" hidden></div>
+
+<details class="performance-list-section performance-pending-section"><summary><span><strong>Nog te beoordelen</strong><small>Spelers die nog een beoordeling nodig hebben</small></span><b id="performancePendingCount">0</b></summary><div id="performancePlayerList" class="performance-player-list"></div></details>
+ <details class="performance-list-section performance-completed-section"><summary><span><strong>Beoordelingen</strong><small>Ingevuld en eventueel nog aan te vullen</small></span><b id="performanceCompletedCount">0</b></summary><div id="performanceCompletedList" class="performance-player-list"></div></details>
+ </div>
 
  </div>
  <div class="performance-overviews" id="performanceOverviews">
@@ -2435,9 +2440,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao
   </div>
  </section>
 
- <details class="performance-list-section performance-pending-section"><summary><span><strong>Nog te beoordelen</strong><small>Spelers die nog een beoordeling nodig hebben</small></span><b id="performancePendingCount">0</b></summary><div id="performancePlayerList" class="performance-player-list"></div></details>
- <details class="performance-list-section performance-completed-section"><summary><span><strong>Beoordelingen</strong><small>Ingevuld en eventueel nog aan te vullen</small></span><b id="performanceCompletedCount">0</b></summary><div id="performanceCompletedList" class="performance-player-list"></div></details>
- </div>
+ 
  <div id="performanceCompare" class="performance-panel" hidden></div><div id="performanceEditor" class="performance-panel" hidden></div>
 </section>
 <section id="informationPage" class="home-placeholder" hidden><h2>Informatie</h2><p>Hier komen de scoutingprocedures, afspraken en werkwijze van SV Parkhout.</p></section>
@@ -8356,7 +8359,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    fillTeams();if(!$('performanceTeamFilter').value)$('performanceTeamFilter').value=teams[0]?.id||'';if(head())await loadAssignments();await loadPlayers();note(teams.length+' selectieteams beschikbaar · '+season());
   }catch(e){console.error(e);note('Laden mislukt: '+(e.message||'controleer verbinding en toegangsrechten.'))}
  }
- function fillTeams(){let o=teams.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');$('performanceTeamFilter').innerHTML='<option value="">Selecteer team</option>'+o;$('performanceAssignTeam').innerHTML=o}
+ function fillTeams(){let o=teams.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');$('performanceTeamFilter').innerHTML='<option value="">Selecteer team</option>'+o;$('performanceAssignTeam').innerHTML=o;$('performanceAssignTeam').value=$('performanceTeamFilter').value||teams[0]?.id||''}
  async function loadAssignments(){let a=await c().from('team_trainer_assignments').select('id,team_id,user_id,season').eq('season',season());if(a.error)throw a.error;assignments=a.data||[];let names=Object.fromEntries(profiles.map(p=>[p.id,p.display_name||'Trainer']));$('performanceAssignments').innerHTML=assignments.map(a=>'<div class="performance-notice">'+esc(teamName(a.team_id))+' · '+esc(names[a.user_id]||'Trainer')+'</div>').join('')||'<div class="performance-empty">Nog geen trainers gekoppeld.</div>'}
  async function loadPlayers(){let id=$('performanceTeamFilter').value;players=[];assessments=[];if(!id){render();return}
   let a=await Promise.all([c().from('players').select('id,full_name,team_id,position,season,active,performance_status').eq('team_id',id).eq('season',season()).eq('active',true).is('archived_at',null).order('full_name'),c().from('trainer_performance_assessments').select('*').eq('team_id',id).eq('season',season()).order('created_at',{ascending:false})]);
@@ -8791,7 +8794,7 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
  $('selectionMonitorTeam')?.addEventListener('change',renderSelectionMonitor);
  $('selectionMonitorSearch')?.addEventListener('input',renderSelectionMonitor);
  $('selectionMonitorPrint')?.addEventListener('click',()=>window.print());
- $('performanceTeamFilter')?.addEventListener('change',()=>loadPlayers().catch(e=>note(e.message)));$('performanceNameFilter')?.addEventListener('input',render);$('performancePositionFilter')?.addEventListener('change',render);
+ $('performanceTeamFilter')?.addEventListener('change',()=>{if($('performanceAssignTeam'))$('performanceAssignTeam').value=$('performanceTeamFilter').value;loadPlayers().catch(e=>note(e.message));});$('performanceNameFilter')?.addEventListener('input',render);$('performancePositionFilter')?.addEventListener('change',render);
  $('performanceAssignSave')?.addEventListener('click',async()=>{if(!head()){note('Alleen de Hoofdscout kan trainers aan teams koppelen.');return}let team=$('performanceAssignTeam').value,user=$('performanceAssignTrainer').value;if(!team||!user){note('Selecteer een team en trainer.');return}let r=await c().from('team_trainer_assignments').upsert({team_id:team,user_id:user,season:season(),assigned_by:document.body.dataset.authUserId},{onConflict:'team_id,user_id,season'});if(r.error){note('Toewijzing mislukt: '+r.error.message);return}await loadAssignments();note('Trainer aan team gekoppeld.')});
  document.addEventListener('change',e=>{if(e.target.id==='period'&&document.body.dataset.activePage==='performance')load()});
  new MutationObserver(()=>{if(document.body.dataset.activePage==='performance')load()}).observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
@@ -10869,5 +10872,14 @@ body[data-active-page="reviews"] #assessmentOverview .ao-scores{
 #performancePage.selection-monitor-active>#performanceOverviews>#performanceSelectionMonitor{display:block!important;margin:0}
 #performancePage.selection-monitor-active>#performanceOverviews>#performanceSelectionMonitor #selectionMonitorContent{display:block!important}
 @media(max-width:650px){#performancePage .performance-workspace,#performancePage .performance-overviews{padding:14px;margin:14px 0;border-radius:16px}#performancePage .performance-section-heading h3{font-size:19px}}
+</style>
+
+<style id="performance-single-team-selection-layout">
+#performancePage .performance-shared-team{display:grid;gap:8px;margin:0 0 16px;padding:15px 16px;background:#f3f7fc;border:1px solid #d9e4f1;border-radius:15px}
+#performancePage .performance-shared-team label{font-size:12px;font-weight:900;letter-spacing:.06em;color:#637792;text-transform:uppercase}
+#performancePage .performance-shared-team select{width:100%;min-height:48px;padding:10px 13px;border:1px solid #d5e0ed;border-radius:12px;background:#fff;color:#173b68;font-size:16px;font-weight:750}
+#performancePage .performance-shared-team small{font-size:12px;line-height:1.4;color:#718096}
+#performancePage .performance-workspace>.performance-list-section{margin:14px 0}
+#performancePage .performance-workspace>.performance-list-section:last-of-type{margin-bottom:0}
 </style>
 </body></html>
