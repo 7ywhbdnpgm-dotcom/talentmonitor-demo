@@ -5475,7 +5475,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  function showPage(page){
   if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'&&!['home','performance'].includes(page)){alert('Als selectietrainer heb je alleen toegang tot Spelersmonitor Performance.');page='performance';}
   if(page==='admin'&&(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout')){alert('Beheer & Instellingen is uitsluitend toegankelijk voor de hoofdscout.');return;}
-  if(page==='performance'&&!['head_scout','tc_selectie','tc_selection','selection_trainer','hjo_ob','hjo_ob_bb','ac_selectie','hoofd_tc_ob','ac_ob_algemeen','tc_meiden','tc_breedte_bb_o19','tc_breedte_mb_o15_o17','ac_breedte_bb_o15_o17','tc_breedte_mb_o14','tc_breedte_mb_o13'].includes(document.body.dataset.authRole)){
+  if(page==='performance'&&!['head_scout','tc_selectie','selection_trainer','hjo_ob','hjo_ob_bb','ac_selectie','hoofd_tc_ob','ac_ob_algemeen','tc_meiden','tc_breedte_bb_o19','tc_breedte_mb_o15_o17','ac_breedte_bb_o15_o17','tc_breedte_mb_o14','tc_breedte_mb_o13'].includes(document.body.dataset.authRole)){
    alert('De Spelersmonitor is alleen toegankelijk voor de Hoofdscout, TC Selectie en toegewezen trainers.');
    return;
   }
@@ -7090,7 +7090,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    message.textContent='Je account heeft geen actief Talentmonitor-profiel. Neem contact op met de hoofdscout.';
    gate.hidden=false;return;
   }
-  document.body.dataset.authRole=profile.role;
+  document.body.dataset.authRole=profile.role==='tc_selection'?'tc_selectie':profile.role;
   document.body.dataset.authUserId=session.user.id;
   document.body.dataset.authenticated='true';
   gate.hidden=true;
@@ -8280,7 +8280,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const $=id=>document.getElementById(id),c=()=>window.parkyscoutSupabase,esc=v=>String(v==null?'':v).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
  const season=()=>$('period')?.value||'2026-2027';
  const role=()=>document.body.dataset.authRole||'';
- const head=()=>role()==='head_scout',tc=()=>['tc_selectie','tc_selection'].includes(role()),trainer=()=>role()==='selection_trainer';
+ const head=()=>role()==='head_scout',tc=()=>role()==='tc_selectie',trainer=()=>role()==='selection_trainer';
   const readOnlyStaff=()=>['tc_selectie','hjo_ob','hjo_ob_bb','ac_selectie','hoofd_tc_ob','ac_ob_algemeen','tc_meiden','tc_breedte_bb_o19','tc_breedte_mb_o15_o17','ac_breedte_bb_o15_o17','tc_breedte_mb_o14','tc_breedte_mb_o13'].includes(role());
  const selectionTeamNames=['O12-1','O13-1','O14-1','O15-1','O16-1','O17-1','O19-1','M13-1','M15-1','M17-1','M20-1','MO13-1','MO15-1','MO17-1','MO20-1'];
  const canUseSelectionMonitor=()=>head()||tc();
