@@ -5544,7 +5544,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
- window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
+ window.loadAllPlayersOverview=()=>{if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'){showPage('performance');return;}const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
  nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{
@@ -8225,6 +8225,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   modal.hidden=false;document.body.style.overflow='hidden';
  }
  function openPlayerDevelopment(playerId,playerNameValue='',currentTeamValue='',currentSeasonValue=''){
+  if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'){window.showParkyscoutPage?.('performance');return;}
   const returnPage=document.body.dataset.activePage||'home';
   const returnModal=returnPage==='home'?'bluePlayers':returnPage==='talentdevelopmentmonitor'?'redTrajectories':'';
   window.parkyscoutDossierReturn={page:returnPage,modal:returnModal};
@@ -9456,6 +9457,7 @@ body[data-active-page="development"] #playerCard{display:none!important}
   }).join('')||'<p class="player-detail-empty">Geen spelers gevonden voor deze selectie.</p>';
  }
  function openDetail(index){
+  if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'){window.showParkyscoutPage?.('performance');return;}
   const p=state.filtered[index];if(!p)return;
   const status=p.status||'Nog niet beoordeeld';
   const trs=p.trajectories.map(t=>'<div><small>'+esc(t.trajectory_type||'Traject')+'</small><b>'+esc(t.status||'Status onbekend')+'</b></div>').join('');
@@ -9464,6 +9466,7 @@ body[data-active-page="development"] #playerCard{display:none!important}
   $('allPlayersDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
  }
  async function load(){
+  if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'){window.showParkyscoutPage?.('performance');return;}
   const host=$('allPlayersRows');if(!host)return;
   const db=window.parkyscoutSupabase;
   if(!db||document.body.dataset.authenticated!=='true'){host.innerHTML='<tr><td colspan="9">Log in om het centrale spelersoverzicht te laden.</td></tr>';return;}
