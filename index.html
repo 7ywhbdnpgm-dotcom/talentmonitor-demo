@@ -2413,7 +2413,18 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao
 <section id="performancePage" class="performance-page" hidden>
  <div class="performance-hero"><div><small>SV PARKHOUT · SPELERSONTWIKKELING</small><h2>Spelersmonitor Performance</h2><p>Beoordelen · Vergelijken · Ontwikkelen</p></div><b id="performanceSeason">2026–2027</b></div>
  <div id="performanceNotice" class="performance-notice">Log in om teams en spelers te laden.</div>
+
+ <div class="performance-workspace" id="performanceWorkspace">
+  <div class="performance-section-heading"><small>WERKOMGEVING</small><h3>Invoer & teambeheer</h3><p>Beheer de teamtoewijzing en werk beoordelingen bij.</p></div>
  <div id="performanceAdmin" class="performance-panel" hidden><h3>Teamtoewijzing trainers</h3><p>Wijs een selectieteam toe aan een trainer. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><label>Team<select id="performanceAssignTeam"></select></label><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div>
+
+ <div class="universal-filter-toggle-row performance-filter-toggle-row"><button type="button" class="universal-filter-toggle performance-filter-banner" data-filter-toggle="performanceFilters" aria-expanded="false"><span>Speler beoordeling en ontwikkelmonitor</span><b aria-hidden="true">＋</b></button></div>
+ <div class="performance-toolbar performance-toolbar-main" id="performanceFilters" data-collapsible-filter-panel hidden><label>Team<select id="performanceTeamFilter"><option value="">Selecteer team</option></select></label><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Typ een spelersnaam"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label><button id="performanceAddPlayer" type="button" class="performance-button">+ Speler toevoegen</button></div><div id="performanceAddForm" class="performance-panel" hidden></div>
+ <div id="performanceTeamSummary" class="performance-panel" hidden></div>
+
+ </div>
+ <div class="performance-overviews" id="performanceOverviews">
+  <div class="performance-section-heading"><small>RESULTATEN</small><h3>Overzichten</h3><p>Bekijk de voortgang en ingevulde beoordelingen van de selectieteams.</p></div>
  <section id="performanceSelectionMonitor" class="performance-panel selection-monitor-panel" hidden>
   <button type="button" id="selectionMonitorToggle" class="selection-monitor-tile"><span class="selection-monitor-icon">▤</span><span class="selection-monitor-copy"><strong>Selectiemonitor</strong><small>Totaaloverzicht teambeoordelingen · selectieteams seizoen 2026–2027</small></span><span class="selection-monitor-arrow">›</span></button>
   <div id="selectionMonitorContent" hidden>
@@ -2423,11 +2434,10 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao
    <div id="selectionMonitorResults" class="selection-monitor-results"></div>
   </div>
  </section>
- <div class="universal-filter-toggle-row performance-filter-toggle-row"><button type="button" class="universal-filter-toggle performance-filter-banner" data-filter-toggle="performanceFilters" aria-expanded="false"><span>Speler beoordeling en ontwikkelmonitor</span><b aria-hidden="true">＋</b></button></div>
- <div class="performance-toolbar performance-toolbar-main" id="performanceFilters" data-collapsible-filter-panel hidden><label>Team<select id="performanceTeamFilter"><option value="">Selecteer team</option></select></label><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Typ een spelersnaam"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label><button id="performanceAddPlayer" type="button" class="performance-button">+ Speler toevoegen</button></div><div id="performanceAddForm" class="performance-panel" hidden></div>
- <div id="performanceTeamSummary" class="performance-panel" hidden></div>
+
  <details class="performance-list-section performance-pending-section"><summary><span><strong>Nog te beoordelen</strong><small>Spelers die nog een beoordeling nodig hebben</small></span><b id="performancePendingCount">0</b></summary><div id="performancePlayerList" class="performance-player-list"></div></details>
  <details class="performance-list-section performance-completed-section"><summary><span><strong>Beoordelingen</strong><small>Ingevuld en eventueel nog aan te vullen</small></span><b id="performanceCompletedCount">0</b></summary><div id="performanceCompletedList" class="performance-player-list"></div></details>
+ </div>
  <div id="performanceCompare" class="performance-panel" hidden></div><div id="performanceEditor" class="performance-panel" hidden></div>
 </section>
 <section id="informationPage" class="home-placeholder" hidden><h2>Informatie</h2><p>Hier komen de scoutingprocedures, afspraken en werkwijze van SV Parkhout.</p></section>
@@ -10840,5 +10850,24 @@ body[data-active-page="reviews"] #assessmentOverview .ao-scores{
 #performancePage.selection-monitor-active .selection-monitor-results{display:grid;gap:12px}
 @media(max-width:680px){#performancePage.selection-monitor-active .selection-monitor-toolbar{grid-template-columns:1fr}#performancePage.selection-monitor-active .selection-monitor-back{font-size:15px}}
 @media print{#performancePage.selection-monitor-active>.performance-hero,#performancePage.selection-monitor-active>#performanceNotice,#performancePage.selection-monitor-active>#performanceAdmin,#performancePage.selection-monitor-active .selection-monitor-back,#performancePage.selection-monitor-active .selection-monitor-toolbar{display:none!important}#performancePage.selection-monitor-active>#performanceSelectionMonitor{display:block!important}}
+</style>
+
+<style id="performance-workspace-overviews-layout">
+#performancePage .performance-workspace,#performancePage .performance-overviews{margin:18px 0;padding:18px;background:#fff;border:1px solid #d9e3ef;border-radius:20px;box-shadow:0 5px 18px #17365f0b}
+#performancePage .performance-section-heading{margin:0 0 15px;padding:0 0 13px;border-bottom:1px solid #e3eaf2}
+#performancePage .performance-section-heading small{display:block;color:#c9233a;font-size:10px;font-weight:900;letter-spacing:.14em}
+#performancePage .performance-section-heading h3{margin:5px 0 3px;color:#173b68;font-size:21px;font-weight:850}
+#performancePage .performance-section-heading p{margin:0;color:#6b7e98;font-size:13px;line-height:1.45}
+#performancePage #performanceAdmin{margin:0 0 14px}
+#performancePage #performanceFilters{margin:0 0 12px}
+#performancePage #performanceAddForm,#performancePage #performanceTeamSummary{margin:12px 0 0}
+#performancePage #performanceSelectionMonitor{margin:0 0 14px;padding:0;border:0;background:transparent;box-shadow:none}
+#performancePage .performance-overviews .performance-list-section{margin:12px 0}
+#performancePage .performance-overviews .selection-monitor-tile{width:100%}
+#performancePage.selection-monitor-active>.performance-hero,#performancePage.selection-monitor-active>#performanceNotice,#performancePage.selection-monitor-active>#performanceWorkspace,#performancePage.selection-monitor-active>#performanceOverviews>.performance-section-heading,#performancePage.selection-monitor-active>#performanceOverviews>.performance-list-section{display:none!important}
+#performancePage.selection-monitor-active>#performanceOverviews{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+#performancePage.selection-monitor-active>#performanceOverviews>#performanceSelectionMonitor{display:block!important;margin:0}
+#performancePage.selection-monitor-active>#performanceOverviews>#performanceSelectionMonitor #selectionMonitorContent{display:block!important}
+@media(max-width:650px){#performancePage .performance-workspace,#performancePage .performance-overviews{padding:14px;margin:14px 0;border-radius:16px}#performancePage .performance-section-heading h3{font-size:19px}}
 </style>
 </body></html>
