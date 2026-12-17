@@ -10995,6 +10995,18 @@ body[data-auth-role="selection_trainer"] #homePerformanceArea .home-performance-
 body[data-auth-role="selection_trainer"] #homePerformanceArea .home-performance-tile{display:flex!important;width:100%}
 body[data-auth-role="selection_trainer"] #performanceOverviews[hidden],
 body[data-auth-role="selection_trainer"] #performanceSelectionMonitor[hidden]{display:none!important}
+
+<style id="trainer-pending-completed-tile-accents">
+/* Trainertegels: Nog te beoordelen = blauw links/rood boven; Beoordelingen = rood links/blauw boven. */
+body[data-auth-role="selection_trainer"] #performancePage details.performance-pending-section>summary{
+ border-left:6px solid #164779!important;
+ border-top:5px solid #c9233a!important;
+}
+body[data-auth-role="selection_trainer"] #performancePage details.performance-completed-section>summary{
+ border-left:6px solid #c9233a!important;
+ border-top:5px solid #164779!important;
+}
+</style>
 </style>
 </body></html>
 
