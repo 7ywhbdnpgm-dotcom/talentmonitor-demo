@@ -5544,6 +5544,15 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
+ // Selectietrainer: na iedere succesvolle login of sessieherstel direct naar Performance.
+ const routeSelectionTrainerToPerformance=()=>{
+  if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'){
+   showPage('performance');
+   history.replaceState(null,'','#performance');
+  }
+ };
+ window.addEventListener('parkyscout:authenticated',routeSelectionTrainerToPerformance);
+ if(document.body.dataset.authenticated==='true')routeSelectionTrainerToPerformance();
  window.loadAllPlayersOverview=()=>{if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'){showPage('performance');return;}const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
  nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
