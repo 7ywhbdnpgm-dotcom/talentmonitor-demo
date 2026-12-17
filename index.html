@@ -8420,7 +8420,15 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   let done=players.filter(p=>matches(p)&&completed(p)).sort((a,b)=>(average(b,'total_score')??-1)-(average(a,'total_score')??-1));
   let scores=players.map(p=>average(p,'total_score')).filter(x=>x!==null),avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null;
   const completeCount=players.filter(p=>isAssessmentComplete(assessmentFor(p))).length;
-  $('performanceTeamSummary').hidden=!players.length;$('performanceTeamSummary').innerHTML='<div class="performance-summary-heading"><div><small>TEAMOVERZICHT</small><h3>'+esc(teamName($('performanceTeamFilter').value))+'</h3></div><span class="performance-summary-season">'+esc(season())+'</span></div><div class="performance-summary-grid"><div class="performance-kpi"><small>Totaal spelers</small><strong>'+players.length+'</strong></div><div class="performance-kpi"><small>Compleet beoordeeld</small><strong>'+completeCount+'</strong></div><div class="performance-kpi"><small>Gemiddelde score</small><strong>'+(avg===null?'—':fmt(avg)+' / 4,0')+'</strong>'+(avg===null?'':'<div class="score-kpi-meter">'+scoreMeterMarkup(avg,true)+'</div>')+'</div><div class="performance-kpi"><small>Actie nodig</small><strong>'+(players.length-completeCount)+'</strong></div></div>';
+  const lineNames=['Keeper','Verdediging','Middenveld','Aanval'];
+  const lineStats=lineNames.map(name=>{
+   const values=players.map(p=>({p,a:assessmentFor(p)})).filter(x=>x.a&&String(x.a.playing_line||'').trim()===name&&['tactical','technical','physical','speed','mentality'].every(k=>Number.isFinite(Number(x.a[k]))&&Number(x.a[k])>=1&&Number(x.a[k])<=4));
+   const totals=values.map(x=>['tactical','technical','physical','speed','mentality'].reduce((sum,k)=>sum+Number(x.a[k]),0)/5);
+   const mean=totals.length?totals.reduce((sum,v)=>sum+v,0)/totals.length:null;
+   return {name,count:values.length,mean};
+  });
+  const lineOverview='<section class="performance-line-overview"><div class="performance-line-overview-title"><strong>GEMIDDELDE SCORE PER LINIE</strong><small>Gebaseerd op de ingevulde linie in het beoordelingsformulier</small></div><div class="performance-line-overview-grid">'+lineStats.map(x=>'<div class="performance-line-kpi"><small>'+x.name+'</small><strong>'+(x.mean===null?'—':fmt(x.mean)+' / 4,0')+'</strong><span>'+(x.count===0?'Nog geen volledige beoordelingen':x.count+' speler'+(x.count===1?'':'s')+' beoordeeld')+'</span>'+(x.mean===null?'':'<div class="performance-line-meter"><i style="width:'+Math.max(0,Math.min(100,x.mean/4*100))+'%"></i></div>')+'</div>').join('')+'</div></section>';
+  $('performanceTeamSummary').hidden=!players.length;$('performanceTeamSummary').innerHTML='<div class="performance-summary-heading"><div><small>TEAMOVERZICHT</small><h3>'+esc(teamName($('performanceTeamFilter').value))+'</h3></div><span class="performance-summary-season">'+esc(season())+'</span></div><div class="performance-summary-grid"><div class="performance-kpi"><small>Totaal spelers</small><strong>'+players.length+'</strong></div><div class="performance-kpi"><small>Compleet beoordeeld</small><strong>'+completeCount+'</strong></div><div class="performance-kpi"><small>Gemiddelde score</small><strong>'+(avg===null?'—':fmt(avg)+' / 4,0')+'</strong>'+(avg===null?'':'<div class="score-kpi-meter">'+scoreMeterMarkup(avg,true)+'</div>')+'</div><div class="performance-kpi"><small>Actie nodig</small><strong>'+(players.length-completeCount)+'</strong></div></div>'+lineOverview;
   const scoreKeys=[['Tactisch','tactical'],['Technisch','technical'],['Fysiek','physical'],['Snelheid','speed'],['Mentaliteit','mentality']];
   const playerCard=(p,doneCard)=>{
    const a=assessmentFor(p),complete=isAssessmentComplete(a),score=average(p,'total_score'),dev=a?.development_points||{};
@@ -11009,6 +11017,19 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
  box-shadow:inset 6px 0 0 #164779,inset 0 5px 0 #c9233a!important;
 }
 </style>
+</style>
+<style id="performance-line-overview-style">
+#performancePage .performance-line-overview{margin-top:12px;padding:12px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.08)}
+#performancePage .performance-line-overview-title{display:grid;gap:4px;margin-bottom:10px}
+#performancePage .performance-line-overview-title strong{color:#fff;font-size:12px;letter-spacing:.08em}
+#performancePage .performance-line-overview-title small{color:#d5e4f7;font-size:10px;line-height:1.4}
+#performancePage .performance-line-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#performancePage .performance-line-kpi{min-width:0;padding:10px;border-radius:9px;background:#fff;display:grid;gap:4px}
+#performancePage .performance-line-kpi>small{color:#526984;font-size:11px;font-weight:750}
+#performancePage .performance-line-kpi>strong{color:#12345d;font-size:19px;font-weight:900;line-height:1.15}
+#performancePage .performance-line-kpi>span{color:#718096;font-size:9px;line-height:1.3}
+#performancePage .performance-line-meter{height:5px;border-radius:8px;background:#e5ebf2;overflow:hidden;margin-top:3px}
+#performancePage .performance-line-meter>i{display:block;height:100%;border-radius:8px;background:#16834a}
 </style>
 </body></html>
 
