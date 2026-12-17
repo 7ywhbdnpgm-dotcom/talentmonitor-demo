@@ -11076,14 +11076,17 @@ body[data-auth-role="selection_trainer"] #performancePage #performanceTeamSummar
 body[data-auth-role="selection_trainer"] #performancePage #trainerPerformanceInfo{display:block!important;margin:14px 0 0!important}
 body[data-auth-role="selection_trainer"] #trainerPerformanceInfo .trainer-info-trigger{
  width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;
- border:1px solid #d6e1ef;border-left:7px solid #164779;border-top:5px solid #c9233a;
- border-radius:15px;background:#fff;color:#173b68;text-align:left;
- box-shadow:0 5px 15px rgba(8,38,83,.07);cursor:pointer;
+ border:1px solid #0b2b5b;border-radius:15px;
+ background:#0b2b5b;color:#fff;text-align:left;
+ box-shadow:0 5px 15px rgba(8,38,83,.12);cursor:pointer;
+}
+body[data-auth-role="selection_trainer"] #trainerPerformanceInfo .trainer-info-trigger .trainer-performance-info-icon{
+ border-color:#fff;color:#fff;
 }
 #trainerPerformanceInfo .trainer-info-trigger>span:nth-child(2){display:grid;gap:3px;flex:1}
-#trainerPerformanceInfo .trainer-info-trigger strong{font-size:14px;letter-spacing:.04em}
-#trainerPerformanceInfo .trainer-info-trigger small{font-size:12px;color:#718096}
-#trainerPerformanceInfo .trainer-info-trigger>b{font-size:27px;color:#c9233a}
+#trainerPerformanceInfo .trainer-info-trigger strong{font-size:14px;letter-spacing:.04em;color:#fff}
+#trainerPerformanceInfo .trainer-info-trigger small{font-size:12px;color:#fff;opacity:.88}
+#trainerPerformanceInfo .trainer-info-trigger>b{font-size:27px;color:#fff}
 #trainerPerformanceInfo .trainer-info-dialog[hidden]{display:none!important}
 #trainerPerformanceInfo .trainer-info-dialog{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px}
 #trainerPerformanceInfo .trainer-info-backdrop{position:absolute;inset:0;background:rgba(4,17,38,.68)}
