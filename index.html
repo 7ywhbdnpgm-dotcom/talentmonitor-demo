@@ -4074,7 +4074,7 @@ const empty=document.getElementById('playerDetailEmpty');
    if(canEdit){
     const edit=document.createElement('button');edit.type='button';edit.textContent='Pas verslag aan';edit.style.cssText='padding:11px 16px;border:0;border-radius:9px;background:#1455a3;color:#fff;font-weight:800';
     edit.addEventListener('click',()=>{
-     area.readOnly=false;area.style.background='#fff';area.focus();area.setSelectionRange(area.value.length,area.value.length);
+     area.readOnly=false;area.removeAttribute('readonly');area.style.background='#fff';
      edit.remove();close.textContent='Annuleren';
      const save=document.createElement('button');save.type='button';save.textContent='Sla verslag op';save.style.cssText='padding:11px 16px;border:0;border-radius:9px;background:#08744b;color:#fff;font-weight:800';
      save.addEventListener('click',async()=>{
@@ -4091,6 +4091,9 @@ const empty=document.getElementById('playerDetailEmpty');
       }catch(error){console.error('Verslag opslaan mislukt:',error);status.textContent='Opslaan mislukt: '+(error.message||'controleer de verbinding.');save.disabled=false;save.textContent='Sla verslag op';}
      });
      actions.appendChild(save);
+     // Keep focus inside the direct tap handler so iOS Safari opens its keyboard.
+     area.focus({preventScroll:true});
+     try{area.setSelectionRange(area.value.length,area.value.length);}catch(_){}
     });
     actions.appendChild(edit);
    }
