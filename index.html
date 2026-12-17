@@ -8288,7 +8288,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const season=()=>$('period')?.value||'2026-2027';
  const role=()=>document.body.dataset.authRole||'';
  const head=()=>role()==='head_scout',tc=()=>role()==='tc_selection',trainer=()=>role()==='selection_trainer';
- const selectionTeamNames=['O12-1','O13-1','O14-1','O15-1','O16-1','O17-1','O19-1','M13-1','M15-1','M17-1','M20-1','MO13-1','MO15-1','MO17-1','MO20-1'];
+ const selectionTeamNames=['O12-1','O13-1','O14-1','O14-2','O15-1','O16-1','O17-1','O19-1','M13-1','M15-1','M17-1','M20-1','MO13-1','MO15-1','MO17-1','MO20-1'];
  const canUseSelectionMonitor=()=>head()||tc();
  let selectionMonitorRows=[];
  const updateSelectionMonitorAccess=()=>{const panel=$('performanceSelectionMonitor');if(panel)panel.hidden=!canUseSelectionMonitor();};
@@ -8388,8 +8388,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const note=t=>{if($('performanceNotice'))$('performanceNotice').textContent=t},fmt=n=>Number(n||0).toFixed(1).replace('.',',');
  const line=p=>{let x=(p.position||'').toLowerCase();if(x.includes('keeper')||x==='k')return 'Keeper';if(['cv','lb','rb','back','verdediger'].some(a=>x.includes(a)))return 'Verdediging';if(['cm','cam','cvm','middenveld','mid'].some(a=>x.includes(a)))return 'Middenveld';if(['spits','aanvaller','buiten','wing','aanval'].some(a=>x.includes(a)))return 'Aanval';return ''};
  const teamName=id=>(teams.find(t=>t.id===id)||{}).name||'';
+ let performanceLoading=false,performanceReloadQueued=false;
  async function load(){
+  if(performanceLoading){performanceReloadQueued=true;return}
   if(!c()||document.body.dataset.authenticated!=='true'){note('Log in om Spelersmonitor Performance te gebruiken.');return}
+  performanceLoading=true;
   note('Teams en spelers ophalen…');$('performanceSeason').textContent=season();
   try{
    updatePerformanceAccess();
@@ -8410,6 +8413,13 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    }else{note('Geen toegang tot de Spelersmonitor.');return}
    fillTeams();if(!$('performanceTeamFilter').value)$('performanceTeamFilter').value=teams[0]?.id||'';if(head())await loadAssignments();await loadPlayers();note(teams.length+' selectieteams beschikbaar · '+season());
   }catch(e){console.error(e);note('Laden mislukt: '+(e.message||'controleer verbinding en toegangsrechten.'))}
+  finally{
+   performanceLoading=false;
+   if(performanceReloadQueued){
+    performanceReloadQueued=false;
+    if(document.body.dataset.authenticated==='true'&&document.body.dataset.activePage==='performance')setTimeout(load,0);
+   }
+  }
  }
  function fillTeams(){const filter=$('performanceTeamFilter'),assign=$('performanceAssignTeam'),previous=filter.value;let o=teams.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');filter.innerHTML='<option value="">Selecteer team</option>'+o;const keep=teams.some(t=>t.id===previous)?previous:(teams[0]?.id||'');filter.value=keep;if(assign){assign.innerHTML=o;assign.value=keep}}
  async function loadAssignments(){let a=await c().from('team_trainer_assignments').select('id,team_id,user_id,season').eq('season',season());if(a.error)throw a.error;assignments=a.data||[];let names=Object.fromEntries(profiles.map(p=>[p.id,p.display_name||'Trainer']));$('performanceAssignments').innerHTML=assignments.map(a=>'<div class="performance-notice">'+esc(teamName(a.team_id))+' · '+esc(names[a.user_id]||'Trainer')+'</div>').join('')||'<div class="performance-empty">Nog geen trainers gekoppeld.</div>'}
