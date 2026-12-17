@@ -5154,6 +5154,16 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
   if(error)throw error;
   assessmentId=typeof data==='string'?data:(data?.id||data?.assessment_id||'');
   if(!assessmentId)throw new Error('De database heeft geen beoordelings-ID teruggegeven.');
+  // De RPC bewaart niet alle aanvullende scorevelden. Sla biologische ontwikkeling
+  // daarom expliciet op in het scores-JSON van hetzelfde beoordelingsrecord.
+  const bioValue=String(f.get('bio')||'').trim();
+  if(bioValue){
+   const currentScores=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',assessmentId).single();
+   if(currentScores.error)throw currentScores.error;
+   const mergedScores={...(currentScores.data?.scores||{}),bio:bioValue};
+   const bioSave=await window.parkyscoutSupabase.from('assessments').update({scores:mergedScores}).eq('id',assessmentId);
+   if(bioSave.error)throw bioSave.error;
+  }
   // Haal de echte spelerkoppeling op uit de opgeslagen centrale beoordeling.
   const linked=await window.parkyscoutSupabase.from('assessments').select('player_id,season').eq('id',assessmentId).single();
   if(linked.error)throw linked.error;
