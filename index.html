@@ -10608,4 +10608,92 @@ body[data-active-page="reviews"] #assessmentOverview .ao-scores{
  }
 }
 </style>
+<style id="parkyscout-style-all-four-player-info-tiles-v2">
+/* De vier dossierkaarten naast/onder de advies- en wapenskaarten krijgen exact dezelfde stijl. */
+.pc-overview-five{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px!important;
+ align-items:stretch!important;
+}
+.pc-overview-five>.pc-info{
+ position:relative!important;
+ isolation:isolate!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-width:0!important;
+ height:158px!important;
+ min-height:158px!important;
+ max-height:158px!important;
+ margin:0!important;
+ padding:15px 11px 11px!important;
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:flex-start!important;
+ overflow:hidden!important;
+ border:1px solid #d5dfeb!important;
+ border-radius:14px!important;
+ background:#fff!important;
+ color:#102d55!important;
+ box-shadow:0 5px 14px rgba(8,38,83,.09)!important;
+}
+.pc-overview-five>.pc-info::before{
+ content:""!important;
+ position:absolute!important;
+ z-index:-1!important;
+ top:0!important;left:0!important;right:0!important;
+ height:7px!important;
+ background:linear-gradient(90deg,#123b70 0%,#082b60 78%,#d51f36 78%,#e3263e 100%)!important;
+}
+.pc-overview-five>.pc-info h4{
+ box-sizing:border-box!important;
+ min-height:42px!important;
+ margin:2px 0 8px!important;
+ padding:0 0 0 8px!important;
+ display:flex!important;
+ align-items:center!important;
+ border-left:3px solid #d51f36!important;
+ color:#123b70!important;
+ font-size:11px!important;
+ line-height:1.22!important;
+ font-weight:900!important;
+ letter-spacing:.15px!important;
+ text-transform:uppercase!important;
+ overflow-wrap:anywhere!important;
+}
+.pc-overview-five>.pc-info p{
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-height:61px!important;
+ margin:0!important;
+ padding:9px!important;
+ display:flex!important;
+ align-items:center!important;
+ border-radius:11px!important;
+ background:#f1f5fa!important;
+ color:#102d55!important;
+ font-size:14px!important;
+ line-height:1.25!important;
+ font-weight:800!important;
+ overflow-wrap:anywhere!important;
+}
+.pc-overview-five>.pc-report-tile{
+ cursor:pointer!important;
+ background:#fff!important;
+}
+.pc-overview-five>.pc-report-tile small{
+ position:relative!important;
+ margin:6px 0 0!important;
+ padding-left:12px!important;
+ color:#174b91!important;
+ font-size:10px!important;
+ line-height:1.25!important;
+ font-weight:850!important;
+}
+.pc-overview-five>.pc-report-tile small::before{
+ content:"↗"!important;
+ position:absolute!important;left:0!important;top:0!important;
+ color:#d51f36!important;
+}
+</style>
 </body></html>
