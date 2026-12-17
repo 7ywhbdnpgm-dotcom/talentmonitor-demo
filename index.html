@@ -3001,7 +3001,7 @@ function closeAssessmentDossier(){
 }
 document.addEventListener('click',event=>{if(event.target.closest('[data-close-dossier]'))closeAssessmentDossier();});
 
-let headAdviceOptions=['Speler met potentie','Keeper met potentie','Talent','Meer uitdaging nodig','Selectie kandidaat','Stage hoger team','BVO kandidaat','NPP','Young potential','Advies lager niveau','Definitief naar BVO','Speler speelt op niveau'];
+let headAdviceOptions=['Speler met potentie','Keeper met potentie','Talent','Speler speelt op niveau','Selectie kandidaat','BVO kandidaat','NPP','Young potential'];
 let headAdviceOptionsLoadPromise=null;
 function refreshHeadAdviceFilter(){
  const filter=document.getElementById('headAdviceFilter');if(!filter)return;
