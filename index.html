@@ -8974,8 +8974,13 @@ nclick=()=>{opts.hidden=false;sl.hidden=true;done.hidden=false;add.hidden=true;g
  $('selectionMonitorPrint')?.addEventListener('click',()=>window.print());
  $('performanceTeamFilter')?.addEventListener('change',()=>{const team=$('performanceTeamFilter').value;if($('performanceAssignTeam'))$('performanceAssignTeam').value=team;players=[];assessments=[];render();note(team?'Spelers van '+teamName(team)+' laden…':'Selecteer een selectieteam om de spelers te bekijken.');loadPlayers().catch(e=>{console.error(e);note('Spelers laden mislukt: '+(e.message||'controleer de verbinding.'))});});$('performanceNameFilter')?.addEventListener('input',render);$('performancePositionFilter')?.addEventListener('change',render);
  $('performanceAssignSave')?.addEventListener('click',async()=>{if(!head()){note('Alleen de Hoofdscout kan trainers aan teams koppelen.');return}let team=$('performanceAssignTeam').value,user=$('performanceAssignTrainer').value;if(!team||!user){note('Selecteer een team en trainer.');return}let r=await c().from('team_trainer_assignments').upsert({team_id:team,user_id:user,season:season(),assigned_by:document.body.dataset.authUserId},{onConflict:'team_id,user_id,season'});if(r.error){note('Toewijzing mislukt: '+r.error.message);return}await loadAssignments();note('Trainer aan team gekoppeld.')});
- document.addEventListener('change',e=>{if(e.target.id==='period'&&document.body.dataset.activePage==='performance')load()});
- new MutationObserver(()=>{if(document.body.dataset.activePage==='performance')load()}).observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
+ // Herstel de laadroute ook wanneer de Performance-module pas ná het inloggen is geladen.
+ // De auth-event kan dan al zijn afgevuurd; controleer daarom meteen de actuele sessiestatus.
+ const loadIfReady=()=>{if(document.body.dataset.activePage==='performance'&&document.body.dataset.authenticated==='true')load();};
+ window.addEventListener('parkyscout:authenticated',loadIfReady);
+ document.addEventListener('change',e=>{if(e.target.id==='period')loadIfReady()});
+ new MutationObserver(loadIfReady).observe(document.body,{attributes:true,attributeFilter:['data-active-page','data-authenticated','data-auth-role']});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadIfReady,{once:true});else loadIfReady();
 })();
 </script>
 <style id="performance-filter-bar-emphasis">
