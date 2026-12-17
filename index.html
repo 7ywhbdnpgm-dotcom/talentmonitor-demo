@@ -8412,8 +8412,10 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function openPlayer(id,readOnly=false){
   readOnly=readOnly||tc();
   // Sluit eerst alle open details/keuzetegels van iedere speler, ook uit de spelerskaarten.
+  let p=players.find(x=>String(x.id)===String(id));
+  if(!p){console.error('ParkYscout: speler niet gevonden bij openen beoordeling',{id,loadedPlayerIds:players.map(x=>x.id)});note('De speler kon niet worden gekoppeld aan de geladen spelerslijst. Vernieuw het teamoverzicht en probeer opnieuw.');return;}
   document.querySelectorAll('#performanceEditor details[open]').forEach(section=>{section.open=false;});
-  let p=players.find(x=>x.id===id);if(!p)return;selected=p;editing=latestAssessment(p);let a=editing||{},type=line(p)==='Keeper'?'Keeper':'Speler',saved=a.development_points||{};
+  selected=p;editing=latestAssessment(p);let a=editing||{},type=line(p)==='Keeper'?'Keeper':'Speler',saved=a.development_points||{};
   let scores=[['Tactisch','tactical'],['Technisch','technical'],['Fysiek','physical'],['Snelheid','speed'],['Mentaliteit','mentality']];
   const initialAverage=scores.reduce((sum,x)=>sum+Number(a[x[1]]??3),0)/scores.length;
   const slider=(l,k)=>k==='total_score'?'<div class="performance-score-field performance-total-readonly"><label>'+l+' <output id="out_total_score">'+fmt(initialAverage)+' / 4,0</output></label><div class="performance-total-value" id="performanceTotalValue"'+fmt(initialAverage)+' / 4,0</div><div class="performance-total-advice" id="performanceTotalAdvice" aria-live="polite"></div><input type="hidden" value="'+initialAverage.toFixed(1)+'" data-score="total_score"></div>':'<div class="performance-score-field"><label>'+l+' <output id="out_'+k+'">'+fmt(a[k]??3)+' / 4,0</output></label><input type="range" min="1" max="4" step="0.2" value="'+(a[k]??3)+'" data-score="'+k+'"><small class="performance-score-feedback" id="feedback_'+k+'" aria-live="polite"></small></div>';
