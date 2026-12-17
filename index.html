@@ -10474,4 +10474,138 @@ body[data-active-page="reviews"] #assessmentOverview .ao-scores{
  }
 }
 </style>
+<style id="parkyscout-six-info-cards-navy-red-professional">
+/* Zes uniforme informatiekaarten: ParkYscout navy-rood, met compacte inhoudsvlakken. */
+#assessmentOverview .ao-info,
+#playerCard .pc-bottom>.pc-overview-five{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px!important;
+ align-items:stretch!important;
+}
+#assessmentOverview .ao-info-card,
+#playerCard .pc-bottom>.pc-overview-five>.pc-info{
+ position:relative!important;
+ isolation:isolate;
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-width:0!important;
+ height:166px!important;
+ min-height:166px!important;
+ max-height:166px!important;
+ margin:0!important;
+ padding:17px 15px 13px!important;
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:flex-start!important;
+ gap:0!important;
+ overflow:hidden!important;
+ border:1px solid #d5dfeb!important;
+ border-radius:17px!important;
+ background:#fff!important;
+ color:#102d55!important;
+ box-shadow:0 5px 14px rgba(8,38,83,.09)!important;
+}
+#assessmentOverview .ao-info-card::before,
+#playerCard .pc-bottom>.pc-overview-five>.pc-info::before{
+ content:"";
+ position:absolute;
+ z-index:-1;
+ top:0;left:0;right:0;
+ height:7px;
+ background:linear-gradient(90deg,#123b70 0%,#082b60 78%,#d51f36 78%,#e3263e 100%);
+}
+#assessmentOverview .ao-info-card h4,
+#playerCard .pc-bottom>.pc-overview-five>.pc-info h4{
+ box-sizing:border-box!important;
+ min-height:43px!important;
+ margin:3px 0 10px!important;
+ padding:0 0 0 11px!important;
+ display:flex!important;
+ align-items:center!important;
+ border-left:3px solid #d51f36!important;
+ color:#123b70!important;
+ font-size:clamp(12px,1.15vw,15px)!important;
+ line-height:1.25!important;
+ font-weight:900!important;
+ letter-spacing:.15px!important;
+ text-transform:uppercase;
+ overflow-wrap:anywhere!important;
+}
+#assessmentOverview .ao-info-card p,
+#playerCard .pc-bottom>.pc-overview-five>.pc-info p{
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-height:62px!important;
+ margin:0!important;
+ padding:11px 12px!important;
+ display:flex!important;
+ align-items:center!important;
+ border-radius:11px!important;
+ background:#f1f5fa!important;
+ color:#102d55!important;
+ font-size:clamp(14px,1.35vw,17px)!important;
+ line-height:1.3!important;
+ font-weight:800!important;
+ overflow-wrap:anywhere!important;
+}
+#playerCard .pc-bottom>.pc-overview-five>.pc-report-tile{
+ cursor:pointer!important;
+ background:#fff!important;
+ border-color:#d5dfeb!important;
+ transition:transform .15s,box-shadow .15s,border-color .15s;
+}
+#playerCard .pc-bottom>.pc-overview-five>.pc-report-tile:active{
+ transform:translateY(1px);
+ border-color:#245b9b!important;
+ box-shadow:0 3px 10px rgba(18,59,112,.14)!important;
+}
+#playerCard .pc-bottom>.pc-overview-five>.pc-report-tile small{
+ position:relative!important;
+ margin:7px 0 0!important;
+ padding-left:12px!important;
+ color:#174b91!important;
+ font-size:11px!important;
+ line-height:1.25!important;
+ font-weight:850!important;
+}
+#playerCard .pc-bottom>.pc-overview-five>.pc-report-tile small::before{
+ content:"↗";
+ position:absolute;left:0;top:0;
+ color:#d51f36;
+}
+@media(max-width:680px){
+ #assessmentOverview .ao-info,
+ #playerCard .pc-bottom>.pc-overview-five{
+  gap:9px!important;
+ }
+ #assessmentOverview .ao-info-card,
+ #playerCard .pc-bottom>.pc-overview-five>.pc-info{
+  height:158px!important;
+  min-height:158px!important;
+  max-height:158px!important;
+  padding:15px 11px 11px!important;
+  border-radius:14px!important;
+ }
+ #assessmentOverview .ao-info-card h4,
+ #playerCard .pc-bottom>.pc-overview-five>.pc-info h4{
+  min-height:42px!important;
+  margin:2px 0 8px!important;
+  padding-left:8px!important;
+  font-size:11px!important;
+  line-height:1.22!important;
+ }
+ #assessmentOverview .ao-info-card p,
+ #playerCard .pc-bottom>.pc-overview-five>.pc-info p{
+  min-height:61px!important;
+  padding:9px 9px!important;
+  font-size:14px!important;
+  line-height:1.25!important;
+ }
+ #playerCard .pc-bottom>.pc-overview-five>.pc-report-tile small{
+  margin-top:6px!important;
+  font-size:10px!important;
+ }
+}
+</style>
 </body></html>
