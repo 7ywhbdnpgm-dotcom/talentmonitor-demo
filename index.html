@@ -797,6 +797,11 @@ body[data-active-page="reviews"] #playerCard .pc-next{border-radius:12px}
 #playerCard .pc-overview-five>.pc-info{min-width:0;min-height:110px;padding:18px 20px;border:2px solid #dfe6ef;border-radius:20px;background:#fff;display:flex;flex-direction:column;justify-content:flex-start}
 #playerCard .pc-overview-five>.pc-info h4{font-size:clamp(14px,1.35vw,19px);line-height:1.35;margin:0 0 14px;color:#123b70}
 #playerCard .pc-overview-five>.pc-info p{font-size:clamp(17px,1.6vw,23px);line-height:1.4;color:#203752}
+#playerCard .pc-overview-five>.pc-report-tile{cursor:pointer;background:#f7f9fc;border-color:#cbd9eb;transition:box-shadow .15s,border-color .15s}
+#playerCard .pc-overview-five>.pc-report-tile:active{border-color:#245b9b;box-shadow:0 3px 12px rgba(18,59,112,.12)}
+#playerCard .pc-overview-five>.pc-report-tile small{margin-top:auto;color:#6b7e96;font-size:11px;font-weight:700}
+#playerCard .pc-report{display:none!important}
+
 @media(max-width:540px){#playerCard .pc-bottom>.pc-overview-five{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#playerCard .pc-overview-five>.pc-info{padding:13px 12px;min-height:112px}#playerCard .pc-overview-five>.pc-info h4{font-size:13px;margin-bottom:10px}#playerCard .pc-overview-five>.pc-info p{font-size:16px}}
 </style>
 <style id="head-scout-advice-blue-total-overview">
@@ -2749,6 +2754,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao
       <div class="pc-info"><h4>▥ Advies scout</h4><p id="pcAdvice">Nog invullen</p></div>
       <div class="pc-info"><h4>◎ Volgen</h4><p id="pcFollow">Nog invullen</p></div>
       <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
+      <div class="pc-info pc-report-tile" id="pcReportTile" role="button" tabindex="0" aria-label="Opmerkingen en verslag openen"><h4>▤ Opmerkingen / verslag</h4><p id="pcReportTileText">Geen opmerkingen ingevuld</p><small>Tik om het verslag te openen</small></div>
     </div>
     <div class="pc-info pc-next pc-next-trigger" id="pcNextTile" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="pcNextModal">
  <div class="pc-next-tile-head"><h4>▣ VERVOLGSTAPPEN</h4><span class="pc-next-edit-icon" aria-hidden="true">＋</span></div>
@@ -4044,9 +4050,27 @@ const empty=document.getElementById('playerDetailEmpty');
  renderHeadAdviceChoices(String(d.headAdvice||'').split(' | ').filter(Boolean));
  setText('pcFollow',d.follow);
  setText('pcBio',d.bio);
- setText('pcReport',String(d.notes||'').replace(/\s*\|?\s*Specifieke keeperskwaliteiten:.*$/,'').trim(),'Geen opmerkingen ingevuld');
+ const reportText=String(d.notes||'').replace(/\s*\|?\s*Specifieke keeperskwaliteiten:.*$/,'').trim();
+ setText('pcReport',reportText,'Geen opmerkingen ingevuld');
+ setText('pcReportTileText',reportText,'Geen opmerkingen ingevuld');
  const playerReport=document.querySelector('#playerCard .pc-report');
  addHeadScoutReportEditor(playerReport,row,'assessments',document.getElementById('pcReport'));
+ const reportTile=document.getElementById('pcReportTile');
+ if(reportTile&&!reportTile.dataset.bound){
+  reportTile.dataset.bound='true';
+  const openReport=()=>{
+   const editor=playerReport?.querySelector('.headscout-report-edit');
+   if(editor){editor.click();return;}
+   const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:10060;background:#071d3bcc;display:flex;align-items:center;justify-content:center;padding:16px';
+   const dialog=document.createElement('section');dialog.style.cssText='width:min(620px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 60px #0005;color:#17365f';
+   const title=document.createElement('h3');title.textContent='Opmerkingen / verslag';title.style.marginTop='0';
+   const body=document.createElement('p');body.textContent=reportText||'Geen opmerkingen ingevuld.';body.style.cssText='white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere';
+   const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='margin-top:12px;padding:11px 18px;border:0;border-radius:9px;background:#123b70;color:#fff;font-weight:800';
+   close.addEventListener('click',()=>overlay.remove());dialog.append(title,body,close);overlay.appendChild(dialog);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});document.body.appendChild(overlay);
+  };
+  reportTile.addEventListener('click',openReport);
+  reportTile.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openReport();}});
+ }
  const keeperPanel=document.getElementById('pcKeeperQualities');
  if(keeperPanel){
   const isKeeper=d.type==='Keeper';
