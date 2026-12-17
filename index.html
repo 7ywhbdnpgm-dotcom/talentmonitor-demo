@@ -3772,14 +3772,34 @@ function showDetail(row){
     reportTile.style.boxSizing='border-box';
     overview.appendChild(reportTile);
    }
-   // Toon de gegevens van de scout zichtbaar in het dossier, direct onder Opmerkingen / verslag.
+   // Professionele, inklapbare scoutgegevens direct onder Opmerkingen / verslag.
+   if(!document.getElementById('ao-scout-assessment-polish')){
+    const scoutStyle=document.createElement('style');scoutStyle.id='ao-scout-assessment-polish';
+    scoutStyle.textContent=`
+     #assessmentOverview details.ao-scout-assessment{display:block!important;margin:12px 0 14px!important;padding:0!important;border:1px solid #d6e1ef!important;border-left:5px solid #245b9b!important;border-radius:16px!important;background:#fff!important;overflow:hidden!important;grid-column:1/-1!important;width:100%!important;box-sizing:border-box!important;box-shadow:0 5px 16px rgba(8,38,83,.06)!important}
+     #assessmentOverview details.ao-scout-assessment>summary{list-style:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:60px!important;padding:15px 18px!important;cursor:pointer!important;background:#f2f6fc!important;color:#123665!important;font-size:17px!important;font-weight:900!important}
+     #assessmentOverview details.ao-scout-assessment>summary::-webkit-details-marker{display:none!important}
+     #assessmentOverview details.ao-scout-assessment>summary .ao-scout-title small{display:block!important;margin-top:3px!important;color:#647894!important;font-size:12px!important;font-weight:600!important}
+     #assessmentOverview details.ao-scout-assessment>summary .ao-scout-toggle{display:flex!important;align-items:center!important;justify-content:center!important;flex:none!important;width:34px!important;height:34px!important;border-radius:50%!important;background:#123b70!important;color:#fff!important;font-size:23px!important;line-height:1!important}
+     #assessmentOverview details.ao-scout-assessment[open]>summary{border-bottom:1px solid #dce5f0!important}
+     #assessmentOverview details.ao-scout-assessment[open]>summary .ao-scout-toggle{background:#e5edf8!important;color:#123b70!important}
+     #assessmentOverview .ao-scout-meta-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;padding:12px!important;background:#fff!important}
+     #assessmentOverview .ao-scout-meta-item{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0!important;padding:10px 12px!important;border:1px solid #e0e8f2!important;border-radius:11px!important;background:#f7f9fc!important;box-sizing:border-box!important}
+     #assessmentOverview .ao-scout-meta-item small{display:block!important;color:#6b7d94!important;font-size:10px!important;font-weight:850!important;letter-spacing:.045em!important;text-transform:uppercase!important}
+     #assessmentOverview .ao-scout-meta-item strong{display:block!important;color:#17365f!important;font-size:15px!important;font-weight:850!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+     @media(max-width:520px){#assessmentOverview .ao-scout-meta-grid{grid-template-columns:1fr!important;gap:7px!important;padding:10px!important}#assessmentOverview details.ao-scout-assessment>summary{padding:13px 14px!important}}
+    `;
+    document.head.appendChild(scoutStyle);
+   }
    const scoutMetaTile=document.createElement('details');
    scoutMetaTile.className='ao-scout-assessment';
-   scoutMetaTile.open=true;
-   scoutMetaTile.style.cssText='display:block;margin:12px 0 14px;padding:0;border:1px solid #cbd8e8;border-left:5px solid #245b9b;border-radius:14px;background:#eef3fa;overflow:hidden;grid-column:1 / -1;width:100%;box-sizing:border-box';
+   scoutMetaTile.open=false;
+   scoutMetaTile.style.gridColumn='1 / -1';
    const scoutMetaName=String(d.scout||row.dataset.scout||row.dataset.scoutName||'Niet geregistreerd');
-   const scoutMetaMarkup='<summary style="list-style:none;cursor:pointer;padding:14px 16px;color:#123665;font-weight:850;font-size:16px">Beoordeling scout</summary><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0 10px 12px;padding:8px 4px;background:#eef3fa;border:1px solid #dce5f0;border-radius:12px"><div class="ao-meta-item"><small>Naam scout</small><strong>'+safe(scoutMetaName)+'</strong></div><div class="ao-meta-item"><small>Type beoordeling</small><strong>'+safe(d.assessmentKind||'Nieuwe beoordeling')+'</strong></div><div class="ao-meta-item"><small>Datum</small><strong>'+safe(dateValue)+'</strong></div><div class="ao-meta-item"><small>Seizoen</small><strong>'+safe(d.season||'—')+'</strong></div><div class="ao-meta-item"><small>Team</small><strong>'+safe(d.team||'—')+'</strong></div><div class="ao-meta-item"><small>Gemiddelde</small><strong>'+fmtAverage(d.average)+' / 4</strong></div><div class="ao-meta-item"><small>Score scout</small><strong>'+fmt(finalScore)+' / 4</strong></div></div>';
+   const scoutMetaFields=[['Naam scout',scoutMetaName],['Type beoordeling',d.assessmentKind||'Nieuwe beoordeling'],['Datum',dateValue],['Seizoen',d.season||'—'],['Team',d.team||'—'],['Gemiddelde',fmtAverage(d.average)+' / 4'],['Score scout',fmt(finalScore)+' / 4']];
+   const scoutMetaMarkup='<summary><span class="ao-scout-title">Beoordeling scout<small>Naam, datum en gegevens van de oorspronkelijke beoordeling</small></span><span class="ao-scout-toggle" aria-hidden="true">＋</span></summary><div class="ao-scout-meta-grid">'+scoutMetaFields.map(([label,value])=>'<div class="ao-scout-meta-item"><small>'+safe(label)+'</small><strong>'+safe(value)+'</strong></div>').join('')+'</div>';
    scoutMetaTile.innerHTML=scoutMetaMarkup;
+   scoutMetaTile.addEventListener('toggle',()=>{const toggle=scoutMetaTile.querySelector('.ao-scout-toggle');if(toggle)toggle.textContent=scoutMetaTile.open?'−':'＋';});
    overview.appendChild(scoutMetaTile);
    overview.appendChild(scoutFormSection);
    // Leg de volgorde expliciet vast: opmerkingen, scoutgegevens en daarna de samenvatting.
