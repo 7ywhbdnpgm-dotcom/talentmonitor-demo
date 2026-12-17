@@ -8418,7 +8418,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(positionSection&&questionConfig('playing_line').active===false&&questionConfig('specific_position').active===false)positionSection.hidden=true;
   const talentHeading=editor.querySelector('.performance-talent-section h4');if(talentHeading)talentHeading.textContent=qLabel('talent_status');
   const growthHeading=editor.querySelector('h4');
-  const notesLabel=$('perfNotes')?.closest('label');if(notesLabel&&questionConfig('notes').active===false)notesLabel.hidden=true;
+  const notesLabel=$('perfNotes')?.closest('label');if(notesLabel){const text=[...notesLabel.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(text)text.textContent=qLabel('notes')+' ';if(questionConfig('notes').active===false)notesLabel.hidden=true;}
  }
  const updatePerformanceAccess=()=>{
   // De tegel blijft zichtbaar in het standaard startscherm; de pagina zelf blijft rolbeveiligd.
@@ -8482,7 +8482,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const uid=document.body.dataset.authUserId,isTrainer=document.body.dataset.authRole==='selection_trainer';
   const matches=p=>(p.full_name||'').toLowerCase().includes(term)&&(!pos||line(p)===pos||(p.position||'')===pos);
   const assessmentFor=p=>assessments.filter(a=>a.player_id===p.id&&(isTrainer?a.trainer_id===uid:true)).sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0))[0]||null;
-  const isAssessmentComplete=a=>!!a&&['tactical','technical','physical','speed','mentality'].every(k=>Number.isFinite(Number(a[k]))&&Number(a[k])>=1&&Number(a[k])<=4)&&!!a.developable&&a.developable!=='-'&&!!a.biological_growth&&a.biological_growth!=='-'&&!!a.playing_line&&a.playing_line!=='-'&&!!a.specific_position&&a.specific_position!=='-'&&!!a.talent_status&&a.talent_status!=='-';
+  const isAssessmentComplete=a=>!!a&&['tactical','technical','physical','speed','mentality'].filter(k=>questionConfig(k).active!==false).every(k=>Number.isFinite(Number(a[k]))&&Number(a[k])>=1&&Number(a[k])<=4)&&[['developable','developable'],['biological_growth','biological_growth'],['playing_line','playing_line'],['specific_position','specific_position'],['talent_status','talent_status']].filter(([,key])=>questionConfig(key).active!==false).every(([field])=>!!a[field]&&a[field]!=='-');
   const completed=p=>assessments.some(a=>a.player_id===p.id&&(isTrainer?a.trainer_id===uid:true)&&isAssessmentComplete(a));
   let list=players.filter(p=>matches(p)&&(!completed(p))).sort((a,b)=>(average(b,'total_score')??-1)-(average(a,'total_score')??-1));
   let done=players.filter(p=>matches(p)&&completed(p)).sort((a,b)=>(average(b,'total_score')??-1)-(average(a,'total_score')??-1));
