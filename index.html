@@ -2116,6 +2116,36 @@ body[data-active-page="reviews"] #playerHistory .scout-assessment-history p{font
 #playerCard .pc-next-current{margin:10px 0 0;color:#15365e;font-weight:650;white-space:pre-line}
 @media(max-width:650px){#playerCard .pc-next-options{grid-template-columns:1fr}#playerCard .pc-next{padding:10px}}
 </style>
+<style id="parkyscout-next-steps-popup-v2">
+#playerCard .pc-next-trigger{display:block;cursor:pointer;position:relative;transition:box-shadow .16s,transform .16s;outline:none}
+#playerCard .pc-next-trigger:hover,#playerCard .pc-next-trigger:focus-visible{box-shadow:0 0 0 3px rgba(8,116,75,.18);transform:translateY(-1px)}
+#playerCard .pc-next-tile-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#playerCard .pc-next-tile-head h4{margin:0 0 8px}
+#playerCard .pc-next-edit-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:50%;background:#08744b;color:#fff;font-size:23px;font-weight:700}
+#playerCard .pc-next-current{margin:8px 0 0;color:#15365e;font-weight:750;line-height:1.55;white-space:pre-line}
+#playerCard .pc-next-tap-hint{display:block;margin-top:8px;color:#527967;font-size:12px;font-weight:600}
+.pc-next-modal[hidden]{display:none!important}
+.pc-next-modal{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+.pc-next-modal-backdrop{position:absolute;inset:0;background:rgba(8,24,44,.68);backdrop-filter:blur(3px)}
+.pc-next-modal-panel{position:relative;z-index:1;width:min(560px,100%);max-height:min(86vh,760px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 22px 70px rgba(0,0,0,.32);padding:20px;box-sizing:border-box}
+.pc-next-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:14px;border-bottom:1px solid #e4eaf0}
+.pc-next-modal-head small{color:#08744b;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.pc-next-modal-head h3{margin:5px 0;color:#15365e;font-size:21px}
+.pc-next-modal-head p{margin:0;color:#64748b;font-size:14px}
+.pc-next-modal-x{border:0;background:#eef3f7;color:#15365e;width:36px;height:36px;border-radius:50%;font-size:25px;line-height:1;cursor:pointer}
+.pc-next-modal .pc-next-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:16px 0}
+.pc-next-modal .pc-next-option{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #d5e2dc;border-radius:10px;background:#f8fcf9;color:#18385f;font-weight:650;font-size:14px;line-height:1.35;cursor:pointer}
+.pc-next-modal .pc-next-option:has(input:checked){border-color:#078b49;background:#e8fff5}
+.pc-next-modal .pc-next-option input{width:19px;height:19px;flex:0 0 19px;accent-color:#078b49}
+.pc-next-modal-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #e4eaf0;padding-top:14px}
+.pc-next-modal-footer small{color:#64748b;flex:1 1 150px}
+.pc-next-modal-footer>div{display:flex;gap:8px}
+.pc-next-cancel,.pc-next-save{border:0;border-radius:9px;padding:11px 17px;font-weight:800;cursor:pointer}
+.pc-next-cancel{background:#edf2f7;color:#15365e}
+.pc-next-save{background:#08744b;color:#fff}
+.pc-next-save:disabled{opacity:.55;cursor:wait}
+@media(max-width:520px){.pc-next-modal{padding:10px;align-items:flex-end}.pc-next-modal-panel{max-height:88vh;border-radius:18px 18px 12px 12px;padding:17px}.pc-next-modal .pc-next-options{grid-template-columns:1fr;gap:7px}.pc-next-modal .pc-next-option{padding:11px}.pc-next-modal-footer{align-items:stretch}.pc-next-modal-footer>div{width:100%}.pc-next-modal-footer>div button{flex:1}}
+</style>
 </head>
 <body>
 
@@ -2706,14 +2736,18 @@ body[data-active-page="reviews"] #playerHistory .scout-assessment-history p{font
       <div class="pc-info"><h4>◎ Volgen</h4><p id="pcFollow">Nog invullen</p></div>
       <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
     </div>
-    <div class="pc-info pc-next" id="pcNextTile">
- <h4>▣ Vervolgstappen</h4>
- <details class="pc-next-details" id="pcNextDetails">
-  <summary>Vervolgstappen kiezen <span id="pcNextCount">0 geselecteerd</span></summary>
+    <div class="pc-info pc-next pc-next-trigger" id="pcNextTile" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="pcNextModal">
+ <div class="pc-next-tile-head"><h4>▣ VERVOLGSTAPPEN</h4><span class="pc-next-edit-icon" aria-hidden="true">＋</span></div>
+ <p id="pcNext" class="pc-next-current">Nog geen vervolgstappen gekozen. Tik om te kiezen.</p>
+ <small class="pc-next-tap-hint">Tik op deze tegel om keuzes te maken of te wijzigen.</small>
+</div>
+<div class="pc-next-modal" id="pcNextModal" hidden>
+ <div class="pc-next-modal-backdrop" data-next-close></div>
+ <section class="pc-next-modal-panel" role="dialog" aria-modal="true" aria-labelledby="pcNextModalTitle">
+  <div class="pc-next-modal-head"><div><small>SPelers &amp; talentmonitor</small><h3 id="pcNextModalTitle">Vervolgstappen kiezen</h3><p>Selecteer één of meerdere vervolgstappen.</p></div><button type="button" class="pc-next-modal-x" data-next-close aria-label="Sluiten">×</button></div>
   <div class="pc-next-options" id="pcNextOptions"></div>
-  <div class="pc-next-actions"><button type="button" id="savePcNext" class="pc-next-save">Vervolgstappen opslaan</button><small id="pcNextSaveStatus" role="status"></small></div>
- </details>
- <p id="pcNext" class="pc-next-current">Nog geen vervolgstappen gekozen.</p>
+  <div class="pc-next-modal-footer"><small id="pcNextSaveStatus" role="status"></small><div><button type="button" class="pc-next-cancel" data-next-close>Annuleren</button><button type="button" id="savePcNext" class="pc-next-save">Opslaan</button></div></div>
+ </section>
 </div>
     <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><div id="pcHeadAdviceChoices" class="head-advice-choices" aria-label="Advies hoofdscout, meerdere keuzes mogelijk"></div><small id="headAdviceEditHint" style="display:block;margin-top:6px;color:#718096">Meerdere keuzes mogelijk. Alleen aanpasbaar in Beoordelingen.</small><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
     <div class="pc-report"><h4>Opmerkingen / verslag</h4><p id="pcReport">Verslag wordt zichtbaar zodra de scout dit bij de beoordeling invult.</p></div>
@@ -10022,19 +10056,20 @@ body[data-active-page="development"] .lower .tablewrap tr:not(.empty-result)[hid
   'Definitief overgeplaatst naar lager team',
   'Melding gemaakt'
  ];
+ const byId=id=>document.getElementById(id);
+ const modal=()=>byId('pcNextModal');
+ const close=()=>{const m=modal();if(m)m.hidden=true;};
+ const open=()=>{const m=modal();if(m){m.hidden=false;const first=m.querySelector('input');if(first)first.focus();}};
+ const displayValues=values=>{const el=byId('pcNext');if(el)el.textContent=values.length?values.join(' · '):'Nog geen vervolgstappen gekozen. Tik om te kiezen.';};
  window.renderPlayerNextSteps=function(row){
-  const host=document.getElementById('pcNextOptions'),details=document.getElementById('pcNextDetails');
-  const summaryCount=document.getElementById('pcNextCount'),display=document.getElementById('pcNext');
-  const save=document.getElementById('savePcNext'),status=document.getElementById('pcNextSaveStatus');
+  const host=byId('pcNextOptions'),display=byId('pcNext'),save=byId('savePcNext'),status=byId('pcNextSaveStatus');
   if(!host||!row)return;
   let selected=[];try{selected=JSON.parse(row.dataset.nextSteps||'[]');}catch(e){selected=[];}
   if(!Array.isArray(selected))selected=[];
   const selectedSet=new Set(selected);
-  host.innerHTML=choices.map((choice,index)=>'<label class="pc-next-option"><input type="checkbox" name="pcNextChoice" value="'+choice.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" '+(selectedSet.has(choice)?'checked':'')+'><span>'+choice+'</span></label>').join('');
-  const updateCount=()=>{const count=host.querySelectorAll('input:checked').length;if(summaryCount)summaryCount.textContent=count+' geselecteerd';};
-  host.onchange=updateCount;updateCount();
-  if(display)display.textContent=selected.length?selected.join(' · '):'Nog geen vervolgstappen gekozen.';
-  if(details)details.open=false;
+  host.innerHTML=choices.map(choice=>'<label class="pc-next-option"><input type="checkbox" name="pcNextChoice" value="'+choice.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" '+(selectedSet.has(choice)?'checked':'')+'><span>'+choice+'</span></label>').join('');
+  displayValues(selected);
+  window.currentNextStepsRow=row;
   if(save)save.onclick=async()=>{
    const activeRow=window.currentNextStepsRow||row;
    const values=[...host.querySelectorAll('input:checked')].map(input=>input.value);
@@ -10053,17 +10088,25 @@ body[data-active-page="development"] .lower .tablewrap tr:not(.empty-result)[hid
     const result=await client.from('assessments').update({scores}).eq('id',activeRow.dataset.databaseId);
     if(result.error)throw result.error;
     activeRow.dataset.nextSteps=JSON.stringify(values);
-    if(display)display.textContent=values.length?values.join(' · '):'Nog geen vervolgstappen gekozen.';
-    if(summaryCount)summaryCount.textContent=values.length+' geselecteerd';
-    if(status)status.textContent='Vervolgstappen centraal opgeslagen.';
-    if(details)details.open=false;
+    displayValues(values);
+    if(status)status.textContent='Opgeslagen.';
+    close();
    }catch(error){
     console.error('Vervolgstappen opslaan mislukt:',error);
     if(status)status.textContent='Niet opgeslagen: '+(error.message||'controleer de verbinding.');
    }finally{save.disabled=false;}
   };
-  window.currentNextStepsRow=row;
  };
+ document.addEventListener('click',event=>{
+  const tile=event.target.closest('#pcNextTile');
+  if(tile){open();return;}
+  if(event.target.closest('[data-next-close]')){close();return;}
+ });
+ document.addEventListener('keydown',event=>{
+  const tile=event.target.closest?.('#pcNextTile');
+  if(tile&&(event.key==='Enter'||event.key===' ')){event.preventDefault();open();return;}
+  if(event.key==='Escape'&&modal()&&!modal().hidden)close();
+ });
 })();
 </script>
 </body></html>
