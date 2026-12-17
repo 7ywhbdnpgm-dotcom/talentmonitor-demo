@@ -7330,7 +7330,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
    if(!tbody||!submissions)return;
    (records||[]).forEach(record=>{
     if(tbody.querySelector('tr[data-database-id="'+record.id+'"]'))return;
-    const scores=record.scores||{};
+    const scores=typeof record.scores==='string'?(()=>{try{return JSON.parse(record.scores)||{};}catch(_){return {};}})():(record.scores||{});
     const name=record.player_name||'Onbekende speler';
     const team=record.team_name||'';
     const date=record.visit_date||'';
