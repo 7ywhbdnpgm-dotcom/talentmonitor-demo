@@ -2146,6 +2146,11 @@ body[data-active-page="reviews"] #playerHistory .scout-assessment-history p{font
 .pc-next-save:disabled{opacity:.55;cursor:wait}
 @media(max-width:520px){.pc-next-modal{padding:10px;align-items:flex-end}.pc-next-modal-panel{max-height:88vh;border-radius:18px 18px 12px 12px;padding:17px}.pc-next-modal .pc-next-options{grid-template-columns:1fr;gap:7px}.pc-next-modal .pc-next-option{padding:11px}.pc-next-modal-footer{align-items:stretch}.pc-next-modal-footer>div{width:100%}.pc-next-modal-footer>div button{flex:1}}
 </style>
+<style id="parkyscout-hide-duplicate-dossier-meta-v1">
+/* Verberg alleen de dubbele metadata-balk in het spelersdossier.
+   De onderliggende beoordeling en alle opgeslagen waarden blijven intact. */
+body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-meta{display:none!important}
+</style>
 </head>
 <body>
 
