@@ -7351,7 +7351,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
      weapons:weapons.join(' · ')||'Geen wapens geselecteerd',
      advice:advice.join(' · ')||'Geen advies geselecteerd',
      follow:String(scores.follow||record.follow||''),
-     bio:String(scores.bio||record.bio||''),
+     bio:String(scores.bio||scores.biological_development||scores.biologicalDevelopment||scores.biological_growth||record.bio||record.biological_development||record.biological_growth||''),
      nextSteps:JSON.stringify(Array.isArray(scores.next_steps)?scores.next_steps:(typeof scores.next_steps==='string'&&scores.next_steps.trim()?scores.next_steps.split(' | ').map(x=>x.trim()).filter(Boolean):[])),
      assessmentKind:String(scores.assessmentKind||'Nieuwe beoordeling'),
      notes:record.notes||'',
@@ -7424,7 +7424,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
   return {databaseId:r.id,visitDate:r.visit_date||'',createdAt:r.created_at||r.visit_date||'',season:r.season||'',type:'Keeper',age:(r.team_name||'').match(/^O\d+/)?.[0]||'Overig',team:r.team_name||'',scout:scout||'Scout',name:r.player_name||'Onbekende keeper',position:r.position||'Keeper',
    tactisch:v.tactisch??'',techniek:v.techniek??'',snelheid:v.snelheid??'',fysiek:v.fysiek??'',mentaliteit:v.mentaliteit??'',
    positioning:v.positioning??'',handling:v.handling??'',reflexes:v.reflexes??'',oneOnOne:v.oneOnOne??'',distribution:v.distribution??'',
-   average:v.average??'',final:v.final??'',follow:v.follow||'',nextSteps:JSON.stringify(Array.isArray(v.next_steps)?v.next_steps:(typeof v.next_steps==='string'&&v.next_steps.trim()?v.next_steps.split(' | ').map(x=>x.trim()).filter(Boolean):[])),bio:v.bio||'',status:r.talent_status||'Beoordeeld',
+   average:v.average??'',final:v.final??'',follow:v.follow||'',nextSteps:JSON.stringify(Array.isArray(v.next_steps)?v.next_steps:(typeof v.next_steps==='string'&&v.next_steps.trim()?v.next_steps.split(' | ').map(x=>x.trim()).filter(Boolean):[])),bio:v.bio||v.biological_development||v.biologicalDevelopment||v.biological_growth||r.bio||r.biological_development||r.biological_growth||'',status:r.talent_status||'Beoordeeld',
    headAdvice:(Array.isArray(r.head_scout_advice)?r.head_scout_advice:[]).join(' | '),
    weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',notes:r.notes||''};
  }
