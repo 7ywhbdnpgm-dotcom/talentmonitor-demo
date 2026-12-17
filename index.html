@@ -2418,13 +2418,6 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao
   <div class="performance-section-heading"><small>WERKOMGEVING</small><h3>Invoer & teambeheer</h3><p>Beheer de teamtoewijzing en werk beoordelingen bij.</p></div>
   <div class="performance-shared-team"><label for="performanceTeamFilter">Geselecteerd selectieteam</label><select id="performanceTeamFilter"><option value="">Selecteer team</option></select><small>Deze teamkeuze geldt voor de trainerstoewijzing én de spelersbeoordelingen.</small></div>
  
- <div id="performanceAdmin" class="performance-panel" hidden><h3>Teamtoewijzing trainers</h3><p>Koppel een trainer aan het hierboven geselecteerde team. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><select id="performanceAssignTeam" aria-hidden="true" tabindex="-1" style="display:none"></select><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div>
-
- <div class="universal-filter-toggle-row performance-filter-toggle-row"><button type="button" class="universal-filter-toggle performance-filter-banner" data-filter-toggle="performanceFilters" aria-expanded="false"><span>Speler beoordeling en ontwikkelmonitor</span><b aria-hidden="true">＋</b></button></div>
- <div class="performance-toolbar performance-toolbar-main" id="performanceFilters" data-collapsible-filter-panel hidden><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Typ een spelersnaam"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label><button id="performanceAddPlayer" type="button" class="performance-button">+ Speler toevoegen</button></div><div id="performanceAddForm" class="performance-panel" hidden></div>
- <details class="performance-list-section performance-pending-section"><summary><span><strong>Nog te beoordelen</strong><small>Spelers die nog een beoordeling nodig hebben</small></span><b id="performancePendingCount">0</b></summary><div id="performancePlayerList" class="performance-player-list"></div></details>
- <details class="performance-list-section performance-completed-section"><summary><span><strong>Beoordelingen</strong><small>Overzicht van gestarte en afgeronde beoordelingen</small></span><b id="performanceCompletedCount">0</b></summary><div id="performanceCompletedList" class="performance-player-list"></div></details>
- <div id="performanceTeamSummary" class="performance-panel" hidden></div>
  <section id="trainerPerformanceInfo" class="trainer-performance-info" aria-label="Informatie voor trainers">
   <button type="button" id="trainerInfoOpen" class="trainer-info-trigger" aria-haspopup="dialog" aria-controls="trainerInfoDialog">
    <span class="trainer-performance-info-icon" aria-hidden="true">i</span><span><strong>INFORMATIE VOOR TRAINERS</strong><small>Bekijk de instructies voor het beoordelen</small></span><b aria-hidden="true">›</b>
@@ -2449,6 +2442,15 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao
    </div>
   </div>
  </section>
+
+ <div id="performanceAdmin" class="performance-panel" hidden><h3>Teamtoewijzing trainers</h3><p>Koppel een trainer aan het hierboven geselecteerde team. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><select id="performanceAssignTeam" aria-hidden="true" tabindex="-1" style="display:none"></select><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div>
+
+ <div class="universal-filter-toggle-row performance-filter-toggle-row"><button type="button" class="universal-filter-toggle performance-filter-banner" data-filter-toggle="performanceFilters" aria-expanded="false"><span>Speler beoordeling en ontwikkelmonitor</span><b aria-hidden="true">＋</b></button></div>
+ <div class="performance-toolbar performance-toolbar-main" id="performanceFilters" data-collapsible-filter-panel hidden><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Typ een spelersnaam"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label><button id="performanceAddPlayer" type="button" class="performance-button">+ Speler toevoegen</button></div><div id="performanceAddForm" class="performance-panel" hidden></div>
+ <details class="performance-list-section performance-pending-section"><summary><span><strong>Nog te beoordelen</strong><small>Spelers die nog een beoordeling nodig hebben</small></span><b id="performancePendingCount">0</b></summary><div id="performancePlayerList" class="performance-player-list"></div></details>
+ <details class="performance-list-section performance-completed-section"><summary><span><strong>Beoordelingen</strong><small>Overzicht van gestarte en afgeronde beoordelingen</small></span><b id="performanceCompletedCount">0</b></summary><div id="performanceCompletedList" class="performance-player-list"></div></details>
+ <div id="performanceTeamSummary" class="performance-panel" hidden></div>
+ 
  </div>
 
  </div>
