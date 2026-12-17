@@ -2151,6 +2151,15 @@ body[data-active-page="reviews"] #playerHistory .scout-assessment-history p{font
    De onderliggende beoordeling en alle opgeslagen waarden blijven intact. */
 body[data-active-page="development"] #developmentDossier #assessmentOverview .ao-meta{display:none!important}
 </style>
+<style id="parkyscout-scout-assessment-accordion-v1">
+#assessmentOverview .ao-scout-assessment>summary::-webkit-details-marker{display:none}
+#assessmentOverview .ao-scout-assessment[open] .ao-scout-assessment-icon{transform:rotate(45deg)}
+#assessmentOverview .ao-scout-assessment .ao-meta{display:grid!important}
+@media(max-width:680px){
+ #assessmentOverview .ao-scout-assessment .ao-meta{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #assessmentOverview .ao-scout-assessment .ao-meta-item:last-child{grid-column:1/-1}
+}
+</style>
 </head>
 <body>
 
@@ -3565,7 +3574,7 @@ function showDetail(row){
    const average=numeric(d.average),finalScore=average;
    const advice=String(d.headAdvice||'').split(' | ').filter(Boolean).join(' · ')||'Nog geen definitief advies';
    overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div>'+aggregateSummary+
-    '<div class="ao-meta"><div class="ao-meta-item"><small>Type beoordeling</small><strong>'+safe(d.assessmentKind||'Nieuwe beoordeling')+'</strong></div><div class="ao-meta-item"><small>Datum</small><strong>'+safe(dateValue)+'</strong></div><div class="ao-meta-item"><small>Seizoen</small><strong>'+safe(d.season||'—')+'</strong></div><div class="ao-meta-item"><small>Team</small><strong>'+safe(d.team||'—')+'</strong></div><div class="ao-meta-item"><small>Gemiddelde</small><strong>'+fmtAverage(d.average)+' / 4</strong></div><div class="ao-meta-item"><small>Score scout</small><strong>'+fmt(finalScore)+' / 4</strong></div></div>'+
+    '<details class="ao-scout-assessment" style="margin:10px 14px 16px;border:1px solid #cbd8e8;border-left:5px solid #245b9b;border-radius:14px;background:#eef3fa;overflow:hidden"><summary style="list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;color:#123665;font-weight:850;font-size:16px"><span>Beoordeling scout</span><span class="ao-scout-assessment-icon" aria-hidden="true" style="font-size:23px;line-height:1">＋</span></summary><div class="ao-meta" style="margin:0 10px 12px"><div class="ao-meta-item"><small>Type beoordeling</small><strong>'+safe(d.assessmentKind||'Nieuwe beoordeling')+'</strong></div><div class="ao-meta-item"><small>Datum</small><strong>'+safe(dateValue)+'</strong></div><div class="ao-meta-item"><small>Seizoen</small><strong>'+safe(d.season||'—')+'</strong></div><div class="ao-meta-item"><small>Team</small><strong>'+safe(d.team||'—')+'</strong></div><div class="ao-meta-item"><small>Gemiddelde</small><strong>'+fmtAverage(d.average)+' / 4</strong></div><div class="ao-meta-item"><small>Score scout</small><strong>'+fmt(finalScore)+' / 4</strong></div></div></details>'+
     '<div class="ao-scores">'+metricCards+'</div>'+
     '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><strong>'+safe(advice)+'</strong></div></div></div>'+
     '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.status||'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
