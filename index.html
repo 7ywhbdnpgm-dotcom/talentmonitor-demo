@@ -5069,7 +5069,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||'Opslaan';}
  const row=document.createElement('tr');
  row.dataset.databaseId=assessmentId||'';
- Object.assign(row.dataset,{visitDate,season,type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',bio:f.get('bio')||'',notes:f.get('notes')||''});
+ Object.assign(row.dataset,{visitDate,season,type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',nextSteps:'[]',bio:f.get('bio')||'',notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td>'+new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL')+'</td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].innerHTML=scoreMeterMarkup(avg,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;
  row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
@@ -7182,6 +7182,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
      weapons:weapons.join(' · ')||'Geen wapens geselecteerd',
      advice:advice.join(' · ')||'Geen advies geselecteerd',
      follow:String(scores.follow||record.follow||''),
+     nextSteps:JSON.stringify(Array.isArray(scores.next_steps)?scores.next_steps:(typeof scores.next_steps==='string'&&scores.next_steps.trim()?scores.next_steps.split(' | ').map(x=>x.trim()).filter(Boolean):[])),
      assessmentKind:String(scores.assessmentKind||'Nieuwe beoordeling'),
      notes:record.notes||'',
      search:[name,team,scout].join(' ').toLowerCase()
@@ -7253,7 +7254,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
   return {databaseId:r.id,visitDate:r.visit_date||'',createdAt:r.created_at||r.visit_date||'',season:r.season||'',type:'Keeper',age:(r.team_name||'').match(/^O\d+/)?.[0]||'Overig',team:r.team_name||'',scout:scout||'Scout',name:r.player_name||'Onbekende keeper',position:r.position||'Keeper',
    tactisch:v.tactisch??'',techniek:v.techniek??'',snelheid:v.snelheid??'',fysiek:v.fysiek??'',mentaliteit:v.mentaliteit??'',
    positioning:v.positioning??'',handling:v.handling??'',reflexes:v.reflexes??'',oneOnOne:v.oneOnOne??'',distribution:v.distribution??'',
-   average:v.average??'',final:v.final??'',follow:v.follow||'',bio:v.bio||'',status:r.talent_status||'Beoordeeld',
+   average:v.average??'',final:v.final??'',follow:v.follow||'',nextSteps:JSON.stringify(Array.isArray(v.next_steps)?v.next_steps:(typeof v.next_steps==='string'&&v.next_steps.trim()?v.next_steps.split(' | ').map(x=>x.trim()).filter(Boolean):[])),bio:v.bio||'',status:r.talent_status||'Beoordeeld',
    headAdvice:(Array.isArray(r.head_scout_advice)?r.head_scout_advice:[]).join(' | '),
    weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',notes:r.notes||''};
  }
