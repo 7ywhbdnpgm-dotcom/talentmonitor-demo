@@ -3577,7 +3577,7 @@ function showDetail(row){
 
     '<div class="ao-scores">'+metricCards+'</div>'+
     '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><strong>'+safe(advice)+'</strong></div></div></div>'+
-    '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.status||'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
+    '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
    // Vergelijk beoordelingen is optioneel: standaard altijd dicht bij het openen van ieder spelersdossier.
    const comparisonToggle=overview.querySelector('#playerAssessmentComparison');
    if(comparisonToggle)comparisonToggle.open=false;
@@ -5144,7 +5144,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
    p_position:String(f.get('position')||''),
    p_visit_date:visitDate,
    p_season:season,
-   p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final,follow:String(f.get('follow')||''),assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling')},
+   p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final,follow:String(f.get('follow')||''),bio:String(f.get('bio')||''),assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling')},
    p_weapons:selectedWeapons,
    p_scout_advice:selectedAdvice,
    p_head_scout_advice:[],
@@ -7285,6 +7285,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
      weapons:weapons.join(' · ')||'Geen wapens geselecteerd',
      advice:advice.join(' · ')||'Geen advies geselecteerd',
      follow:String(scores.follow||record.follow||''),
+     bio:String(scores.bio||record.bio||''),
      nextSteps:JSON.stringify(Array.isArray(scores.next_steps)?scores.next_steps:(typeof scores.next_steps==='string'&&scores.next_steps.trim()?scores.next_steps.split(' | ').map(x=>x.trim()).filter(Boolean):[])),
      assessmentKind:String(scores.assessmentKind||'Nieuwe beoordeling'),
      notes:record.notes||'',
