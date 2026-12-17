@@ -2097,6 +2097,25 @@ body[data-active-page="reviews"] #playerHistory .scout-assessment-history p{font
  body[data-active-page="reviews"] #playerHistory .history-development-trigger{align-items:center!important}
 }
 </style>
+<style id="parkyscout-next-steps-multiselect-v1">
+#playerCard .pc-next{grid-column:1/-1;width:100%;box-sizing:border-box;background:#e8fff5;border:1px solid #b8e3cf;border-radius:14px;padding:14px}
+#playerCard .pc-next h4{margin:0 0 10px;color:#08744b}
+#playerCard .pc-next-details{border:1px solid #b8d9c8;border-radius:11px;background:#fff;overflow:hidden}
+#playerCard .pc-next-details>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;font-weight:800;color:#15365e;list-style:none}
+#playerCard .pc-next-details>summary::-webkit-details-marker{display:none}
+#playerCard .pc-next-details>summary:after{content:'＋';font-size:22px;color:#08744b}
+#playerCard .pc-next-details[open]>summary:after{content:'−'}
+#playerCard .pc-next-details>summary span{font-size:12px;color:#63758d;font-weight:700;white-space:nowrap}
+#playerCard .pc-next-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 12px}
+#playerCard .pc-next-option{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #d5e2dc;border-radius:9px;background:#f8fcf9;color:#18385f;font-weight:650;font-size:14px;line-height:1.3}
+#playerCard .pc-next-option input{width:18px;height:18px;flex:0 0 18px;accent-color:#078b49}
+#playerCard .pc-next-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 12px 12px}
+#playerCard .pc-next-save{border:0;border-radius:9px;background:#08744b;color:#fff;padding:10px 15px;font-weight:800;cursor:pointer}
+#playerCard .pc-next-save:disabled{opacity:.55}
+#playerCard .pc-next-actions small{color:#587064}
+#playerCard .pc-next-current{margin:10px 0 0;color:#15365e;font-weight:650;white-space:pre-line}
+@media(max-width:650px){#playerCard .pc-next-options{grid-template-columns:1fr}#playerCard .pc-next{padding:10px}}
+</style>
 </head>
 <body>
 
@@ -2687,7 +2706,15 @@ body[data-active-page="reviews"] #playerHistory .scout-assessment-history p{font
       <div class="pc-info"><h4>◎ Volgen</h4><p id="pcFollow">Nog invullen</p></div>
       <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
     </div>
-    <div class="pc-info pc-next"><h4>▣ Vervolgstappen</h4><p id="pcNext">Nog invullen</p></div>
+    <div class="pc-info pc-next" id="pcNextTile">
+ <h4>▣ Vervolgstappen</h4>
+ <details class="pc-next-details" id="pcNextDetails">
+  <summary>Vervolgstappen kiezen <span id="pcNextCount">0 geselecteerd</span></summary>
+  <div class="pc-next-options" id="pcNextOptions"></div>
+  <div class="pc-next-actions"><button type="button" id="savePcNext" class="pc-next-save">Vervolgstappen opslaan</button><small id="pcNextSaveStatus" role="status"></small></div>
+ </details>
+ <p id="pcNext" class="pc-next-current">Nog geen vervolgstappen gekozen.</p>
+</div>
     <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><div id="pcHeadAdviceChoices" class="head-advice-choices" aria-label="Advies hoofdscout, meerdere keuzes mogelijk"></div><small id="headAdviceEditHint" style="display:block;margin-top:6px;color:#718096">Meerdere keuzes mogelijk. Alleen aanpasbaar in Beoordelingen.</small><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
     <div class="pc-report"><h4>Opmerkingen / verslag</h4><p id="pcReport">Verslag wordt zichtbaar zodra de scout dit bij de beoordeling invult.</p></div>
     <section class="pc-trajectory-status" id="pcTrajectoryStatus" hidden>
@@ -3926,7 +3953,7 @@ const empty=document.getElementById('playerDetailEmpty');
   }
  }
  // Vervolgstappen hoort bij het follow-up-veld van de beoordeling, niet bij het algemene scoutadvies.
- setText('pcNext',d.follow,'Nog geen vervolgstappen ingevuld');
+ renderPlayerNextSteps(row);
  const metrics=document.getElementById('selectedPlayerMetrics');
  if(metrics) metrics.hidden=false;
  const metricKeys=[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
@@ -9981,4 +10008,61 @@ body[data-active-page="development"] .lower .tablewrap{display:block!important}
 body[data-active-page="development"] .lower .tablewrap table{display:table!important}
 body[data-active-page="development"] .lower .tablewrap tr:not(.empty-result)[hidden]{display:none!important}
 </style>
+<script id="parkyscout-next-steps-controller">
+(function(){
+ const choices=[
+  'Meer uitdaging',
+  'Stage hoger spelend team',
+  'Stage uitnodiging BVO',
+  'Stage en ontwikkeling eigen team',
+  'Neemt deel aan NPP Progamma',
+  'Advies lager spelend team',
+  'Definitief overgeplaatst naar hoger team',
+  'Definitief overgeplaatst naar lager team',
+  'Melding gemaakt'
+ ];
+ window.renderPlayerNextSteps=function(row){
+  const host=document.getElementById('pcNextOptions'),details=document.getElementById('pcNextDetails');
+  const summaryCount=document.getElementById('pcNextCount'),display=document.getElementById('pcNext');
+  const save=document.getElementById('savePcNext'),status=document.getElementById('pcNextSaveStatus');
+  if(!host||!row)return;
+  let selected=[];try{selected=JSON.parse(row.dataset.nextSteps||'[]');}catch(e){selected=[];}
+  if(!Array.isArray(selected))selected=[];
+  const selectedSet=new Set(selected);
+  host.innerHTML=choices.map((choice,index)=>'<label class="pc-next-option"><input type="checkbox" name="pcNextChoice" value="'+choice.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" '+(selectedSet.has(choice)?'checked':'')+'><span>'+choice+'</span></label>').join('');
+  const updateCount=()=>{const count=host.querySelectorAll('input:checked').length;if(summaryCount)summaryCount.textContent=count+' geselecteerd';};
+  host.onchange=updateCount;updateCount();
+  if(display)display.textContent=selected.length?selected.join(' · '):'Nog geen vervolgstappen gekozen.';
+  if(details)details.open=false;
+  if(save)save.onclick=async()=>{
+   const activeRow=window.currentNextStepsRow||row;
+   const values=[...host.querySelectorAll('input:checked')].map(input=>input.value);
+   if(!activeRow.dataset.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){
+    if(status)status.textContent='Geen centrale beoordeling gekoppeld; niet opgeslagen.';return;
+   }
+   if(document.body.dataset.authRole!=='head_scout'){
+    if(status)status.textContent='Alleen de hoofdscout kan vervolgstappen aanpassen.';return;
+   }
+   save.disabled=true;if(status)status.textContent='Opslaan…';
+   try{
+    const client=window.parkyscoutSupabase;
+    const current=await client.from('assessments').select('scores').eq('id',activeRow.dataset.databaseId).single();
+    if(current.error)throw current.error;
+    const scores={...(current.data?.scores||{}),next_steps:values};
+    const result=await client.from('assessments').update({scores}).eq('id',activeRow.dataset.databaseId);
+    if(result.error)throw result.error;
+    activeRow.dataset.nextSteps=JSON.stringify(values);
+    if(display)display.textContent=values.length?values.join(' · '):'Nog geen vervolgstappen gekozen.';
+    if(summaryCount)summaryCount.textContent=values.length+' geselecteerd';
+    if(status)status.textContent='Vervolgstappen centraal opgeslagen.';
+    if(details)details.open=false;
+   }catch(error){
+    console.error('Vervolgstappen opslaan mislukt:',error);
+    if(status)status.textContent='Niet opgeslagen: '+(error.message||'controleer de verbinding.');
+   }finally{save.disabled=false;}
+  };
+  window.currentNextStepsRow=row;
+ };
+})();
+</script>
 </body></html>
