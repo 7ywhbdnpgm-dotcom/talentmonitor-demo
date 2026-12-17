@@ -3645,6 +3645,17 @@ function showDetail(row){
     });
     overview.appendChild(fiveTileGroup);
    }
+   const nextStepsTile=document.querySelector('#playerCard .pc-next');
+   if(nextStepsTile){
+    // Verplaats Vervolgstappen naar de dynamisch opgebouwde spelerssamenvatting, direct vóór Advies hoofdscout.
+    nextStepsTile.hidden=false;
+    nextStepsTile.style.display='block';
+    nextStepsTile.style.gridColumn='1 / -1';
+    nextStepsTile.style.width='100%';
+    nextStepsTile.style.maxWidth='none';
+    nextStepsTile.style.boxSizing='border-box';
+    overview.appendChild(nextStepsTile);
+   }
    const headAdviceChoices=document.getElementById('pcHeadAdviceChoices');
    const headAdviceTile=headAdviceChoices?.closest('.pc-head-advice')||document.querySelector('#playerCard .pc-head-advice');
    if(headAdviceTile){
@@ -3905,7 +3916,8 @@ const empty=document.getElementById('playerDetailEmpty');
    [['pcKeeperPositioning','positioning'],['pcKeeperHandling','handling'],['pcKeeperReflexes','reflexes'],['pcKeeperOneOnOne','oneOnOne'],['pcKeeperDistribution','distribution']].forEach(([id,key])=>setText(id,d[key]+' / 4','Niet ingevuld'));
   }
  }
- setText('pcNext',d.advice);
+ // Vervolgstappen hoort bij het follow-up-veld van de beoordeling, niet bij het algemene scoutadvies.
+ setText('pcNext',d.follow,'Nog geen vervolgstappen ingevuld');
  const metrics=document.getElementById('selectedPlayerMetrics');
  if(metrics) metrics.hidden=false;
  const metricKeys=[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
