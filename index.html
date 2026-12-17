@@ -8281,6 +8281,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const season=()=>$('period')?.value||'2026-2027';
  const role=()=>document.body.dataset.authRole||'';
  const head=()=>role()==='head_scout',tc=()=>['tc_selectie','tc_selection'].includes(role()),trainer=()=>role()==='selection_trainer';
+  const readOnlyStaff=()=>['hjo_ob','hjo_ob_bb','ac_selectie','hoofd_tc_ob','ac_ob_algemeen','tc_meiden','tc_breedte_bb_o19','tc_breedte_mb_o15_o17','ac_breedte_bb_o15_o17','tc_breedte_mb_o14','tc_breedte_mb_o13'].includes(role());
  const selectionTeamNames=['O12-1','O13-1','O14-1','O15-1','O16-1','O17-1','O19-1','M13-1','M15-1','M17-1','M20-1','MO13-1','MO15-1','MO17-1','MO20-1'];
  const canUseSelectionMonitor=()=>head()||tc();
  let selectionMonitorRows=[];
@@ -8334,7 +8335,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const area=$('homePerformanceArea');if(area)area.hidden=false;
   const admin=$('performanceAdmin');if(admin)admin.hidden=!head();
   updateSelectionMonitorAccess();
-  const add=$('performanceAddPlayer');if(add)add.hidden=tc();
+  const add=$('performanceAddPlayer');if(add)add.hidden=tc()||readOnlyStaff();
  };
  let teams=[],players=[],assessments=[],assignments=[],profiles=[],selected=null,editing=null,compare=new Set();
  const note=t=>{if($('performanceNotice'))$('performanceNotice').textContent=t},fmt=n=>Number(n||0).toFixed(1).replace('.',',');
@@ -8345,8 +8346,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   note('Teams en spelers ophalen…');$('performanceSeason').textContent=season();
   try{
    updatePerformanceAccess();
-   if(head()||tc()){
-    let t=await c().from('teams').select('id,name,age_category,season').eq('season',season()).eq('active',true).in('name',selectionTeamNames).order('name');
+   if(head()||tc()||readOnlyStaff()){
+    let t=await c().from('teams').select('id,name,age_category,season').eq('season',season()).eq('active',true).order('name');
     if(t.error)throw t.error;teams=t.data||[];$('performanceAdmin').hidden=!head();
     if(head()){
      let a=await c().from('profiles').select('id,display_name,role,active').eq('active',true).eq('role','selection_trainer').order('display_name');
@@ -8358,7 +8359,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     let ids=assignments.map(x=>x.team_id);if(!ids.length){teams=[];fillTeams();render();note('Er is nog geen selectieteam aan jouw account toegewezen.');return}
     let t=await c().from('teams').select('id,name,age_category,season').in('id',ids).eq('season',season()).order('name');if(t.error)throw t.error;teams=t.data||[];$('performanceAdmin').hidden=true;
    }else{note('Geen toegang tot de Spelersmonitor.');return}
-   fillTeams();if(!$('performanceTeamFilter').value)$('performanceTeamFilter').value=teams[0]?.id||'';if(head())await loadAssignments();await loadPlayers();note(teams.length+' selectieteams beschikbaar · '+season());
+   fillTeams();if(!$('performanceTeamFilter').value)$('performanceTeamFilter').value=teams[0]?.id||'';if(head())await loadAssignments();await loadPlayers();note(teams.length+(readOnlyStaff()?' toegankelijke teams beschikbaar · ':' selectieteams beschikbaar · ')+season());
   }catch(e){console.error(e);note('Laden mislukt: '+(e.message||'controleer verbinding en toegangsrechten.'))}
  }
  function fillTeams(){const filter=$('performanceTeamFilter'),assign=$('performanceAssignTeam'),previous=filter.value;let o=teams.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');filter.innerHTML='<option value="">Selecteer team</option>'+o;const keep=teams.some(t=>t.id===previous)?previous:(teams[0]?.id||'');filter.value=keep;if(assign){assign.innerHTML=o;assign.value=keep}}
@@ -8401,7 +8402,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const devLabels=Object.entries(dev).flatMap(([cat,labels])=>(labels||[]).map(label=>({cat,label})));
    const missing=a?['tactical','technical','physical','speed','mentality'].filter(k=>!Number.isFinite(Number(a[k]))||Number(a[k])<1||Number(a[k])>4).length+['developable','biological_growth','playing_line','specific_position','talent_status'].filter(k=>!a[k]||a[k]==='-').length:10;
    const detail=a?'<details class="performance-card-details"><summary>Bekijk inhoud beoordeling</summary><div class="performance-card-score-grid">'+scoreKeys.map(([label,key])=>'<div><small>'+label+'</small><strong>'+(Number.isFinite(Number(a[key]))?fmt(a[key]):'—')+'</strong></div>').join('')+'</div><div class="performance-card-meta-grid"><span><small>Talentstatus</small><b>'+esc(a.talent_status||'Nog niet ingevuld')+'</b></span><span><small>Specifieke positie</small><b>'+esc(a.specific_position||'Nog niet ingevuld')+'</b></span><span><small>Biologische groei</small><b>'+esc(a.biological_growth||'Nog niet ingevuld')+'</b></span><span><small>Ontwikkelbaarheid</small><b>'+esc(a.developable||'Nog niet ingevuld')+'</b></span></div>'+(devLabels.length?'<div class="performance-card-dev"><small>Ontwikkelpunten</small><div>'+devLabels.slice(0,4).map(x=>'<span>'+esc(x.label)+'</span>').join('')+(devLabels.length>4?'<span>+'+(devLabels.length-4)+' meer</span>':'')+'</div></div>':'<p class="performance-card-no-dev">Nog geen ontwikkelpunten vastgelegd.</p>')+'</details>':'';
-   return '<article class="performance-player '+(complete?'is-complete':a?'is-partial':'is-pending')+'"><div class="performance-player-head"><div class="performance-player-identity"><div class="performance-player-name">'+esc(p.full_name)+'</div><div class="performance-player-meta">'+esc(teamName(p.team_id))+' · '+esc(a?.specific_position||a?.playing_line||p.position||line(p)||'Positie onbekend')+'</div></div><div class="performance-player-score">'+scoreMeterMarkup(score)+'</div></div><div class="performance-player-status"><span class="'+(complete?'performance-complete-badge':a?'performance-incomplete-badge':'performance-pending-badge')+'">'+(complete?'Compleet':a?'Gedeeltelijk ingevuld':'Nog te beoordelen')+'</span>'+(a&&!complete?'<small>'+missing+' velden ontbreken</small>':'')+'</div>'+detail+'<div class="performance-player-actions"><button type="button" data-perf-open="'+p.id+'">'+(tc()?'Bekijk beoordeling':doneCard?'Bekijk beoordeling':a?'Bekijk / wijzig beoordeling':'Start beoordeling')+'</button>'+(doneCard?'<button class="compare" data-perf-compare="'+p.id+'">Vergelijken '+(compare.has(p.id)?'✓':'＋')+'</button>':'')+'</div></article>';
+   return '<article class="performance-player '+(complete?'is-complete':a?'is-partial':'is-pending')+'"><div class="performance-player-head"><div class="performance-player-identity"><div class="performance-player-name">'+esc(p.full_name)+'</div><div class="performance-player-meta">'+esc(teamName(p.team_id))+' · '+esc(a?.specific_position||a?.playing_line||p.position||line(p)||'Positie onbekend')+'</div></div><div class="performance-player-score">'+scoreMeterMarkup(score)+'</div></div><div class="performance-player-status"><span class="'+(complete?'performance-complete-badge':a?'performance-incomplete-badge':'performance-pending-badge')+'">'+(complete?'Compleet':a?'Gedeeltelijk ingevuld':'Nog te beoordelen')+'</span>'+(a&&!complete?'<small>'+missing+' velden ontbreken</small>':'')+'</div>'+detail+'<div class="performance-player-actions"><button type="button" data-perf-open="'+p.id+'">'+(tc()||readOnlyStaff()?'Bekijk beoordeling':doneCard?'Bekijk beoordeling':a?'Bekijk / wijzig beoordeling':'Start beoordeling')+'</button>'+(doneCard?'<button class="compare" data-perf-compare="'+p.id+'">Vergelijken '+(compare.has(p.id)?'✓':'＋')+'</button>':'')+'</div></article>';
   };
   host.innerHTML=list.length?list.map(p=>playerCard(p,false)).join(''):'<div class="performance-empty">Alle spelers zijn beoordeeld. Bekijk het overzicht Beoordelingen hieronder.</div>';
   completedHost.innerHTML=done.length?done.map(p=>playerCard(p,true)).join(''):'<div class="performance-empty">Er zijn nog geen beoordelingen opgeslagen.</div>';
@@ -8795,7 +8796,7 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
   finally{saveButtons.forEach(b=>{b.disabled=false;b.textContent=b.dataset.originalText||'Opslaan en sluiten';});}
  }
  window.addEventListener('parkyscout:development-player-selected',async event=>{const d=event.detail||{};if(!d.playerId||!c()||document.body.dataset.authenticated!=='true')return;try{const q=await c().from('trainer_performance_assessments').select('weapons,development_points').eq('player_id',d.playerId).eq('season',d.season||season()).order('updated_at',{ascending:false}).limit(1).maybeSingle();if(q.error)throw q.error;if(q.data){const w=document.getElementById('devWeapons'),summary=document.getElementById('devPlanSummary');if(w)w.textContent=(q.data.weapons||[]).join(' · ')||'Nog geen wapens ingevuld';if(summary){const points=Object.entries(q.data.development_points||{}).flatMap(([cat,labels])=>(labels||[]).map(label=>cat+': '+label));summary.textContent=points.length?points.join(' · '):'Nog geen ontwikkelpunten ingevuld.';}}}catch(error){console.warn('Trainerkwaliteiten voor Ontwikkeling laden mislukt:',error);}});
- document.addEventListener('click',e=>{let b=e.target.closest('[data-perf-open]');if(b){const isCompleted=!!document.getElementById('performanceCompletedList')?.contains(b);const readOnly=isCompleted&&tc();openPlayer(b.dataset.perfOpen,readOnly);return}b=e.target.closest('[data-perf-compare]');if(b){compare.has(b.dataset.perfCompare)?compare.delete(b.dataset.perfCompare):compare.add(b.dataset.perfCompare);render()}});
+ document.addEventListener('click',e=>{let b=e.target.closest('[data-perf-open]');if(b){const isCompleted=!!document.getElementById('performanceCompletedList')?.contains(b);const readOnly=(isCompleted&&tc())||readOnlyStaff();openPlayer(b.dataset.perfOpen,readOnly);return}b=e.target.closest('[data-perf-compare]');if(b){compare.has(b.dataset.perfCompare)?compare.delete(b.dataset.perfCompare):compare.add(b.dataset.perfCompare);render()}});
  // Eén open veld tegelijk op de hele Performance-pagina; ook tussen verschillende spelers.
  document.addEventListener('toggle',e=>{
   const opened=e.target;
