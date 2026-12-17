@@ -3200,8 +3200,7 @@ function addHeadScoutReportEditor(host,row,tableName,displayElement){
  button.addEventListener('click',()=>{
   const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:10050;background:#071d3bcc;display:flex;align-items:center;justify-content:center;padding:16px';
   const dialog=document.createElement('div');dialog.style.cssText='width:min(650px,100%);background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 60px #0005';
-  const heading=document.createElement('h3');heading.textContent='Beoordelingsverslag bewerken';heading.style.marginTop='0';
-  const intro=document.createElement('p');intro.textContent='Pas het verslag aan. De wijziging wordt centraal opgeslagen.';intro.style.color='#64748b';
+  const heading=document.createElement('h3');heading.textContent='Verslag en opmerkingen';heading.style.marginTop='0';
   const area=document.createElement('textarea');area.value=row.dataset.notes||'';area.rows=9;area.style.cssText='width:100%;min-height:180px;resize:vertical;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:14px/1.5 Segoe UI,Arial,sans-serif;box-sizing:border-box';
   const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap';
   const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='padding:10px 15px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;cursor:pointer;font-weight:700';
