@@ -9174,21 +9174,21 @@ body[data-active-page="development"] #playerCard{display:none!important}
   scheduled=false;
   if(document.body.dataset.activePage!=='reviews')return;
   const card=document.getElementById('playerCard');
-  const host=history.parentElement;
-  if(!card||!host||card.parentElement!==host)return;
-  // playerHistory is a sibling of playerCard, not a child of it.
-  // Place the complete history section immediately before the card that contains the PS Card.
+  const selected=document.querySelector('#rows tr.selected[data-type="Speler"],#rows tr.selected[data-type="Keeper"]');
+  if(!card||!selected)return;
+  // De geschiedenis is een vast onderdeel van ieder spelersdossier.
+  // Verplaats dezelfde sectie na iedere spelersselectie naar de plek direct onder PS Card.
+  const anchor=card.querySelector('.player-scorecards-bottom')||card.querySelector('.pc-bottom');
+  if(!anchor)return;
+  if(history.parentElement!==card||history.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',history);
   history.hidden=false;
   history.style.setProperty('display','block','important');
   history.classList.add('history-before-pscard');
-  if(history.parentElement!==host||history.nextElementSibling!==card){
-   host.insertBefore(history,card);
-  }
  }
  function later(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(place));}
  later();
  document.addEventListener('click',function(e){
-  if(e.target.closest('#rows tr[data-name],#mobileBack'))setTimeout(later,350);
+  if(e.target.closest('#rows tr[data-name]'))setTimeout(later,350);
  },true);
  const observer=new MutationObserver(later);
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-active-page','hidden']});
@@ -9502,14 +9502,8 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
     accordion.insertBefore(historyTile,psTile);
    }
   }
-  // Beoordelingsscherm: plaats de volledige geschiedenis-sectie vóór de PS Card-container.
-  const card=document.getElementById('playerCard');
-  if(history&&card&&card.contains(history)){
-   const holder=card.querySelector('.player-scorecards-bottom');
-   if(holder&&history.parentElement===card&&history.nextElementSibling!==holder){
-    card.insertBefore(history,holder);
-   }
-  }
+  // In Beoordelingen beheert parkyscout-history-above-review-pscard de vaste positie onder PS Card.
+  // Deze functie verplaatst de tegel daar niet nogmaals, om concurrerende DOM-verplaatsingen te voorkomen.
  }
  function schedule(){
   if(queued)return;
