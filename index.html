@@ -5185,6 +5185,8 @@ if(playerTeamSelect){playerTeamSelect.addEventListener('change',()=>showPrevious
 document.getElementById('newPlayerForm').addEventListener('submit',async function(e){
  e.preventDefault();
  const form=this, f=new FormData(form), name=String(f.get('name')||'').trim(), team=String(f.get('team')||'').trim();
+ const biologicalSelect=form.querySelector('select[name="bio"]');
+ const bioValue=String(biologicalSelect?.value||f.get('bio')||'').trim();
  if(!name||!team){alert('Vul minimaal de spelersnaam en het team in.');return;}
  const visitDate=String(f.get('visitDate')||'');if(!visitDate){alert('Vul de datum van de scouting in.');return;}
  const dateObj=new Date(visitDate+'T12:00:00'),seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1,season=seasonStart+'-'+(seasonStart+1);
@@ -5203,7 +5205,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
    p_position:String(f.get('position')||''),
    p_visit_date:visitDate,
    p_season:season,
-   p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final,follow:String(f.get('follow')||''),bio:String(f.get('bio')||''),assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling')},
+   p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final,follow:String(f.get('follow')||''),bio:bioValue,biological_development:bioValue,assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling')},
    p_weapons:selectedWeapons,
    p_scout_advice:selectedAdvice,
    p_head_scout_advice:[],
@@ -5215,13 +5217,14 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
   if(!assessmentId)throw new Error('De database heeft geen beoordelings-ID teruggegeven.');
   // De RPC bewaart niet alle aanvullende scorevelden. Sla biologische ontwikkeling
   // daarom expliciet op in het scores-JSON van hetzelfde beoordelingsrecord.
-  const bioValue=String(f.get('bio')||'').trim();
   if(bioValue){
    const currentScores=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',assessmentId).single();
    if(currentScores.error)throw currentScores.error;
-   const mergedScores={...(currentScores.data?.scores||{}),bio:bioValue};
-   const bioSave=await window.parkyscoutSupabase.from('assessments').update({scores:mergedScores}).eq('id',assessmentId);
+   const mergedScores={...(currentScores.data?.scores||{}),bio:bioValue,biological_development:bioValue};
+   const bioSave=await window.parkyscoutSupabase.from('assessments').update({scores:mergedScores}).eq('id',assessmentId).select('scores').single();
    if(bioSave.error)throw bioSave.error;
+   const savedBio=String(bioSave.data?.scores?.bio||bioSave.data?.scores?.biological_development||'').trim();
+   if(savedBio!==bioValue)throw new Error('Biologische ontwikkeling is niet bevestigd in de database. De inzending is niet volledig opgeslagen.');
   }
   // Haal de echte spelerkoppeling op uit de opgeslagen centrale beoordeling.
   const linked=await window.parkyscoutSupabase.from('assessments').select('player_id,season').eq('id',assessmentId).single();
