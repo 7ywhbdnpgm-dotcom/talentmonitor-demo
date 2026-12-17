@@ -7224,7 +7224,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    showPasswordRecovery(false);
    return;
   }
-  if(event==='INITIAL_SESSION' || event==='SIGNED_IN'){
+  if(event==='INITIAL_SESSION'){
    if(authError==='otp_expired'){
     gate.hidden=false;form.hidden=false;resetForm.hidden=true;
     message.textContent='Deze herstel-link is verlopen of al gebruikt. Vraag een nieuwe herstelmail aan.';
@@ -7240,8 +7240,15 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     }
     return;
    }
-   if(session) applySession(session);
-   else {gate.hidden=false;form.hidden=false;resetForm.hidden=true;}
+   if(session){
+    // Verlaat eerst de Supabase auth-state callback. Databaseverzoeken binnen
+    // deze callback kunnen de auth-lock vasthouden en sessieherstel blokkeren.
+    setTimeout(()=>applySession(session).catch(error=>{
+     console.error('Profielcontrole na sessieherstel mislukt:',error);
+     gate.hidden=false;userBar.style.display='none';
+     message.textContent='Inloggen is gelukt, maar je profiel kon niet worden geladen. Vernieuw de pagina en probeer opnieuw.';
+    }),0);
+   }else {gate.hidden=false;form.hidden=false;resetForm.hidden=true;}
   }
  });
 })();
