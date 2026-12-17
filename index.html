@@ -4063,31 +4063,38 @@ const empty=document.getElementById('playerDetailEmpty');
    const previousBodyStyles={position:document.body.style.position,top:document.body.style.top,left:document.body.style.left,right:document.body.style.right,width:document.body.style.width,overflow:document.body.style.overflow};
    document.body.style.position='fixed';document.body.style.top='-'+savedScrollY+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%';document.body.style.overflow='hidden';
    const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:20050;background:rgba(7,29,59,.78);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain';
-   const dialog=document.createElement('section');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.style.cssText='width:100%;max-width:620px;min-width:0;max-height:calc(100vh - 24px);overflow:auto;overflow-x:hidden;background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 60px #0005;color:#17365f;box-sizing:border-box;align-self:center';
-   const title=document.createElement('h3');title.textContent='Verslag en opmerkingen';title.style.cssText='margin:0 0 16px;font-size:22px;color:#12345d';
-   const area=document.createElement('textarea');area.value=reportText;area.rows=9;area.readOnly=!canEdit;area.setAttribute('aria-label','Verslag en opmerkingen');area.style.cssText='display:block;width:100%;min-height:180px;resize:vertical;box-sizing:border-box;padding:14px;border:1px solid #cbd8e8;border-radius:12px;font:16px/1.5 inherit;color:#17365f;background:#fff';
+   const dialog=document.createElement('section');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','playerReportModalTitle');dialog.style.cssText='width:100%;max-width:620px;min-width:0;max-height:calc(100vh - 24px);overflow:auto;overflow-x:hidden;background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 60px #0005;color:#17365f;box-sizing:border-box;align-self:center';
+   const title=document.createElement('h3');title.id='playerReportModalTitle';title.textContent='Verslag en opmerkingen';title.style.cssText='margin:0 0 16px;font-size:22px;color:#12345d';
+   const area=document.createElement('textarea');area.value=reportText;area.rows=9;area.readOnly=true;area.setAttribute('aria-label','Verslag en opmerkingen');area.style.cssText='display:block;width:100%;min-height:180px;resize:vertical;box-sizing:border-box;padding:14px;border:1px solid #cbd8e8;border-radius:12px;font:16px/1.5 inherit;color:#17365f;background:#f8fafc';
+   const status=document.createElement('p');status.setAttribute('role','status');status.style.cssText='margin:10px 0 0;color:#526987;font-size:12px;min-height:18px';
    const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px';
-   const close=document.createElement('button');close.type='button';close.textContent=canEdit?'Annuleren':'Sluiten';close.style.cssText='padding:11px 16px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#245b9b;font-weight:800';
+   const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='padding:11px 16px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#245b9b;font-weight:800';
    const closeModal=()=>{overlay.remove();document.body.style.position=previousBodyStyles.position;document.body.style.top=previousBodyStyles.top;document.body.style.left=previousBodyStyles.left;document.body.style.right=previousBodyStyles.right;document.body.style.width=previousBodyStyles.width;document.body.style.overflow=previousBodyStyles.overflow;window.scrollTo(0,savedScrollY);};
    close.addEventListener('click',closeModal);actions.appendChild(close);
    if(canEdit){
-    const save=document.createElement('button');save.type='button';save.textContent='Wijzigingen opslaan';save.style.cssText='padding:11px 16px;border:0;border-radius:9px;background:#1455a3;color:#fff;font-weight:800';
-    save.addEventListener('click',async()=>{
-     if(!row.dataset.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){alert('De centrale database is niet beschikbaar. Log opnieuw in.');return;}
-     save.disabled=true;save.textContent='Opslaan…';
-     try{
-      const result=await window.parkyscoutSupabase.from('assessments').update({notes:area.value}).eq('id',row.dataset.databaseId);
-      if(result.error)throw result.error;
-      row.dataset.notes=area.value;
-      setText('pcReport',area.value.trim(),'Geen opmerkingen ingevuld');
-      setText('pcReportTileText',area.value.trim(),'Geen opmerkingen ingevuld');
-      closeModal();
-      const status=document.getElementById('parkyscoutAuthMessage');if(status)status.textContent='Het verslag is centraal bijgewerkt.';
-     }catch(error){console.error('Verslag opslaan mislukt:',error);alert('Het verslag kon niet worden opgeslagen. '+(error.message||''));save.disabled=false;save.textContent='Wijzigingen opslaan';}
+    const edit=document.createElement('button');edit.type='button';edit.textContent='Pas verslag aan';edit.style.cssText='padding:11px 16px;border:0;border-radius:9px;background:#1455a3;color:#fff;font-weight:800';
+    edit.addEventListener('click',()=>{
+     area.readOnly=false;area.style.background='#fff';area.focus();area.setSelectionRange(area.value.length,area.value.length);
+     edit.remove();close.textContent='Annuleren';
+     const save=document.createElement('button');save.type='button';save.textContent='Sla verslag op';save.style.cssText='padding:11px 16px;border:0;border-radius:9px;background:#08744b;color:#fff;font-weight:800';
+     save.addEventListener('click',async()=>{
+      if(!row.dataset.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){status.textContent='De centrale database is niet beschikbaar. Log opnieuw in.';return;}
+      save.disabled=true;save.textContent='Opslaan…';status.textContent='Verslag wordt opgeslagen…';
+      try{
+       const result=await window.parkyscoutSupabase.from('assessments').update({notes:area.value}).eq('id',row.dataset.databaseId);
+       if(result.error)throw result.error;
+       row.dataset.notes=area.value;
+       setText('pcReport',area.value.trim(),'Geen opmerkingen ingevuld');
+       setText('pcReportTileText',area.value.trim(),'Geen opmerkingen ingevuld');
+       const authStatus=document.getElementById('parkyscoutAuthMessage');if(authStatus)authStatus.textContent='Het verslag is centraal bijgewerkt.';
+       closeModal();
+      }catch(error){console.error('Verslag opslaan mislukt:',error);status.textContent='Opslaan mislukt: '+(error.message||'controleer de verbinding.');save.disabled=false;save.textContent='Sla verslag op';}
+     });
+     actions.appendChild(save);
     });
-    actions.appendChild(save);
+    actions.appendChild(edit);
    }
-   dialog.append(title,area,actions);overlay.appendChild(dialog);
+   dialog.append(title,area,status,actions);overlay.appendChild(dialog);
    overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal();});
    const closeOnEscape=e=>{if(e.key==='Escape'&&overlay.isConnected){closeModal();document.removeEventListener('keydown',closeOnEscape);}};
    document.addEventListener('keydown',closeOnEscape);
