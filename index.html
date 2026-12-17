@@ -11045,6 +11045,18 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 #performancePage .performance-line-note{margin-top:9px;padding:9px 10px;border-radius:8px;background:#eaf1fa;color:#173b68;font-size:10px;line-height:1.45;font-weight:600}
 </style>
 
+<style id="trainer-tile-final-thin-lines">
+/* Definitieve dunne lijnen op beide trainertegels: rood links, blauw boven. */
+body[data-auth-role="selection_trainer"] #performancePage details.performance-pending-section>summary,
+body[data-auth-role="selection_trainer"] #performancePage details.performance-completed-section>summary{
+ border:0!important;
+ box-shadow:none!important;
+ background-image:linear-gradient(#164779,#164779),linear-gradient(#c9233a,#c9233a)!important;
+ background-size:100% 2px,2px 2px!important;
+ background-position:top left,bottom left!important;
+ background-repeat:no-repeat!important;
+}
+</style>
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
