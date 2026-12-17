@@ -5472,6 +5472,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  const defaults={type:'Alle',ageCategory:'Alle',team:'Alle',scout:'Alle',period:'2026-2027',globalSearch:''}; saved.dashboard={...defaults}; saved.reviews={...defaults}; saved.development={...defaults};
  function write(x){if(!x)return;ids.forEach(id=>{const el=document.getElementById(id);if(el&&x[id]!==undefined)el.value=x[id];});const age=document.getElementById('ageCategory')?.value||'Alle',team=document.getElementById('team');if(team)Array.from(team.options).forEach((o,i)=>o.hidden=i!==0&&age!=='Alle'&&!o.value.startsWith(age+'-'));}
  function showPage(page){
+  if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'&&!['home','performance'].includes(page)){alert('Als selectietrainer heb je alleen toegang tot Spelersmonitor Performance.');page='performance';}
   if(page==='admin'&&(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout')){alert('Beheer & Instellingen is uitsluitend toegankelijk voor de hoofdscout.');return;}
   if(page==='performance'&&!['head_scout','tc_selection','selection_trainer'].includes(document.body.dataset.authRole)){
    alert('De Spelersmonitor is alleen toegankelijk voor de Hoofdscout, TC Selectie en toegewezen trainers.');
@@ -10931,6 +10932,26 @@ body[data-active-page="reviews"] #assessmentOverview .ao-scores{
  #performancePage .performance-filter-toggle-row .performance-filter-banner{min-height:76px;padding:15px}
  #performancePage .performance-filter-banner>span{font-size:19px}
 }
+</style>
+
+<style id="selection-trainer-single-screen-access">
+/* Selectietrainer: uitsluitend de eigen Performance-werkomgeving tonen. */
+body[data-auth-role="selection_trainer"] .home-tile-grid,
+body[data-auth-role="selection_trainer"] .home-section-banner,
+body[data-auth-role="selection_trainer"] #homePerformanceArea~*,
+body[data-auth-role="selection_trainer"] #informationPolicyTiles,
+body[data-auth-role="selection_trainer"] #performanceOverviews,
+body[data-auth-role="selection_trainer"] #performanceSelectionMonitor,
+body[data-auth-role="selection_trainer"] #performanceAdmin,
+body[data-auth-role="selection_trainer"] #homeAdminSettingsTile,
+body[data-auth-role="selection_trainer"] nav,
+body[data-auth-role="selection_trainer"] .main-nav,
+body[data-auth-role="selection_trainer"] #mainNav{display:none!important}
+body[data-auth-role="selection_trainer"] #homePerformanceArea{display:block!important;margin-top:18px}
+body[data-auth-role="selection_trainer"] #homePerformanceArea .home-performance-heading{display:none!important}
+body[data-auth-role="selection_trainer"] #homePerformanceArea .home-performance-tile{display:flex!important;width:100%}
+body[data-auth-role="selection_trainer"] #performanceOverviews[hidden],
+body[data-auth-role="selection_trainer"] #performanceSelectionMonitor[hidden]{display:none!important}
 </style>
 </body></html>
 
