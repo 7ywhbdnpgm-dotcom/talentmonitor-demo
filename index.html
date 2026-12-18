@@ -5719,7 +5719,7 @@ async function showPreviouslyAssessedStandouts(team){
  try{
   if(!window.parkyscoutSupabase)throw new Error('De centrale database is niet verbonden. Log opnieuw in.');
   const {data,error}=await window.parkyscoutSupabase.from('assessments')
-   .select('id,player_name,position,scout_name,visit_date,scout_advice,head_scout_advice,talent_status')
+   .select('id,player_name,position,visit_date,scout_advice,head_scout_advice,talent_status')
    .eq('team_name',team).eq('season',selectedSeason).eq('assessment_type','player')
    .is('archived_at',null).order('created_at',{ascending:false});
   if(error)throw error;
