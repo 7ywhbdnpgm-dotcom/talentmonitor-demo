@@ -2363,10 +2363,9 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
 /* Behoud alle zes afgesproken spelersvelden; verwijder alleen de dubbele verslagweergave en dubbele losse adviespanelen. */
 body[data-active-page="development"] #developmentDossier .dev-accordion-list details[data-accordion-id="scout-history"],
 body[data-active-page="development"] #developmentDossier .dev-accordion-list details[data-accordion-id="ps-card"],
-body[data-active-page="development"] #developmentDossier .dev-accordion-list details:has(#developmentInclusionControl),
 body[data-active-page="development"] #developmentDossier .dev-accordion-list details:has(#devHeadAdvice),
 body[data-active-page="development"] #developmentDossier .dev-accordion-list details:has(.parkyscout-scout-content){display:none!important}
-body[data-active-page="development"] #developmentDossier #developmentInclusionControl,
+body[data-active-page="development"] #developmentDossier #developmentInclusionControl{display:block!important;visibility:visible!important}
 body[data-active-page="development"] #developmentDossier #devHeadAdvice{display:none!important}
 /* De zes velden blijven zichtbaar: talentstatus, wapens, advies scout, volgen, biologische ontwikkeling en verslag. */
 #playerCard .pc-overview-five>.pc-info,
@@ -8534,7 +8533,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const psAccordion=[...accordion.querySelectorAll('details.dev-accordion')].find(item=>item.querySelector('summary')?.textContent.trim()==='PS Card');
   if(historyAccordion&&psAccordion&&historyAccordion!==psAccordion)accordion.insertBefore(historyAccordion,psAccordion);
   const inclusion=document.getElementById('developmentInclusionControl');
-  if(inclusion)addAccordion('Deelname Talentmonitor',inclusion);
+  if(inclusion){
+   const accordionList=document.getElementById('devAccordionList');
+   if(accordionList&&inclusion.parentElement!==accordionList.parentElement)accordionList.insertAdjacentElement('afterend',inclusion);
+   inclusion.hidden=false;inclusion.style.setProperty('display','block','important');
+  }
   // Hoofdscoutadvies is niet langer zichtbaar in het spelersdossier.
   const points=document.getElementById('devPointsGrid')?.closest('.dev-section');
   if(points&&!points.closest('#reviewOtherParts')){
