@@ -3377,24 +3377,21 @@ function returnFromDevelopmentDossier(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(page==='talentdevelopmentmonitor'&&typeof window.openParkyscoutRunningModal==='function'){
    window.openParkyscoutRunningModal('filtered');
-  }else if(page==='reviews'&&typeof window.openParkyscoutOverview==='function'){
-   window.openParkyscoutOverview();
-   const saved=window.parkyscoutOverviewReturnState;
-   if(saved){
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-     const overlay=document.getElementById('parkyscout-full-overview-modal');
-     if(!overlay)return;
-     const search=overlay.querySelector('.parkyscout-overview-search');
-     const filters=overlay.querySelectorAll('select');
-     const age=filters[0],type=filters[1],team=filters[2];
-     if(search&&saved.search!==search.value){search.value=saved.search;search.dispatchEvent(new Event('input',{bubbles:true}));}
-     if(age&&saved.age){age.value=saved.age;age.dispatchEvent(new Event('change',{bubbles:true}));}
-     if(type&&saved.type){type.value=saved.type;type.dispatchEvent(new Event('change',{bubbles:true}));}
-     if(team&&saved.team){team.value=saved.team;team.dispatchEvent(new Event('change',{bubbles:true}));}
-     const scroller=overlay.querySelector('.parkyscout-overview-scroll');
-     if(scroller)scroller.scrollTop=saved.scrollTop||0;
-    }));
-   }
+  }else if(page==='reviews'){
+   // Terug naar exact dezelfde beoordelingenlijst; open NIET het aparte totaaloverzicht.
+   const saved=destination.reviewFilters||{};
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const setFilter=(id,value)=>{const el=document.getElementById(id);if(el&&value!==undefined&&value!==''&&el.value!==value){el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));}};
+    setFilter('period',saved.season);
+    setFilter('type',saved.type);
+    setFilter('ageCategory',saved.age);
+    setFilter('team',saved.team);
+    const search=document.getElementById('search');
+    if(search&&saved.search!==undefined&&search.value!==saved.search){search.value=saved.search;search.dispatchEvent(new Event('input',{bubbles:true}));}
+    window.scrollTo({top:destination.scrollY||0,behavior:'instant'});
+    const list=document.getElementById('reviewListTitle')||document.querySelector('.lower>.panel:first-child');
+    if(!destination.scrollY&&list)list.scrollIntoView({block:'start'});
+   }));
   }else{
    const target=page==='reviews'?tableWrap:document.querySelector('[data-home-page="'+page+'"]')||document.getElementById('talentDevelopmentMonitorPage');
    target?.scrollIntoView({behavior:'smooth',block:'start'});
@@ -8869,7 +8866,17 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const cameFromTalentNames=!!(runningList&&!runningList.hidden);
   const returnPage=cameFromTalentNames?'talentdevelopmentmonitor':(document.body.dataset.activePage||'home');
   const returnModal= cameFromTalentNames?'redTrajectories':returnPage==='home'?'bluePlayers':returnPage==='talentdevelopmentmonitor'?'redTrajectories':'';
-  window.parkyscoutDossierReturn={page:returnPage,modal:returnModal,fromTalentNames:cameFromTalentNames};
+  window.parkyscoutDossierReturn={
+   page:returnPage,modal:returnModal,fromTalentNames:cameFromTalentNames,
+   scrollY:window.scrollY,
+   reviewFilters:{
+    season:document.getElementById('period')?.value||'',
+    type:document.getElementById('type')?.value||'',
+    age:document.getElementById('ageCategory')?.value||'',
+    team:document.getElementById('team')?.value||'',
+    search:document.getElementById('search')?.value||''
+   }
+  };
   closeRunningModal();
   if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('development');
   const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
