@@ -2390,6 +2390,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
 .ao-advice-trigger{display:inline-flex;align-items:center;justify-content:flex-start;max-width:100%;margin-top:5px;padding:10px 14px;border:0;border-radius:12px;background:#d9f2d2;color:#176536;font:inherit;font-weight:850;text-align:left;cursor:pointer}
 .ao-advice-trigger:focus-visible{outline:3px solid #f0c84b;outline-offset:3px}
 </style>
+<style id="hide-player-dossier-head-advice">#playerCard .pc-head-advice{display:none!important}.dev-section:has(#devHeadAdvice){display:none!important}</style>
 </head>
 <body>
 
@@ -8366,8 +8367,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(historyAccordion&&psAccordion&&historyAccordion!==psAccordion)accordion.insertBefore(historyAccordion,psAccordion);
   const inclusion=document.getElementById('developmentInclusionControl');
   if(inclusion)addAccordion('Deelname Talentmonitor',inclusion);
-  const advice=dossier.querySelector('#devHeadAdvice')?.parentElement;
-  if(advice)addAccordion('Advies hoofdscout',advice);
+  // Hoofdscoutadvies is niet langer zichtbaar in het spelersdossier.
   const points=document.getElementById('devPointsGrid')?.closest('.dev-section');
   if(points){
    points.id='devPointsSection';
