@@ -3030,7 +3030,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
 <label class="wide-label">Opmerkingen / verslag<textarea name="notes" rows="3" placeholder="Bijzonderheden, sterke punten en ontwikkelpunten"></textarea></label>
 <div class="entry-actions"><button class="save-entry" type="submit">Verstuur formulier</button></div><p class="entry-note">Prototype-invoer: gegevens worden in het dashboard getoond. Databasekoppeling volgt later.</p></form></section>
 <section class="lower">
-<div class="panel"><div class="panelhead"><h3 id="reviewListTitle"><span class="reviews-panel-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="7" y="34" width="13" height="23" rx="2" fill="#ffffff"/><rect x="26" y="23" width="13" height="34" rx="2" fill="#ffffff"/><rect x="45" y="11" width="13" height="46" rx="2" fill="#d92d3a"/></svg></span><span>Overzicht Talent &amp; Ontwikkelmonitor</span></h3></div><section class="assessment-summary" aria-label="Aantal spelers per talentstatus"><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 5 8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z"/></svg></span><strong id="summaryTalent">0</strong><span>Spelers met talent</span></article><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 5 8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z"/></svg></span><strong id="summaryPotential">0</strong><span>Spelers met potentie</span></article><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="m19 32 9 9 18-19"/></svg></span><strong id="summaryOnLevel">0</strong><span>Spelers op niveau</span></article></section><div class="assessment-summary-footer"><small id="count">0 beoordelingen totaal</small></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h3 id="reviewListTitle"><span class="reviews-panel-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="7" y="34" width="13" height="23" rx="2" fill="#ffffff"/><rect x="26" y="23" width="13" height="34" rx="2" fill="#ffffff"/><rect x="45" y="11" width="13" height="46" rx="2" fill="#d92d3a"/></svg></span><span>Overzicht Talent &amp; Ontwikkelmonitor</span></h3></div><section class="assessment-summary" aria-label="Aantal spelers per talentstatus"><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 5 8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z"/></svg></span><strong id="summaryTalent">0</strong><span>Spelers met talent</span></article><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 5 8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z"/></svg></span><strong id="summaryPotential">0</strong><span>Spelers met potentie</span></article><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="m19 32 9 9 18-19"/></svg></span><strong id="summaryOnLevel">0</strong><span>Spelers op niveau</span></article></section><div class="assessment-summary-footer"><small id="count">0 beoordelingen totaal</small></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Score trainer</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Beoordelingsdossier</h3><div class="selected-identity"><strong id="selectedPlayerTitle">Selecteer een speler</strong><span id="selectedPlayerType">Selecteer een beoordeling</span></div></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
@@ -7921,6 +7921,25 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     stageRows=stageResult.data||[];
    }
    const stageSelectionByPlayer=Object.fromEntries(stageRows.map(x=>[x.player_id,x.included===true]));
+   // Trainerscores uit Performance ophalen voor de lijstweergave.
+   // Dit leest alleen bestaande gegevens; het dossier en beoordelingen worden niet aangepast.
+   let trainerScoresByPlayerSeason={};
+   if(playerIds.length){
+    const trainerResult=await client.from('trainer_performance_assessments')
+     .select('player_id,season,total_score,tactical,technical,physical,speed,mentality,updated_at')
+     .in('player_id',playerIds).is('archived_at',null)
+     .order('updated_at',{ascending:false});
+    if(trainerResult.error)throw trainerResult.error;
+    (trainerResult.data||[]).forEach(item=>{
+     const key=String(item.player_id)+'|'+String(item.season||'');
+     if(trainerScoresByPlayerSeason[key]!==undefined)return;
+     const stored=Number(item.total_score);
+     const parts=['tactical','technical','physical','speed','mentality'].map(k=>Number(item[k]));
+     const average=Number.isFinite(stored)?stored:(parts.every(Number.isFinite)?parts.reduce((a,b)=>a+b,0)/parts.length:NaN);
+     if(Number.isFinite(average))trainerScoresByPlayerSeason[key]=average;
+    });
+   }
+
    const talentSelectionResult=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
    if(talentSelectionResult.error)throw talentSelectionResult.error;
    const talentSelectionByAssessment=Object.fromEntries((talentSelectionResult.data||[]).map(x=>[x.assessment_id,x.included===true]));
@@ -7967,13 +7986,16 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
      notes:record.notes||'',
      search:[name,team,scout].join(' ').toLowerCase()
     });
-    row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
+    const trainerScore=trainerScoresByPlayerSeason[String(record.player_id||'')+'|'+String(record.season||'')];
+    row.dataset.trainerScore=Number.isFinite(trainerScore)?trainerScore.toFixed(2):'';
+    row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="trainer-score-cell"></td><td></td><td><span class="pill"></span></td>';
     row.querySelector('.name').textContent=name+' · Speler';
     row.cells[1].textContent=team||'—';
     row.cells[2].textContent=date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—';
     row.cells[3].innerHTML=window.scoreMeterMarkup(avg,true);
     row.querySelector('.score-main').innerHTML=window.scoreMeterMarkup(final,true);
-    row.cells[5].textContent=row.dataset.advice;
+    row.cells[5].innerHTML=window.scoreMeterMarkup(trainerScore,true);
+    row.cells[6].textContent=row.dataset.advice;
     row.querySelector('.pill').textContent=status;
     row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
     row.querySelector('.name').setAttribute('role','button');
