@@ -8957,7 +8957,14 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
 
  function openSelectionMonitor(){const page=$('performancePage'),panel=$('performanceSelectionMonitor'),content=$('selectionMonitorContent'),tile=$('selectionMonitorToggle');if(!page||!panel||!content||!tile||!canUseSelectionMonitor())return;page.classList.add('selection-monitor-active');content.hidden=false;tile.hidden=true;loadSelectionMonitor();window.scrollTo({top:0,behavior:'smooth'});}
  function closeSelectionMonitor(){const page=$('performancePage'),content=$('selectionMonitorContent'),tile=$('selectionMonitorToggle');if(!page||!content||!tile)return;page.classList.remove('selection-monitor-active');content.hidden=true;tile.hidden=false;tile.scrollIntoView({behavior:'smooth',block:'center'});}
- $('selectionMonitorToggle')?.addEventListener('click',openSelectionMonitor);
+ $('selectionMonitorToggle')?.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();openSelectionMonitor();},true);
+ // Extra robuuste klikafhandeling voor mobiele browsers en eventuele omliggende tegellagen.
+ document.addEventListener('click',function(ev){
+  const tile=ev.target?.closest?.('#selectionMonitorToggle');
+  if(!tile)return;
+  ev.preventDefault();ev.stopPropagation();
+  openSelectionMonitor();
+ },true);
  $('selectionMonitorBackArrow')?.addEventListener('click',closeSelectionMonitor);
  $('selectionMonitorTeam')?.addEventListener('change',renderSelectionMonitor);
  $('selectionMonitorSearch')?.addEventListener('input',renderSelectionMonitor);
@@ -11231,6 +11238,19 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
  #performancePage .performance-overviews .selection-monitor-copy strong{font-size:19px!important}
  #performancePage .performance-overviews .selection-monitor-copy small{font-size:12px!important}
  #performancePage .performance-overviews .selection-monitor-arrow{width:39px!important;height:39px!important;font-size:27px!important}
+}
+</style>
+
+
+<style id="selection-monitor-click-reliability">
+/* Zorg dat de volledige tegel op mobiel en desktop klikbaar blijft. */
+#performancePage #performanceSelectionMonitor .selection-monitor-tile{
+ position:relative!important;z-index:3!important;
+ pointer-events:auto!important;touch-action:manipulation!important;
+ cursor:pointer!important;
+}
+#performancePage #performanceSelectionMonitor .selection-monitor-tile *{
+ pointer-events:none!important;
 }
 </style>
 
