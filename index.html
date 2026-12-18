@@ -2693,6 +2693,16 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
  background:#fff!important;color:#17365f!important;overscroll-behavior:contain;
 }
 #tcStageAdvicePanel.tc-advice-modal:before{content:none!important}
+#tcStageAdvicePanel.tc-advice-modal .tc-advice-header{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:14px!important;padding:20px 22px 16px!important;background:#0b2b5b!important;border-bottom:5px solid #c9233a!important}
+#tcStageAdvicePanel.tc-advice-modal .tc-advice-heading{min-width:0;flex:1}
+#tcStageAdvicePanel.tc-advice-modal .tc-advice-heading h3{color:#fff!important}
+#tcStageAdvicePanel.tc-advice-modal .tc-advice-heading p{color:#e5edf8!important}
+#tcStageAdvicePanel.tc-advice-modal .tc-advice-header-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+#tcStageAdvicePanel.tc-advice-modal #tcAdviceRoleTag{color:#fff!important}
+#tcStageAdvicePanel.tc-advice-modal #tcAdviceClose{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;padding:0;border:1px solid rgba(255,255,255,.55);border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font-size:29px;line-height:1;font-weight:400;cursor:pointer}
+#tcStageAdvicePanel.tc-advice-modal #tcAdviceClose:active{background:rgba(255,255,255,.25)}
+@media(max-width:600px){#tcStageAdvicePanel.tc-advice-modal .tc-advice-header{padding:17px 17px 14px!important}#tcStageAdvicePanel.tc-advice-modal #tcAdviceClose{width:36px;height:36px;flex-basis:36px}}
+
 #tcStageAdvicePanel.tc-advice-modal>div:first-child{
  display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;
  padding:20px 22px 16px!important;background:#0b2b5b!important;border-bottom:5px solid #c9233a!important;
@@ -2729,7 +2739,7 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
 }
 </style>\n<button type="button" id="tcAdviceInboxOpen" hidden style="width:100%;margin:0 0 12px;padding:12px;border:1px solid #cbd9ea;border-radius:12px;background:#fff;color:#123b70;font-weight:800">Open TC-aanvragen</button>
  <section class="tdm-panel" id="tcStageAdvicePanel" style="margin:0 0 16px;padding:16px;border:1px solid #d6e1ef;border-radius:16px;background:#fff">
- <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0;color:#123b70">Speler uitnodigen / TC-advies</h3><p style="margin:5px 0 0;color:#64748b;font-size:13px">De kandidatenlijst in ‘Spelers in aanmerking’ is de enige bron. Bij Stage hoger team en BVO-traject is TC-goedkeuring verplicht.</p></div><span id="tcAdviceRoleTag" style="font-size:12px;font-weight:800;color:#123b70"></span></div>
+ <div class="tc-advice-header"><div class="tc-advice-heading"><h3 style="margin:0;color:#123b70">Speler uitnodigen / TC-advies</h3><p style="margin:5px 0 0;color:#64748b;font-size:13px">De kandidatenlijst in ‘Spelers in aanmerking’ is de enige bron. Bij Stage hoger team en BVO-traject is TC-goedkeuring verplicht.</p></div><div class="tc-advice-header-actions"><span id="tcAdviceRoleTag" style="font-size:12px;font-weight:800;color:#123b70"></span><button type="button" id="tcAdviceClose" aria-label="Sluiten" title="Sluiten">×</button></div></div>
  <div id="tcAdviceHeadControls" hidden style="display:grid;gap:10px;margin-top:14px">
   <label style="display:grid;gap:5px;font-weight:700;color:#334155">Speler<select id="tcAdvicePlayer" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"><option value="">Selecteer speler</option></select></label>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
@@ -11767,7 +11777,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   $('tcAdviceNote').value='';await loadRequests();
 
  }
- panel.addEventListener('click',e=>{if(e.target===panel){panel.hidden=true;document.body.style.overflow='';}}); document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;document.body.style.overflow='';}}); $('tcAdvicePlayer').addEventListener('change',()=>{fillRecipients();fillTargetTeams();});$('tcAdviceRole').addEventListener('change',fillRecipients);$('tcAdviceType').addEventListener('change',()=>{const needs=['Stage hoger team','BVO-traject'].includes($('tcAdviceType').value);$('tcAdviceRole').closest('label').hidden=!needs;$('tcAdviceRecipient').closest('label').hidden=!needs;$('tcAdviceCreate').textContent=needs?'Advies aanvragen':'Verder met traject';syncTargetTeamField();});$('tcAdviceInboxOpen')?.addEventListener('click',()=>{panel.hidden=false;document.body.style.overflow='hidden';});$('tcAdviceCreate').addEventListener('click',createRequest);
+ function closeAdvicePanel(){panel.hidden=true;document.body.style.overflow='';} $('tcAdviceClose')?.addEventListener('click',closeAdvicePanel); panel.addEventListener('click',e=>{if(e.target===panel)closeAdvicePanel();}); document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)closeAdvicePanel();}); $('tcAdvicePlayer').addEventListener('change',()=>{fillRecipients();fillTargetTeams();});$('tcAdviceRole').addEventListener('change',fillRecipients);$('tcAdviceType').addEventListener('change',()=>{const needs=['Stage hoger team','BVO-traject'].includes($('tcAdviceType').value);$('tcAdviceRole').closest('label').hidden=!needs;$('tcAdviceRecipient').closest('label').hidden=!needs;$('tcAdviceCreate').textContent=needs?'Advies aanvragen':'Verder met traject';syncTargetTeamField();});$('tcAdviceInboxOpen')?.addEventListener('click',()=>{panel.hidden=false;document.body.style.overflow='hidden';});$('tcAdviceCreate').addEventListener('click',createRequest);
  // Tweede beveiligingslaag in de database controleert dit ook; de client controleert vóór opslaan voor duidelijke feedback.
  let retryApprovedStage=false;
  $('tdmSave')?.addEventListener('click',async e=>{
