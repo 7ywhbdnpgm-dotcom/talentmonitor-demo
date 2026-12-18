@@ -11346,6 +11346,69 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
 @media(max-width:650px){body[data-active-page="reviews"] #playerCard .pc-shield-column{padding:10px!important}body[data-active-page="reviews"] #playerCard .pscard-art{max-width:100%!important}}
 </style>
 
+<style id="reviews-player-pscard-collapsible-style">
+/* In Beoordelingen dezelfde compacte PS Card-tegelkop als in de Talentmonitor. */
+#playerCard .reviews-pscard-accordion{display:block;width:100%;min-width:0;margin:0 0 12px;border:1px solid #cbd9eb;border-left:5px solid #c9233a;border-radius:14px;overflow:hidden;background:#071a36;box-shadow:0 5px 16px rgba(8,38,83,.12)}
+#playerCard .reviews-pscard-accordion>summary{display:flex;align-items:center;gap:10px;min-height:66px;padding:10px 13px;background:linear-gradient(110deg,#102f5c,#174b82);color:#fff;cursor:pointer;list-style:none}
+#playerCard .reviews-pscard-accordion>summary::-webkit-details-marker{display:none}
+#playerCard .reviews-pscard-accordion .pscard-collapse-logo{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:8px;background:#fff}
+#playerCard .reviews-pscard-accordion .pscard-collapse-title{font-size:15px;font-weight:950;letter-spacing:.08em;white-space:nowrap}
+#playerCard .reviews-pscard-accordion .pscard-collapse-status{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-left:auto}
+#playerCard .reviews-pscard-accordion .pscard-collapse-average{font-size:17px;font-weight:950;color:#ffd044;line-height:1}
+#playerCard .reviews-pscard-accordion .pscard-collapse-talent{padding:3px 8px;border-radius:20px;background:#f4c329;color:#061b3b;font-size:10px;font-weight:900;white-space:nowrap}
+#playerCard .reviews-pscard-accordion .pscard-collapse-stars{font-size:15px;letter-spacing:1px;color:#ffca32;white-space:nowrap}
+#playerCard .reviews-pscard-accordion .pscard-collapse-chevron{margin-left:3px;font-size:23px;line-height:1;transition:transform .18s ease}
+#playerCard .reviews-pscard-accordion[open]>summary .pscard-collapse-chevron{transform:rotate(180deg)}
+#playerCard .reviews-pscard-accordion>.pc-shield-column{display:flex!important;width:100%!important;max-width:none!important;margin:0!important;padding:12px!important;border:0!important;border-radius:0!important;background:#071a36!important;box-sizing:border-box}
+#playerCard .reviews-pscard-accordion .pscard-art{width:100%!important;max-width:560px!important;margin:0 auto!important;box-sizing:border-box}
+@media(max-width:650px){#playerCard .reviews-pscard-accordion>summary{min-height:60px;padding:8px 10px;gap:8px}#playerCard .reviews-pscard-accordion .pscard-collapse-logo{width:36px;height:36px;flex-basis:36px}#playerCard .reviews-pscard-accordion .pscard-collapse-title{font-size:13px}#playerCard .reviews-pscard-accordion .pscard-collapse-average{font-size:15px}#playerCard .reviews-pscard-accordion .pscard-collapse-talent{font-size:9px;padding:3px 6px}#playerCard .reviews-pscard-accordion>.pc-shield-column{padding:7px 4px!important}#playerCard .reviews-pscard-accordion .pscard-art{max-width:100%!important}}
+</style>
+<script id="reviews-player-pscard-collapsible-behavior">
+(function(){
+ const card=document.getElementById('playerCard');if(!card)return;
+ let source=null,details=null,sourceObserver=null;
+ function findSource(){return card.querySelector('.pc-shield-column')||document.querySelector('.player-detail-host .pc-shield-column');}
+ function sync(){
+  if(!details||!source)return;
+  const summary=details.querySelector(':scope > summary');
+  const img=source.querySelector('.ps-card-logo img,.pscard-emblem img');
+  const summaryImg=summary?.querySelector('.pscard-collapse-logo');
+  if(img&&summaryImg&&img.src&&summaryImg.src!==img.src)summaryImg.src=img.src;
+  const values=[
+   [summary?.querySelector('.pscard-collapse-average'),'Gem. '+(source.querySelector('#psAverage')?.textContent?.trim()||'—')],
+   [summary?.querySelector('.pscard-collapse-talent'),source.querySelector('#psStatus')?.textContent?.trim()||'Nog niet beoordeeld'],
+   [summary?.querySelector('.pscard-collapse-stars'),source.querySelector('#psStars')?.textContent?.trim()||'']
+  ];
+  values.forEach(([node,value])=>{if(node&&node.textContent!==value)node.textContent=value;});
+ }
+ function unwrap(){
+  const old=card.querySelector('.reviews-pscard-accordion');
+  if(old){const child=old.querySelector('.pc-shield-column');if(child)old.parentNode.insertBefore(child,old);old.remove();}
+  if(sourceObserver){sourceObserver.disconnect();sourceObserver=null;}
+  source=null;details=null;
+ }
+ function mount(){
+  if(document.body.dataset.activePage!=='reviews'){unwrap();return;}
+  const found=findSource();if(!found)return;
+  if(found.closest('.reviews-pscard-accordion')){details=found.closest('.reviews-pscard-accordion');source=found;sync();return;}
+  unwrap();source=found;
+  details=document.createElement('details');details.className='reviews-pscard-accordion';
+  const summary=document.createElement('summary');
+  summary.innerHTML='<img class="pscard-collapse-logo" alt=""><span class="pscard-collapse-title">PS CARD</span><span class="pscard-collapse-status"><strong class="pscard-collapse-average"></strong><b class="pscard-collapse-talent"></b></span><span class="pscard-collapse-stars"></span><span class="pscard-collapse-chevron" aria-hidden="true">⌄</span>';
+  details.appendChild(summary);source.parentNode.insertBefore(details,source);details.appendChild(source);
+  details.open=false;
+  sourceObserver=new MutationObserver(sync);
+  sourceObserver.observe(source,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['src','style']});
+  sync();
+ }
+ mount();
+ const pageObserver=new MutationObserver(mount);
+ pageObserver.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
+ const structureObserver=new MutationObserver(()=>{if(document.body.dataset.activePage==='reviews'&&!details)mount();});
+ structureObserver.observe(card,{childList:true,subtree:true});
+})();
+</script>
+
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
