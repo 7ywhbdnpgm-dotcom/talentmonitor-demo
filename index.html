@@ -3900,6 +3900,8 @@ function showDetail(row){
  syncStageDecisionControl(row);
  const dev=document.getElementById('developmentDossier');
  if(dev){dev.hidden=document.body.dataset.activePage!=='development';
+  const stageDecisionForDossier=document.getElementById('stageDecisionControl');
+  if(document.body.dataset.activePage==='development'&&stageDecisionForDossier&&!dev.contains(stageDecisionForDossier))dev.appendChild(stageDecisionForDossier);
   const put=(id,value,fallback='Nog niet ingevuld')=>{const el=document.getElementById(id);if(el)el.textContent=value||fallback;};
   put('devPlayerName',d.name);put('devPlayerMeta',[d.team,d.position,d.type||'Speler'].filter(Boolean).join(' · '));put('devScoutAdvice',d.advice,'Nog geen advies');
   dev.dataset.playerId=d.playerId||'';dev.dataset.season=d.season||'';dev.dataset.playerType=d.type||'Speler';
@@ -5227,7 +5229,8 @@ function applyAllFilters(){
  const firstHeader=document.querySelector('.lower>.panel:first-child thead th');
  if(firstHeader)firstHeader.textContent=type==='Team'?'TEAM':isStaffView?'STAF / TRAINER':'SPELER';
  const mobileBack=document.getElementById('mobileBack');
- if(mobileBack)mobileBack.textContent=type==='Team'?'← Terug naar teams':'← Terug naar overzicht';const reviewTitle=document.getElementById('reviewListTitle');if(reviewTitle){const reviewTitleText=type==='Alle'?'Overzicht Talent & Ontwikkelmonitor':isStaffView?'Stafbeoordelingen':type==='Team'?'Teambeoordelingen':type==='Keeper'?'Keeperbeoordelingen':'Spelersbeoordelingen';const reviewTitleLabel=reviewTitle.querySelector('span:last-child');if(reviewTitleLabel)reviewTitleLabel.textContent=reviewTitleText;else reviewTitle.textContent=reviewTitleText;}document.getElementById('count').textContent=playerCount+(type==='Alle'?' beoordelingen':isStaffView?' stafbeoordelingen':type==='Team'?' teambeoordelingen':type==='Keeper'?' keeperbeoordelingen':' spelersbeoordelingen');
+ if(mobileBack)mobileBack.textContent=type==='Team'?'← Terug naar teams':'← Terug naar overzicht';const reviewTitle=document.getElementById('reviewListTitle');if(reviewTitle){const reviewTitleText=type==='Alle'?(document.body.dataset.activePage==='reviews'?'Totaaloverzicht Beoordelingen':'Overzicht Talent & Ontwikkelmonitor'):isStaffView?'Stafbeoordelingen':type==='Team'?'Teambeoordelingen':type==='Keeper'?'Keeperbeoordelingen':'Spelersbeoordelingen';const reviewTitleLabel=reviewTitle.querySelector('span:last-child');if(reviewTitleLabel)reviewTitleLabel.textContent=reviewTitleText;else reviewTitle.textContent=reviewTitleText;}document.getElementById('count').textContent=playerCount+(type==='Alle'?(document.body.dataset.activePage==='reviews'?' beoordelingen':' talentontwikkelbeoordelingen'):isStaffView?' stafbeoordelingen':type==='Team'?' teambeoordelingen':type==='Keeper'?' keeperbeoordelingen':' spelersbeoordelingen');
+ const summarySection=document.querySelector('.assessment-summary');if(summarySection)summarySection.hidden=document.body.dataset.activePage==='reviews';
  const summaryRows=[...document.querySelectorAll('#rows tr[data-type]')].filter(r=>{
   const selectedSeason=document.getElementById('period')?.value||'2026-2027';
   return !r.dataset.season||r.dataset.season===selectedSeason;
