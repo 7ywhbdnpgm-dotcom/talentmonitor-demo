@@ -5729,6 +5729,9 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   back.hidden=false;
  };
  const openParkyscoutOverview=()=>{
+  // Verwijder ook een eventueel verweesd venster voordat een nieuwe lijst wordt opgebouwd.
+  document.getElementById('parkyscout-full-overview-modal')?.remove();
+  parkyscoutOverviewModal=null;
   document.getElementById('parkyscout-modal-return-names')?.remove();
   const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
   if(!sourceTable)return;
@@ -5737,12 +5740,25 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   // Centrale databasebeoordelingen kunnen naast een oudere lokale weergaveregel staan.
   // Toon in dat geval alleen de centrale regel; laat afzonderlijke databasebeoordelingen intact.
   const rowIdentity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout]
-   .map(value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ')).join('|');
+   .map(value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
+  // Groepeer eerst op beoordelingsgegevens. Als centrale database-regels bestaan,
+  // gebruik die als bron; behoud verschillende database-ID's (meerdere echte formulieren),
+  // maar toon hetzelfde database-ID nooit meer dan één keer.
   const identityGroups=new Map();
   allSourceRows.forEach(row=>{const key=rowIdentity(row);if(!identityGroups.has(key))identityGroups.set(key,[]);identityGroups.get(key).push(row);});
-  const sourceRows=allSourceRows.filter(row=>{
-   const group=identityGroups.get(rowIdentity(row));
-   return !!row.dataset.databaseId||!group.some(item=>!!item.dataset.databaseId);
+  const sourceRows=[];
+  const seenDatabaseIds=new Set();
+  identityGroups.forEach(group=>{
+   const databaseRows=group.filter(row=>String(row.dataset.databaseId||'').trim());
+   if(databaseRows.length){
+    databaseRows.forEach(row=>{
+     const id=String(row.dataset.databaseId||'').trim();
+     if(!seenDatabaseIds.has(id)){seenDatabaseIds.add(id);sourceRows.push(row);}
+    });
+   }else if(group.length){
+    // Oudere lokale regels zonder database-ID: één weergave per identieke beoordeling.
+    sourceRows.push(group[0]);
+   }
   });
   const overlay=document.createElement('div');overlay.id='parkyscout-full-overview-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','parkyscoutOverviewTitle');
   const shell=document.createElement('section');shell.className='parkyscout-overview-shell';
