@@ -2310,7 +2310,19 @@ body[data-auth-role="head_scout"] #performancePage .performance-list-section>sum
  body[data-auth-role="head_scout"] #performancePage #performanceAdmin{padding:13px}
 }
 </style>
-</head>
+<style id="headscout-admin-assignment-collapsible">
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin{display:block;margin:0 0 14px;padding:0;overflow:hidden;border:1px solid #d6e1ef;border-radius:15px;background:#f3f7fc;box-shadow:none}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin[hidden]{display:none!important}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin>summary{display:flex;align-items:center;gap:12px;padding:14px 15px;cursor:pointer;list-style:none;background:#0b2b5b;color:#fff}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin>summary::-webkit-details-marker{display:none}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin>summary>span{display:grid;gap:3px;flex:1}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin>summary strong{font-size:16px;font-weight:850;color:#fff}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin>summary small{font-size:11px;color:#e4edf9}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin>summary>b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#fff;color:#c9233a;font-size:23px;line-height:1}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin[open]>summary>b{transform:rotate(45deg)}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin .performance-admin-content{padding:14px}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin .performance-admin-content>p{margin:0 0 12px;color:#718096;font-size:13px;line-height:1.45}
+</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -2531,7 +2543,7 @@ body[data-auth-role="head_scout"] #performancePage .performance-list-section>sum
   </div>
  </section>
 
- <div id="performanceAdmin" class="performance-panel" hidden><h3>Teamtoewijzing trainers</h3><p>Koppel een trainer aan het hierboven geselecteerde team. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><select id="performanceAssignTeam" aria-hidden="true" tabindex="-1" style="display:none"></select><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div>
+ <details id="performanceAdmin" class="performance-panel performance-admin-collapsible" hidden><summary><span><strong>Teamtoewijzing trainers</strong><small>Beheer welke trainer aan welk selectieteam is gekoppeld</small></span><b aria-hidden="true">＋</b></summary><div class="performance-admin-content"><p>Koppel een trainer aan het hierboven geselecteerde team. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><select id="performanceAssignTeam" aria-hidden="true" tabindex="-1" style="display:none"></select><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div></details>
 
  <div class="universal-filter-toggle-row performance-filter-toggle-row"><button type="button" class="universal-filter-toggle performance-filter-banner" data-filter-toggle="performanceFilters" aria-expanded="false"><span>Speler beoordeling en ontwikkelmonitor</span><b aria-hidden="true">＋</b></button></div>
  <div class="performance-toolbar performance-toolbar-main" id="performanceFilters" data-collapsible-filter-panel hidden><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Typ een spelersnaam"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label><button id="performanceAddPlayer" type="button" class="performance-button">+ Speler toevoegen</button></div><div id="performanceAddForm" class="performance-panel" hidden></div>
