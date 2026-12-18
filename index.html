@@ -11622,16 +11622,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   button.disabled=false;
   if(result.error){say(result.error.message.includes('stage_advice_one_pending_idx')?'Er staat al een open adviesaanvraag voor deze speler en stagevorm.':('Aanvraag niet opgeslagen: '+result.error.message),true);return;}
   const link=location.origin+location.pathname+'?tcAdvice='+encodeURIComponent(result.data.id);
-  const message='Beste '+(profiles.find(x=>x.id===target)?.display_name||'TC')+', er staat een verzoek om TC-advies klaar in Parkyscout.
-
-Speler: '+p.full_name+'
-Team: '+teamName(team)+'
-Stagevorm: '+stage+'
-
-Open Parkyscout en log in om akkoord te geven of af te wijzen:
-'+link+'
-
-Namens de Hoofdscout van SV Parkhout.';
+  const message=`Beste ${(profiles.find(x=>x.id===target)?.display_name||'TC')}, er staat een verzoek om TC-advies klaar in Parkyscout.\n\nSpeler: ${p.full_name}\nTeam: ${teamName(team)}\nStagevorm: ${stage}\n\nOpen Parkyscout en log in om akkoord te geven of af te wijzen:\n${link}\n\nNamens de Hoofdscout van SV Parkhout.`;
   say('Aanvraag opgeslagen. WhatsApp opent met het bericht; kies de juiste TC-chat en druk zelf op verzenden.');
   const linkEl=document.createElement('a');linkEl.href='https://wa.me/?text='+encodeURIComponent(message);linkEl.target='_blank';linkEl.rel='noopener';linkEl.textContent='Open WhatsApp-bericht';linkEl.style.cssText='display:inline-block;margin-top:8px;padding:10px 14px;border-radius:9px;background:#087b48;color:white;text-decoration:none;font-weight:800';
   $('tcAdviceStatus').appendChild(document.createElement('br'));$('tcAdviceStatus').appendChild(linkEl);
