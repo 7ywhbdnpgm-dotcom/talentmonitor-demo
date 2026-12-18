@@ -7965,9 +7965,28 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   scoreMount.innerHTML='';radarMount.innerHTML='';if(psCardMount)psCardMount.innerHTML='';
  }
  function addAccordion(title,node,id){
-  let details=[...accordion.querySelectorAll('details.dev-accordion')].find(item=>item.querySelector('summary')?.textContent===title);
-  if(!details){details=document.createElement('details');details.className='dev-accordion';if(id==='history'||id==='ps-card')details.open=false;const summary=document.createElement('summary');summary.textContent=title;details.append(summary);accordion.append(details);}
+  // Gebruik een vaste interne ID; de zichtbare PS CARD-koptekst mag wijzigen zonder een nieuwe tegel te maken.
+  let details=id?[...accordion.querySelectorAll('details.dev-accordion')].find(item=>item.dataset.accordionId===id):null;
+  if(!details&&id==='ps-card')details=accordion.querySelector('details.dev-accordion.ps-card-accordion');
+  if(!details)details=[...accordion.querySelectorAll('details.dev-accordion')].find(item=>{
+   const label=item.querySelector('summary')?.textContent?.trim()||'';
+   return label===title||(id==='ps-card'&&label.toLowerCase()==='ps card');
+  });
+  if(!details){
+   details=document.createElement('details');details.className='dev-accordion';
+   if(id==='history'||id==='ps-card')details.open=false;
+   const summary=document.createElement('summary');summary.textContent=title;details.append(summary);accordion.append(details);
+  }
+  if(id)details.dataset.accordionId=id;
   if(node&&node.parentElement!==details)details.append(node);
+  // Ruim alleen lege oude PS Card-accordions op; de inhoud en spelersgegevens blijven onaangeroerd.
+  if(id==='ps-card'){
+   [...accordion.querySelectorAll('details.dev-accordion')].forEach(item=>{
+    if(item===details||item.contains(node))return;
+    const label=item.querySelector('summary')?.textContent?.trim()?.toLowerCase()||'';
+    if(item.dataset.accordionId==='ps-card'||item.classList.contains('ps-card-accordion')||label==='ps card')item.remove();
+   });
+  }
  }
  function mount(){
   if(document.body.dataset.activePage!=='development'){wasDevelopment=false;restore();return;}
