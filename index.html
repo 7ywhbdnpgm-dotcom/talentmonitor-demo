@@ -8363,6 +8363,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function mount(){
   if(document.body.dataset.activePage==='reviews'){wasDevelopment=false;mountReviewOtherParts();return;}
   if(document.body.dataset.activePage!=='development'){wasDevelopment=false;lastPscardPlayerKey='';restore();return;}
+  if(pointsSource&&pointsSource.closest('#reviewOtherParts'))restore();
   if(!dossier.dataset.playerId&&!dossier.dataset.season)return;
   const liveOverview=document.getElementById('assessmentOverview');
   const primaryGrid=dossier.querySelector('.dev-primary-grid');
