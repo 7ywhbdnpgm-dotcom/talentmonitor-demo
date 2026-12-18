@@ -2440,7 +2440,7 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
   <div class="access-editor-heading"><strong id="adminAccessUserName">Gebruiker</strong><span id="adminAccessUserEmail"></span></div>
   <label for="adminAccessRole">Gebruikersrol</label>
   <select id="adminAccessRole">
-   <option value="head_scout">Hoofdscout</option><option value="scout">Scout</option><option value="selection_trainer">Selectietrainer</option><option value="coach">Kadercoach</option>
+   <option value="head_scout">Hoofdscout</option><option value="scout">Scout</option><option value="tc_breedte">TC Breedte Teams</option><option value="tc_selection">TC Selectie</option><option value="selection_trainer">Selectietrainer</option><option value="coach">Kadercoach</option>
   </select>
   <label class="access-active"><input type="checkbox" id="adminAccessActive"> Account actief</label>
   <div class="access-permission-grid">
@@ -2677,7 +2677,22 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
  </div>
  <div class="tdm-notifications"><button type="button" id="tdmNotificationsButton" class="tdm-overview-button" hidden>Meldingen <span id="tdmNotificationsCount">0</span></button></div>
  <div class="tdm-modal" id="tdmNotificationsModal" hidden role="dialog" aria-modal="true" aria-labelledby="tdmNotificationsTitle"><div class="tdm-modal-backdrop" data-tdm-notifications-close></div><section class="tdm-modal-card"><header class="tdm-modal-head"><div><small>SV PARKHOUT · MELDINGEN</small><h3 id="tdmNotificationsTitle">Ontvangen evaluaties</h3><p>Nieuwe terugkoppelingen van trainers</p></div><button type="button" class="tdm-modal-close" data-tdm-notifications-close aria-label="Sluiten">×</button></header><div class="tdm-modal-content" id="tdmNotificationsContent">Meldingen laden…</div><footer class="tdm-modal-foot"><span>Je ontvangt hier een melding zodra een trainer een evaluatie verstuurt.</span><button type="button" data-tdm-notifications-close>Sluiten</button></footer></section></div>
- <section class="tdm-panel tdm-editor" id="tdmEditor"><div class="tdm-panel-head"><h3 id="tdmEditorTitle">Nieuw traject toevoegen</h3><span class="tdm-lock">🔒 Alleen hoofdscout kan wijzigen</span><button type="button" class="tdm-editor-toggle" id="tdmEditorToggle" aria-expanded="false" aria-controls="tdmEditorBody" aria-label="Nieuw trajectformulier openen">＋</button></div>
+ <section class="tdm-panel" id="tcStageAdvicePanel" style="margin:0 0 16px;padding:16px;border:1px solid #d6e1ef;border-radius:16px;background:#fff">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0;color:#123b70">TC-advies voor stage</h3><p style="margin:5px 0 0;color:#64748b;font-size:13px">Een stage kan pas starten na akkoord van de toegewezen TC.</p></div><span id="tcAdviceRoleTag" style="font-size:12px;font-weight:800;color:#123b70"></span></div>
+ <div id="tcAdviceHeadControls" hidden style="display:grid;gap:10px;margin-top:14px">
+  <label style="display:grid;gap:5px;font-weight:700;color:#334155">Speler<select id="tcAdvicePlayer" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"><option value="">Selecteer speler</option></select></label>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+   <label style="display:grid;gap:5px;font-weight:700;color:#334155">Stagevorm<select id="tcAdviceType" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"><option>Stage hoger team</option><option>BVO-traject</option></select></label>
+   <label style="display:grid;gap:5px;font-weight:700;color:#334155">Goedkeuring vragen aan<select id="tcAdviceRole" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"><option value="tc_breedte">TC Breedte Teams</option><option value="tc_selection">TC Selectie</option></select></label>
+  </div>
+  <label style="display:grid;gap:5px;font-weight:700;color:#334155">Toegewezen TC<select id="tcAdviceRecipient" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"><option value="">Selecteer eerst speler en TC-type</option></select></label>
+  <textarea id="tcAdviceNote" rows="2" placeholder="Toelichting voor de TC (optioneel)" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"></textarea>
+  <button type="button" id="tcAdviceCreate" style="padding:12px;border:0;border-radius:10px;background:#123b70;color:#fff;font-weight:800">Advies aanvragen en WhatsApp openen</button>
+ </div>
+ <div id="tcAdviceStatus" role="status" style="margin-top:10px;color:#526987;font-size:13px"></div>
+ <div id="tcAdviceList" style="display:grid;gap:10px;margin-top:12px"></div>
+</section>
+<section class="tdm-panel tdm-editor" id="tdmEditor"><div class="tdm-panel-head"><h3 id="tdmEditorTitle">Nieuw traject toevoegen</h3><span class="tdm-lock">🔒 Alleen hoofdscout kan wijzigen</span><button type="button" class="tdm-editor-toggle" id="tdmEditorToggle" aria-expanded="false" aria-controls="tdmEditorBody" aria-label="Nieuw trajectformulier openen">＋</button></div>
   <div id="tdmEditorBody" hidden>
   <div class="tdm-form-grid">
    <label>Speler<div class="tdm-player-picker"><select id="tdmPlayer" class="tdm-native-player" aria-hidden="true" tabindex="-1"><option value="">Selecteer speler</option></select><button type="button" id="tdmPlayerPickerOpen" class="tdm-player-picker-trigger"><span id="tdmPlayerPickerValue">Selecteer speler</span><span aria-hidden="true">⌄</span></button></div></label><label class="tdm-trajectory-choice-field">Traject<select id="tdmFormType" class="tdm-native-trajectory" aria-hidden="true" tabindex="-1"><option>Stage hoger team</option><option>BVO-traject</option><option>Meer uitdaging</option><option>Eigen team</option><option>NPP</option><option>Young potential</option></select><div id="tdmTrajectoryChoices" class="tdm-trajectory-choices" role="group" aria-label="Kies traject"></div></label>
@@ -10053,7 +10068,7 @@ body[data-active-page="development"] #playerCard{display:none!important}
  const isHead=()=>document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';
  const status=$('adminAccessStatus'),usersBox=$('adminAccessUsers'),editor=$('adminAccessEditor');
  let profiles=[],selected=null;
- const roles={head_scout:'Hoofdscout',scout:'Scout',selection_trainer:'Selectietrainer',coach:'Kadercoach'};
+ const roles={head_scout:'Hoofdscout',scout:'Scout',tc_breedte:'TC Breedte Teams',tc_selection:'TC Selectie',selection_trainer:'Selectietrainer',coach:'Kadercoach'};
  function say(t,bad){status.textContent=t;status.style.color=bad?'#a51e32':'';}
  function render(){
   usersBox.replaceChildren();
@@ -11521,6 +11536,124 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
  pageObserver.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
  const structureObserver=new MutationObserver(()=>{if(document.body.dataset.activePage==='reviews'&&!details)mount();});
  structureObserver.observe(card,{childList:true,subtree:true});
+})();
+</script>
+
+
+<script id="parkyscout-tc-stage-advice-workflow">
+(function(){
+ const $=id=>document.getElementById(id),db=()=>window.parkyscoutSupabase;
+ const role=()=>document.body.dataset.authRole||'',head=()=>role()==='head_scout',tc=()=>['tc_breedte','tc_selection'].includes(role());
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const panel=$('tcStageAdvicePanel');if(!panel)return;
+ let profiles=[],teams=[],players=[];
+ const say=(m,bad=false)=>{$('tcAdviceStatus').textContent=m;$('tcAdviceStatus').style.color=bad?'#b42335':'#526987';};
+ function currentTeam(p){return p?.current_team_id||p?.team_id||'';}
+ function teamName(id){return teams.find(t=>t.id===id)?.name||'Team onbekend';}
+ function fillPlayers(){
+  const sel=$('tcAdvicePlayer'),old=sel.value;
+  sel.innerHTML='<option value="">Selecteer speler</option>'+players.filter(p=>p.active!==false).sort((a,b)=>(a.full_name||'').localeCompare(b.full_name||'','nl')).map(p=>'<option value="'+p.id+'">'+esc(p.full_name)+' · '+esc(teamName(currentTeam(p)))+'</option>').join('');
+  if(players.some(p=>p.id===old))sel.value=old;
+ }
+ function fillRecipients(){
+  const p=players.find(x=>x.id===$('tcAdvicePlayer').value),team=currentTeam(p),r=$('tcAdviceRole').value;
+  const list=profiles.filter(x=>x.role===r&&x.active&&(x.assigned_team_ids||[]).includes(team));
+  $('tcAdviceRecipient').innerHTML=list.length?'<option value="">Selecteer TC</option>'+list.map(x=>'<option value="'+x.id+'">'+esc(x.display_name||'TC')+'</option>').join(''):'<option value="">Geen actieve TC aan dit team toegewezen</option>';
+ }
+ function renderRows(rows){
+  const host=$('tcAdviceList');host.replaceChildren();
+  if(!rows.length){host.textContent='Er zijn geen TC-adviesaanvragen.';return;}
+  rows.forEach(r=>{
+   const player=r.players?.full_name||'Speler',team=r.teams?.name||'Team';
+   const card=document.createElement('article');card.style.cssText='padding:12px;border:1px solid #dbe4ef;border-radius:12px;background:#f8fafc';
+   const title=document.createElement('strong');title.textContent=player+' · '+team;
+   const meta=document.createElement('div');meta.style.cssText='margin-top:4px;color:#64748b;font-size:12px';meta.textContent=r.stage_type+' · '+(r.target_role==='tc_breedte'?'TC Breedte Teams':'TC Selectie')+' · '+r.season;
+   const status=document.createElement('div');status.style.cssText='margin-top:7px;font-weight:800;color:'+(r.status==='approved'?'#187346':r.status==='rejected'?'#b42335':'#a16207');status.textContent=r.status==='approved'?'Akkoord':r.status==='rejected'?'Niet akkoord':'Wacht op beoordeling';
+   card.append(title,meta,status);
+   if(r.request_note){const note=document.createElement('p');note.style.cssText='margin:7px 0;color:#334155;font-size:13px';note.textContent=r.request_note;card.append(note);}
+   if(r.decision_note){const note=document.createElement('p');note.style.cssText='margin:7px 0;color:#334155;font-size:13px';note.textContent='Toelichting TC: '+r.decision_note;card.append(note);}
+   if(tc()&&r.status==='pending'){
+    const field=document.createElement('textarea');field.rows=2;field.placeholder='Toelichting (optioneel)';field.style.cssText='width:100%;margin-top:8px;padding:9px;border:1px solid #cbd5e1;border-radius:8px';
+    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;margin-top:8px';
+    ['approved','rejected'].forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v==='approved'?'Akkoord':'Niet akkoord';b.style.cssText='flex:1;padding:10px;border:0;border-radius:8px;background:'+(v==='approved'?'#187346':'#b42335')+';color:#fff;font-weight:800';b.addEventListener('click',()=>decide(r,b,v,field.value));actions.append(b);});
+    card.append(field,actions);
+   }
+   host.append(card);
+  });
+ }
+ async function decide(r,button,status,note){
+  button.disabled=true;
+  const auth=await db().auth.getUser(),now=new Date().toISOString();
+  const result=await db().from('stage_advice_requests').update({status,decision_note:note.trim()||null,decided_by:auth.data.user.id,decided_at:now,updated_at:now}).eq('id',r.id).eq('status','pending').select('id');
+  if(result.error||!result.data?.length){button.disabled=false;say('Beslissing niet opgeslagen: '+(result.error?.message||'aanvraag is inmiddels gewijzigd.'),true);return;}
+  say(status==='approved'?'Akkoord is opgeslagen. De Hoofdscout kan nu de stage starten.':'Afwijzing is opgeslagen. De Hoofdscout is hiervan op de hoogte.');
+  await loadRequests();
+ }
+ async function loadRequests(){
+  if(!db()||document.body.dataset.authenticated!=='true')return;
+  let q=db().from('stage_advice_requests').select('id,player_id,team_id,season,stage_type,target_role,status,request_note,decision_note,created_at,players(full_name),teams(name)').order('created_at',{ascending:false}).limit(100);
+  const {data,error}=await q;
+  if(error){say('Aanvragen laden mislukt: '+error.message,true);return;}
+  renderRows(data||[]);
+ }
+ async function load(){
+  if(!db()||document.body.dataset.authenticated!=='true')return;
+  panel.hidden=!(head()||tc());
+  if(!head()&&!tc())return;
+  $('tcAdviceRoleTag').textContent=head()?'Hoofdscout':role()==='tc_breedte'?'TC Breedte Teams':'TC Selectie';
+  $('tcAdviceHeadControls').hidden=!head();
+  if(head()){
+   const [pr,tr,pl]=await Promise.all([
+    db().from('profiles').select('id,display_name,role,active,assigned_team_ids').in('role',['tc_breedte','tc_selection']).eq('active',true),
+    db().from('teams').select('id,name,season'),
+    db().from('players').select('id,full_name,team_id,current_team_id,season,active').eq('season','2026-2027').is('archived_at',null)
+   ]);
+   if(pr.error||tr.error||pl.error){say('Gegevens voor TC-aanvragen laden mislukt: '+(pr.error||tr.error||pl.error).message,true);return;}
+   profiles=pr.data||[];teams=tr.data||[];players=pl.data||[];fillPlayers();fillRecipients();
+  }
+  await loadRequests();
+ }
+ async function createRequest(){
+  const p=players.find(x=>x.id===$('tcAdvicePlayer').value),team=currentTeam(p),target=$('tcAdviceRecipient').value,stage=$('tcAdviceType').value,roleValue=$('tcAdviceRole').value;
+  if(!p||!team||!target){say('Selecteer een speler en een TC die aan het huidige team is toegewezen.',true);return;}
+  const button=$('tcAdviceCreate');button.disabled=true;say('Aanvraag wordt opgeslagen…');
+  const auth=await db().auth.getUser();
+  const result=await db().from('stage_advice_requests').insert({player_id:p.id,team_id:team,season:p.season||'2026-2027',stage_type:stage,target_role:roleValue,target_user_id:target,requested_by:auth.data.user.id,request_note:$('tcAdviceNote').value.trim()||null}).select('id').single();
+  button.disabled=false;
+  if(result.error){say(result.error.message.includes('stage_advice_one_pending_idx')?'Er staat al een open adviesaanvraag voor deze speler en stagevorm.':('Aanvraag niet opgeslagen: '+result.error.message),true);return;}
+  const link=location.origin+location.pathname+'?tcAdvice='+encodeURIComponent(result.data.id);
+  const message='Beste '+(profiles.find(x=>x.id===target)?.display_name||'TC')+', er staat een verzoek om TC-advies klaar in Parkyscout.
+
+Speler: '+p.full_name+'
+Team: '+teamName(team)+'
+Stagevorm: '+stage+'
+
+Open Parkyscout en log in om akkoord te geven of af te wijzen:
+'+link+'
+
+Namens de Hoofdscout van SV Parkhout.';
+  say('Aanvraag opgeslagen. WhatsApp opent met het bericht; kies de juiste TC-chat en druk zelf op verzenden.');
+  const linkEl=document.createElement('a');linkEl.href='https://wa.me/?text='+encodeURIComponent(message);linkEl.target='_blank';linkEl.rel='noopener';linkEl.textContent='Open WhatsApp-bericht';linkEl.style.cssText='display:inline-block;margin-top:8px;padding:10px 14px;border-radius:9px;background:#087b48;color:white;text-decoration:none;font-weight:800';
+  $('tcAdviceStatus').appendChild(document.createElement('br'));$('tcAdviceStatus').appendChild(linkEl);
+  $('tcAdviceNote').value='';await loadRequests();
+  window.open(linkEl.href,'_blank','noopener');
+ }
+ $('tcAdvicePlayer').addEventListener('change',fillRecipients);$('tcAdviceRole').addEventListener('change',fillRecipients);$('tcAdviceCreate').addEventListener('click',createRequest);
+ // Tweede beveiligingslaag in de database controleert dit ook; de client controleert vóór opslaan voor duidelijke feedback.
+ let retryApprovedStage=false;
+ $('tdmSave')?.addEventListener('click',async e=>{
+  if(retryApprovedStage){retryApprovedStage=false;return;}
+  if(!head()||!['Stage hoger team','BVO-traject'].includes($('tdmFormType')?.value)||$('tdmSave')?.textContent==='Wijzigingen opslaan')return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const player=$('tdmPlayer').value,p=players.find(x=>x.id===player),team=currentTeam(p),type=$('tdmFormType').value;
+  if(!player||!team){say('Selecteer eerst een speler met een huidig team.',true);return;}
+  const check=await db().from('stage_advice_requests').select('id').eq('player_id',player).eq('team_id',team).eq('season',$('tdmSeason')?.value||'2026-2027').eq('stage_type',type).eq('status','approved').limit(1);
+  if(check.error){say('TC-goedkeuring kon niet worden gecontroleerd: '+check.error.message,true);return;}
+  if(!check.data?.length){say('Stage niet gestart. Vraag eerst TC-advies aan en wacht op akkoord.',true);$('tcAdvicePanel')?.scrollIntoView({behavior:'smooth'});panel.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  retryApprovedStage=true;$('tdmSave').click();
+ },true);
+ window.addEventListener('parkyscout:authenticated',()=>setTimeout(load,250));
+ if(document.body.dataset.authenticated==='true')load();
 })();
 </script>
 
