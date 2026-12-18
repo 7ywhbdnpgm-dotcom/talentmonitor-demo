@@ -5164,23 +5164,29 @@ function applyAllFilters(){
  const teams=summaryRows.filter(r=>r.dataset.type==='Team');
  const staff=summaryRows.filter(r=>r.dataset.type==='Staf');
  const setSummary=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=String(value);};
- // De drie talentkolommen worden uitsluitend bepaald door het definitieve
- // advies van de hoofdscout; automatische talentstatus/PS Card-score telt niet mee.
- // Per unieke speler maximaal één telling per categorie.
- const playerAdviceById=new Map();
+ // De drie indicatoren tellen uitsluitend het definitieve advies van de hoofdscout.
+ // Per speler telt alleen de meest recente beoordeling binnen het gekozen seizoen;
+ // oude adviezen, scoutadvies, talent_status en PS Card-scores tellen niet mee.
+ const latestHeadAdviceByPlayer=new Map();
+ const assessmentTime=r=>{
+  const value=String(r.dataset.visitDate||r.dataset.createdAt||'');
+  const parsed=Date.parse(value);
+  return Number.isFinite(parsed)?parsed:0;
+ };
  players.forEach(r=>{
   const key=String(r.dataset.playerId||((r.dataset.name||'')+'|'+(r.dataset.team||'')).trim()).toLocaleLowerCase('nl-NL');
   if(!key||key==='|')return;
-  const raw=r.getAttribute('data-head-advice')||r.dataset.headAdvice||'';
-  const advice=(Array.isArray(raw)?raw:String(raw).split('|')).map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL')).filter(Boolean);
-  if(!playerAdviceById.has(key))playerAdviceById.set(key,new Set());
-  const categories=playerAdviceById.get(key);
-  if(advice.some(v=>v==='talent'||v==='top talent'))categories.add('talent');
-  if(advice.some(v=>v==='speler met potentie'||v==='keeper met potentie'))categories.add('potential');
-  if(advice.some(v=>v==='speelt op niveau'))categories.add('level');
+  const previous=latestHeadAdviceByPlayer.get(key);
+  if(!previous||assessmentTime(r)>assessmentTime(previous))latestHeadAdviceByPlayer.set(key,r);
  });
  const adviceCounts={talent:0,potential:0,level:0};
- playerAdviceById.forEach(categories=>categories.forEach(category=>adviceCounts[category]++));
+ latestHeadAdviceByPlayer.forEach(r=>{
+  const raw=r.getAttribute('data-head-advice')||r.dataset.headAdvice||'';
+  const advice=String(raw).split('|').map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL')).filter(Boolean);
+  if(advice.some(v=>['talent','top talent','speler met talent'].includes(v)))adviceCounts.talent++;
+  if(advice.some(v=>['speler met potentie','keeper met potentie'].includes(v)))adviceCounts.potential++;
+  if(advice.some(v=>['speelt op niveau','speler speelt op niveau','speler op niveau'].includes(v)))adviceCounts.level++;
+ });
  setSummary('summaryTalent',adviceCounts.talent);
  setSummary('summaryPotential',adviceCounts.potential);
  setSummary('summaryOnLevel',adviceCounts.level);
