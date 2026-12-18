@@ -2360,7 +2360,7 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
 @media(max-width:700px){#tdmStageArchive .tdm-archive-team-group>summary{min-height:70px;padding:13px 14px;gap:8px}#tdmStageArchive .tdm-archive-team-name{font-size:16px}#tdmStageArchive .tdm-archive-team-count{font-size:11px}}
 </style>
 <style id="talentmonitor-compact-dossier-cleanup">
-/* Talentenmonitor: compact dossier zonder dubbele of overbodige advies- en beheerpanelen. */
+/* Behoud alle zes afgesproken spelersvelden; verwijder alleen de dubbele verslagweergave en dubbele losse adviespanelen. */
 body[data-active-page="development"] #developmentDossier .dev-accordion-list details[data-accordion-id="scout-history"],
 body[data-active-page="development"] #developmentDossier .dev-accordion-list details[data-accordion-id="ps-card"],
 body[data-active-page="development"] #developmentDossier .dev-accordion-list details:has(#developmentInclusionControl),
@@ -2368,10 +2368,13 @@ body[data-active-page="development"] #developmentDossier .dev-accordion-list det
 body[data-active-page="development"] #developmentDossier .dev-accordion-list details:has(.parkyscout-scout-content){display:none!important}
 body[data-active-page="development"] #developmentDossier #developmentInclusionControl,
 body[data-active-page="development"] #developmentDossier #devHeadAdvice{display:none!important}
-body[data-active-page="development"] #developmentDossier .pc-overview-five>.pc-info:not(.pc-report-tile),
-body[data-active-page="development"] #developmentDossier .ao-info,
-body[data-active-page="development"] #developmentDossier .pc-next,
-body[data-active-page="development"] #developmentDossier .pc-head-advice{display:none!important}
+/* De zes velden blijven zichtbaar: talentstatus, wapens, advies scout, volgen, biologische ontwikkeling en verslag. */
+#playerCard .pc-overview-five>.pc-info,
+#playerCard .ao-info{display:grid!important}
+#playerCard .pc-overview-five{display:grid!important}
+#playerCard .pc-report{display:none!important}
+#playerCard .pc-head-advice{display:none!important}
+#playerCard .pc-next{display:block!important}
 .ao-advice-trigger{display:inline-flex;align-items:center;justify-content:flex-start;max-width:100%;margin-top:5px;padding:10px 14px;border:0;border-radius:12px;background:#d9f2d2;color:#176536;font:inherit;font-weight:850;text-align:left;cursor:pointer}
 .ao-advice-trigger:focus-visible{outline:3px solid #f0c84b;outline-offset:3px}
 </style>
