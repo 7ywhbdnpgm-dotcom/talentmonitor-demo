@@ -2390,7 +2390,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
 .ao-advice-trigger{display:inline-flex;align-items:center;justify-content:flex-start;max-width:100%;margin-top:5px;padding:10px 14px;border:0;border-radius:12px;background:#d9f2d2;color:#176536;font:inherit;font-weight:850;text-align:left;cursor:pointer}
 .ao-advice-trigger:focus-visible{outline:3px solid #f0c84b;outline-offset:3px}
 </style>
-<style id="hide-player-dossier-head-advice">#playerCard .pc-head-advice,#developmentDossier .pc-head-advice,#developmentDossier .ao-advice,#developmentDossier .dev-section:has(#devHeadAdvice),#developmentDossier [id="devHeadAdvice"]{display:none!important}#developmentDossier .dev-accordion-list details:has(#devHeadAdvice),#developmentDossier .dev-accordion-list details:has(.pc-head-advice),#developmentDossier .dev-accordion-list details:has(.ao-advice){display:none!important}</style>
+<style id="hide-player-dossier-head-advice">#playerCard .pc-head-advice,#developmentDossier .pc-head-advice,#developmentDossier .dev-section:has(#devHeadAdvice),#developmentDossier [id="devHeadAdvice"]{display:none!important}#developmentDossier .dev-accordion-list details:has(#devHeadAdvice),#developmentDossier .dev-accordion-list details:has(.pc-head-advice){display:none!important}</style>
 <style id="remove-all-headscout-advice-from-talentmonitor">#developmentDossier .dev-section:has(.head-advice-selected),#developmentDossier .dev-section:has(.head-advice-edit),#developmentDossier .dev-section:has(#devHeadAdviceChoices),#developmentDossier #devHeadAdviceChoices,#developmentDossier #devHeadAdviceEdit,#developmentDossier #devHeadAdviceStatus{display:none!important}</style>
 </head>
 <body>
@@ -8413,27 +8413,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(liveOverview&&primaryGrid){
    if(!overviewHome){overviewHome=document.createComment('assessmentOverview original position');liveOverview.parentNode.insertBefore(overviewHome,liveOverview);}
    if(liveOverview.parentElement!==dossier||liveOverview.nextElementSibling!==primaryGrid)dossier.insertBefore(liveOverview,primaryGrid);
-  }
-  // Toon in de Talentmonitor hetzelfde definitieve hoofdscoutadvies als in Totaaloverzicht,
-  // als gewone informatiekaart in dezelfde twee kolommen als Talentstatus, Wapens en Advies scout.
-  const infoGrid=liveOverview?.querySelector('.ao-info');
-  if(infoGrid){
-   let headAdviceCard=infoGrid.querySelector('.ao-head-advice-card');
-   if(!headAdviceCard){
-    headAdviceCard=document.createElement('div');
-    headAdviceCard.className='ao-info-card ao-head-advice-card';
-    const heading=document.createElement('h4');
-    heading.textContent='★ Advies hoofdscout';
-    const value=document.createElement('p');
-    value.className='ao-head-advice-value';
-    headAdviceCard.append(heading,value);
-    infoGrid.appendChild(headAdviceCard);
-   }
-   const selectedAdvice=[...document.querySelectorAll('#pcHeadAdviceChoices .head-advice-chip')]
-    .map(chip=>chip.textContent.trim()).filter(Boolean);
-   const adviceValue=selectedAdvice.join(' · ')||'Nog geen definitief advies';
-   const value=headAdviceCard.querySelector('.ao-head-advice-value');
-   if(value)value.textContent=adviceValue;
   }
   scoreMount.append(metrics);
   metrics.hidden=false;
