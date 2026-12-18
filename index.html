@@ -2338,13 +2338,6 @@ body[data-auth-role="head_scout"] #performancePage #performanceFilters #performa
 /* Hoofdscout: verberg de oude knop voor het handmatig selecteren van een bestaande speler en het bijbehorende formulier. */
 body[data-auth-role="head_scout"] #performancePage #performanceAddPlayer,
 body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:none!important}
-</style><style id="parkyscout-global-navigation-style">
-#parkyscout-global-navigation{display:flex;align-items:center;gap:8px;max-width:1200px;margin:0 auto 14px;padding:10px 18px;background:#0b2f61;border-bottom:4px solid #c9233a}
-#parkyscout-global-navigation button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 14px;border:1px solid #ffffff55;border-radius:9px;background:#c9233a;color:#fff;font:700 13px/1.2 "Segoe UI",Arial,sans-serif;cursor:pointer}
-#parkyscout-global-navigation button[data-nav="home"]{margin-left:auto;background:#fff;color:#0b2f61;border-color:#fff}
-#parkyscout-global-navigation button[hidden]{display:none!important}
-#parkyscout-global-navigation button span{font-size:20px;line-height:1}
-@media(max-width:540px){#parkyscout-global-navigation{gap:6px;padding:8px 12px;margin-bottom:10px}#parkyscout-global-navigation button{flex:1;padding:8px 5px;min-height:40px;font-size:12px}}
 </style></head>
 <body>
 
@@ -5625,27 +5618,6 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  function read(){const x={};ids.forEach(id=>{const el=document.getElementById(id);if(el)x[id]=el.value;});return x;}
  const defaults={type:'Alle',ageCategory:'Alle',team:'Alle',scout:'Alle',period:'2026-2027',globalSearch:''}; saved.dashboard={...defaults}; saved.reviews={...defaults}; saved.development={...defaults};
  function write(x){if(!x)return;ids.forEach(id=>{const el=document.getElementById(id);if(el&&x[id]!==undefined)el.value=x[id];});const age=document.getElementById('ageCategory')?.value||'Alle',team=document.getElementById('team');if(team)Array.from(team.options).forEach((o,i)=>o.hidden=i!==0&&age!=='Alle'&&!o.value.startsWith(age+'-'));}
-
- let parkyscoutNavHistory=['home'],parkyscoutNavIndex=0,parkyscoutNavSuppress=false;
- function renderParkyscoutNavigation(){
-  let bar=document.getElementById('parkyscout-global-navigation');
-  if(!bar){
-   bar=document.createElement('nav');bar.id='parkyscout-global-navigation';bar.setAttribute('aria-label','Paginanavigatie');
-   bar.innerHTML='<button type="button" data-nav="previous"><span>←</span><b>Vorige</b></button><button type="button" data-nav="next"><b>Volgende</b><span>→</span></button><button type="button" data-nav="home"><span>⌂</span><b>Start</b></button>';
-   document.body.insertBefore(bar,document.body.firstChild);
-   bar.addEventListener('click',function(event){
-    const button=event.target.closest('button[data-nav]');if(!button)return;
-    const action=button.dataset.nav;
-    if(action==='home'){parkyscoutNavSuppress=true;parkyscoutNavHistory=['home'];parkyscoutNavIndex=0;showPage('home');history.replaceState(null,'','#start');parkyscoutNavSuppress=false;renderParkyscoutNavigation();window.scrollTo(0,0);return;}
-    const target=action==='previous'?parkyscoutNavIndex-1:parkyscoutNavIndex+1;
-    if(target<0||target>=parkyscoutNavHistory.length)return;
-    parkyscoutNavIndex=target;parkyscoutNavSuppress=true;showPage(parkyscoutNavHistory[target]);parkyscoutNavSuppress=false;
-    history.replaceState(null,'','#'+parkyscoutNavHistory[target]);renderParkyscoutNavigation();
-   });
-  }
-  bar.querySelector('[data-nav="previous"]').hidden=parkyscoutNavIndex<=0;
-  bar.querySelector('[data-nav="next"]').hidden=parkyscoutNavIndex>=parkyscoutNavHistory.length-1;
- }
  function showPage(page){
   if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'&&!['home','performance'].includes(page)){alert('Als selectietrainer heb je alleen toegang tot Spelersmonitor Performance.');page='performance';}
   if(page==='admin'&&(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout')){alert('Beheer & Instellingen is uitsluitend toegankelijk voor de hoofdscout.');return;}
@@ -5653,9 +5625,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    alert('De Spelersmonitor is alleen toegankelijk voor de Hoofdscout, TC Selectie en toegewezen trainers.');
    return;
   }
-  if(!parkyscoutNavSuppress&&page!==current){parkyscoutNavHistory=parkyscoutNavHistory.slice(0,parkyscoutNavIndex+1);parkyscoutNavHistory.push(page);parkyscoutNavIndex=parkyscoutNavHistory.length-1;}
   saved[current]=read(); if(saved[page])write(saved[page]); if(typeof updateSeasonLabels==='function')updateSeasonLabels(); current=page;
-  requestAnimationFrame(renderParkyscoutNavigation);
   // Teambeoordelingen mogen uitsluitend vanuit Scoutformulieren worden ingevuld.
   const teamEntryPanel=document.getElementById('teamEntry');
   if(teamEntryPanel){
@@ -5711,7 +5681,6 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
- renderParkyscoutNavigation();
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
  nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
