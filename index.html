@@ -3388,7 +3388,7 @@ function returnFromDevelopmentDossier(){
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
     const modal=document.getElementById('tdmRunningModal');
     const items=[...(modal?.querySelectorAll('.tdm-modal-item[data-player-id]')||[])];
-    const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
+    const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
     const selected=items.find(item=>wanted.id&&String(item.dataset.playerId||'')===wanted.id&&(!wanted.season||String(item.dataset.season||'')===wanted.season))
      ||items.find(item=>normalize(item.dataset.playerName)===normalize(wanted.name)&&normalize(item.dataset.currentTeam)===normalize(wanted.team)&&(!wanted.season||String(item.dataset.season||'')===wanted.season));
     items.forEach(item=>{item.style.outline='';item.style.outlineOffset='';});
