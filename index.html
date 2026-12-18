@@ -2481,6 +2481,10 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
 .home-development-player-row strong{display:block;color:#12345e;font-size:14px}
 .home-development-player-row small{display:block;margin-top:3px;color:#718096;font-size:12px}
 .home-development-player-row em{font-style:normal;white-space:nowrap;border-radius:20px;padding:5px 8px;background:#e8f0fb;color:#1455a3;font-size:11px;font-weight:800}
+.home-development-player-row .home-stage-status{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:850;white-space:nowrap}
+.home-development-player-row .home-stage-status.is-active{background:#e2f5e9;color:#176b3a}
+.home-development-player-row .home-stage-status.is-none{background:#eef2f7;color:#52647c}
+.home-development-player-row .home-stage-status.is-unknown{background:#fff4d6;color:#805b00}
 .home-development-modal-list .empty{padding:18px;border-radius:12px;background:#fff;color:#64748b;text-align:center}
 .home-development-modal-card>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:#fff;border-top:1px solid #dce5f0;color:#64748b;font-size:12px}
 .home-development-modal-card>footer button{border:0;border-radius:10px;background:#c9233a;color:#fff;padding:11px 18px;font-weight:800;cursor:pointer}
@@ -2502,14 +2506,30 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
   const players=getIncluded(),count=$('homeDevelopmentPlayersCount');
   if(count)count.textContent=players.length+' opgenomen';
  }
- function openModal(){
+ async function openModal(){
   const modal=$('homeDevelopmentPlayersModal'),list=$('homeDevelopmentPlayersList');
   if(!modal||!list)return;
   const players=getIncluded(),season=$('period')?.value||'2026-2027';
   $('homeDevelopmentPlayersSubtitle').textContent='Seizoen '+season.replace('-','–')+' · '+players.length+' opgenomen';
   $('homeDevelopmentPlayersFooterCount').textContent=players.length+' spelers en keepers';
-  list.innerHTML=players.length?players.map(player=>'<article class="home-development-player-row" role="button" tabindex="0" data-player-id="'+escapeHtml(player.playerId)+'" data-player-name="'+escapeHtml(player.name)+'" data-player-team="'+escapeHtml(player.team)+'" data-player-season="'+escapeHtml(season)+'"><div><strong>'+escapeHtml(player.name)+'</strong><small>'+escapeHtml(player.team||'Team niet ingevuld')+'</small></div><em>'+escapeHtml(player.type)+'</em></article>').join(''):'<div class="empty">Er zijn nog geen spelers of keepers opgenomen in Ontwikkeling & Talentmonitor.</div>';
   modal.hidden=false;document.body.style.overflow='hidden';
+  if(!players.length){list.innerHTML='<div class="empty">Er zijn nog geen spelers of keepers opgenomen in Ontwikkeling & Talentmonitor.</div>';return;}
+  list.innerHTML=players.map(player=>'<article class="home-development-player-row" role="button" tabindex="0" data-player-id="'+escapeHtml(player.playerId)+'" data-player-name="'+escapeHtml(player.name)+'" data-player-team="'+escapeHtml(player.team)+'" data-player-season="'+escapeHtml(season)+'"><div><strong>'+escapeHtml(player.name)+'</strong><small>'+escapeHtml(player.team||'Team niet ingevuld')+'</small><span class="home-stage-status is-unknown">Stagegegevens laden…</span></div><em>'+escapeHtml(player.type)+'</em></article>').join('');
+  try{
+   const client=window.parkyscoutSupabase;if(!client)throw new Error('Databaseverbinding niet beschikbaar');
+   const ids=[...new Set(players.map(p=>p.playerId).filter(Boolean))];
+   const result=ids.length?await client.from('talent_development_trajectories').select('player_id,season,trajectory_type,status,closed_at').in('player_id',ids).eq('season',season).is('closed_at',null):{data:[],error:null};
+   if(result.error)throw result.error;
+   const active=new Set((result.data||[]).filter(r=>['Stage hoger team','BVO-traject'].includes(String(r.trajectory_type||''))&&['Loopt stage','Loopt nog stage','Stage verlengd'].includes(String(r.status||'').trim())).map(r=>String(r.player_id)));
+   list.querySelectorAll('.home-development-player-row').forEach(row=>{
+    const status=row.querySelector('.home-stage-status'),isActive=active.has(String(row.dataset.playerId||''));
+    status.className='home-stage-status '+(isActive?'is-active':'is-none');
+    status.textContent=isActive?'● Stage loopt':'○ Geen lopende stage';
+   });
+  }catch(error){
+   console.error('Stage-status in spelersoverzicht laden mislukt:',error);
+   list.querySelectorAll('.home-stage-status').forEach(status=>{status.className='home-stage-status is-unknown';status.textContent='Stage-status niet beschikbaar';});
+  }
  }
  function closeModal(){const modal=$('homeDevelopmentPlayersModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
  document.addEventListener('click',event=>{
