@@ -8347,19 +8347,24 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(!item){item=document.createElement('details');item.className='review-other-subitem';item.dataset.otherPart=id;const head=document.createElement('summary');head.textContent=label;const body=document.createElement('div');body.className='review-other-subcontent';item.append(head,body);content.append(item);}
    const body=item.querySelector('.review-other-subcontent');
    if(node.parentElement!==body)body.append(node);
-   if(id==='development-plan-points'&&!body.querySelector('.review-other-close')){
-    const close=document.createElement('button');
-    close.type='button';
-    close.className='review-other-close';
-    close.textContent='Onderdeel sluiten';
-    close.setAttribute('aria-label','Ontwikkelplan en ontwikkelpunten sluiten');
-    close.addEventListener('click',event=>{
-     event.preventDefault();
-     event.stopPropagation();
-     item.open=false;
-     item.querySelector('summary')?.scrollIntoView({behavior:'smooth',block:'nearest'});
-    });
-    body.append(close);
+   if(id==='development-plan-points'){
+    let close=body.querySelector('.review-other-close');
+    if(!close){
+     close=document.createElement('button');
+     close.type='button';
+     close.className='review-other-close';
+     close.textContent='Onderdeel sluiten';
+     close.setAttribute('aria-label','Ontwikkelplan en ontwikkelpunten sluiten');
+     close.addEventListener('click',event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      item.open=false;
+      item.querySelector('summary')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+     });
+    }
+    const pointsHelp=body.querySelector('#devPointsSection .dev-help');
+    if(pointsHelp&&close.previousElementSibling!==pointsHelp)pointsHelp.insertAdjacentElement('afterend',close);
+    else if(!pointsHelp&&!close.isConnected)body.append(close);
    }
   };
   const psCardPart=document.querySelector('#playerCard .reviews-pscard-accordion')||psCardSource;
