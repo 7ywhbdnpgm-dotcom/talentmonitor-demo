@@ -3016,7 +3016,11 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
 </div>
 <div class="quality-summary"><span>Gemiddelde totaalscore</span><strong id="selectedAverage">– / 4</strong><span>Score scout</span><strong id="selectedFinal">– / 4</strong><span>Advies hoofdscout</span><strong id="selectedHeadAdvice">Nog geen definitief advies</strong></div>
 </div>
-
+<section id="stageDecisionControl" hidden style="margin:14px 0 18px;padding:17px;border-radius:16px;background:linear-gradient(115deg,#0b2b5b,#174779);border-bottom:5px solid #c9233a;color:#fff;box-shadow:0 8px 20px rgba(11,43,91,.16)">
+ <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span aria-hidden="true" style="font-size:30px">◎</span><div style="min-width:0;flex:1"><strong style="display:block;font-size:17px;font-weight:900;letter-spacing:.02em">STAGEBESLISSING HOOFDSCOUT</strong><span style="display:block;margin-top:3px;color:#e5edf8;font-size:13px;line-height:1.4">Bepaal of deze speler in aanmerking komt voor een stage.</span></div></div>
+ <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><button type="button" id="stageDecisionYes" style="min-height:50px;border:2px solid #159447;border-radius:11px;background:#e8f7ed;color:#126b35;font-size:15px;font-weight:900">✓ &nbsp; Naar stage: JA</button><button type="button" id="stageDecisionNo" style="min-height:50px;border:2px solid #c9233a;border-radius:11px;background:#fff0f2;color:#b51e35;font-size:15px;font-weight:900">× &nbsp; Naar stage: NEE</button></div>
+ <p id="stageDecisionStatus" aria-live="polite" style="margin:11px 0 0;color:#e5edf8;font-size:12px;line-height:1.45">Nog geen stagebeslissing vastgelegd.</p>
+</section>
 <div id="developmentDossier" class="development-dossier" hidden>
  <button type="button" id="parkyscoutUnifiedBack" class="development-back-names" aria-label="Terug naar het vorige overzicht">← Terug naar overzicht</button>
  <div class="dev-dossier-head"><div><p class="dev-kicker">SV PARKHOUT · TALENTONTWIKKELING</p><h3 id="devPlayerName">Spelersontwikkeloverzicht</h3><p id="devPlayerMeta"></p></div><div class="dev-scout-advice"><small>Advies scout</small><strong id="devScoutAdvice">Nog geen advies</strong></div></div>
@@ -3585,6 +3589,43 @@ function addHeadScoutReportEditor(host,row,tableName,displayElement){
   document.body.appendChild(overlay);area.focus();
  });host.appendChild(button);
 }
+function syncStageDecisionControl(row){
+ const panel=document.getElementById('stageDecisionControl'),status=document.getElementById('stageDecisionStatus'),yes=document.getElementById('stageDecisionYes'),no=document.getElementById('stageDecisionNo');
+ if(!panel||!status||!yes||!no)return;
+ const d=row.dataset,canManage=document.body.dataset.authRole==='head_scout'&&document.body.dataset.authenticated==='true',isPlayer=['Speler','Keeper'].includes(d.type);
+ panel.hidden=!isPlayer;if(!isPlayer)return;
+ const client=window.parkyscoutSupabase,playerId=d.playerId||'';
+ panel.dataset.playerId=playerId;yes.disabled=no.disabled=true;yes.style.opacity=no.style.opacity='.58';
+ const paint=included=>{
+  if(panel.dataset.playerId!==playerId)return;
+  panel.dataset.included=included?'true':'false';
+  status.textContent=included?'✓ Deze speler staat op de kandidatenlijst ‘Spelers in aanmerking voor stage’.':'Deze speler is niet geselecteerd voor een stage.';
+  yes.style.opacity=included?'1':'.78';no.style.opacity=included?'.78':'1';
+  yes.style.boxShadow=included?'0 0 0 3px rgba(255,255,255,.25)':'none';no.style.boxShadow=included?'none':'0 0 0 3px rgba(255,255,255,.25)';
+  yes.disabled=no.disabled=!canManage||!playerId;
+ };
+ if(!playerId||!client||document.body.dataset.authenticated!=='true'){status.textContent='Geen gekoppeld spelersrecord of geen actieve databaseverbinding.';return;}
+ status.textContent='Stagebeslissing wordt opgehaald…';
+ client.from('talent_development_selection').select('included').eq('player_id',playerId).maybeSingle().then(({data,error})=>{
+  if(panel.dataset.playerId!==playerId)return;
+  if(error){console.error('Stagebeslissing ophalen mislukt:',error);status.textContent='Ophalen mislukt: '+error.message;return;}
+  paint(data?!!data.included:false);
+ }).catch(error=>{if(panel.dataset.playerId===playerId)status.textContent='Stagebeslissing kon niet worden opgehaald.';console.error(error);});
+ const save=async included=>{
+  if(!canManage||!playerId)return;
+  yes.disabled=no.disabled=true;status.textContent='Stagebeslissing wordt opgeslagen…';
+  try{
+   const auth=await client.auth.getUser();if(auth.error)throw auth.error;
+   const {error}=await client.from('talent_development_selection').upsert({player_id:playerId,included,updated_by:auth.data.user?.id||null,updated_at:new Date().toISOString()},{onConflict:'player_id'});
+   if(error)throw error;
+   if(panel.dataset.playerId!==playerId)return;
+   paint(included);
+   status.textContent=included?'✓ Speler toegevoegd aan ‘Spelers in aanmerking voor stage’.':'Speler verwijderd uit de kandidatenlijst. Bestaande trajecten blijven behouden.';
+   window.dispatchEvent(new CustomEvent('parkyscout:stage-candidate-changed',{detail:{playerId,included}}));
+  }catch(error){console.error('Stagebeslissing opslaan mislukt:',error);status.textContent='Niet opgeslagen: '+(error.message||'Controleer de verbinding en rechten.');yes.disabled=no.disabled=!canManage;}
+ };
+ yes.onclick=()=>save(true);no.onclick=()=>save(false);
+}
 function showDetail(row){
  if(!row || !row.dataset || !row.dataset.name) return;
  if(row.dataset.type==='Team'){
@@ -3740,6 +3781,7 @@ function showDetail(row){
    dossierColumn.style.display='block';
  }
  const d=row.dataset;
+ syncStageDecisionControl(row);
  const dev=document.getElementById('developmentDossier');
  if(dev){dev.hidden=document.body.dataset.activePage!=='development';
   const put=(id,value,fallback='Nog niet ingevuld')=>{const el=document.getElementById(id);if(el)el.textContent=value||fallback;};
@@ -8524,7 +8566,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const [t,r,selected]=await Promise.all([
    sb().from('teams').select('id,name,age_category,season').eq('active',true).order('name'),
    sb().from('talent_development_trajectories').select('*').order('updated_at',{ascending:false}),
-   sb().from('talent_development_assessment_selection').select('assessment_id').eq('included',true)
+   sb().from('talent_development_selection').select('player_id').eq('included',true)
   ]);
   if(t.error||r.error||selected.error){
    $('tdmRows').innerHTML='<tr><td colspan="6">Laden mislukt: '+esc(t.error?.message||r.error?.message||selected.error?.message)+'</td></tr>';
@@ -8541,16 +8583,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   records=records.map(x=>({...x,_evaluationRequest:evaluationByTrajectory.get(x.id)||null}));
   records.forEach(x=>{if(x._evaluationRequest?.status==='submitted')x.status='Evaluatie ontvangen';});
   await markExpiredStages(records);
-  const assessmentIds=(selected.data||[]).map(x=>x.assessment_id).filter(Boolean);
-  let approvedPlayerIds=[];
-  if(assessmentIds.length){
-   const approved=await sb().from('assessments').select('player_id').in('assessment_type',['player','keeper']).eq('season',season()).is('archived_at',null).in('id',assessmentIds);
-   if(approved.error){
-    $('tdmRows').innerHTML='<tr><td colspan="6">Talentlijst kon niet worden gecontroleerd: '+esc(approved.error.message)+'</td></tr>';
-    return;
-   }
-   approvedPlayerIds=(approved.data||[]).map(x=>x.player_id).filter(Boolean);
-  }
+  const approvedPlayerIds=(selected.data||[]).map(x=>x.player_id).filter(Boolean);
   // Bestaande trajectspelers blijven beschikbaar voor historie en bewerken.
   const allowedIds=[...new Set([...approvedPlayerIds,...records.map(x=>x.player_id).filter(Boolean)])];
   if(allowedIds.length){
