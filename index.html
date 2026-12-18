@@ -3379,6 +3379,22 @@ function returnFromDevelopmentDossier(){
    window.openParkyscoutRunningModal('filtered');
   }else if(page==='reviews'&&typeof window.openParkyscoutOverview==='function'){
    window.openParkyscoutOverview();
+   const saved=window.parkyscoutOverviewReturnState;
+   if(saved){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     const overlay=document.getElementById('parkyscout-full-overview-modal');
+     if(!overlay)return;
+     const search=overlay.querySelector('.parkyscout-overview-search');
+     const filters=overlay.querySelectorAll('select');
+     const age=filters[0],type=filters[1],team=filters[2];
+     if(search&&saved.search!==search.value){search.value=saved.search;search.dispatchEvent(new Event('input',{bubbles:true}));}
+     if(age&&saved.age){age.value=saved.age;age.dispatchEvent(new Event('change',{bubbles:true}));}
+     if(type&&saved.type){type.value=saved.type;type.dispatchEvent(new Event('change',{bubbles:true}));}
+     if(team&&saved.team){team.value=saved.team;team.dispatchEvent(new Event('change',{bubbles:true}));}
+     const scroller=overlay.querySelector('.parkyscout-overview-scroll');
+     if(scroller)scroller.scrollTop=saved.scrollTop||0;
+    }));
+   }
   }else{
    const target=page==='reviews'?tableWrap:document.querySelector('[data-home-page="'+page+'"]')||document.getElementById('talentDevelopmentMonitorPage');
    target?.scrollIntoView({behavior:'smooth',block:'start'});
@@ -6125,6 +6141,17 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const openSelectedOverviewRow=()=>{
    const original=parkyscoutOverviewSelected;
    if(!original)return;
+   // Bewaar de exacte Talentmonitor-lijstweergave voordat het overzicht sluit.
+   // Zo komt Terug weer bij dezelfde namen, filters en scrollpositie.
+   const overviewOverlay=document.getElementById('parkyscout-full-overview-modal');
+   const overviewScroller=overviewOverlay?.querySelector('.parkyscout-overview-scroll');
+   window.parkyscoutOverviewReturnState={
+    search:overviewOverlay?.querySelector('.parkyscout-overview-search')?.value||'',
+    age:overviewOverlay?.querySelector('.parkyscout-overview-age')?.value||'all',
+    type:overviewOverlay?.querySelector('.parkyscout-overview-type')?.value||'all',
+    team:overviewOverlay?.querySelector('.parkyscout-overview-team')?.value||'all',
+    scrollTop:overviewScroller?.scrollTop||0
+   };
    closeParkyscoutOverview(false,true);
    // Eerst de beoordelingspagina activeren. showPage('reviews') klapt de lijst
    // standaard in; daarom pas daarna de lijst- en dossierweergave herstellen.
