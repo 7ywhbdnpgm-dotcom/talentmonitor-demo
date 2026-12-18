@@ -4354,7 +4354,7 @@ const empty=document.getElementById('playerDetailEmpty');
  // PS Card altijd opnieuw opbouwen vanuit de actuele vijf indicatoren.
  // Zo blijft de kaart synchroon bij openen én na het aanpassen van scores.
  const psMapScore=value=>value<=2?60+(value-1)*20:value<=3?80+(value-2)*10:90+(value-3)*5;
- const currentPsValues=metricKeys.map(([,key])=>psMapScore(Number(d[key])||0));
+ const currentPsValues=['snelheid','techniek','tactisch','fysiek','mentaliteit'].map(key=>psMapScore(Number(d[key])||0));
  const currentPsAverage=Math.round(currentPsValues.reduce((sum,value)=>sum+value,0)/currentPsValues.length);
  setText('psAverage',currentPsAverage);
  setText('psStatus',currentPsAverage>=95?'TALENT++':currentPsAverage>=90?'TALENT':currentPsAverage>=85?'POTENTIEEL':currentPsAverage>=75?'OP NIVEAU':'ONDER NIVEAU');
@@ -4598,7 +4598,7 @@ const empty=document.getElementById('playerDetailEmpty');
    const metricNames=['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'];
    metricNames.forEach((name,i)=>{const val=values[i],score=document.getElementById('metric'+name),bar=document.getElementById('bar'+name);if(score)score.textContent=val.toFixed(1)+' / 4';if(bar)bar.style.width=(val/4*100)+'%';});
    const psCardMapScore=value=>value<=2?60+(value-1)*20:value<=3?80+(value-2)*10:90+(value-3)*5;
-   const psValues=values.map(psMapScore),psAvg=Math.round(psValues.reduce((a,b)=>a+b,0)/psValues.length);
+   const psValues=[values[2],values[1],values[0],values[3],values[4]].map(psMapScore),psAvg=Math.round(psValues.reduce((a,b)=>a+b,0)/psValues.length);
    setText('psAverage',psAvg);setText('psStatus',psAvg>=95?'TALENT++':psAvg>=90?'TALENT':psAvg>=85?'POTENTIEEL':psAvg>=75?'OP NIVEAU':'ONDER NIVEAU');
    setText('psStars','★'.repeat(psAvg>=90?4:psAvg>=81?3:psAvg>=71?2:psAvg>=60?1:0));
    ['Snelheid','Techniek','Tactisch','Fysiek','Mentaliteit'].forEach((name,i)=>{const score=document.getElementById('ps'+name),bar=document.getElementById('psBar'+name);if(score)score.textContent=Math.round(psValues[i]);if(bar)bar.style.width=psValues[i]+'%';});
@@ -4733,7 +4733,7 @@ const empty=document.getElementById('playerDetailEmpty');
  setText('pcFinal',String(d.average||'0').replace('.',','));
 
  const psCardMapScore=value=>value<=2?60+(value-1)*20:value<=3?80+(value-2)*10:90+(value-3)*5;
- const psValues=keys.map(key=>psCardMapScore(Math.max(1,Math.min(4,Number(d[key])||1))));
+ const psValues=['snelheid','techniek','tactisch','fysiek','mentaliteit'].map(key=>psCardMapScore(Math.max(1,Math.min(4,Number(d[key])||1))));
  const psAvg=Math.round(psValues.reduce((sum,value)=>sum+value,0)/psValues.length);
  const psStatus=psAvg>=95?'TALENT++':psAvg>=90?'TALENT':psAvg>=85?'POTENTIEEL':psAvg>=75?'OP NIVEAU':'ONDER NIVEAU';
  setText('psAverage',psAvg);
@@ -11334,6 +11334,16 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 #allPlayersDetail .ap-player-pscard .pscard-art{width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0 auto!important}
 #allPlayersDetail .ap-player-pscard .pscard-emblem img{max-width:100%;height:auto}
 @media(max-width:650px){#allPlayersDetail .ap-player-pscard{max-width:100%}#allPlayersDetail .ap-player-pscard .pc-shield-column{padding:10px!important}}
+</style>
+
+<style id="reviews-player-pscard-match-talentmonitor">
+/* De PS Card in het spelersdossier gebruikt exact dezelfde compacte, brede kaartpresentatie als de Talentmonitor. */
+body[data-active-page="reviews"] #playerCard .pc-top{display:block!important;grid-template-columns:1fr!important}
+body[data-active-page="reviews"] #playerCard .pc-shield-column{display:flex!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:14px!important;border:0!important;border-radius:16px!important;background:#071a36!important}
+body[data-active-page="reviews"] #playerCard .pscard-art{width:100%!important;max-width:560px!important;box-sizing:border-box!important;margin:0 auto!important}
+body[data-active-page="reviews"] #playerCard .pscard-inner{width:100%;box-sizing:border-box}
+body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;height:auto}
+@media(max-width:650px){body[data-active-page="reviews"] #playerCard .pc-shield-column{padding:10px!important}body[data-active-page="reviews"] #playerCard .pscard-art{max-width:100%!important}}
 </style>
 
 </body></html>
