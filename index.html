@@ -4031,11 +4031,17 @@ function showDetail(row){
    const dateSortValue=x=>String(x.dataset.visitDate||x.dataset.createdAt||'');
    relatedAssessments.sort((a,b)=>dateSortValue(a).localeCompare(dateSortValue(b))||String(a.dataset.createdAt||'').localeCompare(String(b.dataset.createdAt||'')));
    const latestAssessment=relatedAssessments[relatedAssessments.length-1]||row;
-   const aggregateAverage=meanOf(relatedAssessments.map(x=>x.dataset.average));
+   // Scout is één beoordelaarsgroep: neem het gemiddelde van de oorspronkelijke
+   // scoutformulieren, niet het gemiddelde van de al gecombineerde scores.
+   const scoutMetricKey=key=>'scout'+key.charAt(0).toUpperCase()+key.slice(1);
+   const aggregateScoutAverage=meanOf(relatedAssessments.map(x=>x.dataset.scoutAverage||x.dataset.scoutScore));
+   const latestTrainerScore=assessmentNumber(latestAssessment.dataset.trainerScore);
+   const latestHeadScoutScore=assessmentNumber(latestAssessment.dataset.headScoutScore||latestAssessment.dataset.headScoutAverage);
+   const aggregateAverage=meanOf([aggregateScoutAverage,latestTrainerScore,latestHeadScoutScore]);
    const metricDefinitions=d.type==='Keeper'
     ?[['Positiespel','positioning'],['Vangen','handling'],['Reflexen','reflexes'],['1-op-1','oneOnOne'],['Distributie','distribution']]
     :[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
-   const aggregateMetrics=metricDefinitions.map(([label,key])=>({label,value:meanOf(relatedAssessments.map(x=>x.dataset[key]))}));
+   const aggregateMetrics=metricDefinitions.map(([label,key])=>({label,value:meanOf(relatedAssessments.map(x=>x.dataset[scoutMetricKey(key)]??x.dataset[key]))}));
    const latestDate=latestAssessment.dataset.visitDate?new Date(latestAssessment.dataset.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
    const previousAssessment=relatedAssessments.length>1?relatedAssessments[relatedAssessments.length-2]:null;
    const comparisonDate=x=>x?.dataset.visitDate?new Date(x.dataset.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
