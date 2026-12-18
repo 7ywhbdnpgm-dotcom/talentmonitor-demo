@@ -11273,10 +11273,13 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
   const summary=accordion.querySelector(':scope > summary');if(!summary)return;
   if(!summary.querySelector('.pscard-collapse-title'))summary.innerHTML='<img class="pscard-collapse-logo" alt=""><span class="pscard-collapse-title">PS CARD</span><span class="pscard-collapse-status"><strong class="pscard-collapse-average"></strong><b class="pscard-collapse-talent"></b></span><span class="pscard-collapse-stars"></span><span class="pscard-collapse-chevron" aria-hidden="true">⌄</span>';
   const img=source.querySelector('.ps-card-logo img'),summaryImg=summary.querySelector('.pscard-collapse-logo');
-  if(img&&summaryImg&&img.src)summaryImg.src=img.src;
-  summary.querySelector('.pscard-collapse-average').textContent='Gem. '+(source.querySelector('#psAverage')?.textContent?.trim()||'—');
-  summary.querySelector('.pscard-collapse-talent').textContent=source.querySelector('#psStatus')?.textContent?.trim()||'';
-  summary.querySelector('.pscard-collapse-stars').textContent=source.querySelector('#psStars')?.textContent?.trim()||'';
+  if(img&&summaryImg&&img.src&&summaryImg.src!==img.src)summaryImg.src=img.src;
+  const values=[
+   [summary.querySelector('.pscard-collapse-average'),'Gem. '+(source.querySelector('#psAverage')?.textContent?.trim()||'—')],
+   [summary.querySelector('.pscard-collapse-talent'),source.querySelector('#psStatus')?.textContent?.trim()||''],
+   [summary.querySelector('.pscard-collapse-stars'),source.querySelector('#psStars')?.textContent?.trim()||'']
+  ];
+  values.forEach(([node,value])=>{if(node&&node.textContent!==value)node.textContent=value;});
  }
  const list=document.getElementById('devAccordionList');
  if(list)new MutationObserver(sync).observe(list,{childList:true,subtree:true});
