@@ -2322,6 +2322,18 @@ body[data-auth-role="head_scout"] #performancePage #performanceAdmin>summary>b{d
 body[data-auth-role="head_scout"] #performancePage #performanceAdmin[open]>summary>b{transform:rotate(45deg)}
 body[data-auth-role="head_scout"] #performancePage #performanceAdmin .performance-admin-content{padding:14px}
 body[data-auth-role="head_scout"] #performancePage #performanceAdmin .performance-admin-content>p{margin:0 0 12px;color:#718096;font-size:13px;line-height:1.45}
+</style><style id="headscout-hide-search-position">
+/* Hoofdscout: verberg blauwe filterbalk, zoekveld en positiefilter; behoud Speler toevoegen. */
+body[data-auth-role="head_scout"] #performancePage .performance-filter-toggle-row{display:none!important}
+body[data-auth-role="head_scout"] #performancePage #performanceFilters[hidden]{display:grid!important}
+body[data-auth-role="head_scout"] #performancePage #performanceFilters>label{display:none!important}
+body[data-auth-role="head_scout"] #performancePage #performanceFilters{
+ grid-template-columns:minmax(0,1fr)!important;
+ margin:10px 0 14px;padding:0;border:0;background:transparent;box-shadow:none;
+}
+body[data-auth-role="head_scout"] #performancePage #performanceFilters #performanceAddPlayer{
+ grid-column:1/-1;width:100%;min-height:44px;
+}
 </style></head>
 <body>
 
