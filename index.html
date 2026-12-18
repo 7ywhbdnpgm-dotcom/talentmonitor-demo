@@ -9597,8 +9597,12 @@ body[data-active-page="development"] #playerCard{display:none!important}
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const ageOf=t=>{const n=parseInt(String(t||'').replace(/\D/g,''),10);return !n?'':n<=12?'Onderbouw':n<=15?'Middenbouw':'Bovenbouw'};
  const teamName=id=>state.teams.find(t=>t.id===id)?.name||'—';
- const statusOf=a=>{const v=String(a?.talent_status||a?.scores?.talent_status||'').trim();const n=v.toLocaleUpperCase('nl-NL');return n==='POTENTIE'?'POTENTIEEL':n==='OP NIVEAU'?'OP NIVEAU':n==='ONDER NIVEAU'?'ONDER NIVEAU':n;};
- const scoreOf=a=>{const x=a?.scores||{};const v=Number(x.average??a?.average);return Number.isFinite(v)?v:null};
+ const psValue=value=>{const n=Number(value)||0;return n<=0?null:n<=2?60+(n-1)*20:n<=3?80+(n-2)*10:90+(n-3)*5;};
+ const psScoresOf=a=>{const x=a?.scores||{};return {snelheid:psValue(x.snelheid),techniek:psValue(x.techniek),tactisch:psValue(x.tactisch),fysiek:psValue(x.fysiek),mentaliteit:psValue(x.mentaliteit)};};
+ const psAverageOf=a=>{const vals=Object.values(psScoresOf(a)).filter(v=>v!==null);return vals.length===5?Math.round(vals.reduce((sum,v)=>sum+v,0)/5):null;};
+ const statusFromPs=score=>score===null?'Nog niet beoordeeld':score>=95?'TALENT++':score>=90?'TALENT':score>=85?'POTENTIEEL':score>=75?'OP NIVEAU':'ONDER NIVEAU';
+ const statusOf=a=>statusFromPs(psAverageOf(a));
+ const scoreOf=a=>psAverageOf(a);
  const newest=(list)=>[...list].sort((a,b)=>String(b.created_at||b.visit_date||'').localeCompare(String(a.created_at||a.visit_date||'')))[0]||null;
  function aggregate(){
   const byKey=new Map();
@@ -9645,12 +9649,28 @@ body[data-active-page="development"] #playerCard{display:none!important}
    return '<button type="button" class="all-players-mobile-card" data-ap-index="'+i+'" style="display:block;width:100%;text-align:left"><div class="apm-top"><span class="apm-name">'+esc(p.full_name)+'</span><span class="ap-score">PS '+(p.score===null?'—':p.score.toLocaleString('nl-NL'))+'</span></div><div class="apm-meta">'+esc(teamName(p.teamId))+' · '+esc(p.position||'Positie onbekend')+'</div><div class="apm-tags"><span>'+esc(status)+'</span><span>'+p.assessmentCount+' beoordelingen</span><span>'+p.trajectoryCount+' trajecten</span>'+(p.performanceCount?'<span>'+p.performanceCount+' performance</span>':'')+'</div></button>';
   }).join('')||'<p class="player-detail-empty">Geen spelers gevonden voor deze selectie.</p>';
  }
+ function buildOverviewPsCard(p){
+  const source=document.querySelector('#playerCard .pc-shield-column');
+  if(!source)return '<p class="ap-mini">PS Card-sjabloon niet beschikbaar.</p>';
+  const card=source.cloneNode(true),scores=psScoresOf(p.assessment),average=psAverageOf(p.assessment),status=statusFromPs(average);
+  const put=(id,value)=>{const el=card.querySelector('#'+id);if(el)el.textContent=String(value??'—');};
+  put('psAverage',average===null?'—':average);put('psStatus',status);
+  put('psStars',average===null?'':'★'.repeat(average>=90?4:average>=81?3:average>=71?2:average>=60?1:0));
+  put('psPlayerName',p.full_name);put('psPlayerTeam',teamName(p.teamId));put('psPlayerPosition',p.position||'Nog invullen');
+  [['Snelheid','snelheid'],['Techniek','techniek'],['Tactisch','tactisch'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']].forEach(([label,key])=>{
+   const value=scores[key],shown=value===null?'—':value;put('ps'+label,shown);
+   const bar=card.querySelector('#psBar'+label);if(bar)bar.style.width=(value===null?0:value)+'%';
+  });
+  card.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  const wrap=document.createElement('div');wrap.className='ap-player-pscard';wrap.append(card);return wrap.outerHTML;
+ }
  function openDetail(index){
   const p=state.filtered[index];if(!p)return;
   const status=p.status||'Nog niet beoordeeld';
   const trs=p.trajectories.map(t=>'<div><small>'+esc(t.trajectory_type||'Traject')+'</small><b>'+esc(t.status||'Status onbekend')+'</b></div>').join('');
+  const psCard=buildOverviewPsCard(p);
   $('allPlayersDetail').hidden=false;
-  $('allPlayersDetail').innerHTML='<h3>'+esc(p.full_name)+' · Spelersdossier</h3><div class="ap-detail-grid"><div><small>Team</small><b>'+esc(teamName(p.teamId))+'</b></div><div><small>Positie</small><b>'+esc(p.position||'—')+'</b></div><div><small>Seizoen</small><b>'+esc(p.season||'—')+'</b></div><div><small>PS Card gemiddelde</small><b>'+(p.score===null?'—':p.score.toLocaleString('nl-NL'))+'</b></div><div><small>Talentstatus</small><b>'+esc(status)+'</b></div><div><small>Aantal beoordelingen</small><b>'+p.assessmentCount+'</b></div><div><small>Performance beoordelingen</small><b>'+p.performanceCount+'</b></div><div><small>Trajecten / stages</small><b>'+p.trajectoryCount+'</b></div></div><h3 style="margin-top:15px">Gekoppelde trajecten</h3>'+(trs||'<p class="ap-mini">Geen trajecten gekoppeld.</p>')+'<p class="ap-mini" style="margin-top:12px">Dit dossier toont gegevens die via hetzelfde spelersrecord zijn gekoppeld. Historische spelersrecords met dezelfde naam en positie zijn samengevoegd voor dit overzicht.</p>';
+  $('allPlayersDetail').innerHTML='<h3>'+esc(p.full_name)+' · Spelersdossier</h3><div class="ap-detail-grid"><div><small>Team</small><b>'+esc(teamName(p.teamId))+'</b></div><div><small>Positie</small><b>'+esc(p.position||'—')+'</b></div><div><small>Seizoen</small><b>'+esc(p.season||'—')+'</b></div><div><small>PS Card gemiddelde</small><b>'+(p.score===null?'—':p.score.toLocaleString('nl-NL'))+'</b></div><div><small>Talentstatus</small><b>'+esc(status)+'</b></div><div><small>Aantal beoordelingen</small><b>'+p.assessmentCount+'</b></div><div><small>Performance beoordelingen</small><b>'+p.performanceCount+'</b></div><div><small>Trajecten / stages</small><b>'+p.trajectoryCount+'</b></div></div><h3 class="ap-pscard-heading">PS Card · individuele score</h3>'+psCard+'<h3 style="margin-top:15px">Gekoppelde trajecten</h3>'+(trs||'<p class="ap-mini">Geen trajecten gekoppeld.</p>')+'<p class="ap-mini" style="margin-top:12px">Dit dossier toont gegevens die via hetzelfde spelersrecord zijn gekoppeld. Historische spelersrecords met dezelfde naam en positie zijn samengevoegd voor dit overzicht.</p>';
   $('allPlayersDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
  }
  async function load(){
@@ -11306,6 +11326,15 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
  sync();
 })();
 </script>
+
+<style id="all-players-same-pscard-style">
+#allPlayersDetail .ap-pscard-heading{margin:20px 0 10px;color:#153b69;font-size:20px;font-weight:900}
+#allPlayersDetail .ap-player-pscard{width:100%;max-width:560px;margin:0 auto 20px;box-sizing:border-box}
+#allPlayersDetail .ap-player-pscard .pc-shield-column{display:flex!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:14px!important;border-radius:16px!important;background:#071a36!important}
+#allPlayersDetail .ap-player-pscard .pscard-art{width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0 auto!important}
+#allPlayersDetail .ap-player-pscard .pscard-emblem img{max-width:100%;height:auto}
+@media(max-width:650px){#allPlayersDetail .ap-player-pscard{max-width:100%}#allPlayersDetail .ap-player-pscard .pc-shield-column{padding:10px!important}}
+</style>
 
 </body></html>
 
