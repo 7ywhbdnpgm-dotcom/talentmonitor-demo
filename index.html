@@ -4237,8 +4237,8 @@ function showDetail(row){
      });
    }
    const selection=document.getElementById('talentMonitorSelection');
-   const overviewInfo=overview.querySelector('.ao-info');
-   if(selection){if(overviewInfo)overviewInfo.before(selection);else overview.append(selection);}
+   const nextStepsPosition=overview.querySelector('.pc-next');
+   if(selection){if(nextStepsPosition)nextStepsPosition.before(selection);else overview.append(selection);}
    // In de blauwe Talentmonitor hoort het complete bestaande beoordelingsblok direct in het ontwikkelingsdossier.
    if(document.body.dataset.activePage==='development'&&dev){
     const scoreMount=document.getElementById('devScoreMount');
