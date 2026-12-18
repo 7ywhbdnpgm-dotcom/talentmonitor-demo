@@ -4035,7 +4035,9 @@ function showDetail(row){
    // Bewaar de ene centrale stagebeslissing voordat het overzicht opnieuw wordt opgebouwd.
    // Anders wist overview.innerHTML de knop bij het openen van de volgende speler.
    const stageDecisionPanel=document.getElementById('stageDecisionControl');
+   const inclusionPanelToPreserve=document.getElementById('talentMonitorSelection');
    if(playerCardBottom){
+    if(inclusionPanelToPreserve&&overview.contains(inclusionPanelToPreserve))playerCardBottom.appendChild(inclusionPanelToPreserve);
     ['.pc-overview-five','.pc-next','.pc-head-advice','.pc-report'].forEach(selector=>{
      const movedTile=overview.querySelector(selector);
      if(movedTile)playerCardBottom.appendChild(movedTile);
