@@ -2234,7 +2234,83 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
  border-left:0!important;
  box-shadow:none!important;
 }
-</style></head>
+</style><style id="headscout-performance-visual-refresh">
+/* Hoofdscout: dezelfde rustige Parkhout-vormgeving als de trainer, met alle beheerfuncties behouden. */
+body[data-auth-role="head_scout"] #performancePage .performance-workspace,
+body[data-auth-role="head_scout"] #performancePage .performance-overviews{
+ border:1px solid #d9e3ef;border-radius:20px;background:#fff;
+ box-shadow:0 5px 18px rgba(23,54,95,.07);
+}
+body[data-auth-role="head_scout"] #performancePage .performance-section-heading{
+ margin:0 0 15px;padding:0 0 13px;border-bottom:1px solid #e3eaf2;
+}
+body[data-auth-role="head_scout"] #performancePage .performance-section-heading small{
+ color:#c9233a;font-size:10px;font-weight:900;letter-spacing:.14em;
+}
+body[data-auth-role="head_scout"] #performancePage .performance-section-heading h3{
+ color:#173b68;font-size:21px;font-weight:850;
+}
+body[data-auth-role="head_scout"] #performancePage .performance-shared-team{
+ margin:0 0 14px;padding:15px;border:1px solid #d6e1ef;border-radius:15px;background:#f3f7fc;
+}
+body[data-auth-role="head_scout"] #performancePage .performance-shared-team label{
+ display:block;margin-bottom:9px;color:#647790;font-size:12px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;
+}
+body[data-auth-role="head_scout"] #performancePage .performance-shared-team select{
+ width:100%;min-height:48px;padding:10px 13px;border:1px solid #d6e1ef;border-radius:12px;background:#fff;color:#173b68;font-size:17px;font-weight:850;
+}
+body[data-auth-role="head_scout"] #performancePage .performance-shared-team small{
+ display:block;margin-top:8px;color:#718096;font-size:12px;line-height:1.45;
+}
+body[data-auth-role="head_scout"] #performancePage #trainerPerformanceInfo{
+ display:block;margin:0 0 14px;overflow:hidden;border:1px solid #0b2b5b;border-radius:15px;background:#0b2b5b;box-shadow:0 5px 15px rgba(8,38,83,.12);
+}
+body[data-auth-role="head_scout"] #performancePage #trainerPerformanceInfo .trainer-info-trigger{
+ width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;border:0;border-radius:15px;background:#0b2b5b;color:#fff;text-align:left;cursor:pointer;
+}
+body[data-auth-role="head_scout"] #performancePage #trainerPerformanceInfo .trainer-info-trigger .trainer-performance-info-icon{
+ display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:2px solid #fff;border-radius:50%;color:#fff;font-size:19px;font-weight:900;
+}
+body[data-auth-role="head_scout"] #performancePage #trainerPerformanceInfo .trainer-info-trigger>span:nth-child(2){display:grid;gap:3px;flex:1}
+body[data-auth-role="head_scout"] #performancePage #trainerPerformanceInfo .trainer-info-trigger strong,
+body[data-auth-role="head_scout"] #performancePage #trainerPerformanceInfo .trainer-info-trigger small,
+body[data-auth-role="head_scout"] #performancePage #trainerPerformanceInfo .trainer-info-trigger>b{color:#fff}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin{
+ margin:0 0 14px;padding:15px;border:1px solid #d6e1ef;border-radius:15px;background:#f3f7fc;box-shadow:none;
+}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin h3{margin:0 0 7px;color:#173b68;font-size:18px;font-weight:850}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin p{margin:0 0 12px;color:#718096;font-size:13px;line-height:1.45}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin .performance-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin .performance-toolbar label{display:grid;gap:6px;color:#647790;font-size:11px;font-weight:850;text-transform:uppercase}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin select{width:100%;min-height:46px;padding:10px 12px;border:1px solid #d6e1ef;border-radius:11px;background:#fff;color:#173b68;font-size:15px;font-weight:750}
+body[data-auth-role="head_scout"] #performancePage #performanceAdmin button{
+ width:100%;min-height:46px;border:0;border-radius:11px;background:#c9233a;color:#fff;font-weight:850;
+}
+body[data-auth-role="head_scout"] #performancePage .performance-list-section{
+ margin:12px 0;border:1px solid #d6e1ef;border-radius:15px;background:#f3f7fc;overflow:hidden;
+}
+body[data-auth-role="head_scout"] #performancePage .performance-list-section>summary{
+ position:relative;display:flex;align-items:center;gap:12px;padding:15px 16px 15px 18px;background:#f3f7fc;cursor:pointer;
+ border:0!important;box-shadow:none!important;
+ background-image:linear-gradient(#164779,#164779),linear-gradient(#c9233a,#c9233a)!important;
+ background-size:100% 2px,2px 2px!important;background-position:top left,bottom left!important;background-repeat:no-repeat!important;
+}
+body[data-auth-role="head_scout"] #performancePage .performance-list-section>summary>span{flex:1;min-width:0}
+body[data-auth-role="head_scout"] #performancePage .performance-list-section>summary strong{color:#173b68;font-size:17px;font-weight:850}
+body[data-auth-role="head_scout"] #performancePage .performance-list-section>summary small{color:#718096;font-size:12px}
+body[data-auth-role="head_scout"] #performancePage .performance-list-section>summary>b{min-width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#173b68;color:#fff;font-size:15px}
+body[data-auth-role="head_scout"] #performancePage .performance-list-section>summary:after{
+ content:"";display:block;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background-color:#eaf0f8;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23164779' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 11V8a2 2 0 0 0-4 0v3'/%3E%3Cpath d='M14 10V6a2 2 0 0 0-4 0v5'/%3E%3Cpath d='M10 10.5V8a2 2 0 0 0-4 0v9'/%3E%3Cpath d='M6 16v-2a2 2 0 0 0-4 0v3c0 3 2 5 5 5h6c3 0 5-2 5-5v-6a2 2 0 0 0-4 0'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:center;background-size:23px 23px;
+}
+@media(max-width:680px){
+ body[data-auth-role="head_scout"] #performancePage .performance-workspace,
+ body[data-auth-role="head_scout"] #performancePage .performance-overviews{padding:14px}
+ body[data-auth-role="head_scout"] #performancePage #performanceAdmin{padding:13px}
+}
+</style>
+</head>
 <body>
 
 <div id="parkyscoutAuthGate">
