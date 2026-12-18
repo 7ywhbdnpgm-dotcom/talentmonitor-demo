@@ -5756,7 +5756,9 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
    p_position:String(f.get('position')||''),
    p_visit_date:visitDate,
    p_season:season,
-   p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final,follow:String(f.get('follow')||''),bio:bioValue,biological_development:bioValue,assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling')},
+   p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final,
+    scout_original:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:Number(avg.toFixed(2))},
+    follow:String(f.get('follow')||''),bio:bioValue,biological_development:bioValue,assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling')},
    p_weapons:selectedWeapons,
    p_scout_advice:selectedAdvice,
    p_head_scout_advice:[],
@@ -7976,8 +7978,10 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     const weapons=Array.isArray(record.weapons)?record.weapons:[];
     const advice=Array.isArray(record.scout_advice)?record.scout_advice:[];
     const headAdvice=restoreLegacyHeadAdvice(record);
-    const scoutVals=['tactisch','techniek','snelheid','fysiek','mentaliteit'].map(k=>Number(scores[k])||0);
-    const scoutAverage=Number.isFinite(Number(scores.average))?Number(scores.average):scoutVals.reduce((a,b)=>a+b,0)/5;
+    const scoutSource=scores.scout_original&&typeof scores.scout_original==='object'?scores.scout_original:scores;
+    const scoutVals=['tactisch','techniek','snelheid','fysiek','mentaliteit'].map(k=>Number(scoutSource[k])||0);
+    const storedScoutAverage=scoutSource.average;
+    const scoutAverage=storedScoutAverage!==null&&storedScoutAverage!==undefined&&storedScoutAverage!==''&&Number.isFinite(Number(storedScoutAverage))?Number(storedScoutAverage):scoutVals.reduce((a,b)=>a+b,0)/5;
     const headScores=scores.head_scout_scores&&typeof scores.head_scout_scores==='object'&&['tactisch','techniek','snelheid','fysiek','mentaliteit'].some(k=>scores.head_scout_scores[k]!==undefined&&scores.head_scout_scores[k]!==null)?scores.head_scout_scores:null;
     const vals=headScores?['tactisch','techniek','snelheid','fysiek','mentaliteit'].map(k=>Number(headScores[k])||0):scoutVals;
     const headAverage=headScores&&Number.isFinite(Number(scores.head_scout_average))?Number(scores.head_scout_average):NaN;
