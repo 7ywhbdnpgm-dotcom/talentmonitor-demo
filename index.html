@@ -11657,6 +11657,36 @@ Namens de Hoofdscout van SV Parkhout.';
 })();
 </script>
 
+
+<style id="parkyscout-tc-approval-restricted-view">
+body[data-auth-role="tc_breedte"] .home-tile:not(.home-stagemonitor-tile),
+body[data-auth-role="tc_selection"] .home-tile:not(.home-stagemonitor-tile){display:none!important}
+body[data-auth-role="tc_breedte"] #mainNav,
+body[data-auth-role="tc_selection"] #mainNav,
+body[data-auth-role="tc_breedte"] nav,
+body[data-auth-role="tc_selection"] nav{display:none!important}
+body[data-auth-role="tc_breedte"] #talentDevelopmentMonitorPage>.tdm-hero,
+body[data-auth-role="tc_selection"] #talentDevelopmentMonitorPage>.tdm-hero,
+body[data-auth-role="tc_breedte"] #talentDevelopmentMonitorPage>.tdm-tiles,
+body[data-auth-role="tc_selection"] #talentDevelopmentMonitorPage>.tdm-tiles,
+body[data-auth-role="tc_breedte"] #talentDevelopmentMonitorPage>.tdm-total,
+body[data-auth-role="tc_selection"] #talentDevelopmentMonitorPage>.tdm-total,
+body[data-auth-role="tc_breedte"] #talentDevelopmentMonitorPage>.tdm-editor,
+body[data-auth-role="tc_selection"] #talentDevelopmentMonitorPage>.tdm-editor,
+body[data-auth-role="tc_breedte"] #talentDevelopmentMonitorPage>#tdmOpenPlayers,
+body[data-auth-role="tc_selection"] #talentDevelopmentMonitorPage>#tdmOpenPlayers,
+body[data-auth-role="tc_breedte"] #talentDevelopmentMonitorPage>.tdm-stage-archive,
+body[data-auth-role="tc_selection"] #talentDevelopmentMonitorPage>.tdm-stage-archive,
+body[data-auth-role="tc_breedte"] #talentDevelopmentMonitorPage>.tdm-modal,
+body[data-auth-role="tc_selection"] #talentDevelopmentMonitorPage>.tdm-modal,
+body[data-auth-role="tc_breedte"] #talentDevelopmentMonitorPage>.tdm-edit-modal,
+body[data-auth-role="tc_selection"] #talentDevelopmentMonitorPage>.tdm-edit-modal,
+body[data-auth-role="tc_breedte"] #talentDevelopmentMonitorPage>.tdm-notifications,
+body[data-auth-role="tc_selection"] #talentDevelopmentMonitorPage>.tdm-notifications{display:none!important}
+body[data-auth-role="tc_breedte"] #tcStageAdvicePanel,
+body[data-auth-role="tc_selection"] #tcStageAdvicePanel{display:block!important}
+</style>
+
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
