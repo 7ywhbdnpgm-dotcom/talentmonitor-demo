@@ -9003,7 +9003,10 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   // nog op Totaaloverzicht staat; in dat geval moet Terug naar de talentnamen gaan.
   const runningList=document.getElementById('tdmRunningModal');
   const cameFromTalentNames=!!(runningList&&!runningList.hidden);
-  const returnPage=document.body.dataset.activePage||'home';
+  // Deze spelerslijst hoort functioneel bij de tegel Talentmonitor.
+  // De onderliggende pagina kan door eerdere navigatie een andere waarde hebben;
+  // de zichtbare lijst is daarom leidend voor de dossiercontext.
+  const returnPage=cameFromTalentNames?'development':(document.body.dataset.activePage||'home');
   const returnModal=cameFromTalentNames?'redTrajectories':returnPage==='home'?'homeDevelopmentPlayers':returnPage==='development'?'redTrajectories':'';
   window.parkyscoutDossierReturn={
    page:returnPage,modal:returnModal,fromTalentNames:cameFromTalentNames,
@@ -9018,7 +9021,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    }
   };
   closeRunningModal();
-  // Open het dossier binnen de tegel waaruit de speler is geselecteerd.
+  // Een selectie uit 'Spelers in overzicht' hoort altijd bij de Talentmonitor-tegel.
+  // Activeer die pagina vóór showDetail zodat het dossier niet onder Totaaloverzicht belandt.
   if(typeof window.showParkyscoutPage==='function'&&document.body.dataset.activePage!==returnPage)window.showParkyscoutPage(returnPage);
   const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
   const rows=[...document.querySelectorAll('#rows tr[data-name]')].filter(row=>['Speler','Keeper'].includes(row.dataset.type));
