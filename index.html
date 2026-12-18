@@ -6145,11 +6145,12 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    // Zo komt Terug weer bij dezelfde namen, filters en scrollpositie.
    const overviewOverlay=document.getElementById('parkyscout-full-overview-modal');
    const overviewScroller=overviewOverlay?.querySelector('.parkyscout-overview-scroll');
+   const overviewFilters=overviewOverlay?.querySelectorAll('select');
    window.parkyscoutOverviewReturnState={
     search:overviewOverlay?.querySelector('.parkyscout-overview-search')?.value||'',
-    age:overviewOverlay?.querySelector('.parkyscout-overview-age')?.value||'all',
-    type:overviewOverlay?.querySelector('.parkyscout-overview-type')?.value||'all',
-    team:overviewOverlay?.querySelector('.parkyscout-overview-team')?.value||'all',
+    age:overviewFilters?.[0]?.value||'all',
+    type:overviewFilters?.[1]?.value||'all',
+    team:overviewFilters?.[2]?.value||'all',
     scrollTop:overviewScroller?.scrollTop||0
    };
    closeParkyscoutOverview(false,true);
