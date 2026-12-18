@@ -2998,7 +2998,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
    <label>Scout<select name="scout" class="scout-directory-select" required><option value="">Scouts laden…</option></select></label>
   </div>
   <h4>Beoordeling per kwaliteit (1–4)</h4><div class="score-legend"><span class="score-key score-key-4">4 · Uitstekend</span><span class="score-key score-key-3">3 · Zeer goed</span><span class="score-key score-key-2">2 · Op niveau</span><span class="score-key score-key-1">1 · Onder niveau</span></div><div class="entry-grid scores-entry player-score-sliders">
-<div class="player-score-control" data-score-key="tactisch"><div class="player-score-top"><strong>Tactisch</strong><output for="player-score-tactisch">2,0 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Tactisch verlagen">−</button><input id="player-score-tactisch" name="tactisch" type="range" min="1" max="4" step="0.1" value="2" required aria-label="Tactisch score"><button type="button" class="player-score-plus" aria-label="Tactisch verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
+<div class="player-score-control" data-score-key="tactisch"><div class="player-score-top"><strong>Tactisch</strong><output for="player-score-tactisch">2,0 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Tactisch verlagen">−</button><input id="player-score-tactisch" name="tactisch" type="range" min="1" max="4" step="0.1" value="2" required aria-label="Tactisch score"><button type="button" class="player-score-plus" aria-label="Tactisch verhogen">+</button></div><div class="player-score-levels"><span>Onder niveau</span><span>Op niveau</span><span>Potentie</span><span>Talent</span></div><div class="player-score-zone">Op niveau</div></div>
 <div class="player-score-control" data-score-key="techniek"><div class="player-score-top"><strong>Techniek</strong><output for="player-score-techniek">2,0 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Techniek verlagen">−</button><input id="player-score-techniek" name="techniek" type="range" min="1" max="4" step="0.1" value="2" required aria-label="Techniek score"><button type="button" class="player-score-plus" aria-label="Techniek verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
 <div class="player-score-control" data-score-key="snelheid"><div class="player-score-top"><strong>Snelheid</strong><output for="player-score-snelheid">2,0 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Snelheid verlagen">−</button><input id="player-score-snelheid" name="snelheid" type="range" min="1" max="4" step="0.1" value="2" required aria-label="Snelheid score"><button type="button" class="player-score-plus" aria-label="Snelheid verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
 <div class="player-score-control" data-score-key="fysiek"><div class="player-score-top"><strong>Fysiek</strong><output for="player-score-fysiek">2,0 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Fysiek verlagen">−</button><input id="player-score-fysiek" name="fysiek" type="range" min="1" max="4" step="0.1" value="2" required aria-label="Fysiek score"><button type="button" class="player-score-plus" aria-label="Fysiek verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
@@ -5756,13 +5756,16 @@ async function showPreviouslyAssessedStandouts(team){
 .player-score-adjust button{height:40px;border:0;border-radius:10px;background:#123f75;color:#fff;font-size:25px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation}
 .player-score-adjust button:active{transform:scale(.96)}
 .player-score-adjust input[type=range]{width:100%;margin:0;accent-color:#e31e3a;min-width:0;cursor:pointer}
-.player-score-levels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:8px;font-size:10px;font-weight:800;color:#687991;text-align:center}
-.player-score-levels span:first-child{text-align:left;color:#c43b43}
+.player-score-levels{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:3px;margin-top:8px;font-size:10px;font-weight:800;color:#687991;text-align:center}
+.player-score-levels span:nth-child(1){text-align:left;color:#c43b43}
 .player-score-levels span:nth-child(2){color:#b07814}
-.player-score-levels span:last-child{text-align:right;color:#16804a}
+.player-score-levels span:nth-child(3){color:#398b4c}
+.player-score-levels span:nth-child(4){text-align:right;color:#12632f}
 .player-score-zone{margin-top:7px;text-align:center;font-size:12px;font-weight:900;color:#9a6a13}
 .player-score-control[data-zone=under] .player-score-zone{color:#c43b43}
-.player-score-control[data-zone=above] .player-score-zone{color:#16804a}
+.player-score-control[data-zone=on] .player-score-zone{color:#bd741c}
+.player-score-control[data-zone=potential] .player-score-zone{color:#398b4c}
+.player-score-control[data-zone=talent] .player-score-zone{color:#12632f}
 </style>
 <script id="player-score-slider-behavior">
 (function(){
@@ -5770,9 +5773,12 @@ async function showPreviouslyAssessedStandouts(team){
  form.querySelectorAll('.player-score-control').forEach(card=>{
   const slider=card.querySelector('input[type=range]'),output=card.querySelector('output'),zone=card.querySelector('.player-score-zone');
   const paint=()=>{
-   const value=Number(slider.value),label=value<2?'Onderniveau':value<3?'Op niveau':'Bovenniveau';
+   const value=Number(slider.value);
+   const zoneKey=value<=2.2?'under':value<=2.7?'on':value<3.5?'potential':'talent';
+   const label=zoneKey==='under'?'ONDER NIVEAU':zoneKey==='on'?'OP NIVEAU':zoneKey==='potential'?'POTENTIE':'TALENT';
    output.textContent=value.toFixed(1).replace('.',',')+' / 4';
-   zone.textContent=label;card.dataset.zone=value<2?'under':value<3?'on':'above';
+   zone.textContent=label;card.dataset.zone=zoneKey;
+   slider.style.accentColor=value<=1.6?'#e53935':value<=2.2?'#f28c28':value<=2.7?'#a8d98b':value<3.5?'#399b50':'#12632f';
    slider.style.setProperty('--score-progress',((value-1)/3*100)+'%');
   };
   card.querySelector('.player-score-minus').addEventListener('click',()=>{slider.value=Math.max(1,Number(slider.value)-0.1).toFixed(1);slider.dispatchEvent(new Event('input',{bubbles:true}));});
