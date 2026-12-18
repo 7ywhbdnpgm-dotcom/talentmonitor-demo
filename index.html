@@ -11218,98 +11218,30 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 
 
 <style id="parkyscout-one-back-button-style">
-/* Eén herkenbare Parkyscout-terugpijl. Bestaande klikacties blijven per scherm behouden. */
-#backToHomeButton,
-#selectionMonitorBackArrow,
-#parkyscoutUnifiedBack,
-#developmentBackToNames,
-#parkyscoutReturnToOrigin,
-#mobileBack,
-.dossier-back-red,
-#parkyscout-modal-return-names,
-.parkyscout-overview-back{
- position:fixed!important;
- right:18px!important;
- left:auto!important;
- bottom:calc(22px + env(safe-area-inset-bottom,0px))!important;
- z-index:100500!important;
- display:grid!important;
- place-items:center!important;
- box-sizing:border-box!important;
- width:64px!important;
- min-width:64px!important;
- max-width:64px!important;
- height:64px!important;
- min-height:64px!important;
- margin:0!important;
- padding:0!important;
- border:0!important;
- border-radius:50%!important;
- background:#c9233a!important;
- color:transparent!important;
- font-size:0!important;
- line-height:0!important;
- box-shadow:0 6px 20px rgba(13,43,82,.30)!important;
- cursor:pointer!important;
- text-decoration:none!important;
+/* Parkyscout-terugknop: blauwe tekstknop zoals gekozen in voorstel 6. */
+#backToHomeButton,#selectionMonitorBackArrow,#parkyscoutUnifiedBack,#developmentBackToNames,#parkyscoutReturnToOrigin,#mobileBack,.dossier-back-red,#parkyscout-modal-return-names,.parkyscout-overview-back{
+ position:fixed!important;right:18px!important;left:auto!important;
+ bottom:calc(22px + env(safe-area-inset-bottom,0px))!important;z-index:100500!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:150px!important;min-width:150px!important;max-width:min(150px,52vw)!important;
+ height:64px!important;min-height:64px!important;margin:0!important;padding:0 12px!important;
+ border:0!important;border-radius:34px!important;background:#123b70!important;
+ color:transparent!important;font-size:0!important;line-height:0!important;
+ box-shadow:0 6px 20px rgba(13,43,82,.30)!important;cursor:pointer!important;text-decoration:none!important;
 }
-#backToHomeButton::before,
-#selectionMonitorBackArrow::before,
-#parkyscoutUnifiedBack::before,
-#developmentBackToNames::before,
-#parkyscoutReturnToOrigin::before,
-#mobileBack::before,
-.dossier-back-red::before,
-#parkyscout-modal-return-names::before,
-.parkyscout-overview-back::before{
- content:"←";
- display:block;
- color:#fff;
- font-family:Arial,sans-serif;
- font-size:39px;
- font-weight:900;
- line-height:1;
+#backToHomeButton::before,#selectionMonitorBackArrow::before,#parkyscoutUnifiedBack::before,#developmentBackToNames::before,#parkyscoutReturnToOrigin::before,#mobileBack::before,.dossier-back-red::before,#parkyscout-modal-return-names::before,.parkyscout-overview-back::before{
+ content:"←  Terug"!important;position:absolute!important;left:50%!important;top:50%!important;width:100%!important;
+ margin:0!important;padding:0!important;text-align:center!important;transform:translate(-50%,-50%)!important;
+ display:block!important;color:#fff!important;font-family:Arial,sans-serif!important;font-size:22px!important;
+ font-weight:900!important;line-height:1!important;white-space:nowrap!important;
 }
-#backToHomeButton:active,
-#selectionMonitorBackArrow:active,
-#parkyscoutUnifiedBack:active,
-#developmentBackToNames:active,
-#parkyscoutReturnToOrigin:active,
-#mobileBack:active,
-.dossier-back-red:active,
-#parkyscout-modal-return-names:active,
-.parkyscout-overview-back:active{transform:translateY(1px)}
+#backToHomeButton:active,#selectionMonitorBackArrow:active,#parkyscoutUnifiedBack:active,#developmentBackToNames:active,#parkyscoutReturnToOrigin:active,#mobileBack:active,.dossier-back-red:active,#parkyscout-modal-return-names:active,.parkyscout-overview-back:active{transform:translateY(1px)}
 .home-back-bar{position:static!important;margin:0!important;padding:0!important;pointer-events:none!important}
 .home-back-bar #backToHomeButton{pointer-events:auto!important}
-@media(min-width:700px){
- #backToHomeButton,#selectionMonitorBackArrow,#parkyscoutUnifiedBack,#developmentBackToNames,#parkyscoutReturnToOrigin,#mobileBack,.dossier-back-red,#parkyscout-modal-return-names,.parkyscout-overview-back{
-  right:max(24px,calc((100vw - 1180px)/2))!important;
-  bottom:28px!important;
- }
-}
+@media(min-width:700px){#backToHomeButton,#selectionMonitorBackArrow,#parkyscoutUnifiedBack,#developmentBackToNames,#parkyscoutReturnToOrigin,#mobileBack,.dossier-back-red,#parkyscout-modal-return-names,.parkyscout-overview-back{right:max(24px,calc((100vw - 1180px)/2))!important;bottom:28px!important}}
 </style>
 
-<style id="parkyscout-centered-arrow">
-/* De witte pijl staat exact in het midden van de rode ronde knop. */
-#backToHomeButton::before,
-#selectionMonitorBackArrow::before,
-#parkyscoutUnifiedBack::before,
-#developmentBackToNames::before,
-#parkyscoutReturnToOrigin::before,
-#mobileBack::before,
-.dossier-back-red::before,
-#parkyscout-modal-return-names::before,
-.parkyscout-overview-back::before{
- position:absolute!important;
- left:50%!important;top:50%!important;
- width:100%!important;
- margin:0!important;padding:0!important;
- text-align:center!important;
- transform:translate(-50%,-53%)!important;
- display:block!important;
- line-height:1!important;
-}
-</style>
+
 
 
 
