@@ -11218,7 +11218,7 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 
 
 <style id="parkyscout-one-back-button-style">
-/* Eén herkenbare Parkyscout-terugpijl. Bestaande klikacties blijven per scherm behouden. */
+/* Parkyscout-terugknop: lichte ronde knop met rode rand, vast aan het scherm tijdens scrollen. */
 #backToHomeButton,
 #selectionMonitorBackArrow,
 #parkyscoutUnifiedBack,
@@ -11229,27 +11229,29 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 #parkyscout-modal-return-names,
 .parkyscout-overview-back{
  position:fixed!important;
- right:18px!important;
+ top:50%!important;
+ right:max(14px,env(safe-area-inset-right,0px))!important;
  left:auto!important;
- bottom:calc(22px + env(safe-area-inset-bottom,0px))!important;
+ bottom:auto!important;
+ transform:translateY(-50%)!important;
  z-index:100500!important;
  display:grid!important;
  place-items:center!important;
  box-sizing:border-box!important;
- width:64px!important;
- min-width:64px!important;
- max-width:64px!important;
- height:64px!important;
- min-height:64px!important;
+ width:54px!important;
+ min-width:54px!important;
+ max-width:54px!important;
+ height:54px!important;
+ min-height:54px!important;
  margin:0!important;
  padding:0!important;
- border:0!important;
+ border:2px solid #c9233a!important;
  border-radius:50%!important;
- background:#c9233a!important;
+ background:#fff!important;
  color:transparent!important;
  font-size:0!important;
  line-height:0!important;
- box-shadow:0 6px 20px rgba(13,43,82,.30)!important;
+ box-shadow:0 3px 12px rgba(13,43,82,.20)!important;
  cursor:pointer!important;
  text-decoration:none!important;
 }
@@ -11264,9 +11266,9 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 .parkyscout-overview-back::before{
  content:"←";
  display:block;
- color:#fff;
+ color:#c9233a!important;
  font-family:Arial,sans-serif;
- font-size:39px;
+ font-size:31px;
  font-weight:900;
  line-height:1;
 }
@@ -11278,13 +11280,16 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 #mobileBack:active,
 .dossier-back-red:active,
 #parkyscout-modal-return-names:active,
-.parkyscout-overview-back:active{transform:translateY(1px)}
+.parkyscout-overview-back:active{
+ transform:translateY(-50%) scale(.96)!important;
+}
 .home-back-bar{position:static!important;margin:0!important;padding:0!important;pointer-events:none!important}
 .home-back-bar #backToHomeButton{pointer-events:auto!important}
 @media(min-width:700px){
- #backToHomeButton,#selectionMonitorBackArrow,#parkyscoutUnifiedBack,#developmentBackToNames,#parkyscoutReturnToOrigin,#mobileBack,.dossier-back-red,#parkyscout-modal-return-names,.parkyscout-overview-back{
+ #backToHomeButton,#selectionMonitorBackArrow,#parkyscoutUnifiedBack,
+ #developmentBackToNames,#parkyscoutReturnToOrigin,#mobileBack,
+ .dossier-back-red,#parkyscout-modal-return-names,.parkyscout-overview-back{
   right:max(24px,calc((100vw - 1180px)/2))!important;
-  bottom:28px!important;
  }
 }
 </style>
