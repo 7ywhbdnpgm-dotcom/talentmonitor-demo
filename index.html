@@ -2604,6 +2604,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   }
  }
  function closeModal(){const modal=$('homeDevelopmentPlayersModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
+ window.openParkyscoutHomeDevelopmentPlayersModal=openModal;
  document.addEventListener('click',event=>{
   if(event.target.closest('#tdmOpenPlayers')){refreshCount();openModal();return;}
   if(event.target.closest('[data-home-development-close]')){closeModal();return;}
@@ -3381,7 +3382,18 @@ function returnFromDevelopmentDossier(){
  const page=destination.page||'reviews';
  if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage(page);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  if((page==='development'||page==='talentdevelopmentmonitor')&&typeof window.openParkyscoutRunningModal==='function'){
+  if(page==='home'&&destination.modal==='homeDevelopmentPlayers'&&typeof window.openParkyscoutHomeDevelopmentPlayersModal==='function'){
+   window.openParkyscoutHomeDevelopmentPlayersModal();
+   const wanted=destination.player||{};
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const modal=document.getElementById('homeDevelopmentPlayersModal');
+    const rows=[...(modal?.querySelectorAll('.home-development-player-row[data-player-id]')||[])];
+    const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
+    const selected=rows.find(row=>wanted.id&&String(row.dataset.playerId||'')===wanted.id)
+     ||rows.find(row=>normalize(row.dataset.playerName)===normalize(wanted.name)&&normalize(row.dataset.playerTeam)===normalize(wanted.team));
+    if(selected){selected.style.outline='3px solid #c9233a';selected.style.outlineOffset='2px';selected.scrollIntoView({behavior:'smooth',block:'center'});}
+   }));
+  }else if(if((page==='development'||page==='talentdevelopmentmonitor')&&typeof window.openParkyscoutRunningModal==='function'){
    // Heropen exact de lijst waaruit het dossier kwam en markeer dezelfde speler.
    window.openParkyscoutRunningModal('filtered');
    const wanted=destination.player||{};
@@ -8992,7 +9004,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const runningList=document.getElementById('tdmRunningModal');
   const cameFromTalentNames=!!(runningList&&!runningList.hidden);
   const returnPage=document.body.dataset.activePage||'home';
-  const returnModal=cameFromTalentNames?'redTrajectories':returnPage==='home'?'bluePlayers':returnPage==='development'?'redTrajectories':'';
+  const returnModal=cameFromTalentNames?'redTrajectories':returnPage==='home'?'homeDevelopmentPlayers':returnPage==='development'?'redTrajectories':'';
   window.parkyscoutDossierReturn={
    page:returnPage,modal:returnModal,fromTalentNames:cameFromTalentNames,
    scrollY:window.scrollY,
