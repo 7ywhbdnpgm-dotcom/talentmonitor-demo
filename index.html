@@ -4425,6 +4425,52 @@ function showDetail(row){
    if(document.body.dataset.activePage==='development'&&dev){
     const scoreMount=document.getElementById('devScoreMount');
     if(scoreMount&&overview.parentElement!==scoreMount)scoreMount.appendChild(overview);
+    // Toon dezelfde centrale stagebeslissing ook in het Talentontwikkeldossier.
+    // Beide weergaven lezen/schrijven talent_development_selection; er is maar één besluit per speler.
+    const sourceDecision=document.getElementById('stageDecisionControl');
+    if(sourceDecision){
+     let talentDecision=document.getElementById('stageDecisionControlTalent');
+     if(!talentDecision){
+      talentDecision=sourceDecision.cloneNode(true);
+      talentDecision.id='stageDecisionControlTalent';
+      talentDecision.querySelector('#stageDecisionYes')?.setAttribute('id','stageDecisionYesTalent');
+      talentDecision.querySelector('#stageDecisionNo')?.setAttribute('id','stageDecisionNoTalent');
+      talentDecision.querySelector('#stageDecisionStatus')?.setAttribute('id','stageDecisionStatusTalent');
+      talentDecision.querySelectorAll('button').forEach(button=>button.disabled=true);
+      const summary=overview.querySelector('.ao-summary');
+      if(summary)summary.insertAdjacentElement('afterend',talentDecision);
+      else overview.appendChild(talentDecision);
+      talentDecision.querySelector('#stageDecisionYesTalent')?.addEventListener('click',()=>document.getElementById('stageDecisionYes')?.click());
+      talentDecision.querySelector('#stageDecisionNoTalent')?.addEventListener('click',()=>document.getElementById('stageDecisionNo')?.click());
+     }else{
+      const summary=overview.querySelector('.ao-summary');
+      if(summary&&talentDecision.previousElementSibling!==summary)summary.insertAdjacentElement('afterend',talentDecision);
+     }
+     const syncTalentDecision=()=>{
+      if(!talentDecision.isConnected)return;
+      const original=document.getElementById('stageDecisionControl');
+      const targetStatus=talentDecision.querySelector('#stageDecisionStatusTalent');
+      const targetYes=talentDecision.querySelector('#stageDecisionYesTalent');
+      const targetNo=talentDecision.querySelector('#stageDecisionNoTalent');
+      if(!original||!targetStatus||!targetYes||!targetNo)return;
+      const included=original.dataset.included==='true';
+      targetStatus.textContent=original.querySelector('#stageDecisionStatus')?.textContent||'Stagebeslissing wordt opgehaald…';
+      targetYes.disabled=original.querySelector('#stageDecisionYes')?.disabled??true;
+      targetNo.disabled=original.querySelector('#stageDecisionNo')?.disabled??true;
+      targetYes.style.opacity=included?'1':'.78';targetNo.style.opacity=included?'.78':'1';
+      targetYes.style.boxShadow=included?'0 0 0 3px rgba(255,255,255,.25)':'none';
+      targetNo.style.boxShadow=included?'none':'0 0 0 3px rgba(255,255,255,.25)';
+      talentDecision.dataset.playerId=original.dataset.playerId||'';
+      talentDecision.dataset.included=original.dataset.included||'';
+     };
+     syncTalentDecision();
+     document.addEventListener('parkyscout:stage-candidate-changed',syncTalentDecision);
+     const originalStatus=document.getElementById('stageDecisionStatus');
+     if(originalStatus&&window.MutationObserver){
+      const decisionObserver=new MutationObserver(syncTalentDecision);
+      decisionObserver.observe(originalStatus,{childList:true,characterData:true,subtree:true});
+     }
+    }
     dev.hidden=false;dev.style.setProperty('display','block','important');
    }
   }
