@@ -11254,6 +11254,16 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 }
 </style>
 
+
+<style id="selection-monitor-hidden-tile-fix">
+/* Een geopende Selectiemonitor mag de oorspronkelijke tegel niet dubbel tonen. */
+#performancePage #performanceSelectionMonitor .selection-monitor-tile[hidden]{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+</style>
+
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
