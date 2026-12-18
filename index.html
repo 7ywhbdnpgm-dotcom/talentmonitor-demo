@@ -2687,7 +2687,7 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
   </div>
   <label style="display:grid;gap:5px;font-weight:700;color:#334155">Toegewezen TC<select id="tcAdviceRecipient" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"><option value="">Selecteer eerst speler en TC-type</option></select></label>
   <textarea id="tcAdviceNote" rows="2" placeholder="Toelichting voor de TC (optioneel)" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"></textarea>
-  <button type="button" id="tcAdviceCreate" style="padding:12px;border:0;border-radius:10px;background:#123b70;color:#fff;font-weight:800">Advies aanvragen en WhatsApp openen</button>
+  <button type="button" id="tcAdviceCreate" style="padding:12px;border:0;border-radius:10px;background:#123b70;color:#fff;font-weight:800">Advies aanvragen</button>
  </div>
  <div id="tcAdviceStatus" role="status" style="margin-top:10px;color:#526987;font-size:13px"></div>
  <div id="tcAdviceList" style="display:grid;gap:10px;margin-top:12px"></div>
@@ -5727,6 +5727,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    document.body.style.overflow='';
   }
   if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'&&!['home','performance'].includes(page)){alert('Als selectietrainer heb je alleen toegang tot Spelersmonitor Performance.');page='performance';}
+   if(document.body.dataset.authenticated==='true'&&['tc_breedte','tc_selection'].includes(document.body.dataset.authRole)&&!['home','talentdevelopmentmonitor'].includes(page)){alert('Als TC heb je alleen toegang tot het TC-adviesoverzicht.');page='home';}
   if(page==='admin'&&(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout')){alert('Beheer & Instellingen is uitsluitend toegankelijk voor de hoofdscout.');return;}
   if(page==='performance'&&!['head_scout','tc_selection','selection_trainer'].includes(document.body.dataset.authRole)){
    alert('De Spelersmonitor is alleen toegankelijk voor de Hoofdscout, TC Selectie en toegewezen trainers.');
@@ -11623,11 +11624,11 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   if(result.error){say(result.error.message.includes('stage_advice_one_pending_idx')?'Er staat al een open adviesaanvraag voor deze speler en stagevorm.':('Aanvraag niet opgeslagen: '+result.error.message),true);return;}
   const link=location.origin+location.pathname+'?tcAdvice='+encodeURIComponent(result.data.id);
   const message=`Beste ${(profiles.find(x=>x.id===target)?.display_name||'TC')}, er staat een verzoek om TC-advies klaar in Parkyscout.\n\nSpeler: ${p.full_name}\nTeam: ${teamName(team)}\nStagevorm: ${stage}\n\nOpen Parkyscout en log in om akkoord te geven of af te wijzen:\n${link}\n\nNamens de Hoofdscout van SV Parkhout.`;
-  say('Aanvraag opgeslagen. WhatsApp opent met het bericht; kies de juiste TC-chat en druk zelf op verzenden.');
+  say('Aanvraag opgeslagen. Open hieronder het WhatsApp-bericht, kies de juiste TC-chat en druk zelf op verzenden.');
   const linkEl=document.createElement('a');linkEl.href='https://wa.me/?text='+encodeURIComponent(message);linkEl.target='_blank';linkEl.rel='noopener';linkEl.textContent='Open WhatsApp-bericht';linkEl.style.cssText='display:inline-block;margin-top:8px;padding:10px 14px;border-radius:9px;background:#087b48;color:white;text-decoration:none;font-weight:800';
   $('tcAdviceStatus').appendChild(document.createElement('br'));$('tcAdviceStatus').appendChild(linkEl);
   $('tcAdviceNote').value='';await loadRequests();
-  window.open(linkEl.href,'_blank','noopener');
+
  }
  $('tcAdvicePlayer').addEventListener('change',fillRecipients);$('tcAdviceRole').addEventListener('change',fillRecipients);$('tcAdviceCreate').addEventListener('click',createRequest);
  // Tweede beveiligingslaag in de database controleert dit ook; de client controleert vóór opslaan voor duidelijke feedback.
