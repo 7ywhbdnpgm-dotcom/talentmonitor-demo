@@ -8284,6 +8284,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const accordion=document.getElementById('devAccordionList');
  const dossier=document.getElementById('developmentDossier');
  let wasDevelopment=false;
+  let lastPscardPlayerKey='';
  if(!metrics||!history||!scoreMount||!radarMount||!accordion||!dossier)return;
  const metricHome=document.createComment('selectedPlayerMetrics original position');
  const historyHome=document.createComment('playerHistory original position');
@@ -8323,7 +8324,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   }
  }
  function mount(){
-  if(document.body.dataset.activePage!=='development'){wasDevelopment=false;restore();return;}
+  if(document.body.dataset.activePage!=='development'){wasDevelopment=false;lastPscardPlayerKey='';restore();return;}
   if(!dossier.dataset.playerId&&!dossier.dataset.season)return;
   const liveOverview=document.getElementById('assessmentOverview');
   const primaryGrid=dossier.querySelector('.dev-primary-grid');
@@ -8360,7 +8361,10 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   }
   if(psCardMount)addAccordion('PS Card',psCardMount,'ps-card');
   // Sluit de PS Card bij iedere nieuwe binnenkomst, ook als het inklapveld al bestond.
-  if(!wasDevelopment){const target=[...accordion.querySelectorAll('details.dev-accordion')].find(item=>item.querySelector('summary')?.textContent.trim()==='PS Card');if(target)target.open=false;wasDevelopment=true;}
+  const pscardAccordion=accordion.querySelector('details.dev-accordion[data-accordion-id="ps-card"],details.dev-accordion.ps-card-accordion');
+   const currentPscardPlayerKey=(dossier.dataset.playerId||'')+'|'+(dossier.dataset.season||'');
+   if(!wasDevelopment||currentPscardPlayerKey!==lastPscardPlayerKey){if(pscardAccordion)pscardAccordion.open=false;lastPscardPlayerKey=currentPscardPlayerKey;}
+   wasDevelopment=true;
   // Zet de volledige tegel Ontwikkeling door de jaren heen altijd vóór de PS Card.
   const historyAccordion=[...accordion.querySelectorAll('details.dev-accordion')].find(item=>item.querySelector('summary')?.textContent.trim()==='Ontwikkeling door de jaren heen');
   const psAccordion=[...accordion.querySelectorAll('details.dev-accordion')].find(item=>item.querySelector('summary')?.textContent.trim()==='PS Card');
