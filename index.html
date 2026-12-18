@@ -8298,8 +8298,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(document.body.dataset.activePage!=='reviews'&&historyHome.parentNode)historyHome.parentNode.insertBefore(history,historyHome.nextSibling);
   if(radarHome&&radarHome.parentNode&&radarSource&&radarSource.parentNode!==radarHome.parentNode)radarHome.parentNode.insertBefore(radarSource,radarHome.nextSibling);
   if(psCardHome&&psCardHome.parentNode&&psCardSource&&psCardSource.parentNode!==psCardHome.parentNode)psCardHome.parentNode.insertBefore(psCardSource,psCardHome.nextSibling);
-  if(pointsHome&&pointsHome.parentNode&&pointsSource&&pointsSource.parentNode!==pointsHome.parentNode)pointsHome.parentNode.insertBefore(pointsSource,pointsHome.nextSibling);
-  if(planHome&&planHome.parentNode&&planSource&&planSource.parentNode!==planHome.parentNode)planHome.parentNode.insertBefore(planSource,planHome.nextSibling);
   scoreMount.innerHTML='';radarMount.innerHTML='';if(psCardMount)psCardMount.innerHTML='';
  }
  function addAccordion(title,node,id){
@@ -8335,7 +8333,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    group.append(summary);
    const content=document.createElement('div');content.className='review-other-parts-content';group.append(content);
    const style=document.getElementById('review-other-parts-style')||document.createElement('style');style.id='review-other-parts-style';
-   style.textContent='#assessmentOverview details.review-other-parts{grid-column:1/-1;width:100%;margin:14px 0 4px;border:1px solid #d5e1f0;border-left:6px solid #174b82;border-radius:15px;background:#fff;overflow:hidden;box-sizing:border-box}#assessmentOverview details.review-other-parts>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;background:#123b70;color:#fff;cursor:pointer;list-style:none}#assessmentOverview details.review-other-parts>summary::-webkit-details-marker{display:none}#assessmentOverview details.review-other-parts>summary strong{display:block;font-size:16px;font-weight:900}#assessmentOverview details.review-other-parts>summary small{display:block;margin-top:3px;color:#dce8f6;font-size:11px;font-weight:600}#assessmentOverview details.review-other-parts>summary>b{font-size:25px}#assessmentOverview details.review-other-parts[open]>summary>b{transform:rotate(45deg)}#assessmentOverview .review-other-subitem{display:block;margin:10px;border:1px solid #dce5f0;border-radius:12px;background:#f7f9fc;overflow:hidden}#assessmentOverview .review-other-subitem>summary{padding:14px 16px;color:#17365f;font-weight:850;cursor:pointer;list-style:none}#assessmentOverview .review-other-subitem>summary::-webkit-details-marker{display:none}#assessmentOverview .review-other-subcontent{padding:12px;background:#fff}#assessmentOverview #devPointsSection{display:block!important;margin:0!important}#assessmentOverview #devPointsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#assessmentOverview #devPointsSection .dev-help{margin:0 0 10px}@media(max-width:600px){#assessmentOverview #devPointsGrid{grid-template-columns:1fr}}';
+   style.textContent='body:not([data-active-page="reviews"]) #reviewOtherParts{display:none!important}#assessmentOverview details.review-other-parts{grid-column:1/-1;width:100%;margin:14px 0 4px;border:1px solid #d5e1f0;border-left:6px solid #174b82;border-radius:15px;background:#fff;overflow:hidden;box-sizing:border-box}#assessmentOverview details.review-other-parts>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;background:#123b70;color:#fff;cursor:pointer;list-style:none}#assessmentOverview details.review-other-parts>summary::-webkit-details-marker{display:none}#assessmentOverview details.review-other-parts>summary strong{display:block;font-size:16px;font-weight:900}#assessmentOverview details.review-other-parts>summary small{display:block;margin-top:3px;color:#dce8f6;font-size:11px;font-weight:600}#assessmentOverview details.review-other-parts>summary>b{font-size:25px}#assessmentOverview details.review-other-parts[open]>summary>b{transform:rotate(45deg)}#assessmentOverview .review-other-subitem{display:block;margin:10px;border:1px solid #dce5f0;border-radius:12px;background:#f7f9fc;overflow:hidden}#assessmentOverview .review-other-subitem>summary{padding:14px 16px;color:#17365f;font-weight:850;cursor:pointer;list-style:none}#assessmentOverview .review-other-subitem>summary::-webkit-details-marker{display:none}#assessmentOverview .review-other-subcontent{padding:12px;background:#fff}#assessmentOverview #devPointsSection{display:block!important;margin:0!important}#assessmentOverview #devPointsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#assessmentOverview #devPointsSection .dev-help{margin:0 0 10px}@media(max-width:600px){#assessmentOverview #devPointsGrid{grid-template-columns:1fr}}';
    if(!style.isConnected)document.head.appendChild(style);
    overview.appendChild(group);
    group.addEventListener('toggle',()=>{const icon=group.querySelector(':scope>summary>b');if(icon)icon.textContent=group.open?'−':'＋';});
@@ -8370,7 +8368,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function mount(){
   if(document.body.dataset.activePage==='reviews'){wasDevelopment=false;mountReviewOtherParts();return;}
   if(document.body.dataset.activePage!=='development'){wasDevelopment=false;lastPscardPlayerKey='';restore();return;}
-  if((pointsSource&&pointsSource.closest('#reviewOtherParts'))||(planSource&&planSource.closest('#reviewOtherParts')))restore();
   if(!dossier.dataset.playerId&&!dossier.dataset.season)return;
   const liveOverview=document.getElementById('assessmentOverview');
   const primaryGrid=dossier.querySelector('.dev-primary-grid');
@@ -8419,7 +8416,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(inclusion)addAccordion('Deelname Talentmonitor',inclusion);
   // Hoofdscoutadvies is niet langer zichtbaar in het spelersdossier.
   const points=document.getElementById('devPointsGrid')?.closest('.dev-section');
-  if(points){
+  if(points&&!points.closest('#reviewOtherParts')){
    points.id='devPointsSection';
    // Ontwikkelpunten staat direct onder Ontwikkelplan, maar is standaard ingeklapt.
    if(points.parentElement?.tagName!=='DETAILS'){
