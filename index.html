@@ -11191,6 +11191,15 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 @media(min-width:700px){#performancePage .selection-monitor-back-arrow{right:max(22px,calc((100vw - 1180px)/2));bottom:28px}}
 </style>
 
+<style id="selection-monitor-toggle-visibility-fix">
+/* Dezelfde tegel is alleen zichtbaar vóór openen; na openen blijft uitsluitend koptekst + teams zichtbaar. */
+#performancePage #selectionMonitorToggle[hidden],
+#performancePage .selection-monitor-heading[hidden],
+#performancePage #selectionMonitorContent[hidden]{display:none!important}
+#performancePage #selectionMonitorToggle:not([hidden]){display:grid!important}
+#performancePage.selection-monitor-active #selectionMonitorContent:not([hidden]){display:block!important}
+</style>
+
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
