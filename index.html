@@ -3885,9 +3885,12 @@ function showDetail(row){
      const next=inclusionChoice.value==='true';inclusionChoice.disabled=true;
      if(inclusionStatus)inclusionStatus.textContent='Keuze opslaan…';
      try{
-      const payload={assessment_id:d.databaseId,included:next,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()};
-      const {error}=await window.parkyscoutSupabase.from('talent_development_assessment_selection').upsert(payload,{onConflict:'assessment_id'});
+      const playerAssessmentRows=[...document.querySelectorAll('#rows tr[data-player-id]')].filter(item=>String(item.dataset.playerId||'')===String(d.playerId||'')&&item.dataset.databaseId);
+      const assessmentIds=[...new Set([d.databaseId,...playerAssessmentRows.map(item=>item.dataset.databaseId)].filter(Boolean))];
+      const payloads=assessmentIds.map(assessment_id=>({assessment_id,included:next,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()}));
+      const {error}=await window.parkyscoutSupabase.from('talent_development_assessment_selection').upsert(payloads,{onConflict:'assessment_id'});
       if(error)throw error;
+      playerAssessmentRows.forEach(item=>{item.dataset.talentMonitorIncluded=String(next);});
       row.dataset.talentMonitorIncluded=String(next);d.talentMonitorIncluded=String(next);
       if(inclusionStatus)inclusionStatus.textContent=next?'Opgenomen in de Talentmonitor.':'Verwijderd uit Ontwikkeling en Talentmonitor.';
       if(typeof applyAllFilters==='function')applyAllFilters();
@@ -3966,9 +3969,12 @@ function showDetail(row){
    choice.addEventListener('change',async()=>{
     const next=choice.value==='true';choice.disabled=true;status.textContent='Keuze opslaan…';
     try{
-     const payload={assessment_id:d.databaseId,included:next,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()};
-     const {error}=await window.parkyscoutSupabase.from('talent_development_assessment_selection').upsert(payload,{onConflict:'assessment_id'});
+     const playerAssessmentRows=[...document.querySelectorAll('#rows tr[data-player-id]')].filter(item=>String(item.dataset.playerId||'')===String(d.playerId||'')&&item.dataset.databaseId);
+     const assessmentIds=[...new Set([d.databaseId,...playerAssessmentRows.map(item=>item.dataset.databaseId)].filter(Boolean))];
+     const payloads=assessmentIds.map(assessment_id=>({assessment_id,included:next,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()}));
+     const {error}=await window.parkyscoutSupabase.from('talent_development_assessment_selection').upsert(payloads,{onConflict:'assessment_id'});
      if(error)throw error;
+     playerAssessmentRows.forEach(item=>{item.dataset.talentMonitorIncluded=String(next);});
      row.dataset.talentMonitorIncluded=String(next);d.talentMonitorIncluded=String(next);
      status.textContent=next?'Opgenomen in de Talentmonitor':'Niet opgenomen in de Talentmonitor';
      if(typeof applyAllFilters==='function')applyAllFilters();
@@ -5146,7 +5152,7 @@ function applyAllFilters(){
  const searchedNames=q?[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>String(r.dataset.name||'').toLowerCase().includes(q)).map(r=>r.dataset.name):[];
  const historyNameSet=new Set(searchedNames);
  const normTeam=value=>String(value||'').toUpperCase().replace(/\\s+/g,'').replace(/[–—]/g,'-');
- const matches=(r)=> (document.body.dataset.activePage!=='development' || String(r.dataset.developmentIncluded||'false')==='true') &&
+ const matches=(r)=> (document.body.dataset.activePage!=='development' || String(r.dataset.talentMonitorIncluded||'false')==='true') &&
    (type==='Alle'||r.dataset.type===type) &&
    (age==='Alle'||teamMatchesAgeGroup(r.dataset.team,age)) &&
    (document.getElementById('teamAge').value==='Alle'||teamAgeNumber(r.dataset.team)===Number(document.getElementById('teamAge').value.slice(1))) &&
@@ -5161,7 +5167,7 @@ function applyAllFilters(){
    let cell=r.querySelector('[data-development-status]');
    if(!cell){cell=document.createElement('td');cell.dataset.developmentStatus='true';r.appendChild(cell);}
    const applicable=['Speler','Keeper'].includes(r.dataset.type);
-   const yes=String(r.dataset.developmentIncluded||'false')==='true';
+   const yes=String(r.dataset.talentMonitorIncluded||'false')==='true';
    cell.textContent=applicable?(yes?'Ja':'Nee'):'—';
    cell.className=applicable?(yes?'development-status-yes':'development-status-no'):'development-status-na';
   });
@@ -5260,8 +5266,8 @@ function enforceTalentDevelopmentFilter(){
   const rawAdvice=String(row.getAttribute('data-head-advice')||row.dataset.headAdvice||'').trim();
   const isKeeper=row.dataset.type==='Keeper';
   const hasPlayerTalent=row.dataset.type==='Speler'&&rawAdvice.split(' | ').some(value=>allowed.has(value.trim().toLocaleLowerCase('nl-NL')));
-  const included=String(row.dataset.developmentIncluded||'false')==='true';
-  // In Ontwikkeling tonen we alle uitgenodigde/opgenomen spelers, niet alleen spelers met een specifiek advies.
+  const included=String(row.dataset.talentMonitorIncluded||'false')==='true';
+  // De Hoofdscout-keuze bepaalt deelname aan Ontwikkeling en Talentmonitor; stagekandidatuur blijft een aparte instelling.
   const show=included&&(selectedType==='Keeper'?isKeeper:(selectedType==='Speler'?row.dataset.type==='Speler':(selectedType==='Alle'?(row.dataset.type==='Speler'||isKeeper):false)));
   let displayCell=row.querySelector('.head-advice-cell');
   if(!displayCell)displayCell=row.lastElementChild;
@@ -5277,7 +5283,7 @@ function enforceTalentDevelopmentFilter(){
  // Wis een geopend spelersdossier wanneer de speler niet langer in de Talentmonitor staat.
  const selectedRow=document.querySelector('#rows tr.selected:not(.empty-result)');
  if(selectedRow){
-  const selectedIncluded=String(selectedRow.dataset.developmentIncluded||'false')==='true';
+  const selectedIncluded=String(selectedRow.dataset.talentMonitorIncluded||'false')==='true';
   const selectedTypeMatches=selectedType==='Keeper'?selectedRow.dataset.type==='Keeper':selectedType==='Speler'?selectedRow.dataset.type==='Speler':['Speler','Keeper'].includes(selectedRow.dataset.type);
   if(!selectedIncluded||!selectedTypeMatches){
    selectedRow.classList.remove('selected');
