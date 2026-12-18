@@ -9976,7 +9976,12 @@ body[data-active-page="development"] #playerCard{display:none!important}
    const bar=card.querySelector('#psBar'+label);if(bar)bar.style.width=(value===null?0:value)+'%';
   });
   card.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-  const wrap=document.createElement('div');wrap.className='ap-player-pscard';wrap.append(card);return wrap.outerHTML;
+  const wrap=document.createElement('details');wrap.className='ap-player-pscard ap-pscard-accordion';
+  const summary=document.createElement('summary');
+  const logo=card.querySelector('.ps-card-logo img,.pscard-emblem img');
+  summary.innerHTML='<span class="ap-pscard-summary-mark">PS</span><strong>PS CARD</strong><span class="ap-pscard-summary-score">Gem. '+(average===null?'—':average)+'</span><span class="ap-pscard-summary-status">'+esc(status)+'</span><span class="ap-pscard-summary-stars">'+(average===null?'':'★'.repeat(average>=90?4:average>=81?3:average>=71?2:average>=60?1:0))+'</span><span class="ap-pscard-summary-chevron">⌄</span>';
+  if(logo?.src){const img=document.createElement('img');img.className='ap-pscard-summary-logo';img.src=logo.src;img.alt='';summary.insertBefore(img,summary.firstChild);summary.querySelector('.ap-pscard-summary-mark')?.remove();}
+  wrap.append(summary);const content=document.createElement('div');content.className='ap-pscard-content';content.append(card);wrap.append(content);return wrap.outerHTML;
  }
  function openDetail(index){
   const p=state.filtered[index];if(!p)return;
@@ -11641,6 +11646,21 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 })();
 </script>
 
+<style id="all-players-pscard-collapsible-style">
+#allPlayersDetail details.ap-pscard-accordion{display:block;width:100%;margin:12px auto 18px;border:1px solid #cbd9eb;border-left:5px solid #c9233a;border-radius:16px;overflow:hidden;background:#102f5c;box-shadow:0 5px 16px rgba(8,38,83,.12)}
+#allPlayersDetail details.ap-pscard-accordion>summary{display:flex;align-items:center;gap:9px;min-height:62px;padding:9px 12px;background:linear-gradient(110deg,#102f5c,#174b82);color:#fff;cursor:pointer;list-style:none}
+#allPlayersDetail details.ap-pscard-accordion>summary::-webkit-details-marker{display:none}
+#allPlayersDetail .ap-pscard-summary-logo{width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:8px;background:#fff}
+#allPlayersDetail .ap-pscard-summary-mark{font-size:13px;font-weight:950;border:2px solid #fff;border-radius:8px;padding:8px 5px}
+#allPlayersDetail .ap-pscard-summary-score{margin-left:auto;color:#ffd044;font-weight:950;white-space:nowrap}
+#allPlayersDetail .ap-pscard-summary-status{padding:4px 8px;border-radius:20px;background:#f4c329;color:#061b3b;font-size:11px;font-weight:900;white-space:nowrap}
+#allPlayersDetail .ap-pscard-summary-stars{color:#ffca32;white-space:nowrap}
+#allPlayersDetail .ap-pscard-summary-chevron{font-size:22px;transition:transform .18s ease}
+#allPlayersDetail details.ap-pscard-accordion[open] .ap-pscard-summary-chevron{transform:rotate(180deg)}
+#allPlayersDetail .ap-pscard-content{padding:10px;background:#071a36}
+#allPlayersDetail .ap-pscard-content .pc-shield-column{width:100%!important;max-width:none!important;margin:0!important}
+@media(max-width:540px){#allPlayersDetail details.ap-pscard-accordion>summary{gap:6px;padding:8px}#allPlayersDetail .ap-pscard-summary-logo{width:32px;height:32px;flex-basis:32px}#allPlayersDetail .ap-pscard-summary-score{font-size:13px}#allPlayersDetail .ap-pscard-summary-status{font-size:9px;padding:3px 6px}#allPlayersDetail .ap-pscard-summary-stars{font-size:12px}}
+</style>
 <style id="all-players-same-pscard-style">
 #allPlayersDetail .ap-pscard-heading{margin:20px 0 10px;color:#153b69;font-size:20px;font-weight:900}
 #allPlayersDetail .ap-player-pscard{width:100%;max-width:560px;margin:0 auto 20px;box-sizing:border-box}
