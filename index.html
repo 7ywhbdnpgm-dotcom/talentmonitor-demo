@@ -8291,7 +8291,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const historyHome=document.createComment('playerHistory original position');
  metrics.parentNode.insertBefore(metricHome,metrics);
  history.parentNode.insertBefore(historyHome,history);
- let overviewHome=null,radarHome=null,psCardHome=null,pointsHome=null,pointsSource=null;
+ let overviewHome=null,radarHome=null,psCardHome=null,pointsHome=null,pointsSource=null,planHome=null,planSource=null;
  function restore(){
   if(overviewHome&&overviewHome.parentNode&&overview&&overview.parentNode!==overviewHome.parentNode)overviewHome.parentNode.insertBefore(overview,overviewHome.nextSibling);
   if(metricHome.parentNode)metricHome.parentNode.insertBefore(metrics,metricHome.nextSibling);
@@ -8299,6 +8299,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(radarHome&&radarHome.parentNode&&radarSource&&radarSource.parentNode!==radarHome.parentNode)radarHome.parentNode.insertBefore(radarSource,radarHome.nextSibling);
   if(psCardHome&&psCardHome.parentNode&&psCardSource&&psCardSource.parentNode!==psCardHome.parentNode)psCardHome.parentNode.insertBefore(psCardSource,psCardHome.nextSibling);
   if(pointsHome&&pointsHome.parentNode&&pointsSource&&pointsSource.parentNode!==pointsHome.parentNode)pointsHome.parentNode.insertBefore(pointsSource,pointsHome.nextSibling);
+  if(planHome&&planHome.parentNode&&planSource&&planSource.parentNode!==planHome.parentNode)planHome.parentNode.insertBefore(planSource,planHome.nextSibling);
   scoreMount.innerHTML='';radarMount.innerHTML='';if(psCardMount)psCardMount.innerHTML='';
  }
  function addAccordion(title,node,id){
@@ -8351,19 +8352,25 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(!psCardHome&&psCardSource.parentNode){psCardHome=document.createComment('PS Card original position');psCardSource.parentNode.insertBefore(psCardHome,psCardSource);}
    addPart('ps-card','PS Card',psCardSource);
   }
+  const plan=document.querySelector('#developmentDossier .dev-plan-highlight');
+  if(plan){
+   planSource=plan;
+   if(!planHome&&plan.parentNode){planHome=document.createComment('Development plan original position');plan.parentNode.insertBefore(planHome,plan);}
+   addPart('development-plan','Ontwikkelplan',plan);
+  }
   const points=document.getElementById('devPointsGrid')?.closest('.dev-section');
   if(points){
    pointsSource=points;
    if(!pointsHome&&points.parentNode){pointsHome=document.createComment('Development points original position');points.parentNode.insertBefore(pointsHome,points);}
    points.id='devPointsSection';
-   addPart('development-points','Ontwikkelpunten invullen',points);
+   addPart('development-points','Ontwikkelpunten',points);
   }
   if(history){history.hidden=false;addPart('development-history','Ontwikkeling door de jaren heen',history);}
  }
  function mount(){
   if(document.body.dataset.activePage==='reviews'){wasDevelopment=false;mountReviewOtherParts();return;}
   if(document.body.dataset.activePage!=='development'){wasDevelopment=false;lastPscardPlayerKey='';restore();return;}
-  if(pointsSource&&pointsSource.closest('#reviewOtherParts'))restore();
+  if((pointsSource&&pointsSource.closest('#reviewOtherParts'))||(planSource&&planSource.closest('#reviewOtherParts')))restore();
   if(!dossier.dataset.playerId&&!dossier.dataset.season)return;
   const liveOverview=document.getElementById('assessmentOverview');
   const primaryGrid=dossier.querySelector('.dev-primary-grid');
