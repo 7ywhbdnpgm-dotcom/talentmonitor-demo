@@ -11176,6 +11176,64 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 @media(min-width:700px){#performancePage .selection-monitor-back-arrow{right:max(22px,calc((100vw - 1180px)/2));bottom:28px}}
 </style>
 
+
+<style id="selection-monitor-tile-high-contrast-parkhout">
+/* Selectiemonitor: opvallende Parkhout-tegel in rood, navy en wit. */
+#performancePage .performance-overviews .selection-monitor-tile{
+ display:grid!important;
+ grid-template-columns:92px minmax(0,1fr) 58px!important;
+ align-items:center!important;
+ gap:18px!important;
+ min-height:150px!important;
+ padding:0 22px 0 0!important;
+ overflow:hidden!important;
+ border:3px solid #fff!important;
+ border-left:0!important;
+ border-radius:22px!important;
+ background:linear-gradient(112deg,#c9233a 0 27%,#0b2b5b 27.5% 100%)!important;
+ color:#fff!important;
+ box-shadow:0 9px 24px rgba(8,38,83,.20),0 0 0 1px #d6e1ef!important;
+ text-align:left!important;
+}
+#performancePage .performance-overviews .selection-monitor-icon{
+ display:grid!important;place-items:center!important;align-self:stretch!important;
+ width:100%!important;margin:0!important;
+ background:#c9233a!important;color:#fff!important;
+ font-size:38px!important;font-weight:700!important;
+}
+#performancePage .performance-overviews .selection-monitor-copy{gap:7px!important;min-width:0!important}
+#performancePage .performance-overviews .selection-monitor-copy strong{
+ color:#fff!important;font-size:clamp(20px,2.4vw,27px)!important;font-weight:900!important;
+}
+#performancePage .performance-overviews .selection-monitor-copy small{
+ color:#e7eef9!important;font-size:clamp(13px,1.7vw,16px)!important;
+ font-weight:600!important;line-height:1.45!important;
+}
+#performancePage .performance-overviews .selection-monitor-arrow{
+ display:grid!important;place-items:center!important;width:54px!important;height:54px!important;
+ border-radius:50%!important;background:#fff!important;color:#c9233a!important;
+ font-size:36px!important;font-weight:900!important;line-height:1!important;
+ box-shadow:0 3px 10px rgba(0,0,0,.18)!important;
+}
+#performancePage .performance-overviews .selection-monitor-tile:hover{
+ transform:translateY(-2px);box-shadow:0 13px 28px rgba(8,38,83,.25),0 0 0 2px #c9233a!important;
+}
+#performancePage .performance-overviews .selection-monitor-tile:focus-visible{
+ outline:4px solid #f2c94c!important;outline-offset:4px!important;
+}
+@media(max-width:600px){
+ #performancePage .performance-overviews .selection-monitor-tile{
+  grid-template-columns:66px minmax(0,1fr) 42px!important;gap:12px!important;
+  min-height:112px!important;padding-right:12px!important;border-radius:17px!important;
+  background:linear-gradient(112deg,#c9233a 0 24%,#0b2b5b 24.5% 100%)!important;
+ }
+ #performancePage .performance-overviews .selection-monitor-icon{font-size:29px!important}
+ #performancePage .performance-overviews .selection-monitor-copy strong{font-size:19px!important}
+ #performancePage .performance-overviews .selection-monitor-copy small{font-size:12px!important}
+ #performancePage .performance-overviews .selection-monitor-arrow{width:39px!important;height:39px!important;font-size:27px!important}
+}
+</style>
+
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
