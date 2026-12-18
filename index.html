@@ -8284,7 +8284,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const filtered=all.filter(r=>(!q||playerName(r.player_id).toLocaleLowerCase('nl-NL').includes(q))&&(!type||r.trajectory_type===type)&&(!team||r.current_team_id===team)&&(!status||archiveStatus(r)===status));
   $('tdmArchiveCount').textContent=filtered.length+' trajecten';
   const playerSort=(a,b)=>{
-   const nameA=playerName(a.player_id).trim().split(/\\s+/),nameB=playerName(b.player_id).trim().split(/\\s+/);
+   const nameA=playerName(a.player_id).trim().split(/\s+/),nameB=playerName(b.player_id).trim().split(/\s+/);
    const surnameA=nameA.length>1?nameA.slice(1).join(' '):nameA[0]||'',surnameB=nameB.length>1?nameB.slice(1).join(' '):nameB[0]||'';
    return surnameA.localeCompare(surnameB,'nl')||nameA[0]?.localeCompare(nameB[0]||'','nl')||String(a.trajectory_type||'').localeCompare(String(b.trajectory_type||''),'nl')||String(b.start_date||'').localeCompare(String(a.start_date||''));
   };
