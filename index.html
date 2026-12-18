@@ -2506,6 +2506,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
  <p class="admin-help-text">Een scoutnaam toevoegen maakt nog geen gebruikersaccount aan. De naam wordt wel direct beschikbaar in de scoutkeuze bij speler-, keeper-, team- en stafbeoordelingen. De accountrol en inloggegevens stel je later afzonderlijk in.</p>
 </div></article>
  </div>
+ <article class="admin-settings-card" id="adminScoutPlayerCleanup" style="margin:18px 0"><div class="admin-card-icon">♙</div><div class="admin-card-kicker">05 · SCOUTINGDOSSIERS</div><h3>Spelers uit scoutformulieren beheren</h3><p>Toont uitsluitend speler- en keeperbeoordelingen die via scoutformulieren zijn opgeslagen. Verwijderen haalt de geselecteerde scoutingbeoordelingen uit het Totaaloverzicht. Spelers uit de teamselectie, trainersbeoordelingen, teams, accounts en instellingen worden niet verwijderd.</p><button type="button" class="admin-secondary-button" id="adminLoadScoutPlayers">Laad scoutspelers</button><div class="admin-inline-status" id="adminScoutPlayersStatus" aria-live="polite">Nog niet geladen.</div><div id="adminScoutPlayersList"></div><button type="button" class="admin-primary-button" id="adminDeleteScoutAssessments" disabled>Geselecteerde scoutbeoordelingen verwijderen</button></article>
  <div class="admin-history-card"><h3>Seizoenshistorie</h3><p>Het huidige seizoen 2026–2027 blijft behouden. Historische seizoenen worden hier getoond zodra ze centraal zijn afgesloten.</p><div class="admin-inline-status">Nog geen seizoenen afgesloten via deze beheeromgeving.</div></div>
   <div id="adminArchiveMount" aria-label="Spelersarchief"></div>
 </section>
@@ -12194,6 +12195,45 @@ body[data-auth-role="tc_breedte"] #tcStageAdvicePanel,
 body[data-auth-role="tc_selection"] #tcStageAdvicePanel{display:block!important}
 </style>
 
+
+<script id="parkyscout-admin-scout-assessment-cleanup-v1">
+(function(){
+ const $=id=>document.getElementById(id);
+ const host=$('adminScoutPlayersList'),status=$('adminScoutPlayersStatus'),loadButton=$('adminLoadScoutPlayers'),deleteButton=$('adminDeleteScoutAssessments');
+ if(!host||!status||!loadButton||!deleteButton)return;
+ let rows=[];
+ const client=()=>window.parkyscoutSupabase;
+ const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ function canManage(){return document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';}
+ function render(){
+  host.innerHTML=rows.length?'<div style="display:grid;gap:8px;margin:12px 0">'+rows.map(r=>'<label style="display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid #dce5f0;border-radius:10px;background:#fff"><input type="checkbox" data-scout-assessment-id="'+esc(r.id)+'" style="margin-top:4px"><span><b>'+esc(r.player_name||'Naam ontbreekt')+'</b><small style="display:block;color:#64748b">'+esc(r.team_name||'Geen team')+' · '+esc(r.assessment_type==='keeper'?'Keeperbeoordeling':'Spelerbeoordeling')+' · '+esc(r.season||'')+' · '+esc(r.visit_date||'')+'</small></span></label>').join('')+'</div>':'<p>Geen scoutbeoordelingen gevonden.</p>';
+  host.querySelectorAll('[data-scout-assessment-id]').forEach(x=>x.addEventListener('change',sync));sync();
+ }
+ function sync(){deleteButton.disabled=!canManage()||!host.querySelector('[data-scout-assessment-id]:checked');}
+ async function load(){
+  if(!canManage()){status.textContent='Alleen de Hoofdscout kan deze functie gebruiken.';return;}
+  if(!client()){status.textContent='Databaseverbinding niet beschikbaar.';return;}
+  loadButton.disabled=true;status.textContent='Scoutbeoordelingen laden…';
+  try{const {data,error}=await client().from('assessments').select('id,player_id,player_name,team_name,assessment_type,season,visit_date').in('assessment_type',['player','keeper']).is('archived_at',null).order('created_at',{ascending:false});if(error)throw error;
+   rows=data||[];render();status.textContent=rows.length+' actieve scoutbeoordelingen gevonden. Selecteer welke je uit het Totaaloverzicht wilt verwijderen.';
+  }catch(e){status.textContent='Laden mislukt: '+(e.message||'controleer de verbinding.');}
+  finally{loadButton.disabled=false;}
+ }
+ loadButton.addEventListener('click',load);
+ deleteButton.addEventListener('click',async()=>{
+  if(!canManage())return;
+  const ids=[...host.querySelectorAll('[data-scout-assessment-id]:checked')].map(x=>x.dataset.scoutAssessmentId);
+  const chosen=rows.filter(r=>ids.includes(r.id));if(!chosen.length)return;
+  if(!window.confirm('Je verwijdert '+chosen.length+' geselecteerde scoutbeoordeling(en) uit het Totaaloverzicht. Teamspelers, spelersrecords, trainersbeoordelingen, ontwikkelgegevens, teams en accounts blijven behouden. Doorgaan?'))return;
+  deleteButton.disabled=true;status.textContent='Beoordelingen verwijderen…';
+  try{const {data,error}=await client().from('assessments').delete().in('id',ids).select('id');if(error)throw error;if((data||[]).length!==ids.length)throw new Error('Niet alle geselecteerde beoordelingen zijn verwijderd. Controleer de toegangsrechten.');
+   rows=rows.filter(r=>!ids.includes(r.id));render();status.textContent=ids.length+' scoutbeoordeling(en) verwijderd. Spelersrecords en trainersgegevens zijn behouden. Ververs het Totaaloverzicht om het resultaat te zien.';
+  }catch(e){status.textContent='Verwijderen mislukt: '+(e.message||'controleer de verbinding en rechten.');}
+  finally{sync();}
+ });
+ document.addEventListener('click',e=>{if(e.target.closest('#homeAdminSettingsTile')||e.target.closest('[data-home-page="admin"]')){if(!canManage())return;}});
+})();
+</script>
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
