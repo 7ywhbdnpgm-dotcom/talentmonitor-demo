@@ -2375,6 +2375,18 @@ body[data-active-page="development"] #developmentDossier #devHeadAdvice{display:
 #playerCard .pc-report{display:none!important}
 #playerCard .pc-head-advice{display:none!important}
 #playerCard .pc-next{display:block!important}
+/* In Talentenmonitor blijft de bestaande Vervolgstappen-tegel zichtbaar als alleen-lezen kopie van het Totaaloverzicht. */
+body[data-active-page="development"] #developmentDossier #assessmentOverview #pcNextTile{
+ display:block!important;
+ pointer-events:none!important;
+ cursor:default!important;
+ transform:none!important;
+ box-shadow:none!important;
+}
+body[data-active-page="development"] #developmentDossier #assessmentOverview #pcNextTile .pc-next-edit-icon,
+body[data-active-page="development"] #developmentDossier #assessmentOverview #pcNextTile .pc-next-tap-hint{display:none!important}
+body[data-active-page="development"] #developmentDossier #assessmentOverview #pcNextTile:focus{outline:none!important}
+body[data-active-page="development"] #developmentDossier #assessmentOverview #pcNextModal{display:none!important}
 .ao-advice-trigger{display:inline-flex;align-items:center;justify-content:flex-start;max-width:100%;margin-top:5px;padding:10px 14px;border:0;border-radius:12px;background:#d9f2d2;color:#176536;font:inherit;font-weight:850;text-align:left;cursor:pointer}
 .ao-advice-trigger:focus-visible{outline:3px solid #f0c84b;outline-offset:3px}
 </style>
