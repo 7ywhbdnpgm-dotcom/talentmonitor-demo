@@ -8291,11 +8291,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const historyHome=document.createComment('playerHistory original position');
  metrics.parentNode.insertBefore(metricHome,metrics);
  history.parentNode.insertBefore(historyHome,history);
- let overviewHome=null,radarHome=null,psCardHome=null,pointsHome=null,pointsSource=null,planHome=null,planSource=null;
+ let overviewHome=null,radarHome=null,psCardHome=null,pointsHome=null,pointsSource=null,planHome=null,planSource=null,scoutHistoryHome=null,scoutHistorySource=null;
  function restore(){
   if(overviewHome&&overviewHome.parentNode&&overview&&overview.parentNode!==overviewHome.parentNode)overviewHome.parentNode.insertBefore(overview,overviewHome.nextSibling);
   if(metricHome.parentNode)metricHome.parentNode.insertBefore(metrics,metricHome.nextSibling);
   if(document.body.dataset.activePage!=='reviews'&&historyHome.parentNode)historyHome.parentNode.insertBefore(history,historyHome.nextSibling);
+  if(scoutHistoryHome&&scoutHistoryHome.parentNode&&scoutHistorySource&&scoutHistorySource.parentNode!==scoutHistoryHome.parentNode)scoutHistoryHome.parentNode.insertBefore(scoutHistorySource,scoutHistoryHome.nextSibling);
   if(radarHome&&radarHome.parentNode&&radarSource&&radarSource.parentNode!==radarHome.parentNode)radarHome.parentNode.insertBefore(radarSource,radarHome.nextSibling);
   if(psCardHome&&psCardHome.parentNode&&psCardSource&&psCardSource.parentNode!==psCardHome.parentNode)psCardHome.parentNode.insertBefore(psCardSource,psCardHome.nextSibling);
   scoreMount.innerHTML='';radarMount.innerHTML='';if(psCardMount)psCardMount.innerHTML='';
@@ -8366,6 +8367,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    addPart('development-points','Ontwikkelpunten',points);
   }
   if(history){history.hidden=false;addPart('development-history','Ontwikkeling door de jaren heen',history);}
+  const scoutHistory=history.querySelector('.scout-assessment-history');
+  if(scoutHistory){
+   scoutHistorySource=scoutHistory;
+   if(!scoutHistoryHome&&scoutHistory.parentNode){scoutHistoryHome=document.createComment('Scout assessment history original position');scoutHistory.parentNode.insertBefore(scoutHistoryHome,scoutHistory);}
+   addPart('scout-assessments','Ingevulde beoordeling door scout',scoutHistory);
+  }
  }
  function mount(){
   if(document.body.dataset.activePage==='reviews'){wasDevelopment=false;mountReviewOtherParts();return;}
