@@ -2481,8 +2481,9 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
 .home-development-player-row strong{display:block;color:#12345e;font-size:14px}
 .home-development-player-row small{display:block;margin-top:3px;color:#718096;font-size:12px}
 .home-development-player-row em{font-style:normal;white-space:nowrap;border-radius:20px;padding:5px 8px;background:#e8f0fb;color:#1455a3;font-size:11px;font-weight:800}
-.home-development-player-row .home-stage-status{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:850;white-space:nowrap}
-.home-development-player-row .home-stage-status.is-active{background:#e2f5e9;color:#176b3a}
+.home-development-player-row .home-stage-status-list{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:7px}
+.home-development-player-row .home-stage-status{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:850;white-space:normal;line-height:1.35}
+.home-development-player-row .home-stage-status.is-assigned{background:#e2f5e9;color:#176b3a}
 .home-development-player-row .home-stage-status.is-none{background:#eef2f7;color:#52647c}
 .home-development-player-row .home-stage-status.is-unknown{background:#fff4d6;color:#805b00}
 .home-development-modal-list .empty{padding:18px;border-radius:12px;background:#fff;color:#64748b;text-align:center}
@@ -2514,23 +2515,31 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
   $('homeDevelopmentPlayersFooterCount').textContent=players.length+' spelers en keepers';
   modal.hidden=false;document.body.style.overflow='hidden';
   if(!players.length){list.innerHTML='<div class="empty">Er zijn nog geen spelers of keepers opgenomen in Ontwikkeling & Talentmonitor.</div>';return;}
-  list.innerHTML=players.map(player=>'<article class="home-development-player-row" role="button" tabindex="0" data-player-id="'+escapeHtml(player.playerId)+'" data-player-name="'+escapeHtml(player.name)+'" data-player-team="'+escapeHtml(player.team)+'" data-player-season="'+escapeHtml(season)+'"><div><strong>'+escapeHtml(player.name)+'</strong><small>'+escapeHtml(player.team||'Team niet ingevuld')+'</small><span class="home-stage-status is-unknown">Stagegegevens laden…</span></div><em>'+escapeHtml(player.type)+'</em></article>').join('');
+  list.innerHTML=players.map(player=>'<article class="home-development-player-row" role="button" tabindex="0" data-player-id="'+escapeHtml(player.playerId)+'" data-player-name="'+escapeHtml(player.name)+'" data-player-team="'+escapeHtml(player.team)+'" data-player-season="'+escapeHtml(season)+'"><div><strong>'+escapeHtml(player.name)+'</strong><small>'+escapeHtml(player.team||'Team niet ingevuld')+'</small><div class="home-stage-status-list"><span class="home-stage-status is-unknown">Trajecten laden…</span></div></div><em>'+escapeHtml(player.type)+'</em></article>').join('');
   try{
    const client=window.parkyscoutSupabase;if(!client)throw new Error('Databaseverbinding niet beschikbaar');
    const ids=[...new Set(players.map(p=>p.playerId).filter(Boolean))];
    const result=ids.length?await client.from('talent_development_trajectories').select('player_id,season,trajectory_type,status,closed_at').in('player_id',ids).eq('season',season).is('closed_at',null):{data:[],error:null};
    if(result.error)throw result.error;
-   // Volg exact dezelfde afrondingsregels als het Stageoverzicht (archiveIsCompleted).
-   // Daardoor tellen ook andere actieve statusvarianten mee.
-   const completedPattern=/afgerond|definitief naar bvo|doorgestroomd|terug naar de club|terug naar eigen team|geannuleerd|afgesloten|evaluatie gevraagd|evaluatie ontvangen|terugkoppeling nodig|looptijd verstreken/i;
-   const active=new Set((result.data||[]).filter(r=>
-    ['Stage hoger team','BVO-traject'].includes(String(r.trajectory_type||''))&&
-    !r.closed_at&&!completedPattern.test(String(r.status||''))
-   ).map(r=>String(r.player_id)));
+   // Toon alle toegewezen, nog niet afgesloten trajecten: intern, BVO, eigen team,
+   // meer uitdaging, NPP en Young Potential. Toon de opgeslagen status letterlijk.
+   const trajectoriesByPlayer=new Map();
+   (result.data||[]).forEach(record=>{
+    const key=String(record.player_id||'');
+    if(!trajectoriesByPlayer.has(key))trajectoriesByPlayer.set(key,[]);
+    trajectoriesByPlayer.get(key).push(record);
+   });
    list.querySelectorAll('.home-development-player-row').forEach(row=>{
-    const status=row.querySelector('.home-stage-status'),isActive=active.has(String(row.dataset.playerId||''));
-    status.className='home-stage-status '+(isActive?'is-active':'is-none');
-    status.textContent=isActive?'● Stage loopt':'○ Geen lopende stage';
+    const host=row.querySelector('.home-stage-status-list'),assigned=trajectoriesByPlayer.get(String(row.dataset.playerId||''))||[];
+    if(!assigned.length){
+     host.innerHTML='<span class="home-stage-status is-none">Geen toegewezen traject</span>';
+     return;
+    }
+    host.innerHTML=assigned.map(record=>{
+     const type=escapeHtml(record.trajectory_type||'Traject');
+     const status=escapeHtml(String(record.status||'Status niet ingevuld').trim());
+     return '<span class="home-stage-status is-assigned">'+type+' · '+status+'</span>';
+    }).join('');
    });
   }catch(error){
    console.error('Stage-status in spelersoverzicht laden mislukt:',error);
