@@ -2575,7 +2575,7 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
  <section id="performanceSelectionMonitor" class="performance-panel selection-monitor-panel" hidden>
   <button type="button" id="selectionMonitorToggle" class="selection-monitor-tile"><span class="selection-monitor-icon">▤</span><span class="selection-monitor-copy"><strong>Selectiemonitor</strong><small>Totaaloverzicht teambeoordelingen · selectieteams seizoen 2026–2027</small></span><span class="selection-monitor-arrow">›</span></button>
   <div id="selectionMonitorContent" hidden>
-   <button type="button" id="selectionMonitorBack" class="selection-monitor-back">← Terug naar Spelersmonitor Performance</button>
+   <button type="button" id="selectionMonitorBackArrow" class="selection-monitor-back-arrow" aria-label="Terug naar Spelersmonitor Performance" title="Terug naar Spelersmonitor Performance">←</button>
    <div class="selection-monitor-toolbar"><label>Team<select id="selectionMonitorTeam"><option value="">Alle selectieteams</option></select></label><label>Zoek speler<input id="selectionMonitorSearch" type="search" placeholder="Zoek op spelersnaam"></label><button type="button" id="selectionMonitorPrint" class="performance-button">Afdrukken / PDF delen</button></div>
    <div id="selectionMonitorSummary" class="selection-monitor-summary">Selecteer een team of bekijk alle selectieteams.</div>
    <div id="selectionMonitorResults" class="selection-monitor-results"></div>
@@ -8958,7 +8958,7 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
  function openSelectionMonitor(){const page=$('performancePage'),panel=$('performanceSelectionMonitor'),content=$('selectionMonitorContent'),tile=$('selectionMonitorToggle');if(!page||!panel||!content||!tile||!canUseSelectionMonitor())return;page.classList.add('selection-monitor-active');content.hidden=false;tile.hidden=true;loadSelectionMonitor();window.scrollTo({top:0,behavior:'smooth'});}
  function closeSelectionMonitor(){const page=$('performancePage'),content=$('selectionMonitorContent'),tile=$('selectionMonitorToggle');if(!page||!content||!tile)return;page.classList.remove('selection-monitor-active');content.hidden=true;tile.hidden=false;tile.scrollIntoView({behavior:'smooth',block:'center'});}
  $('selectionMonitorToggle')?.addEventListener('click',openSelectionMonitor);
- $('selectionMonitorBack')?.addEventListener('click',closeSelectionMonitor);
+ $('selectionMonitorBackArrow')?.addEventListener('click',closeSelectionMonitor);
  $('selectionMonitorTeam')?.addEventListener('change',renderSelectionMonitor);
  $('selectionMonitorSearch')?.addEventListener('input',renderSelectionMonitor);
  $('selectionMonitorPrint')?.addEventListener('click',()=>window.print());
@@ -11161,6 +11161,21 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
  background-repeat:no-repeat!important;
 }
 </style>
+
+<style id="selection-monitor-round-back-arrow">
+/* De brede rode terugknop vervangen door één vaste ronde pijlknop. */
+#performancePage .selection-monitor-back{display:none!important}
+#performancePage .selection-monitor-back-arrow{
+ position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom,0px));
+ z-index:999;display:grid;place-items:center;width:58px;height:58px;
+ border:0;border-radius:50%;background:#c9233a;color:#fff;
+ font-size:34px;font-weight:900;line-height:1;
+ box-shadow:0 5px 16px rgba(13,43,82,.28);cursor:pointer;
+}
+#performancePage .selection-monitor-back-arrow:active{transform:translateY(1px)}
+@media(min-width:700px){#performancePage .selection-monitor-back-arrow{right:max(22px,calc((100vw - 1180px)/2));bottom:28px}}
+</style>
+
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
