@@ -3382,7 +3382,22 @@ function returnFromDevelopmentDossier(){
  if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage(page);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(page==='talentdevelopmentmonitor'&&typeof window.openParkyscoutRunningModal==='function'){
+   // Heropen exact de lijst waaruit het dossier kwam en markeer dezelfde speler.
    window.openParkyscoutRunningModal('filtered');
+   const wanted=destination.player||{};
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const modal=document.getElementById('tdmRunningModal');
+    const items=[...(modal?.querySelectorAll('.tdm-modal-item[data-player-id]')||[])];
+    const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
+    const selected=items.find(item=>wanted.id&&String(item.dataset.playerId||'')===wanted.id&&(!wanted.season||String(item.dataset.season||'')===wanted.season))
+     ||items.find(item=>normalize(item.dataset.playerName)===normalize(wanted.name)&&normalize(item.dataset.currentTeam)===normalize(wanted.team)&&(!wanted.season||String(item.dataset.season||'')===wanted.season));
+    items.forEach(item=>{item.style.outline='';item.style.outlineOffset='';});
+    if(selected){
+     selected.style.outline='3px solid #c9233a';
+     selected.style.outlineOffset='2px';
+     selected.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+   }));
   }else if(page==='reviews'&&typeof window.openParkyscoutOverview==='function'){
    // Heropen dezelfde Talentmonitor-namenlijst, niet de onderliggende algemene tabel.
    window.openParkyscoutOverview();
@@ -8979,6 +8994,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   window.parkyscoutDossierReturn={
    page:returnPage,modal:returnModal,fromTalentNames:cameFromTalentNames,
    scrollY:window.scrollY,
+   player:{id:String(playerId||''),name:String(playerNameValue||''),team:String(currentTeamValue||''),season:String(currentSeasonValue||'')},
    reviewFilters:{
     season:document.getElementById('period')?.value||'',
     type:document.getElementById('type')?.value||'',
