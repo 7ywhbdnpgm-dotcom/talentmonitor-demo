@@ -5280,6 +5280,14 @@ function applyAllFilters(){
 
    selectedRow.classList.remove('selected');
  }
+ // Voorkom een lege mobiele lijst wanneer de selectie al gewist is maar
+ // de mobiele dossierweergave nog actief is. Toon dan altijd de beschikbare spelersregels.
+ if(!document.querySelector('#rows tr.selected:not(.empty-result)')){
+  const lower=document.querySelector('.lower');
+  if(lower)lower.classList.remove('mobile-selected');
+  const tableWrap=document.querySelector('.lower>.panel:first-child .tablewrap');
+  if(tableWrap){tableWrap.hidden=false;tableWrap.classList.remove('review-list-collapsed');tableWrap.style.removeProperty('display');}
+ }
  const submissionRows=[...document.querySelectorAll('#submissionRows tr:not(.empty-result)')];
  let submissionCount=0;
  submissionRows.forEach(r=>{const ok=matches(r);r.hidden=!ok;r.style.display=ok?'':'none';if(ok)submissionCount++;});
