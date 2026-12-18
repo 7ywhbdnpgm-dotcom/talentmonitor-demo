@@ -5697,7 +5697,7 @@ document.getElementById('newKeeperForm').addEventListener('submit',async functio
 restoreKeeperAssessments();
 function openPlayerForm(){const p=document.getElementById('playerEntry');const date=p.querySelector('input[name="visitDate"]');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);p.hidden=false;p.style.display='';p.scrollIntoView({behavior:'smooth',block:'start'});}
 function closePlayerForm(){const p=document.getElementById('playerEntry');p.hidden=true;p.style.display='none';}
-function showPreviouslyAssessedStandouts(team){
+async function showPreviouslyAssessedStandouts(team){
  const existing=document.getElementById('previousStandoutsModal');if(existing)existing.remove();
  if(!team)return;
  const dateInput=document.querySelector('#newPlayerForm input[name="visitDate"]');
@@ -5705,43 +5705,41 @@ function showPreviouslyAssessedStandouts(team){
  const selectedDateObj=new Date(selectedDate+'T12:00:00');
  const selectedYear=selectedDateObj.getFullYear(),selectedMonth=selectedDateObj.getMonth()+1;
  const selectedSeason=(selectedMonth>=7?selectedYear:selectedYear-1)+'-'+(selectedMonth>=7?selectedYear+1:selectedYear).toString();
- const standoutTerms=['speler met potentie','keeper met potentie','talent','top talent','bvo kandidaat','aanmelden bvo'];
- const rows=[...document.querySelectorAll('#rows tr[data-name]')].filter(row=>{
-  if(row.dataset.type&&row.dataset.type!=='Speler')return false;
-  if(row.dataset.team!==team)return false;
-  const advice=String(row.dataset.headAdvice||row.dataset.advice||'').toLocaleLowerCase('nl-NL');
-  const status=String(row.dataset.status||'').toLocaleLowerCase('nl-NL');
-  if(!standoutTerms.some(term=>advice.includes(term)||status===term))return false;
-  let rowSeason=String(row.dataset.season||'');
-  const rowDate=String(row.dataset.visitDate||'');
-  if(rowDate){
-   const d=new Date(rowDate+'T12:00:00');
-   if(!isNaN(d)){const y=d.getFullYear(),m=d.getMonth()+1;rowSeason=(m>=7?y:y-1)+'-'+(m>=7?y+1:y).toString();}
-  }
-  return rowSeason===selectedSeason;
- });
  const modal=document.createElement('div');modal.id='previousStandoutsModal';modal.className='previous-standouts-overlay';
  const dialog=document.createElement('div');dialog.className='previous-standouts-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','previousStandoutsTitle');
  const header=document.createElement('div');header.className='previous-standouts-head';
- const heading=document.createElement('h3');heading.id='previousStandoutsTitle';heading.textContent='Eerder beoordeelde opvallende spelers';
+ const heading=document.createElement('h3');heading.id='previousStandoutsTitle';heading.textContent='Eerder beoordeelde spelers';
  const close=document.createElement('button');close.type='button';close.className='previous-standouts-close';close.textContent='Sluiten';close.addEventListener('click',()=>modal.remove());
  header.append(heading,close);dialog.appendChild(header);
  const intro=document.createElement('p');intro.className='previous-standouts-intro';intro.textContent='Team: '+team+' · Seizoen: '+selectedSeason;dialog.appendChild(intro);
- if(!rows.length){const empty=document.createElement('p');empty.className='previous-standouts-empty';empty.textContent='Voor dit team zijn in seizoen '+selectedSeason+' geen eerder beoordeelde opvallende spelers gevonden.';dialog.appendChild(empty);}
- else{
-  const list=document.createElement('div');list.className='previous-standouts-list';
-  rows.forEach(row=>{
-   const item=document.createElement('div');item.className='previous-standouts-item';
-   const name=document.createElement('strong');name.textContent=row.dataset.name||'Onbekende speler';
-   const meta=document.createElement('span');meta.textContent=selectedSeason+' · '+(row.dataset.position||'Positie niet ingevuld');
-   const advice=document.createElement('small');advice.textContent=row.dataset.headAdvice||row.dataset.advice||row.dataset.status||'Opvallende speler';
-   item.append(name,meta,advice);list.appendChild(item);
-  });
-  dialog.appendChild(list);
- }
+ const content=document.createElement('div');content.className='previous-standouts-empty';content.textContent='Eerdere beoordelingen worden opgehaald…';dialog.appendChild(content);
  modal.appendChild(dialog);modal.addEventListener('click',event=>{if(event.target===modal)modal.remove();});
  document.addEventListener('keydown',function closeOnEscape(event){if(event.key==='Escape'&&document.getElementById('previousStandoutsModal')){modal.remove();document.removeEventListener('keydown',closeOnEscape);}});
  document.body.appendChild(modal);
+ try{
+  if(!window.parkyscoutSupabase)throw new Error('De centrale database is niet verbonden. Log opnieuw in.');
+  const {data,error}=await window.parkyscoutSupabase.from('assessments')
+   .select('id,player_name,position,scout_name,visit_date,scout_advice,head_scout_advice,talent_status')
+   .eq('team_name',team).eq('season',selectedSeason).eq('assessment_type','player')
+   .is('archived_at',null).order('created_at',{ascending:false});
+  if(error)throw error;
+  if(!document.getElementById('previousStandoutsModal'))return;
+  content.className=data?.length?'previous-standouts-list':'previous-standouts-empty';
+  content.replaceChildren();
+  if(!data?.length){content.textContent='Voor dit team zijn in seizoen '+selectedSeason+' nog geen spelersbeoordelingen gevonden.';return;}
+  data.forEach(player=>{
+   const item=document.createElement('div');item.className='previous-standouts-item';
+   const name=document.createElement('strong');name.textContent=player.player_name||'Naam speler ontbreekt';
+   const meta=document.createElement('span');meta.textContent=selectedSeason+' · '+(player.position||'Positie niet ingevuld')+' · '+(player.visit_date?new Date(player.visit_date+'T12:00:00').toLocaleDateString('nl-NL'):'Datum onbekend');
+   const advice=document.createElement('small');
+   const scoutAdvice=Array.isArray(player.scout_advice)?player.scout_advice.join(' · '):(player.scout_advice||'');
+   const headAdvice=Array.isArray(player.head_scout_advice)?player.head_scout_advice.join(' · '):(player.head_scout_advice||'');
+   advice.textContent=[player.talent_status,headAdvice,scoutAdvice].filter(Boolean).join(' · ')||'Speler beoordeeld';
+   item.append(name,meta,advice);content.appendChild(item);
+  });
+ }catch(error){
+  if(document.getElementById('previousStandoutsModal'))content.textContent='Eerdere beoordelingen konden niet worden opgehaald: '+(error.message||'controleer de verbinding.');
+ }
 }
 const playerTeamSelect=document.querySelector('#newPlayerForm select[name="team"]');
 if(playerTeamSelect){playerTeamSelect.addEventListener('change',()=>showPreviouslyAssessedStandouts(playerTeamSelect.value));document.querySelector('#newPlayerForm input[name="visitDate"]')?.addEventListener('change',()=>{if(playerTeamSelect.value)showPreviouslyAssessedStandouts(playerTeamSelect.value);});}
