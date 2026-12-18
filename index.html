@@ -11247,69 +11247,41 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 
 
 <style id="compact-collapsible-ps-card">
-#devPsCardMount .pscard-collapse{width:100%;margin:12px 0 0;border:1px solid #d5e0ee;border-radius:17px;overflow:hidden;background:#061b3b;box-shadow:0 6px 18px rgba(8,38,83,.12)}
-#devPsCardMount .pscard-collapse>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:70px;padding:10px 14px;cursor:pointer;background:linear-gradient(110deg,#082653,#123f79 72%,#0b2b58);color:#fff}
-#devPsCardMount .pscard-collapse>summary::-webkit-details-marker{display:none}
-#devPsCardMount .pscard-collapse>summary:focus-visible{outline:3px solid #f2c94c;outline-offset:-3px}
-#devPsCardMount .pscard-collapse-logo{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:50%;background:#fff}
-#devPsCardMount .pscard-collapse-title{font-size:15px;font-weight:900;letter-spacing:.7px;white-space:nowrap}
-#devPsCardMount .pscard-collapse-status{margin-left:auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
-#devPsCardMount .pscard-collapse-average{font-size:18px;font-weight:950;color:#ffd044;line-height:1.05}
-#devPsCardMount .pscard-collapse-talent{font-size:10px;font-weight:900;color:#061b3b;background:#f4c329;border-radius:20px;padding:3px 8px;white-space:nowrap}
-#devPsCardMount .pscard-collapse-stars{font-size:15px;letter-spacing:1px;color:#ffca32;white-space:nowrap}
-#devPsCardMount .pscard-collapse-chevron{margin-left:3px;font-size:23px;line-height:1;transition:transform .18s ease}
-#devPsCardMount .pscard-collapse[open] .pscard-collapse-chevron{transform:rotate(180deg)}
-#devPsCardMount .pscard-collapse>.pc-shield-column{padding:10px;background:#061b3b}
-#devPsCardMount .pscard-collapse .pscard-art{margin:0 auto}
-@media(max-width:540px){
- #devPsCardMount .pscard-collapse>summary{min-height:62px;padding:8px 10px;gap:8px}
- #devPsCardMount .pscard-collapse-logo{width:36px;height:36px;flex-basis:36px}
- #devPsCardMount .pscard-collapse-title{font-size:13px}
- #devPsCardMount .pscard-collapse-average{font-size:16px}
- #devPsCardMount .pscard-collapse-talent{font-size:9px;padding:3px 6px}
- #devPsCardMount .pscard-collapse-stars{font-size:12px;letter-spacing:0}
- #devPsCardMount .pscard-collapse>.pc-shield-column{padding:7px 4px}
-}
+#devAccordionList details.dev-accordion.ps-card-accordion>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:70px;padding:10px 14px;cursor:pointer;background:linear-gradient(110deg,#082653,#123f79 72%,#0b2b58);color:#fff;border-radius:12px}
+#devAccordionList details.dev-accordion.ps-card-accordion>summary::-webkit-details-marker{display:none}
+#devAccordionList details.dev-accordion.ps-card-accordion>summary:focus-visible{outline:3px solid #f2c94c;outline-offset:-3px}
+#devAccordionList .pscard-collapse-logo{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:50%;background:#fff}
+#devAccordionList .pscard-collapse-title{font-size:15px;font-weight:900;letter-spacing:.7px;white-space:nowrap}
+#devAccordionList .pscard-collapse-status{margin-left:auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+#devAccordionList .pscard-collapse-average{font-size:18px;font-weight:950;color:#ffd044;line-height:1.05}
+#devAccordionList .pscard-collapse-talent{font-size:10px;font-weight:900;color:#061b3b;background:#f4c329;border-radius:20px;padding:3px 8px;white-space:nowrap}
+#devAccordionList .pscard-collapse-stars{font-size:15px;letter-spacing:1px;color:#ffca32;white-space:nowrap}
+#devAccordionList .pscard-collapse-chevron{margin-left:3px;font-size:23px;line-height:1;transition:transform .18s ease}
+#devAccordionList details.dev-accordion.ps-card-accordion[open]>summary .pscard-collapse-chevron{transform:rotate(180deg)}
+#devAccordionList details.dev-accordion.ps-card-accordion>#devPsCardMount{padding:10px;background:#061b3b;border-radius:0 0 12px 12px}
+#devPsCardMount .pc-shield-column{display:block!important;width:100%;max-width:none!important}
+#devPsCardMount .pscard-art{width:100%;max-width:100%;box-sizing:border-box}
+@media(max-width:540px){#devAccordionList details.dev-accordion.ps-card-accordion>summary{min-height:62px;padding:8px 10px;gap:8px}#devAccordionList .pscard-collapse-logo{width:36px;height:36px;flex-basis:36px}#devAccordionList .pscard-collapse-title{font-size:13px}#devAccordionList .pscard-collapse-average{font-size:16px}#devAccordionList .pscard-collapse-talent{font-size:9px;padding:3px 6px}#devAccordionList .pscard-collapse-stars{font-size:12px;letter-spacing:0}#devAccordionList details.dev-accordion.ps-card-accordion>#devPsCardMount{padding:7px 4px}}
 </style>
 <script id="compact-collapsible-ps-card-behavior">
 (function(){
- const mount=document.getElementById('devPsCardMount');
- if(!mount)return;
- let cardObserver=null;
- function wrapCard(){
-  const source=mount.querySelector(':scope > .pc-shield-column')||mount.querySelector('.pc-shield-column');
-  if(!source)return;
-  let details=mount.querySelector(':scope > details.pscard-collapse');
-  if(!details){
-   details=document.createElement('details');
-   details.className='pscard-collapse';
-   const summary=document.createElement('summary');
-   summary.innerHTML='<img class="pscard-collapse-logo" alt=""><span class="pscard-collapse-title">PS CARD</span><span class="pscard-collapse-status"><strong class="pscard-collapse-average"></strong><b class="pscard-collapse-talent"></b></span><span class="pscard-collapse-stars"></span><span class="pscard-collapse-chevron" aria-hidden="true">⌄</span>';
-   details.appendChild(summary);
-   mount.appendChild(details);
-  }
-  if(source.parentElement!==details)details.appendChild(source);
-  const playerId=document.getElementById('developmentDossier')?.dataset.playerId||'';
-  if(details.dataset.playerId!==playerId){details.open=false;details.dataset.playerId=playerId;}
-  const updateSummary=()=>{
-   const img=source.querySelector('.ps-card-logo img');
-   const summaryImg=details.querySelector('.pscard-collapse-logo');
-   if(img&&summaryImg&&img.src)summaryImg.src=img.src;
-   const average=source.querySelector('#psAverage')?.textContent?.trim()||'—';
-   const status=source.querySelector('#psStatus')?.textContent?.trim()||'';
-   const stars=source.querySelector('#psStars')?.textContent?.trim()||'';
-   details.querySelector('.pscard-collapse-average').textContent='Gem. '+average;
-   details.querySelector('.pscard-collapse-talent').textContent=status;
-   details.querySelector('.pscard-collapse-stars').textContent=stars;
-  };
-  updateSummary();
-  if(cardObserver)cardObserver.disconnect();
-  cardObserver=new MutationObserver(updateSummary);
-  cardObserver.observe(source,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['src','style']});
+ const mount=document.getElementById('devPsCardMount');if(!mount)return;
+ function sync(){
+  const source=mount.querySelector('.pc-shield-column'),accordion=mount.closest('details.dev-accordion');
+  if(!source||!accordion)return;
+  accordion.classList.add('ps-card-accordion');
+  const summary=accordion.querySelector(':scope > summary');if(!summary)return;
+  if(!summary.querySelector('.pscard-collapse-title'))summary.innerHTML='<img class="pscard-collapse-logo" alt=""><span class="pscard-collapse-title">PS CARD</span><span class="pscard-collapse-status"><strong class="pscard-collapse-average"></strong><b class="pscard-collapse-talent"></b></span><span class="pscard-collapse-stars"></span><span class="pscard-collapse-chevron" aria-hidden="true">⌄</span>';
+  const img=source.querySelector('.ps-card-logo img'),summaryImg=summary.querySelector('.pscard-collapse-logo');
+  if(img&&summaryImg&&img.src)summaryImg.src=img.src;
+  summary.querySelector('.pscard-collapse-average').textContent='Gem. '+(source.querySelector('#psAverage')?.textContent?.trim()||'—');
+  summary.querySelector('.pscard-collapse-talent').textContent=source.querySelector('#psStatus')?.textContent?.trim()||'';
+  summary.querySelector('.pscard-collapse-stars').textContent=source.querySelector('#psStars')?.textContent?.trim()||'';
  }
- const observer=new MutationObserver(wrapCard);
- observer.observe(mount,{childList:true,subtree:true});
- wrapCard();
+ const list=document.getElementById('devAccordionList');
+ if(list)new MutationObserver(sync).observe(list,{childList:true,subtree:true});
+ new MutationObserver(sync).observe(mount,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['src','style']});
+ sync();
 })();
 </script>
 
