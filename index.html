@@ -3794,7 +3794,7 @@ function showDetail(row){
    const inclusionChoice=document.getElementById('developmentInclusionChoice');
    const inclusionStatus=document.getElementById('developmentInclusionStatus');
    if(inclusionChoice&&document.body.dataset.activePage==='development'){
-    const included=String(d.developmentIncluded||'false')==='true';
+    const included=String(d.talentMonitorIncluded||'false')==='true';
     inclusionChoice.value=String(included);
     inclusionChoice.disabled=document.body.dataset.authRole!=='head_scout'||!d.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true';
     if(inclusionStatus)inclusionStatus.textContent=included?'Deze speler/keeper staat in dit overzicht.':'Deze speler/keeper staat niet in dit overzicht.';
@@ -3805,7 +3805,7 @@ function showDetail(row){
       const payload={assessment_id:d.databaseId,included:next,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()};
       const {error}=await window.parkyscoutSupabase.from('talent_development_assessment_selection').upsert(payload,{onConflict:'assessment_id'});
       if(error)throw error;
-      row.dataset.developmentIncluded=String(next);d.developmentIncluded=String(next);
+      row.dataset.talentMonitorIncluded=String(next);d.talentMonitorIncluded=String(next);
       if(inclusionStatus)inclusionStatus.textContent=next?'Opgenomen in de Talentmonitor.':'Verwijderd uit Ontwikkeling en Talentmonitor.';
       if(typeof applyAllFilters==='function')applyAllFilters();
      }catch(error){
@@ -3872,7 +3872,7 @@ function showDetail(row){
   if(!selectionPanel){selectionPanel=document.createElement('section');selectionPanel.id='talentMonitorSelection';const first=card.firstElementChild;card.insertBefore(selectionPanel,first||null);}
   selectionPanel.hidden=document.body.dataset.activePage!=='reviews';
   if(!selectionPanel.hidden){
-   const included=String(d.developmentIncluded||'false')==='true';
+   const included=String(d.talentMonitorIncluded||'false')==='true';
    selectionPanel.innerHTML='<label for="talentMonitorSelectionChoice">Opnemen in Ontwikkeling en Talentmonitor</label><select id="talentMonitorSelectionChoice"><option value="true">Ja – opnemen</option><option value="false">Nee – niet opnemen</option></select><span id="talentMonitorSelectionStatus" aria-live="polite"></span>';
    const choice=selectionPanel.querySelector('#talentMonitorSelectionChoice'),status=selectionPanel.querySelector('#talentMonitorSelectionStatus');
    choice.value=String(included);
@@ -3886,7 +3886,7 @@ function showDetail(row){
      const payload={assessment_id:d.databaseId,included:next,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()};
      const {error}=await window.parkyscoutSupabase.from('talent_development_assessment_selection').upsert(payload,{onConflict:'assessment_id'});
      if(error)throw error;
-     row.dataset.developmentIncluded=String(next);
+     row.dataset.talentMonitorIncluded=String(next);d.talentMonitorIncluded=String(next);
      status.textContent=next?'Opgenomen in de Talentmonitor':'Niet opgenomen in de Talentmonitor';
      if(typeof applyAllFilters==='function')applyAllFilters();
     }catch(error){
@@ -7806,6 +7806,10 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     stageRows=stageResult.data||[];
    }
    const stageSelectionByPlayer=Object.fromEntries(stageRows.map(x=>[x.player_id,x.included===true]));
+   const talentSelectionResult=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
+   if(talentSelectionResult.error)throw talentSelectionResult.error;
+   const talentSelectionByAssessment=Object.fromEntries((talentSelectionResult.data||[]).map(x=>[x.assessment_id,x.included===true]));
+
    const ids=[...new Set((records||[]).map(x=>x.scout_id).filter(Boolean))];
    let profiles={};
    if(ids.length){
@@ -7833,7 +7837,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     const row=document.createElement('tr');
     row.dataset.databaseId=record.id;
     Object.assign(row.dataset,{
-     visitDate:date,createdAt:record.created_at||date,season:record.season||'',type:'Speler',developmentIncluded:String(stageSelectionByPlayer[record.player_id]===true),
+     visitDate:date,createdAt:record.created_at||date,season:record.season||'',type:'Speler',developmentIncluded:String(stageSelectionByPlayer[record.player_id]===true),talentMonitorIncluded:String(talentSelectionByAssessment[record.id]===true),
      age:team.match(/^O\d+/)?.[0]||'Overig',team,scout,name,
      playerId:record.player_id||'',position:record.position||'',tactisch:vals[0],techniek:vals[1],
      snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],
@@ -7957,9 +7961,12 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     stageRows=stageResult.data||[];
    }
    const stageSelectionByPlayer=Object.fromEntries(stageRows.map(x=>[x.player_id,x.included===true]));
+   const talentSelectionResult=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
+   if(talentSelectionResult.error)throw talentSelectionResult.error;
+   const talentSelectionByAssessment=Object.fromEntries((talentSelectionResult.data||[]).map(x=>[x.assessment_id,x.included===true]));
    const ids=[...new Set((records||[]).map(x=>x.scout_id).filter(Boolean))];let profiles={};
    if(ids.length){const p=await client.from('profiles').select('id,display_name').in('id',ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>profiles[x.id]=x.display_name||'');}
-   (records||[]).forEach(record=>{const data=rowData(record,profiles[record.scout_id]);data.developmentIncluded=String(stageSelectionByPlayer[record.player_id]===true);addCentralKeeper(data);});
+   (records||[]).forEach(record=>{const data=rowData(record,profiles[record.scout_id]);data.developmentIncluded=String(stageSelectionByPlayer[record.player_id]===true);data.talentMonitorIncluded=String(talentSelectionByAssessment[record.id]===true);addCentralKeeper(data);});
    if(typeof applyAllFilters==='function')applyAllFilters();
    loaded=true;retryCount=0;if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
   }catch(error){
