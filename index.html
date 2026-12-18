@@ -10220,6 +10220,8 @@ body[data-active-page="development"] #playerCard{display:none!important}
  function place(){
   scheduled=false;
   if(document.body.dataset.activePage!=='reviews')return;
+  // Als de geschiedenis binnen Overige onderdelen staat, mag deze positioneerder haar niet terugplaatsen.
+  if(history.closest('#reviewOtherParts'))return;
   const card=document.getElementById('playerCard');
   const selected=document.querySelector('#rows tr.selected[data-type="Speler"],#rows tr.selected[data-type="Keeper"]');
   if(!card||!selected)return;
