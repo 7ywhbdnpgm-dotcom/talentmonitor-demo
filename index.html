@@ -2507,6 +2507,9 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
 .home-development-player-row .home-stage-status.is-assigned{background:#e2f5e9;color:#176b3a}
 .home-development-player-row .home-stage-status.is-none{background:#eef2f7;color:#52647c}
 .home-development-player-row .home-stage-status.is-unknown{background:#fff4d6;color:#805b00}
+.home-development-player-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 0 auto}
+.home-development-invite{border:0;border-radius:9px;padding:8px 12px;background:#c9233a;color:#fff;font-size:12px;font-weight:850;cursor:pointer}
+.home-development-player-row{align-items:flex-start}
 .home-development-modal-list .empty{padding:18px;border-radius:12px;background:#fff;color:#64748b;text-align:center}
 .home-development-modal-card>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:#fff;border-top:1px solid #dce5f0;color:#64748b;font-size:12px}
 .home-development-modal-card>footer button{border:0;border-radius:10px;background:#c9233a;color:#fff;padding:11px 18px;font-weight:800;cursor:pointer}
@@ -2536,7 +2539,7 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
   $('homeDevelopmentPlayersFooterCount').textContent=players.length+' spelers en keepers';
   modal.hidden=false;document.body.style.overflow='hidden';
   if(!players.length){list.innerHTML='<div class="empty">Er zijn nog geen spelers of keepers opgenomen in Ontwikkeling & Talentmonitor.</div>';return;}
-  list.innerHTML=players.map(player=>'<article class="home-development-player-row" role="button" tabindex="0" data-player-id="'+escapeHtml(player.playerId)+'" data-player-name="'+escapeHtml(player.name)+'" data-player-team="'+escapeHtml(player.team)+'" data-player-season="'+escapeHtml(season)+'"><div><strong>'+escapeHtml(player.name)+'</strong><small>'+escapeHtml(player.team||'Team niet ingevuld')+'</small><div class="home-stage-status-list"><span class="home-stage-status is-unknown">Trajecten laden…</span></div></div><em>'+escapeHtml(player.type)+'</em></article>').join('');
+  list.innerHTML=players.map(player=>'<article class="home-development-player-row" role="button" tabindex="0" data-player-id="'+escapeHtml(player.playerId)+'" data-player-name="'+escapeHtml(player.name)+'" data-player-team="'+escapeHtml(player.team)+'" data-player-season="'+escapeHtml(season)+'"><div><strong>'+escapeHtml(player.name)+'</strong><small>'+escapeHtml(player.team||'Team niet ingevuld')+'</small><div class="home-stage-status-list"><span class="home-stage-status is-unknown">Trajecten laden…</span></div></div><div class="home-development-player-actions"><em>'+escapeHtml(player.type)+'</em><button type="button" class="home-development-invite" data-invite-player-id="'+escapeHtml(player.playerId)+'">Uitnodigen</button></div></article>').join('');
   try{
    const client=window.parkyscoutSupabase;if(!client)throw new Error('Databaseverbinding niet beschikbaar');
    const ids=[...new Set(players.map(p=>p.playerId).filter(Boolean))];
@@ -2571,6 +2574,8 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
  document.addEventListener('click',event=>{
   if(event.target.closest('#tdmOpenPlayers')){refreshCount();openModal();return;}
   if(event.target.closest('[data-home-development-close]')){closeModal();return;}
+  const inviteButton=event.target.closest('[data-invite-player-id]');
+  if(inviteButton){const playerId=inviteButton.dataset.invitePlayerId;closeModal();if(typeof window.openTcStageInvite==='function')window.openTcStageInvite(playerId);else alert('Uitnodigen is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');return;}
   const playerRow=event.target.closest('.home-development-player-row[data-player-id]');
   if(playerRow){closeModal();if(typeof window.openPlayerDevelopment==='function')window.openPlayerDevelopment(playerRow.dataset.playerId,playerRow.dataset.playerName,playerRow.dataset.playerTeam,playerRow.dataset.playerSeason);else alert('Het spelersdossier kan nog niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');return;}
  });
@@ -2679,7 +2684,7 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
  <div class="tdm-modal" id="tdmNotificationsModal" hidden role="dialog" aria-modal="true" aria-labelledby="tdmNotificationsTitle"><div class="tdm-modal-backdrop" data-tdm-notifications-close></div><section class="tdm-modal-card"><header class="tdm-modal-head"><div><small>SV PARKHOUT · MELDINGEN</small><h3 id="tdmNotificationsTitle">Ontvangen evaluaties</h3><p>Nieuwe terugkoppelingen van trainers</p></div><button type="button" class="tdm-modal-close" data-tdm-notifications-close aria-label="Sluiten">×</button></header><div class="tdm-modal-content" id="tdmNotificationsContent">Meldingen laden…</div><footer class="tdm-modal-foot"><span>Je ontvangt hier een melding zodra een trainer een evaluatie verstuurt.</span><button type="button" data-tdm-notifications-close>Sluiten</button></footer></section></div>
  <style id="tc-stage-advice-modal-style">#tcStageAdvicePanel.tc-advice-modal[hidden]{display:none!important}#tcStageAdvicePanel.tc-advice-modal{position:fixed!important;inset:0!important;z-index:2147483201!important;display:flex!important;flex-direction:column;justify-content:center;max-width:560px;width:calc(100% - 24px);max-height:88dvh;overflow:auto;margin:auto!important;padding:20px!important;box-shadow:0 20px 70px #06152b66;background:#fff!important}#tcStageAdvicePanel.tc-advice-modal:before{content:"";position:fixed;inset:0;background:#06152bcc;z-index:-1}#tcStageAdvicePanel.tc-advice-modal #tcAdviceHeadControls{max-height:65dvh;overflow:auto}</style>\n<button type="button" id="tcAdviceInboxOpen" hidden style="width:100%;margin:0 0 12px;padding:12px;border:1px solid #cbd9ea;border-radius:12px;background:#fff;color:#123b70;font-weight:800">Open TC-aanvragen</button>
  <section class="tdm-panel" id="tcStageAdvicePanel" style="margin:0 0 16px;padding:16px;border:1px solid #d6e1ef;border-radius:16px;background:#fff">
- <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0;color:#123b70">TC-advies voor stage</h3><p style="margin:5px 0 0;color:#64748b;font-size:13px">Een stage kan pas starten na akkoord van de toegewezen TC.</p></div><span id="tcAdviceRoleTag" style="font-size:12px;font-weight:800;color:#123b70"></span></div>
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0;color:#123b70">Speler uitnodigen / TC-advies</h3><p style="margin:5px 0 0;color:#64748b;font-size:13px">De kandidatenlijst in ‘Spelers in aanmerking’ is de enige bron. Bij Stage hoger team en BVO-traject is TC-goedkeuring verplicht.</p></div><span id="tcAdviceRoleTag" style="font-size:12px;font-weight:800;color:#123b70"></span></div>
  <div id="tcAdviceHeadControls" hidden style="display:grid;gap:10px;margin-top:14px">
   <label style="display:grid;gap:5px;font-weight:700;color:#334155">Speler<select id="tcAdvicePlayer" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"><option value="">Selecteer speler</option></select></label>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
@@ -11608,13 +11613,23 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
    const [pr,tr,pl]=await Promise.all([
     db().from('profiles').select('id,display_name,role,active,assigned_team_ids').in('role',['tc_breedte','tc_selection']).eq('active',true),
     db().from('teams').select('id,name,season'),
-    (async()=>{const picked=await db().from('talent_development_assessment_selection').select('assessment_id').eq('included',true);if(picked.error)throw picked.error;const ids=(picked.data||[]).map(x=>x.assessment_id).filter(Boolean);if(!ids.length)return {data:[],error:null};const assessed=await db().from('assessments').select('player_id,season').eq('assessment_type','player').eq('season','2026-2027').is('archived_at',null).in('id',ids);if(assessed.error)throw assessed.error;const playerIds=[...new Set((assessed.data||[]).map(x=>x.player_id).filter(Boolean))];if(!playerIds.length)return {data:[],error:null};return await db().from('players').select('id,full_name,team_id,current_team_id,season,active').eq('season','2026-2027').is('archived_at',null).in('id',playerIds);})()
+    (async()=>{const candidateIds=[...new Set([...document.querySelectorAll('#rows tr[data-name]')].filter(row=>String(row.dataset.developmentIncluded||'false')==='true'&&['Speler','Keeper'].includes(String(row.dataset.type||''))).map(row=>String(row.dataset.playerId||'')).filter(Boolean))];if(!candidateIds.length)return {data:[],error:null};return await db().from('players').select('id,full_name,team_id,current_team_id,season,active').eq('season','2026-2027').is('archived_at',null).in('id',candidateIds);})()
    ]);
    if(pr.error||tr.error||pl.error){say('Gegevens voor TC-aanvragen laden mislukt: '+(pr.error||tr.error||pl.error).message,true);return;}
    profiles=pr.data||[];teams=tr.data||[];players=pl.data||[];fillPlayers();fillRecipients();
   }
   await loadRequests();
  }
+ window.openTcStageInvite=async function(playerId){
+  await load();
+  const candidate=players.find(p=>p.id===playerId);
+  if(!candidate){say('Deze speler staat niet (meer) in de tegel Spelers in aanmerking. Alleen spelers uit die lijst kunnen worden uitgenodigd.',true);return;}
+  $('tcAdvicePlayer').value=playerId;
+  $('tcAdvicePlayer').dispatchEvent(new Event('change',{bubbles:true}));
+  $('tcAdviceType').value='Stage hoger team';
+  $('tcAdviceType').dispatchEvent(new Event('change',{bubbles:true}));
+  panel.hidden=false;document.body.style.overflow='hidden';
+ };
  async function createRequest(){
   const stage=$('tcAdviceType').value;
   if(!['Stage hoger team','BVO-traject'].includes(stage)){const p=players.find(x=>x.id===$('tcAdvicePlayer').value);if(!p){say('Selecteer eerst een speler uit de kandidatenlijst.',true);return;}const playerPicker=$('tdmPlayer');if(playerPicker){playerPicker.value=p.id;playerPicker.dispatchEvent(new Event('change',{bubbles:true}));}$('tdmFormType').value=stage;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));panel.hidden=true;document.body.style.overflow='';$('tdmEditorToggle')?.click();say('Voor dit traject is geen TC-goedkeuring vereist. Controleer de gegevens en leg het traject vast.');return;}
@@ -11644,7 +11659,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   if(!player||!team){say('Selecteer eerst een speler met een huidig team.',true);return;}
   const check=await db().from('stage_advice_requests').select('id').eq('player_id',player).eq('team_id',team).eq('season',$('tdmSeason')?.value||'2026-2027').eq('stage_type',type).eq('status','approved').limit(1);
   if(check.error){say('TC-goedkeuring kon niet worden gecontroleerd: '+check.error.message,true);return;}
-  if(!check.data?.length){say('Stage niet gestart. Vraag eerst TC-advies aan en wacht op akkoord.',true);$('tcAdvicePanel')?.scrollIntoView({behavior:'smooth'});panel.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(!check.data?.length){say('Stage niet gestart. Vraag eerst TC-advies aan en wacht op akkoord.',true);panel.hidden=false;document.body.style.overflow='hidden';panel.scrollIntoView({behavior:'smooth',block:'center'});return;}
   retryApprovedStage=true;$('tdmSave').click();
  },true);
  window.addEventListener('parkyscout:authenticated',()=>setTimeout(load,250));
