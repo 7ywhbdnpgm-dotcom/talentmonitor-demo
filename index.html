@@ -4635,7 +4635,7 @@ const empty=document.getElementById('playerDetailEmpty');
   renderScoutAssessments();
   const loadPlayerTrajectoryStatus=async()=>{
    const box=document.getElementById('pcTrajectoryStatus'),items=document.getElementById('pcTrajectoryItems');
-   if(!box||!items||!d.playerId||!window.parkyscoutSupabase){if(box)box.hidden=true;return;}
+   if(!box||!items||!window.parkyscoutSupabase){if(box)box.hidden=true;return;}
    try{
     // Koppel ook oudere beoordelingen zonder players.id veilig via exacte naam + team + seizoen.
     let trajectoryPlayerId=String(d.playerId||'');
