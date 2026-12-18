@@ -7172,7 +7172,10 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   if(!radar||!shield||!next||!bottom)return;
   const holder=document.createElement('div');holder.className='player-scorecards-bottom';
   next.insertAdjacentElement('afterend',holder);
-  holder.append(radar,shield);
+  // Verplaats de volledige inklapbare PS Card, niet alleen de inhoud.
+  // Anders blijft de grote kaart buiten de details staan en blijft alleen de kopregel achter.
+  const shieldContainer=shield.closest('.reviews-pscard-accordion')||shield;
+  holder.append(radar,shieldContainer);
   card.dataset.scorecardsMoved='1';
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveScorecards);else moveScorecards();
