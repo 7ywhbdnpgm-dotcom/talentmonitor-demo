@@ -2534,6 +2534,8 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
   <div class="performance-section-heading"><small>WERKOMGEVING</small><h3>Invoer & teambeheer</h3><p>Beheer de teamtoewijzing en werk beoordelingen bij.</p></div>
   <div class="performance-shared-team"><label for="performanceTeamFilter">Geselecteerd selectieteam</label><select id="performanceTeamFilter"><option value="">Selecteer team</option></select><small>Deze teamkeuze geldt voor de trainerstoewijzing én de spelersbeoordelingen.</small></div>
  
+ <details id="performanceAdmin" class="performance-panel performance-admin-collapsible" hidden><summary><span><strong>Teamtoewijzing trainers</strong><small>Beheer welke trainer aan welk selectieteam is gekoppeld</small></span><b aria-hidden="true">＋</b></summary><div class="performance-admin-content"><p>Koppel een trainer aan het hierboven geselecteerde team. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><select id="performanceAssignTeam" aria-hidden="true" tabindex="-1" style="display:none"></select><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div></details>
+
  <section id="trainerPerformanceInfo" class="trainer-performance-info" aria-label="Informatie voor trainers">
   <button type="button" id="trainerInfoOpen" class="trainer-info-trigger" aria-haspopup="dialog" aria-controls="trainerInfoDialog">
    <span class="trainer-performance-info-icon" aria-hidden="true">i</span><span><strong>INFORMATIE VOOR TRAINERS</strong><small>Bekijk de instructies voor het beoordelen</small></span><b aria-hidden="true">›</b>
@@ -2558,8 +2560,6 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
    </div>
   </div>
  </section>
-
- <details id="performanceAdmin" class="performance-panel performance-admin-collapsible" hidden><summary><span><strong>Teamtoewijzing trainers</strong><small>Beheer welke trainer aan welk selectieteam is gekoppeld</small></span><b aria-hidden="true">＋</b></summary><div class="performance-admin-content"><p>Koppel een trainer aan het hierboven geselecteerde team. De trainer ziet alleen het toegewezen team.</p><div class="performance-toolbar"><select id="performanceAssignTeam" aria-hidden="true" tabindex="-1" style="display:none"></select><label>Trainer<select id="performanceAssignTrainer"></select></label><button id="performanceAssignSave" type="button">Trainer koppelen</button></div><div id="performanceAssignments"></div></div></details>
 
  <div class="universal-filter-toggle-row performance-filter-toggle-row"><button type="button" class="universal-filter-toggle performance-filter-banner" data-filter-toggle="performanceFilters" aria-expanded="false"><span>Speler beoordeling en ontwikkelmonitor</span><b aria-hidden="true">＋</b></button></div>
  <div class="performance-toolbar performance-toolbar-main" id="performanceFilters" data-collapsible-filter-panel hidden><label>Zoek speler<input id="performanceNameFilter" type="search" placeholder="Typ een spelersnaam"></label><label>Positie<select id="performancePositionFilter"><option value="">Alle posities</option><option>Keeper</option><option>Verdediging</option><option>Middenveld</option><option>Aanval</option></select></label><button id="performanceAddPlayer" type="button" class="performance-button">+ Speler toevoegen</button></div><div id="performanceAddForm" class="performance-panel" hidden></div>
