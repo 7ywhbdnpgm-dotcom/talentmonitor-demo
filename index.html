@@ -5694,6 +5694,12 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  const defaults={type:'Alle',ageCategory:'Alle',team:'Alle',scout:'Alle',period:'2026-2027',globalSearch:''}; saved.dashboard={...defaults}; saved.reviews={...defaults}; saved.development={...defaults};
  function write(x){if(!x)return;ids.forEach(id=>{const el=document.getElementById(id);if(el&&x[id]!==undefined)el.value=x[id];});const age=document.getElementById('ageCategory')?.value||'Alle',team=document.getElementById('team');if(team)Array.from(team.options).forEach((o,i)=>o.hidden=i!==0&&age!=='Alle'&&!o.value.startsWith(age+'-'));}
  function showPage(page){
+  // Sluit Stage & Ontwikkeling-schermen volledig voordat naar een andere pagina wordt gegaan.
+  if(page!=='talentdevelopmentmonitor'&&document.body.dataset.activePage==='talentdevelopmentmonitor'){
+   if(typeof window.closeParkyscoutTrajectoryEditModal==='function')window.closeParkyscoutTrajectoryEditModal();
+   ['tdmRunningModal','tdmEditModal','tdmPlayerModal','tdmSaveErrorModal','tdmNotificationsModal'].forEach(id=>{const modal=document.getElementById(id);if(modal)modal.hidden=true;});
+   document.body.style.overflow='';
+  }
   if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'&&!['home','performance'].includes(page)){alert('Als selectietrainer heb je alleen toegang tot Spelersmonitor Performance.');page='performance';}
   if(page==='admin'&&(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout')){alert('Beheer & Instellingen is uitsluitend toegankelijk voor de hoofdscout.');return;}
   if(page==='performance'&&!['head_scout','tc_selection','selection_trainer'].includes(document.body.dataset.authRole)){
@@ -8365,6 +8371,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function reset(){trajectoryChoicesExpanded=false;editing=null;$('tdmEditorTitle').textContent='Nieuw traject toevoegen';$('tdmPlayer').disabled=false;$('tdmPlayer').value='';fillPlayerOptions('');$('tdmFormType').value='Stage hoger team';renderTrajectoryChoices();fillStatus('Stage hoger team');$('tdmCurrentTeam').value='';$('tdmFormTargetTeam').value='';$('tdmBvo').value='';$('tdmStartDate').value='';$('tdmDuration').value='';$('tdmEvaluation').value='';$('tdmSave').textContent='Traject opslaan';msg('');}
  const editorHome=$('tdmEditor'),editorPlaceholder=document.createComment('Parkyscout trajectformulier oorspronkelijke plek');editorHome.parentNode.insertBefore(editorPlaceholder,editorHome);
  function closeEditModal(){const modal=$('tdmEditModal');if(editorPlaceholder.parentNode)editorPlaceholder.parentNode.insertBefore(editorHome,editorPlaceholder.nextSibling);modal.hidden=true;document.body.style.overflow=$('tdmRunningModal').hidden?'':'hidden';}
+ window.closeParkyscoutTrajectoryEditModal=closeEditModal;
  function openEditModal(id){const modal=$('tdmEditModal');$('tdmEditModalContent').appendChild(editorHome);modal.hidden=false;document.body.style.overflow='hidden';edit(id,true);}
  function edit(id,inModal=false){const r=records.find(x=>x.id===id);if(!r)return;trajectoryChoicesExpanded=false;setEditorOpen(true);editing=id;$('tdmEditorTitle').textContent='Traject aanpassen';$('tdmFormType').value=r.trajectory_type;renderTrajectoryChoices();fillPlayerOptions(r.player_id);$('tdmPlayer').value=r.player_id;$('tdmPlayer').disabled=true;fillStatus(r.trajectory_type,r.status);$('tdmCurrentTeam').value=teamName(r.current_team_id);$('tdmFormTargetTeam').value=r.target_team_id||'';$('tdmBvo').value=r.bvo_name||'';$('tdmStartDate').value=r.start_date||'';$('tdmDuration').value=r.duration_weeks||'';$('tdmEvaluation').value=r.evaluation||'';$('tdmEvaluationShareStatus').textContent='';$('tdmSave').textContent='Wijzigingen opslaan';if(!inModal)$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});msg('Je bewerkt het traject van '+playerName(r.player_id)+'.');}
  function renderAdminAssignments(){
