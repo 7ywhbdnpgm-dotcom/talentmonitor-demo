@@ -2363,8 +2363,9 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
 /* Talentenmonitor: compact dossier zonder dubbele of overbodige advies- en beheerpanelen. */
 body[data-active-page="development"] #developmentDossier .dev-accordion-list details[data-accordion-id="scout-history"],
 body[data-active-page="development"] #developmentDossier .dev-accordion-list details[data-accordion-id="ps-card"],
-body[data-active-page="development"] #developmentDossier .dev-accordion-list details[data-accordion-id="inclusion"],
-body[data-active-page="development"] #developmentDossier .dev-accordion-list details[data-accordion-id="head-advice"]{display:none!important}
+body[data-active-page="development"] #developmentDossier .dev-accordion-list details:has(#developmentInclusionControl),
+body[data-active-page="development"] #developmentDossier .dev-accordion-list details:has(#devHeadAdvice),
+body[data-active-page="development"] #developmentDossier .dev-accordion-list details:has(.parkyscout-scout-content){display:none!important}
 body[data-active-page="development"] #developmentDossier #developmentInclusionControl,
 body[data-active-page="development"] #developmentDossier #devHeadAdvice{display:none!important}
 body[data-active-page="development"] #developmentDossier .pc-overview-five>.pc-info:not(.pc-report-tile),
