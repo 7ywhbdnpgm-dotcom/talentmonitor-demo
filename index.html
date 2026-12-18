@@ -2580,6 +2580,14 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
   if(playerRow){closeModal();if(typeof window.openPlayerDevelopment==='function')window.openPlayerDevelopment(playerRow.dataset.playerId,playerRow.dataset.playerName,playerRow.dataset.playerTeam,playerRow.dataset.playerSeason);else alert('Het spelersdossier kan nog niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');return;}
  });
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('homeDevelopmentPlayersModal')?.hidden){closeModal();return;}if((event.key==='Enter'||event.key===' ')&&!$('homeDevelopmentPlayersModal')?.hidden&&event.target.closest('.home-development-player-row[data-player-id]')){event.preventDefault();event.target.closest('.home-development-player-row[data-player-id]').click();}});
+ window.addEventListener('parkyscout:stage-candidate-changed',event=>{
+  const playerId=String(event.detail?.playerId||''),included=event.detail?.included===true;
+  document.querySelectorAll('#rows tr[data-player-id]').forEach(row=>{
+   if(String(row.dataset.playerId||'')===playerId)row.dataset.developmentIncluded=String(included);
+  });
+  refreshCount();
+  if(!$('homeDevelopmentPlayersModal')?.hidden)openModal();
+ });
  window.addEventListener('parkyscout:authenticated',()=>setTimeout(refreshCount,300));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCount();});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refreshCount);else refreshCount();
@@ -3620,6 +3628,10 @@ function syncStageDecisionControl(row){
    if(error)throw error;
    if(panel.dataset.playerId!==playerId)return;
    paint(included);
+   // Werk alle reeds geladen beoordelingsrijen voor deze speler direct bij.
+   document.querySelectorAll('#rows tr[data-player-id]').forEach(loadedRow=>{
+    if(String(loadedRow.dataset.playerId||'')===String(playerId))loadedRow.dataset.developmentIncluded=String(included);
+   });
    status.textContent=included?'✓ Speler toegevoegd aan ‘Spelers in aanmerking voor stage’.':'Speler verwijderd uit de kandidatenlijst. Bestaande trajecten blijven behouden.';
    window.dispatchEvent(new CustomEvent('parkyscout:stage-candidate-changed',{detail:{playerId,included}}));
   }catch(error){console.error('Stagebeslissing opslaan mislukt:',error);status.textContent='Niet opgeslagen: '+(error.message||'Controleer de verbinding en rechten.');yes.disabled=no.disabled=!canManage;}
