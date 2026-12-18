@@ -4970,6 +4970,23 @@ function enforceTalentDevelopmentFilter(){
  });
  const empty=document.querySelector('#rows .empty-result');
  if(empty){empty.hidden=count!==0;empty.style.display=count?'none':'';if(!count)empty.querySelector('td').textContent=selectedType==='Keeper'?'Geen keeperbeoordelingen gevonden.':'Geen beoordelingen gevonden met deze filters.';}
+ // Wis een geopend spelersdossier wanneer de speler niet langer in de Talentmonitor staat.
+ const selectedRow=document.querySelector('#rows tr.selected:not(.empty-result)');
+ if(selectedRow){
+  const selectedIncluded=String(selectedRow.dataset.developmentIncluded||'false')==='true';
+  const selectedTypeMatches=selectedType==='Keeper'?selectedRow.dataset.type==='Keeper':selectedType==='Speler'?selectedRow.dataset.type==='Speler':['Speler','Keeper'].includes(selectedRow.dataset.type);
+  if(!selectedIncluded||!selectedTypeMatches){
+   selectedRow.classList.remove('selected');
+   const playerCard=document.getElementById('playerCard'),dossier=document.getElementById('developmentDossier');
+   const metrics=document.getElementById('selectedPlayerMetrics');
+   if(playerCard)playerCard.hidden=true;
+   if(dossier){dossier.hidden=true;dossier.style.display='none';}
+   if(metrics)metrics.hidden=true;
+   const title=document.getElementById('selectedPlayerTitle');if(title)title.textContent='Selecteer een speler';
+   const devName=document.getElementById('devPlayerName');if(devName)devName.textContent='';
+   const devMeta=document.getElementById('devPlayerMeta');if(devMeta)devMeta.textContent='';
+  }
+ }
  const countEl=document.getElementById('count');if(countEl)countEl.textContent=count+(selectedType==='Keeper'?' keeperbeoordelingen':' talentontwikkelbeoordelingen');
 }
 function teamAgeNumber(team){const m=String(team||'').match(/^O(\d+)-/i);return m?Number(m[1]):null;}
