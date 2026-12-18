@@ -8431,14 +8431,15 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(!canUseSelectionMonitor()||!c())return;
   const host=$('selectionMonitorResults');if(host)host.innerHTML='<div class="performance-empty">Teambeoordelingen ophalen…</div>';
   try{
-   const [tr,pr,ar]=await Promise.all([
+   const [tr,pr,ar,sr]=await Promise.all([
     c().from('teams').select('id,name').eq('season',season()).eq('active',true).in('name',selectionTeamNames).order('name'),
     c().from('players').select('id,full_name,team_id,position').eq('season',season()).eq('active',true).is('archived_at',null).order('full_name'),
-    c().from('trainer_performance_assessments').select('*').eq('season',season()).order('updated_at',{ascending:false})
+    c().from('trainer_performance_assessments').select('*').eq('season',season()).is('archived_at',null).order('updated_at',{ascending:false}),
+    c().from('assessments').select('*').eq('season',season()).eq('assessment_type','player').is('archived_at',null).order('created_at',{ascending:false})
    ]);
-   if(tr.error)throw tr.error;if(pr.error)throw pr.error;if(ar.error)throw ar.error;
-   const teamRows=tr.data||[],playerRows=pr.data||[],assessmentRows=ar.data||[];
-   selectionMonitorRows=playerRows.map(p=>({player:p,team:teamRows.find(t=>t.id===p.team_id),assessment:assessmentRows.find(a=>a.player_id===p.id)||null})).filter(x=>x.team);
+   if(tr.error)throw tr.error;if(pr.error)throw pr.error;if(ar.error)throw ar.error;if(sr.error)throw sr.error;
+   const teamRows=tr.data||[],playerRows=pr.data||[],assessmentRows=ar.data||[],scoutReportRows=sr.data||[];
+   selectionMonitorRows=playerRows.map(p=>({player:p,team:teamRows.find(t=>t.id===p.team_id),assessment:assessmentRows.find(a=>a.player_id===p.id)||null,scoutReports:scoutReportRows.filter(a=>a.player_id===p.id)})).filter(x=>x.team);
    const filter=$('selectionMonitorTeam'),current=filter.value;
    filter.innerHTML='<option value="">Alle selectieteams</option>'+teamRows.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');
    if(teamRows.some(t=>t.id===current))filter.value=current;
@@ -8451,13 +8452,26 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const teamsToShow=[...new Set(rows.map(x=>x.team.id))].map(id=>rows.find(x=>x.team.id===id).team);
   const completed=rows.filter(x=>x.assessment).length;
   $('selectionMonitorSummary').innerHTML='<div class="monitor-summary-top"><strong>Overzicht selectieteams</strong><span>'+esc(season())+'</span></div><div class="monitor-summary-kpis"><div><strong>'+rows.length+'</strong><small>Spelers</small></div><div><strong>'+completed+'</strong><small>Beoordeeld</small></div><div><strong>'+(rows.length-completed)+'</strong><small>Openstaand</small></div><div><strong>'+(rows.length?Math.round(completed/rows.length*100):0)+'%</strong><small>Voortgang</small></div></div>';
+  const scoutReportsHtml=x=>{
+   const reports=x.scoutReports||[];
+   if(!reports.length)return '';
+   const labels={tactisch:'Tactisch',techniek:'Technisch',fysiek:'Fysiek',snelheid:'Snelheid',mentaliteit:'Mentaliteit',average:'Gemiddelde',final:'Eindscore',bio:'Biologische ontwikkeling',biological_development:'Biologische ontwikkeling',follow:'Vervolg',next_steps:'Volgende stappen'};
+   return '<details class="monitor-scout-reports"><summary>Scoutingrapporten ('+reports.length+')</summary>'+reports.map(r=>{
+    const scores=Object.entries(r.scores||{}).filter(([k,v])=>k!=='assessmentKind'&&v!==null&&v!==undefined&&v!=='');
+    const scoreHtml=scores.length?'<div class="monitor-scout-score-grid">'+scores.map(([k,v])=>'<div><small>'+esc(labels[k]||k)+'</small><strong>'+esc(typeof v==='object'?JSON.stringify(v):v)+'</strong></div>').join('')+'</div>':'';
+    const weapons=(r.weapons||[]).length?'<p><b>Wapens:</b> '+(r.weapons||[]).map(esc).join(' · ')+'</p>':'';
+    const advice=[...(r.scout_advice||[]).map(v=>'Scout: '+v),...(r.head_scout_advice||[]).map(v=>'Hoofdscout: '+v)];
+    const adviceHtml=advice.length?'<p><b>Advies:</b> '+advice.map(esc).join(' · ')+'</p>':'';
+    return '<article class="monitor-scout-report"><div class="monitor-scout-report-head"><strong>Spelersrapport</strong><small>'+esc(r.visit_date||r.created_at?new Date(r.visit_date||r.created_at).toLocaleDateString('nl-NL'):'Datum onbekend')+'</small></div>'+(r.talent_status?'<p><b>Talentstatus:</b> '+esc(r.talent_status)+'</p>':'')+(r.position?'<p><b>Positie:</b> '+esc(r.position)+'</p>':'')+scoreHtml+weapons+adviceHtml+'<p class="monitor-scout-report-notes">'+esc((r.notes||'').trim()||'Geen verslagtekst ingevuld.')+'</p></article>';
+   }).join('')+'</details>';
+  };
   const scoreItems=[['Tactisch','tactical'],['Technisch','technical'],['Fysiek','physical'],['Snelheid','speed'],['Mentaliteit','mentality']];
   const scoreColor=v=>Number(v)>=3?'#17834a':Number(v)>=2?'#e58b19':'#c9233a';
   $('selectionMonitorResults').innerHTML=teamsToShow.length?teamsToShow.map(t=>{
    const items=rows.filter(x=>x.team.id===t.id),teamDone=items.filter(x=>x.assessment).length;
    return '<details class="selection-monitor-team"><summary class="monitor-team-summary"><div class="monitor-team-summary-main"><small>SELECTIETEAM</small><strong>'+esc(t.name)+'</strong></div><div class="monitor-team-summary-status"><span>'+teamDone+' / '+items.length+' beoordeeld</span><i><b style="width:'+(items.length?teamDone/items.length*100:0)+'%"></b></i></div><span class="monitor-team-chevron">⌄</span></summary><div class="monitor-player-grid">'+items.map(x=>{
     const a=x.assessment,p=x.player;
-    if(!a)return '<article class="monitor-player-card monitor-player-pending"><div class="monitor-player-card-head"><div><strong>'+esc(p.full_name)+'</strong><small>'+esc(p.position||'Positie niet ingevuld')+'</small></div><span class="monitor-status pending">Nog te beoordelen</span></div></article>';
+    if(!a)return '<article class="monitor-player-card monitor-player-pending"><div class="monitor-player-card-head"><div><strong>'+esc(p.full_name)+'</strong><small>'+esc(p.position||'Positie niet ingevuld')+'</small></div><span class="monitor-status pending">Nog te beoordelen</span></div>'+scoutReportsHtml(x)+'</article>';
     const score=Number.isFinite(Number(a.total_score))?fmt(a.total_score):fmt(scoreItems.reduce((sum,[,key])=>sum+Number(a[key]||0),0)/5);
     const talent=String(a.talent_status||'Niet ingevuld');
     const dev=Object.entries(a.development_points||{}).flatMap(([cat,labels])=>(labels||[]).map(label=>({cat,label})));
@@ -8466,7 +8480,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     const weapons=(a.weapons||[]).map(w=>'<span class="monitor-tag">'+esc(w)+'</span>').join('')||'<span class="monitor-muted">Niet ingevuld</span>';
     const devHtml=dev.length?dev.map(d=>'<div class="monitor-development-item"><b>'+esc(d.cat)+'</b><span>'+esc(d.label)+'</span></div>').join(''):'<span class="monitor-muted">Geen ontwikkelpunten ingevuld</span>';
     const notes=String(a.notes||'').trim();
-    return '<article class="monitor-player-card"><div class="monitor-player-card-head"><div><strong>'+esc(p.full_name)+'</strong><small>'+esc(p.position||a.specific_position||'Positie niet ingevuld')+'</small></div><div class="monitor-total-score"><strong>'+esc(score)+'</strong><small>/ 4,0</small></div></div><div class="monitor-score-grid">'+scoreGrid+'</div>'+meta+'<section class="monitor-detail-section"><h5>Wapens & kwaliteiten</h5><div class="monitor-tags">'+weapons+'</div></section><section class="monitor-detail-section"><h5>Ontwikkelpunten</h5><div class="monitor-development-list">'+devHtml+'</div></section><section class="monitor-notes"><h5>Opmerkingen trainer</h5><p>'+esc(notes||'Geen opmerkingen toegevoegd.')+'</p></section><footer class="monitor-player-footer"><span class="monitor-status complete">Beoordeling opgeslagen</span><small>Laatste wijziging: '+esc((a.updated_at||a.created_at)?new Date(a.updated_at||a.created_at).toLocaleDateString('nl-NL'):'Niet bekend')+'</small></footer></article>';
+    return '<article class="monitor-player-card"><div class="monitor-player-card-head"><div><strong>'+esc(p.full_name)+'</strong><small>'+esc(p.position||a.specific_position||'Positie niet ingevuld')+'</small></div><div class="monitor-total-score"><strong>'+esc(score)+'</strong><small>/ 4,0</small></div></div>'+scoutReportsHtml(x)+'<div class="monitor-score-grid">'+scoreGrid+'</div>'+meta+'<section class="monitor-detail-section"><h5>Wapens & kwaliteiten</h5><div class="monitor-tags">'+weapons+'</div></section><section class="monitor-detail-section"><h5>Ontwikkelpunten</h5><div class="monitor-development-list">'+devHtml+'</div></section><section class="monitor-notes"><h5>Opmerkingen trainer</h5><p>'+esc(notes||'Geen opmerkingen toegevoegd.')+'</p></section><footer class="monitor-player-footer"><span class="monitor-status complete">Beoordeling opgeslagen</span><small>Laatste wijziging: '+esc((a.updated_at||a.created_at)?new Date(a.updated_at||a.created_at).toLocaleDateString('nl-NL'):'Niet bekend')+'</small></footer></article>';
    }).join('')+'</div></details>';
   }).join(''):'<div class="performance-empty">Geen spelers gevonden voor deze selectie.</div>';
  }
@@ -11262,6 +11276,21 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
  visibility:hidden!important;
  pointer-events:none!important;
 }
+</style>
+
+
+<style id="selection-monitor-scout-reports">
+#performancePage .monitor-scout-reports{margin:12px 0;padding:10px 12px;border:1px solid #d5e0ed;border-radius:12px;background:#f4f7fb}
+#performancePage .monitor-scout-reports>summary{color:#12345d;font-weight:850;cursor:pointer;padding:5px 2px}
+#performancePage .monitor-scout-report{margin:10px 0;padding:12px;border-radius:10px;background:#fff;border-left:4px solid #c9233a}
+#performancePage .monitor-scout-report-head{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#12345d}
+#performancePage .monitor-scout-report-head small{color:#718096}
+#performancePage .monitor-scout-report p{margin:8px 0;color:#405675;font-size:13px;line-height:1.5}
+#performancePage .monitor-scout-score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:7px;margin:10px 0}
+#performancePage .monitor-scout-score-grid>div{padding:8px;border-radius:8px;background:#eef3f9}
+#performancePage .monitor-scout-score-grid small{display:block;color:#718096;font-size:11px}
+#performancePage .monitor-scout-score-grid strong{display:block;color:#12345d;font-size:14px;overflow-wrap:anywhere}
+#performancePage .monitor-scout-report .monitor-scout-report-notes{padding:9px;background:#f6f8fb;border-radius:8px;white-space:pre-wrap}
 </style>
 
 </body></html>
