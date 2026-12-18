@@ -2520,7 +2520,13 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
    const ids=[...new Set(players.map(p=>p.playerId).filter(Boolean))];
    const result=ids.length?await client.from('talent_development_trajectories').select('player_id,season,trajectory_type,status,closed_at').in('player_id',ids).eq('season',season).is('closed_at',null):{data:[],error:null};
    if(result.error)throw result.error;
-   const active=new Set((result.data||[]).filter(r=>['Stage hoger team','BVO-traject'].includes(String(r.trajectory_type||''))&&['Loopt stage','Loopt nog stage','Stage verlengd'].includes(String(r.status||'').trim())).map(r=>String(r.player_id)));
+   // Volg exact dezelfde afrondingsregels als het Stageoverzicht (archiveIsCompleted).
+   // Daardoor tellen ook andere actieve statusvarianten mee.
+   const completedPattern=/afgerond|definitief naar bvo|doorgestroomd|terug naar de club|terug naar eigen team|geannuleerd|afgesloten|evaluatie gevraagd|evaluatie ontvangen|terugkoppeling nodig|looptijd verstreken/i;
+   const active=new Set((result.data||[]).filter(r=>
+    ['Stage hoger team','BVO-traject'].includes(String(r.trajectory_type||''))&&
+    !r.closed_at&&!completedPattern.test(String(r.status||''))
+   ).map(r=>String(r.player_id)));
    list.querySelectorAll('.home-development-player-row').forEach(row=>{
     const status=row.querySelector('.home-stage-status'),isActive=active.has(String(row.dataset.playerId||''));
     status.className='home-stage-status '+(isActive?'is-active':'is-none');
