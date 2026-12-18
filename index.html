@@ -8357,14 +8357,19 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(plan){
    planSource=plan;
    if(!planHome&&plan.parentNode){planHome=document.createComment('Development plan original position');plan.parentNode.insertBefore(planHome,plan);}
-   addPart('development-plan','Ontwikkelplan',plan);
   }
   const points=document.getElementById('devPointsGrid')?.closest('.dev-section');
   if(points){
    pointsSource=points;
    if(!pointsHome&&points.parentNode){pointsHome=document.createComment('Development points original position');points.parentNode.insertBefore(pointsHome,points);}
    points.id='devPointsSection';
-   addPart('development-points','Ontwikkelpunten',points);
+  }
+  if(plan||points){
+   const combined=document.createElement('div');
+   combined.className='review-development-plan-points';
+   if(plan)combined.append(plan);
+   if(points)combined.append(points);
+   addPart('development-plan-points','Ontwikkelplan en ontwikkelpunten',combined);
   }
   if(history){history.hidden=false;addPart('development-history','Ontwikkeling door de jaren heen',history);}
   const scoutHistory=history.querySelector('.scout-assessment-history');
