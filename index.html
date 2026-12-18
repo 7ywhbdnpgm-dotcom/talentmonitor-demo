@@ -4433,6 +4433,7 @@ function showDetail(row){
      if(!talentDecision){
       talentDecision=sourceDecision.cloneNode(true);
       talentDecision.id='stageDecisionControlTalent';
+      talentDecision.hidden=false;
       talentDecision.querySelector('#stageDecisionYes')?.setAttribute('id','stageDecisionYesTalent');
       talentDecision.querySelector('#stageDecisionNo')?.setAttribute('id','stageDecisionNoTalent');
       talentDecision.querySelector('#stageDecisionStatus')?.setAttribute('id','stageDecisionStatusTalent');
