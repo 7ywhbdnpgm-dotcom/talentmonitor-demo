@@ -2573,11 +2573,13 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
  <div class="performance-overviews" id="performanceOverviews">
   <div class="performance-section-heading"><small>RESULTATEN</small><h3>Overzichten</h3><p>Bekijk de voortgang en ingevulde beoordelingen van de selectieteams.</p></div>
  <section id="performanceSelectionMonitor" class="performance-panel selection-monitor-panel" hidden>
-  <div class="selection-monitor-heading" aria-label="Selectiemonitor">
+  <button type="button" id="selectionMonitorToggle" class="selection-monitor-tile"><span class="selection-monitor-icon">▤</span><span class="selection-monitor-copy"><strong>Selectiemonitor</strong><small>Totaaloverzicht teambeoordelingen · selectieteams seizoen 2026–2027</small></span><span class="selection-monitor-arrow">›</span></button>
+  <div class="selection-monitor-heading" aria-label="Selectiemonitor" hidden>
    <span class="selection-monitor-heading-accent" aria-hidden="true"></span>
    <div><h2>Selectiemonitor</h2><p>Totaaloverzicht teambeoordelingen · selectieteams seizoen 2026–2027</p></div>
   </div>
-  <div id="selectionMonitorContent">
+  <div id="selectionMonitorContent" hidden>
+   <button type="button" id="selectionMonitorBackArrow" class="selection-monitor-back-arrow" aria-label="Terug naar overzicht" title="Terug naar overzicht">←</button>
    <div class="selection-monitor-toolbar"><label>Team<select id="selectionMonitorTeam"><option value="">Alle selectieteams</option></select></label><label>Zoek speler<input id="selectionMonitorSearch" type="search" placeholder="Zoek op spelersnaam"></label><button type="button" id="selectionMonitorPrint" class="performance-button">Afdrukken / PDF delen</button></div>
    <div id="selectionMonitorSummary" class="selection-monitor-summary">Selecteer een team of bekijk alle selectieteams.</div>
    <div id="selectionMonitorResults" class="selection-monitor-results"></div>
@@ -5667,7 +5669,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   }
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
-  set(homeScreen,page==='home');set(homeBackBar,page!=='home');const allPlayersPage=document.getElementById('allPlayersPage');if(allPlayersPage){allPlayersPage.hidden=page!=='allplayers';allPlayersPage.style.display=page==='allplayers'?'block':'none';}const adminSettingsPage=document.getElementById('adminSettingsPage');if(adminSettingsPage){adminSettingsPage.hidden=page!=='admin';adminSettingsPage.style.display=page==='admin'?'block':'none';}const performancePage=document.getElementById('performancePage');if(performancePage){performancePage.hidden=page!=='performance';performancePage.style.display=page==='performance'?'block':'none';}if(page==='performance'&&typeof loadSelectionMonitor==='function'){requestAnimationFrame(()=>loadSelectionMonitor());}const tdmPage=document.getElementById('talentDevelopmentMonitorPage');if(tdmPage)tdmPage.hidden=page!=='talentdevelopmentmonitor';set(tdmPage,page==='talentdevelopmentmonitor');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
+  set(homeScreen,page==='home');set(homeBackBar,page!=='home');const allPlayersPage=document.getElementById('allPlayersPage');if(allPlayersPage){allPlayersPage.hidden=page!=='allplayers';allPlayersPage.style.display=page==='allplayers'?'block':'none';}const adminSettingsPage=document.getElementById('adminSettingsPage');if(adminSettingsPage){adminSettingsPage.hidden=page!=='admin';adminSettingsPage.style.display=page==='admin'?'block':'none';}const performancePage=document.getElementById('performancePage');if(performancePage){performancePage.hidden=page!=='performance';performancePage.style.display=page==='performance'?'block':'none';}const tdmPage=document.getElementById('talentDevelopmentMonitorPage');if(tdmPage)tdmPage.hidden=page!=='talentdevelopmentmonitor';set(tdmPage,page==='talentdevelopmentmonitor');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
   set(intro,page==='dashboard'||page==='reviews');
   // De filterbalk hoort bij Dashboard / Totaaloverzicht / Talentmonitor,
   // niet bij Scoutformulieren. Verberg alleen de knop op de formulierenpagina.
@@ -8957,7 +8959,20 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
 
  $('performanceAddPlayer')?.addEventListener('click',()=>{let box=$('performanceAddForm');if(box.hidden){let opts=players.slice().sort((a,b)=>(a.full_name||'').localeCompare(b.full_name||'')).map(p=>'<option value="'+p.id+'">'+esc(p.full_name)+'</option>').join('');box.hidden=false;box.innerHTML='<h3>Selecteer een bestaande speler</h3><p>Kies de naam van de speler uit de lijst van het geselecteerde team. Daarna opent het beoordelingsformulier.</p><label class="performance-field">Naam speler<select id="perfChoosePlayer"><option value="">Selecteer naam</option>'+opts+'</select></label><button id="perfOpenChosenPlayer" class="performance-button" type="button">Open beoordelingsformulier</button> <button id="perfCancelChoosePlayer" class="performance-button secondary" type="button">Annuleren</button><div id="perfChooseMessage" class="performance-notice"></div>';$('perfCancelChoosePlayer').onclick=()=>box.hidden=true;$('perfOpenChosenPlayer').onclick=()=>{let id=$('perfChoosePlayer').value;if(!id){$('perfChooseMessage').textContent='Selecteer eerst een spelernaam.';return}box.hidden=true;openPlayer(id)}}else box.hidden=true});
 
- // Selectiemonitor is een vast overzicht op deze pagina; geen aparte open-/sluitknop.
+ function openSelectionMonitor(){
+  const page=$('performancePage'),panel=$('performanceSelectionMonitor'),content=$('selectionMonitorContent'),tile=$('selectionMonitorToggle'),heading=panel?.querySelector('.selection-monitor-heading');
+  if(!page||!panel||!content||!tile||!heading||!canUseSelectionMonitor())return;
+  page.classList.add('selection-monitor-active');tile.hidden=true;heading.hidden=false;content.hidden=false;
+  loadSelectionMonitor();window.scrollTo({top:0,behavior:'smooth'});
+ }
+ function closeSelectionMonitor(){
+  const page=$('performancePage'),panel=$('performanceSelectionMonitor'),content=$('selectionMonitorContent'),tile=$('selectionMonitorToggle'),heading=panel?.querySelector('.selection-monitor-heading');
+  if(!page||!content||!tile||!heading)return;
+  page.classList.remove('selection-monitor-active');content.hidden=true;heading.hidden=true;tile.hidden=false;
+  tile.scrollIntoView({behavior:'smooth',block:'center'});
+ }
+ $('selectionMonitorToggle')?.addEventListener('click',openSelectionMonitor);
+ $('selectionMonitorBackArrow')?.addEventListener('click',closeSelectionMonitor);
 
  $('selectionMonitorTeam')?.addEventListener('change',renderSelectionMonitor);
  $('selectionMonitorSearch')?.addEventListener('input',renderSelectionMonitor);
@@ -11316,6 +11331,7 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 #performancePage .selection-monitor-heading-accent{flex:0 0 7px;min-height:74px;border-radius:8px;background:#c9233a}
 #performancePage .selection-monitor-heading h2{margin:0 0 7px;color:#12345d;font-size:clamp(23px,3vw,30px);line-height:1.15;font-weight:900;letter-spacing:-.3px}
 #performancePage .selection-monitor-heading p{margin:0;color:#62748e;font-size:clamp(14px,1.8vw,17px);line-height:1.45;font-weight:600}
-#performancePage #selectionMonitorContent{display:block!important}
-#performancePage .selection-monitor-back-arrow{display:none!important}
+#performancePage.selection-monitor-active #selectionMonitorContent{display:block!important}
+#performancePage .selection-monitor-heading[hidden],#performancePage #selectionMonitorContent[hidden]{display:none!important}
+#performancePage .selection-monitor-back-arrow{display:grid!important}
 </style>
