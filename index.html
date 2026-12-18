@@ -11581,6 +11581,65 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   $('tcAdviceRecipient').innerHTML=list.length?'<option value="">Selecteer TC</option>'+list.map(x=>'<option value="'+x.id+'">'+esc(x.display_name||'TC')+'</option>').join(''):'<option value="">Geen actieve TC aan dit team toegewezen</option>';
   syncTargetTeamField();
  }
+
+ async function openTcPlayerDossier(request,playerName){
+  if(!tc()||role()!==request.target_role){say('Dit spelersdossier is alleen beschikbaar voor de TC aan wie deze aanvraag is gericht.',true);return;}
+  const auth=await db().auth.getUser();
+  if(!auth.data?.user?.id)return;
+  const {data:owned,error:ownedError}=await db().from('stage_advice_requests').select('id').eq('id',request.id).eq('target_user_id',auth.data.user.id).eq('target_role',role()).maybeSingle();
+  if(ownedError||!owned){say('Deze aanvraag is niet aan jouw TC-account gekoppeld.',true);return;}
+  const hostId='tcPlayerDossierReadOnly';
+  let modal=document.getElementById(hostId);
+  if(!modal){
+   modal=document.createElement('div');modal.id=hostId;
+   modal.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:14px';
+   const shell=document.createElement('section');shell.style.cssText='width:min(760px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 20px 60px #0005';
+   const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-18px;background:#fff;padding:4px 0 12px;z-index:1';
+   const heading=document.createElement('h2');heading.id='tcPlayerDossierHeading';heading.style.cssText='margin:0;color:#123b70;font-size:20px';
+   const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='border:0;border-radius:9px;padding:9px 13px;background:#123b70;color:#fff;font-weight:800';
+   close.addEventListener('click',()=>modal.remove());top.append(heading,close);
+   const body=document.createElement('div');body.id='tcPlayerDossierBody';shell.append(top,body);modal.append(shell);
+   modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
+   document.body.append(modal);
+  }
+  modal.style.display='flex';document.getElementById('tcPlayerDossierHeading').textContent='Spelersdossier · '+playerName;
+  const body=document.getElementById('tcPlayerDossierBody');body.replaceChildren();
+  const loading=document.createElement('p');loading.textContent='Spelersdossier wordt geladen…';body.append(loading);
+  const playerQuery=db().from('players').select('id,full_name,position,season,team_id,current_team_id').eq('id',request.player_id).maybeSingle();
+  const assessmentQuery=db().from('assessments').select('assessment_type,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,position,team_name').eq('player_id',request.player_id).is('archived_at',null).order('created_at',{ascending:false}).limit(12);
+  const performanceQuery=db().from('trainer_performance_assessments').select('season,tactical,technical,physical,speed,mentality,total_score,weapons,development_points,developable,biological_growth,playing_line,specific_position,talent_status,notes,development_progress').eq('player_id',request.player_id).is('archived_at',null).order('created_at',{ascending:false}).limit(8);
+  const plansQuery=db().from('development_plans').select('id,season,status,created_at').eq('player_id',request.player_id).is('archived_at',null).order('created_at',{ascending:false}).limit(10);
+  const [pr,ar,fr,pl]=await Promise.all([playerQuery,assessmentQuery,performanceQuery,plansQuery]);
+  if(pr.error||!pr.data){body.replaceChildren();const msg=document.createElement('p');msg.textContent='Het dossier kan niet worden geopend. Controleer of je voor dit team toegang hebt.';body.append(msg);return;}
+  body.replaceChildren();
+  const addSection=(title,records,fields)=>{
+   const section=document.createElement('section');section.style.cssText='margin:12px 0;padding:13px;border:1px solid #dbe4ef;border-radius:12px;background:#f8fafc';
+   const h=document.createElement('h3');h.textContent=title;h.style.cssText='margin:0 0 9px;color:#123b70;font-size:16px';section.append(h);
+   if(!records?.length){const empty=document.createElement('p');empty.textContent='Geen gegevens beschikbaar.';empty.style.cssText='margin:0;color:#64748b;font-size:13px';section.append(empty);}
+   (records||[]).forEach(record=>{
+    const item=document.createElement('div');item.style.cssText='padding:9px 0;border-top:1px solid #e2e8f0';
+    fields.forEach(([label,key])=>{
+     const value=record[key];if(value===null||value===undefined||value===''||(Array.isArray(value)&&!value.length))return;
+     const line=document.createElement('p');line.style.cssText='margin:3px 0;font-size:13px;color:#334155';
+     let shown=Array.isArray(value)?value.join(', '):(typeof value==='object'?JSON.stringify(value):String(value));
+     line.textContent=label+': '+shown;item.append(line);
+    });
+    section.append(item);
+   });
+   body.append(section);
+  };
+  const p=pr.data,identity=document.createElement('section');identity.style.cssText='padding:13px;border-radius:12px;background:#eaf2ff;color:#123b70';
+  const identityText=document.createElement('p');identityText.style.cssText='margin:0;font-weight:800';identityText.textContent=p.full_name+' · '+(p.position||'Positie niet ingevuld')+' · '+(p.season||request.season);
+  identity.append(identityText);body.append(identity);
+  addSection('Scoutingbeoordelingen',ar.data,[['Team','team_name'],['Datum','visit_date'],['Type beoordeling','assessment_type'],['Positie','position'],['Scores','scores'],['Wapens','weapons'],['Scoutadvies','scout_advice'],['Advies hoofdscout','head_scout_advice'],['Talentstatus','talent_status'],['Verslag en opmerkingen','notes']]);
+  addSection('Spelersmonitor Performance',fr.data,[['Seizoen','season'],['Techniek','technical'],['Tactiek','tactical'],['Fysiek','physical'],['Snelheid','speed'],['Mentaliteit','mentality'],['Totaalscore','total_score'],['Wapens','weapons'],['Ontwikkelpunten','development_points'],['Ontwikkelbaar','developable'],['Biologische groei','biological_growth'],['Linie','playing_line'],['Specifieke positie','specific_position'],['Talentstatus','talent_status'],['Opmerkingen','notes'],['Ontwikkelvoortgang','development_progress']]);
+  const planIds=(pl.data||[]).map(x=>x.id);
+  let points=[];
+  if(planIds.length){const pointsResult=await db().from('development_points').select('plan_id,category,point_text,created_at').in('plan_id',planIds).order('created_at',{ascending:true});if(!pointsResult.error)points=pointsResult.data||[];}
+  addSection('Ontwikkelplan',pl.data,[['Seizoen','season'],['Status','status'],['Aangemaakt','created_at']]);
+  addSection('Ontwikkelpunten',points,[['Categorie','category'],['Ontwikkelpunt','point_text']]);
+  const disclaimer=document.createElement('p');disclaimer.textContent='Alleen-lezen weergave. Je kunt in dit dossier geen spelersgegevens of beoordelingen wijzigen.';disclaimer.style.cssText='margin:14px 2px 2px;color:#64748b;font-size:12px';body.append(disclaimer);
+ }
  function renderRows(rows){
   const host=$('tcAdviceList');host.replaceChildren();
   if(!rows.length){host.textContent='Er zijn geen TC-adviesaanvragen.';return;}
@@ -11588,9 +11647,14 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
    const player=r.players?.full_name||'Speler',team=r.teams?.name||'Team';
    const card=document.createElement('article');card.style.cssText='padding:12px;border:1px solid #dbe4ef;border-radius:12px;background:#f8fafc';
    const title=document.createElement('strong');title.textContent=player+' · '+team;
+   if(tc()&&role()===r.target_role){
+    const link=document.createElement('button');link.type='button';link.textContent=player+' · '+team+'  › Bekijk spelersdossier';
+    link.style.cssText='display:block;width:100%;padding:0;border:0;background:transparent;color:#123b70;text-align:left;font-size:15px;font-weight:850;text-decoration:underline;cursor:pointer';
+    link.addEventListener('click',()=>openTcPlayerDossier(r,player));card.append(link);
+   }else{card.append(title);}
    const meta=document.createElement('div');meta.style.cssText='margin-top:4px;color:#64748b;font-size:12px';meta.textContent=r.stage_type+' · '+(r.target_role==='tc_breedte'?'TC Breedte Teams':'TC Selectie')+' · '+r.season+(r.target_team?.name?' · Stage bij: '+r.target_team.name:'');
    const status=document.createElement('div');status.style.cssText='margin-top:7px;font-weight:800;color:'+(r.status==='approved'?'#187346':r.status==='rejected'?'#b42335':'#a16207');status.textContent=r.status==='approved'?'Akkoord':r.status==='rejected'?'Niet akkoord':'Wacht op beoordeling';
-   card.append(title,meta,status);
+   card.append(meta,status);
    if(r.request_note){const note=document.createElement('p');note.style.cssText='margin:7px 0;color:#334155;font-size:13px';note.textContent=r.request_note;card.append(note);}
    if(r.decision_note){const note=document.createElement('p');note.style.cssText='margin:7px 0;color:#334155;font-size:13px';note.textContent='Toelichting TC: '+r.decision_note;card.append(note);}
    if(tc()&&r.status==='pending'){
