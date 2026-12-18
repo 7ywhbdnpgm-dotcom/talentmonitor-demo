@@ -8414,6 +8414,27 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(!overviewHome){overviewHome=document.createComment('assessmentOverview original position');liveOverview.parentNode.insertBefore(overviewHome,liveOverview);}
    if(liveOverview.parentElement!==dossier||liveOverview.nextElementSibling!==primaryGrid)dossier.insertBefore(liveOverview,primaryGrid);
   }
+  // Toon in de Talentmonitor hetzelfde definitieve hoofdscoutadvies als in Totaaloverzicht,
+  // als gewone informatiekaart in dezelfde twee kolommen als Talentstatus, Wapens en Advies scout.
+  const infoGrid=liveOverview?.querySelector('.ao-info');
+  if(infoGrid){
+   let headAdviceCard=infoGrid.querySelector('.ao-head-advice-card');
+   if(!headAdviceCard){
+    headAdviceCard=document.createElement('div');
+    headAdviceCard.className='ao-info-card ao-head-advice-card';
+    const heading=document.createElement('h4');
+    heading.textContent='★ Advies hoofdscout';
+    const value=document.createElement('p');
+    value.className='ao-head-advice-value';
+    headAdviceCard.append(heading,value);
+    infoGrid.appendChild(headAdviceCard);
+   }
+   const selectedAdvice=[...document.querySelectorAll('#pcHeadAdviceChoices .head-advice-chip')]
+    .map(chip=>chip.textContent.trim()).filter(Boolean);
+   const adviceValue=selectedAdvice.join(' · ')||'Nog geen definitief advies';
+   const value=headAdviceCard.querySelector('.ao-head-advice-value');
+   if(value)value.textContent=adviceValue;
+  }
   scoreMount.append(metrics);
   metrics.hidden=false;
   if(radarSource){
