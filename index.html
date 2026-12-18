@@ -3965,6 +3965,16 @@ function showDetail(row){
     });
     overview.appendChild(fiveTileGroup);
    }
+   const inclusionPanel=document.getElementById('talentMonitorSelection');
+   if(inclusionPanel){
+    // Plaats de keuze voor Ontwikkeling en Talentmonitor direct boven Vervolgstappen.
+    inclusionPanel.hidden=false;
+    inclusionPanel.style.gridColumn='1 / -1';
+    inclusionPanel.style.width='100%';
+    inclusionPanel.style.maxWidth='none';
+    inclusionPanel.style.boxSizing='border-box';
+    overview.appendChild(inclusionPanel);
+   }
    const nextStepsTile=document.querySelector('#playerCard .pc-next');
    if(nextStepsTile){
     // Verplaats Vervolgstappen naar de dynamisch opgebouwde spelerssamenvatting, direct vóór Advies hoofdscout.
