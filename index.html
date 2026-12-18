@@ -3030,7 +3030,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
 <label class="wide-label">Opmerkingen / verslag<textarea name="notes" rows="3" placeholder="Bijzonderheden, sterke punten en ontwikkelpunten"></textarea></label>
 <div class="entry-actions"><button class="save-entry" type="submit">Verstuur formulier</button></div><p class="entry-note">Prototype-invoer: gegevens worden in het dashboard getoond. Databasekoppeling volgt later.</p></form></section>
 <section class="lower">
-<div class="panel"><div class="panelhead"><h3 id="reviewListTitle"><span class="reviews-panel-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="7" y="34" width="13" height="23" rx="2" fill="#ffffff"/><rect x="26" y="23" width="13" height="34" rx="2" fill="#ffffff"/><rect x="45" y="11" width="13" height="46" rx="2" fill="#d92d3a"/></svg></span><span>Overzicht Talent &amp; Ontwikkelmonitor</span></h3></div><section class="assessment-summary" aria-label="Aantal spelers per talentstatus"><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 5 8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z"/></svg></span><strong id="summaryTalent">0</strong><span>Spelers met talent</span></article><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 5 8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z"/></svg></span><strong id="summaryPotential">0</strong><span>Spelers met potentie</span></article><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="m19 32 9 9 18-19"/></svg></span><strong id="summaryOnLevel">0</strong><span>Spelers op niveau</span></article></section><div class="assessment-summary-footer"><small id="count">0 beoordelingen totaal</small></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Score trainer</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h3 id="reviewListTitle"><span class="reviews-panel-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="7" y="34" width="13" height="23" rx="2" fill="#ffffff"/><rect x="26" y="23" width="13" height="34" rx="2" fill="#ffffff"/><rect x="45" y="11" width="13" height="46" rx="2" fill="#d92d3a"/></svg></span><span>Overzicht Talent &amp; Ontwikkelmonitor</span></h3></div><section class="assessment-summary" aria-label="Aantal spelers per talentstatus"><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 5 8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z"/></svg></span><strong id="summaryTalent">0</strong><span>Spelers met talent</span></article><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="m32 5 8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z"/></svg></span><strong id="summaryPotential">0</strong><span>Spelers met potentie</span></article><article><span class="summary-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="m19 32 9 9 18-19"/></svg></span><strong id="summaryOnLevel">0</strong><span>Spelers op niveau</span></article></section><div class="assessment-summary-footer"><small id="count">0 beoordelingen totaal</small></div><div class="tablewrap"><table><thead><tr><th>Onderwerp</th><th>Team</th><th>Datum</th><th>Gemiddelde</th><th>Score scout</th><th>Score trainer</th><th>Score hoofdscout</th><th>Advies (scout / hoofdscout)</th><th>Status</th><th data-development-column="true">Neemt deel aan ontwikkeling en Talentmonitor</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel player-detail-host">
  <div class="panelhead"><h3>Beoordelingsdossier</h3><div class="selected-identity"><strong id="selectedPlayerTitle">Selecteer een speler</strong><span id="selectedPlayerType">Selecteer een beoordeling</span></div></div>
  <div id="playerDetailEmpty" class="player-detail-empty">Klik links op een spelersnaam om de vijf kwaliteiten en scores te bekijken.</div>
@@ -4401,11 +4401,17 @@ function showDetail(row){
       try{
        const {data:record,error:readError}=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',row.dataset.databaseId).single();
        if(readError)throw readError;
-       const scores={...(record?.scores||{})};keys.forEach((key,index)=>scores[key]=next[index]);scores.average=Number(average.toFixed(2));
+       const scores={...(record?.scores||{})},headScoutScores={...(record?.scores?.head_scout_scores||{})};
+       keys.forEach((key,index)=>headScoutScores[key]=next[index]);scores.head_scout_scores=headScoutScores;scores.head_scout_average=Number(average.toFixed(2));
        const {error}=await window.parkyscoutSupabase.from('assessments').update({scores}).eq('id',row.dataset.databaseId);
        if(error)throw error;
-       keys.forEach((key,index)=>row.dataset[key]=String(next[index]));row.dataset.average=average.toFixed(2);
-       const averageCell=row.querySelector('td:nth-child(4)');if(averageCell)averageCell.textContent=average.toFixed(2).replace('.',',')+' / 4';
+       keys.forEach((key,index)=>row.dataset[key]=String(next[index]));
+       row.dataset.headScoutAverage=average.toFixed(2);row.dataset.headScoutScore=average.toFixed(2);
+       const combined=[row.dataset.scoutScore,row.dataset.trainerScore,String(average)].map(Number).filter((v,i)=>[row.dataset.scoutScore,row.dataset.trainerScore,String(average)][i]!==''&&Number.isFinite(v));
+       const combinedAverage=combined.length?combined.reduce((a,b)=>a+b,0)/combined.length:NaN;
+       row.dataset.average=Number.isFinite(combinedAverage)?combinedAverage.toFixed(2):'';
+       const averageCell=row.querySelector('td:nth-child(4)');if(averageCell)averageCell.innerHTML=window.scoreMeterMarkup(combinedAverage,true);
+       const headCell=row.querySelector('.head-scout-score-cell');if(headCell)headCell.innerHTML=window.scoreMeterMarkup(average,true);
        close();showDetail(row);
        const authMessage=document.getElementById('parkyscoutAuthMessage');if(authMessage)authMessage.textContent='De vijf indicatoren en het gemiddelde zijn centraal bijgewerkt.';
       }catch(error){console.error('Indicatoren aanpassen mislukt:',error);status.textContent='Niet opgeslagen: '+(error.message||'controleer de toegang en probeer opnieuw.');save.disabled=false;save.textContent='Scores opslaan';}
@@ -4897,10 +4903,14 @@ const empty=document.getElementById('playerDetailEmpty');
    try{
     const {data:record,error:readError}=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',row.dataset.databaseId).single();
     if(readError)throw readError;
-    const scores={...(record?.scores||{})};keys.forEach(k=>scores[k]=values[keys.indexOf(k)]);scores.average=Number(average.toFixed(2));
+    const scores={...(record?.scores||{})},headScoutScores={...(record?.scores?.head_scout_scores||{})};
+    keys.forEach(k=>headScoutScores[k]=values[keys.indexOf(k)]);scores.head_scout_scores=headScoutScores;scores.head_scout_average=Number(average.toFixed(2));
     const {error}=await window.parkyscoutSupabase.from('assessments').update({scores}).eq('id',row.dataset.databaseId);
     if(error)throw error;
-    row.dataset.average=average.toFixed(2);
+    row.dataset.headScoutAverage=average.toFixed(2);row.dataset.headScoutScore=average.toFixed(2);
+    const combined=[row.dataset.scoutScore,row.dataset.trainerScore,String(average)].map(Number).filter((v,i)=>[row.dataset.scoutScore,row.dataset.trainerScore,String(average)][i]!==''&&Number.isFinite(v));
+    const combinedAverage=combined.length?combined.reduce((a,b)=>a+b,0)/combined.length:NaN;
+    row.dataset.average=Number.isFinite(combinedAverage)?combinedAverage.toFixed(2):'';
    }catch(error){row.dataset[key]=String(previous);console.error('Aangepaste score kon niet centraal worden opgeslagen:',error);alert('De aangepaste score is niet opgeslagen. '+(error.message||''));showDetail(row);}
   };
   circles.forEach((circle,index)=>{
@@ -7965,18 +7975,24 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     const weapons=Array.isArray(record.weapons)?record.weapons:[];
     const advice=Array.isArray(record.scout_advice)?record.scout_advice:[];
     const headAdvice=restoreLegacyHeadAdvice(record);
-    const vals=['tactisch','techniek','snelheid','fysiek','mentaliteit'].map(k=>Number(scores[k])||0);
-    const avg=vals.reduce((a,b)=>a+b,0)/5;
-    const final=avg;
+    const scoutVals=['tactisch','techniek','snelheid','fysiek','mentaliteit'].map(k=>Number(scores[k])||0);
+    const scoutAverage=Number.isFinite(Number(scores.average))?Number(scores.average):scoutVals.reduce((a,b)=>a+b,0)/5;
+    const headScores=scores.head_scout_scores&&typeof scores.head_scout_scores==='object'?scores.head_scout_scores:null;
+    const vals=headScores?['tactisch','techniek','snelheid','fysiek','mentaliteit'].map(k=>Number(headScores[k])||0):scoutVals;
+    const headAverage=headScores&&Number.isFinite(Number(scores.head_scout_average))?Number(scores.head_scout_average):NaN;
+    const trainerScore=trainerScoresByPlayerSeason[String(record.player_id||'')+'|'+String(record.season||'')];
+    const availableAverages=[scoutAverage,trainerScore,headAverage].filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number);
+    const avg=availableAverages.length?availableAverages.reduce((a,b)=>a+b,0)/availableAverages.length:NaN;
+    const final=scoutAverage;
     const status=record.talent_status||'Beoordeeld';
     const row=document.createElement('tr');
     row.dataset.databaseId=record.id;
     Object.assign(row.dataset,{
      visitDate:date,createdAt:record.created_at||date,season:record.season||'',type:'Speler',developmentIncluded:String(stageSelectionByPlayer[record.player_id]===true),talentMonitorIncluded:String(talentSelectionByAssessment[record.id]===true),
      age:team.match(/^O\d+/)?.[0]||'Overig',team,scout,name,
-     playerId:record.player_id||'',position:record.position||'',tactisch:vals[0],techniek:vals[1],
-     snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],
-     average:avg.toFixed(2),final,status,
+     playerId:record.player_id||'',position:record.position||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],
+     scoutTactisch:scoutVals[0],scoutTechniek:scoutVals[1],scoutSnelheid:scoutVals[2],scoutFysiek:scoutVals[3],scoutMentaliteit:scoutVals[4],
+     scoutAverage:scoutAverage.toFixed(2),headScoutAverage:Number.isFinite(headAverage)?headAverage.toFixed(2):'',average:Number.isFinite(avg)?avg.toFixed(2):'',final,status,
      headAdvice:headAdvice.join(' | '),
      weapons:weapons.join(' · ')||'Geen wapens geselecteerd',
      advice:advice.join(' · ')||'Geen advies geselecteerd',
@@ -7987,16 +8003,18 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
      notes:record.notes||'',
      search:[name,team,scout].join(' ').toLowerCase()
     });
-    const trainerScore=trainerScoresByPlayerSeason[String(record.player_id||'')+'|'+String(record.season||'')];
     row.dataset.trainerScore=Number.isFinite(trainerScore)?trainerScore.toFixed(2):'';
-    row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="trainer-score-cell"></td><td></td><td><span class="pill"></span></td>';
+    row.dataset.headScoutScore=Number.isFinite(headAverage)?headAverage.toFixed(2):'';
+    row.dataset.scoutScore=scoutAverage.toFixed(2);
+    row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="trainer-score-cell"></td><td class="head-scout-score-cell"></td><td></td><td><span class="pill"></span></td>';
     row.querySelector('.name').textContent=name+' · Speler';
     row.cells[1].textContent=team||'—';
     row.cells[2].textContent=date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—';
-    row.cells[3].innerHTML=window.scoreMeterMarkup(avg,true);
-    row.querySelector('.score-main').innerHTML=window.scoreMeterMarkup(final,true);
+    row.cells[3].innerHTML=window.scoreMeterMarkup(Number.isFinite(avg)?avg:null,true);
+    row.querySelector('.score-main').innerHTML=window.scoreMeterMarkup(scoutAverage,true);
     row.cells[5].innerHTML=window.scoreMeterMarkup(trainerScore,true);
-    row.cells[6].textContent=row.dataset.advice;
+    row.cells[6].innerHTML=window.scoreMeterMarkup(headAverage,true);
+    row.cells[7].textContent=row.dataset.advice;
     row.querySelector('.pill').textContent=status;
     row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
     row.querySelector('.name').setAttribute('role','button');
