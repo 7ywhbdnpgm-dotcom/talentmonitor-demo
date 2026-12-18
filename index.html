@@ -5802,6 +5802,7 @@ async function showPreviouslyAssessedStandouts(team){
  });
 })();
 </script>
+<script>
 const playerTeamSelect=document.querySelector('#newPlayerForm select[name="team"]');
 if(playerTeamSelect){playerTeamSelect.addEventListener('change',()=>showPreviouslyAssessedStandouts(playerTeamSelect.value));document.querySelector('#newPlayerForm input[name="visitDate"]')?.addEventListener('change',()=>{if(playerTeamSelect.value)showPreviouslyAssessedStandouts(playerTeamSelect.value);});}
 document.getElementById('newPlayerForm').addEventListener('submit',async function(e){
