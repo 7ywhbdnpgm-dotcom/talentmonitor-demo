@@ -3393,7 +3393,7 @@ function returnFromDevelopmentDossier(){
      ||rows.find(row=>normalize(row.dataset.playerName)===normalize(wanted.name)&&normalize(row.dataset.playerTeam)===normalize(wanted.team));
     if(selected){selected.style.outline='3px solid #c9233a';selected.style.outlineOffset='2px';selected.scrollIntoView({behavior:'smooth',block:'center'});}
    }));
-  }else if(if((page==='development'||page==='talentdevelopmentmonitor')&&typeof window.openParkyscoutRunningModal==='function'){
+  }else if((page==='development'||page==='talentdevelopmentmonitor')&&typeof window.openParkyscoutRunningModal==='function'){
    // Heropen exact de lijst waaruit het dossier kwam en markeer dezelfde speler.
    window.openParkyscoutRunningModal('filtered');
    const wanted=destination.player||{};
