@@ -5169,7 +5169,7 @@ function applyAllFilters(){
  // oude adviezen, scoutadvies, talent_status en PS Card-scores tellen niet mee.
  const latestHeadAdviceByPlayer=new Map();
  const assessmentTime=r=>{
-  const value=String(r.dataset.visitDate||r.dataset.createdAt||'');
+  const value=String(r.dataset.createdAt||r.dataset.visitDate||'');
   const parsed=Date.parse(value);
   return Number.isFinite(parsed)?parsed:0;
  };
