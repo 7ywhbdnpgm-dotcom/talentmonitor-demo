@@ -4439,13 +4439,23 @@ function showDetail(row){
       talentDecision.querySelector('#stageDecisionStatus')?.setAttribute('id','stageDecisionStatusTalent');
       talentDecision.querySelectorAll('button').forEach(button=>button.disabled=true);
       const summary=overview.querySelector('.ao-summary');
+      const infoCards=overview.querySelector('.ao-info');
       if(summary)summary.insertAdjacentElement('afterend',talentDecision);
+      else if(infoCards)infoCards.before(talentDecision);
       else overview.appendChild(talentDecision);
+      talentDecision.hidden=false;
+      talentDecision.style.setProperty('display','block','important');
+      talentDecision.dataset.playerId=sourceDecision.dataset.playerId||'';
+      talentDecision.dataset.included=sourceDecision.dataset.included||'';
       talentDecision.querySelector('#stageDecisionYesTalent')?.addEventListener('click',()=>document.getElementById('stageDecisionYes')?.click());
       talentDecision.querySelector('#stageDecisionNoTalent')?.addEventListener('click',()=>document.getElementById('stageDecisionNo')?.click());
      }else{
       const summary=overview.querySelector('.ao-summary');
+      const infoCards=overview.querySelector('.ao-info');
       if(summary&&talentDecision.previousElementSibling!==summary)summary.insertAdjacentElement('afterend',talentDecision);
+      else if(!summary&&infoCards&&talentDecision.nextElementSibling!==infoCards)infoCards.before(talentDecision);
+      talentDecision.hidden=false;
+      talentDecision.style.setProperty('display','block','important');
      }
      const syncTalentDecision=()=>{
       if(!talentDecision.isConnected)return;
@@ -12072,7 +12082,8 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 
 <style id="stage-decision-compact-overview">
 /* Stagebeslissing: compacte balk op de positie uit het goedgekeurde voorbeeld. */
-#assessmentOverview #stageDecisionControl{
+#assessmentOverview #stageDecisionControl,
+#assessmentOverview #stageDecisionControlTalent{
  display:block!important;
  margin:12px 14px 14px!important;
  padding:10px 13px!important;
@@ -12083,18 +12094,26 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  box-shadow:0 3px 10px rgba(11,43,91,.12)!important;
  color:#fff!important;
 }
-#assessmentOverview #stageDecisionControl[hidden]{display:none!important}
-#assessmentOverview #stageDecisionControl>div:first-child{gap:9px!important;margin-bottom:8px!important}
-#assessmentOverview #stageDecisionControl>div:first-child>span{font-size:21px!important;flex:0 0 25px!important}
-#assessmentOverview #stageDecisionControl>div:first-child strong{font-size:13px!important;line-height:1.2!important}
-#assessmentOverview #stageDecisionControl>div:first-child span:last-child{font-size:11px!important;line-height:1.3!important;margin-top:2px!important}
-#assessmentOverview #stageDecisionControl>div:nth-child(2){gap:8px!important}
-#assessmentOverview #stageDecisionControl button{
+#assessmentOverview #stageDecisionControl[hidden],
+#assessmentOverview #stageDecisionControlTalent[hidden]{display:none!important}
+#assessmentOverview #stageDecisionControl>div:first-child,
+#assessmentOverview #stageDecisionControlTalent>div:first-child{gap:9px!important;margin-bottom:8px!important}
+#assessmentOverview #stageDecisionControl>div:first-child>span,
+#assessmentOverview #stageDecisionControlTalent>div:first-child>span{font-size:21px!important;flex:0 0 25px!important}
+#assessmentOverview #stageDecisionControl>div:first-child strong,
+#assessmentOverview #stageDecisionControlTalent>div:first-child strong{font-size:13px!important;line-height:1.2!important}
+#assessmentOverview #stageDecisionControl>div:first-child span:last-child,
+#assessmentOverview #stageDecisionControlTalent>div:first-child span:last-child{font-size:11px!important;line-height:1.3!important;margin-top:2px!important}
+#assessmentOverview #stageDecisionControl>div:nth-child(2),
+#assessmentOverview #stageDecisionControlTalent>div:nth-child(2){gap:8px!important}
+#assessmentOverview #stageDecisionControl button,
+#assessmentOverview #stageDecisionControlTalent button{
  min-height:38px!important;padding:7px 10px!important;border-width:1px!important;
  border-radius:9px!important;font-size:12px!important;line-height:1.15!important;
  font-weight:850!important;box-shadow:none!important;white-space:nowrap!important;
 }
-#assessmentOverview #stageDecisionControl p{margin:7px 0 0!important;font-size:11px!important;line-height:1.3!important}
+#assessmentOverview #stageDecisionControl p,
+#assessmentOverview #stageDecisionControlTalent p{margin:7px 0 0!important;font-size:11px!important;line-height:1.3!important}
 @media(max-width:650px){
  #assessmentOverview #stageDecisionControl{margin:10px 9px 12px!important;padding:9px 10px!important}
  #assessmentOverview #stageDecisionControl>div:first-child strong{font-size:12px!important}
