@@ -2359,6 +2359,20 @@ body[data-auth-role="head_scout"] #performancePage #performanceAddForm{display:n
 #tdmStageArchive .tdm-archive-team-rows{padding:4px 10px 8px}
 @media(max-width:700px){#tdmStageArchive .tdm-archive-team-group>summary{min-height:70px;padding:13px 14px;gap:8px}#tdmStageArchive .tdm-archive-team-name{font-size:16px}#tdmStageArchive .tdm-archive-team-count{font-size:11px}}
 </style>
+<style id="talentmonitor-compact-dossier-cleanup">
+/* Talentenmonitor: compact dossier zonder dubbele of overbodige advies- en beheerpanelen. */
+body[data-active-page="development"] #developmentDossier .dev-accordion-list details[data-accordion-id="scout-history"],
+body[data-active-page="development"] #developmentDossier .dev-accordion-list details[data-accordion-id="ps-card"],
+body[data-active-page="development"] #developmentDossier .dev-accordion-list details[data-accordion-id="inclusion"],
+body[data-active-page="development"] #developmentDossier .dev-accordion-list details[data-accordion-id="head-advice"]{display:none!important}
+body[data-active-page="development"] #developmentDossier #developmentInclusionControl,
+body[data-active-page="development"] #developmentDossier #devHeadAdvice{display:none!important}
+body[data-active-page="development"] #developmentDossier .pc-overview-five>.pc-info:not(.pc-report-tile),
+body[data-active-page="development"] #developmentDossier .pc-next,
+body[data-active-page="development"] #developmentDossier .pc-head-advice{display:none!important}
+.ao-advice-trigger{display:inline-flex;align-items:center;justify-content:flex-start;max-width:100%;margin-top:5px;padding:10px 14px;border:0;border-radius:12px;background:#d9f2d2;color:#176536;font:inherit;font-weight:850;text-align:left;cursor:pointer}
+.ao-advice-trigger:focus-visible{outline:3px solid #f0c84b;outline-offset:3px}
+</style>
 </head>
 <body>
 
@@ -3467,7 +3481,7 @@ function renderHeadAdviceChoices(values){
  const chosen=Array.isArray(values)?values:String(values||'').split(' | ').filter(Boolean);
  const panel=host.closest('.pc-head-advice');if(panel)panel.hidden=false;
  host.innerHTML='';
- const readonly=document.body.dataset.activePage!=='reviews';
+ const readonly=!['reviews','development'].includes(document.body.dataset.activePage);
  host.className=readonly?'head-advice-choices head-advice-readonly':'head-advice-editor';
  const chips=document.createElement('div');chips.className='head-advice-selected';
  const drawChips=list=>{
@@ -3521,7 +3535,7 @@ function renderHeadAdviceChoices(values){
 }
 
 async function updateHeadScoutAdvice(values){
- if(document.body.dataset.activePage!=='reviews')return;
+ if(!['reviews','development'].includes(document.body.dataset.activePage))return;
  const row=document.querySelector('#rows tr.selected');if(!row)return;
  const clean=[...new Set((Array.isArray(values)?values:[values]).filter(Boolean))];
  // Bewaar het hoofdscoutadvies én werk de centrale talentstatus bij als de hoofdscout die wijzigt.
@@ -4022,11 +4036,17 @@ function showDetail(row){
    overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div>'+aggregateSummary+
 
     '<div class="ao-scores">'+metricCards+'</div>'+
-    '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><strong>'+safe(advice)+'</strong></div></div></div>'+
+    '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><button type="button" class="ao-advice-trigger" id="openCentralHeadAdvice">'+safe(advice)+'</button></div></div></div>'+
     '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
    // Stagebeslissing staat direct onder Totaaloverzicht Beoordeling en vóór de vier informatiekaarten.
    const overviewInfo=overview.querySelector('.ao-info');
    if(stageDecisionPanel&&overviewInfo)overviewInfo.before(stageDecisionPanel);
+   const centralAdviceButton=overview.querySelector('#openCentralHeadAdvice');
+   if(centralAdviceButton)centralAdviceButton.addEventListener('click',()=>{
+    const editor=document.querySelector('#pcHeadAdviceChoices .head-advice-edit');
+    if(editor&&!editor.disabled)editor.click();
+    else alert('Het advies kan alleen door de hoofdscout worden aangepast wanneer de centrale beoordeling beschikbaar is.');
+   });
    // Vergelijk beoordelingen is optioneel: standaard altijd dicht bij het openen van ieder spelersdossier.
    const comparisonToggle=overview.querySelector('#playerAssessmentComparison');
    if(comparisonToggle)comparisonToggle.open=false;
