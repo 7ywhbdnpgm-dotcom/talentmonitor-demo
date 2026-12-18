@@ -3597,28 +3597,50 @@ function addHeadScoutReportEditor(host,row,tableName,displayElement){
   document.body.appendChild(overlay);area.focus();
  });host.appendChild(button);
 }
-function syncStageDecisionControl(row){
+async function syncStageDecisionControl(row){
  const panel=document.getElementById('stageDecisionControl'),status=document.getElementById('stageDecisionStatus'),yes=document.getElementById('stageDecisionYes'),no=document.getElementById('stageDecisionNo');
  if(!panel||!status||!yes||!no)return;
  const d=row.dataset,canManage=document.body.dataset.authRole==='head_scout'&&document.body.dataset.authenticated==='true',isPlayer=['Speler','Keeper'].includes(d.type);
  panel.hidden=!isPlayer;if(!isPlayer)return;
- const client=window.parkyscoutSupabase,playerId=d.playerId||'';
- panel.dataset.playerId=playerId;yes.disabled=no.disabled=true;yes.style.opacity=no.style.opacity='.58';
+ const client=window.parkyscoutSupabase;
+ let playerId=String(d.playerId||'');
+ const requestKey=[d.databaseId||'',d.name||'',d.team||'',d.season||''].join('|');
+ panel.dataset.requestKey=requestKey;panel.dataset.playerId=playerId;
  const paint=included=>{
-  if(panel.dataset.playerId!==playerId)return;
+  if(panel.dataset.requestKey!==requestKey)return;
+  panel.dataset.playerId=playerId;
   panel.dataset.included=included?'true':'false';
   status.textContent=included?'✓ Deze speler staat op de kandidatenlijst ‘Spelers in aanmerking voor stage’.':'Deze speler is niet geselecteerd voor een stage.';
   yes.style.opacity=included?'1':'.78';no.style.opacity=included?'.78':'1';
   yes.style.boxShadow=included?'0 0 0 3px rgba(255,255,255,.25)':'none';no.style.boxShadow=included?'none':'0 0 0 3px rgba(255,255,255,.25)';
   yes.disabled=no.disabled=!canManage||!playerId;
  };
- if(!playerId||!client||document.body.dataset.authenticated!=='true'){status.textContent='Geen gekoppeld spelersrecord of geen actieve databaseverbinding.';return;}
- status.textContent='Stagebeslissing wordt opgehaald…';
- client.from('talent_development_selection').select('included').eq('player_id',playerId).maybeSingle().then(({data,error})=>{
-  if(panel.dataset.playerId!==playerId)return;
-  if(error){console.error('Stagebeslissing ophalen mislukt:',error);status.textContent='Ophalen mislukt: '+error.message;return;}
+ yes.disabled=no.disabled=true;yes.style.opacity=no.style.opacity='.58';
+ if(!client||document.body.dataset.authenticated!=='true'){status.textContent='Geen actieve databaseverbinding.';return;}
+ status.textContent='Spelersrecord wordt gekoppeld…';
+ try{
+  if(!playerId){
+   const teamResult=await client.from('teams').select('id').eq('name',String(d.team||'').trim()).eq('season',String(d.season||'')).eq('active',true).limit(2);
+   if(panel.dataset.requestKey!==requestKey)return;
+   if(teamResult.error)throw teamResult.error;
+   const teamMatches=teamResult.data||[];
+   if(teamMatches.length!==1){status.textContent=teamMatches.length?'Meerdere teams met deze naam gevonden; koppeling niet automatisch gemaakt.':'Team niet gevonden voor deze keeperbeoordeling.';return;}
+   const playerResult=await client.from('players').select('id').eq('full_name',String(d.name||'').trim()).eq('team_id',teamMatches[0].id).eq('season',String(d.season||'')).eq('active',true).is('archived_at',null).limit(2);
+   if(panel.dataset.requestKey!==requestKey)return;
+   if(playerResult.error)throw playerResult.error;
+   const playerMatches=playerResult.data||[];
+   if(playerMatches.length!==1){status.textContent=playerMatches.length?'Meerdere spelers met deze naam in dit team gevonden; koppeling niet automatisch gemaakt.':'Geen actief spelersrecord gevonden voor deze keeper. Voeg de keeper eerst toe aan de spelerslijst.';return;}
+   playerId=String(playerMatches[0].id);d.playerId=playerId;panel.dataset.playerId=playerId;
+  }
+  status.textContent='Stagebeslissing wordt opgehaald…';
+  const {data,error}=await client.from('talent_development_selection').select('included').eq('player_id',playerId).maybeSingle();
+  if(panel.dataset.requestKey!==requestKey)return;
+  if(error)throw error;
   paint(data?!!data.included:false);
- }).catch(error=>{if(panel.dataset.playerId===playerId)status.textContent='Stagebeslissing kon niet worden opgehaald.';console.error(error);});
+ }catch(error){
+  if(panel.dataset.requestKey===requestKey)status.textContent='Koppelen of ophalen mislukt: '+(error.message||'controleer de verbinding en toegangsrechten.');
+  console.error('Stagebeslissing keeper/speler koppelen mislukt:',error);
+ }
  const save=async included=>{
   if(!canManage||!playerId)return;
   yes.disabled=no.disabled=true;status.textContent='Stagebeslissing wordt opgeslagen…';
@@ -3626,9 +3648,8 @@ function syncStageDecisionControl(row){
    const auth=await client.auth.getUser();if(auth.error)throw auth.error;
    const {error}=await client.from('talent_development_selection').upsert({player_id:playerId,included,updated_by:auth.data.user?.id||null,updated_at:new Date().toISOString()},{onConflict:'player_id'});
    if(error)throw error;
-   if(panel.dataset.playerId!==playerId)return;
+   if(panel.dataset.requestKey!==requestKey)return;
    paint(included);
-   // Werk alle reeds geladen beoordelingsrijen voor deze speler direct bij.
    document.querySelectorAll('#rows tr[data-player-id]').forEach(loadedRow=>{
     if(String(loadedRow.dataset.playerId||'')===String(playerId))loadedRow.dataset.developmentIncluded=String(included);
    });
