@@ -4637,32 +4637,33 @@ const empty=document.getElementById('playerDetailEmpty');
    const box=document.getElementById('pcTrajectoryStatus'),items=document.getElementById('pcTrajectoryItems');
    if(!box||!items||!d.playerId||!window.parkyscoutSupabase){if(box)box.hidden=true;return;}
    try{
-    // Trajectstatus staat los van het oorspronkelijke scoutformulier en van de trainersevaluatie na stage.
-    // Alleen de twee eigen trajectbronnen zijn noodzakelijk om de status te tonen.
-    const [plansResult,trajectoriesResult,teamsResult]=await Promise.all([
-     window.parkyscoutSupabase.from('development_plans').select('id,season,status,created_at,archived_at').eq('player_id',d.playerId).eq('status','active').is('archived_at',null).order('created_at',{ascending:false}),
-     window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,bvo_name,target_team_id,current_team_id,start_date,duration_weeks,evaluation,closed_at').eq('player_id',d.playerId).order('start_date',{ascending:false}),
-     window.parkyscoutSupabase.from('teams').select('id,name')
-    ]);
-    if(plansResult.error)throw plansResult.error;
-    if(trajectoriesResult.error)throw trajectoriesResult.error;
-    if(teamsResult.error)throw teamsResult.error;
-    let trajectoryRows=trajectoriesResult.data||[];
-    // Sommige oudere spelerbeoordelingen bevatten geen gekoppeld players.id.
-    // Koppel dan uitsluitend op exacte spelernaam + huidig team + seizoen.
-    if(!trajectoryRows.length&&d.name&&d.team&&d.season){
+    // Koppel ook oudere beoordelingen zonder players.id veilig via exacte naam + team + seizoen.
+    let trajectoryPlayerId=String(d.playerId||'');
+    if(!trajectoryPlayerId&&d.name&&d.team&&d.season){
      const teamMatch=await window.parkyscoutSupabase.from('teams').select('id').eq('name',d.team).eq('season',d.season).maybeSingle();
      if(teamMatch.error)throw teamMatch.error;
      if(teamMatch.data?.id){
       const playerMatch=await window.parkyscoutSupabase.from('players').select('id').eq('full_name',d.name).eq('team_id',teamMatch.data.id).eq('season',d.season).maybeSingle();
       if(playerMatch.error)throw playerMatch.error;
-      if(playerMatch.data?.id){
-       const linkedTrajectories=await window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,bvo_name,target_team_id,current_team_id,start_date,duration_weeks,evaluation,closed_at').eq('player_id',playerMatch.data.id).order('start_date',{ascending:false});
-       if(linkedTrajectories.error)throw linkedTrajectories.error;
-       trajectoryRows=linkedTrajectories.data||[];
-      }
+      trajectoryPlayerId=String(playerMatch.data?.id||'');
      }
     }
+    if(!trajectoryPlayerId){box.hidden=true;return;}
+    const [plansResult,trajectoriesResult,teamsResult,selectionResult]=await Promise.all([
+     window.parkyscoutSupabase.from('development_plans').select('id,season,status,created_at,archived_at').eq('player_id',trajectoryPlayerId).eq('status','active').is('archived_at',null).order('created_at',{ascending:false}),
+     window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,bvo_name,target_team_id,current_team_id,start_date,duration_weeks,evaluation,closed_at').eq('player_id',trajectoryPlayerId).order('start_date',{ascending:false}),
+     window.parkyscoutSupabase.from('teams').select('id,name'),
+     window.parkyscoutSupabase.from('talent_development_selection').select('included').eq('player_id',trajectoryPlayerId).maybeSingle()
+    ]);
+    if(plansResult.error)throw plansResult.error;
+    if(trajectoriesResult.error)throw trajectoriesResult.error;
+    if(teamsResult.error)throw teamsResult.error;
+    if(selectionResult.error)throw selectionResult.error;
+    const selectedForStage=selectionResult.data?.included===true;
+    let trajectoryRows=trajectoriesResult.data||[];
+    // Sommige oudere spelerbeoordelingen bevatten geen gekoppeld players.id.
+    // Koppel dan uitsluitend op exacte spelernaam + huidig team + seizoen.
+
     const teamNames=new Map((teamsResult.data||[]).map(team=>[String(team.id),team.name]));
     const today=new Date(new Date().toDateString());
     const endDate=t=>{if(!t.start_date||!Number(t.duration_weeks))return null;const end=new Date(String(t.start_date).slice(0,10)+'T00:00:00');if(Number.isNaN(end.getTime()))return null;end.setDate(end.getDate()+Number(t.duration_weeks)*7);return end;};
@@ -4713,8 +4714,11 @@ const empty=document.getElementById('playerDetailEmpty');
       cards.push('<article class="pc-trajectory-card is-development"><span class="pc-trajectory-icon">🌱</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(badge)+'</span><strong>Ontwikkeling toegewezen</strong>'+compact+'</div></article>');
      }
     });
-    // Toon Trajectstatus uitsluitend wanneer er daadwerkelijk een actief stage- of ontwikkelingstraject is toegewezen.
-    // Geen lege melding voor spelers zonder traject; afgeronde/gesloten trajecten zijn hierboven al uitgefilterd.
+    // Alleen spelers die expliciet JA hebben gekregen, zien een melding als het traject nog niet is aangemaakt.
+    // NEE of geen stagebesluit: geen Trajectstatus-tegel.
+    if(!cards.length&&selectedForStage){
+     cards.push('<article class="pc-trajectory-card is-empty"><span class="pc-trajectory-icon">ℹ️</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">STAGE & ONTWIKKELING</span><strong>Stage nog niet toegewezen</strong><p>Deze speler is geselecteerd voor een stage, maar er is nog geen stage- of ontwikkelingstraject opgeslagen.</p></div></article>');
+    }
     items.innerHTML=cards.join('');
     box.hidden=cards.length===0;
    }catch(error){console.error('Trajectstatus speler laden mislukt:',error);items.innerHTML='';box.hidden=true;}
