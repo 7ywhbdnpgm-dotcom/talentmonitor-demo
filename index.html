@@ -4324,9 +4324,9 @@ function showDetail(row){
    scoutMetaTile.open=false;
    scoutMetaTile.style.gridColumn='1 / -1';
    const scoutName=String(d.scout||row.dataset.scout||row.dataset.scoutName||'Niet geregistreerd');
-   const scoutMetaFields=[['Naam speler',d.name||'—'],['Scout',scoutName],['Team',d.team||'—'],['Positie',d.position||'—'],['Datum scouting',dateValue],['Type beoordeling',d.assessmentKind||'Nieuwe beoordeling'],['Seizoen',d.season||'—'],['Gemiddelde',fmtAverage(d.average)+' / 4']];
+   const scoutMetaFields=[['Naam speler',d.name||'—'],['Scout',scoutName],['Team',d.team||'—'],['Positie',d.position||'—'],['Datum scouting',dateValue],['Type beoordeling',d.assessmentKind||'Nieuwe beoordeling'],['Seizoen',d.season||'—'],['Gemiddelde',fmtAverage(row.dataset.scoutAverage||d.average)+' / 4']];
    const scoutMetaHtml=scoutMetaFields.map(([label,value])=>'<div class="ao-scout-meta-item"><small>'+safe(label)+'</small><strong>'+safe(value)+'</strong></div>').join('');
-   const scoutScoreFields=[['Tactisch',d.tactisch],['Techniek',d.techniek],['Snelheid',d.snelheid],['Fysiek',d.fysiek],['Mentaliteit',d.mentaliteit]];
+   const scoutScoreFields=[['Tactisch',row.dataset.scoutTactisch??d.tactisch],['Techniek',row.dataset.scoutTechniek??d.techniek],['Snelheid',row.dataset.scoutSnelheid??d.snelheid],['Fysiek',row.dataset.scoutFysiek??d.fysiek],['Mentaliteit',row.dataset.scoutMentaliteit??d.mentaliteit]];
    const scoutScoreHtml=scoutScoreFields.map(([label,value])=>'<div class="ao-scout-score"><small>'+safe(label)+'</small><strong>'+safe(value===undefined||value===null||value===''?'—':String(value).replace('.',','))+'</strong><em>van 4</em></div>').join('');
    const toScoutList=value=>Array.isArray(value)?value.filter(Boolean).map(String):String(value||'').split(' | ').map(x=>x.trim()).filter(Boolean);
    const scoutWeapons=toScoutList(d.weapons),scoutAdvice=toScoutList(d.advice);
