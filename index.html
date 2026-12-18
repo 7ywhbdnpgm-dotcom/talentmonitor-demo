@@ -3987,6 +3987,10 @@ function showDetail(row){
     '<div class="ao-scores">'+metricCards+'</div>'+
     '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><strong>'+safe(advice)+'</strong></div></div></div>'+
     '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
+   // Stagebeslissing staat direct onder Totaaloverzicht Beoordeling en vóór de vier informatiekaarten.
+   const stageDecisionPanel=document.getElementById('stageDecisionControl');
+   const overviewInfo=overview.querySelector('.ao-info');
+   if(stageDecisionPanel&&overviewInfo)overviewInfo.before(stageDecisionPanel);
    // Vergelijk beoordelingen is optioneel: standaard altijd dicht bij het openen van ieder spelersdossier.
    const comparisonToggle=overview.querySelector('#playerAssessmentComparison');
    if(comparisonToggle)comparisonToggle.open=false;
@@ -12019,5 +12023,35 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 #performancePage .selection-monitor-back-arrow{display:grid!important}
 </style>
 
-
-
+<style id="stage-decision-compact-overview">
+/* Stagebeslissing: compacte balk op de positie uit het goedgekeurde voorbeeld. */
+#assessmentOverview #stageDecisionControl{
+ display:block!important;
+ margin:12px 14px 14px!important;
+ padding:10px 13px!important;
+ border-radius:12px!important;
+ border:1px solid #d5e1ef!important;
+ border-bottom:3px solid #c9233a!important;
+ background:linear-gradient(110deg,#0b2b5b,#174779)!important;
+ box-shadow:0 3px 10px rgba(11,43,91,.12)!important;
+ color:#fff!important;
+}
+#assessmentOverview #stageDecisionControl[hidden]{display:none!important}
+#assessmentOverview #stageDecisionControl>div:first-child{gap:9px!important;margin-bottom:8px!important}
+#assessmentOverview #stageDecisionControl>div:first-child>span{font-size:21px!important;flex:0 0 25px!important}
+#assessmentOverview #stageDecisionControl>div:first-child strong{font-size:13px!important;line-height:1.2!important}
+#assessmentOverview #stageDecisionControl>div:first-child span:last-child{font-size:11px!important;line-height:1.3!important;margin-top:2px!important}
+#assessmentOverview #stageDecisionControl>div:nth-child(2){gap:8px!important}
+#assessmentOverview #stageDecisionControl button{
+ min-height:38px!important;padding:7px 10px!important;border-width:1px!important;
+ border-radius:9px!important;font-size:12px!important;line-height:1.15!important;
+ font-weight:850!important;box-shadow:none!important;white-space:nowrap!important;
+}
+#assessmentOverview #stageDecisionControl p{margin:7px 0 0!important;font-size:11px!important;line-height:1.3!important}
+@media(max-width:650px){
+ #assessmentOverview #stageDecisionControl{margin:10px 9px 12px!important;padding:9px 10px!important}
+ #assessmentOverview #stageDecisionControl>div:first-child strong{font-size:12px!important}
+ #assessmentOverview #stageDecisionControl button{min-height:36px!important;padding:6px 7px!important;font-size:11px!important}
+ #assessmentOverview #stageDecisionControl p{font-size:10px!important}
+}
+</style>
