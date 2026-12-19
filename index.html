@@ -3112,6 +3112,12 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
 
  <div class="dev-pscard-mount" id="devPsCardMount"></div>
  <div class="dev-dossier-footer"><span>SV PARKHOUT · ONTDEKKEN • ONTWIKKELEN • DOORGROEIEN</span><span>VERTROUWELIJK · SPELERSONTWIKKELING</span></div>
+ <section class="dev-scorecardplus-entry" id="devScorecardPlusEntry" hidden>
+  <h4>Professionele spelerskaart</h4>
+  <p>Maak vanuit de gegevens die de scout heeft ingevuld een aparte professionele spelerskaart. Je kunt de gegevens daarna aanvullen en aanpassen.</p>
+  <button type="button" id="devCreateScorecardPlus">＋ Maak professionele spelerskaart</button>
+  <small id="devScorecardPlusStatus" role="status"></small>
+ </section>
 </div>
  
 </div>
@@ -3395,10 +3401,11 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
    setStatus('Spelerskaart opgeslagen. De oorspronkelijke scoutbeoordeling is ongewijzigd gebleven.');
   }catch(e){setStatus('Opslaan mislukt: '+(e.message||'controleer de databaseverbinding en rechten.'));}finally{btn.disabled=false;}
  }
- let returnToPlayerId='';
- window.openScorecardPlusForAssessment=async function(assessmentId,playerId=''){
+ let returnToPlayerId='',returnToPage='allplayers';
+ window.openScorecardPlusForAssessment=async function(assessmentId,playerId='',originPage='allplayers'){
   if(document.body.dataset.authRole!=='head_scout'){setStatus('Alleen de hoofdscout kan een professionele spelerskaart maken.');return;}
   returnToPlayerId=playerId||'';
+  returnToPage=originPage==='development'?'development':'allplayers';
   window.showParkyscoutPage?.('scorecardplus');
   await loadPlayers();
   const select=$('scpPlayerSelect');
@@ -3407,7 +3414,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   if(select.value!==assessmentId){setStatus('De bijbehorende scoutbeoordeling staat niet meer in de lijst. Vernieuw het spelersdossier en probeer opnieuw.');return;}
   await loadSelected();
  };
- $('scpPlayerSelect')?.addEventListener('change',loadSelected);$('scpReload')?.addEventListener('click',loadPlayers);$('scpSave')?.addEventListener('click',save);$('scpPrint')?.addEventListener('click',()=>window.print());$('scpBack')?.addEventListener('click',()=>{window.showParkyscoutPage?.('allplayers');if(returnToPlayerId)requestAnimationFrame(()=>window.openAllPlayersDossierById?.(returnToPlayerId));else window.loadAllPlayersData?.();});
+ $('scpPlayerSelect')?.addEventListener('change',loadSelected);$('scpReload')?.addEventListener('click',loadPlayers);$('scpSave')?.addEventListener('click',save);$('scpPrint')?.addEventListener('click',()=>window.print());$('scpBack')?.addEventListener('click',()=>{window.showParkyscoutPage?.(returnToPage);if(returnToPage==='development'){const id=returnToPlayerId;requestAnimationFrame(()=>{const dossier=document.getElementById('developmentDossier');if(dossier){dossier.hidden=false;dossier.style.display='block';}if(id)window.openPlayerDevelopment?.(id);});}else if(returnToPlayerId)requestAnimationFrame(()=>window.openAllPlayersDossierById?.(returnToPlayerId));else window.loadAllPlayersData?.();});
  window.addEventListener('parkyscout:authenticated',()=>{if(document.body.dataset.authRole==='head_scout'&&document.body.dataset.activePage==='scorecardplus')loadPlayers();});
 })();
 </script>
@@ -9250,6 +9257,32 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    target?.scrollIntoView({behavior:'smooth',block:'start'});
   }));
  }
+ // De Plus-kaart wordt vanuit het geopende Talentmonitor-spelersdossier gestart.
+ const plusEntry=document.getElementById('devScorecardPlusEntry');
+ const plusButton=document.getElementById('devCreateScorecardPlus');
+ const plusStatus=document.getElementById('devScorecardPlusStatus');
+ if(plusEntry&&plusButton){
+  const syncPlusEntry=()=>{plusEntry.hidden=!(document.body.dataset.authRole==='head_scout'&&document.getElementById('developmentDossier')&&!document.getElementById('developmentDossier').hidden);};
+  const dossierObserver=new MutationObserver(syncPlusEntry);
+  dossierObserver.observe(document.getElementById('developmentDossier'),{attributes:true,attributeFilter:['hidden','style']});
+  syncPlusEntry();
+  plusButton.addEventListener('click',async()=>{
+   const dossier=document.getElementById('developmentDossier'),playerId=String(dossier?.dataset.playerId||''),season=String(dossier?.dataset.season||'');
+   if(!playerId){if(plusStatus)plusStatus.textContent='Geen spelersrecord gekoppeld aan dit dossier.';return;}
+   if(plusStatus)plusStatus.textContent='Scoutbeoordeling ophalen…';plusButton.disabled=true;
+   try{
+    const db=window.parkyscoutSupabase;if(!db)throw new Error('Databaseverbinding ontbreekt.');
+    const query=db.from('assessments').select('id,player_id,season,created_at').eq('player_id',playerId).eq('assessment_type','player').is('archived_at',null).order('created_at',{ascending:false}).limit(1);
+    const result=season?await query.eq('season',season):await query;
+    if(result.error)throw result.error;
+    const assessment=result.data?.[0];
+    if(!assessment)throw new Error('Er is nog geen scoutbeoordeling gevonden voor deze speler en dit seizoen.');
+    if(typeof window.openScorecardPlusForAssessment!=='function')throw new Error('De spelerskaartmodule is nog niet beschikbaar. Vernieuw Parkyscout.');
+    await window.openScorecardPlusForAssessment(assessment.id,playerId,'development');
+   }catch(error){if(plusStatus)plusStatus.textContent='Kon de kaart niet openen: '+(error.message||'onbekende fout');}
+   finally{plusButton.disabled=false;}
+  });
+ }
  window.openPlayerDevelopment=openPlayerDevelopment;
  window.openParkyscoutRunningModal=openRunningModal;
  function closeRunningModal(){const modal=$('tdmRunningModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
@@ -12162,6 +12195,13 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 #allPlayersDetail .ap-pscard-content{padding:10px;background:#071a36}
 #allPlayersDetail .ap-pscard-content .pc-shield-column{width:100%!important;max-width:none!important;margin:0!important}
 @media(max-width:540px){#allPlayersDetail details.ap-pscard-accordion>summary{gap:6px;padding:8px}#allPlayersDetail .ap-pscard-summary-logo{width:32px;height:32px;flex-basis:32px}#allPlayersDetail .ap-pscard-summary-score{font-size:13px}#allPlayersDetail .ap-pscard-summary-status{font-size:9px;padding:3px 6px}#allPlayersDetail .ap-pscard-summary-stars{font-size:12px}}
+</style>
+<style id="parkyscout-scorecardplus-talent-dossier-entry">
+#devScorecardPlusEntry{margin:18px 0 8px;padding:17px;border:1px solid #cbd9eb;border-left:5px solid #c9233a;border-radius:14px;background:#f5f8fc}
+#devScorecardPlusEntry h4{margin:0 0 6px;color:#123b70;font-size:17px}
+#devScorecardPlusEntry p{margin:0 0 13px;color:#52677f;font-size:13px;line-height:1.5}
+#devCreateScorecardPlus{display:block;width:100%;padding:14px 16px;border:0;border-radius:11px;background:#124f86;color:#fff;font-size:15px;font-weight:850;cursor:pointer}
+#devScorecardPlusStatus{display:block;margin-top:8px;color:#52677f;font-size:12px}
 </style>
 <style id="parkyscout-scorecardplus-dossier-entry">
 .ap-scorecardplus-action{margin:18px 0 4px;padding:16px;border:1px solid #cbd9eb;border-left:5px solid #c9233a;border-radius:14px;background:#f5f8fc}
