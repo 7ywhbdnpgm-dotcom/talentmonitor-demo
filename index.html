@@ -3273,7 +3273,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
 </section>
 
 <section id="scorecardPlusPage" class="scorecardplus-page scp-page" hidden style="display:none">
- <div class="scorecardplus-head"><div><small style="font-weight:900;color:#b51f34;letter-spacing:1px">AFZONDERLIJKE MODULE</small><h2>Spelerskaart Plus</h2><p style="margin:5px 0;color:#65758a;font-size:13px">Professionele spelerskaart op basis van de centrale spelersbeoordeling.</p></div><div class="scp-actions"><button type="button" class="scp-muted" id="scpBack">← Terug</button><button type="button" class="scp-primary" id="scpPrint">PDF maken / afdrukken</button></div></div>
+ <div class="scorecardplus-head"><div><small style="font-weight:900;color:#b51f34;letter-spacing:1px">AFZONDERLIJKE MODULE</small><h2>Spelerskaart Plus</h2><p style="margin:5px 0;color:#65758a;font-size:13px">Professionele spelerskaart op basis van de centrale spelersbeoordeling.</p></div><div class="scp-actions"><button type="button" class="scp-muted" id="scpBack">← Terug</button><button type="button" class="scp-primary" id="scpPrint">PNG opslaan</button></div></div>
  <div class="scp-panel"><div class="scp-toolbar scp-context-toolbar"><div><strong id="scpContextPlayer">Spelerskaart van geselecteerde speler</strong><small>Gegevens automatisch overgenomen uit het geopende spelersdossier.</small></div><div class="scp-actions"><button type="button" class="scp-muted" id="scpEditScores">PS Card-scores bewerken</button><button type="button" class="scp-primary" id="scpSave">Kaart opslaan</button></div></div><div class="scp-status" id="scpStatus" role="status">Spelersgegevens ophalen…</div></div>
  <div class="scp-card" id="scpCard" hidden>
   <div class="scp-top">
@@ -3418,7 +3418,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
  function renderInputs(){
   $('scpPsInputs').innerHTML=qualities.map(([k,label,abbr])=>'<div class="scp-score-edit"><label>'+abbr+' · '+label+'</label><input type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100" data-scp-ps="'+k+'"><output></output></div>').join('');
   $('scpPsInputs').querySelectorAll('[data-scp-ps]').forEach(el=>{
-   const k=el.dataset.scpPs;el.value=cardData.ps[k]??'';el.nextElementSibling.textContent=el.value===''?'Nog niet ingevuld':el.value;
+   const k=el.dataset.scpPs;el.value=cardData.ps[k]??0;el.nextElementSibling.textContent=el.value;
    el.oninput=()=>{const raw=el.value;let value=raw===''?null:Number(raw);if(value!==null)value=Math.max(0,Math.min(100,Math.round(value)));cardData.ps[k]=value;el.nextElementSibling.textContent=value===null?'Nog niet ingevuld':String(value);render();};
   });
  }
@@ -3459,8 +3459,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
  async function save(){
   if(!cardData||!assessment){setStatus('Er is geen spelersdossier gekoppeld. Open de kaart opnieuw vanuit het spelersdossier.');return;}
   if(document.body.dataset.authRole!=='head_scout'){setStatus('Alleen de hoofdscout kan Spelerskaart Plus opslaan.');return;}
-  const missing=qualities.filter(([k])=>number(cardData.ps?.[k])===null);
-  if(missing.length){setStatus('Vul eerst alle zes PS Card-scores in: '+missing.map(x=>x[2]).join(', ')+'.');$('scpEditor').hidden=false;$('scpEditor').dataset.opened='1';return;}
+  
   const btn=$('scpSave');btn.disabled=true;setStatus('Professionele spelerskaart opslaan…');
   try{
    const user=await window.parkyscoutSupabase.auth.getUser();if(user.error)throw user.error;
@@ -3504,47 +3503,33 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
  $('scpCard')?.addEventListener('click',event=>{if(event.target.closest('button,input,textarea,select'))return;const editor=$('scpEditor');editor.hidden=!editor.hidden;if(editor.hidden)delete editor.dataset.opened;else editor.dataset.opened='1';});
 $('scpPrint')?.addEventListener('click',async()=>{
   const button=$('scpPrint');
-  if(!$('scpCard')||$('scpCard').hidden){setStatus('Selecteer eerst een speler en laad de spelerskaart.');return;}
-  button.disabled=true;button.textContent='PDF wordt gemaakt…';
+  if(!$('scpCard')||$('scpCard').hidden){setStatus('Open eerst de spelerskaart vanuit het spelersdossier.');return;}
+  button.disabled=true;button.textContent='PNG wordt gemaakt…';
   let root=null;
   try{
-   const loadScript=src=>new Promise((resolve,reject)=>{
-    const existing=[...document.scripts].find(x=>x.src===src);
-    if(existing){if((src.includes('html2canvas')&&window.html2canvas)||(src.includes('jspdf')&&window.jspdf))return resolve();existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return;}
-    const script=document.createElement('script');script.src=src;script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('PDF-hulpmiddel kon niet worden geladen.'));document.head.appendChild(script);
-   });
-   if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-   if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js');
+   if(!window.html2canvas){
+    await new Promise((resolve,reject)=>{
+     const script=document.createElement('script');
+     script.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+     script.onload=resolve;script.onerror=()=>reject(new Error('PNG-hulpmiddel kon niet worden geladen.'));
+     document.head.appendChild(script);
+    });
+   }
    root=document.createElement('div');
    root.style.cssText='position:fixed;left:-20000px;top:0;width:1122px;background:#fff;z-index:-1;overflow:visible;';
-   const card=$('scpCard').cloneNode(true);card.hidden=false;card.removeAttribute('hidden');card.id='scpPdfCard';
+   const card=$('scpCard').cloneNode(true);card.hidden=false;card.removeAttribute('hidden');card.id='scpPngCard';
    card.style.cssText='display:grid!important;grid-template-columns:70% 30%!important;grid-template-rows:46% 19% 18% 11% 6%!important;width:1122px!important;max-width:none!important;height:793px!important;min-height:793px!important;max-height:793px!important;overflow:hidden!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;';
    const style=document.createElement('style');
-   style.textContent=`
-    #scpPdfCard{display:grid!important;grid-template-columns:70% 30%!important;grid-template-rows:46% 19% 18% 11% 6%!important;width:1122px!important;height:793px!important;min-height:793px!important;max-height:793px!important;overflow:hidden!important}
-    #scpPdfCard .scp-top{display:grid!important;grid-column:1!important;grid-row:1!important;grid-template-columns:28% 22% 20%!important;height:100%!important;min-height:0!important}
-    #scpPdfCard .scp-ps{display:flex!important;grid-column:2!important;grid-row:1 / 6!important;height:100%!important;border-left:4px solid #d6293e!important;border-right:0!important}
-    #scpPdfCard .scp-bottom{display:grid!important;grid-column:1!important;grid-row:2!important;grid-template-columns:1fr 1fr 1.12fr .72fr!important}
-    #scpPdfCard .scp-report{grid-column:1!important;grid-row:3!important}
-    #scpPdfCard .scp-lower{display:grid!important;grid-column:1!important;grid-row:4!important;grid-template-columns:.8fr 1.8fr!important}
-    #scpPdfCard .scp-footer{grid-column:1!important;grid-row:5!important}
-    #scpPdfCard .scp-development-row{display:grid!important;grid-template-columns:38% 62%!important}
-    #scpPdfCard .scp-psgrid{display:grid!important;grid-template-columns:1fr 1fr!important}
-   `;
+   style.textContent='#scpPngCard{display:grid!important;grid-template-columns:70% 30%!important;grid-template-rows:46% 19% 18% 11% 6%!important;width:1122px!important;height:793px!important;min-height:793px!important;max-height:793px!important;overflow:hidden!important}#scpPngCard .scp-top{display:grid!important;grid-column:1!important;grid-row:1!important;grid-template-columns:28% 22% 20%!important;height:100%!important;min-height:0!important}#scpPngCard .scp-ps{display:flex!important;grid-column:2!important;grid-row:1 / 6!important;height:100%!important;border-left:4px solid #d6293e!important;border-right:0!important}#scpPngCard .scp-bottom{display:grid!important;grid-column:1!important;grid-row:2!important;grid-template-columns:1fr 1fr 1.12fr .72fr!important}#scpPngCard .scp-report{grid-column:1!important;grid-row:3!important}#scpPngCard .scp-lower{display:grid!important;grid-column:1!important;grid-row:4!important;grid-template-columns:.8fr 1.8fr!important}#scpPngCard .scp-footer{grid-column:1!important;grid-row:5!important}#scpPngCard .scp-development-row{display:grid!important;grid-template-columns:38% 62%!important}#scpPngCard .scp-psgrid{display:grid!important;grid-template-columns:1fr 1fr!important}';
    root.appendChild(style);root.appendChild(card);document.body.appendChild(root);
    const canvas=await window.html2canvas(card,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,width:1122,windowWidth:1200});
-   const image=canvas.toDataURL('image/jpeg',0.96);
-   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
-   const pageW=297,pageH=210,margin=5;
-   const scale=Math.min((pageW-margin*2)/canvas.width,(pageH-margin*2)/canvas.height);
-   const w=canvas.width*scale,h=canvas.height*scale;
-   pdf.addImage(image,'JPEG',(pageW-w)/2,(pageH-h)/2,w,h,undefined,'FAST');
+   const link=document.createElement('a');
    const name=String(cardData?.name||'Speler').trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'Speler';
-   pdf.save('SV-Parkhout-PS-Card-'+name+'.pdf');
-   setStatus('De horizontale A4-PDF van de spelerskaart is aangemaakt.');
-  }catch(error){console.error('PDF maken mislukt:',error);setStatus('PDF maken mislukt: '+(error.message||'onbekende fout'));}
-  finally{if(root)root.remove();button.disabled=false;button.textContent='PDF maken / afdrukken';}
- });$('scpBack')?.addEventListener('click',()=>{window.showParkyscoutPage?.(returnToPage);if(returnToPage==='development'){const id=returnToPlayerId;requestAnimationFrame(()=>{const dossier=document.getElementById('developmentDossier');if(dossier){dossier.hidden=false;dossier.style.display='block';}if(id)window.openPlayerDevelopment?.(id);});}else if(returnToPlayerId)requestAnimationFrame(()=>window.openAllPlayersDossierById?.(returnToPlayerId));else window.loadAllPlayersData?.();});
+   link.download='SV-Parkhout-Spelerskaart-'+name+'.png';link.href=canvas.toDataURL('image/png');link.click();
+   setStatus('De spelerskaart is als PNG-afbeelding aangemaakt.');
+  }catch(error){console.error('PNG maken mislukt:',error);setStatus('PNG maken mislukt: '+(error.message||'onbekende fout'));}
+  finally{if(root)root.remove();button.disabled=false;button.textContent='PNG opslaan';}
+ ;$('scpBack')?.addEventListener('click',()=>{window.showParkyscoutPage?.(returnToPage);if(returnToPage==='development'){const id=returnToPlayerId;requestAnimationFrame(()=>{const dossier=document.getElementById('developmentDossier');if(dossier){dossier.hidden=false;dossier.style.display='block';}if(id)window.openPlayerDevelopment?.(id);});}else if(returnToPlayerId)requestAnimationFrame(()=>window.openAllPlayersDossierById?.(returnToPlayerId));else window.loadAllPlayersData?.();});
  // De speler wordt uitsluitend via het geopende dossier geladen; geen algemene spelerslijst.
 })();
 </script>
