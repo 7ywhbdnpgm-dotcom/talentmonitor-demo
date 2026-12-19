@@ -3470,15 +3470,15 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   if(!cardData||!assessment){setStatus('Er is geen spelersdossier gekoppeld. Open de kaart opnieuw vanuit het spelersdossier.');return;}
   if(document.body.dataset.authRole!=='head_scout'){setStatus('Alleen de hoofdscout kan Spelerskaart Plus opslaan.');return;}
   const missing=qualities.filter(([k])=>number(cardData.ps?.[k])===null);
-  if(missing.length){setStatus('Vul eerst alle zes PS Card-scores in: '+missing.map(x=>x[2]).join(', ')+'.');$('scpEditor').hidden=false;$('scpEditor').dataset.opened='1';return;}
+  if(missing.length){setStatus('Vul eerst alle zes PS Card-scores in: '+missing.map(x=>x[2]).join(', ')+'.');$('scpScoreModal').hidden=false;$('scpEditor').hidden=false;$('scpEditor').dataset.opened='1';return false;}
   const btn=$('scpSave');btn.disabled=true;setStatus('Professionele spelerskaart opslaan…');
   try{
    const user=await window.parkyscoutSupabase.auth.getUser();if(user.error)throw user.error;
    const userId=user.data.user?.id;if(!userId)throw new Error('De ingelogde gebruiker kon niet worden vastgesteld.');
    const payload={player_id:assessment.player_id,assessment_id:assessment.id,season:assessment.season||'',card_data:cardData,created_by:userId,updated_by:userId,updated_at:new Date().toISOString()};
    const {error}=await window.parkyscoutSupabase.from('player_scorecard_plus').upsert(payload,{onConflict:'player_id,season'});if(error)throw error;
-   setStatus('Professionele spelerskaart opgeslagen. Je kunt de PS Card-scores later opnieuw bewerken.');
-  }catch(e){setStatus('Opslaan mislukt: '+(e.message||'controleer de databaseverbinding en rechten.'));}finally{btn.disabled=false;}
+   setStatus('Professionele spelerskaart opgeslagen. Je kunt de PS Card-scores later opnieuw bewerken.');return true;
+  }catch(e){setStatus('Opslaan mislukt: '+(e.message||'controleer de databaseverbinding en rechten.'));return false;}finally{btn.disabled=false;}
  }
  let returnToPlayerId='',returnToPage='allplayers';
  window.openScorecardPlusForAssessment=async function(assessmentId,playerId='',originPage='allplayers'){
@@ -3510,8 +3510,24 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   }catch(error){setStatus('Professionele spelerskaart niet geladen: '+(error.message||'onbekende fout'));console.error('Professionele spelerskaart openen mislukt:',error);}
  };
  $('scpSave')?.addEventListener('click',save);
- $('scpEditScores')?.addEventListener('click',()=>{const editor=$('scpEditor');editor.hidden=!editor.hidden;if(editor.hidden)delete editor.dataset.opened;else editor.dataset.opened='1';if(!editor.hidden)editor.scrollIntoView({behavior:'smooth',block:'start'});});
- $('scpCard')?.addEventListener('click',event=>{if(event.target.closest('button,input,textarea,select'))return;const editor=$('scpEditor');editor.hidden=!editor.hidden;if(editor.hidden)delete editor.dataset.opened;else editor.dataset.opened='1';});
+ // Ruime score-editor als pop-up, zodat de invoervelden ook op een iPhone goed bedienbaar zijn.
+ const scoreModal=document.createElement('div');
+ scoreModal.id='scpScoreModal';
+ scoreModal.hidden=true;
+ scoreModal.setAttribute('role','dialog');
+ scoreModal.setAttribute('aria-modal','true');
+ scoreModal.setAttribute('aria-labelledby','scpModalTitle');
+ scoreModal.innerHTML='<div class="scp-modal-backdrop" data-scp-modal-close></div><div class="scp-modal-sheet"><div class="scp-modal-head"><div><h2 id="scpModalTitle">PS Card-scores aanpassen</h2><p id="scpModalPlayer"></p></div><button type="button" class="scp-modal-x" aria-label="Venster sluiten" data-scp-modal-close>×</button></div><div class="scp-modal-body"></div><div class="scp-modal-actions"><button type="button" class="scp-muted" data-scp-modal-close>Sluiten</button><button type="button" class="scp-primary" id="scpModalSave">Scores opslaan</button></div></div>';
+ document.body.appendChild(scoreModal);
+ const editor=$('scpEditor');
+ scoreModal.querySelector('.scp-modal-body').appendChild(editor);
+ const closeScoreModal=()=>{scoreModal.hidden=true;delete editor.dataset.opened;};
+ const openScoreModal=()=>{if(!cardData)return;scoreModal.querySelector('#scpModalPlayer').textContent=cardData.name||'Geselecteerde speler';editor.hidden=false;editor.dataset.opened='1';scoreModal.hidden=false;};
+ scoreModal.querySelectorAll('[data-scp-modal-close]').forEach(el=>el.addEventListener('click',closeScoreModal));
+ $('scpEditScores')?.addEventListener('click',openScoreModal);
+ $('scpCard')?.addEventListener('click',event=>{if(event.target.closest('button,input,textarea,select'))return;openScoreModal();});
+ $('scpModalSave')?.addEventListener('click',async()=>{if(await save())closeScoreModal();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!scoreModal.hidden)closeScoreModal();});
 $('scpPng')?.addEventListener('click',async()=>{
   const button=$('scpPng');
   if(!$('scpCard')||$('scpCard').hidden){setStatus('Open eerst de spelerskaart vanuit het spelersdossier.');return;}
@@ -13154,4 +13170,35 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 #scorecardPlusPage .scp-radar-panel{background:rgba(4,20,42,.9)!important}
 #scorecardPlusPage .scp-radar-panel h3{color:#f4d15d!important;text-shadow:0 1px 2px #00152b}
 #scorecardPlusPage .scp-radar-svg text{fill:#fff!important}
+</style>
+
+
+<style id="scorecard-plus-score-modal">
+#scpScoreModal[hidden]{display:none!important}
+#scpScoreModal{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#scpScoreModal .scp-modal-backdrop{position:absolute;inset:0;background:rgba(2,12,28,.76);backdrop-filter:blur(5px)}
+#scpScoreModal .scp-modal-sheet{position:relative;z-index:1;width:min(620px,100%);max-height:min(88vh,850px);overflow:auto;background:#fff;border:1px solid #d5e0ed;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.35);padding:20px;box-sizing:border-box}
+#scpScoreModal .scp-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #e1e8f1}
+#scpScoreModal .scp-modal-head h2{margin:0;color:#123b70;font-size:22px;line-height:1.2}
+#scpScoreModal .scp-modal-head p{margin:6px 0 0;color:#64748b;font-size:14px;font-weight:650}
+#scpScoreModal .scp-modal-x{width:42px;height:42px;flex:none;border:0;border-radius:50%;background:#edf2f8;color:#173b67;font-size:28px;line-height:1;cursor:pointer}
+#scpScoreModal .scp-modal-body{padding-top:12px}
+#scpScoreModal #scpEditor{display:block!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+#scpScoreModal #scpEditor h3{margin:0 0 8px;color:#123b70}
+#scpScoreModal #scpEditor .scp-note{color:#53677f;font-size:13px;line-height:1.45}
+#scpScoreModal #scpPsInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#scpScoreModal #scpPsInputs .scp-score-edit{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:10px;padding:13px;border:1px solid #d5e0ed;border-radius:12px;background:#f3f7fc}
+#scpScoreModal #scpPsInputs label{color:#173b67;font-size:14px;font-weight:850}
+#scpScoreModal #scpPsInputs input{width:100%;min-width:0;min-height:54px;padding:10px;border:2px solid #d5ad3d;border-radius:10px;background:#fff;color:#092b50;font-size:24px;font-weight:900;text-align:center;box-sizing:border-box}
+#scpScoreModal #scpPsInputs output{grid-column:1/-1;color:#60738b;font-size:12px}
+#scpScoreModal .scp-modal-actions{position:sticky;bottom:-20px;display:flex;justify-content:flex-end;gap:10px;padding:14px 0 0;background:#fff;border-top:1px solid #e1e8f1;margin-top:14px}
+#scpScoreModal .scp-modal-actions button{min-height:48px;padding:0 18px;border:0;border-radius:10px;font-weight:850;cursor:pointer}
+@media(max-width:600px){
+ #scpScoreModal{padding:10px;align-items:center}
+ #scpScoreModal .scp-modal-sheet{width:100%;max-height:92dvh;border-radius:18px;padding:16px}
+ #scpScoreModal #scpPsInputs{grid-template-columns:1fr}
+ #scpScoreModal #scpPsInputs .scp-score-edit{grid-template-columns:minmax(0,1fr) 120px;padding:12px}
+ #scpScoreModal #scpPsInputs input{min-height:58px;font-size:26px}
+ #scpScoreModal .scp-modal-actions button{flex:1}
+}
 </style>
