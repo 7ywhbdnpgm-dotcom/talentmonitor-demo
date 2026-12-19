@@ -3435,7 +3435,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
  async function loadAssessmentRecord(a){
   if(!a){setStatus('Geen scoutbeoordeling gevonden voor deze speler.');return;}
   assessment=a;setStatus('Gegevens en eventuele opgeslagen kaart ophalen…');
-  const scores=a.scores||{},ps={snelheid:null,tactisch:null,passing:null,techniek:null,fysiek:null,mentaliteit:null};
+  const scores=a.scores||{},ps={snelheid:0,tactisch:0,passing:0,techniek:0,fysiek:0,mentaliteit:0};
   try{
    const {data:saved,error}=await window.parkyscoutSupabase.from('player_scorecard_plus').select('id,card_data').eq('player_id',a.player_id).eq('season',a.season||'').maybeSingle();
    if(error)throw error;
