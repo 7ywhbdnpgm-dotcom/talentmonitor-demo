@@ -12625,3 +12625,150 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  #assessmentOverview #stageDecisionControl p{font-size:10px!important}
 }
 </style>
+
+
+<!-- PARKYSCOUT TALENTPOTENTIEEL & HERBEOORDELING -->
+<style id="parkyscout-talent-potential-review-style">
+#developmentDossier .tp-entry{margin:18px 0;padding:16px;border:1px solid #d5e1ef;border-left:6px solid #164779;border-radius:15px;background:#f7faff}
+#developmentDossier .tp-entry h4{margin:0 0 5px;color:#0b2b5b;font-size:18px}
+#developmentDossier .tp-entry p{margin:0 0 12px;color:#60738d;font-size:13px}
+#developmentDossier .tp-open{width:100%;padding:13px 15px;border:0;border-radius:11px;background:#123b70;color:#fff;font-weight:850;font-size:14px;text-align:left;cursor:pointer}
+#tpReviewModal[hidden]{display:none!important}
+#tpReviewModal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(3,15,35,.76)}
+#tpReviewModal .tp-card{width:min(760px,100%);max-height:94dvh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 22px 70px #0005;color:#17365f}
+#tpReviewModal .tp-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;background:#0b2b5b;color:#fff;border-bottom:5px solid #c9233a}
+#tpReviewModal .tp-head h3{margin:0;color:#fff;font-size:19px}
+#tpReviewModal .tp-close{border:0;border-radius:9px;background:#fff;color:#0b2b5b;font-size:24px;width:38px;height:38px;cursor:pointer}
+#tpReviewModal .tp-body{padding:16px}
+#tpReviewModal .tp-note{padding:12px;border:1px solid #dce5f0;border-radius:11px;background:#f4f7fb;margin-bottom:14px;font-size:12px;line-height:1.5;white-space:pre-wrap}
+#tpReviewModal .tp-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+#tpReviewModal label{display:block;color:#17365f;font-size:12px;font-weight:800;text-transform:none;margin:0}
+#tpReviewModal textarea,#tpReviewModal input{display:block;width:100%;margin-top:5px;padding:11px;border:1px solid #cbd7e6;border-radius:9px;background:#fff;color:#17365f;font:14px/1.45 inherit;min-height:44px}
+#tpReviewModal textarea{min-height:92px;resize:vertical}
+#tpReviewModal .tp-wide{grid-column:1/-1}
+#tpReviewModal .tp-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+#tpReviewModal .tp-actions button{border:0;border-radius:10px;padding:12px 15px;background:#0b2b5b;color:#fff;font-weight:850;cursor:pointer}
+#tpReviewModal .tp-actions button.secondary{background:#e8eef7;color:#17365f}
+#tpReviewModal .tp-history{margin-top:18px;border-top:1px solid #e1e8f1;padding-top:14px}
+#tpReviewModal .tp-history article{padding:12px;margin:9px 0;border:1px solid #dce5f0;border-radius:10px;background:#f8fafd;white-space:pre-wrap;font-size:13px}
+#tpReviewModal .tp-status{min-height:22px;margin-top:10px;color:#16734d;font-weight:750;font-size:12px}
+@media(max-width:600px){#tpReviewModal .tp-grid{grid-template-columns:1fr}#tpReviewModal .tp-wide{grid-column:auto}#tpReviewModal .tp-body{padding:12px}}
+</style>
+<script id="parkyscout-talent-potential-review-v1">
+(function(){
+ const $=id=>document.getElementById(id);
+ const client=()=>window.parkyscoutSupabase;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const isHeadScout=()=>document.body.dataset.authRole==='head_scout'&&document.body.dataset.authenticated==='true';
+ let current={playerId:'',season:'2026-2027',profileId:null};
+ let ready=false;
+ function ensureModal(){
+  if($('tpReviewModal'))return;
+  const modal=document.createElement('div');modal.id='tpReviewModal';modal.hidden=true;
+  modal.innerHTML='<section class="tp-card" role="dialog" aria-modal="true" aria-labelledby="tpTitle"><header class="tp-head"><div><small>SV PARKHOUT · HOOFDSCOUT</small><h3 id="tpTitle">Talentpotentieel &amp; herbeoordeling</h3></div><button type="button" class="tp-close" aria-label="Sluiten">×</button></header><div class="tp-body"><div id="tpScoutSource" class="tp-note">Eerdere scoutbeoordeling wordt geladen…</div><div class="tp-grid"><label>Bijzondere kwaliteiten<textarea id="tpStrengths" placeholder="Wat zijn de huidige kwaliteiten van de speler?"></textarea></label><label>Unieke wapens<textarea id="tpWeapons" placeholder="Waarmee onderscheidt deze speler zich?"></textarea></label><label>Ontwikkelingsmogelijkheden<textarea id="tpOpportunities" placeholder="Welke mogelijkheden zie je voor verdere groei?"></textarea></label><label>Biologische ontwikkeling<textarea id="tpBiology" placeholder="Bijvoorbeeld: laatrijp; context bij de huidige prestaties."></textarea></label><label class="tp-wide">Eerdere analyse hoofdscout<textarea id="tpInitialNotes" placeholder="Vastlegging naar aanleiding van de eerdere scouting."></textarea></label></div><div class="tp-actions"><button type="button" id="tpSaveProfile">Profiel opslaan</button></div><div class="tp-history"><h4>Interne herbeoordeling toevoegen</h4><div class="tp-grid"><label>Datum<input id="tpReviewDate" type="date"></label><label>Conclusie<textarea id="tpConclusion" placeholder="Is het eerder ingeschatte potentieel bevestigd?"></textarea></label><label>Nieuwe observaties<textarea id="tpObservations" placeholder="Wat valt nu op bij deze speler?"></textarea></label><label>Bevestigde kwaliteiten en wapens<textarea id="tpConfirmed" placeholder="Welke kwaliteiten zijn bevestigd?"></textarea></label><label class="tp-wide">Verandering sinds vorige beoordeling<textarea id="tpChanges" placeholder="Wat is sterker, anders of nog niet zichtbaar?"></textarea></label><label class="tp-wide">Vervolgadvies<textarea id="tpFollowup" placeholder="Bijvoorbeeld: blijven volgen, opnieuw intern beoordelen, stage hoger team of BVO-traject."></textarea></label></div><div class="tp-actions"><button type="button" id="tpSaveReview">Herbeoordeling opslaan</button><button type="button" class="secondary" id="tpCloseBottom">Sluiten</button></div><div class="tp-status" id="tpStatus" aria-live="polite"></div><div class="tp-history"><h4>Historie herbeoordelingen</h4><div id="tpHistoryList">Nog geen herbeoordelingen opgeslagen.</div></div></div></div></section>';
+  document.body.appendChild(modal);
+  const close=()=>{modal.hidden=true;document.body.style.overflow='';};
+  modal.querySelector('.tp-close').addEventListener('click',close);
+  $('tpCloseBottom').addEventListener('click',close);
+  modal.addEventListener('click',e=>{if(e.target===modal)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();});
+  $('tpSaveProfile').addEventListener('click',saveProfile);
+  $('tpSaveReview').addEventListener('click',saveReview);
+ }
+ function dossierPlayer(){
+  const dossier=$('developmentDossier');
+  const selected=document.querySelector('#rows tr.selected[data-name]');
+  const id=dossier?.dataset.playerId||selected?.dataset.playerId||'';
+  const season=dossier?.dataset.season||selected?.dataset.season||$('period')?.value||'2026-2027';
+  const name=$('devPlayerName')?.textContent?.trim()||selected?.dataset.name||'Speler';
+  const team=(selected?.dataset.team||$('devPlayerMeta')?.textContent?.split('·')?.[0]||'').trim();
+  return {id:String(id),season:String(season),name,team};
+ }
+ function ensureEntry(){
+  const dossier=$('developmentDossier');if(!dossier||dossier.querySelector('.tp-entry'))return;
+  const section=document.createElement('section');section.className='tp-entry';
+  section.innerHTML='<h4>Talentpotentieel &amp; herbeoordeling</h4><p>Analyse van de hoofdscout op basis van eerdere scouting, met een afzonderlijke historie van interne herbeoordelingen.</p><button type="button" class="tp-open">Open talentpotentieel en herbeoordeling →</button>';
+  const anchor=dossier.querySelector('.dev-dossier-head');
+  if(anchor)anchor.insertAdjacentElement('afterend',section);else dossier.prepend(section);
+  section.querySelector('.tp-open').addEventListener('click',openModal);
+ }
+ async function loadScoutSource(playerId,season){
+  const box=$('tpScoutSource');
+  const {data,error}=await client().from('assessments').select('visit_date,season,player_name,team_name,position,scores,weapons,scout_advice,head_scout_advice,talent_status,notes').eq('player_id',playerId).eq('season',season).eq('assessment_type','player').is('archived_at',null).order('created_at',{ascending:false}).limit(1).maybeSingle();
+  if(error)throw error;
+  if(!data){box.textContent='Geen eerdere scoutbeoordeling gevonden voor dit seizoen. Je kunt het profiel wel handmatig vastleggen.';return;}
+  const scores=data.scores||{};
+  box.textContent='EERDERE SCOUTBEOORDELING · '+(data.visit_date||'Datum onbekend')+'\n'+
+   'Positie: '+(data.position||'—')+'\n'+
+   'Scores: '+Object.entries(scores).map(([k,v])=>k+': '+v).join(' · ')+'\n'+
+   'Wapens scout: '+((data.weapons||[]).join(' · ')||'—')+'\n'+
+   'Advies scout: '+((data.scout_advice||[]).join(' · ')||'—')+'\n'+
+   'Advies hoofdscout: '+((data.head_scout_advice||[]).join(' · ')||'—')+'\n'+
+   'Talentstatus: '+(data.talent_status||'—')+'\n'+
+   'Opmerkingen: '+(data.notes||'—');
+ }
+ async function loadHistory(profileId){
+  const {data,error}=await client().from('talent_potential_reviews').select('id,review_date,observations,strengths_confirmed,changes_since_last,conclusion,follow_up_advice,created_at').eq('profile_id',profileId).order('review_date',{ascending:false}).order('created_at',{ascending:false});
+  if(error)throw error;
+  $('tpHistoryList').innerHTML=data?.length?data.map(r=>'<article><b>'+esc(new Date(r.review_date+'T12:00:00').toLocaleDateString('nl-NL'))+'</b><br><b>Nieuwe observaties:</b> '+esc(r.observations||'—')+'<br><b>Bevestigde kwaliteiten:</b> '+esc(r.strengths_confirmed||'—')+'<br><b>Verandering:</b> '+esc(r.changes_since_last||'—')+'<br><b>Conclusie:</b> '+esc(r.conclusion||'—')+'<br><b>Vervolgadvies:</b> '+esc(r.follow_up_advice||'—')+'</article>').join(''):'Nog geen herbeoordelingen opgeslagen.';
+ }
+ async function openModal(){
+  ensureModal();const p=dossierPlayer();
+  if(!p.id){alert('Het spelersdossier heeft geen gekoppeld speler-ID. Open de speler opnieuw vanuit de spelerslijst.');return;}
+  current={playerId:p.id,season:p.season,profileId:null};
+  $('tpTitle').textContent='Talentpotentieel · '+p.name;
+  $('tpStatus').textContent='Gegevens laden…';
+  $('tpScoutSource').textContent='Eerdere scoutbeoordeling wordt geladen…';
+  $('tpReviewDate').value=new Date().toISOString().slice(0,10);
+  ['tpStrengths','tpWeapons','tpOpportunities','tpBiology','tpInitialNotes','tpConclusion','tpObservations','tpConfirmed','tpChanges','tpFollowup'].forEach(id=>$(id).value='');
+  const editable=isHeadScout();
+  ['tpStrengths','tpWeapons','tpOpportunities','tpBiology','tpInitialNotes','tpReviewDate','tpConclusion','tpObservations','tpConfirmed','tpChanges','tpFollowup'].forEach(id=>$(id).disabled=!editable);
+  $('tpSaveProfile').hidden=!editable;$('tpSaveReview').hidden=!editable;
+  $('tpStatus').textContent=editable?'Hoofdscout kan het profiel bijwerken en een nieuwe herbeoordeling toevoegen.':'Alleen-lezen weergave.';
+  $('tpReviewModal').hidden=false;document.body.style.overflow='hidden';
+  try{
+   const {data,error}=await client().from('talent_potential_profiles').select('id,strengths,weapons,development_opportunities,biological_context,initial_scouting_notes').eq('player_id',p.id).eq('season',p.season).maybeSingle();
+   if(error)throw error;
+   if(data){current.profileId=data.id;$('tpStrengths').value=data.strengths||'';$('tpWeapons').value=data.weapons||'';$('tpOpportunities').value=data.development_opportunities||'';$('tpBiology').value=data.biological_context||'';$('tpInitialNotes').value=data.initial_scouting_notes||'';await loadHistory(data.id);}
+   else $('tpHistoryList').textContent='Nog geen herbeoordelingen opgeslagen.';
+   await loadScoutSource(p.id,p.season);
+  }catch(e){$('tpStatus').textContent='Laden mislukt: '+(e.message||'controleer de verbinding en rechten.');}
+ }
+ async function saveProfile(){
+  if(!isHeadScout())return;
+  if(!current.playerId)return;
+  $('tpSaveProfile').disabled=true;$('tpStatus').textContent='Profiel opslaan…';
+  try{
+   const payload={player_id:current.playerId,season:current.season,strengths:$('tpStrengths').value.trim(),weapons:$('tpWeapons').value.trim(),development_opportunities:$('tpOpportunities').value.trim(),biological_context:$('tpBiology').value.trim(),initial_scouting_notes:$('tpInitialNotes').value.trim(),created_by:document.body.dataset.authUserId||null,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()};
+   const {data,error}=await client().from('talent_potential_profiles').upsert(payload,{onConflict:'player_id,season'}).select('id').single();
+   if(error)throw error;current.profileId=data.id;
+   $('tpStatus').textContent='✓ Talentpotentieel opgeslagen bij deze speler.';
+  }catch(e){$('tpStatus').textContent='Niet opgeslagen: '+(e.message||'controleer de verbinding en rechten.');}
+  finally{$('tpSaveProfile').disabled=false;}
+ }
+ async function saveReview(){
+  if(!isHeadScout())return;
+  if(!current.profileId){$('tpStatus').textContent='Sla eerst het talentpotentieel-profiel op.';return;}
+  $('tpSaveReview').disabled=true;$('tpStatus').textContent='Herbeoordeling opslaan…';
+  try{
+   const payload={profile_id:current.profileId,review_date:$('tpReviewDate').value||new Date().toISOString().slice(0,10),observations:$('tpObservations').value.trim(),strengths_confirmed:$('tpConfirmed').value.trim(),changes_since_last:$('tpChanges').value.trim(),conclusion:$('tpConclusion').value.trim(),follow_up_advice:$('tpFollowup').value.trim(),created_by:document.body.dataset.authUserId||null};
+   if(!payload.observations&&!payload.strengths_confirmed&&!payload.changes_since_last&&!payload.conclusion&&!payload.follow_up_advice){$('tpStatus').textContent='Vul minimaal één onderdeel van de herbeoordeling in.';return;}
+   const {error}=await client().from('talent_potential_reviews').insert(payload);
+   if(error)throw error;
+   ['tpConclusion','tpObservations','tpConfirmed','tpChanges','tpFollowup'].forEach(id=>$(id).value='');
+   await loadHistory(current.profileId);
+   $('tpStatus').textContent='✓ Nieuwe herbeoordeling opgeslagen. Eerdere rondes zijn behouden.';
+  }catch(e){$('tpStatus').textContent='Herbeoordeling niet opgeslagen: '+(e.message||'controleer de verbinding en rechten.');}
+  finally{$('tpSaveReview').disabled=false;}
+ }
+ function init(){
+  ensureModal();
+  const observer=new MutationObserver(()=>ensureEntry());
+  const dossier=$('developmentDossier');
+  if(dossier){observer.observe(dossier,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden','data-player-id']});ensureEntry();}
+  const retry=setInterval(()=>{const d=$('developmentDossier');if(d){ensureEntry();if(d.dataset.playerId)clearInterval(retry);}},700);
+  setTimeout(()=>clearInterval(retry),15000);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
