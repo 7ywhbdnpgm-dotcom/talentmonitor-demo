@@ -5555,7 +5555,7 @@ if(completedStagesTile){
  completedStagesTile.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();loadDashboardRunningStages('completed');}});
 }
 // Herlaad de stage-KPI's zodra Supabase de gebruiker heeft aangemeld.
-document.addEventListener('parkyscout:authenticated',()=>loadDashboardRunningStages(false));
+window.addEventListener('parkyscout:authenticated',()=>loadDashboardRunningStages(false));
 loadDashboardRunningStages(false);
 document.getElementById('toggleAllTalent')?.addEventListener('click',()=>{
  const list=document.getElementById('dashAllTalentList'),button=document.getElementById('toggleAllTalent');
