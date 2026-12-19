@@ -12691,14 +12691,17 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
   const host=document.querySelector('body[data-active-page="reviews"] .player-detail-host');
   if(host){
    const selected=document.querySelector('#rows tr.selected[data-name]');
-   if(!selected)return;
-   let section=host.querySelector('.tp-entry');
+   const overview=host.querySelector('#assessmentOverview');
+   const scoutTile=overview?.querySelector('details.ao-scout-assessment');
+   if(!selected||!overview||!scoutTile)return;
+   let section=overview.querySelector(':scope > .tp-entry');
    if(!section){
     section=document.createElement('section');section.className='tp-entry';
     section.innerHTML='<div class="tp-entry-copy"><h4>Talentpotentieel &amp; herbeoordeling</h4><p>Hoofdscout: leg het talentpotentieel vast en voeg latere herbeoordelingen toe.</p></div><button type="button" class="tp-open">Open talentpotentieel &amp; herbeoordeling →</button>';
-    const head=host.querySelector(':scope > .panelhead');
-    if(head)head.insertAdjacentElement('afterend',section);else host.insertBefore(section,card);
+    scoutTile.insertAdjacentElement('afterend',section);
     section.querySelector('.tp-open').addEventListener('click',openModal);
+   }else if(section.previousElementSibling!==scoutTile){
+    scoutTile.insertAdjacentElement('afterend',section);
    }
    return;
   }
