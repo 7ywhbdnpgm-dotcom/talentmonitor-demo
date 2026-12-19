@@ -9096,15 +9096,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   modal.hidden=false;document.body.style.overflow='hidden';
  }
  function openPlayerDevelopment(playerId,playerNameValue='',currentTeamValue='',currentSeasonValue=''){
-  // Bewaar de daadwerkelijke herkomstlijst vóórdat het spelersdossier de lijst/modal sluit.
-  // De lijst "Spelers in overzicht" kan zichtbaar zijn terwijl de onderliggende pagina
-  // nog op Totaaloverzicht staat; in dat geval moet Terug naar de talentnamen gaan.
+  // Een zichtbare trajectenlijst telt alleen als herkomst wanneer de Talentmonitor
+  // daadwerkelijk de actieve pagina is. Een achtergebleven modal mag selectie of
+  // tegelverplaatsing vanuit Totaaloverzicht nooit naar Talentmonitor omleiden.
   const runningList=document.getElementById('tdmRunningModal');
-  const cameFromTalentNames=!!(runningList&&!runningList.hidden);
-  // Deze spelerslijst hoort functioneel bij de tegel Talentmonitor.
-  // De onderliggende pagina kan door eerdere navigatie een andere waarde hebben;
-  // de zichtbare lijst is daarom leidend voor de dossiercontext.
-  const returnPage=cameFromTalentNames?'development':(document.body.dataset.activePage||'home');
+  const cameFromTalentNames=!!(runningList&&!runningList.hidden&&document.body.dataset.activePage==='development');
+  const returnPage=document.body.dataset.activePage||'home';
   const returnModal=cameFromTalentNames?'redTrajectories':returnPage==='home'?'homeDevelopmentPlayers':returnPage==='development'?'redTrajectories':'';
   window.parkyscoutDossierReturn={
    page:returnPage,modal:returnModal,fromTalentNames:cameFromTalentNames,
@@ -9119,8 +9116,9 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    }
   };
   closeRunningModal();
-  // Een selectie uit 'Spelers in overzicht' hoort altijd bij de Talentmonitor-tegel.
-  // Activeer die pagina vóór showDetail zodat het dossier niet onder Totaaloverzicht belandt.
+  // Houd de gebruiker op de pagina van waaruit de speler is geopend.
+  // Alleen bij een expliciete selectie uit de actieve Talentmonitor-lijst blijft
+  // de Talentmonitor als terugkeercontext behouden.
   if(typeof window.showParkyscoutPage==='function'&&document.body.dataset.activePage!==returnPage)window.showParkyscoutPage(returnPage);
   const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
   const rows=[...document.querySelectorAll('#rows tr[data-name]')].filter(row=>['Speler','Keeper'].includes(row.dataset.type));
