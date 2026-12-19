@@ -4394,8 +4394,8 @@ function showDetail(row){
     stageDecisionTile.style.width='100%';
     stageDecisionTile.style.maxWidth='none';
     stageDecisionTile.style.boxSizing='border-box';
-    const finalInfoTile=overview.querySelector('#pcFurtherAssessmentInfo');
-    if(finalInfoTile&&finalInfoTile.parentElement===overview)finalInfoTile.insertAdjacentElement('afterend',stageDecisionTile);
+    const scoutWeaponsTiles=overview.querySelector('.ao-info');
+    if(scoutWeaponsTiles&&scoutWeaponsTiles.parentElement===overview)scoutWeaponsTiles.insertAdjacentElement('afterend',stageDecisionTile);
     else overview.appendChild(stageDecisionTile);
    }
    if(inclusionPanel){
