@@ -2512,6 +2512,84 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
  #scorecardPlusPage .scp-live-pscard .pscard-scores section>small{font-size:7px!important}
 }
 </style>
+<style id="parkhout-shield-and-info-tiles-v4">
+/* PS Card: brede bovenrand zodat PS CARD en INDIVIDUELE SCORE volledig leesbaar blijven. */
+#scorecardPlusPage .scp-ps .scp-live-pscard{
+ padding:8px!important;
+ background:linear-gradient(135deg,#075be8 0%,#ed1737 48%,#075be8 100%)!important;
+ clip-path:polygon(25% 0,75% 0,94% 16%,100% 32%,96% 70%,84% 88%,50% 100%,16% 88%,4% 70%,0 32%,6% 16%)!important;
+ filter:drop-shadow(0 0 12px #e51d43)!important;
+}
+#scorecardPlusPage .scp-ps .scp-live-pscard>.pscard-inner{
+ clip-path:polygon(25% 0,75% 0,94% 16%,100% 32%,96% 70%,84% 88%,50% 100%,16% 88%,4% 70%,0 32%,6% 16%)!important;
+ padding:20px 20px 32px!important;gap:8px!important;
+}
+#scorecardPlusPage .scp-live-pscard .pscard-heading{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:100%!important;max-width:none!important;margin:0 auto 2px!important;
+ padding:0 4px!important;box-sizing:border-box!important;
+ white-space:normal!important;overflow:visible!important;
+ text-align:center!important;font-size:clamp(16px,1.7vw,23px)!important;line-height:1.2!important;
+}
+#scorecardPlusPage .scp-live-pscard .pscard-sub{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ font-size:10px!important;line-height:1.2!important;margin:0 0 3px!important;
+}
+#scorecardPlusPage .scp-live-pscard .pscard-scores{
+ width:100%!important;box-sizing:border-box!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:13px 9px!important;padding:9px 0 0!important;
+}
+#scorecardPlusPage .scp-live-pscard .pscard-scores>div{min-width:0!important;overflow:visible!important;gap:4px!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores>div>strong{
+ display:block!important;flex:0 0 31px!important;min-width:31px!important;
+ font-size:clamp(19px,2vw,27px)!important;line-height:1.15!important;
+ white-space:nowrap!important;overflow:visible!important;
+}
+/* Parkhout-stijl voor de informatiekolommen in het spelersdossier. */
+#playerCard .pc-overview-five>.pc-info,
+#playerCard .pc-bottom>.pc-info:not(.pc-report){
+ position:relative!important;overflow:hidden!important;
+ border:1.5px solid #d5dfed!important;border-radius:17px!important;
+ background:#fff!important;box-shadow:0 5px 16px rgba(13,48,88,.08)!important;
+}
+#playerCard .pc-overview-five>.pc-info::before,
+#playerCard .pc-bottom>.pc-info:not(.pc-report)::before{
+ content:""!important;position:absolute!important;left:0!important;right:0!important;top:0!important;
+ height:7px!important;background:linear-gradient(90deg,#103b70 0 72%,#df1738 72% 100%)!important;
+}
+#playerCard .pc-overview-five>.pc-info::after,
+#playerCard .pc-bottom>.pc-info:not(.pc-report)::after{
+ content:""!important;position:absolute!important;left:0!important;top:14px!important;bottom:14px!important;
+ width:5px!important;border-radius:0 4px 4px 0!important;background:#df1738!important;
+}
+#playerCard .pc-overview-five>.pc-info h4,
+#playerCard .pc-bottom>.pc-info:not(.pc-report) h4{
+ padding-left:8px!important;color:#123b70!important;
+}
+#playerCard .pc-overview-five>.pc-info p,
+#playerCard .pc-bottom>.pc-info:not(.pc-report) p{color:#17385f!important}
+#playerCard .pc-overview-five>.pc-report-tile{background:#f3f6fb!important}
+#playerCard .pc-bottom>.pc-next{background:#e8fff5!important}
+@media(max-width:600px){
+ #scorecardPlusPage .scp-ps .scp-live-pscard{height:590px!important;min-height:590px!important}
+ #scorecardPlusPage .scp-ps .scp-live-pscard>.pscard-inner{
+  height:580px!important;min-height:580px!important;padding:17px 15px 26px!important;gap:6px!important;
+ }
+ #scorecardPlusPage .scp-live-pscard .pscard-heading{font-size:15px!important;padding:0 2px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-sub{font-size:9px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-emblem{height:68px!important}
+ #scorecardPlusPage .scp-live-average{width:88%!important;padding:5px!important}
+ #scorecardPlusPage .scp-live-player{padding:6px 7px!important}
+ #scorecardPlusPage .scp-live-player>strong{font-size:12px!important}
+ #scorecardPlusPage .scp-live-player .pscard-team b,#scorecardPlusPage .scp-live-player .pscard-position b{font-size:9px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores{gap:12px 5px!important;padding:8px 0 0!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores>div{gap:3px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores>div>strong{flex-basis:27px!important;min-width:27px!important;font-size:19px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores section>b{font-size:8px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores section>small{font-size:7px!important}
+}
+</style>
 </head>
 <body>
 
