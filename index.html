@@ -2406,6 +2406,38 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 .player-detail-host #playerCard[hidden],
 .player-detail-host #developmentDossier[hidden]{display:none!important}
 </style>
+<style id="parkyscout-dossier-card-width-alignment-v1">
+/* Houd alle onderste dossieronderdelen exact binnen dezelfde smallere kolom als de bovenliggende inhoud. */
+#assessmentOverview > #talentMonitorSelection,
+#assessmentOverview > .ao-scout-assessment,
+#assessmentOverview > .ao-scout-form,
+#assessmentOverview > .tp-entry,
+#assessmentOverview > #reviewOtherParts,
+#assessmentOverview > .ao-info,
+#assessmentOverview > .ao-summary,
+#assessmentOverview > .ao-scores{
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  margin-left:14px!important;
+  margin-right:14px!important;
+}
+#assessmentOverview > #reviewOtherParts{margin-top:14px!important}
+@media(max-width:680px){
+ #assessmentOverview > #talentMonitorSelection,
+ #assessmentOverview > .ao-scout-assessment,
+ #assessmentOverview > .ao-scout-form,
+ #assessmentOverview > .tp-entry,
+ #assessmentOverview > #reviewOtherParts,
+ #assessmentOverview > .ao-info,
+ #assessmentOverview > .ao-summary,
+ #assessmentOverview > .ao-scores{
+  margin-left:10px!important;
+  margin-right:10px!important;
+ }
+}
+</style>
 </head>
 <body>
 
