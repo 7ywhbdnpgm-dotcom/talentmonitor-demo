@@ -12980,64 +12980,42 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 
 
 <style id="scorecard-plus-mobile-no-horizontal-scroll">
-/* Mobiele spelerskaart: alle onderdelen onder elkaar binnen de iPhone-schermbreedte. */
+/* Behoud de exacte liggende desktopkaart op mobiel; schaal de volledige kaart proportioneel naar de schermbreedte. */
 @media (max-width: 600px) {
   #scorecardPlusPage { width:100%; max-width:100%; min-width:0; overflow-x:hidden; }
   #scorecardPlusPage .scp-card {
     display:grid!important;
-    width:100%!important;
-    max-width:100%!important;
-    min-width:0!important;
-    height:auto!important;
-    min-height:0!important;
-    max-height:none!important;
-    grid-template-columns:minmax(0,1fr)!important;
-    grid-template-rows:none!important;
+    width:1122px!important;
+    min-width:1122px!important;
+    max-width:1122px!important;
+    height:793px!important;
+    min-height:793px!important;
+    max-height:793px!important;
+    grid-template-columns:70% 30%!important;
+    grid-template-rows:46% 19% 18% 11% 6%!important;
     overflow:hidden!important;
+    transform:scale(calc((100vw - 24px) / 1122));
+    transform-origin:top left;
+    margin-bottom:calc(793px * ((100vw - 24px) / 1122 - 1));
   }
   #scorecardPlusPage .scp-top {
-    grid-column:1!important; grid-row:auto!important;
-    display:grid!important; grid-template-columns:minmax(0,1fr)!important;
-    width:100%; height:auto!important; min-height:0!important;
-  }
-  #scorecardPlusPage .scp-identity,
-  #scorecardPlusPage .scp-development,
-  #scorecardPlusPage .scp-bars {
-    width:100%; min-width:0; min-height:0; overflow:visible;
-    border-right:0!important; border-bottom:1px solid #ffffff2a;
-    padding:16px 14px!important;
+    grid-column:1!important; grid-row:1!important;
+    grid-template-columns:28% 22% 20%!important;
   }
   #scorecardPlusPage .scp-ps {
-    grid-column:1!important; grid-row:auto!important;
-    width:100%; height:auto!important; min-height:0!important;
-    overflow:visible!important; border-left:0!important;
-    border-top:4px solid #d6293e; padding:18px 12px!important;
+    grid-column:2!important; grid-row:1 / 6!important;
+    height:100%!important; min-height:0!important;
+    border-left:4px solid #d6293e!important; border-top:0!important;
   }
-  #scorecardPlusPage .scp-shield {
-    flex:none!important; width:min(100%,290px); min-height:330px;
-    margin:14px auto 12px; padding:20px 12px;
-  }
-  #scorecardPlusPage .scp-psgrid { width:100%; max-width:360px; margin:12px auto 0; }
   #scorecardPlusPage .scp-bottom {
-    grid-column:1!important; grid-row:auto!important;
-    display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    width:100%; min-height:0; overflow:visible; padding:10px; gap:8px;
+    grid-column:1!important; grid-row:2!important;
+    grid-template-columns:1fr 1.05fr 1.15fr .8fr!important;
   }
-  #scorecardPlusPage .scp-block { min-width:0; min-height:0; overflow:visible; }
-  #scorecardPlusPage .scp-report {
-    grid-column:1!important; grid-row:auto!important;
-    width:auto; min-height:0; margin:0 10px 9px; overflow:visible;
-  }
+  #scorecardPlusPage .scp-report { grid-column:1!important; grid-row:3!important; }
   #scorecardPlusPage .scp-lower {
-    grid-column:1!important; grid-row:auto!important;
-    display:grid!important; grid-template-columns:minmax(0,1fr)!important;
-    min-height:0; margin:0 10px 9px; overflow:visible;
+    grid-column:1!important; grid-row:4!important;
+    grid-template-columns:.8fr 1.8fr!important;
   }
-  #scorecardPlusPage .scp-footer {
-    grid-column:1!important; grid-row:auto!important;
-    min-height:0; gap:10px; flex-wrap:wrap;
-  }
-  #scorecardPlusPage .scp-player { overflow-wrap:anywhere; }
-  #scorecardPlusPage .scp-development-row { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); }
+  #scorecardPlusPage .scp-footer { grid-column:1!important; grid-row:5!important; }
 }
 </style>
