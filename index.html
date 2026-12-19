@@ -4363,7 +4363,7 @@ function showDetail(row){
      const heading=document.createElement('summary');
      heading.style.cssText='list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;padding:16px 19px;cursor:pointer;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #c9233a;color:#fff;font-size:17px;font-weight:900';
      heading.innerHTML='<span>👆 Verdere informatie beoordeling</span><span class="pc-further-toggle" aria-hidden="true" style="display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:#fff;color:#123b70;font-size:25px;line-height:1">＋</span>';
-     heading.addEventListener('click',()=>{const icon=heading.querySelector('.pc-further-toggle');if(icon)icon.textContent=furtherInfo.open?'−':'＋';});
+     furtherInfo.addEventListener('toggle',()=>{const icon=furtherInfo.querySelector('.pc-further-toggle');if(icon)icon.textContent=furtherInfo.open?'−':'＋';});
      const content=document.createElement('div');
      content.id='pcFurtherAssessmentContent';
      content.style.cssText='padding:12px;box-sizing:border-box';
@@ -4382,9 +4382,11 @@ function showDetail(row){
      while(orderBlock.parentElement&&orderBlock.parentElement!==overview)orderBlock=orderBlock.parentElement;
      if(orderBlock.parentElement===overview&&orderBlock!==furtherInfo)overview.insertBefore(furtherInfo,orderBlock);
     }
+    // Start bij iedere geopende spelersbeoordeling ingeklapt; plus betekent gesloten.
+    furtherInfo.open=false;
     const furtherHeading=furtherInfo.querySelector('summary');
     const furtherIcon=furtherHeading?.querySelector('.pc-further-toggle');
-    if(furtherIcon)furtherIcon.textContent=furtherInfo.open?'−':'＋';
+    if(furtherIcon)furtherIcon.textContent='＋';
    }
    const inclusionPanel=document.getElementById('talentMonitorSelection');
    const stageDecisionTile=document.getElementById('stageDecisionControl');
