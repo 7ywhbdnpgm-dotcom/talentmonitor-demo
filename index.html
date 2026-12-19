@@ -3614,7 +3614,12 @@ body>header .brand-logo{filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))}
  function averageScores(){const vals=qualities.map(q=>number(cardData.ps[q[0]])).filter(v=>v!==null);return vals.length===6?Math.round(vals.reduce((a,b)=>a+b,0)/6*100)/100:null;}
  function render(){
   if(!cardData)return;
-  $('scpCard').hidden=false;if(!$('scpEditor').dataset.opened)$('scpEditor').hidden=true;
+  const cardElement=$('scpCard');
+  cardElement.hidden=true;
+  const revealCard=()=>{cardElement.hidden=false;cardElement.dataset.layoutReady='true';};
+  if(window.__scpFinalLayoutReady) revealCard();
+  else document.addEventListener('scp-final-layout-ready',revealCard,{once:true});
+  if(!$('scpEditor').dataset.opened)$('scpEditor').hidden=true;
   $('scpContextPlayer').textContent='Professionele spelerskaart · '+(cardData.name||'Geselecteerde speler');
   $('scpVName').textContent=cardData.name||'';$('scpVTeam').textContent=cardData.team||'';$('scpVPosition').textContent=cardData.position||'Nog invullen';$('scpVDate').textContent=cardData.date||'';
   $('scpPsName').textContent=cardData.name||'';$('scpPsTeam').textContent=cardData.team||'';$('scpPsPosition').textContent=cardData.position||'';
@@ -13683,3 +13688,13 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 #scorecardPlusPage .scp-live-pscard .pscard-scores>div>strong{color:#fff!important;text-shadow:0 2px 5px #000!important}
 #scorecardPlusPage .scp-live-average,#scorecardPlusPage .scp-live-player{box-shadow:0 5px 16px rgba(0,0,0,.42)!important}
 </style>
+
+
+<script id="scorecard-plus-final-layout-ready">
+/* Laat de kaart pas zien nadat alle definitieve kaart-CSS is ingelezen.
+   Voorkomt dat de basiskaart kort zichtbaar is vóór de goedgekeurde styling. */
+(function(){
+  window.__scpFinalLayoutReady=true;
+  document.dispatchEvent(new Event('scp-final-layout-ready'));
+})();
+</script>
