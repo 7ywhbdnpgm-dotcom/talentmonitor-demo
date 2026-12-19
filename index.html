@@ -13489,17 +13489,18 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
         return;
       }
       if(card.hidden||!page.getClientRects().length)return;
-      const available=Math.max(280,Math.min(page.clientWidth,window.innerWidth)-24);
+      /* Gebruik de volledige schermbreedte: de pagina-container kan door de vaste kaart zelf smaller worden gerapporteerd. */
+      const available=Math.max(300,window.innerWidth-24);
       const scale=available/1122;
       card.style.width='1122px';
       card.style.minWidth='1122px';
       card.style.maxWidth='1122px';
-      card.style.height='793px';
-      card.style.minHeight='793px';
-      card.style.maxHeight='793px';
+      card.style.height='748px';
+      card.style.minHeight='748px';
+      card.style.maxHeight='748px';
       card.style.transformOrigin='top left';
       card.style.transform='scale('+scale+')';
-      card.style.marginBottom=(793*(scale-1))+'px';
+      card.style.marginBottom=(748*(scale-1))+'px';
     }
     const observer=new MutationObserver(fit);
     observer.observe(card,{attributes:true,attributeFilter:['hidden','style']});
