@@ -2439,7 +2439,19 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
 </style>
 <style id="hide-player-dossier-head-advice">#playerCard .pc-head-advice,#developmentDossier .pc-head-advice,#developmentDossier .dev-section:has(#devHeadAdvice),#developmentDossier [id="devHeadAdvice"]{display:none!important}#developmentDossier .dev-accordion-list details:has(#devHeadAdvice),#developmentDossier .dev-accordion-list details:has(.pc-head-advice){display:none!important}</style>
 <style id="remove-all-headscout-advice-from-talentmonitor">#developmentDossier .dev-section:has(.head-advice-selected),#developmentDossier .dev-section:has(.head-advice-edit),#developmentDossier .dev-section:has(#devHeadAdviceChoices),#developmentDossier #devHeadAdviceChoices,#developmentDossier #devHeadAdviceEdit,#developmentDossier #devHeadAdviceStatus{display:none!important}</style>
-</head>
+<style id="parkyscout-scorecardplus-context-flow">
+#scorecardPlusPage .scp-context-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#scorecardPlusPage .scp-context-toolbar>div:first-child{display:flex;flex-direction:column;gap:4px}
+#scorecardPlusPage .scp-context-toolbar strong{color:#123b70;font-size:16px}
+#scorecardPlusPage .scp-context-toolbar small{color:#65758a;font-size:12px}
+#scorecardPlusPage .scp-card{cursor:pointer}
+#scorecardPlusPage .scp-card:focus{outline:3px solid #e3b341;outline-offset:3px}
+#scorecardPlusPage .editor-panel{margin-top:14px}
+#scorecardPlusPage #scpPsInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#scorecardPlusPage #scpPsInputs .scp-score-edit{display:grid;grid-template-columns:minmax(0,1fr) 100px;align-items:center;gap:10px;padding:12px;border:1px solid #d6e0ed;border-radius:10px;background:#f7f9fc}
+#scorecardPlusPage #scpPsInputs input{width:100%;min-width:0;padding:10px;border:1px solid #bdcddd;border-radius:8px;font-size:17px;font-weight:800;color:#123b70}
+@media(max-width:600px){#scorecardPlusPage #scpPsInputs{grid-template-columns:1fr}}
+</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -3262,7 +3274,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
 
 <section id="scorecardPlusPage" class="scorecardplus-page scp-page" hidden style="display:none">
  <div class="scorecardplus-head"><div><small style="font-weight:900;color:#b51f34;letter-spacing:1px">AFZONDERLIJKE MODULE</small><h2>Spelerskaart Plus</h2><p style="margin:5px 0;color:#65758a;font-size:13px">Professionele spelerskaart op basis van de centrale spelersbeoordeling.</p></div><div class="scp-actions"><button type="button" class="scp-muted" id="scpBack">← Terug</button><button type="button" class="scp-primary" id="scpPrint">PDF maken / afdrukken</button></div></div>
- <div class="scp-panel"><div class="scp-toolbar"><div><label for="scpPlayerSelect">Selecteer speler uit Totaaloverzicht Beoordelingen</label><select id="scpPlayerSelect"><option value="">Spelers ophalen…</option></select></div><div class="scp-actions"><button type="button" class="scp-muted" id="scpReload">Spelers vernieuwen</button><button type="button" class="scp-primary" id="scpSave">Kaart opslaan</button></div></div><div class="scp-status" id="scpStatus" role="status">Kies een speler om de gegevens uit het account op te halen.</div></div>
+ <div class="scp-panel"><div class="scp-toolbar scp-context-toolbar"><div><strong id="scpContextPlayer">Spelerskaart van geselecteerde speler</strong><small>Gegevens automatisch overgenomen uit het geopende spelersdossier.</small></div><div class="scp-actions"><button type="button" class="scp-muted" id="scpEditScores">PS Card-scores bewerken</button><button type="button" class="scp-primary" id="scpSave">Kaart opslaan</button></div></div><div class="scp-status" id="scpStatus" role="status">Spelersgegevens ophalen…</div></div>
  <div class="scp-card" id="scpCard" hidden>
   <div class="scp-top">
    <div class="scp-identity"><div class="scp-logo">sv Parkhout</div><div class="scp-subbrand">SPELERSANALYSE</div><div class="scp-player" id="scpVName"></div><div class="scp-idrow"><span class="scp-idicon">♧</span><div><small>TEAM</small><b id="scpVTeam"></b></div></div><div class="scp-idrow"><span class="scp-idicon">⚽</span><div><small>POSITIE</small><b id="scpVPosition"></b></div></div><div class="scp-idrow"><span class="scp-idicon">♟</span><div><small>TYPE</small><b>Speler</b></div></div><div class="scp-idrow"><span class="scp-idicon">▦</span><div><small>DATUM</small><b id="scpVDate"></b></div></div></div>
@@ -3275,7 +3287,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   <div class="scp-lower"><div class="scp-block"><h3>Biologische ontwikkeling</h3><p id="scpBio"></p></div><div class="scp-block" style="background:#e4fbf1"><h3>Vervolgstappen</h3><p id="scpNext"></p></div></div>
   <div class="scp-footer"><span>ONTWIKKELEN　 |　 PRESTEREN　 |　 DOORGROEIEN</span><span>SV PARKHOUT</span></div>
  </div>
- <div class="scp-panel editor-panel" id="scpEditor" hidden><h3 class="scp-section-title">Gegevens en scores aanpassen</h3><p class="scp-note">De ingevulde waarden zijn afkomstig uit het spelersaccount. Aanpassingen worden alleen in deze spelerskaart opgeslagen en wijzigen het oorspronkelijke scoutformulier niet.</p><div class="scp-editor-grid" id="scpFields"></div><h3 class="scp-section-title">Ontwikkelingsgebieden · Jill-variant</h3><div class="scp-development-editor" id="scpDevelopmentInputs"></div><h3 class="scp-section-title">Scoutkwaliteiten · schaal 1–4</h3><div id="scpScoutInputs"></div><h3 class="scp-section-title">PS Card · zes afzonderlijke scores · 0–100</h3><div id="scpPsInputs"></div><p class="scp-note">Vul de zes PS Card-scores in. Het gemiddelde en de talentstatus worden automatisch opnieuw berekend. Een ontbrekende score blijft leeg.</p></div>
+ <div class="scp-panel editor-panel" id="scpEditor" hidden><h3 class="scp-section-title">PS Card-scores aanpassen</h3><p class="scp-note">Vul uitsluitend de zes individuele PS Card-scores in. Alle overige gegevens komen automatisch uit het spelersdossier. Wijzigingen hebben geen invloed op het oorspronkelijke scoutformulier.</p><div id="scpPsInputs"></div><p class="scp-note">Scores: 0 tot en met 100. Het gemiddelde en de talentstatus worden automatisch berekend. Sla de kaart op om de scores te bewaren.</p></div>
 </section>
 <details class="submissions-collapse" id="submissionsCollapse">
  <summary><span>Alle scoutingformulieren</span><small>Bekijk alle inzendingen</small></summary>
@@ -3390,7 +3402,8 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
  function averageScores(){const vals=qualities.map(q=>number(cardData.ps[q[0]])).filter(v=>v!==null);return vals.length===6?Math.round(vals.reduce((a,b)=>a+b,0)/6*100)/100:null;}
  function render(){
   if(!cardData)return;
-  $('scpCard').hidden=false;$('scpEditor').hidden=false;
+  $('scpCard').hidden=false;if(!$('scpEditor').dataset.opened)$('scpEditor').hidden=true;
+  $('scpContextPlayer').textContent='Professionele spelerskaart · '+(cardData.name||'Geselecteerde speler');
   $('scpVName').textContent=cardData.name||'';$('scpVTeam').textContent=cardData.team||'';$('scpVPosition').textContent=cardData.position||'Nog invullen';$('scpVDate').textContent=cardData.date||'';
   $('scpPsName').textContent=cardData.name||'';$('scpPsTeam').textContent=cardData.team||'';$('scpPsPosition').textContent=cardData.position||'';
   const vals=scoutKeys.map(q=>number(cardData.scout[q[0]]));const good=vals.filter(v=>v!==null);const avg=good.length===5?good.reduce((a,b)=>a+b,0)/5:null;
@@ -3403,16 +3416,11 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   $('scpPsGrid').innerHTML=qualities.map(([k,label,abbr])=>{const v=number(cardData.ps[k]);return '<div class="scp-psitem"><strong>'+(v===null?'—':Math.round(v))+'</strong><div><small><b>'+abbr+'</b> '+label.toUpperCase()+'</small><i style="width:'+(v===null?0:Math.max(0,Math.min(100,v)))+'%"></i></div></div>';}).join('');
  }
  function renderInputs(){
-  const defs=[['name','Naam speler'],['team','Team'],['position','Positie'],['date','Datum'],['talent','Talentstatus'],['headAdvice','Advies hoofdscout'],['follow','Volgen'],['bio','Biologische ontwikkeling'],['weapons','Wapens (komma-gescheiden)'],['notes','Opmerkingen / verslag'],['nextSteps','Vervolgstappen (komma-gescheiden)']];
-  $('scpFields').innerHTML=defs.map(([k,label])=>'<div class="scp-field"><label>'+label+'</label><input data-scp-field="'+k+'"></div>').join('');
-  cardData.developmentAreas=cardData.developmentAreas||{};
-  $('scpDevelopmentInputs').innerHTML=developmentKeys.map(([k,label])=>'<div class="scp-field"><label>'+label+'</label><textarea data-scp-development="'+k+'" placeholder="Alleen invullen wanneer er informatie beschikbaar is"></textarea></div>').join('');
-  $('scpDevelopmentInputs').querySelectorAll('[data-scp-development]').forEach(el=>{const k=el.dataset.scpDevelopment;el.value=cardData.developmentAreas[k]||'';el.oninput=()=>{cardData.developmentAreas[k]=el.value;render();};});
-  $('scpScoutInputs').innerHTML=scoutKeys.map(([k,label])=>'<div class="scp-score-edit"><label>'+label+'</label><input type="range" min="1" max="4" step=".1" data-scp-scout="'+k+'"><output></output></div>').join('');
-  $('scpPsInputs').innerHTML=qualities.map(([k,label,abbr])=>'<div class="scp-score-edit"><label>'+abbr+' · '+label+'</label><input type="number" min="0" max="100" step="1" placeholder="Score invullen" data-scp-ps="'+k+'"><output></output></div>').join('');
-  $('scpFields').querySelectorAll('[data-scp-field]').forEach(el=>{const k=el.dataset.scpField;const val=k==='weapons'?(cardData.weapons||[]).join(', '):k==='nextSteps'?(cardData.nextSteps||[]).join(', '):cardData[k]||'';el.value=val;el.oninput=()=>{const v=el.value;if(k==='weapons')cardData.weapons=v.split(',').map(x=>x.trim()).filter(Boolean);else if(k==='nextSteps')cardData.nextSteps=v.split(',').map(x=>x.trim()).filter(Boolean);else cardData[k]=v;render();};});
-  $('scpScoutInputs').querySelectorAll('[data-scp-scout]').forEach(el=>{const k=el.dataset.scpScout;el.value=cardData.scout[k]??2.5;el.nextElementSibling.textContent=fmt(Number(el.value));el.oninput=()=>{cardData.scout[k]=Number(el.value);el.nextElementSibling.textContent=fmt(Number(el.value));render();};});
-  $('scpPsInputs').querySelectorAll('[data-scp-ps]').forEach(el=>{const k=el.dataset.scpPs;el.value=cardData.ps[k]??'';el.nextElementSibling.textContent=el.value===''?'—':el.value;el.oninput=()=>{cardData.ps[k]=el.value===''?null:Number(el.value);el.nextElementSibling.textContent=el.value===''?'—':el.value;render();};});
+  $('scpPsInputs').innerHTML=qualities.map(([k,label,abbr])=>'<div class="scp-score-edit"><label>'+abbr+' · '+label+'</label><input type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100" data-scp-ps="'+k+'"><output></output></div>').join('');
+  $('scpPsInputs').querySelectorAll('[data-scp-ps]').forEach(el=>{
+   const k=el.dataset.scpPs;el.value=cardData.ps[k]??'';el.nextElementSibling.textContent=el.value===''?'Nog niet ingevuld':el.value;
+   el.oninput=()=>{const raw=el.value;let value=raw===''?null:Number(raw);if(value!==null)value=Math.max(0,Math.min(100,Math.round(value)));cardData.ps[k]=value;el.nextElementSibling.textContent=value===null?'Nog niet ingevuld':String(value);render();};
+  });
  }
  async function loadPlayers(){
   const client=window.parkyscoutSupabase,sel=$('scpPlayerSelect');if(!client||document.body.dataset.authenticated!=='true'){setStatus('Log eerst in als hoofdscout om spelerskaarten te beheren.');return;}
@@ -3427,7 +3435,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
  async function loadAssessmentRecord(a){
   if(!a){setStatus('Geen scoutbeoordeling gevonden voor deze speler.');return;}
   assessment=a;setStatus('Gegevens en eventuele opgeslagen kaart ophalen…');
-  const scores=a.scores||{},ps={snelheid:mapped(scores.snelheid),tactisch:mapped(scores.tactisch),passing:null,techniek:mapped(scores.techniek),fysiek:mapped(scores.fysiek),mentaliteit:mapped(scores.mentaliteit)};
+  const scores=a.scores||{},ps={snelheid:null,tactisch:null,passing:null,techniek:null,fysiek:null,mentaliteit:null};
   try{
    const {data:saved,error}=await window.parkyscoutSupabase.from('player_scorecard_plus').select('id,card_data').eq('player_id',a.player_id).eq('season',a.season||'').maybeSingle();
    if(error)throw error;
@@ -3436,9 +3444,10 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
     scout:{tactisch:scores.tactisch??null,techniek:scores.techniek??null,snelheid:scores.snelheid??null,fysiek:scores.fysiek??null,mentaliteit:scores.mentaliteit??null},
     ps,developmentAreas:{technical:scores.technical_development||'',tactical:scores.tactical_insight||'',handling:scores.handling_speed||'',physical:scores.physical_development||'',mental:scores.mental_development||'',next:scores.next_step||''},weapons:Array.isArray(a.weapons)?a.weapons:[],talent:a.talent_status||'',headAdvice:Array.isArray(a.head_scout_advice)?a.head_scout_advice.join(' · '):(a.head_scout_advice||''),follow:scores.follow||'',bio:scores.bio||scores.biological_development||'',notes:a.notes||'',nextSteps:Array.isArray(scores.next_steps)?scores.next_steps:[],sourceAssessmentId:a.id
    };
-   cardData.sourceAssessmentId=a.id;cardData.season=a.season||'';cardData.scout=cardData.scout||{};cardData.ps=cardData.ps||ps;qualities.forEach(q=>{if(cardData.ps[q[0]]===undefined)cardData.ps[q[0]]=ps[q[0]];});cardData.weapons=cardData.weapons||[];cardData.nextSteps=cardData.nextSteps||[];
+   cardData.sourceAssessmentId=a.id;cardData.season=a.season||'';cardData.scout=cardData.scout||{};cardData.ps={...ps,...(cardData.ps||{})};cardData.weapons=cardData.weapons||[];cardData.nextSteps=cardData.nextSteps||[];
+   $('scpEditor').hidden=true;delete $('scpEditor').dataset.opened;
    renderInputs();render();
-   setStatus(saved?'Bestaande professionele spelerskaart geladen. Je kunt de gegevens aanpassen.':'Scoutgegevens automatisch geladen. Controleer en vul alleen ontbrekende PS Card-scores aan; sla daarna de kaart op.');
+   setStatus(saved?'Opgeslagen spelerskaart geladen. Klik op PS Card-scores bewerken om de zes scores aan te passen.':'Spelersgegevens automatisch overgenomen. Vul de zes PS Card-scores in en sla de kaart op.');
   }catch(error){$('scpCard').hidden=true;$('scpEditor').hidden=true;setStatus('De spelerskaart kon niet worden opgebouwd: '+(error.message||'controleer de databaseverbinding en rechten.'));console.error('Professionele spelerskaart laden mislukt:',error);}
  }
  async function loadSelected(){
@@ -3448,14 +3457,19 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   await loadAssessmentRecord(a);
  }
  async function save(){
-  if(!cardData||!assessment){setStatus('Selecteer eerst een speler.');return;}
+  if(!cardData||!assessment){setStatus('Er is geen spelersdossier gekoppeld. Open de kaart opnieuw vanuit het spelersdossier.');return;}
   if(document.body.dataset.authRole!=='head_scout'){setStatus('Alleen de hoofdscout kan Spelerskaart Plus opslaan.');return;}
-  const btn=$('scpSave');btn.disabled=true;setStatus('Spelerskaart opslaan…');
-  try{const user=await window.parkyscoutSupabase.auth.getUser();if(user.error)throw user.error;
-   const userId=user.data.user?.id;if(!userId)throw new Error('De ingelogde gebruiker kon niet worden vastgesteld.');const payload={player_id:assessment.player_id,assessment_id:assessment.id,season:assessment.season||'',card_data:cardData,created_by:userId,updated_by:userId,updated_at:new Date().toISOString()};
+  const missing=qualities.filter(([k])=>number(cardData.ps?.[k])===null);
+  if(missing.length){setStatus('Vul eerst alle zes PS Card-scores in: '+missing.map(x=>x[2]).join(', ')+'.');$('scpEditor').hidden=false;$('scpEditor').dataset.opened='1';return;}
+  const btn=$('scpSave');btn.disabled=true;setStatus('Professionele spelerskaart opslaan…');
+  try{
+   const user=await window.parkyscoutSupabase.auth.getUser();if(user.error)throw user.error;
+   const userId=user.data.user?.id;if(!userId)throw new Error('De ingelogde gebruiker kon niet worden vastgesteld.');
+   const payload={player_id:assessment.player_id,assessment_id:assessment.id,season:assessment.season||'',card_data:cardData,created_by:userId,updated_by:userId,updated_at:new Date().toISOString()};
    const {error}=await window.parkyscoutSupabase.from('player_scorecard_plus').upsert(payload,{onConflict:'player_id,season'});if(error)throw error;
-   setStatus('Spelerskaart opgeslagen. De oorspronkelijke scoutbeoordeling is ongewijzigd gebleven.');
+   setStatus('Professionele spelerskaart opgeslagen. Je kunt de PS Card-scores later opnieuw bewerken.');
   }catch(e){setStatus('Opslaan mislukt: '+(e.message||'controleer de databaseverbinding en rechten.'));}finally{btn.disabled=false;}
+ }atch(e){setStatus('Opslaan mislukt: '+(e.message||'controleer de databaseverbinding en rechten.'));}finally{btn.disabled=false;}
  }
  let returnToPlayerId='',returnToPage='allplayers';
  window.openScorecardPlusForAssessment=async function(assessmentId,playerId='',originPage='allplayers'){
@@ -3476,10 +3490,9 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   }
   document.body.dataset.activePage='scorecardplus';
   window.scrollTo({top:0,behavior:'auto'});
-  // Vul eerst de spelerskeuzelijst vanuit de centrale scoutbeoordelingen.
-  // Daarna wordt de aangeklikte speler opnieuw rechtstreeks op assessment-id geladen.
-  try{await loadPlayers();}catch(listError){console.error('Spelerslijst laden mislukt:',listError);}
-  setStatus('De scoutbeoordeling van deze speler rechtstreeks ophalen…');
+  // De kaart wordt uitsluitend gestart vanuit het reeds geopende spelersdossier.
+  // Geen algemene spelerskeuzelijst of tweede selectie nodig.
+  setStatus('Gegevens uit het geopende spelersdossier ophalen…');
   try{
    const {data:a,error}=await window.parkyscoutSupabase.from('assessments').select('id,player_id,team_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position,created_at').eq('id',assessmentId).eq('assessment_type','player').is('archived_at',null).maybeSingle();
    if(error)throw error;
@@ -3489,7 +3502,10 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
    await loadAssessmentRecord(a);
   }catch(error){setStatus('Professionele spelerskaart niet geladen: '+(error.message||'onbekende fout'));console.error('Professionele spelerskaart openen mislukt:',error);}
  };
- $('scpPlayerSelect')?.addEventListener('change',loadSelected);$('scpReload')?.addEventListener('click',loadPlayers);$('scpSave')?.addEventListener('click',save);$('scpPrint')?.addEventListener('click',async()=>{
+ $('scpSave')?.addEventListener('click',save);
+ $('scpEditScores')?.addEventListener('click',()=>{const editor=$('scpEditor');editor.hidden=!editor.hidden;if(editor.hidden)delete editor.dataset.opened;else editor.dataset.opened='1';if(!editor.hidden)editor.scrollIntoView({behavior:'smooth',block:'start'});});
+ $('scpCard')?.addEventListener('click',event=>{if(event.target.closest('button,input,textarea,select'))return;const editor=$('scpEditor');editor.hidden=!editor.hidden;if(editor.hidden)delete editor.dataset.opened;else editor.dataset.opened='1';});
+$('scpPrint')?.addEventListener('click',async()=>{
   const button=$('scpPrint');
   if(!$('scpCard')||$('scpCard').hidden){setStatus('Selecteer eerst een speler en laad de spelerskaart.');return;}
   button.disabled=true;button.textContent='PDF wordt gemaakt…';
