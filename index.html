@@ -3545,7 +3545,7 @@ $('scpPrint')?.addEventListener('click',async()=>{
   }catch(error){console.error('PDF maken mislukt:',error);setStatus('PDF maken mislukt: '+(error.message||'onbekende fout'));}
   finally{if(root)root.remove();button.disabled=false;button.textContent='PDF maken / afdrukken';}
  });$('scpBack')?.addEventListener('click',()=>{window.showParkyscoutPage?.(returnToPage);if(returnToPage==='development'){const id=returnToPlayerId;requestAnimationFrame(()=>{const dossier=document.getElementById('developmentDossier');if(dossier){dossier.hidden=false;dossier.style.display='block';}if(id)window.openPlayerDevelopment?.(id);});}else if(returnToPlayerId)requestAnimationFrame(()=>window.openAllPlayersDossierById?.(returnToPlayerId));else window.loadAllPlayersData?.();});
- window.addEventListener('parkyscout:authenticated',()=>{if(document.body.dataset.authRole==='head_scout'&&document.body.dataset.activePage==='scorecardplus')loadPlayers();});
+ // De speler wordt uitsluitend via het geopende dossier geladen; geen algemene spelerslijst.
 })();
 </script>
 </main>
