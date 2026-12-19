@@ -3377,19 +3377,28 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   sel.innerHTML='<option value="">Selecteer een speler…</option>'+rows.map(a=>'<option value="'+safe(a.id)+'">'+safe(a.player_name)+' · '+safe(a.team_name||'Team onbekend')+' · '+safe(a.season||'')+'</option>').join('');
   sel._rows=rows;setStatus(rows.length+' spelers gevonden. Selecteer een speler om de kaartgegevens te laden.');
  }
- async function loadSelected(){
-  const id=$('scpPlayerSelect').value;if(!id)return;const a=($('scpPlayerSelect')._rows||[]).find(x=>x.id===id);if(!a)return;
+ async function loadAssessmentRecord(a){
+  if(!a){setStatus('Geen scoutbeoordeling gevonden voor deze speler.');return;}
   assessment=a;setStatus('Gegevens en eventuele opgeslagen kaart ophalen…');
   const scores=a.scores||{},ps={snelheid:mapped(scores.snelheid),tactisch:mapped(scores.tactisch),passing:null,techniek:mapped(scores.techniek),fysiek:mapped(scores.fysiek),mentaliteit:mapped(scores.mentaliteit)};
-  const {data:saved,error}=await window.parkyscoutSupabase.from('player_scorecard_plus').select('id,card_data').eq('player_id',a.player_id).eq('season',a.season||'').maybeSingle();
-  if(error){setStatus('Opgeslagen kaart ophalen mislukt: '+error.message);return;}
-  cardData=saved?.card_data?{...saved.card_data}:{
-   name:a.player_name,team:a.team_name,position:a.position,date:a.visit_date?new Date(a.visit_date+'T12:00:00').toLocaleDateString('nl-NL'):'',season:a.season,
-   scout:{tactisch:scores.tactisch??2.5,techniek:scores.techniek??2.5,snelheid:scores.snelheid??2.5,fysiek:scores.fysiek??2.5,mentaliteit:scores.mentaliteit??2.5},
-   ps,weapons:Array.isArray(a.weapons)?a.weapons:[],talent:a.talent_status||'',headAdvice:Array.isArray(a.head_scout_advice)?a.head_scout_advice.join(' · '):(a.head_scout_advice||''),follow:scores.follow||'',bio:scores.bio||scores.biological_development||'',notes:a.notes||'',nextSteps:Array.isArray(scores.next_steps)?scores.next_steps:[],sourceAssessmentId:a.id
-  };
-  cardData.sourceAssessmentId=a.id;cardData.season=a.season||'';cardData.scout=cardData.scout||{};cardData.ps=cardData.ps||ps;qualities.forEach(q=>{if(cardData.ps[q[0]]===undefined)cardData.ps[q[0]]=ps[q[0]];});cardData.weapons=cardData.weapons||[];cardData.nextSteps=cardData.nextSteps||[];
-  renderInputs();render();setStatus(saved?'Bestaande Spelerskaart Plus geladen. Je kunt alle velden aanpassen.':'Scoutgegevens geladen. Vul de ontbrekende PS Card-scores aan en sla de kaart op.');
+  try{
+   const {data:saved,error}=await window.parkyscoutSupabase.from('player_scorecard_plus').select('id,card_data').eq('player_id',a.player_id).eq('season',a.season||'').maybeSingle();
+   if(error)throw error;
+   cardData=saved?.card_data?{...saved.card_data}:{
+    name:a.player_name,team:a.team_name,position:a.position,date:a.visit_date?new Date(a.visit_date+'T12:00:00').toLocaleDateString('nl-NL'):'',season:a.season,
+    scout:{tactisch:scores.tactisch??null,techniek:scores.techniek??null,snelheid:scores.snelheid??null,fysiek:scores.fysiek??null,mentaliteit:scores.mentaliteit??null},
+    ps,weapons:Array.isArray(a.weapons)?a.weapons:[],talent:a.talent_status||'',headAdvice:Array.isArray(a.head_scout_advice)?a.head_scout_advice.join(' · '):(a.head_scout_advice||''),follow:scores.follow||'',bio:scores.bio||scores.biological_development||'',notes:a.notes||'',nextSteps:Array.isArray(scores.next_steps)?scores.next_steps:[],sourceAssessmentId:a.id
+   };
+   cardData.sourceAssessmentId=a.id;cardData.season=a.season||'';cardData.scout=cardData.scout||{};cardData.ps=cardData.ps||ps;qualities.forEach(q=>{if(cardData.ps[q[0]]===undefined)cardData.ps[q[0]]=ps[q[0]];});cardData.weapons=cardData.weapons||[];cardData.nextSteps=cardData.nextSteps||[];
+   renderInputs();render();
+   setStatus(saved?'Bestaande professionele spelerskaart geladen. Je kunt de gegevens aanpassen.':'Scoutgegevens automatisch geladen. Controleer en vul alleen ontbrekende PS Card-scores aan; sla daarna de kaart op.');
+  }catch(error){$('scpCard').hidden=true;$('scpEditor').hidden=true;setStatus('De spelerskaart kon niet worden opgebouwd: '+(error.message||'controleer de databaseverbinding en rechten.'));console.error('Professionele spelerskaart laden mislukt:',error);}
+ }
+ async function loadSelected(){
+  const id=$('scpPlayerSelect').value;if(!id)return;
+  const a=($('scpPlayerSelect')._rows||[]).find(x=>x.id===id);
+  if(!a){setStatus('De geselecteerde scoutbeoordeling is niet beschikbaar. Vernieuw de spelerslijst.');return;}
+  await loadAssessmentRecord(a);
  }
  async function save(){
   if(!cardData||!assessment){setStatus('Selecteer eerst een speler.');return;}
@@ -3407,12 +3416,16 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   returnToPlayerId=playerId||'';
   returnToPage=originPage==='development'?'development':'allplayers';
   window.showParkyscoutPage?.('scorecardplus');
-  await loadPlayers();
-  const select=$('scpPlayerSelect');
-  if(!select)return;
-  select.value=assessmentId;
-  if(select.value!==assessmentId){setStatus('De bijbehorende scoutbeoordeling staat niet meer in de lijst. Vernieuw het spelersdossier en probeer opnieuw.');return;}
-  await loadSelected();
+  window.showParkyscoutPage?.('scorecardplus');
+  setStatus('De scoutbeoordeling van deze speler rechtstreeks ophalen…');
+  try{
+   const {data:a,error}=await window.parkyscoutSupabase.from('assessments').select('id,player_id,team_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position,created_at').eq('id',assessmentId).eq('assessment_type','player').is('archived_at',null).maybeSingle();
+   if(error)throw error;
+   if(!a)throw new Error('De gekoppelde scoutbeoordeling is niet gevonden of niet toegankelijk.');
+   const select=$('scpPlayerSelect');
+   if(select){select.value=assessmentId;if(!select._rows)select._rows=[];if(!select._rows.some(x=>x.id===assessmentId))select._rows.unshift(a);}
+   await loadAssessmentRecord(a);
+  }catch(error){setStatus('Professionele spelerskaart niet geladen: '+(error.message||'onbekende fout'));console.error('Professionele spelerskaart openen mislukt:',error);}
  };
  $('scpPlayerSelect')?.addEventListener('change',loadSelected);$('scpReload')?.addEventListener('click',loadPlayers);$('scpSave')?.addEventListener('click',save);$('scpPrint')?.addEventListener('click',()=>window.print());$('scpBack')?.addEventListener('click',()=>{window.showParkyscoutPage?.(returnToPage);if(returnToPage==='development'){const id=returnToPlayerId;requestAnimationFrame(()=>{const dossier=document.getElementById('developmentDossier');if(dossier){dossier.hidden=false;dossier.style.display='block';}if(id)window.openPlayerDevelopment?.(id);});}else if(returnToPlayerId)requestAnimationFrame(()=>window.openAllPlayersDossierById?.(returnToPlayerId));else window.loadAllPlayersData?.();});
  window.addEventListener('parkyscout:authenticated',()=>{if(document.body.dataset.authRole==='head_scout'&&document.body.dataset.activePage==='scorecardplus')loadPlayers();});
