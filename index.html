@@ -12778,9 +12778,10 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  function init(){
   ensureModal();
   const observer=new MutationObserver(()=>ensureEntry());
-  const watch=document.querySelector('.player-detail- function init(){
-  ensureModal();
-  const observer=new MutationObserver(()=>ensureEntry());
   if(document.body)observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','data-active-page']});
   ensureEntry();
  }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+ else init();
+})();
+</script>
