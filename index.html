@@ -5398,15 +5398,15 @@ async function loadDashboardRunningStages(openDetails=false){
  try{
   const result=await client.from('talent_development_trajectories')
    .select('id,player_id,season,trajectory_type,status,current_team_id,target_team_id,bvo_name,start_date,duration_weeks,closed_at')
-   .eq('season',seasonValue).in('trajectory_type',['Stage hoger team','BVO-traject']).order('start_date',{ascending:false});
+   .eq('season',seasonValue).in('trajectory_type',['Stage hoger team','BVO-traject','Eigen team']).order('start_date',{ascending:false});
   if(result.error)throw result.error;
   const today=new Date();today.setHours(0,0,0,0);
   const endDate=r=>{if(!r.start_date||!Number(r.duration_weeks))return null;const d=new Date(String(r.start_date).slice(0,10)+'T00:00:00');if(Number.isNaN(d.getTime()))return null;d.setDate(d.getDate()+Number(r.duration_weeks)*7);return d;};
   const terminal=/afgerond|definitief|doorgestroomd|terug naar de club|terug naar eigen team|geannuleerd|afgesloten/i;
   const isCompleted=r=>!!r.closed_at||terminal.test(String(r.status||''))||!!(endDate(r)&&endDate(r)<=today);
   const allStages=result.data||[],completed=allStages.filter(isCompleted),active=allStages.filter(r=>!isCompleted(r));
-  const internal=active.filter(r=>r.trajectory_type==='Stage hoger team'),bvo=active.filter(r=>r.trajectory_type==='BVO-traject');
-  const completedInternal=completed.filter(r=>r.trajectory_type==='Stage hoger team'),completedBvo=completed.filter(r=>r.trajectory_type==='BVO-traject');
+  const internal=active.filter(r=>['Stage hoger team','Eigen team'].includes(r.trajectory_type)),bvo=active.filter(r=>r.trajectory_type==='BVO-traject');
+  const completedInternal=completed.filter(r=>['Stage hoger team','Eigen team'].includes(r.trajectory_type)),completedBvo=completed.filter(r=>r.trajectory_type==='BVO-traject');
   if(totalEl)totalEl.textContent=String(active.length);
   if(internalEl)internalEl.textContent=String(internal.length);
   if(bvoEl)bvoEl.textContent=String(bvo.length);
@@ -5447,7 +5447,7 @@ async function loadDashboardRunningStages(openDetails=false){
    });
    dialog.appendChild(section);
   };
-  renderGroup('Interne stage',shown.filter(r=>r.trajectory_type==='Stage hoger team'),'#123b70');renderGroup('BVO-stage',shown.filter(r=>r.trajectory_type==='BVO-traject'),'#c9233a');
+  renderGroup('Interne stage',shown.filter(r=>['Stage hoger team','Eigen team'].includes(r.trajectory_type)),'#123b70');renderGroup('BVO-stage',shown.filter(r=>r.trajectory_type==='BVO-traject'),'#c9233a');
   overlay.appendChild(dialog);overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});
   document.addEventListener('keydown',function closeStages(event){if(event.key==='Escape'&&overlay.isConnected){overlay.remove();document.removeEventListener('keydown',closeStages);}});
   document.body.appendChild(overlay);
