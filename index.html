@@ -12772,3 +12772,135 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+
+
+<!-- PARKYSCOUT EERDERE SCOUTING SIGNALERING -->
+<style id="parkyscout-prior-scouting-style">
+#psPriorScoutingModal[hidden]{display:none!important}
+#psPriorScoutingModal{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(4,17,39,.78)}
+#psPriorScoutingModal .psps-card{width:min(720px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:17px;color:#15365f;box-shadow:0 24px 70px #0005}
+#psPriorScoutingModal .psps-head{padding:15px 18px;background:#0b2b5b;color:#fff;border-bottom:5px solid #c9233a}
+#psPriorScoutingModal .psps-head h3{margin:0;color:#fff;font-size:19px}
+#psPriorScoutingModal .psps-body{padding:16px}
+#psPriorScoutingModal .psps-date{color:#667a95;font-size:12px;margin:4px 0 12px}
+#psPriorScoutingModal .psps-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#psPriorScoutingModal .psps-block{padding:11px 12px;border:1px solid #dce5f0;border-radius:11px;background:#f7f9fc;min-width:0}
+#psPriorScoutingModal .psps-block strong{display:block;margin-bottom:5px;color:#0b2b5b;font-size:13px}
+#psPriorScoutingModal .psps-block div{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+#psPriorScoutingModal .psps-wide{grid-column:1/-1}
+#psPriorScoutingModal .psps-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+#psPriorScoutingModal button{border:0;border-radius:10px;padding:12px 15px;background:#0b2b5b;color:#fff;font-weight:850;cursor:pointer}
+#psPriorScoutingModal button.psps-secondary{background:#e8eef7;color:#17365f}
+#psPriorScoutingModal .psps-progress{height:9px;border-radius:99px;background:#dfe7f1;overflow:hidden;margin-top:7px}
+#psPriorScoutingModal .psps-progress span{display:block;height:100%;background:#159447}
+@media(max-width:560px){#psPriorScoutingModal .psps-grid{grid-template-columns:1fr}#psPriorScoutingModal .psps-wide{grid-column:auto}}
+</style>
+<script id="parkyscout-prior-scouting-check-v1">
+(function(){
+ const $=id=>document.getElementById(id),form=$('newPlayerForm');
+ if(!form)return;
+ const client=()=>window.parkyscoutSupabase;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let lookupTimer=null,lastKey='',modal=null;
+ function ensureModal(){
+  if(modal)return modal;
+  modal=document.createElement('div');modal.id='psPriorScoutingModal';modal.hidden=true;
+  modal.innerHTML='<section class="psps-card" role="dialog" aria-modal="true" aria-labelledby="pspsTitle"><header class="psps-head"><h3 id="pspsTitle">Deze speler is al eerder gescout</h3></header><div class="psps-body"><p id="pspsIdentity"></p><p id="pspsDate" class="psps-date"></p><div class="psps-grid" id="pspsContent"></div><div class="psps-actions"><button type="button" id="pspsContinue">Begrepen – nieuwe beoordeling starten</button><button type="button" class="psps-secondary" id="pspsClose">Sluiten</button></div></div></section>';
+  document.body.appendChild(modal);
+  const close=()=>{modal.hidden=true;document.body.style.overflow='';};
+  $('pspsClose').addEventListener('click',close);$('pspsContinue').addEventListener('click',close);
+  modal.addEventListener('click',e=>{if(e.target===modal)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal&&!modal.hidden)close();});
+  return modal;
+ }
+ function block(label,value,wide=false){
+  return '<div class="psps-block'+(wide?' psps-wide':'')+'"><strong>'+esc(label)+'</strong><div>'+esc(value||'Nog niet vastgelegd')+'</div></div>';
+ }
+ function pctProgress(points){
+  if(!points.length)return null;
+  const total=points.reduce((sum,p)=>sum+(Number(p.progress_percent)||0),0);
+  return Math.round(total/points.length);
+ }
+ async function lookup(name,team){
+  if(!client()||document.body.dataset.authenticated!=='true')return;
+  const date=form.querySelector('[name="visitDate"]')?.value||new Date().toISOString().slice(0,10);
+  const d=new Date(date+'T12:00:00'),year=d.getFullYear(),month=d.getMonth()+1,start=month>=7?year:year-1,season=start+'-'+(start+1);
+  const key=name.toLocaleLowerCase('nl-NL')+'|'+team+'|'+season;
+  if(key===lastKey)return;lastKey=key;
+  try{
+   const {data:rows,error}=await client().from('assessments').select('id,player_id,player_name,team_name,position,visit_date,season,scout_id,scores,weapons,scout_advice,head_scout_advice,talent_status,notes').eq('player_name',name).eq('assessment_type','player').is('archived_at',null).order('visit_date',{ascending:false}).limit(20);
+   if(error)throw error;
+   const previous=(rows||[]).filter(r=>r.visit_date&&r.visit_date<date);
+   if(!previous.length)return;
+   const exactTeam=previous.filter(r=>(r.team_name||'').toLocaleLowerCase('nl-NL')===team.toLocaleLowerCase('nl-NL'));
+   const uniqueIds=[...new Set(previous.map(r=>r.player_id).filter(Boolean))];
+   let matches=exactTeam.length?exactTeam:previous;
+   if(uniqueIds.length>1&&exactTeam.length===0){
+    showAmbiguous(name,team,previous);return;
+   }
+   const latest=matches[0],playerId=latest.player_id;
+   const {data:scout}=latest.scout_id?await client().from('profiles').select('display_name').eq('id',latest.scout_id).maybeSingle():{data:null};
+   let profile=null,points=[];
+   if(playerId){
+    const p=await client().from('talent_potential_profiles').select('strengths,weapons,development_opportunities,biological_context,initial_scouting_notes').eq('player_id',playerId).eq('season',latest.season||season).maybeSingle();
+    if(!p.error)profile=p.data;
+    const plans=await client().from('development_plans').select('id').eq('player_id',playerId).eq('season',latest.season||season).is('archived_at',null).order('created_at',{ascending:false}).limit(1);
+    if(!plans.error&&plans.data?.[0]){
+     const dp=await client().from('development_points').select('id,category,point_text').eq('plan_id',plans.data[0].id);
+     if(!dp.error&&dp.data?.length){
+      const ids=dp.data.map(x=>x.id),pr=await client().from('development_progress').select('development_point_id,progress_percent').in('development_point_id',ids);
+      const values={};(pr.data||[]).forEach(x=>values[x.development_point_id]=x.progress_percent);
+      points=dp.data.map(x=>({...x,progress_percent:values[x.id]??0}));
+     }
+    }
+   }
+   showPrevious(name,team,latest,scout?.display_name,profile,points,previous.length);
+   const kind=$('playerAssessmentKind');if(kind)kind.value='Herbeoordeling';
+  }catch(error){console.warn('Eerdere scouting controleren mislukt:',error);}
+ }
+ function showPrevious(name,team,r,scoutName,profile,points,count){
+  ensureModal();
+  const score=r.scores||{},fmt=Object.entries(score).filter(([k,v])=>['tactisch','techniek','snelheid','fysiek','mentaliteit'].includes(k)).map(([k,v])=>k+': '+String(v).replace('.',',')).join(' · ');
+  const weapons=Array.isArray(r.weapons)?r.weapons.join(' · '):(r.weapons||'');
+  const advice=Array.isArray(r.scout_advice)?r.scout_advice.join(' · '):(r.scout_advice||'');
+  const head=Array.isArray(r.head_scout_advice)?r.head_scout_advice.join(' · '):(r.head_scout_advice||'');
+  const progress=pctProgress(points);
+  $('pspsIdentity').textContent=name+' · huidig team: '+team+' · eerder team: '+(r.team_name||'—');
+  $('pspsDate').textContent='Eerdere scouting: '+(r.visit_date?new Date(r.visit_date+'T12:00:00').toLocaleDateString('nl-NL'):'—')+' · '+(r.season||'')+' · Scout: '+(scoutName||'Onbekend')+' · '+count+' eerdere beoordeling(en)';
+  const items=[
+   block('Eerdere scores',fmt),
+   block('Wapens / kwaliteiten',weapons),
+   block('Advies scout',advice),
+   block('Advies hoofdscout',head),
+   block('Bijzondere kwaliteiten hoofdscout',profile?.strengths),
+   block('Unieke wapens hoofdscout',profile?.weapons),
+   block('Ontwikkelingsmogelijkheden hoofdscout',profile?.development_opportunities),
+   block('Eerdere analyse hoofdscout',profile?.initial_scouting_notes),
+   block('Opmerkingen eerdere scout',r.notes)
+  ];
+  if(points.length){
+   items.push(block('Ontwikkelpunten trainer',points.map(p=>'• '+p.category+': '+p.point_text+' ('+(Number(p.progress_percent)||0)+'%)').join('\n'),true));
+   if(progress!==null)items.push('<div class="psps-block psps-wide"><strong>Voortgang ontwikkelplan</strong><div>'+progress+'%</div><div class="psps-progress"><span style="width:'+progress+'%"></span></div></div>');
+  }
+  $('pspsContent').innerHTML=items.join('');
+  modal.hidden=false;document.body.style.overflow='hidden';
+ }
+ function showAmbiguous(name,team,rows){
+  ensureModal();$('pspsIdentity').textContent=name+' · '+team;
+  $('pspsDate').textContent='Er zijn meerdere spelers met deze naam in de scoutinghistorie. Controleer de eerdere teamgegevens voordat je verdergaat.';
+  $('pspsContent').innerHTML=rows.slice(0,8).map(r=>block((r.team_name||'Team onbekend')+' · '+(r.visit_date||'Datum onbekend'),(r.position||'')+' · '+(r.season||''))).join('');
+  modal.hidden=false;document.body.style.overflow='hidden';
+ }
+ function resolveName(){
+  const choice=$('playerNameChoice'),manual=$('manualPlayerName');
+  const name=choice?.value&&choice.value!=='__manual__'?choice.value:manual?.value?.trim();
+  const team=form.querySelector('[name="team"]')?.value||'';
+  if(name&&team)lookup(name,team);
+ }
+ $('playerNameChoice')?.addEventListener('change',()=>{lastKey='';setTimeout(resolveName,0);});
+ $('manualPlayerName')?.addEventListener('blur',()=>{lastKey='';resolveName();});
+ form.querySelector('[name="team"]')?.addEventListener('change',()=>{lastKey='';resolveName();});
+ form.querySelector('[name="visitDate"]')?.addEventListener('change',()=>{lastKey='';resolveName();});
+ form.addEventListener('reset',()=>{lastKey='';if(modal)modal.hidden=true;});
+})();
+</script>
