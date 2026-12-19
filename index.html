@@ -3281,7 +3281,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
    <div class="scp-development scp-radar-panel"><h3>SCORE KWALITEITEN</h3><div id="scpDevelopmentAreas" class="scp-radar-host"></div></div>
    <div class="scp-bars"><h3>SCORE PER KWALITEIT</h3><div id="scpBars"></div><div class="scp-totals"><div class="scp-total"><small>TOTAALSCORE</small><strong id="scpTotal">—</strong><small>(van 4)</small></div><div class="scp-total red"><small>VERGELIJKING</small><strong id="scpComparison">—</strong><small>(gemiddeld)</small></div></div></div>
   </div>
-  <div class="scp-ps"><h3>PS CARD</h3><div style="font-size:10px">INDIVIDUELE SCORE</div><div class="scp-shield"><div style="font-size:10px">GEMIDDELDE SCORE</div><div class="scp-psavg" id="scpPsAvg">—</div><div class="scp-psstatus" id="scpPsStatus">NOG NIET BEOORDEELD</div><div class="scp-crest">♛</div><div class="scp-psname" id="scpPsName"></div></div><div class="scp-psmeta">TEAM <b id="scpPsTeam"></b> · POSITIE <b id="scpPsPosition"></b></div><div class="scp-psgrid" id="scpPsGrid"></div><div style="margin-top:12px;font-size:13px">— sv Parkhout —</div></div>
+  <div class="scp-ps"><h3>PS CARD</h3><div class="scp-ps-kicker">INDIVIDUELE SCORE</div><div class="scp-shield"><div class="scp-shield-plaque"><div class="scp-plaque-label">GEMIDDELDE SCORE</div><div class="scp-psavg" id="scpPsAvg">—</div><div class="scp-psstatus" id="scpPsStatus">NOG NIET BEOORDEELD</div></div><div class="scp-crest"><span class="scp-crest-crown">♛</span><span class="scp-crest-mark">SV<br>PARKHOUT</span></div><div class="scp-psname" id="scpPsName"></div></div><div class="scp-psmeta"><span>TEAM <b id="scpPsTeam"></b></span><span>POSITIE <b id="scpPsPosition"></b></span></div><div class="scp-psgrid" id="scpPsGrid"></div><div class="scp-ps-signature">— sv Parkhout —</div></div>
   <div class="scp-bottom"><div class="scp-block"><h3>★ Talentstatus</h3><p id="scpTalent"></p></div><div class="scp-block"><h3>⚽ Wapens</h3><p id="scpWeapons"></p></div><div class="scp-block advice"><h3>▥ Advies hoofdscout</h3><p id="scpAdvice"></p></div><div class="scp-block"><h3>◎ Volgen</h3><p id="scpFollow"></p></div></div>
   <div class="scp-report"><h3>▤ OPMERKINGEN / VERSLAG</h3><p id="scpNotes"></p></div>
   <div class="scp-lower"><div class="scp-block"><h3>Biologische ontwikkeling</h3><p id="scpBio"></p></div><div class="scp-block" style="background:#e4fbf1"><h3>Vervolgstappen</h3><p id="scpNext"></p></div></div>
@@ -3422,8 +3422,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   const comparisonVals=vals.filter(v=>v!==null);$('scpComparison').textContent=comparisonVals.length?fmt(comparisonVals.reduce((a,b)=>a+b,0)/comparisonVals.length):'—';
   $('scpTalent').textContent=cardData.talent||'Nog niet ingevuld';$('scpWeapons').textContent=(cardData.weapons||[]).join(' · ')||'Nog niet ingevuld';$('scpAdvice').textContent=cardData.headAdvice||'Nog niet ingevuld';$('scpFollow').textContent=cardData.follow||'Nog niet ingevuld';$('scpNotes').textContent=cardData.notes||'Nog geen opmerkingen ingevuld';$('scpBio').textContent=cardData.bio||'Nog niet ingevuld';$('scpNext').textContent=(cardData.nextSteps||[]).join(' · ')||'Nog niet ingevuld';
   const pa=averageScores();$('scpPsAvg').textContent=pa===null?'—':String(Math.round(pa));$('scpPsStatus').textContent=psStatus(pa);
-  $('scpPsGrid').innerHTML=qualities.map(([k,label,abbr])=>{const v=number(cardData.ps[k]);return '<div class="scp-psitem scp-psitem-edit"><label for="scp-inline-'+k+'"><b>'+abbr+'</b> '+label.toUpperCase()+'</label><input id="scp-inline-'+k+'" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="—" value="'+(v===null?'':String(Math.round(v)))+'" data-scp-inline-ps="'+k+'" aria-label="'+label+' score van 0 tot 100"><i style="--score-width:'+(v===null?0:Math.max(0,Math.min(100,v)))+'%"></i></div>';}).join('');
-  $('scpPsGrid').querySelectorAll('[data-scp-inline-ps]').forEach(el=>el.addEventListener('input',()=>{const raw=el.value;let value=raw===''?null:Number(raw);if(value!==null)value=Math.max(0,Math.min(100,Math.round(value)));cardData.ps[el.dataset.scpInlinePs]=value;const avg=averageScores();$('scpPsAvg').textContent=avg===null?'—':String(Math.round(avg));$('scpPsStatus').textContent=psStatus(avg);const bar=el.parentElement.querySelector('i');if(bar)bar.style.setProperty('--score-width',(value===null?0:Math.max(0,Math.min(100,value)))+'%');}));
+  $('scpPsGrid').innerHTML=qualities.map(([k,label,abbr])=>{const v=number(cardData.ps[k]);return '<div class="scp-psitem"><strong>'+(v===null?'—':String(Math.round(v)))+'</strong><div class="scp-psitem-detail"><b>'+abbr+'</b><small>'+label.toUpperCase()+'</small><i style="--score-width:'+(v===null?0:Math.max(0,Math.min(100,v)))+'%"></i></div></div>';}).join('');
  }
  function renderInputs(){
   $('scpPsInputs').innerHTML=qualities.map(([k,label,abbr])=>'<div class="scp-score-edit"><label>'+abbr+' · '+label+'</label><input type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100" data-scp-ps="'+k+'"><output></output></div>').join('');
@@ -13200,5 +13199,45 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  #scpScoreModal #scpPsInputs .scp-score-edit{grid-template-columns:minmax(0,1fr) 120px;padding:12px}
  #scpScoreModal #scpPsInputs input{min-height:58px;font-size:26px}
  #scpScoreModal .scp-modal-actions button{flex:1}
+}
+</style>
+
+<style id="scorecard-plus-reference-shield-v2">
+#scorecardPlusPage .scp-ps{background:linear-gradient(180deg,#07172f 0%,#061329 100%)!important;color:#fff!important;padding:14px 12px 12px!important;border-left:4px solid #e42a42!important}
+#scorecardPlusPage .scp-ps h3{color:#fff!important;font-size:26px!important;letter-spacing:1.2px!important;font-weight:950!important}
+#scorecardPlusPage .scp-ps-kicker{font-size:10px;letter-spacing:1px;color:#d9e5f4;margin-top:1px}
+#scorecardPlusPage .scp-shield{position:relative;width:100%;max-width:330px;min-height:0;flex:1;margin:13px auto 10px;padding:20px 13px 15px!important;box-sizing:border-box;border:5px solid #f1c52f!important;outline:3px solid #ef263f!important;outline-offset:3px;border-radius:46% 46% 17% 17% / 19% 19% 13% 13%!important;background:radial-gradient(ellipse at 50% 35%,#174b7e 0%,#0b2b50 46%,#04142c 78%)!important;box-shadow:0 0 0 7px rgba(18,77,144,.55),0 0 22px rgba(239,38,63,.75)!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;overflow:hidden}
+#scorecardPlusPage .scp-shield:before{content:"";position:absolute;inset:8px;border:2px solid rgba(238,44,61,.9);border-radius:inherit;pointer-events:none}
+#scorecardPlusPage .scp-shield-plaque{position:relative;z-index:1;width:min(94%,250px);margin-top:7px;padding:7px 8px 8px;background:linear-gradient(135deg,#f6d54b,#e6a91b);border:3px solid #f7d54a;box-shadow:0 3px 12px rgba(0,0,0,.4);text-align:center;color:#071b35}
+#scorecardPlusPage .scp-plaque-label{font-size:clamp(10px,1vw,15px);font-weight:950;letter-spacing:.5px}
+#scorecardPlusPage .scp-psavg{font-size:clamp(42px,4.4vw,70px)!important;line-height:.98!important;font-weight:1000!important;color:#071b35!important;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+#scorecardPlusPage .scp-psstatus{display:block;width:100%;max-width:none!important;margin:3px auto 0!important;padding:4px 3px!important;background:#071b35!important;color:#ffdb55!important;font-size:clamp(10px,1.1vw,16px)!important;line-height:1.15;font-weight:1000!important;letter-spacing:.2px}
+#scorecardPlusPage .scp-crest{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:88px;height:88px;margin:2px auto 0;border:3px solid #e7b72d;border-radius:50%;background:radial-gradient(circle,#fff 0 58%,#dce8f6 59% 100%);box-shadow:0 2px 12px #020b19;color:#0a2b52!important}
+#scorecardPlusPage .scp-crest-crown{font-size:24px;line-height:1;color:#d7a719}
+#scorecardPlusPage .scp-crest-mark{font-size:12px;line-height:1.05;font-weight:1000;letter-spacing:.3px;text-align:center}
+#scorecardPlusPage .scp-psname{position:relative;z-index:1;width:100%;margin-top:3px;padding:7px 2px 0!important;border-top:3px solid #e42a42!important;color:#fff!important;font-size:clamp(13px,1.35vw,20px)!important;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+#scorecardPlusPage .scp-psmeta{display:flex;justify-content:space-around;gap:6px;flex-wrap:wrap;color:#f5c52f!important;font-size:10px!important;font-weight:900}
+#scorecardPlusPage .scp-psmeta b{color:#fff!important}
+#scorecardPlusPage .scp-psgrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px 12px!important;width:100%;margin-top:3px;text-align:left}
+#scorecardPlusPage .scp-psitem{display:grid!important;grid-template-columns:43px minmax(0,1fr)!important;gap:5px!important;align-items:center!important;min-width:0}
+#scorecardPlusPage .scp-psitem>strong{font-size:clamp(20px,2.1vw,32px)!important;line-height:1;color:#fff!important;font-weight:1000!important}
+#scorecardPlusPage .scp-psitem-detail{min-width:0;display:flex;flex-direction:column;gap:2px}
+#scorecardPlusPage .scp-psitem-detail>b{color:#f5c52f;font-size:11px;line-height:1;font-weight:1000}
+#scorecardPlusPage .scp-psitem-detail>small{color:#fff;font-size:9px;line-height:1.15;font-weight:850}
+#scorecardPlusPage .scp-psitem-detail>i{display:block;width:100%;height:7px;border-radius:5px;background:#34475c;overflow:hidden}
+#scorecardPlusPage .scp-psitem-detail>i:after{content:"";display:block;width:var(--score-width,0%);height:100%;background:linear-gradient(90deg,#f1a900,#e9e72b,#13d875);border-radius:inherit}
+#scorecardPlusPage .scp-ps-signature{margin-top:8px;color:#fff;font-size:13px;font-weight:850}
+@media(max-width:600px){
+ #scorecardPlusPage .scp-ps{padding:9px 7px!important}
+ #scorecardPlusPage .scp-shield{padding:12px 7px 9px!important;gap:5px}
+ #scorecardPlusPage .scp-crest{width:62px;height:62px}
+ #scorecardPlusPage .scp-crest-crown{font-size:18px}
+ #scorecardPlusPage .scp-crest-mark{font-size:9px}
+ #scorecardPlusPage .scp-psgrid{gap:7px 6px!important}
+ #scorecardPlusPage .scp-psitem{grid-template-columns:30px minmax(0,1fr)!important;gap:3px!important}
+ #scorecardPlusPage .scp-psitem>strong{font-size:19px!important}
+ #scorecardPlusPage .scp-psitem-detail>b{font-size:9px}
+ #scorecardPlusPage .scp-psitem-detail>small{font-size:7px}
+ #scorecardPlusPage .scp-psitem-detail>i{height:5px}
 }
 </style>
