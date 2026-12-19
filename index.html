@@ -4387,6 +4387,13 @@ function showDetail(row){
     if(furtherIcon)furtherIcon.textContent=furtherInfo.open?'−':'＋';
    }
    const inclusionPanel=document.getElementById('talentMonitorSelection');
+   // Houd de stagebeslissing direct boven de keuze voor deelname aan Ontwikkeling en Talentmonitor.
+   const stageDecisionTile=document.getElementById('stageDecisionControl');
+   if(stageDecisionTile&&stageDecisionTile.parentElement!==overview){
+    overview.insertBefore(stageDecisionTile,inclusionPanel||null);
+   }else if(stageDecisionTile&&inclusionPanel&&stageDecisionTile.nextElementSibling!==inclusionPanel){
+    overview.insertBefore(stageDecisionTile,inclusionPanel);
+   }
    if(inclusionPanel){
     // Plaats de keuze voor Ontwikkeling en Talentmonitor direct boven Vervolgstappen.
     inclusionPanel.hidden=false;
