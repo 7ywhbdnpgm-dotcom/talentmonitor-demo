@@ -2391,6 +2391,21 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
 </style>
 <style id="hide-player-dossier-head-advice">#playerCard .pc-head-advice,#developmentDossier .pc-head-advice,#developmentDossier .dev-section:has(#devHeadAdvice),#developmentDossier [id="devHeadAdvice"]{display:none!important}#developmentDossier .dev-accordion-list details:has(#devHeadAdvice),#developmentDossier .dev-accordion-list details:has(.pc-head-advice){display:none!important}</style>
 <style id="remove-all-headscout-advice-from-talentmonitor">#developmentDossier .dev-section:has(.head-advice-selected),#developmentDossier .dev-section:has(.head-advice-edit),#developmentDossier .dev-section:has(#devHeadAdviceChoices),#developmentDossier #devHeadAdviceChoices,#developmentDossier #devHeadAdviceEdit,#developmentDossier #devHeadAdviceStatus{display:none!important}</style>
+<style id="parkyscout-independent-player-dossiers">
+/* Totaaloverzicht en Talentmonitor blijven zelfstandige dossieronderdelen. */
+.player-detail-host #playerCard,
+.player-detail-host #developmentDossier{
+ position:relative!important;inset:auto!important;float:none!important;transform:none!important;
+ clear:both!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ height:auto!important;box-sizing:border-box!important;
+}
+body[data-active-page="reviews"] .player-detail-host #playerCard{display:block}
+body[data-active-page="reviews"] .player-detail-host #developmentDossier{display:none!important}
+body[data-active-page="development"] .player-detail-host #playerCard{display:none!important}
+body[data-active-page="development"] .player-detail-host #developmentDossier{display:block}
+.player-detail-host #playerCard[hidden],
+.player-detail-host #developmentDossier[hidden]{display:none!important}
+</style>
 </head>
 <body>
 
@@ -3958,7 +3973,8 @@ function showDetail(row){
   if(document.body.dataset.activePage==='development'&&stageDecisionForDossier&&!dev.contains(stageDecisionForDossier))dev.appendChild(stageDecisionForDossier);
   const put=(id,value,fallback='Nog niet ingevuld')=>{const el=document.getElementById(id);if(el)el.textContent=value||fallback;};
   put('devPlayerName',d.name);put('devPlayerMeta',[d.team,d.position,d.type||'Speler'].filter(Boolean).join(' · '));put('devScoutAdvice',d.advice,'Nog geen advies');
-  dev.dataset.playerId=d.playerId||'';dev.dataset.season=d.season||'';dev.dataset.playerType=d.type||'Speler';
+  // De Talentmonitor neemt speleridentiteit en bronbeoordeling over uit de geselecteerde rij in het Totaaloverzicht. Ontwikkelgegevens blijven in het eigen dossier.
+  dev.dataset.playerId=d.playerId||'';dev.dataset.season=d.season||'';dev.dataset.playerType=d.type||'Speler';dev.dataset.sourceAssessmentId=d.databaseId||'';dev.dataset.sourceName=d.name||'';dev.dataset.sourceTeam=d.team||'';
   if(document.body.dataset.activePage==='development'){dev.hidden=false;dev.style.setProperty('display','block','important');}
   // Keeperbeoordelingen zijn nog niet via de spelers-RPC aan een spelerrecord gekoppeld.
   // Koppel op naam + team aan het bestaande spelerrecord wanneer dat bestaat.
