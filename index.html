@@ -12368,6 +12368,13 @@ body[data-auth-role="tc_selection"] #tcStageAdvicePanel{display:block!important}
  document.addEventListener('click',e=>{if(e.target.closest('#homeAdminSettingsTile')||e.target.closest('[data-home-page="admin"]')){if(!canManage())return;}});
 })();
 </script>
+
+<style id="parkyscout-hide-talentmonitor-indicators-while-player-open">
+/* In Totaaloverzicht Beoordelingen horen de Talentmonitor-statuskaarten niet boven een geopend spelersdossier. Verberg alleen de samenvattingskaarten zodra een beoordeling is geselecteerd; de lijst, spelergegevens en het Talentmonitor-dashboard blijven intact. */
+body[data-active-page="reviews"] .lower:has(#rows tr.selected) > .panel:first-child > .assessment-summary{
+ display:none!important;
+}
+</style>
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
