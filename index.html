@@ -3469,7 +3469,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
    const {error}=await window.parkyscoutSupabase.from('player_scorecard_plus').upsert(payload,{onConflict:'player_id,season'});if(error)throw error;
    setStatus('Professionele spelerskaart opgeslagen. Je kunt de PS Card-scores later opnieuw bewerken.');
   }catch(e){setStatus('Opslaan mislukt: '+(e.message||'controleer de databaseverbinding en rechten.'));}finally{btn.disabled=false;}
- 
+ }
  let returnToPlayerId='',returnToPage='allplayers';
  window.openScorecardPlusForAssessment=async function(assessmentId,playerId='',originPage='allplayers'){
   if(document.body.dataset.authRole!=='head_scout'){setStatus('Alleen de hoofdscout kan een professionele spelerskaart maken.');return;}
