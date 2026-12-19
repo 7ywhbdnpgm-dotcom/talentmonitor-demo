@@ -3390,7 +3390,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   if(document.body.dataset.authRole!=='head_scout'){setStatus('Alleen de hoofdscout kan Spelerskaart Plus opslaan.');return;}
   const btn=$('scpSave');btn.disabled=true;setStatus('Spelerskaart opslaan…');
   try{const user=await window.parkyscoutSupabase.auth.getUser();if(user.error)throw user.error;
-   const payload={player_id:assessment.player_id,assessment_id:assessment.id,season:assessment.season||'',card_data:cardData,updated_by:user.data.user?.id||null,updated_at:new Date().toISOString()};
+   const userId=user.data.user?.id;if(!userId)throw new Error('De ingelogde gebruiker kon niet worden vastgesteld.');const payload={player_id:assessment.player_id,assessment_id:assessment.id,season:assessment.season||'',card_data:cardData,created_by:userId,updated_by:userId,updated_at:new Date().toISOString()};
    const {error}=await window.parkyscoutSupabase.from('player_scorecard_plus').upsert(payload,{onConflict:'player_id,season'});if(error)throw error;
    setStatus('Spelerskaart opgeslagen. De oorspronkelijke scoutbeoordeling is ongewijzigd gebleven.');
   }catch(e){setStatus('Opslaan mislukt: '+(e.message||'controleer de databaseverbinding en rechten.'));}finally{btn.disabled=false;}
