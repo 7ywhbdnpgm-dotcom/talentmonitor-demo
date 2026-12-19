@@ -12591,6 +12591,37 @@ body[data-active-page="development"] #parkyscoutUnifiedBack{display:inline-flex!
  },true);
 })();
 </script>
+<style id="parkyscout-final-three-dossier-width-fix">
+/* Deze drie dossieronderdelen vullen voortaan dezelfde volledige binnenbreedte als de overige brede dossierkaarten. */
+#playerCard #talentMonitorSelection{
+ width:100%!important;max-width:none!important;min-width:0!important;
+ margin:14px 0!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+}
+#playerCard #talentMonitorSelection label,
+#playerCard #talentMonitorSelection select,
+#playerCard #talentMonitorSelection span{
+ width:100%!important;max-width:none!important;min-width:0!important;
+ box-sizing:border-box!important;
+}
+#playerCard #talentMonitorSelection select{
+ display:block!important;margin:0!important;
+}
+#playerCard #talentMonitorSelection span{
+ display:block!important;margin-top:2px!important;
+}
+#assessmentOverview .tp-entry,
+#assessmentOverview .ao-scout-form-section{
+ width:100%!important;max-width:none!important;min-width:0!important;
+ margin-left:0!important;margin-right:0!important;
+ box-sizing:border-box!important;
+}
+@media(max-width:680px){
+ #playerCard #talentMonitorSelection{margin:12px 0 13px!important;padding:12px 13px!important}
+ #assessmentOverview .tp-entry,
+ #assessmentOverview .ao-scout-form-section{width:100%!important;margin-left:0!important;margin-right:0!important}
+}
+</style>
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
