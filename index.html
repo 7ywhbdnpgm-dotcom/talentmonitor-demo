@@ -3111,13 +3111,13 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
  <!-- Hoofdscoutadvies verwijderd uit Talentmonitor spelersdossier -->
 
  <div class="dev-pscard-mount" id="devPsCardMount"></div>
- <div class="dev-dossier-footer"><span>SV PARKHOUT · ONTDEKKEN • ONTWIKKELEN • DOORGROEIEN</span><span>VERTROUWELIJK · SPELERSONTWIKKELING</span></div>
  <section class="dev-scorecardplus-entry" id="devScorecardPlusEntry" hidden>
   <h4>Professionele spelerskaart</h4>
   <p>Maak vanuit de gegevens die de scout heeft ingevuld een aparte professionele spelerskaart. Je kunt de gegevens daarna aanvullen en aanpassen.</p>
   <button type="button" id="devCreateScorecardPlus">＋ Maak professionele spelerskaart</button>
   <small id="devScorecardPlusStatus" role="status"></small>
  </section>
+ <div class="dev-dossier-footer"><span>SV PARKHOUT · ONTDEKKEN • ONTWIKKELEN • DOORGROEIEN</span><span>VERTROUWELIJK · SPELERSONTWIKKELING</span></div>
 </div>
  
 </div>
@@ -9252,6 +9252,14 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    dossier.dataset.season=wantedSeason||row.dataset.season||'';
    dossier.dataset.playerType=row.dataset.type||'Speler';
   }
+  // Start de dossier-layout pas opnieuw nadat showDetail alle spelersscores en
+  // de scoreweergave heeft gevuld. De eerste melding vanuit showDetail komt
+  // bewust eerder en kan daardoor lege scorevakken achterlaten.
+  window.dispatchEvent(new CustomEvent('parkyscout:development-player-selected',{detail:{
+   playerId:dossier?.dataset.playerId||playerId||'',
+   season:dossier?.dataset.season||wantedSeason||'',
+   playerType:dossier?.dataset.playerType||'Speler'
+  }}));
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    const target=dossier&&!dossier.hidden?dossier:document.querySelector('.player-detail-host');
    target?.scrollIntoView({behavior:'smooth',block:'start'});
@@ -12212,18 +12220,16 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 <style id="parkyscout-dossier-tile-stack-fix">
 /* Houd alle dossieronderdelen in één normale verticale stroom; geen zwevende of absolute tegels. */
 #developmentDossier{display:block;position:relative;float:none;clear:both;width:100%;height:auto;max-height:none;overflow:visible;box-sizing:border-box}
-#developmentDossier>.dev-section,
-#developmentDossier>.dev-accordion-list,
-#developmentDossier>.dev-pscard-mount,
-#developmentDossier>.dev-dossier-footer,
-#developmentDossier>#devScorecardPlusEntry{position:relative;float:none;clear:both;display:block;width:100%;max-width:100%;height:auto;box-sizing:border-box}
+#developmentDossier>.dev-section,#developmentDossier>.dev-accordion-list,#developmentDossier>.dev-pscard-mount,#developmentDossier>.dev-dossier-footer,#developmentDossier>#devScorecardPlusEntry{position:relative;float:none;clear:both;display:block;width:100%;max-width:100%;height:auto;box-sizing:border-box}
 #developmentDossier .dev-accordion-list>details{position:relative;float:none;clear:both;display:block;width:100%;max-width:100%;margin:12px 0;box-sizing:border-box}
 #developmentDossier #devScorecardPlusEntry:not([hidden]){display:block;margin:18px 0 12px}
-#assessmentOverview>.review-other-parts,
-#assessmentOverview>.ao-info,
-#assessmentOverview>.ao-summary,
-#assessmentOverview>.ao-section{position:relative;float:none;clear:both;box-sizing:border-box;max-width:100%}
-#assessmentOverview details.review-other-parts{display:block;position:relative;float:none;clear:both;width:100%;margin:14px 0;box-sizing:border-box}
+#developmentDossier .dev-primary-grid{display:block!important;position:relative;width:100%;margin:12px 0!important}
+#developmentDossier .dev-score-mount,#developmentDossier .dev-radar-mount{display:block!important;width:100%;min-height:0;margin:0 0 12px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#developmentDossier .dev-score-mount #selectedPlayerMetrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;padding:0!important}
+#developmentDossier .dev-score-mount #selectedPlayerMetrics[hidden]{display:none!important}
+#developmentDossier .dev-radar-mount .pc-radar-block{display:none!important}
+#developmentDossier .dev-dossier-footer{margin:18px 0 0;padding-top:12px;border-top:1px solid #e3e9f1}
+@media(max-width:650px){#developmentDossier .dev-score-mount #selectedPlayerMetrics{grid-template-columns:1fr!important}}
 </style>
 <style id="parkyscout-scorecardplus-dossier-entry">
 .ap-scorecardplus-action{margin:18px 0 4px;padding:16px;border:1px solid #cbd9eb;border-left:5px solid #c9233a;border-radius:14px;background:#f5f8fc}
