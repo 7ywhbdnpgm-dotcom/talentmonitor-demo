@@ -2591,6 +2591,41 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
 }
 </style>
 
+<style id="scorecard-plus-approved-layout-v4">
+/* Vaste goedgekeurde Scorekaart + compositie: liggend, analyse links en PS Card-schild rechts. */
+#scorecardPlusPage .scp-card{
+  width:1122px!important;
+  height:748px!important;
+  min-height:748px!important;
+  max-height:748px!important;
+  aspect-ratio:3/2!important;
+  grid-template-columns:70% 30%!important;
+  grid-template-rows:46% 19% 18% 11% 6%!important;
+}
+#scorecardPlusPage .scp-top{
+  grid-column:1!important;
+  grid-row:1!important;
+  grid-template-columns:35% 36% 29%!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#scorecardPlusPage .scp-ps{
+  grid-column:2!important;
+  grid-row:1 / 6!important;
+}
+#scorecardPlusPage .scp-bottom{grid-column:1!important;grid-row:2!important}
+#scorecardPlusPage .scp-report{grid-column:1!important;grid-row:3!important}
+#scorecardPlusPage .scp-lower{grid-column:1!important;grid-row:4!important}
+#scorecardPlusPage .scp-footer{grid-column:1!important;grid-row:5!important}
+/* Op telefoons blijft de kaart één liggende compositie; niet onder elkaar stapelen. */
+@media(max-width:900px){
+  #scorecardPlusPage .scp-card{width:1122px!important;height:748px!important;min-height:748px!important;max-height:748px!important}
+  #scorecardPlusPage .scp-top{grid-template-columns:35% 36% 29%!important}
+  #scorecardPlusPage .scp-ps{grid-column:2!important;grid-row:1 / 6!important}
+  #scorecardPlusPage .scp-bottom{grid-template-columns:1fr 1fr 1.12fr .72fr!important}
+  #scorecardPlusPage .scp-lower{grid-template-columns:.8fr 1.8fr!important}
+}
+</style>
 </head>
 <body>
 
