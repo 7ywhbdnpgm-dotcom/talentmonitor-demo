@@ -3969,8 +3969,7 @@ function showDetail(row){
  syncStageDecisionControl(row);
  const dev=document.getElementById('developmentDossier');
  if(dev){dev.hidden=document.body.dataset.activePage!=='development';
-  const stageDecisionForDossier=document.getElementById('stageDecisionControl');
-  if(document.body.dataset.activePage==='development'&&stageDecisionForDossier&&!dev.contains(stageDecisionForDossier))dev.appendChild(stageDecisionForDossier);
+  // Stagebeslissing blijft uitsluitend in het Totaaloverzicht en wordt nooit naar de Talentmonitor verplaatst.
   const put=(id,value,fallback='Nog niet ingevuld')=>{const el=document.getElementById(id);if(el)el.textContent=value||fallback;};
   put('devPlayerName',d.name);put('devPlayerMeta',[d.team,d.position,d.type||'Speler'].filter(Boolean).join(' · '));put('devScoutAdvice',d.advice,'Nog geen advies');
   // De Talentmonitor neemt speleridentiteit en bronbeoordeling over uit de geselecteerde rij in het Totaaloverzicht. Ontwikkelgegevens blijven in het eigen dossier.
@@ -4388,13 +4387,7 @@ function showDetail(row){
    }
    const inclusionPanel=document.getElementById('talentMonitorSelection');
    const stageDecisionTile=document.getElementById('stageDecisionControl');
-   if(stageDecisionTile&&stageDecisionTile.parentElement!==overview){
-    overview.insertBefore(stageDecisionTile,inclusionPanel||null);
-   }else if(stageDecisionTile&&inclusionPanel&&stageDecisionTile.nextElementSibling!==inclusionPanel){
-    overview.insertBefore(stageDecisionTile,inclusionPanel);
-   }
-   // Definitieve volgorde: beide tegels in 'Verdere informatie beoordeling' eerst, daarna de stagebeslissing.
-   // De stagebeslissing wordt bewust ná de inklapbare groep geplaatst, niet erboven.
+   // Enige plaatsingsmoment: na de inklapbare groep met Talentstatus advies scout en Wapens.
    if(stageDecisionTile){
     stageDecisionTile.hidden=false;
     stageDecisionTile.style.display='block';
@@ -4402,7 +4395,7 @@ function showDetail(row){
     stageDecisionTile.style.width='100%';
     stageDecisionTile.style.maxWidth='none';
     stageDecisionTile.style.boxSizing='border-box';
-    overview.insertBefore(stageDecisionTile,inclusionPanel||null);
+    overview.appendChild(stageDecisionTile);
    }
    if(inclusionPanel){
     // Plaats de keuze voor Ontwikkeling en Talentmonitor direct boven Vervolgstappen.
