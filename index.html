@@ -13698,3 +13698,18 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
   document.dispatchEvent(new Event('scp-final-layout-ready'));
 })();
 </script>
+
+
+<style id="scorecard-plus-hidden-state-final-fix">
+/* Respecteer hidden ook wanneer algemene .scp-card regels display:grid instellen. */
+#scorecardPlusPage[hidden],
+#scorecardPlusPage .scp-card[hidden],
+#scorecardPlusPage #scpEditor[hidden],
+#scorecardPlusPage .scp-panel[hidden]{
+  display:none!important;
+  visibility:hidden!important;
+}
+#scorecardPlusPage .scp-card:not([hidden]){
+  visibility:visible;
+}
+</style>
