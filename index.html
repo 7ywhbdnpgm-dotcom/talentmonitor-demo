@@ -2559,6 +2559,11 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
    </span>
    <span class="home-stagemonitor-arrow" aria-hidden="true">›</span>
   </button>
+  <button class="home-tile home-tile-red" id="homeHeadScoutManageTile" data-home-page="admin" hidden style="display:none">
+   <span class="home-tile-icon" aria-hidden="true">⚙</span>
+   <strong>Hoofdscout beheer</strong>
+   <small>Seizoen, spelers, teams en gebruikers beheren</small>
+  </button>
  </div>
  <section class="home-performance-area" id="homePerformanceArea">
   <div class="home-performance-heading"><small>AFZONDERLIJKE OMGEVING</small><h3>Spelersmonitor Performance</h3><p>Trainerbeoordelingen · spelersontwikkeling · teamresultaten</p></div>
@@ -6369,7 +6374,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));
  }));
  const adminTile=document.getElementById('homeAdminSettingsTile');
- const syncAdminTile=()=>{const allowed=document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';if(adminTile){adminTile.hidden=!allowed;adminTile.style.display=allowed?'':'none';}};
+ const headScoutManageTile=document.getElementById('homeHeadScoutManageTile');
+ const syncAdminTile=()=>{const allowed=document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';[adminTile,headScoutManageTile].forEach(tile=>{if(tile){tile.hidden=!allowed;tile.style.display=allowed?'':'none';}});};
  window.addEventListener('parkyscout:authenticated',syncAdminTile);syncAdminTile();
  const adminPrepare=document.getElementById('adminPrepareSeason');
  adminPrepare?.addEventListener('click',()=>{if(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout')return;const season=document.getElementById('adminTargetSeason')?.value||'2027-2028';document.getElementById('adminSeasonStatus').textContent='Voorbereiding voor '+season+' geopend. Import en databasecontrole zijn nog nodig; er is niets aangemaakt of gewijzigd.';});
