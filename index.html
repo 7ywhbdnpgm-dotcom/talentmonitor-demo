@@ -2998,7 +2998,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
    <label>Positie<select name="position" required><option value="">Selecteer positie</option><option value="Keeper">Keeper</option><option value="Verdediging">Verdediging</option><option value="Middenveld">Middenveld</option><option value="Aanvaller">Aanvaller</option><option value="Meerdere posities">Meerdere posities</option><option value="RB">RB</option><option value="LB">LB</option><option value="Wingback">Wingback</option><option value="CV">CV</option><option value="LM">LM</option><option value="CM">CM</option><option value="RM">RM</option><option value="VM">VM</option><option value="AM">AM</option><option value="LV">LV</option><option value="Spits">Spits</option><option value="RV">RV</option></select></label>
    <label>Scout<select name="scout" class="scout-directory-select" required><option value="">Scouts laden…</option></select></label>
   </div>
-  <h4>Beoordeling per kwaliteit (1–4) · 9 gradaties</h4><div class="score-legend player-nine-grade-legend"><span>1,0–1,4 · Zeer zwak</span><span>1,5–1,9 · Zwak</span><span>2,0–2,2 · Matig</span><span>2,3–2,4 · Redelijk</span><span>2,5–2,9 · Voldoende</span><span>3,0–3,2 · Goed</span><span>3,3–3,4 · Zeer goed</span><span>3,5–3,6 · Uitstekend</span><span>3,7–4,0 · Uitzonderlijk</span></div><div class="entry-grid scores-entry player-score-sliders">
+  <h4>Beoordeling per kwaliteit (1–4)</h4><div class="score-legend player-nine-grade-legend"><span>1,0–1,4 · Zeer zwak</span><span>1,5–1,9 · Zwak</span><span>2,0–2,2 · Matig</span><span>2,3–2,4 · Redelijk</span><span>2,5–2,6 · Voldoende</span><span>2,7–2,8 · Ruim voldoende</span><span>2,9 · Goed</span><span>3,0–3,2 · Goed tot zeer goed</span><span>3,3–3,4 · Zeer goed</span><span>3,5–3,6 · Uitstekend</span><span>3,7–4,0 · Uitzonderlijk</span></div><div class="entry-grid scores-entry player-score-sliders">
 <div class="player-score-control" data-score-key="tactisch"><div class="player-score-top"><strong>Tactisch</strong><output for="player-score-tactisch">2,5 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Tactisch verlagen">−</button><input id="player-score-tactisch" name="tactisch" type="range" min="1" max="4" step="0.1" value="2.5" required aria-label="Tactisch score"><button type="button" class="player-score-plus" aria-label="Tactisch verhogen">+</button></div><div class="player-score-levels"><span>Ver onder niveau</span><span>Onder niveau</span><span>Beneden niveau</span><span>Op niveau</span><span>Bovengemiddeld</span><span>Potentie</span><span>Talent</span></div><div class="player-score-zone">Op niveau</div></div>
 <div class="player-score-control" data-score-key="techniek"><div class="player-score-top"><strong>Techniek</strong><output for="player-score-techniek">2,5 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Techniek verlagen">−</button><input id="player-score-techniek" name="techniek" type="range" min="1" max="4" step="0.1" value="2.5" required aria-label="Techniek score"><button type="button" class="player-score-plus" aria-label="Techniek verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
 <div class="player-score-control" data-score-key="snelheid"><div class="player-score-top"><strong>Snelheid</strong><output for="player-score-snelheid">2,5 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Snelheid verlagen">−</button><input id="player-score-snelheid" name="snelheid" type="range" min="1" max="4" step="0.1" value="2.5" required aria-label="Snelheid score"><button type="button" class="player-score-plus" aria-label="Snelheid verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
@@ -5851,8 +5851,8 @@ async function showPreviouslyAssessedStandouts(team){
 .player-score-control[data-zone=potential] .player-score-zone{color:#398b4c}
 .player-score-control[data-zone=talent] .player-score-zone{color:#12632f}
 </style>
- <style id="player-nine-grade-scale">
- .player-nine-grade-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0 14px}
+ <style id="player-eleven-grade-scale">
+ .player-eleven-grade-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0 14px}
  .player-nine-grade-legend span{display:block;padding:7px 9px;border-radius:8px;background:#f0f4fa;color:#17375f;font-size:12px;font-weight:750}
  .player-score-control[data-zone^="grade"] .player-score-zone{color:#17375f}
  @media(max-width:540px){.player-nine-grade-legend{grid-template-columns:1fr}}
@@ -5864,11 +5864,11 @@ async function showPreviouslyAssessedStandouts(team){
   const slider=card.querySelector('input[type=range]'),output=card.querySelector('output'),zone=card.querySelector('.player-score-zone');
   const paint=()=>{
    const value=Number(slider.value);
-   const zoneKey=value<1.5?'grade1':value<2.0?'grade2':value<2.3?'grade3':value<2.5?'grade4':value<3.0?'grade5':value<3.3?'grade6':value<3.5?'grade7':value<3.7?'grade8':'grade9';
-   const labels={grade1:'ZEER ZWAK',grade2:'ZWAK',grade3:'MATIG',grade4:'REDELIJK',grade5:'VOLDOENDE',grade6:'GOED',grade7:'ZEER GOED',grade8:'UITSTEKEND',grade9:'UITZONDERLIJK'};
+   const zoneKey=value<1.5?'grade1':value<2.0?'grade2':value<2.3?'grade3':value<2.5?'grade4':value<2.7?'grade5':value<2.9?'grade6':value<3.0?'grade7':value<3.3?'grade8':value<3.5?'grade9':value<3.7?'grade10':'grade11';
+   const labels={grade1:'ZEER ZWAK',grade2:'ZWAK',grade3:'MATIG',grade4:'REDELIJK',grade5:'VOLDOENDE',grade6:'RUIM VOLDOENDE',grade7:'GOED',grade8:'GOED TOT ZEER GOED',grade9:'ZEER GOED',grade10:'UITSTEKEND',grade11:'UITZONDERLIJK'};
    output.textContent=value.toFixed(1).replace('.',',')+' / 4';
    zone.textContent=labels[zoneKey];card.dataset.zone=zoneKey;
-   const colors={grade1:'#b91c1c',grade2:'#dc4b3f',grade3:'#e87936',grade4:'#d6a52e',grade5:'#b4bd45',grade6:'#86b95b',grade7:'#399b50',grade8:'#238044',grade9:'#12632f'};
+   const colors={grade1:'#b91c1c',grade2:'#dc4b3f',grade3:'#e87936',grade4:'#d6a52e',grade5:'#b4bd45',grade6:'#a0c35a',grade7:'#86b95b',grade8:'#399b50',grade9:'#238044',grade10:'#176f3a',grade11:'#12632f'};
    slider.style.setProperty('--score-thumb',colors[zoneKey]);
    slider.style.setProperty('--score-progress',((value-1)/3*100)+'%');
   };
