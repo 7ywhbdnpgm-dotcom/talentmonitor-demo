@@ -2450,7 +2450,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
  <section class="home-performance-area" id="homePerformanceArea">
   <div class="home-performance-heading"><small>AFZONDERLIJKE OMGEVING</small><h3>Spelersmonitor Performance</h3><p>Trainerbeoordelingen · spelersontwikkeling · teamresultaten</p></div>
   <button class="home-tile home-tile-red home-performance-tile" data-home-page="performance"><span>▤</span><strong>Open Spelersmonitor Performance</strong><small>Toegang voor Hoofdscout, TC Selectie en trainers van hun eigen team.</small></button>
-  <button class="home-tile home-scorecardplus-tile" data-home-page="scorecardplus" id="homeScorecardPlusTile" hidden><span>▣</span><strong>Spelerskaart Plus</strong><small>Professionele spelerskaart maken, aanpassen en als PDF opslaan</small></button>
+  
  </section>
  <button class="home-section-banner talent-recognition-banner" data-home-page="talentrecognition"><span>✧ &nbsp; Talentherkenning</span><span aria-hidden="true">›</span></button>
  <button type="button" class="home-section-banner" id="informationPolicyToggle" aria-expanded="false" aria-controls="informationPolicyTiles"><span>Informatie & beleid</span><span class="section-toggle-icon" aria-hidden="true">＋</span></button>
@@ -3395,9 +3395,20 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
    setStatus('Spelerskaart opgeslagen. De oorspronkelijke scoutbeoordeling is ongewijzigd gebleven.');
   }catch(e){setStatus('Opslaan mislukt: '+(e.message||'controleer de databaseverbinding en rechten.'));}finally{btn.disabled=false;}
  }
- $('scpPlayerSelect')?.addEventListener('change',loadSelected);$('scpReload')?.addEventListener('click',loadPlayers);$('scpSave')?.addEventListener('click',save);$('scpPrint')?.addEventListener('click',()=>window.print());$('scpBack')?.addEventListener('click',()=>window.showParkyscoutPage?.('home'));
- document.querySelectorAll('[data-home-page="scorecardplus"]').forEach(el=>el.addEventListener('click',loadPlayers));
- window.addEventListener('parkyscout:authenticated',()=>{if(document.body.dataset.authRole==='head_scout')loadPlayers();});
+ let returnToPlayerId='';
+ window.openScorecardPlusForAssessment=async function(assessmentId,playerId=''){
+  if(document.body.dataset.authRole!=='head_scout'){setStatus('Alleen de hoofdscout kan een professionele spelerskaart maken.');return;}
+  returnToPlayerId=playerId||'';
+  window.showParkyscoutPage?.('scorecardplus');
+  await loadPlayers();
+  const select=$('scpPlayerSelect');
+  if(!select)return;
+  select.value=assessmentId;
+  if(select.value!==assessmentId){setStatus('De bijbehorende scoutbeoordeling staat niet meer in de lijst. Vernieuw het spelersdossier en probeer opnieuw.');return;}
+  await loadSelected();
+ };
+ $('scpPlayerSelect')?.addEventListener('change',loadSelected);$('scpReload')?.addEventListener('click',loadPlayers);$('scpSave')?.addEventListener('click',save);$('scpPrint')?.addEventListener('click',()=>window.print());$('scpBack')?.addEventListener('click',()=>{window.showParkyscoutPage?.('allplayers');if(returnToPlayerId)requestAnimationFrame(()=>window.openAllPlayersDossierById?.(returnToPlayerId));else window.loadAllPlayersData?.();});
+ window.addEventListener('parkyscout:authenticated',()=>{if(document.body.dataset.authRole==='head_scout'&&document.body.dataset.activePage==='scorecardplus')loadPlayers();});
 })();
 </script>
 </main>
@@ -10471,8 +10482,12 @@ body[data-active-page="development"] #playerCard{display:none!important}
   const status=p.status||'Nog niet beoordeeld';
   const trs=p.trajectories.map(t=>'<div><small>'+esc(t.trajectory_type||'Traject')+'</small><b>'+esc(t.status||'Status onbekend')+'</b></div>').join('');
   const psCard=buildOverviewPsCard(p);
+  const cardSourceId=p.assessment?.id||'';
+  const createCardAction=document.body.dataset.authRole==='head_scout'&&cardSourceId
+   ?'<div class="ap-scorecardplus-action"><h3>Professionele spelerskaart</h3><p>Maak vanuit de ingevulde scoutbeoordeling een aparte spelerskaart. De oorspronkelijke beoordeling blijft ongewijzigd.</p><button type="button" class="ap-scorecardplus-button" data-create-scorecard-plus data-assessment-id="'+esc(cardSourceId)+'" data-player-id="'+esc(p.id)+'">＋ Maak professionele spelerskaart</button></div>'
+   :'';
   $('allPlayersDetail').hidden=false;
-  $('allPlayersDetail').innerHTML='<h3>'+esc(p.full_name)+' · Spelersdossier</h3><div class="ap-detail-grid"><div><small>Team</small><b>'+esc(teamName(p.teamId))+'</b></div><div><small>Positie</small><b>'+esc(p.position||'—')+'</b></div><div><small>Seizoen</small><b>'+esc(p.season||'—')+'</b></div><div><small>PS Card gemiddelde</small><b>'+(p.score===null?'—':p.score.toLocaleString('nl-NL'))+'</b></div><div><small>Talentstatus</small><b>'+esc(status)+'</b></div><div><small>Aantal beoordelingen</small><b>'+p.assessmentCount+'</b></div><div><small>Performance beoordelingen</small><b>'+p.performanceCount+'</b></div><div><small>Trajecten / stages</small><b>'+p.trajectoryCount+'</b></div></div><h3 class="ap-pscard-heading">PS Card · individuele score</h3>'+psCard+'<h3 style="margin-top:15px">Gekoppelde trajecten</h3>'+(trs||'<p class="ap-mini">Geen trajecten gekoppeld.</p>')+'<p class="ap-mini" style="margin-top:12px">Dit dossier toont gegevens die via hetzelfde spelersrecord zijn gekoppeld. Historische spelersrecords met dezelfde naam en positie zijn samengevoegd voor dit overzicht.</p>';
+  $('allPlayersDetail').innerHTML='<h3>'+esc(p.full_name)+' · Spelersdossier</h3><div class="ap-detail-grid"><div><small>Team</small><b>'+esc(teamName(p.teamId))+'</b></div><div><small>Positie</small><b>'+esc(p.position||'—')+'</b></div><div><small>Seizoen</small><b>'+esc(p.season||'—')+'</b></div><div><small>PS Card gemiddelde</small><b>'+(p.score===null?'—':p.score.toLocaleString('nl-NL'))+'</b></div><div><small>Talentstatus</small><b>'+esc(status)+'</b></div><div><small>Aantal beoordelingen</small><b>'+p.assessmentCount+'</b></div><div><small>Performance beoordelingen</small><b>'+p.performanceCount+'</b></div><div><small>Trajecten / stages</small><b>'+p.trajectoryCount+'</b></div></div><h3 class="ap-pscard-heading">PS Card · individuele score</h3>'+psCard+'<h3 style="margin-top:15px">Gekoppelde trajecten</h3>'+(trs||'<p class="ap-mini">Geen trajecten gekoppeld.</p>')+'<p class="ap-mini" style="margin-top:12px">Dit dossier toont gegevens die via hetzelfde spelersrecord zijn gekoppeld. Historische spelersrecords met dezelfde naam en positie zijn samengevoegd voor dit overzicht.</p>'+createCardAction;
   $('allPlayersDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
  }
  async function load(){
@@ -10532,10 +10547,12 @@ body[data-active-page="development"] #playerCard{display:none!important}
   }catch(e){console.error('Centraal spelersoverzicht laden mislukt:',e);const message='Het spelersoverzicht kon niet worden geladen: '+(e.message||'Controleer de verbinding en toegangsrechten.');host.innerHTML='<tr><td colspan="9">'+esc(message)+'</td></tr>';$('allPlayersCount').textContent='Laden mislukt';$('apTotal').textContent='!';$('apPotential').textContent='—';$('apTalent').textContent='—';$('apTrajectories').textContent='—';$('allPlayersMobile').innerHTML='<div class="all-players-load-error" role="alert">'+esc(message)+'<button type="button" class="ap-refresh" onclick="window.loadAllPlayersData&&window.loadAllPlayersData()">Opnieuw proberen</button></div>';}
  }
  window.loadAllPlayersData=load;
+ window.openAllPlayersDossierById=function(playerId){const rows=state.filtered||[];const index=rows.findIndex(p=>(p.allIds||[p.id]).some(id=>String(id)===String(playerId)));if(index>=0)openDetail(index);};
  ['apSeason','apAge','apTeam','apStatus'].forEach(id=>$(id)?.addEventListener('change',render));
  $('apSearch')?.addEventListener('input',render);$('apRefresh')?.addEventListener('click',load);
  $('allPlayersRows')?.addEventListener('click',e=>{const row=e.target.closest('tr[data-ap-index]');if(row)openDetail(Number(row.dataset.apIndex));});
  $('allPlayersMobile')?.addEventListener('click',e=>{const row=e.target.closest('[data-ap-index]');if(row)openDetail(Number(row.dataset.apIndex));});
+ $('allPlayersDetail')?.addEventListener('click',e=>{const button=e.target.closest('[data-create-scorecard-plus]');if(!button)return;const assessmentId=button.dataset.assessmentId;if(assessmentId&&typeof window.openScorecardPlusForAssessment==='function')window.openScorecardPlusForAssessment(assessmentId,button.dataset.playerId||'');});
  document.querySelectorAll('[data-home-page="allplayers"]').forEach(tile=>tile.addEventListener('click',()=>setTimeout(load,0)));
  window.addEventListener('parkyscout:authenticated',()=>{if(document.body.dataset.activePage==='allplayers')load();});
 })();
@@ -12145,6 +12162,13 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 #allPlayersDetail .ap-pscard-content{padding:10px;background:#071a36}
 #allPlayersDetail .ap-pscard-content .pc-shield-column{width:100%!important;max-width:none!important;margin:0!important}
 @media(max-width:540px){#allPlayersDetail details.ap-pscard-accordion>summary{gap:6px;padding:8px}#allPlayersDetail .ap-pscard-summary-logo{width:32px;height:32px;flex-basis:32px}#allPlayersDetail .ap-pscard-summary-score{font-size:13px}#allPlayersDetail .ap-pscard-summary-status{font-size:9px;padding:3px 6px}#allPlayersDetail .ap-pscard-summary-stars{font-size:12px}}
+</style>
+<style id="parkyscout-scorecardplus-dossier-entry">
+.ap-scorecardplus-action{margin:18px 0 4px;padding:16px;border:1px solid #cbd9eb;border-left:5px solid #c9233a;border-radius:14px;background:#f5f8fc}
+.ap-scorecardplus-action h3{margin:0 0 5px;color:#123b70}
+.ap-scorecardplus-action p{margin:0 0 12px;color:#52677f;font-size:13px;line-height:1.45}
+.ap-scorecardplus-button{display:block;width:100%;padding:14px 16px;border:0;border-radius:11px;background:#124f86;color:#fff;font-size:15px;font-weight:850;cursor:pointer}
+.ap-scorecardplus-button:active{transform:scale(.99)}
 </style>
 <style id="all-players-same-pscard-style">
 #allPlayersDetail .ap-pscard-heading{margin:20px 0 10px;color:#153b69;font-size:20px;font-weight:900}
