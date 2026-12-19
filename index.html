@@ -3390,7 +3390,7 @@ function returnFromDevelopmentDossier(){
     if(control&&value!==undefined&&value!==''&&control.value!==value){control.value=value;control.dispatchEvent(new Event(eventName,{bubbles:true}));}
    });
    const wanted=destination.player||{};
-   const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
+   const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
     const rows=[...document.querySelectorAll('#rows tr[data-name]')];
     const selected=rows.find(row=>wanted.id&&String(row.dataset.playerId||'')===wanted.id&&(!wanted.season||String(row.dataset.season||'')===wanted.season))
