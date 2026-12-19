@@ -2451,7 +2451,68 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
 #scorecardPlusPage #scpPsInputs .scp-score-edit{display:grid;grid-template-columns:minmax(0,1fr) 100px;align-items:center;gap:10px;padding:12px;border:1px solid #d6e0ed;border-radius:10px;background:#f7f9fc}
 #scorecardPlusPage #scpPsInputs input{width:100%;min-width:0;padding:10px;border:1px solid #bdcddd;border-radius:8px;font-size:17px;font-weight:800;color:#123b70}
 @media(max-width:600px){#scorecardPlusPage #scpPsInputs{grid-template-columns:1fr}}
-</style></head>
+</style><style id="scorecard-plus-shield-legibility-v3">
+/* Ruimere schildomlijsting en veilige binnenmarges voor alle tekst en cijfers. */
+#scorecardPlusPage .scp-ps .scp-live-pscard{
+ padding:0!important;
+ background:linear-gradient(135deg,#075be8 0%,#07152f 18%,#ed1737 48%,#07152f 76%,#075be8 100%)!important;
+ filter:drop-shadow(0 0 12px #e51d43)!important;
+ clip-path:polygon(50% 0,64% 5%,83% 10%,96% 25%,100% 42%,96% 72%,85% 88%,50% 100%,15% 88%,4% 72%,0 42%,4% 25%,17% 10%,36% 5%)!important;
+}
+#scorecardPlusPage .scp-ps .scp-live-pscard>.pscard-inner{
+ clip-path:polygon(50% 0,64% 5%,83% 10%,96% 25%,100% 42%,96% 72%,85% 88%,50% 100%,15% 88%,4% 72%,0 42%,4% 25%,17% 10%,36% 5%)!important;
+ padding:42px 25px 35px!important;
+ gap:8px!important;
+}
+#scorecardPlusPage .scp-live-pscard .pscard-heading{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:100%!important;max-width:100%!important;margin:0 auto 2px!important;
+ padding:0 5px!important;box-sizing:border-box!important;
+ font-size:clamp(15px,1.55vw,22px)!important;line-height:1.2!important;
+ white-space:normal!important;overflow:visible!important;text-align:center!important;
+}
+#scorecardPlusPage .scp-live-pscard .pscard-sub{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ font-size:10px!important;line-height:1.2!important;margin:0 0 3px!important;
+}
+#scorecardPlusPage .scp-live-pscard .pscard-scores{
+ width:100%!important;box-sizing:border-box!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:14px 8px!important;padding:10px 0 0!important;
+}
+#scorecardPlusPage .scp-live-pscard .pscard-scores>div{
+ min-width:0!important;overflow:visible!important;gap:4px!important;
+}
+#scorecardPlusPage .scp-live-pscard .pscard-scores>div>strong{
+ display:block!important;flex:0 0 31px!important;min-width:31px!important;
+ font-size:clamp(19px,2vw,27px)!important;line-height:1.15!important;
+ white-space:nowrap!important;overflow:visible!important;letter-spacing:-.5px!important;
+}
+#scorecardPlusPage .scp-live-pscard .pscard-scores section{min-width:0!important;overflow:visible!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores section>b{font-size:10px!important;line-height:1.15!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores section>small{font-size:8px!important;line-height:1.15!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores i{height:7px!important}
+@media(max-width:600px){
+ #scorecardPlusPage .scp-ps .scp-live-pscard{height:590px!important;min-height:590px!important}
+ #scorecardPlusPage .scp-ps .scp-live-pscard>.pscard-inner{
+  height:580px!important;min-height:580px!important;
+  padding:34px 18px 27px!important;gap:6px!important;
+ }
+ #scorecardPlusPage .scp-live-pscard .pscard-heading{font-size:15px!important;padding:0 2px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-sub{font-size:9px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-emblem{height:68px!important}
+ #scorecardPlusPage .scp-live-average{width:88%!important;padding:5px!important}
+ #scorecardPlusPage .scp-live-player{padding:6px 7px!important}
+ #scorecardPlusPage .scp-live-player>strong{font-size:12px!important}
+ #scorecardPlusPage .scp-live-player .pscard-team b,#scorecardPlusPage .scp-live-player .pscard-position b{font-size:9px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores{gap:12px 5px!important;padding:8px 0 0!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores>div{gap:3px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores>div>strong{flex-basis:27px!important;min-width:27px!important;font-size:19px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores section>b{font-size:8px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores section>small{font-size:7px!important}
+}
+</style>
+</head>
 <body>
 
 <div id="parkyscoutAuthGate">
