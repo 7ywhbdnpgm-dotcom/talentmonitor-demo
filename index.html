@@ -4530,7 +4530,7 @@ function showDetail(row){
      const heading=document.createElement('h3');heading.textContent='Indicatoren bewerken';heading.style.cssText='margin:0 0 6px;font-size:21px;color:#123b70';
      const intro=document.createElement('p');intro.textContent='Pas de vijf scores aan. Het gemiddelde wordt automatisch opnieuw berekend.';intro.style.cssText='margin:0 0 18px;color:#64748b;font-size:14px;line-height:1.45';
      const fields=document.createElement('div');fields.style.cssText='display:grid;gap:15px';
-     const scoreBand=value=>value<=1.5?{label:'Ver onder niveau',color:'#dc2626',soft:'#fee2e2'}:value<=2.4?{label:'Onder niveau',color:'#f59e0b',soft:'#fef3c7'}:value<=2.8?{label:'Op niveau',color:'#86c96b',soft:'#ecf8e7'}:value<=3.4?{label:'Potentieel',color:'#16a34a',soft:'#dcfce7'}:{label:'Talent',color:'#166534',soft:'#d1fae5'};
+     const scoreBand=value=>value<=1.5?{label:'Onder niveau',color:'#d62828',soft:'#fee2e2'}:value<2.5?{label:'Nog onvoldoende aansluiting',color:'#f28c28',soft:'#fff0df'}:value<3?{label:'Aansluiting in ontwikkeling',color:'#e3bd36',soft:'#fff8d9'}:value<3.5?{label:'Op selectieniveau',color:'#8bc978',soft:'#eaf6e5'}:{label:'Boven selectieniveau',color:'#16803d',soft:'#dcfce7'};
      const controls=[];
      const valueLabels=[];
      keys.forEach((key,index)=>{
