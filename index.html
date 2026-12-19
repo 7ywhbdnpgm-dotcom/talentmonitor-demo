@@ -2510,6 +2510,28 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  box-sizing:border-box!important;
 }
 </style>
+<style id="player-card-headscout-admin-tile-v1">
+/* Afzonderlijke snelkoppeling in het spelersdossier; gebruikt uitsluitend de bestaande, afgeschermde beheerpagina. */
+#playerCard #playerCardHeadScoutAdminTile{
+ display:flex;align-items:center;gap:12px;grid-column:1/-1;width:100%;min-width:0;
+ min-height:76px;padding:14px 16px;border:1px solid #174779;border-left:5px solid #c9233a;
+ border-radius:14px;background:linear-gradient(110deg,#0b2b5b,#174779);color:#fff;
+ text-align:left;cursor:pointer;font:inherit;box-shadow:0 4px 12px rgba(11,43,91,.12);
+}
+#playerCard #playerCardHeadScoutAdminTile[hidden]{display:none!important}
+#playerCard #playerCardHeadScoutAdminTile .pc-headscout-admin-icon{
+ display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:2px solid #fff;
+ border-radius:50%;font-size:27px;line-height:1;color:#fff;
+}
+#playerCard #playerCardHeadScoutAdminTile .pc-headscout-admin-copy{display:grid;gap:3px;flex:1;min-width:0}
+#playerCard #playerCardHeadScoutAdminTile strong{font-size:15px;line-height:1.25;color:#fff}
+#playerCard #playerCardHeadScoutAdminTile small{font-size:12px;line-height:1.4;color:#e0ebfa}
+#playerCard #playerCardHeadScoutAdminTile .pc-headscout-admin-arrow{
+ display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;
+ background:#fff;color:#123b70;font-size:25px;font-weight:900;
+}
+#playerCard #playerCardHeadScoutAdminTile:focus-visible{outline:3px solid #e8bd45;outline-offset:3px}
+</style>
 </head>
 <body>
 
@@ -3302,6 +3324,11 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
       <div class="pc-info"><h4>Biologische ontwikkeling</h4><p id="pcBio">Nog invullen</p></div>
       <div class="pc-info pc-report-tile" id="pcReportTile" role="button" tabindex="0" aria-label="Opmerkingen en verslag openen"><h4>▤ Opmerkingen / verslag</h4><p id="pcReportTileText">Geen opmerkingen ingevuld</p><small>Tik om het verslag te openen</small></div>
     </div>
+    <button type="button" class="pc-info pc-headscout-admin-tile" id="playerCardHeadScoutAdminTile" data-home-page="admin" hidden aria-label="Open Hoofdscout beheer">
+      <span class="pc-headscout-admin-icon" aria-hidden="true">⚙</span>
+      <span class="pc-headscout-admin-copy"><strong>Hoofdscout beheer</strong><small>Instellingen, PS-indicatoren, rechten, seizoenen en export.</small></span>
+      <span class="pc-headscout-admin-arrow" aria-hidden="true">›</span>
+    </button>
     <div class="pc-info pc-next pc-next-trigger" id="pcNextTile" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="pcNextModal">
  <div class="pc-next-tile-head"><h4>▣ VERVOLGSTAPPEN</h4><span class="pc-next-edit-icon" aria-hidden="true">＋</span></div>
  <p id="pcNext" class="pc-next-current">Nog geen vervolgstappen gekozen. Tik om te kiezen.</p>
@@ -6369,7 +6396,11 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));
  }));
  const adminTile=document.getElementById('homeAdminSettingsTile');
- const syncAdminTile=()=>{const allowed=document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';if(adminTile){adminTile.hidden=!allowed;adminTile.style.display=allowed?'':'none';}};
+ const dossierAdminTile=document.getElementById('playerCardHeadScoutAdminTile');
+ const syncAdminTile=()=>{
+  const allowed=document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';
+  [adminTile,dossierAdminTile].forEach(tile=>{if(tile){tile.hidden=!allowed;tile.style.display=allowed?'':'none';}});
+ };
  window.addEventListener('parkyscout:authenticated',syncAdminTile);syncAdminTile();
  const adminPrepare=document.getElementById('adminPrepareSeason');
  adminPrepare?.addEventListener('click',()=>{if(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout')return;const season=document.getElementById('adminTargetSeason')?.value||'2027-2028';document.getElementById('adminSeasonStatus').textContent='Voorbereiding voor '+season+' geopend. Import en databasecontrole zijn nog nodig; er is niets aangemaakt of gewijzigd.';});
