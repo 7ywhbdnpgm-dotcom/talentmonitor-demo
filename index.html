@@ -2471,6 +2471,45 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  }
 }
 </style>
+<style id="parkyscout-dossier-card-width-alignment-v3">
+/* Correctie op de drie resterende kaarten: volle beschikbare breedte van de spelerskaart. */
+#playerCard #talentMonitorSelection,
+#playerCard .pc-bottom .tp-entry,
+#playerCard .pc-bottom .ao-scout-form-section{
+ display:flex!important;
+ flex-direction:column!important;
+ grid-column:1 / -1!important;
+ justify-self:stretch!important;
+ align-self:stretch!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ margin-left:0!important;
+ margin-right:0!important;
+ box-sizing:border-box!important;
+}
+#playerCard #talentMonitorSelection select{
+ display:block!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+#playerCard #talentMonitorSelection span{
+ display:block!important;
+ width:100%!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+ text-align:center!important;
+}
+#playerCard .pc-bottom .tp-entry .tp-open,
+#playerCard .pc-bottom .ao-scout-form-section button{
+ display:block!important;
+ width:100%!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+}
+</style>
 </head>
 <body>
 
