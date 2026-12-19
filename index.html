@@ -3488,7 +3488,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
    const userId=user.data.user?.id;if(!userId)throw new Error('De ingelogde gebruiker kon niet worden vastgesteld.');
    const payload={player_id:assessment.player_id,assessment_id:assessment.id,season:assessment.season||'',card_data:cardData,created_by:userId,updated_by:userId,updated_at:new Date().toISOString()};
    const {error}=await window.parkyscoutSupabase.from('player_scorecard_plus').upsert(payload,{onConflict:'player_id,season'});if(error)throw error;
-   setStatus('Professionele spelerskaart opgeslagen. Je kunt de PS Card-scores later opnieuw bewerken.');return true;
+   setStatus('Professionele spelerskaart opgeslagen. Tik op de kaart om de instellingen te openen.');$('scorecardPlusPage').classList.add('scp-photo-only');return true;
   }catch(e){setStatus('Opslaan mislukt: '+(e.message||'controleer de databaseverbinding en rechten.'));return false;}finally{btn.disabled=false;}
  }
  let returnToPlayerId='',returnToPage='allplayers';
@@ -3536,7 +3536,9 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
  const openScoreModal=()=>{if(!cardData)return;scoreModal.querySelector('#scpModalPlayer').textContent=cardData.name||'Geselecteerde speler';editor.hidden=false;editor.dataset.opened='1';scoreModal.hidden=false;};
  scoreModal.querySelectorAll('[data-scp-modal-close]').forEach(el=>el.addEventListener('click',closeScoreModal));
  $('scpEditScores')?.addEventListener('click',openScoreModal);
- $('scpCard')?.addEventListener('click',event=>{if(event.target.closest('button,input,textarea,select'))return;openScoreModal();});
+ $('scpCard')?.addEventListener('click',event=>{if(event.target.closest('button,input,textarea,select'))return;if($('scorecardPlusPage').classList.contains('scp-photo-only')){$('scorecardPlusPage').classList.remove('scp-photo-only');return;}openScoreModal();});
+ $('scpCard')?.setAttribute('tabindex','0');$('scpCard')?.setAttribute('role','button');$('scpCard')?.setAttribute('aria-label','Spelerskaart; tik om instellingen te openen');
+ $('scpCard')?.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&!event.target.closest('button,input,textarea,select')){event.preventDefault();if($('scorecardPlusPage').classList.contains('scp-photo-only'))$('scorecardPlusPage').classList.remove('scp-photo-only');else openScoreModal();}});
  $('scpModalSave')?.addEventListener('click',async()=>{if(await save())closeScoreModal();});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!scoreModal.hidden)closeScoreModal();});
 $('scpPng')?.addEventListener('click',async()=>{
@@ -12854,6 +12856,35 @@ body[data-active-page="development"] #parkyscoutUnifiedBack{display:inline-flex!
  #scorecardPlusPage .scp-live-pscard .pscard-scores{gap:4px!important}
  #scorecardPlusPage .scp-live-pscard .pscard-scores>div>strong{font-size:15px!important;min-width:19px!important}
  #scorecardPlusPage .scp-live-pscard .pscard-scores section>b{font-size:8px!important}
+}
+
+/* Saved photo mode: show only the finished card; tap the card to reveal controls. */
+#scorecardPlusPage.scp-photo-only .scorecardplus-head,
+#scorecardPlusPage.scp-photo-only .scp-panel{display:none!important}
+#scorecardPlusPage.scp-photo-only{padding:0!important;background:#f1f5fb!important}
+#scorecardPlusPage.scp-photo-only .scp-card{display:grid!important;width:min(100%,1122px)!important;max-width:1122px!important;margin:0 auto!important;box-shadow:none!important;cursor:pointer!important}
+#scorecardPlusPage.scp-photo-only .scp-card:focus{outline:3px solid #e8bb39;outline-offset:3px}
+#scorecardPlusPage:not(.scp-photo-only) .scp-card{cursor:pointer}
+#scorecardPlusPage .scp-live-pscard{height:650px!important;min-height:650px!important}
+#scorecardPlusPage .scp-live-pscard>.pscard-inner{height:636px!important;min-height:636px!important;padding:24px 18px 34px!important;gap:10px!important}
+#scorecardPlusPage .scp-live-pscard .pscard-emblem{height:clamp(78px,11vw,125px)!important}
+#scorecardPlusPage .scp-live-average{width:88%!important;padding:7px 9px!important}
+#scorecardPlusPage .scp-live-player{padding:8px 10px 10px!important}
+#scorecardPlusPage .scp-live-player>strong{font-size:clamp(13px,1.5vw,19px)!important}
+#scorecardPlusPage .scp-live-player .pscard-team b,#scorecardPlusPage .scp-live-player .pscard-position b{font-size:11px!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores{gap:12px 10px!important;padding:8px 5px 0!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores>div>strong{font-size:clamp(22px,2.4vw,32px)!important;min-width:32px!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores section>b{font-size:11px!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores section>small{font-size:9px!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores i{height:7px!important}
+@media(max-width:600px){
+ #scorecardPlusPage .scp-live-pscard{height:590px!important;min-height:590px!important}
+ #scorecardPlusPage .scp-live-pscard>.pscard-inner{height:580px!important;min-height:580px!important;padding:17px 9px 24px!important;gap:6px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-emblem{height:70px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores{gap:9px 6px!important;padding:5px 2px 0!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores>div>strong{font-size:20px!important;min-width:25px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores section>b{font-size:9px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-scores section>small{font-size:7px!important}
 }
 </style>
 </body></html>
