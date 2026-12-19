@@ -4375,6 +4375,13 @@ function showDetail(row){
     const furtherContent=furtherInfo.querySelector('#pcFurtherAssessmentContent');
     if(fiveTileGroup.parentElement!==furtherContent)furtherContent.appendChild(fiveTileGroup);
     if(furtherInfo.parentElement!==overview)overview.appendChild(furtherInfo);
+    // Plaats 'Verdere informatie beoordeling' vóór de losse tegels Talentstatus advies scout en Wapens.
+    const orderTarget=[...overview.querySelectorAll('h3,h4,h5,strong,b,span')].find(node=>/talentstatus advies scout|wapens/i.test(String(node.textContent||'').trim()));
+    if(orderTarget){
+     let orderBlock=orderTarget;
+     while(orderBlock.parentElement&&orderBlock.parentElement!==overview)orderBlock=orderBlock.parentElement;
+     if(orderBlock.parentElement===overview&&orderBlock!==furtherInfo)overview.insertBefore(furtherInfo,orderBlock);
+    }
     const furtherHeading=furtherInfo.querySelector('summary');
     const furtherIcon=furtherHeading?.querySelector('.pc-further-toggle');
     if(furtherIcon)furtherIcon.textContent=furtherInfo.open?'−':'＋';
