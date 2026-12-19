@@ -3382,7 +3382,31 @@ function returnFromDevelopmentDossier(){
  const page=destination.page||'reviews';
  if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage(page);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  if(page==='home'&&destination.modal==='homeDevelopmentPlayers'&&typeof window.openParkyscoutHomeDevelopmentPlayersModal==='function'){
+  if(page==='development'&&destination.fromTalentMonitorAssessmentList){
+   // Herstel dezelfde Talentmonitor-beoordelingenlijst en markeer exact dezelfde speler.
+   const saved=destination.reviewFilters||{};
+   [['period',saved.season,'change'],['type',saved.type,'change'],['ageCategory',saved.age,'change'],['team',saved.team,'change'],['search',saved.search,'input']].forEach(([id,value,eventName])=>{
+    const control=document.getElementById(id);
+    if(control&&value!==undefined&&value!==''&&control.value!==value){control.value=value;control.dispatchEvent(new Event(eventName,{bubbles:true}));}
+   });
+   const wanted=destination.player||{};
+   const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const rows=[...document.querySelectorAll('#rows tr[data-name]')];
+    const selected=rows.find(row=>wanted.id&&String(row.dataset.playerId||'')===wanted.id&&(!wanted.season||String(row.dataset.season||'')===wanted.season))
+     ||rows.find(row=>normalize(row.dataset.name)===normalize(wanted.name)&&normalize(row.dataset.team)===normalize(wanted.team)&&(!wanted.season||String(row.dataset.season||'')===wanted.season));
+    rows.forEach(row=>row.classList.remove('selected'));
+    if(selected){
+     selected.classList.add('selected');
+     selected.scrollIntoView({behavior:'smooth',block:'center'});
+    }else{
+     const target=document.getElementById('reviewListTitle')||document.getElementById('rows');
+     target?.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    const back=document.getElementById('parkyscoutUnifiedBack');
+    if(back)back.textContent='← Terug naar Talentmonitor';
+   }));
+  }else if(page==='home'&&destination.modal==='homeDevelopmentPlayers'&&typeof window.openParkyscoutHomeDevelopmentPlayersModal==='function'){
    window.openParkyscoutHomeDevelopmentPlayersModal();
    const wanted=destination.player||{};
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -3744,6 +3768,23 @@ async function syncStageDecisionControl(row){
 }
 function showDetail(row){
  if(!row || !row.dataset || !row.dataset.name) return;
+ // Bewaar bij openen vanuit de Talentmonitor de exacte lijstpositie en speler,
+ // zodat Terug niet naar het algemene Totaaloverzicht Beoordelingen springt.
+ if(document.body.dataset.activePage==='development'&&!window.parkyscoutDossierReturn?.fromTalentNames){
+  window.parkyscoutDossierReturn={
+   page:'development',fromTalentMonitorAssessmentList:true,scrollY:window.scrollY,
+   player:{id:String(row.dataset.playerId||''),name:String(row.dataset.name||''),team:String(row.dataset.team||''),season:String(row.dataset.season||'')},
+   reviewFilters:{
+    season:document.getElementById('period')?.value||'',
+    type:document.getElementById('type')?.value||'',
+    age:document.getElementById('ageCategory')?.value||'',
+    team:document.getElementById('team')?.value||'',
+    search:document.getElementById('search')?.value||''
+   }
+  };
+ }
+ const unifiedBack=document.getElementById('parkyscoutUnifiedBack');
+ if(unifiedBack)unifiedBack.textContent=document.body.dataset.activePage==='development'?'← Terug naar Talentmonitor':'← Terug naar overzicht';
  if(row.dataset.type==='Team'){
   const identityTitle=document.getElementById('selectedPlayerTitle');if(identityTitle)identityTitle.textContent=(row.dataset.team||row.dataset.name)+' · Teamverslag';
   const identityType=document.getElementById('selectedPlayerType');if(identityType)identityType.textContent='TEAM BEOORDELING';
@@ -12374,6 +12415,9 @@ body[data-auth-role="tc_selection"] #tcStageAdvicePanel{display:block!important}
 body[data-active-page="reviews"] .lower:has(#rows tr.selected) > .panel:first-child > .assessment-summary{
  display:none!important;
 }
+</style>
+<style id="parkyscout-talentmonitor-return-button-label">
+body[data-active-page="development"] #parkyscoutUnifiedBack{display:inline-flex!important}
 </style>
 </body></html>
 
