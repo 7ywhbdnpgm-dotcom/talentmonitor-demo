@@ -2438,6 +2438,39 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  }
 }
 </style>
+<style id="parkyscout-dossier-card-width-alignment-v2">
+/* Maak alle dossierkaarten even breed: dezelfde beschikbare binnenbreedte als de brede stagekaart. */
+#playerCard #talentMonitorSelection,
+#playerCard #stageDecisionControl,
+#assessmentOverview .tp-entry,
+#assessmentOverview .ao-scout-assessment,
+#assessmentOverview .ao-scout-form-section,
+#assessmentOverview #reviewOtherParts,
+#assessmentOverview .review-other-subitem{
+  display:block;
+  width:calc(100% - 20px)!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin-left:10px!important;
+  margin-right:10px!important;
+  box-sizing:border-box!important;
+}
+#assessmentOverview #reviewOtherParts{margin-top:14px!important;margin-bottom:4px!important}
+#assessmentOverview .review-other-subitem{width:calc(100% - 20px)!important}
+@media(max-width:680px){
+ #playerCard #talentMonitorSelection,
+ #playerCard #stageDecisionControl,
+ #assessmentOverview .tp-entry,
+ #assessmentOverview .ao-scout-assessment,
+ #assessmentOverview .ao-scout-form-section,
+ #assessmentOverview #reviewOtherParts,
+ #assessmentOverview .review-other-subitem{
+  width:calc(100% - 20px)!important;
+  margin-left:10px!important;
+  margin-right:10px!important;
+ }
+}
+</style>
 </head>
 <body>
 
