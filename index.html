@@ -13019,3 +13019,52 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
   #scorecardPlusPage .scp-footer { grid-column:1!important; grid-row:5!important; }
 }
 </style>
+
+
+<style id="scorecard-plus-mobile-scale-fix">
+@media (max-width: 600px) {
+  #scorecardPlusPage { overflow-x:hidden!important; }
+  body:has(#scorecardPlusPage:not([hidden])) #parkyscoutUnifiedBack { display:none!important; }
+}
+</style>
+<script id="scorecard-plus-mobile-scale-runtime">
+(function(){
+  function init(){
+    const page=document.getElementById('scorecardPlusPage');
+    const card=document.getElementById('scpCard');
+    if(!page||!card)return;
+    function fit(){
+      if(window.innerWidth>600){
+        card.style.transform='';
+        card.style.transformOrigin='';
+        card.style.marginBottom='';
+        return;
+      }
+      if(card.hidden||!page.getClientRects().length)return;
+      const available=Math.max(280,Math.min(page.clientWidth,window.innerWidth)-24);
+      const scale=available/1122;
+      card.style.width='1122px';
+      card.style.minWidth='1122px';
+      card.style.maxWidth='1122px';
+      card.style.height='793px';
+      card.style.minHeight='793px';
+      card.style.maxHeight='793px';
+      card.style.transformOrigin='top left';
+      card.style.transform='scale('+scale+')';
+      card.style.marginBottom=(793*(scale-1))+'px';
+    }
+    const observer=new MutationObserver(fit);
+    observer.observe(card,{attributes:true,attributeFilter:['hidden','style']});
+    observer.observe(page,{attributes:true,attributeFilter:['hidden','style','class']});
+    window.addEventListener('resize',fit,{passive:true});
+    window.addEventListener('orientationchange',fit,{passive:true});
+    if(window.ResizeObserver){
+      const ro=new ResizeObserver(fit);
+      ro.observe(page);
+    }
+    fit();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
