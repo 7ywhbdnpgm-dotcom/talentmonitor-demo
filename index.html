@@ -12688,21 +12688,16 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
   return {id:String(id),season:String(season),name,team};
  }
  function ensureEntry(){
-  const host=document.querySelector('body[data-active-page="reviews"] .player-detail-host');
-  if(host){
-   const selected=document.querySelector('#rows tr.selected[data-name]');
-   const overview=host.querySelector('#assessmentOverview');
-   const scoutTile=overview?.querySelector('details.ao-scout-assessment');
-   if(!selected||!overview||!scoutTile)return;
-   let section=overview.querySelector(':scope > .tp-entry');
+  const scoutTile=document.querySelector('body[data-active-page="reviews"] details.ao-scout-assessment');
+  const selected=document.querySelector('body[data-active-page="reviews"] #rows tr.selected[data-name]');
+  if(scoutTile&&selected){
+   let section=document.querySelector('body[data-active-page="reviews"] .tp-entry');
    if(!section){
     section=document.createElement('section');section.className='tp-entry';
     section.innerHTML='<div class="tp-entry-copy"><h4>Talentpotentieel &amp; herbeoordeling</h4><p>Hoofdscout: leg het talentpotentieel vast en voeg latere herbeoordelingen toe.</p></div><button type="button" class="tp-open">Open talentpotentieel &amp; herbeoordeling →</button>';
-    scoutTile.insertAdjacentElement('afterend',section);
     section.querySelector('.tp-open').addEventListener('click',openModal);
-   }else if(section.previousElementSibling!==scoutTile){
-    scoutTile.insertAdjacentElement('afterend',section);
    }
+   if(section.previousElementSibling!==scoutTile)scoutTile.insertAdjacentElement('afterend',section);
    return;
   }
   const dossier=$('developmentDossier');if(!dossier||dossier.querySelector('.tp-entry'))return;
@@ -12785,20 +12780,12 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
   ensureModal();
   const observer=new MutationObserver(()=>ensureEntry());
   const watch=document.querySelector('.player-detail-host');
-  if(watch)observer.observe(watch,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-player-id']});
-  const dossier=$('developmentDossier');
-  if(dossier)observer.observe(dossier,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden','data-player-id']});
+  if(watch)obs function init(){
+  ensureModal();
+  const observer=new MutationObserver(()=>ensureEntry());
+  if(document.body)observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-active-page']});
   ensureEntry();
-  const retry=setInterval(()=>{ensureEntry();if(document.querySelector('body[data-active-page="reviews"] .player-detail-host #playerCard:not([hidden])'))clearInterval(retry);},700);
-  setTimeout(()=>clearInterval(retry),15000);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
-</script>
-
-
-<!-- PARKYSCOUT EERDERE SCOUTING SIGNALERING -->
-<style id="parkyscout-prior-scouting-style">
+ }<style id="parkyscout-prior-scouting-style">
 #psPriorScoutingModal[hidden]{display:none!important}
 #psPriorScoutingModal{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(4,17,39,.78)}
 #psPriorScoutingModal .psps-card{width:min(720px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:17px;color:#15365f;box-shadow:0 24px 70px #0005}
