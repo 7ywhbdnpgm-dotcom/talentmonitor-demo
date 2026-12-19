@@ -3416,7 +3416,6 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   returnToPlayerId=playerId||'';
   returnToPage=originPage==='development'?'development':'allplayers';
   window.showParkyscoutPage?.('scorecardplus');
-  window.showParkyscoutPage?.('scorecardplus');
   setStatus('De scoutbeoordeling van deze speler rechtstreeks ophalen…');
   try{
    const {data:a,error}=await window.parkyscoutSupabase.from('assessments').select('id,player_id,team_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position,created_at').eq('id',assessmentId).eq('assessment_type','player').is('archived_at',null).maybeSingle();
