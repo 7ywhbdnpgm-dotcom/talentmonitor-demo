@@ -12690,8 +12690,8 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  function ensureEntry(){
   const host=document.querySelector('body[data-active-page="reviews"] .player-detail-host');
   if(host){
-   const card=$('playerCard');
-   if(!card||card.hidden)return;
+   const selected=document.querySelector('#rows tr.selected[data-name]');
+   if(!selected)return;
    let section=host.querySelector('.tp-entry');
    if(!section){
     section=document.createElement('section');section.className='tp-entry';
