@@ -3469,8 +3469,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
    const {error}=await window.parkyscoutSupabase.from('player_scorecard_plus').upsert(payload,{onConflict:'player_id,season'});if(error)throw error;
    setStatus('Professionele spelerskaart opgeslagen. Je kunt de PS Card-scores later opnieuw bewerken.');
   }catch(e){setStatus('Opslaan mislukt: '+(e.message||'controleer de databaseverbinding en rechten.'));}finally{btn.disabled=false;}
- }atch(e){setStatus('Opslaan mislukt: '+(e.message||'controleer de databaseverbinding en rechten.'));}finally{btn.disabled=false;}
- }
+ 
  let returnToPlayerId='',returnToPage='allplayers';
  window.openScorecardPlusForAssessment=async function(assessmentId,playerId='',originPage='allplayers'){
   if(document.body.dataset.authRole!=='head_scout'){setStatus('Alleen de hoofdscout kan een professionele spelerskaart maken.');return;}
@@ -3497,8 +3496,6 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
    const {data:a,error}=await window.parkyscoutSupabase.from('assessments').select('id,player_id,team_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position,created_at').eq('id',assessmentId).eq('assessment_type','player').is('archived_at',null).maybeSingle();
    if(error)throw error;
    if(!a)throw new Error('De gekoppelde scoutbeoordeling is niet gevonden of niet toegankelijk.');
-   const select=$('scpPlayerSelect');
-   if(select){select.value=assessmentId;if(!select._rows)select._rows=[];if(!select._rows.some(x=>x.id===assessmentId))select._rows.unshift(a);}
    await loadAssessmentRecord(a);
   }catch(error){setStatus('Professionele spelerskaart niet geladen: '+(error.message||'onbekende fout'));console.error('Professionele spelerskaart openen mislukt:',error);}
  };
