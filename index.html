@@ -4349,7 +4349,7 @@ function showDetail(row){
      furtherInfo.style.cssText='grid-column:1/-1;width:100%;margin:12px 0 14px;border:1px solid #d6e1ef;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 5px 16px rgba(8,38,83,.06);box-sizing:border-box';
      const heading=document.createElement('summary');
      heading.style.cssText='list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;padding:16px 19px;cursor:pointer;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #c9233a;color:#fff;font-size:17px;font-weight:900';
-     heading.innerHTML='<span>Verdere informatie beoordeling</span><span class="pc-further-toggle" aria-hidden="true" style="display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:#fff;color:#123b70;font-size:25px;line-height:1">＋</span>';
+     heading.innerHTML='<span>👆 Verdere informatie beoordeling</span><span class="pc-further-toggle" aria-hidden="true" style="display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:#fff;color:#123b70;font-size:25px;line-height:1">＋</span>';
      heading.addEventListener('click',()=>{const icon=heading.querySelector('.pc-further-toggle');if(icon)icon.textContent=furtherInfo.open?'−':'＋';});
      const content=document.createElement('div');
      content.id='pcFurtherAssessmentContent';
@@ -12460,6 +12460,31 @@ body[data-active-page="reviews"] .lower:has(#rows tr.selected) > .panel:first-ch
 <style id="parkyscout-talentmonitor-return-button-label">
 body[data-active-page="development"] #parkyscoutUnifiedBack{display:inline-flex!important}
 </style>
+<script id="parkyscout-close-open-screens-on-back-v1">
+(function(){
+ if(window.__parkyscoutBackCleanupInstalled)return;
+ window.__parkyscoutBackCleanupInstalled=true;
+ document.addEventListener('click',function(event){
+  const button=event.target.closest('button,a,[role="button"]');
+  if(!button)return;
+  const label=((button.innerText||button.textContent||'')+' '+(button.getAttribute('aria-label')||'')+' '+(button.getAttribute('title')||'')).trim();
+  if(!/(^|\\s|←)terug(\\s|$|naar)/i.test(label))return;
+  // Sluit eerst alle open inklappers en tijdelijke vensters, behalve de
+  // bovenliggende laag van de Terug-knop zelf; de bestaande terugactie navigeert daarna.
+  document.querySelectorAll('details[open]').forEach(item=>{
+   if(!item.contains(button))item.open=false;
+  });
+  document.querySelectorAll('dialog[open],[role="dialog"],.modal-overlay,.popup-overlay').forEach(layer=>{
+   if(layer===button||layer.contains(button))return;
+   const style=window.getComputedStyle(layer);
+   if(style.display==='none'||style.visibility==='hidden')return;
+   if(layer.tagName==='DIALOG'&&typeof layer.close==='function')layer.close();
+   else layer.remove();
+  });
+  document.body.style.overflow='';
+ },true);
+})();
+</script>
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
