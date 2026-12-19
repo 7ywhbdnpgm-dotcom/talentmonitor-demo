@@ -9263,8 +9263,14 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const plusStatus=document.getElementById('devScorecardPlusStatus');
  if(plusEntry&&plusButton){
   const syncPlusEntry=()=>{plusEntry.hidden=!(document.body.dataset.authRole==='head_scout'&&document.getElementById('developmentDossier')&&!document.getElementById('developmentDossier').hidden);};
+  const dossierElement=document.getElementById('developmentDossier');
   const dossierObserver=new MutationObserver(syncPlusEntry);
-  dossierObserver.observe(document.getElementById('developmentDossier'),{attributes:true,attributeFilter:['hidden','style']});
+  dossierObserver.observe(dossierElement,{attributes:true,attributeFilter:['hidden','style']});
+  // De inlogrol wordt ná het laden van deze module gezet. Daarom ook opnieuw
+  // synchroniseren zodra authenticatie klaar is en bij wijzigingen aan de rol.
+  window.addEventListener('parkyscout:authenticated',syncPlusEntry);
+  const authObserver=new MutationObserver(syncPlusEntry);
+  authObserver.observe(document.body,{attributes:true,attributeFilter:['data-auth-role','data-authenticated']});
   syncPlusEntry();
   plusButton.addEventListener('click',async()=>{
    const dossier=document.getElementById('developmentDossier'),playerId=String(dossier?.dataset.playerId||''),season=String(dossier?.dataset.season||'');
@@ -12202,6 +12208,22 @@ body[data-auth-role="selection_trainer"] #performancePage details.performance-co
 #devScorecardPlusEntry p{margin:0 0 13px;color:#52677f;font-size:13px;line-height:1.5}
 #devCreateScorecardPlus{display:block;width:100%;padding:14px 16px;border:0;border-radius:11px;background:#124f86;color:#fff;font-size:15px;font-weight:850;cursor:pointer}
 #devScorecardPlusStatus{display:block;margin-top:8px;color:#52677f;font-size:12px}
+</style>
+<style id="parkyscout-dossier-tile-stack-fix">
+/* Houd alle dossieronderdelen in één normale verticale stroom; geen zwevende of absolute tegels. */
+#developmentDossier{display:block;position:relative;float:none;clear:both;width:100%;height:auto;max-height:none;overflow:visible;box-sizing:border-box}
+#developmentDossier>.dev-section,
+#developmentDossier>.dev-accordion-list,
+#developmentDossier>.dev-pscard-mount,
+#developmentDossier>.dev-dossier-footer,
+#developmentDossier>#devScorecardPlusEntry{position:relative;float:none;clear:both;display:block;width:100%;max-width:100%;height:auto;box-sizing:border-box}
+#developmentDossier .dev-accordion-list>details{position:relative;float:none;clear:both;display:block;width:100%;max-width:100%;margin:12px 0;box-sizing:border-box}
+#developmentDossier #devScorecardPlusEntry:not([hidden]){display:block;margin:18px 0 12px}
+#assessmentOverview>.review-other-parts,
+#assessmentOverview>.ao-info,
+#assessmentOverview>.ao-summary,
+#assessmentOverview>.ao-section{position:relative;float:none;clear:both;box-sizing:border-box;max-width:100%}
+#assessmentOverview details.review-other-parts{display:block;position:relative;float:none;clear:both;width:100%;margin:14px 0;box-sizing:border-box}
 </style>
 <style id="parkyscout-scorecardplus-dossier-entry">
 .ap-scorecardplus-action{margin:18px 0 4px;padding:16px;border:1px solid #cbd9eb;border-left:5px solid #c9233a;border-radius:14px;background:#f5f8fc}
