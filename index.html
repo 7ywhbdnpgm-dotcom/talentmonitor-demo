@@ -2626,6 +2626,31 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview #pc
   #scorecardPlusPage .scp-lower{grid-template-columns:.8fr 1.8fr!important}
 }
 </style>
+<style id="parkyscout-premium-branding-v1">
+/* Parkyscout branding: supplied stadium banner and SV Parkhout player artwork. */
+body>header{
+ background-color:#082653!important;
+ background-image:linear-gradient(90deg,rgba(5,24,55,.38),rgba(5,24,55,.16)),url("data:image/webp;base64,${banner}")!important;
+ background-size:cover!important;
+ background-position:center center!important;
+ background-repeat:no-repeat!important;
+}
+body>header .brand{min-height:112px}
+body>header .brand-logo{filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))}
+#scorecardPlusPage .scp-identity{
+ background-color:#082653!important;
+ background-image:linear-gradient(90deg,rgba(5,20,45,.96) 0%,rgba(5,24,55,.86) 55%,rgba(5,24,55,.48) 100%),url("data:image/png;base64,${player}")!important;
+ background-size:cover!important;
+ background-position:center center!important;
+ border-right:4px solid #ed1838!important;
+}
+#scorecardPlusPage .scp-logo{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.55)}
+#scorecardPlusPage .scp-player{text-shadow:0 2px 8px rgba(0,0,0,.65)}
+@media(max-width:700px){
+ body>header{background-position:center center!important}
+ body>header .brand{min-height:96px}
+}
+</style>
 </head>
 <body>
 
