@@ -13105,3 +13105,53 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  #scorecardPlusPage .scp-psitem-edit>input{width:76px!important;min-height:44px!important;font-size:20px!important}
 }
 </style>
+
+
+<style id="scorecard-plus-development-contrast-fix">
+/* Leesbare, professionele ontwikkelingsvelden als de dossiergegevens als regels worden weergegeven. */
+#scorecardPlusPage .scp-development-row{
+ display:grid!important;
+ grid-template-columns:minmax(0,42%) minmax(0,58%)!important;
+ align-items:center!important;
+ gap:8px!important;
+ min-height:42px!important;
+ margin:7px 0!important;
+ padding:7px 9px!important;
+ border:1px solid rgba(133,177,226,.38)!important;
+ border-radius:8px!important;
+ background:rgba(7,31,59,.96)!important;
+ box-shadow:inset 3px 0 0 #e7bd3d!important;
+ color:#fff!important;
+}
+#scorecardPlusPage .scp-development-row b{
+ display:block!important;
+ color:#fff!important;
+ font-size:11px!important;
+ font-weight:850!important;
+ line-height:1.2!important;
+ overflow-wrap:anywhere!important;
+}
+#scorecardPlusPage .scp-development-row span{
+ display:block!important;
+ min-width:0!important;
+ min-height:27px!important;
+ padding:6px 8px!important;
+ border-radius:6px!important;
+ background:#e8f1ff!important;
+ color:#102f57!important;
+ font-size:11px!important;
+ font-weight:700!important;
+ line-height:1.25!important;
+ white-space:pre-wrap!important;
+ overflow-wrap:anywhere!important;
+}
+#scorecardPlusPage .scp-development-row span:empty:after{
+ content:'Nog niet ingevuld';
+ color:#526b88;
+ font-style:italic;
+ font-weight:500;
+}
+#scorecardPlusPage .scp-radar-panel{background:rgba(4,20,42,.9)!important}
+#scorecardPlusPage .scp-radar-panel h3{color:#f4d15d!important;text-shadow:0 1px 2px #00152b}
+#scorecardPlusPage .scp-radar-svg text{fill:#fff!important}
+</style>
