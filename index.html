@@ -12676,15 +12676,29 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
   $('tpSaveReview').addEventListener('click',saveReview);
  }
  function dossierPlayer(){
-  const dossier=$('developmentDossier');
+  const development=$('developmentDossier');
   const selected=document.querySelector('#rows tr.selected[data-name]');
-  const id=dossier?.dataset.playerId||selected?.dataset.playerId||'';
-  const season=dossier?.dataset.season||selected?.dataset.season||$('period')?.value||'2026-2027';
-  const name=$('devPlayerName')?.textContent?.trim()||selected?.dataset.name||'Speler';
+  const inReviews=document.body.dataset.activePage==='reviews';
+  const id=(inReviews?selected?.dataset.playerId:development?.dataset.playerId)||selected?.dataset.playerId||'';
+  const season=(inReviews?selected?.dataset.season:development?.dataset.season)||selected?.dataset.season||$('period')?.value||'2026-2027';
+  const name=(inReviews?selected?.dataset.name:$('devPlayerName')?.textContent?.trim())||selected?.dataset.name||'Speler';
   const team=(selected?.dataset.team||$('devPlayerMeta')?.textContent?.split('·')?.[0]||'').trim();
   return {id:String(id),season:String(season),name,team};
  }
  function ensureEntry(){
+  const host=document.querySelector('body[data-active-page="reviews"] .player-detail-host');
+  if(host){
+   const card=$('playerCard');
+   if(!card||card.hidden)return;
+   let section=host.querySelector('.tp-entry');
+   if(!section){
+    section=document.createElement('section');section.className='tp-entry';
+    section.innerHTML='<h4>Talentpotentieel &amp; herbeoordeling</h4><p>Analyse van de hoofdscout op basis van eerdere scouting, met een afzonderlijke historie van interne herbeoordelingen.</p><button type="button" class="tp-open">Open talentpotentieel en herbeoordeling →</button>';
+    card.insertAdjacentElement('afterend',section);
+    section.querySelector('.tp-open').addEventListener('click',openModal);
+   }
+   return;
+  }
   const dossier=$('developmentDossier');if(!dossier||dossier.querySelector('.tp-entry'))return;
   const section=document.createElement('section');section.className='tp-entry';
   section.innerHTML='<h4>Talentpotentieel &amp; herbeoordeling</h4><p>Analyse van de hoofdscout op basis van eerdere scouting, met een afzonderlijke historie van interne herbeoordelingen.</p><button type="button" class="tp-open">Open talentpotentieel en herbeoordeling →</button>';
@@ -12764,9 +12778,12 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  function init(){
   ensureModal();
   const observer=new MutationObserver(()=>ensureEntry());
+  const watch=document.querySelector('.player-detail-host');
+  if(watch)observer.observe(watch,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-player-id']});
   const dossier=$('developmentDossier');
-  if(dossier){observer.observe(dossier,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden','data-player-id']});ensureEntry();}
-  const retry=setInterval(()=>{const d=$('developmentDossier');if(d){ensureEntry();if(d.dataset.playerId)clearInterval(retry);}},700);
+  if(dossier)observer.observe(dossier,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden','data-player-id']});
+  ensureEntry();
+  const retry=setInterval(()=>{ensureEntry();if(document.querySelector('body[data-active-page="reviews"] .player-detail-host #playerCard:not([hidden])'))clearInterval(retry);},700);
   setTimeout(()=>clearInterval(retry),15000);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
