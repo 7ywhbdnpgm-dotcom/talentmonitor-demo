@@ -3478,7 +3478,7 @@ body>header .brand-logo{filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))}
  <div class="scp-card" id="scpCard" hidden>
   <div class="scp-top">
    <div class="scp-identity"><div class="scp-logo">sv Parkhout</div><div class="scp-subbrand">SPELERSANALYSE</div><div class="scp-player" id="scpVName"></div><div class="scp-idrow"><span class="scp-idicon">♧</span><div><small>TEAM</small><b id="scpVTeam"></b></div></div><div class="scp-idrow"><span class="scp-idicon">⚽</span><div><small>POSITIE</small><b id="scpVPosition"></b></div></div><div class="scp-idrow"><span class="scp-idicon">♟</span><div><small>TYPE</small><b>Speler</b></div></div><div class="scp-idrow"><span class="scp-idicon">▦</span><div><small>DATUM</small><b id="scpVDate"></b></div></div></div>
-   <div class="scp-development scp-radar-panel"><h3>SCORE KWALITEITEN</h3><div id="scpDevelopmentAreas" class="scp-radar-host"></div></div>
+   <div class="scp-development scp-radar-panel"><h3>SCORE KWALITEITEN</h3><div id="scpDevelopmentAreas" class="scp-radar-host"></div><div id="scpQualityTiles" class="scp-quality-tiles" aria-label="Zes PS Card-scores"></div></div>
    <div class="scp-bars"><h3>SCORE PER KWALITEIT</h3><div id="scpBars"></div><div class="scp-totals"><div class="scp-total"><small>TOTAALSCORE</small><strong id="scpTotal">—</strong><small>(van 4)</small></div><div class="scp-total red"><small>VERGELIJKING</small><strong id="scpComparison">—</strong><small>(gemiddeld)</small></div></div></div>
   </div>
   <div class="scp-ps"><h3>PS CARD</h3><div class="scp-ps-kicker">INDIVIDUELE SCORE</div>
@@ -3636,6 +3636,8 @@ body>header .brand-logo{filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))}
   const labels=angles.map((a,n)=>'<text x="'+(cx+Math.cos(a)*102).toFixed(1)+'" y="'+(cy+Math.sin(a)*102+4).toFixed(1)+'" text-anchor="middle">'+radarLabels[n]+'</text>').join('');
   const tags=angles.map((a,n)=>'<text class="scp-radar-value" x="'+(cx+Math.cos(a)*80).toFixed(1)+'" y="'+(cy+Math.sin(a)*80+5).toFixed(1)+'" text-anchor="middle">'+(radarValues[n]===null?'—':fmt(radarValues[n]))+'</text>').join('');
   $('scpDevelopmentAreas').innerHTML='<svg class="scp-radar-svg" viewBox="0 0 300 224" role="img" aria-label="Radar van de vijf scoutkwaliteiten">'+rings+axes+shape+labels+tags+'</svg>';
+  $('scpQualityTiles').innerHTML=qualities.map(([k,label,abbr])=>{const v=number(cardData.ps[k]);return '<div class="scp-quality-tile"><b>'+abbr+'</b><strong>'+(v===null?'—':String(Math.round(v)))+'</strong><i><em style="width:'+(v===null?0:Math.max(0,Math.min(100,v)))+'%"></em></i></div>';}).join('');
+
   const comparisonVals=vals.filter(v=>v!==null);$('scpComparison').textContent=comparisonVals.length?fmt(comparisonVals.reduce((a,b)=>a+b,0)/comparisonVals.length):'—';
   $('scpTalent').textContent=cardData.talent||'Nog niet ingevuld';$('scpWeapons').textContent=(cardData.weapons||[]).join(' · ')||'Nog niet ingevuld';$('scpAdvice').textContent=cardData.headAdvice||'Nog niet ingevuld';$('scpFollow').textContent=cardData.follow||'Nog niet ingevuld';$('scpNotes').textContent=cardData.notes||'Nog geen opmerkingen ingevuld';$('scpBio').textContent=cardData.bio||'Nog niet ingevuld';$('scpNext').textContent=(cardData.nextSteps||[]).join(' · ')||'Nog niet ingevuld';
   const pa=averageScores();$('scpPsAvg').textContent=pa===null?'—':String(Math.round(pa));$('scpPsStatus').textContent=psStatus(pa);
@@ -13819,5 +13821,117 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  #scorecardPlusPage .scp-top{grid-template-columns:30% 39% 31%!important}
  #scorecardPlusPage .scp-bottom{grid-template-columns:1fr 1.2fr 1.2fr .8fr!important}
  #scorecardPlusPage .scp-lower{grid-template-columns:.9fr 1.6fr!important}
+}
+</style>
+
+<style id="parkyscout-fifa27-html-card-v2">
+/* Rebuild the card as a three-panel dynamic HTML composition based on the approved reference. */
+#scorecardPlusPage .scp-card{
+ width:1122px!important;height:748px!important;min-height:748px!important;max-height:748px!important;
+ display:grid!important;grid-template-columns:28% 42% 30%!important;grid-template-rows:100%!important;
+ position:relative!important;overflow:hidden!important;gap:0!important;
+ background:#04142b!important;border:2px solid #163b69!important;border-radius:10px!important;
+ color:#fff!important;font-family:Arial,Helvetica,sans-serif!important;
+}
+#scorecardPlusPage .scp-top{
+ grid-column:1/3!important;grid-row:1!important;display:grid!important;
+ grid-template-columns:40% 60% 0%!important;grid-template-rows:100%!important;
+ min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;
+ background:radial-gradient(ellipse at 54% 36%,rgba(28,92,166,.38),transparent 58%),linear-gradient(145deg,#04142c,#061e3e 55%,#020b1a)!important;
+}
+#scorecardPlusPage .scp-identity{
+ grid-column:1!important;grid-row:1!important;display:flex!important;flex-direction:column!important;
+ justify-content:center!important;gap:11px!important;min-width:0!important;overflow:hidden!important;
+ padding:30px 22px!important;border-right:4px solid #ed1c3b!important;
+ background:linear-gradient(180deg,rgba(2,12,29,.94),rgba(4,26,54,.88)),radial-gradient(circle at 80% 25%,#1767b5,transparent 55%)!important;
+}
+#scorecardPlusPage .scp-logo{font-size:30px!important;font-weight:1000!important;color:#fff!important;letter-spacing:-1px!important}
+#scorecardPlusPage .scp-logo:after{content:"";display:block;width:90px;height:7px;margin-top:5px;background:#ed1c3b;box-shadow:0 0 12px #ed1c3b}
+#scorecardPlusPage .scp-subbrand{font-size:11px!important;letter-spacing:3px!important;color:#d9e8ff!important;font-weight:900!important}
+#scorecardPlusPage .scp-player{font-size:35px!important;line-height:1.02!important;font-weight:1000!important;color:#fff!important;margin:18px 0 14px!important;text-transform:uppercase!important;text-shadow:0 3px 14px #000!important}
+#scorecardPlusPage .scp-idrow{display:flex!important;align-items:center!important;gap:13px!important;padding:10px 0!important;border-bottom:1px solid rgba(200,225,255,.25)!important}
+#scorecardPlusPage .scp-idicon{width:30px!important;color:#f5ca45!important;font-size:25px!important}
+#scorecardPlusPage .scp-idrow small{display:block!important;color:#f4c94b!important;font-size:12px!important;font-weight:900!important;letter-spacing:1.5px!important}
+#scorecardPlusPage .scp-idrow b{display:block!important;color:#fff!important;font-size:20px!important;font-weight:950!important}
+#scorecardPlusPage .scp-development{
+ grid-column:2!important;grid-row:1!important;display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;align-items:stretch!important;min-width:0!important;min-height:0!important;
+ padding:24px 18px 18px!important;overflow:hidden!important;
+ background:radial-gradient(ellipse at 50% 32%,rgba(21,83,151,.32),transparent 58%),linear-gradient(145deg,#071a36,#020d20)!important;
+ border-right:0!important;position:relative!important;
+}
+#scorecardPlusPage .scp-development:before{
+ content:"SPELERSANALYSE";display:block;flex:0 0 auto;align-self:center;
+ margin:0 auto 8px;padding:10px 34px;color:#fff;font-size:23px;font-weight:1000;font-style:italic;letter-spacing:1.5px;
+ background:linear-gradient(135deg,#102d54,#06152d);border:2px solid #e8bd47;
+ box-shadow:0 0 0 5px rgba(225,27,54,.45),0 8px 18px #0008;transform:skew(-8deg);
+}
+#scorecardPlusPage .scp-development h3{display:none!important}
+#scorecardPlusPage .scp-radar-host{flex:0 0 49%!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#scorecardPlusPage .scp-radar-host svg{width:100%!important;height:100%!important;max-height:330px!important;overflow:visible!important}
+#scorecardPlusPage .scp-radar-host polygon{stroke:#6f9fd2!important;stroke-width:1.2!important;fill:none!important}
+#scorecardPlusPage .scp-radar-host .scp-radar-shape{fill:rgba(238,27,58,.22)!important;stroke:#ff314a!important;stroke-width:4!important;filter:drop-shadow(0 0 5px #f21e42)!important}
+#scorecardPlusPage .scp-radar-host line{stroke:#8da9d1!important;stroke-width:1.2!important}
+#scorecardPlusPage .scp-radar-host text{fill:#fff!important;font-size:13px!important;font-weight:950!important}
+#scorecardPlusPage .scp-radar-host .scp-radar-value{fill:#ffd45a!important;font-size:12px!important}
+#scorecardPlusPage .scp-quality-tiles{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;gap:10px 12px!important;flex:1 1 auto!important;min-height:0!important;padding:8px 12px 0!important}
+#scorecardPlusPage .scp-quality-tile{
+ display:grid!important;grid-template-columns:1fr auto!important;grid-template-rows:auto 9px!important;align-items:center!important;
+ gap:5px 8px!important;padding:8px 12px!important;min-width:0!important;
+ border:1px solid #d5b14c!important;border-radius:12px!important;
+ background:linear-gradient(145deg,rgba(4,19,42,.96),rgba(12,40,73,.94))!important;
+ box-shadow:inset 0 0 10px rgba(49,122,198,.22),0 3px 8px #0006!important;
+}
+#scorecardPlusPage .scp-quality-tile>b{font-size:19px!important;font-style:italic!important;color:#fff!important;font-weight:950!important}
+#scorecardPlusPage .scp-quality-tile>strong{font-size:29px!important;font-style:italic!important;color:#ffd65a!important;font-weight:1000!important}
+#scorecardPlusPage .scp-quality-tile>i{grid-column:1/3!important;height:9px!important;border-radius:9px!important;background:#344a65!important;overflow:hidden!important}
+#scorecardPlusPage .scp-quality-tile>i>em{display:block!important;height:100%!important;border-radius:9px!important;background:linear-gradient(90deg,#65ef00,#c4ff35)!important;box-shadow:0 0 9px #67ff17!important}
+#scorecardPlusPage .scp-bars{display:none!important}
+#scorecardPlusPage .scp-ps{
+ grid-column:3!important;grid-row:1!important;display:flex!important;flex-direction:column!important;
+ min-width:0!important;min-height:0!important;padding:16px 12px!important;overflow:hidden!important;
+ border-left:5px solid #ed1c3b!important;
+ background:radial-gradient(ellipse at 50% 25%,rgba(22,86,151,.5),transparent 54%),linear-gradient(155deg,#061a39,#020916)!important;
+}
+#scorecardPlusPage .scp-ps>h3,#scorecardPlusPage .scp-ps>.scp-ps-kicker{display:none!important}
+#scorecardPlusPage .scp-live-pscard{flex:1!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#scorecardPlusPage .scp-live-pscard>.pscard-inner{
+ width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ gap:10px!important;padding:18px 13px 14px!important;overflow:hidden!important;
+ border:5px solid transparent!important;border-radius:42% 42% 13% 13% / 13% 13% 8% 8%!important;
+ background:linear-gradient(155deg,rgba(4,17,39,.94),rgba(3,12,28,.98)) padding-box,
+ linear-gradient(145deg,#f6d45a,#f42a47 38%,#f8d45a 72%,#1d6fff) border-box!important;
+ box-shadow:inset 0 0 28px rgba(20,103,206,.3),0 0 18px rgba(237,28,55,.35)!important;
+}
+#scorecardPlusPage .scp-live-pscard .pscard-heading{font-size:32px!important;letter-spacing:3px!important;color:#fff!important;font-weight:1000!important;text-align:center!important;margin-top:5px!important}
+#scorecardPlusPage .scp-live-pscard .pscard-sub{font-size:10px!important;letter-spacing:2px!important;color:#dbe9ff!important}
+#scorecardPlusPage .scp-live-pscard .pscard-emblem{width:112px!important;height:94px!important;margin:8px auto 0!important}
+#scorecardPlusPage .scp-live-pscard .pscard-emblem img{max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+#scorecardPlusPage .scp-live-average{width:90%!important;margin:5px auto!important;padding:8px!important;border:2px solid #f5cd49!important;border-radius:12px!important;background:linear-gradient(135deg,#ffe66b,#d99a08)!important;color:#06152d!important;text-align:center!important;box-shadow:0 0 14px #dca92866!important}
+#scorecardPlusPage .scp-live-average small{font-size:10px!important;font-weight:950!important;letter-spacing:1px!important;color:#17233a!important}
+#scorecardPlusPage .scp-live-average strong{display:block!important;font-size:62px!important;line-height:1!important;font-weight:1000!important;color:#07152a!important;text-shadow:0 2px 0 #fff6!important}
+#scorecardPlusPage .scp-live-average b{display:block!important;margin-top:5px!important;padding:5px!important;border-radius:5px!important;background:#071a38!important;color:#ffdc54!important;font-size:14px!important;letter-spacing:1px!important}
+#scorecardPlusPage .scp-live-player{width:100%!important;padding:9px 10px!important;border:1px solid #8daed6!important;border-radius:10px!important;background:rgba(2,13,31,.85)!important;color:white!important}
+#scorecardPlusPage .scp-live-player>strong{display:block!important;text-align:center!important;font-size:20px!important;letter-spacing:.3px!important;color:white!important;border-bottom:3px solid #ed1d3c!important;padding-bottom:8px!important;margin-bottom:7px!important}
+#scorecardPlusPage .scp-live-player .pscard-team,#scorecardPlusPage .scp-live-player .pscard-position{display:flex!important;gap:8px!important;align-items:center!important;padding:5px 0!important;color:#fff!important;font-size:12px!important}
+#scorecardPlusPage .scp-live-player .pscard-team span{background:#e51b3d!important;padding:4px 8px!important;font-weight:950!important}
+#scorecardPlusPage .scp-live-player b{color:#fff!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores{width:100%!important;display:grid!important;grid-template-columns:1fr!important;gap:7px!important;padding:8px 0!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores>div{display:grid!important;grid-template-columns:42px 1fr 38px!important;grid-template-rows:1fr!important;column-gap:7px!important;align-items:center!important;padding:5px 0!important;border-bottom:1px solid rgba(255,255,255,.2)!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores>div>strong{grid-row:auto!important;font-size:26px!important;color:#ffd65a!important;font-weight:1000!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores>div>section{display:grid!important;grid-template-columns:1fr!important;gap:4px!important;min-width:0!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores>div>section>b{font-size:13px!important;color:#fff!important;font-weight:950!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores>div>section>small{display:none!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores>div>section>i{height:9px!important;border-radius:8px!important;background:#31465f!important;overflow:hidden!important}
+#scorecardPlusPage .scp-live-pscard .pscard-scores>div>section>i>em{display:block!important;height:100%!important;border-radius:8px!important;background:linear-gradient(90deg,#64ef00,#c8ff39)!important;box-shadow:0 0 7px #65f000!important}
+#scorecardPlusPage .scp-live-pscard .pscard-footer{margin-top:auto!important;color:#fff!important;font-size:11px!important;letter-spacing:2px!important}
+#scorecardPlusPage .scp-bottom,#scorecardPlusPage .scp-report,#scorecardPlusPage .scp-lower,#scorecardPlusPage .scp-footer{display:none!important}
+@media(max-width:900px){
+ #scorecardPlusPage .scp-card{width:1122px!important;height:748px!important;min-height:748px!important;max-height:748px!important}
+ #scorecardPlusPage .scp-top{grid-template-columns:40% 60% 0%!important}
+ #scorecardPlusPage .scp-development{padding:20px 14px 14px!important}
+ #scorecardPlusPage .scp-live-pscard .pscard-heading{font-size:28px!important}
 }
 </style>
