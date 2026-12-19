@@ -4402,6 +4402,10 @@ function showDetail(row){
     inclusionPanel.style.maxWidth='none';
     inclusionPanel.style.boxSizing='border-box';
     overview.appendChild(inclusionPanel);
+    // Plaats de deelnamekeuze direct na de stagebeslissing, vóór 'Verdere informatie beoordeling' en de overige tegels.
+    if(stageDecisionTile&&stageDecisionTile.parentElement===overview){
+     overview.insertBefore(inclusionPanel,stageDecisionTile.nextElementSibling);
+    }
    }
    const nextStepsTile=document.querySelector('#playerCard .pc-next');
    if(nextStepsTile){
