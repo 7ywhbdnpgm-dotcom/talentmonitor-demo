@@ -3105,7 +3105,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
    <div class="pd-compact-info-item"><span>Biologische ontwikkeling</span><strong id="pdInfoBio">—</strong></div>
   </div>
  </details>
- <div class="pd-scout-notes" id="pdScoutNotes"><span>▤ OPMERKINGEN / VERSLAG</span><strong id="pdInfoNotes">—</strong><small>Druk op de tegel om het verslag te lezen</small></div>
+ <div class="pd-scout-notes" id="pdScoutNotes"><span>▤ OPMERKINGEN / VERSLAG</span><strong id="pdInfoNotes">—</strong><small>Klik op de tegel om het verslag te openen</small></div>
  <div class="pd-section-title pd-dossier-title"><h3>Dossieronderdelen</h3><span class="pd-section-hint">Kies een onderdeel</span></div>
  <div class="pd-tiles">
   <button class="pd-tile" data-detail="scout"><span class="ico">◉</span><strong>Scores & beoordeling</strong><small>Scores en gemiddelden</small></button>
@@ -5359,7 +5359,7 @@ function showDetail(row){
     comparisonRow('Score hoofdscout',latestHeadScoutScore)+
     '<div class="ao-advice"><span>Advies hoofdscout</span><button type="button" class="ao-advice-trigger" id="openCentralHeadAdvice">'+safe(advice)+'</button></div></div></div>'+
     '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div><div class="ao-info-card"><h4>◎ Volgen</h4><p>'+safe(d.follow||'Niet ingevuld')+'</p></div><div class="ao-info-card"><h4>Biologische ontwikkeling</h4><p>'+safe(d.bio||'Niet ingevuld')+'</p></div></div>'+
-     '<div class="ao-scout-notes" id="aoScoutNotes"><span>▤ OPMERKINGEN / VERSLAG</span><strong>'+safe(d.notes||'Niet ingevuld')+'</strong><small>Druk op de tegel om het verslag te lezen</small></div>';
+     '<div class="ao-scout-notes" id="aoScoutNotes"><span>▤ OPMERKINGEN / VERSLAG</span><strong>'+safe(d.notes||'Niet ingevuld')+'</strong><small>Klik op de tegel om het verslag te openen</small></div>';
    // Vergelijk beoordelingen is optioneel: standaard altijd dicht bij het openen van ieder spelersdossier.
    const comparisonToggle=overview.querySelector('#playerAssessmentComparison');
    if(comparisonToggle)comparisonToggle.open=false;
@@ -7567,7 +7567,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      copiedTotal.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openCopiedScoreEditor();}});
     }
     }
-    // Opmerkingen / verslag: bewerkbare popup in het nieuwe spelersdossier.
+    // Opmerkingen / verslag: één leesvenster, geen invoerscherm.
     let dossierNotes=copiedOverview.querySelector('#ntDossierScoutNotes');
     if(!dossierNotes){
      dossierNotes=document.createElement('button');dossierNotes.type='button';dossierNotes.id='ntDossierScoutNotes';dossierNotes.className='ao-scout-notes';
@@ -7575,49 +7575,34 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      const copy=document.createElement('span');copy.style.cssText='display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:1;min-width:0';
      const title=document.createElement('span');title.textContent='▤ OPMERKINGEN / VERSLAG';title.style.cssText='font-size:clamp(14px,2vw,19px);font-weight:900;letter-spacing:.04em;color:#fff';
      const body=document.createElement('strong');body.id='ntDossierScoutNotesText';body.style.cssText='font-size:clamp(14px,2vw,19px);line-height:1.4;font-weight:750;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere';
-     const hand=document.createElement('span');hand.setAttribute('aria-hidden','true');hand.textContent='☞';hand.style.cssText='flex:0 0 auto;margin-left:auto;color:#fff;font-size:38px;line-height:1;font-family:Arial,sans-serif';
-     copy.append(title,body);dossierNotes.append(copy,hand);copiedOverview.appendChild(dossierNotes);
+     copy.append(title,body);dossierNotes.append(copy);copiedOverview.appendChild(dossierNotes);
     }
     const dossierNotesText=dossierNotes.querySelector('#ntDossierScoutNotesText');
     if(dossierNotesText)dossierNotesText.textContent=String(selectedOriginal.dataset.notes||'').trim()||'Nog geen opmerkingen ingevuld';
-    dossierNotes.onclick=()=>{
-     const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:20060;background:rgba(7,29,59,.82);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;overflow-y:auto';
-     const dialog=document.createElement('section');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.style.cssText='width:100%;max-width:620px;max-height:calc(100vh - 24px);overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 60px #0005;color:#17365f;box-sizing:border-box';
-     const heading=document.createElement('h3');heading.textContent='Opmerkingen / verslag';heading.style.cssText='margin:0 0 14px;font-size:21px;color:#12345d';
-     const area=document.createElement('textarea');area.value=String(selectedOriginal.dataset.notes||'');area.rows=9;area.style.cssText='display:block;width:100%;min-height:180px;resize:vertical;box-sizing:border-box;padding:14px;border:1px solid #cbd8e8;border-radius:12px;font:16px/1.5 inherit;color:#17365f;background:#fff';
-     const status=document.createElement('p');status.setAttribute('role','status');status.style.cssText='margin:10px 0 0;color:#526987;font-size:12px;min-height:18px';
-     const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px';
-     const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='padding:11px 16px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#245b9b;font-weight:800';close.onclick=()=>overlay.remove();
-     const save=document.createElement('button');save.type='button';save.textContent='Opslaan';save.style.cssText='padding:11px 16px;border:0;border-radius:9px;background:#08744b;color:#fff;font-weight:800';
-     save.onclick=async()=>{
-      if(!selectedOriginal.dataset.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){status.textContent='De centrale database is niet beschikbaar. Log opnieuw in.';return;}
-      save.disabled=true;save.textContent='Opslaan…';status.textContent='Verslag wordt opgeslagen…';
-      try{
-       const result=await window.parkyscoutSupabase.from('assessments').update({notes:area.value}).eq('id',selectedOriginal.dataset.databaseId);
-       if(result.error)throw result.error;
-       selectedOriginal.dataset.notes=area.value;
-       if(dossierNotesText)dossierNotesText.textContent=area.value.trim()||'Nog geen opmerkingen ingevuld';
-       const sourceNotes=document.querySelector('#assessmentOverview #aoScoutNotes strong');if(sourceNotes)sourceNotes.textContent=area.value.trim()||'Nog geen opmerkingen ingevuld';
-       const report=document.getElementById('pcReport');if(report)report.textContent=area.value.trim()||'Geen opmerkingen ingevuld';
-       const reportTile=document.getElementById('pcReportTileText');if(reportTile)reportTile.textContent=area.value.trim()||'Geen opmerkingen ingevuld';
-       overlay.remove();const authStatus=document.getElementById('parkyscoutAuthMessage');if(authStatus)authStatus.textContent='Het verslag is centraal bijgewerkt.';
-      }catch(error){console.error('Dossieropmerkingen opslaan mislukt:',error);status.textContent='Opslaan mislukt: '+(error.message||'controleer de verbinding.');save.disabled=false;save.textContent='Opslaan';}
-     };
-     actions.append(close,save);dialog.append(heading,area,status,actions);overlay.appendChild(dialog);overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});document.body.appendChild(overlay);area.focus();
+    const openReport=()=>{
+     const existing=document.getElementById('ntScoutReportViewer');if(existing)existing.remove();
+     const overlay=document.createElement('div');overlay.id='ntScoutReportViewer';
+     overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(7,29,59,.82);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+     const dialog=document.createElement('section');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','ntScoutReportTitle');
+     dialog.style.cssText='width:100%;max-width:620px;max-height:82dvh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 60px #0005;color:#17365f;box-sizing:border-box';
+     const heading=document.createElement('h3');heading.id='ntScoutReportTitle';heading.textContent='Opmerkingen / verslag';heading.style.cssText='margin:0 0 14px;font-size:21px;color:#12345d';
+     const report=document.createElement('p');report.textContent=String(selectedOriginal.dataset.notes||'').trim()||'Er zijn geen opmerkingen of verslaggegevens ingevuld.';
+     report.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:0 0 20px;font-size:15px;color:#17365f';
+     const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='padding:11px 18px;border:0;border-radius:10px;background:#123b70;color:#fff;font-weight:800;font-size:14px';
+     close.addEventListener('click',()=>overlay.remove());
+     overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});
+     dialog.append(heading,report,close);overlay.appendChild(dialog);document.body.appendChild(overlay);close.focus();
     };
-    // iOS: onderschep de tik vóór eventuele dossier-/terug-navigatiehandlers.
-    // De kaart wordt dynamisch gekopieerd; daarom werkt eventdelegatie op window
-    // betrouwbaarder dan uitsluitend een onclick op de gekopieerde knop.
+    dossierNotes.onclick=event=>{event.preventDefault();openReport();};
+    dossierNotes.setAttribute('aria-label','Klik op de tegel om het verslag te openen');
+    // De eventdelegatie op window roept bewust alleen deze leesfunctie aan.
     if(!window.__parkyscoutDossierNotesCapture){
      window.__parkyscoutDossierNotesCapture=true;
      window.addEventListener('click',event=>{
       const trigger=event.target?.closest?.('#ntDossierScoutNotes');
       if(!trigger||!trigger.isConnected)return;
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation();
-      const openPopup=trigger.onclick;
-      if(typeof openPopup==='function')openPopup.call(trigger,event);
+      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+      if(typeof trigger.onclick==='function')trigger.onclick.call(trigger,event);
      },true);
     }
     const copiedAdvice=copiedOverview.querySelector('.ao-advice-trigger');
@@ -15683,44 +15668,3 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 }
 </style>
 
-<style id="scout-notes-click-modal-fix-20261220">
- #pdScoutNotes,#assessmentOverview .ao-scout-notes{position:relative!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding-right:58px!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent}
- #pdScoutNotes::after,#assessmentOverview .ao-scout-notes::after{content:"☞";position:absolute;right:17px;top:50%;transform:translateY(-50%);color:#fff;font-size:34px;line-height:1;font-weight:900;pointer-events:none}
- #pdScoutNotes small,#assessmentOverview .ao-scout-notes small{display:block!important;color:#fff!important;font-size:12px!important;font-weight:800!important}
- #scoutNotesModal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,20,43,.78)}
- #scoutNotesModal[hidden]{display:none!important}
- #scoutNotesModal .snm-panel{width:min(560px,100%);max-height:82dvh;overflow:auto;background:#fff;border-radius:17px;padding:21px;color:#12345d;box-shadow:0 20px 60px #0006}
- #scoutNotesModal h3{margin:0 0 13px;font-size:19px;color:#082653}
- #scoutNotesModal .snm-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:0 0 20px;font-size:15px}
- #scoutNotesModal button{padding:11px 18px;border:0;border-radius:10px;background:#123b70;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
-</style>
-<script id="scout-notes-click-modal-fix-20261220">
-(function(){
- if(window.__parkhoutScoutNotesModalFix)return;
- window.__parkhoutScoutNotesModalFix=true;
- let previousFocus=null,previousOverflow='';
- function closeModal(){
-  const modal=document.getElementById('scoutNotesModal');if(!modal)return;
-  modal.remove();document.body.style.overflow=previousOverflow;
-  if(previousFocus&&previousFocus.isConnected&&typeof previousFocus.focus==='function')previousFocus.focus();
- }
- function openModal(text){
-  closeModal();previousFocus=document.activeElement;previousOverflow=document.body.style.overflow;
-  const modal=document.createElement('div');modal.id='scoutNotesModal';modal.setAttribute('role','presentation');
-  modal.innerHTML='<section class="snm-panel" role="dialog" aria-modal="true" aria-labelledby="snmTitle"><h3 id="snmTitle">Opmerkingen / verslag</h3><p class="snm-content"></p><button type="button" id="snmClose">Sluiten</button></section>';
-  modal.querySelector('.snm-content').textContent=text&&text.trim()?text:'Er zijn geen opmerkingen of verslaggegevens ingevuld.';
-  modal.querySelector('#snmClose').addEventListener('click',closeModal);
-  modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
-  document.body.appendChild(modal);document.body.style.overflow='hidden';modal.querySelector('#snmClose').focus();
- }
- document.addEventListener('click',function(event){
-  const target=event.target instanceof Element?event.target:null;if(!target)return;
-  const notes=target.closest('#pdScoutNotes,#aoScoutNotes');if(!notes)return;
-  event.preventDefault();event.stopPropagation();
-  if(typeof event.stopImmediatePropagation==='function')event.stopImmediatePropagation();
-  const text=notes.id==='pdScoutNotes'?(notes.querySelector('#pdInfoNotes')?.textContent||''):(notes.querySelector('strong')?.textContent||'');
-  openModal(text);
- },true);
- document.addEventListener('keydown',function(event){if(event.key==='Escape'&&document.getElementById('scoutNotesModal'))closeModal();});
-})();
-</script>
