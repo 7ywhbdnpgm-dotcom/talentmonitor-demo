@@ -2757,18 +2757,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 </section>
 <section id="playerOverviewPage" class="player-overview-page" hidden style="display:none" aria-label="Nieuw spelersdashboard">
 <style>
-#playerOverviewPage{padding:12px 0 30px;color:#102d52}#playerOverviewPage .pd-head{background:linear-gradient(115deg,#061d3d,#104578);color:white;padding:18px;border-bottom:5px solid #c91e39;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center;gap:12px}#playerOverviewPage .pd-head h2{margin:0;font-size:21px}#playerOverviewPage .pd-head small{color:#d7e5f5}#playerOverviewPage .pd-panel{background:#fff;border:1px solid #dce5ef;border-radius:15px;padding:14px;margin-top:12px;box-shadow:0 5px 16px #0a2b5010}#playerOverviewPage .pd-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#playerOverviewPage select,#playerOverviewPage input{min-width:0;width:100%;padding:11px;border:1px solid #d2deeb;border-radius:10px;background:#f9fbfe;color:#12345b;font-weight:650}#playerOverviewPage .pd-list{display:grid;gap:8px;margin-top:12px}#playerOverviewPage .pd-player{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #dce5ef;border-radius:13px;background:linear-gradient(100deg,#fff,#f8fafd);width:100%;text-align:left;color:#102d52;cursor:pointer}#playerOverviewPage .pd-avatar{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:#e8f0fa;color:#164779;font-size:18px;font-weight:900;flex:none}#playerOverviewPage .pd-player strong{display:block;font-size:14px}#playerOverviewPage .pd-player small{display:block;color:#657891;margin-top:3px}#playerOverviewPage .pd-score{margin-left:auto;border-radius:8px;padding:7px 10px;background:#e5f5e9;color:#08783a;font-weight:900;font-size:15px;white-space:nowrap}#playerOverviewPage .pd-arrow{font-size:23px;color:#123d70}#playerOverviewPage .pd-back{border:1px solid #d4dfeb;background:#fff;border-radius:10px;padding:9px 13px;color:#123d70;font-weight:800}#playerOverviewPage .pd-basic-tile{margin:12px 0;padding:15px;border:1px solid #d5e0ed;border-left:5px solid #164779;border-radius:16px;background:#fff;box-shadow:0 5px 16px #0a2b500d;box-sizing:border-box;min-width:0}
-#playerOverviewPage .pd-basic-tile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-#playerOverviewPage .pd-basic-tile-head small{display:block;color:#164779;font-size:9px;font-weight:900;letter-spacing:.08em}
-#playerOverviewPage .pd-basic-tile-head h3{margin:3px 0 0;color:#102f5c;font-size:17px}
-#playerOverviewPage .pd-basic-step{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:#eaf1f8;color:#164779;font-size:13px;font-weight:900}
-#playerOverviewPage .pd-basic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#playerOverviewPage .pd-basic-field{min-width:0;padding:10px 11px;border:1px solid #e0e8f1;border-radius:11px;background:#f7f9fc}
-#playerOverviewPage .pd-basic-field small{display:block;margin-bottom:4px;color:#687b92;font-size:10px;font-weight:700}
-#playerOverviewPage .pd-basic-field strong{display:block;overflow-wrap:anywhere;color:#173b68;font-size:13px}
-#playerOverviewPage .pd-basic-note{margin:11px 1px 0;color:#687b92;font-size:10px;line-height:1.45}
-@media(max-width:420px){#playerOverviewPage .pd-basic-tile{padding:12px}#playerOverviewPage .pd-basic-grid{gap:7px}#playerOverviewPage .pd-basic-field{padding:9px}}
-#playerOverviewPage .pd-dossier-top{display:flex;align-items:center;gap:12px;background:linear-gradient(110deg,#06457b,#061f43);border-radius:14px;padding:13px;color:white}#playerOverviewPage .pd-dossier-top .pd-avatar{background:#fff;color:#123d70;width:48px;height:48px}#playerOverviewPage .pd-dossier-top strong{font-size:17px}#playerOverviewPage .pd-dossier-top small{display:block;color:#dce8f6}#playerOverviewPage .pd-dossier-top .pd-score{margin-left:auto}#playerOverviewPage .pd-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}#playerOverviewPage .pd-tile{min-height:110px;border:0;border-radius:14px;padding:13px;text-align:left;color:#fff;background:linear-gradient(145deg,#07518c,#062a54);box-shadow:0 5px 14px #061f4320;cursor:pointer}#playerOverviewPage .pd-tile.red{background:linear-gradient(145deg,#e12742,#a90d29)}#playerOverviewPage .pd-tile .ico{font-size:23px;display:block;margin-bottom:7px}#playerOverviewPage .pd-tile strong{display:block;font-size:14px}#playerOverviewPage .pd-tile small{display:block;color:#e3edf8;margin-top:3px;font-size:11px;line-height:1.35}#playerOverviewPage .pd-tile.wide{grid-column:1/-1;min-height:74px;background:linear-gradient(100deg,#edf4fb,#dfeaf6);color:#12345b;border:1px solid #cddbea;box-shadow:none}#playerOverviewPage .pd-tile.wide small{color:#657891}#playerOverviewPage .pd-modal{display:none;position:fixed;inset:0;background:#06172eb8;z-index:9999;align-items:flex-end;justify-content:center;padding:8px}#playerOverviewPage .pd-modal.open{display:flex}#playerOverviewPage .pd-modalbox{width:min(100%,620px);max-height:86vh;overflow:auto;background:white;border-radius:18px;padding:17px;box-shadow:0 20px 70px #0005}#playerOverviewPage .pd-modalbox h3{margin:0 0 12px;color:#09264a}#playerOverviewPage .pd-modalbox p{font-size:13px;color:#465d78;line-height:1.5}#playerOverviewPage .pd-close{float:right;border:0;border-radius:50%;width:32px;height:32px;background:#edf2f8;font-size:20px}@media(max-width:650px){#playerOverviewPage .pd-filters{grid-template-columns:1fr 1fr}#playerOverviewPage .pd-head h2{font-size:18px}}@media(min-width:700px){#playerOverviewPage .pd-modal{align-items:center}}
+#playerOverviewPage{padding:12px 0 30px;color:#102d52}#playerOverviewPage .pd-head{background:linear-gradient(115deg,#061d3d,#104578);color:white;padding:18px;border-bottom:5px solid #c91e39;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center;gap:12px}#playerOverviewPage .pd-head h2{margin:0;font-size:21px}#playerOverviewPage .pd-head small{color:#d7e5f5}#playerOverviewPage .pd-panel{background:#fff;border:1px solid #dce5ef;border-radius:15px;padding:14px;margin-top:12px;box-shadow:0 5px 16px #0a2b5010}#playerOverviewPage .pd-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#playerOverviewPage select,#playerOverviewPage input{min-width:0;width:100%;padding:11px;border:1px solid #d2deeb;border-radius:10px;background:#f9fbfe;color:#12345b;font-weight:650}#playerOverviewPage .pd-list{display:grid;gap:8px;margin-top:12px}#playerOverviewPage .pd-player{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #dce5ef;border-radius:13px;background:linear-gradient(100deg,#fff,#f8fafd);width:100%;text-align:left;color:#102d52;cursor:pointer}#playerOverviewPage .pd-avatar{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:#e8f0fa;color:#164779;font-size:18px;font-weight:900;flex:none}#playerOverviewPage .pd-player strong{display:block;font-size:14px}#playerOverviewPage .pd-player small{display:block;color:#657891;margin-top:3px}#playerOverviewPage .pd-score{margin-left:auto;border-radius:8px;padding:7px 10px;background:#e5f5e9;color:#08783a;font-weight:900;font-size:15px;white-space:nowrap}#playerOverviewPage .pd-arrow{font-size:23px;color:#123d70}#playerOverviewPage .pd-back{border:1px solid #d4dfeb;background:#fff;border-radius:10px;padding:9px 13px;color:#123d70;font-weight:800}#playerOverviewPage .pd-dossier-top{display:flex;align-items:center;gap:12px;background:linear-gradient(110deg,#06457b,#061f43);border-radius:14px;padding:13px;color:white}#playerOverviewPage .pd-dossier-top .pd-avatar{background:#fff;color:#123d70;width:48px;height:48px}#playerOverviewPage .pd-dossier-top strong{font-size:17px}#playerOverviewPage .pd-dossier-top small{display:block;color:#dce8f6}#playerOverviewPage .pd-dossier-top .pd-score{margin-left:auto}#playerOverviewPage .pd-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}#playerOverviewPage .pd-tile{min-height:110px;border:0;border-radius:14px;padding:13px;text-align:left;color:#fff;background:linear-gradient(145deg,#07518c,#062a54);box-shadow:0 5px 14px #061f4320;cursor:pointer}#playerOverviewPage .pd-tile.red{background:linear-gradient(145deg,#e12742,#a90d29)}#playerOverviewPage .pd-tile .ico{font-size:23px;display:block;margin-bottom:7px}#playerOverviewPage .pd-tile strong{display:block;font-size:14px}#playerOverviewPage .pd-tile small{display:block;color:#e3edf8;margin-top:3px;font-size:11px;line-height:1.35}#playerOverviewPage .pd-tile.wide{grid-column:1/-1;min-height:74px;background:linear-gradient(100deg,#edf4fb,#dfeaf6);color:#12345b;border:1px solid #cddbea;box-shadow:none}#playerOverviewPage .pd-tile.wide small{color:#657891}#playerOverviewPage .pd-modal{display:none;position:fixed;inset:0;background:#06172eb8;z-index:9999;align-items:flex-end;justify-content:center;padding:8px}#playerOverviewPage .pd-modal.open{display:flex}#playerOverviewPage .pd-modalbox{width:min(100%,620px);max-height:86vh;overflow:auto;background:white;border-radius:18px;padding:17px;box-shadow:0 20px 70px #0005}#playerOverviewPage .pd-modalbox h3{margin:0 0 12px;color:#09264a}#playerOverviewPage .pd-modalbox p{font-size:13px;color:#465d78;line-height:1.5}#playerOverviewPage .pd-close{float:right;border:0;border-radius:50%;width:32px;height:32px;background:#edf2f8;font-size:20px}@media(max-width:650px){#playerOverviewPage .pd-filters{grid-template-columns:1fr 1fr}#playerOverviewPage .pd-head h2{font-size:18px}}@media(min-width:700px){#playerOverviewPage .pd-modal{align-items:center}}
  
 /* Premium Parkhout player dashboard refinement */
 #playerOverviewPage{background:linear-gradient(180deg,#f3f6fb 0%,#e9eff7 100%);padding:16px;border-radius:18px}
@@ -3015,16 +3004,6 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 <div id="pdListView" class="pd-panel"><div class="pd-filters"><select id="pdAge"><option value="">Alle leeftijden</option><option>Onderbouw</option><option>Middenbouw</option><option>Bovenbouw</option></select><select id="pdTeam"><option value="">Alle teams</option></select><select id="pdStatus"><option value="">Alle beoordelingen</option><option value="Talent">Talent</option><option value="Potentie">Potentie</option><option value="Stage">Stage</option><option value="Beoordeeld">Beoordeeld</option></select><input id="pdSearch" placeholder="Zoek speler…"></div><div id="pdCount" style="margin:12px 2px 6px;color:#657891;font-size:11px">Spelers laden…</div><div class="pd-list" id="pdPlayers"></div></div>
 <div id="pdDossierView" hidden>
  <div class="pd-panel"><div class="pd-dossier-top"><div class="pd-avatar" id="pdAvatar">♙</div><div><strong id="pdPlayerName">Speler</strong><small id="pdPlayerMeta">Team · Positie</small></div><span class="pd-score" id="pdPlayerScore">—</span></div>
- <section class="pd-basic-tile" id="pdBasicInfoTile" aria-labelledby="pdBasicInfoTitle">
-  <div class="pd-basic-tile-head"><div><small>ONDERDEEL 1 · NIEUW SPELERSDOSSIER</small><h3 id="pdBasicInfoTitle">Spelersgegevens</h3></div><span class="pd-basic-step">01</span></div>
-  <div class="pd-basic-grid">
-   <div class="pd-basic-field"><small>Naam speler</small><strong id="pdBasicName">—</strong></div>
-   <div class="pd-basic-field"><small>Team</small><strong id="pdBasicTeam">—</strong></div>
-   <div class="pd-basic-field"><small>Positie</small><strong id="pdBasicPosition">—</strong></div>
-   <div class="pd-basic-field"><small>Seizoen</small><strong id="pdBasicSeason">—</strong></div>
-  </div>
-  <p class="pd-basic-note">Deze gegevens worden rechtstreeks uit de bestaande spelersbeoordeling overgenomen. Er wordt geen tweede spelersrecord aangemaakt.</p>
- </section>
  <details class="pd-compact-info" id="pdAssessmentCompare" hidden>
   <summary><span>Vergelijk beoordelingen</span><small id="pdCompareCount">Meerdere formulieren</small></summary>
   <div id="pdAssessmentCompareBody" class="pd-assessment-compare-body"><p>Vergelijking wordt geladen…</p></div>
@@ -3154,7 +3133,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   if(!filtered.length){$('pdPlayers').innerHTML='<div style="padding:18px;text-align:center;color:#657891">Geen spelers gevonden voor deze filters.</div>';return;}
   filtered.forEach(p=>{const b=document.createElement('button');b.className='pd-player';const av=document.createElement('span');av.className='pd-avatar';av.textContent='♙';const name=document.createElement('span');name.style.flex='1';name.innerHTML='<strong>'+safe(p.name)+'</strong><small>'+safe([p.team,p.position].filter(Boolean).join(' · ')||'Team of positie niet ingevuld')+'</small>';const score=document.createElement('span');score.className='pd-score';score.textContent=p.score||'—';const arrow=document.createElement('span');arrow.className='pd-arrow';arrow.textContent='›';b.append(av,name,score,arrow);b.addEventListener('click',()=>openDossier(p));$('pdPlayers').append(b);});
  }
- function openDossier(p){selected=p;updateBasicPlayerInfo(p);updateDashboard(p);updateDevelopmentPlan(p);loadPlayerTrajectory(p);loadStageDecision(p);loadTalentMonitorInclusion(p);renderCompactPlayerInfo(p);const assessmentCount=renderAssessmentComparison(p);if(assessmentCount>1){const toast=document.createElement('div');toast.className='pd-multiple-assessments-toast';toast.textContent='Deze speler heeft '+assessmentCount+' beoordelingen. Je vindt ze terug in het spelersdossier.';toast.style.cssText='position:fixed;left:50%;top:18%;transform:translate(-50%,0);z-index:100700;width:min(calc(100% - 32px),560px);padding:24px 26px;border-radius:18px;background:#103d72;color:#fff;text-align:center;font-size:clamp(18px,4.5vw,25px);font-weight:850;line-height:1.45;box-shadow:0 16px 42px #071b3570;box-sizing:border-box';document.body.appendChild(toast);window.setTimeout(()=>toast.remove(),6500);}$('pdListView').hidden=true;$('pdDossierView').hidden=false;$('pdBack').hidden=false;$('pdTitle').textContent='Spelersdossier';$('pdPlayerName').textContent=p.name;$('pdPlayerMeta').textContent=[p.team,p.position,p.season].filter(Boolean).join(' · ');$('pdPlayerScore').textContent=p.score||'—';$('pdAvatar').textContent=(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'♙').toUpperCase();$('pdAdminTile').hidden=document.body.dataset.authRole!=='head_scout';updateProgress(p);}
+ function openDossier(p){selected=p;updateDashboard(p);updateDevelopmentPlan(p);loadPlayerTrajectory(p);loadStageDecision(p);loadTalentMonitorInclusion(p);renderCompactPlayerInfo(p);const assessmentCount=renderAssessmentComparison(p);if(assessmentCount>1){const toast=document.createElement('div');toast.className='pd-multiple-assessments-toast';toast.textContent='Deze speler heeft '+assessmentCount+' beoordelingen. Je vindt ze terug in het spelersdossier.';toast.style.cssText='position:fixed;left:50%;top:18%;transform:translate(-50%,0);z-index:100700;width:min(calc(100% - 32px),560px);padding:24px 26px;border-radius:18px;background:#103d72;color:#fff;text-align:center;font-size:clamp(18px,4.5vw,25px);font-weight:850;line-height:1.45;box-shadow:0 16px 42px #071b3570;box-sizing:border-box';document.body.appendChild(toast);window.setTimeout(()=>toast.remove(),6500);}$('pdListView').hidden=true;$('pdDossierView').hidden=false;$('pdBack').hidden=false;$('pdTitle').textContent='Spelersdossier';$('pdPlayerName').textContent=p.name;$('pdPlayerMeta').textContent=[p.team,p.position,p.season].filter(Boolean).join(' · ');$('pdPlayerScore').textContent=p.score||'—';$('pdAvatar').textContent=(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'♙').toUpperCase();$('pdAdminTile').hidden=document.body.dataset.authRole!=='head_scout';updateProgress(p);}
  function setDashboardText(id,value){const el=$(id);if(el)el.textContent=value||'—';}
  function setDashboardBar(id,value){const el=$(id);if(el){const n=parseFloat(String(value??'').replace(',','.'));el.style.width=Number.isFinite(n)?Math.max(0,Math.min(100,n/4*100))+'%':'0%';}}
  function updateDashboard(p){
@@ -3310,11 +3289,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   }).join('')+'<div class="pd-assessment-record-foot">'+total+' beoordelingen van deze speler · '+(records.length>1?'Alle afzonderlijke formulieren':'')+'</div>';
   return total;
  }
-function updateBasicPlayerInfo(p){
-  const values={pdBasicName:p.name,pdBasicTeam:p.team,pdBasicPosition:p.position,pdBasicSeason:p.season};
-  Object.entries(values).forEach(([id,value])=>{const el=$(id);if(el)el.textContent=String(value??'').trim()||'Niet ingevuld';});
- }
- function renderCompactPlayerInfo(p){
+function renderCompactPlayerInfo(p){
   const values={pdInfoTalent:p.talentStatus||p.status||'Niet ingevuld',pdInfoWeapons:p.weapons,pdInfoAdvice:p.advice,pdInfoFollow:p.follow,pdInfoBio:p.bio,pdInfoNotes:p.notes};
   Object.entries(values).forEach(([id,value])=>{const el=$(id);if(!el)return;const clean=String(value??'').trim();el.textContent=clean&&clean!=='undefined'&&clean!=='null'?clean:'Niet ingevuld';});
  }
@@ -3345,7 +3320,7 @@ function updateBasicPlayerInfo(p){
    steps.querySelectorAll('.pd-trajectory-step').forEach((el,i)=>{const done=i===0||i===1||(i===2&&stageDone)||(i===3&&evaluationDone);el.className='pd-trajectory-step'+(done?' done':(!done&&((i===2&&!evaluationDone)||i===3)?' current':''));});
   }catch(error){console.error('Trajectstatus dashboard laden mislukt:',error);title.textContent='Trajectstatus niet beschikbaar';body.textContent='De bestaande trajectgegevens konden op dit moment niet worden opgehaald.';badge.textContent='Niet geladen';}
  }
- function back(){selected=null;$('pdDossierView').hidden=true;$('pdListView').hidden=false;$('pdBack').hidden=true;$('pdTitle').textContent='Spelersoverzicht';renderList();if(window.parkyscoutDossierReturnFromReview){window.parkyscoutDossierReturnFromReview=false;if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('reviews');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(typeof window.openParkyscoutOverview==='function')window.openParkyscoutOverview();}));}}
+ function back(){selected=null;$('pdDossierView').hidden=true;$('pdListView').hidden=false;$('pdBack').hidden=true;$('pdTitle').textContent='Spelersoverzicht';renderList();}
  function showDetail(key){
   if(!selected)return;
   const p=selected;let title='',html='';
@@ -3367,15 +3342,6 @@ function updateBasicPlayerInfo(p){
  window.addEventListener('parkyscout:authenticated',()=>setTimeout(refresh,500));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
  const rows=document.getElementById('rows');if(rows)new MutationObserver(()=>refresh()).observe(rows,{childList:true,subtree:true,attributes:true,attributeFilter:['data-database-id','data-name','data-season','data-team']});
- window.openParkyscoutPlayerDossierFromReview=function(row){
-  refresh();
-  const databaseId=String(row?.dataset?.databaseId||'').trim();
-  const player=all.find(item=>item.id===databaseId);
-  if(!player){alert('Deze speler kon niet worden gekoppeld aan het bestaande spelersrecord. Er zijn geen gegevens gewijzigd.');return;}
-  window.parkyscoutDossierReturnFromReview=true;
-  if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('playeroverview');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>openDossier(player)));
- };
  refresh();
 })();
 </script>
@@ -7328,6 +7294,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const openSelectedOverviewRow=()=>{
    const original=parkyscoutOverviewSelected;
    if(!original)return;
+   // Bewaar de exacte Talentmonitor-lijstweergave voordat het overzicht sluit.
+   // Zo komt Terug weer bij dezelfde namen, filters en scrollpositie.
    const overviewOverlay=document.getElementById('parkyscout-full-overview-modal');
    const overviewScroller=overviewOverlay?.querySelector('.parkyscout-overview-scroll');
    const overviewFilters=overviewOverlay?.querySelectorAll('select');
@@ -7339,11 +7307,43 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     scrollTop:overviewScroller?.scrollTop||0
    };
    closeParkyscoutOverview(false,true);
-   if(typeof window.openParkyscoutPlayerDossierFromReview!=='function'){
-    alert('Het nieuwe spelersdossier kan nog niet worden geopend. Ververs de pagina en probeer het opnieuw.');
-    return;
-   }
-   window.openParkyscoutPlayerDossierFromReview(original);
+   // Eerst de beoordelingspagina activeren. showPage('reviews') klapt de lijst
+   // standaard in; daarom pas daarna de lijst- en dossierweergave herstellen.
+   if(document.body.dataset.activePage!=='reviews'&&typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('reviews');
+   const lower=document.querySelector('.lower');
+   const originalWrap=document.querySelector('.lower>.panel:first-child .tablewrap');
+   lower?.classList.remove('review-list-collapsed');
+   originalWrap?.classList.remove('review-list-collapsed');
+   if(originalWrap){originalWrap.hidden=false;originalWrap.style.removeProperty('display');}
+   const titleBar=document.getElementById('potentialTalentTitleBar');if(titleBar)titleBar.style.display='flex';
+   if(reviewToggle){reviewToggle.textContent='Klap overzicht in';reviewToggle.setAttribute('aria-expanded','true');}
+   showParkyscoutMultipleAssessmentNotice(original);
+   // Laat de beoordelingspagina eerst de mobiele/desktop dossierkolom opbouwen.
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    showDetail(original);
+    const host=document.querySelector('.player-detail-host');
+    const card=document.getElementById('playerCard');
+    const empty=document.getElementById('playerDetailEmpty');
+    if(host){host.hidden=false;host.style.removeProperty('display');}
+    if(card){card.hidden=false;card.style.removeProperty('display');}
+    if(empty)empty.hidden=true;
+    if(window.matchMedia('(max-width: 650px)').matches){
+     const bundle=document.querySelector('.mobile-detail-bundle');
+     if(bundle){
+      if(host&&host.parentElement!==bundle)bundle.appendChild(host);
+      if(card&&card.parentElement!==bundle)bundle.appendChild(card);
+      bundle.hidden=false;bundle.style.removeProperty('display');
+     }
+    }else{
+     const detailColumn=document.querySelector('.lower>.panel:nth-child(2)');
+     if(detailColumn){detailColumn.hidden=false;detailColumn.style.display='block';}
+    }
+    showParkyscoutReturnToNames();
+    const target=window.matchMedia('(max-width: 650px)')
+      ?(document.querySelector('.mobile-detail-bundle')||host||card)
+      :(host||card);
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+   }));
   };
   openButton.addEventListener('click',openSelectedOverviewRow);
   footer.append(selectedLabel,openButton);
