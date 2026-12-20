@@ -7695,6 +7695,11 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   window.ntNewDossierLegacyVisibility=[];
   const legacyPlayerCard=document.getElementById('playerCard');
   if(legacyPlayerCard){legacyPlayerCard.hidden=false;legacyPlayerCard.style.removeProperty('display');}
+  // Herlaad centrale beoordelingen voordat de nieuwe lijst opnieuw wordt opgebouwd.
+  const refresh=window.parkyscoutReloadCentralPlayerAssessments;
+  Promise.resolve(typeof refresh==='function'?refresh():null)
+   .catch(error=>console.error('Beoordelingenlijst vernieuwen mislukt:',error))
+   .finally(()=>{if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();});
  };
  document.getElementById('ntDossierBack')?.addEventListener('click',returnToNewOverview);
  document.getElementById('newOverviewFloatingBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
@@ -9724,6 +9729,8 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
   if(!clientReady()||loaded||document.querySelector('#rows tr[data-database-id]'))return;
   loadCentralPlayerAssessments();
  };
+ // Exposeer de centrale laadfunctie voor terugkeer naar Totaaloverzicht Nieuw.
+ window.parkyscoutReloadCentralPlayerAssessments=()=>loadCentralPlayerAssessments();
  window.addEventListener('parkyscout:authenticated',loadCentralPlayerAssessments);
  window.addEventListener('pageshow',()=>setTimeout(retryIfEmpty,700));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(retryIfEmpty,400);});
