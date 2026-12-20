@@ -3368,7 +3368,26 @@ function renderCompactPlayerInfo(p){
  #newTotalOverviewPage .nt-name{font-weight:800;color:#123d70}
  #newTotalOverviewPage .nt-empty{padding:26px;text-align:center;color:#657891}
  #newTotalOverviewPage .nt-note{margin-top:13px;padding:13px 15px;background:#eef4fa;border-radius:11px;color:#526b88;font-size:13px}
- @media(max-width:650px){#newTotalOverviewPage{padding:12px 0 26px}#newTotalOverviewPage .nt-head{align-items:flex-start;flex-direction:column}#newTotalOverviewPage .nt-toolbar>*{flex:1 1 100%}}
+ @media(max-width:650px){
+  #newTotalOverviewPage{padding:12px 0 26px}
+  #newTotalOverviewPage .nt-head{align-items:flex-start;flex-direction:column}
+  #newTotalOverviewPage .nt-toolbar>*{flex:1 1 100%}
+  #newTotalOverviewPage .nt-table-wrap{overflow:visible;border:0;background:transparent;box-shadow:none}
+  #newTotalOverviewPage table,#newTotalOverviewPage thead,#newTotalOverviewPage tbody{display:block;width:100%;min-width:0}
+  #newTotalOverviewPage thead{display:none}
+  #newTotalOverviewPage tbody{display:grid;gap:10px}
+  #newTotalOverviewPage tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;background:#fff;border:1px solid #d8e3ef;border-radius:13px;padding:12px;box-shadow:0 4px 14px #0a2b500b}
+  #newTotalOverviewPage tbody td{display:block;min-width:0;padding:8px 0;border:0;border-bottom:1px solid #edf1f6;font-size:14px;overflow-wrap:anywhere}
+  #newTotalOverviewPage tbody td::before{content:attr(data-label);display:block;margin-bottom:3px;color:#657891;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+  #newTotalOverviewPage tbody td:last-child{border-bottom:0}
+  #newTotalOverviewPage tbody td.nt-empty{grid-column:1/-1;text-align:center;border:0}
+  #newTotalOverviewPage tbody td.nt-empty::before{content:none}
+  #newTotalOverviewPage .nt-note{display:none}
+  body[data-active-page="newoverview"] #backToHomeButton,
+  body[data-active-page="newoverview"] #parkyscout-modal-return-names,
+  body[data-active-page="newoverview"] #parkyscoutUnifiedBack,
+  body[data-active-page="newoverview"] #developmentBackToNames{display:none!important}
+ }
  </style>
  <div class="nt-head"><div><small>SV PARKHOUT · NIEUWE OMGEVING</small><h2>Totaaloverzicht Nieuw</h2><p>Een zelfstandig overzicht dat we stap voor stap opnieuw inrichten.</p></div><button type="button" class="nt-back" id="newOverviewBack">← Startpagina</button></div>
  <div class="nt-toolbar"><input class="nt-search" id="newOverviewSearch" type="search" placeholder="Zoek op naam, team of positie"><select id="newOverviewType"><option value="">Alle typen</option><option value="Speler">Spelers</option><option value="Keeper">Keepers</option><option value="Staf">Staf</option><option value="Team">Teams</option></select><select id="newOverviewSeason"><option value="">Alle seizoenen</option></select><span class="nt-count" id="newOverviewCount">Gegevens laden…</span></div>
@@ -7222,7 +7241,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   });
   document.getElementById('newOverviewCount').textContent=rows.length+' resultaten · '+source.length+' totaal';
   if(!rows.length){body.innerHTML='<tr><td colspan="7" class="nt-empty">Geen beoordelingen gevonden voor deze selectie.</td></tr>';return;}
-  body.innerHTML=rows.map(r=>{const d=r.dataset;return '<tr><td class="nt-name">'+esc(d.name)+'</td><td>'+esc(d.type||'Speler')+'</td><td>'+esc(d.team||'—')+'</td><td>'+esc(d.position||'—')+'</td><td>'+esc(d.average||d.scoutAverage||'—')+'</td><td>'+esc(d.talentStatus||d.talentLabel||d.status||'—')+'</td><td>'+esc(d.season||'—')+'</td></tr>';}).join('');
+  body.innerHTML=rows.map(r=>{const d=r.dataset;return '<tr><td class="nt-name" data-label="Naam">'+esc(d.name)+'</td><td data-label="Type">'+esc(d.type||'Speler')+'</td><td data-label="Team">'+esc(d.team||'—')+'</td><td data-label="Positie">'+esc(d.position||'—')+'</td><td data-label="Gemiddelde score">'+esc(d.average||d.scoutAverage||'—')+'</td><td data-label="Talentstatus">'+esc(d.talentStatus||d.talentLabel||d.status||'—')+'</td><td data-label="Seizoen">'+esc(d.season||'—')+'</td></tr>';}).join('');
  };
  ['newOverviewSearch','newOverviewType','newOverviewSeason'].forEach(id=>document.getElementById(id)?.addEventListener(id==='newOverviewSearch'?'input':'change',()=>window.renderParkyscoutNewOverview?.()));
  document.getElementById('newOverviewBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
