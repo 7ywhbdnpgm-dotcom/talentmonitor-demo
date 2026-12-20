@@ -4799,9 +4799,9 @@ function renderHeadAdviceChoices(values){
  controls.append(open);host.appendChild(controls);
 }
 
-async function updateHeadScoutAdvice(values){
- if(!['reviews','development'].includes(document.body.dataset.activePage))return;
- const row=document.querySelector('#rows tr.selected');if(!row)return;
+async function updateHeadScoutAdvice(values,rowOverride=null){
+ if(!rowOverride&&!['reviews','development'].includes(document.body.dataset.activePage))return false;
+ const row=rowOverride||document.querySelector('#rows tr.selected');if(!row)return false;
  const clean=[...new Set((Array.isArray(values)?values:[values]).filter(Boolean))];
  // Bewaar het hoofdscoutadvies én werk de centrale talentstatus bij als de hoofdscout die wijzigt.
  const normalized=clean.map(v=>String(v).toLowerCase());
@@ -5344,29 +5344,6 @@ function showDetail(row){
     comparisonRow('Score hoofdscout',latestHeadScoutScore)+
     '<div class="ao-advice"><span>Advies hoofdscout</span><button type="button" class="ao-advice-trigger" id="openCentralHeadAdvice">'+safe(advice)+'</button></div></div></div>'+
     '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
-   // Koppel de blauwe gemiddelde-scoretegel aan exact dezelfde hoofdscout-editor als in de bestaande beoordelingstegel.
-   const dossierAverageTile=overview.querySelector('.ao-total');
-   if(dossierAverageTile&&document.body.dataset.authRole==='head_scout'){
-    dossierAverageTile.style.cursor='pointer';
-    dossierAverageTile.setAttribute('role','button');
-    dossierAverageTile.setAttribute('tabindex','0');
-    dossierAverageTile.setAttribute('aria-label','Gemiddelde en vijf hoofdscoutscores aanpassen');
-    dossierAverageTile.title='Tik om de vijf scores aan te passen';
-    const openDossierScoreEditor=()=>{
-     const sourceTrigger=document.querySelector('#assessmentOverview .ao-total strong');
-     if(sourceTrigger)sourceTrigger.click();
-     else alert('De scorebewerking is niet beschikbaar. Open eerst de bestaande beoordelingstegel.');
-    };
-    dossierAverageTile.addEventListener('click',openDossierScoreEditor);
-    dossierAverageTile.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openDossierScoreEditor();}});
-   }
-   // De stagebeslissing wordt pas na het opbouwen van alle beoordelingstegels geplaatst.
-   const centralAdviceButton=overview.querySelector('#openCentralHeadAdvice');
-   if(centralAdviceButton)centralAdviceButton.addEventListener('click',()=>{
-    const editor=document.querySelector('#pcHeadAdviceChoices .head-advice-edit');
-    if(editor&&!editor.disabled)editor.click();
-    else alert('Het advies kan alleen door de hoofdscout worden aangepast wanneer de centrale beoordeling beschikbaar is.');
-   });
    // Vergelijk beoordelingen is optioneel: standaard altijd dicht bij het openen van ieder spelersdossier.
    const comparisonToggle=overview.querySelector('#playerAssessmentComparison');
    if(comparisonToggle)comparisonToggle.open=false;
@@ -7530,6 +7507,67 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const syncCopiedTiles=()=>{
     copyRenderedTile('pcTrajectoryStatus','ntDossierTrajectoryMount','ntDossierTrajectory');
     copyRenderedTile('assessmentOverview','ntDossierAssessmentMount','ntDossierAssessmentOverview');
+    // cloneNode neemt geen eventlisteners mee. Koppel daarom de twee knoppen pas NA het kopiëren.
+    const copiedOverview=document.getElementById('ntDossierAssessmentOverview');
+    if(!copiedOverview||document.body.dataset.authRole!=='head_scout')return;
+    const copiedTotal=copiedOverview.querySelector('.ao-total');
+    if(copiedTotal){
+     copiedTotal.style.cursor='pointer';
+     copiedTotal.setAttribute('role','button');
+     copiedTotal.setAttribute('tabindex','0');
+     copiedTotal.setAttribute('aria-label','Hoofdscout: vijf scores aanpassen');
+     copiedTotal.title='Tik om de vijf scores te bewerken';
+     const openCopiedScoreEditor=()=>{
+      // Gebruik exact de bestaande editor, die aan de oorspronkelijke scoretegel hangt.
+      const sourceTrigger=document.querySelector('#assessmentOverview .ao-total strong');
+      if(sourceTrigger)sourceTrigger.click();
+      else alert('De bestaande scorebewerking is niet beschikbaar. Open de beoordeling opnieuw.');
+     };
+     copiedTotal.addEventListener('click',openCopiedScoreEditor);
+     copiedTotal.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openCopiedScoreEditor();}});
+    }
+    const copiedAdvice=copiedOverview.querySelector('.ao-advice-trigger');
+    if(copiedAdvice){
+     copiedAdvice.addEventListener('click',async()=>{
+      await loadHeadAdviceOptions();
+      const optionsList=Array.isArray(headAdviceOptions)?headAdviceOptions:[];
+      if(!optionsList.length){alert('De advieskeuzes konden niet worden geladen. Probeer opnieuw.');return;}
+      const current=String(selectedOriginal?.dataset?.headAdvice||'').split(' | ').filter(Boolean);
+      const overlay=document.createElement('div');
+      overlay.style.cssText='position:fixed;inset:0;z-index:100120;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,40,.72);box-sizing:border-box';
+      const dialog=document.createElement('div');
+      dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
+      dialog.style.cssText='width:min(100%,520px);max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;color:#123b70';
+      const heading=document.createElement('h3');heading.textContent='Advies hoofdscout aanpassen';heading.style.cssText='margin:0 0 7px;font-size:19px;color:#123b70';
+      const hint=document.createElement('p');hint.textContent='Selecteer één of meerdere adviezen.';hint.style.cssText='margin:0 0 13px;color:#64748b;font-size:14px';
+      const choices=document.createElement('div');choices.style.cssText='display:grid;grid-template-columns:1fr;gap:8px';
+      optionsList.forEach(value=>{
+       const label=document.createElement('label');label.className='head-advice-option';
+       const input=document.createElement('input');input.type='checkbox';input.value=value;input.checked=current.includes(value);
+       const textNode=document.createElement('span');textNode.textContent=value;label.append(input,textNode);choices.append(label);
+      });
+      const status=document.createElement('p');status.setAttribute('role','status');status.style.cssText='min-height:18px;margin:10px 0 0;color:#64748b;font-size:13px';
+      const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;margin-top:15px';
+      const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='min-height:42px;padding:0 15px;border:1px solid #d5deea;border-radius:10px;background:#fff;color:#123b70;font-weight:700';
+      const save=document.createElement('button');save.type='button';save.textContent='Advies opslaan';save.style.cssText='min-height:42px;padding:0 17px;border:0;border-radius:10px;background:#123b70;color:#fff;font-weight:800';
+      const close=()=>overlay.remove();
+      cancel.addEventListener('click',close);overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+      save.addEventListener('click',async()=>{
+       if(!selectedOriginal?.dataset?.databaseId){status.textContent='Deze beoordeling heeft geen centrale databasekoppeling.';return;}
+       const values=[...choices.querySelectorAll('input:checked')].map(input=>input.value);
+       save.disabled=true;save.textContent='Opslaan…';status.textContent='Advies wordt centraal opgeslagen…';
+       try{
+        const ok=await updateHeadScoutAdvice(values,selectedOriginal);
+        if(!ok)throw new Error('De centrale opslag is niet gelukt. Controleer je hoofdscoutrechten en verbinding.');
+        copiedAdvice.textContent=values.join(' · ')||'Nog geen definitief advies';
+        const sourceAdvice=document.querySelector('#assessmentOverview #openCentralHeadAdvice');
+        if(sourceAdvice)sourceAdvice.textContent=values.join(' · ')||'Nog geen definitief advies';
+        close();
+       }catch(error){status.textContent=error.message||'Opslaan mislukt.';save.disabled=false;save.textContent='Advies opslaan';}
+      });
+      actions.append(cancel,save);dialog.append(heading,hint,choices,status,actions);overlay.append(dialog);document.body.append(overlay);
+     });
+    }
    };
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
     syncCopiedTiles();
