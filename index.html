@@ -4827,6 +4827,7 @@ async function updateHeadScoutAdvice(values,rowOverride=null){
  cell.textContent=encoded||row.dataset.advice||'Geen advies ingevuld';
  document.querySelectorAll('#submissionRows tr:not(.empty-result)').forEach(r=>{if(r.dataset.name===row.dataset.name&&r.dataset.team===row.dataset.team)r.dataset.headAdvice=encoded;});
  const display=document.getElementById('pcHeadAdvice');if(display)display.textContent=encoded||'Nog geen definitief oordeel';
+ const dossierAdviceButton=document.querySelector('#ntDossierAssessmentOverview .ao-advice-trigger');if(dossierAdviceButton)dossierAdviceButton.textContent=encoded||'Nog geen definitief advies';
  const panel=document.querySelector('.pc-head-advice');if(panel)panel.hidden=false;
  const host=document.getElementById('pcHeadAdviceChoices');
  const chips=host?.querySelector('.head-advice-selected');
@@ -7454,6 +7455,12 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const identity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
   const groups=new Map();all.forEach(row=>{const key=identity(row);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);});
   const sourceRows=[],seen=new Set();groups.forEach(group=>{const db=group.filter(row=>String(row.dataset.databaseId||'').trim());if(db.length)db.forEach(row=>{const id=String(row.dataset.databaseId||'').trim();if(!seen.has(id)){seen.add(id);sourceRows.push(row);}});else if(group.length)sourceRows.push(group[0]);});
+  // Als er een centrale beoordeling voor speler/team/type/seizoen bestaat, toon geen
+  // lokale legacy-kopie als tweede formulier. Meerdere echte centrale beoordelingen blijven wel zichtbaar.
+  const sourceIdentity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.season].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ')).join('|');
+  const centralSourceIdentities=new Set(sourceRows.filter(row=>String(row.dataset.databaseId||'').trim()).map(sourceIdentity));
+  const authoritativeSourceRows=sourceRows.filter(row=>String(row.dataset.databaseId||'').trim()||!centralSourceIdentities.has(sourceIdentity(row)));
+  sourceRows.splice(0,sourceRows.length,...authoritativeSourceRows);
   const age=document.getElementById('newOverviewAge')?.value||'all',type=document.getElementById('newOverviewType')?.value||'all',team=document.getElementById('newOverviewTeam')?.value||'all',q=(document.getElementById('newOverviewSearch')?.value||'').trim().toLocaleLowerCase('nl');
   const teamSelect=document.getElementById('newOverviewTeam'),oldTeam=teamSelect.value;
   const teams=[...new Set(sourceRows.map(r=>String(r.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
