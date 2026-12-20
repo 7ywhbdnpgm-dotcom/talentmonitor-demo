@@ -3288,13 +3288,14 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  function renderAssessmentComparison(p){
   const panel=$('pdAssessmentCompare'),body=$('pdAssessmentCompareBody'),count=$('pdCompareCount');
   if(!panel||!body||!count)return 0;
-  panel.hidden=true;
+  panel.hidden=true;panel.open=false;
   const norm=v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
   const samePlayer=row=>{
    const x=row.dataset||{};
    const sameIdentity=p.playerId&&x.playerId?String(x.playerId)===String(p.playerId):
     norm(x.name)===norm(p.name)&&norm(x.team)===norm(p.team);
-   return sameIdentity&&x.type==='Speler'&&String(x.season||'')===String(p.season||'');
+   const sameSeason=!x.season||!p.season||String(x.season)===String(p.season);
+   return sameIdentity&&sameSeason&&(x.type==='Speler'||x.type==='Keeper'||!x.type);
   };
   let records=[...document.querySelectorAll('#rows tr[data-name]')].filter(samePlayer);
   const centralCopies=new Set(records.filter(x=>x.dataset.databaseId).map(x=>[x.dataset.visitDate,x.dataset.scout,x.dataset.type,x.dataset.name,x.dataset.team].map(norm).join('|')));
@@ -3307,23 +3308,41 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
    const id=x.dataset.databaseId||[x.dataset.visitDate,x.dataset.scout,x.dataset.type,x.dataset.name,x.dataset.team,x.dataset.average].map(norm).join('|');
    if(seen.has(id))return false;seen.add(id);return true;
   });
-  if(!records.some(x=>x===p.row))records.push(p.row);
+  if(p.row&&!records.includes(p.row))records.push(p.row);
   records.sort((x,y)=>String(x.dataset.visitDate||x.dataset.createdAt||'').localeCompare(String(y.dataset.visitDate||y.dataset.createdAt||''))||String(x.dataset.createdAt||'').localeCompare(String(y.dataset.createdAt||'')));
   const total=records.length;
-  count.textContent=total+' beoordelingen';
+  count.textContent=total+' beoordelingen · alle scouts tellen even zwaar mee';
   if(total<2){body.innerHTML='';return total;}
-  panel.hidden=false;
+  panel.hidden=false;panel.open=true;
   const metrics=[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
   const num=value=>{const n=parseFloat(String(value??'').replace(',','.'));return Number.isFinite(n)?n:null;};
   const fmt=value=>value===null?'—':value.toFixed(2).replace('.',',');
-  body.innerHTML=records.map((record,index)=>{
-   const d=record.dataset;
-   const date=d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
-   const scores=metrics.map(([label,key])=>({label,value:num(d[key])}));
-   return '<div class="pd-assessment-record"><div class="pd-assessment-record-head"><strong>Beoordeling '+(index+1)+'</strong><span>'+date+' · '+(d.scout||'Scout')+'</span></div><div class="pd-assessment-record-kind">'+(d.assessmentKind||'Beoordeling')+'</div><div class="pd-assessment-record-scores">'+scores.map(item=>'<div><small>'+item.label+'</small><strong>'+fmt(item.value)+'</strong></div>').join('')+'</div><div class="pd-assessment-record-total">Totaalscore: <strong>'+fmt(num(d.average))+' / 4</strong></div></div>';
-  }).join('')+'<div class="pd-assessment-record-foot">'+total+' beoordelingen van deze speler · '+(records.length>1?'Alle afzonderlijke formulieren':'')+'</div>';
+  const pct=value=>value===null?0:Math.max(0,Math.min(100,Math.round(value/4*100)));
+  const mean=values=>{const valid=values.map(num).filter(v=>v!==null);return valid.length?valid.reduce((a,b)=>a+b,0)/valid.length:null;};
+  const metricValues=metrics.map(([label,key])=>{
+   const average=mean(records.map(record=>record.dataset[key]??record.dataset['scout'+key[0].toUpperCase()+key.slice(1)]));
+   return {label,value:average};
+  });
+  const overall=mean(records.map(record=>record.dataset.average))??num(p.score);
+  const scoutScore=num(p.scoutAverage)??mean(records.map(record=>record.dataset.average));
+  const trainerScore=num(p.trainerScore);
+  const headScore=num(p.headScoutScore);
+  const advice=String(p.headAdvice||'').trim()||'Nog geen advies hoofdscout vastgelegd';
+  const scoreCard=(label,value)=>'<div class="pd-compare-summary-row"><div class="pd-compare-summary-label"><strong>'+label+'</strong><b>'+(value===null?'Nog niet ingevuld':fmt(value)+' / 4')+'</b></div><small>'+(value===null?'':pct(value)+'%')+'</small><div class="pd-compare-track"><i style="width:'+pct(value)+'%"></i></div></div>';
+  const cards=metricValues.map(item=>'<article class="pd-compare-metric"><div><strong>'+item.label+'</strong><b>'+fmt(item.value)+' / 4</b></div><small>'+pct(item.value)+'%</small><span class="pd-compare-track"><i style="width:'+pct(item.value)+'%"></i></span></article>').join('');
+  body.innerHTML='<div class="pd-compare-metrics">'+cards+'</div>'+
+   '<div class="pd-compare-summary"><div class="pd-compare-total"><small>Gemiddelde totaalscore</small><strong>'+fmt(overall)+'</strong><span>van 4,0 · '+pct(overall)+'%</span></div><div class="pd-compare-summary-details">'+
+   scoreCard('Score scout',scoutScore)+scoreCard('Score trainer',trainerScore)+
+   '<div class="pd-compare-advice"><strong>Advies hoofdscout</strong><span>'+advice.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</span></div></div></div>'+
+   '<details class="pd-compare-individual"><summary>Bekijk de afzonderlijke beoordelingen</summary>'+
+   records.map((record,index)=>{
+    const d=record.dataset,date=d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
+    const scores=metrics.map(([label,key])=>({label,value:num(d[key]??d['scout'+key[0].toUpperCase()+key.slice(1)])}));
+    return '<div class="pd-assessment-record"><div class="pd-assessment-record-head"><strong>Beoordeling '+(index+1)+'</strong><span>'+date+' · '+(d.scout||'Scout')+'</span></div><div class="pd-assessment-record-scores">'+scores.map(item=>'<div><small>'+item.label+'</small><strong>'+fmt(item.value)+'</strong></div>').join('')+'</div><div class="pd-assessment-record-total">Totaalscore: <strong>'+fmt(num(d.average))+' / 4</strong></div></div>';
+   }).join('')+'</details>';
   return total;
  }
+
 function renderCompactPlayerInfo(p){
   const values={pdInfoTalent:p.talentStatus||p.status||'Niet ingevuld',pdInfoWeapons:p.weapons,pdInfoAdvice:p.advice,pdInfoFollow:p.follow,pdInfoBio:p.bio,pdInfoNotes:p.notes};
   Object.entries(values).forEach(([id,value])=>{const el=$(id);if(!el)return;const clean=String(value??'').trim();el.textContent=clean&&clean!=='undefined'&&clean!=='null'?clean:'Niet ingevuld';});
@@ -13591,6 +13610,54 @@ main{padding-bottom:105px}
  .home-tile strong{font-size:15px}
  .home-tile small{font-size:11px}
  .parkyscout-bottom-nav button{font-size:9px}
+}
+</style>
+
+<style id="pd-assessment-compare-restored">
+#playerOverviewPage #pdAssessmentCompare{display:block!important;margin:12px 0 16px;border:1px solid #cbd9e9;border-radius:15px;background:#f7f9fd;overflow:hidden}
+#playerOverviewPage #pdAssessmentCompare[hidden]{display:none!important}
+#playerOverviewPage #pdAssessmentCompare>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:#16834a;color:#fff;cursor:pointer}
+#playerOverviewPage #pdAssessmentCompare>summary::-webkit-details-marker{display:none}
+#playerOverviewPage #pdAssessmentCompare>summary:after{content:'＋';font-size:25px;font-weight:900}
+#playerOverviewPage #pdAssessmentCompare[open]>summary:after{content:'−'}
+#playerOverviewPage #pdAssessmentCompare>summary>span{font-size:16px;font-weight:850;color:#fff}
+#playerOverviewPage #pdAssessmentCompare>summary>small{font-size:12px;color:#fff;text-align:right}
+#playerOverviewPage .pd-assessment-compare-body{padding:12px;background:#f7f9fd}
+#playerOverviewPage .pd-compare-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+#playerOverviewPage .pd-compare-metric{grid-column:span 2;min-width:0;padding:13px 12px;border:1px solid #d6e0ed;border-left:5px solid #16834a;border-radius:13px;background:#fff;box-shadow:0 2px 8px #0b34700b}
+#playerOverviewPage .pd-compare-metric:nth-child(4),#playerOverviewPage .pd-compare-metric:nth-child(5){grid-column:span 3}
+#playerOverviewPage .pd-compare-metric>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#playerOverviewPage .pd-compare-metric>div strong{font-size:13px;color:#19395f}
+#playerOverviewPage .pd-compare-metric>div b{font-size:16px;color:#16834a;white-space:nowrap}
+#playerOverviewPage .pd-compare-metric>small{display:block;text-align:right;margin:5px 0 8px;color:#64748b;font-weight:800}
+#playerOverviewPage .pd-compare-track{display:block;height:8px;border-radius:10px;background:#e1e8f1;overflow:hidden}
+#playerOverviewPage .pd-compare-track i{display:block;height:100%;border-radius:10px;background:#16834a}
+#playerOverviewPage .pd-compare-summary{display:grid;grid-template-columns:minmax(115px,.72fr) minmax(0,1.28fr);gap:14px;margin-top:12px;padding:12px;border:1px solid #cbd9e9;border-radius:15px;background:#f1f5fb}
+#playerOverviewPage .pd-compare-total{display:flex;flex-direction:column;justify-content:center;min-height:220px;padding:17px;border-radius:13px;background:linear-gradient(145deg,#174779,#082653);color:#fff}
+#playerOverviewPage .pd-compare-total small{font-size:12px;font-weight:750;color:#e3edf9}
+#playerOverviewPage .pd-compare-total strong{font-size:clamp(34px,7vw,54px);line-height:1.12;color:#fff}
+#playerOverviewPage .pd-compare-total span{font-size:12px;color:#e3edf9}
+#playerOverviewPage .pd-compare-summary-details{min-width:0}
+#playerOverviewPage .pd-compare-summary-row{padding:9px 0;border-bottom:1px solid #d7e0eb}
+#playerOverviewPage .pd-compare-summary-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#playerOverviewPage .pd-compare-summary-label strong{font-size:13px;color:#19395f}
+#playerOverviewPage .pd-compare-summary-label b{font-size:15px;color:#19395f;white-space:nowrap}
+#playerOverviewPage .pd-compare-summary-row>small{display:block;margin:4px 0;color:#16834a;font-size:12px;font-weight:850}
+#playerOverviewPage .pd-compare-advice{display:grid;gap:8px;padding:12px 0 2px}
+#playerOverviewPage .pd-compare-advice strong{font-size:13px;color:#19395f}
+#playerOverviewPage .pd-compare-advice span{display:inline-flex;align-self:start;padding:12px 15px;border-radius:12px;background:#d9f2d5;color:#17633b;font-size:16px;font-weight:850}
+#playerOverviewPage .pd-compare-individual{margin-top:10px;padding:9px 11px;border:1px solid #d8e1eb;border-radius:10px;background:#fff}
+#playerOverviewPage .pd-compare-individual>summary{font-size:12px;font-weight:800;color:#173b68;cursor:pointer}
+@media(max-width:600px){
+ #playerOverviewPage .pd-assessment-compare-body{padding:9px}
+ #playerOverviewPage .pd-compare-metrics{gap:7px}
+ #playerOverviewPage .pd-compare-metric{padding:10px 8px}
+ #playerOverviewPage .pd-compare-metric>div{align-items:flex-start;flex-direction:column;gap:3px}
+ #playerOverviewPage .pd-compare-metric>div strong{font-size:12px}
+ #playerOverviewPage .pd-compare-metric>div b{font-size:15px}
+ #playerOverviewPage .pd-compare-summary{grid-template-columns:1fr;gap:9px}
+ #playerOverviewPage .pd-compare-total{min-height:130px}
+ #playerOverviewPage .pd-compare-total strong{font-size:43px}
 }
 </style>
 </body></html>
