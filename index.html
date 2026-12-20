@@ -9587,6 +9587,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
    const waitStarted=Date.now();
    while(loading&&Date.now()-waitStarted<20000)await new Promise(resolve=>setTimeout(resolve,100));
   }
+  if(loading)return false;
   if(!clientReady())return false;
   loading=true;
   try{
