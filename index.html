@@ -1557,7 +1557,15 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 .pc-trajectory-icon{display:grid;place-items:center;flex:0 0 62px;height:62px;border-radius:13px;background:#078c36;color:white;font-size:28px}.pc-trajectory-card.is-stage .pc-trajectory-icon{background:#d51f35}
 .pc-trajectory-copy{display:grid;gap:4px;min-width:0}.pc-trajectory-tag{justify-self:start;padding:4px 12px;border-radius:30px;background:#078c36;color:white;font-size:11px;font-weight:900}.is-stage .pc-trajectory-tag{background:#d51f35}
 .pc-trajectory-copy strong{font-size:16px}.pc-trajectory-copy p{margin:0;color:#34465f;font-size:13px;line-height:1.45}
-@media(max-width:600px){.pc-trajectory-head{align-items:flex-start;flex-direction:column}.pc-trajectory-head button{width:100%;max-width:none;justify-content:space-between}.pc-trajectory-card{padding:12px;gap:10px}.pc-trajectory-icon{flex-basis:52px;height:52px}}
+.pc-trajectory-card.is-empty{display:grid;grid-template-columns:1fr;gap:20px;padding:24px 26px;border:1px solid #dce8df;border-left:9px solid #159447;border-radius:26px;background:#edf7ef}
+.pc-trajectory-card.is-empty .pc-trajectory-copy{gap:10px;padding-left:4px}
+.pc-trajectory-card.is-empty .pc-trajectory-copy strong{font-size:clamp(20px,2.4vw,27px);color:#17365d}
+.pc-trajectory-card.is-empty .pc-trajectory-copy p{font-size:clamp(15px,1.8vw,19px);line-height:1.55;color:#5b7165}
+.pc-trajectory-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pc-trajectory-steps span{display:grid;place-items:center;min-height:54px;padding:9px 6px;border-radius:18px;background:#e7edf5;color:#687b95;font-size:clamp(13px,1.5vw,17px);font-weight:800;text-align:center}
+.pc-trajectory-steps span.is-done{background:#e2f3e8;color:#217b49}
+.pc-trajectory-steps span.is-current{background:#fff0d9;color:#a76508}
+@media(max-width:600px){.pc-trajectory-head{align-items:flex-start;flex-direction:column}.pc-trajectory-head button{width:100%;max-width:none;justify-content:space-between}.pc-trajectory-card{padding:12px;gap:10px}.pc-trajectory-icon{flex-basis:52px;height:52px}.pc-trajectory-card.is-empty{padding:18px 16px;gap:15px}.pc-trajectory-steps{gap:6px}.pc-trajectory-steps span{min-height:46px;padding:7px 3px;border-radius:13px;font-size:12px}}
 </style>
 <style id="parkyscout-history-before-pscard">
 #playerHistory.history-before-pscard{display:block!important;margin:18px 0 22px!important;width:100%;max-width:100%;box-sizing:border-box}
@@ -5292,7 +5300,7 @@ const empty=document.getElementById('playerDetailEmpty');
     // Alleen spelers die expliciet JA hebben gekregen, zien een melding als het traject nog niet is aangemaakt.
     // NEE of geen stagebesluit: geen Trajectstatus-tegel.
     if(!cards.length&&selectedForStage){
-     cards.push('<article class="pc-trajectory-card is-empty"><span class="pc-trajectory-icon">ℹ️</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">STAGE & ONTWIKKELING</span><strong>Stage nog niet toegewezen</strong><p>Deze speler is geselecteerd voor een stage, maar er is nog geen stage- of ontwikkelingstraject opgeslagen.</p></div></article>');
+     cards.push('<article class="pc-trajectory-card is-empty"><div class="pc-trajectory-copy"><strong>Stage nog niet toegewezen</strong><p>Deze speler is geselecteerd, maar er is nog geen stage- of ontwikkelingstraject opgeslagen.</p></div><div class="pc-trajectory-steps" aria-label="Trajectvoortgang"><span class="is-done">Selectie</span><span class="is-done">Beoordeling</span><span class="is-current">Stage</span><span>Evaluatie</span></div></article>');
     }
     items.innerHTML=cards.join('');
     box.hidden=cards.length===0;
