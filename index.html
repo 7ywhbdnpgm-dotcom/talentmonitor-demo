@@ -7488,7 +7488,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   // Eén regel per speler/team/type/datum. De scoutnaam is geen unieke sleutel:
   // een lokale kopie en de centrale registratie kunnen daarin verschillen.
   const realIds=window.parkyscoutCentralPlayerAssessmentIds||new Set();
-   const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
+   const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ').replace(/[–—]/g,'-');
    const key=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate].map(norm).join('|');
    const centralRows=all.filter(row=>realIds.has(String(row.dataset.databaseId||'')));
    const centralKeys=new Set(centralRows.map(key));
@@ -7782,7 +7782,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   closeParkyscoutOverview(false);
   const allSourceRows=[...(sourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result'));
    const realIds=window.parkyscoutCentralPlayerAssessmentIds||new Set();
-   const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
+   const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ').replace(/[–—]/g,'-');
    const key=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate].map(norm).join('|');
    const centralRows=allSourceRows.filter(row=>realIds.has(String(row.dataset.databaseId||'')));
    const centralKeys=new Set(centralRows.map(key));
