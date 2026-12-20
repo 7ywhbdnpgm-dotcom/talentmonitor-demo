@@ -5564,8 +5564,9 @@ function showDetail(row){
    if(selection){if(nextStepsPosition)nextStepsPosition.before(selection);else overview.append(selection);}
    // In de blauwe Talentmonitor hoort het complete bestaande beoordelingsblok direct in het ontwikkelingsdossier.
    if(document.body.dataset.activePage==='development'&&dev){
-    const scoreMount=document.getElementById('devScoreMount');
-    if(scoreMount&&overview.parentElement!==scoreMount)scoreMount.appendChild(overview);
+    const dossierRoot=document.getElementById('developmentDossier');
+    const dossierAnchor=dossierRoot?.querySelector('.dev-primary-grid');
+    if(dossierRoot&&overview.parentElement!==dossierRoot){if(dossierAnchor)dossierRoot.insertBefore(overview,dossierAnchor);else dossierRoot.appendChild(overview);}
     // De oorspronkelijke stagebeslissing blijft in het gedeelde Totaaloverzicht staan.
     // Geen tweede kopie tonen in het Talentontwikkeldossier.
     dev.hidden=false;dev.style.setProperty('display','block','important');
@@ -13928,6 +13929,209 @@ body[data-active-page="development"] #developmentDossier .dev-plan-points-group{
  schedule();
  document.addEventListener('click',event=>{if(event.target.closest('#rows tr[data-name]'))schedule();},true);
  window.addEventListener('parkyscout:development-player-selected',schedule);
+ const observer=new MutationObserver(schedule);
+ observer.observe(dossier,{childList:true,subtree:true,attributes:true,attributeFilter:['data-player-id','data-season']});
+ observer.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
+})();
+</script>
+
+<style id="parkyscout-final-dossier-width-fix-20261220">
+/* Definitieve correctie: het totaaloverzicht hoort rechtstreeks in de volle dossierbreedte,
+   nooit in de halve kolom devScoreMount van het verborgen score/radar-raster. */
+body[data-active-page="development"] #developmentDossier{
+ display:block!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+body[data-active-page="development"] #developmentDossier>.dev-dossier-head,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview,
+body[data-active-page="development"] #developmentDossier>.dev-primary-grid,
+body[data-active-page="development"] #developmentDossier>.dev-key-highlights,
+body[data-active-page="development"] #developmentDossier>.dev-section,
+body[data-active-page="development"] #developmentDossier>#devAccordionList,
+body[data-active-page="development"] #developmentDossier>.dev-inclusion-control,
+body[data-active-page="development"] #developmentDossier>.dev-pscard-mount,
+body[data-active-page="development"] #developmentDossier>.dev-dossier-footer{
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px!important;
+ align-items:stretch!important;
+ justify-items:stretch!important;
+ margin:14px 0 18px!important;
+ padding:0!important;
+ overflow:visible!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>*{
+ min-width:0!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-header,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-meta,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-scores,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-summary,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-info,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-aggregate,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>#talentMonitorSelection,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>#stageDecisionControl,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>#stageDecisionControlTalent,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>#pcFurtherAssessmentInfo,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.pc-head-advice,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.pc-report,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-report{
+ grid-column:1/-1!important;
+ width:100%!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>details.ao-scout-assessment,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.pc-next,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>#pcNextTile,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-scout-form-section{
+ grid-column:auto!important;
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:space-between!important;
+ align-items:stretch!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ min-height:148px!important;
+ height:auto!important;
+ margin:0!important;
+ padding:14px!important;
+ box-sizing:border-box!important;
+ border-radius:15px!important;
+ overflow:visible!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>details.ao-scout-assessment{
+ display:block!important;
+ background:#f4f7fc!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>details.ao-scout-assessment>summary{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:flex-start!important;
+ justify-content:space-between!important;
+ gap:8px!important;
+ min-height:0!important;
+ padding:0!important;
+ background:transparent!important;
+ border:0!important;
+ overflow-wrap:anywhere!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.pc-next,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>#pcNextTile{
+ grid-column:auto!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.pc-next h4,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-scout-form-section h4{
+ font-size:clamp(13px,1.5vw,16px)!important;
+ line-height:1.3!important;
+ overflow-wrap:anywhere!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.pc-next p,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-scout-form-section p{
+ font-size:12px!important;
+ line-height:1.4!important;
+ overflow-wrap:anywhere!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>#pcFurtherAssessmentInfo{
+ grid-column:1/-1!important;
+ width:100%!important;
+ min-width:0!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>#pcFurtherAssessmentInfo>#pcOverviewFive,
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>#pcFurtherAssessmentInfo>.pc-overview-five{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ width:100%!important;
+ min-width:0!important;
+ gap:12px!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>#pcFurtherAssessmentInfo .pc-info{
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ height:auto!important;
+ min-height:132px!important;
+ max-height:none!important;
+ box-sizing:border-box!important;
+ overflow-wrap:anywhere!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-info{
+ grid-column:1/-1!important;
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ width:100%!important;
+}
+body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-info>*{
+ min-width:0!important;
+ max-width:100%!important;
+}
+body[data-active-page="development"] #developmentDossier .dev-primary-grid{display:none!important}
+body[data-active-page="development"] #developmentDossier #devScoreMount{width:100%!important;max-width:100%!important}
+@media(max-width:650px){
+ body[data-active-page="development"] #developmentDossier{padding:12px!important}
+ body[data-active-page="development"] #developmentDossier>#assessmentOverview{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:9px!important;
+  width:100%!important;
+ }
+ body[data-active-page="development"] #developmentDossier>#assessmentOverview>details.ao-scout-assessment,
+ body[data-active-page="development"] #developmentDossier>#assessmentOverview>.pc-next,
+ body[data-active-page="development"] #developmentDossier>#assessmentOverview>#pcNextTile,
+ body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-scout-form-section{
+  min-height:138px!important;padding:11px!important;
+ }
+ body[data-active-page="development"] #developmentDossier>#assessmentOverview>#pcFurtherAssessmentInfo>#pcOverviewFive,
+ body[data-active-page="development"] #developmentDossier>#assessmentOverview>#pcFurtherAssessmentInfo>.pc-overview-five,
+ body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-info{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:9px!important;
+ }
+}
+@media(max-width:380px){
+ body[data-active-page="development"] #developmentDossier>#assessmentOverview{grid-template-columns:1fr!important}
+ body[data-active-page="development"] #developmentDossier>#assessmentOverview>#pcFurtherAssessmentInfo>#pcOverviewFive,
+ body[data-active-page="development"] #developmentDossier>#assessmentOverview>#pcFurtherAssessmentInfo>.pc-overview-five,
+ body[data-active-page="development"] #developmentDossier>#assessmentOverview>.ao-info{grid-template-columns:1fr!important}
+}
+</style>
+<script id="parkyscout-final-dossier-placement-guard-20261220">
+(function(){
+ const dossier=document.getElementById('developmentDossier');
+ if(!dossier)return;
+ let queued=false;
+ function repair(){
+  queued=false;
+  if(document.body.dataset.activePage!=='development')return;
+  const overview=document.getElementById('assessmentOverview');
+  if(!overview)return;
+  const anchor=dossier.querySelector('.dev-primary-grid');
+  if(overview.parentElement!==dossier){
+   if(anchor)dossier.insertBefore(overview,anchor);
+   else dossier.appendChild(overview);
+  }
+  overview.style.setProperty('width','100%','important');
+  overview.style.setProperty('max-width','100%','important');
+  overview.style.setProperty('min-width','0','important');
+  overview.style.setProperty('box-sizing','border-box','important');
+ }
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>requestAnimationFrame(repair));}
+ schedule();
+ window.addEventListener('parkyscout:development-player-selected',schedule);
+ document.addEventListener('click',e=>{if(e.target.closest('#rows tr[data-name]'))schedule();},true);
  const observer=new MutationObserver(schedule);
  observer.observe(dossier,{childList:true,subtree:true,attributes:true,attributeFilter:['data-player-id','data-season']});
  observer.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
