@@ -7577,7 +7577,16 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      const body=document.createElement('strong');body.id='ntDossierScoutNotesText';body.style.cssText='font-size:clamp(14px,2vw,19px);line-height:1.4;font-weight:750;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere';
      copy.append(title,body);dossierNotes.append(copy);copiedOverview.appendChild(dossierNotes);
     }
-    const dossierNotesText=dossierNotes.querySelector('#ntDossierScoutNotesText');
+    if(!window.__parkyscoutReportSaveCapture){
+      window.__parkyscoutReportSaveCapture=true;
+      window.addEventListener('click',event=>{
+       const saveButton=event.target?.closest?.('#ntDossierScoutReportSave');
+       if(!saveButton||!saveButton.isConnected||typeof saveButton.__saveReport!=='function')return;
+       event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+       saveButton.__saveReport();
+      },true);
+     }
+     const dossierNotesText=dossierNotes.querySelector('#ntDossierScoutNotesText');
     if(dossierNotesText)dossierNotesText.textContent='Klik op de tegel om het verslag te lezen';
     const openReport=()=>{
      const existing=document.getElementById('ntScoutReportViewer');if(existing)existing.remove();
@@ -7594,25 +7603,26 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      close.addEventListener('click',()=>overlay.remove());actions.appendChild(close);
      if(canEdit){
       const save=document.createElement('button');save.type='button';save.textContent='Verslag opslaan';save.style.cssText='padding:11px 18px;border:0;border-radius:10px;background:#08744b;color:#fff;font-weight:800;font-size:14px';
-      save.addEventListener('click',async()=>{
+      save.id='ntDossierScoutReportSave';
+      save.__saveReport=async()=>{
+       status.textContent='Opslaan gestart…';
        const databaseId=String(row?.dataset?.databaseId||'').trim();
        const client=window.parkyscoutSupabase;
        if(!databaseId){status.textContent='Opslaan niet mogelijk: deze beoordeling heeft geen database-ID.';return;}
        if(!client||document.body.dataset.authenticated!=='true'){status.textContent='Geen actieve databaseverbinding. Log opnieuw in.';return;}
        save.disabled=true;save.textContent='Opslaan…';status.textContent='Verslag wordt opgeslagen…';
        try{
-        const result=await client.from('assessments').update({notes:area.value}).eq('id',databaseId).select('id,notes').single();
-        if(result.error)throw result.error;
-        if(!result.data?.id)throw new Error('De database heeft geen bijgewerkt record teruggegeven. Controleer de rechten en de koppeling.');
+        const {data,error}=await client.from('assessments').update({notes:area.value}).eq('id',databaseId).select('id,notes').single();
+        if(error)throw error;
+        if(!data?.id)throw new Error('Geen bijgewerkt beoordelingsrecord ontvangen. Controleer de databasekoppeling en rechten.');
         row.dataset.notes=area.value;selectedOriginal.dataset.notes=area.value;
         document.querySelectorAll('#rows tr[data-database-id]').forEach(item=>{if(String(item.dataset.databaseId)===databaseId)item.dataset.notes=area.value;});
         setText('pcReport',area.value.trim(),'Geen opmerkingen ingevuld');setText('pcReportTileText',area.value.trim(),'Geen opmerkingen ingevuld');
         if(dossierNotesText)dossierNotesText.textContent='Klik op de tegel om het verslag te lezen';
         const authStatus=document.getElementById('parkyscoutAuthMessage');if(authStatus)authStatus.textContent='Het verslag is centraal opgeslagen.';
-        status.textContent='Verslag succesvol opgeslagen.';
-        overlay.remove();
+        status.textContent='Verslag succesvol opgeslagen.';overlay.remove();
        }catch(error){console.error('Verslag opslaan mislukt:',error);status.textContent='Opslaan mislukt: '+(error.message||'controleer de databaseverbinding en rechten.');save.disabled=false;save.textContent='Opnieuw proberen';}
-      });
+      };
       actions.insertBefore(save,close);
      }
      overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});
