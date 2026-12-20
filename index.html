@@ -3352,40 +3352,40 @@ function renderCompactPlayerInfo(p){
 </section>
 <section id="newTotalOverviewPage" class="new-total-overview-page" hidden style="display:none" aria-label="Totaaloverzicht Nieuw">
  <style>
- #newTotalOverviewPage{padding:18px 0 34px;color:#102d52}
- #newTotalOverviewPage .nt-oldstyle-header{display:flex;align-items:center;gap:14px;padding:18px 22px;background:linear-gradient(110deg,#082b59,#174d83);border-bottom:6px solid #c9233a;color:#fff}
+ #newTotalOverviewPage{position:fixed;inset:0;z-index:100510;display:flex;flex-direction:column;min-height:0;height:100dvh;padding:0;color:#102d52;background:#f3f6fb;overflow:hidden;box-sizing:border-box}
+ #newTotalOverviewPage *{box-sizing:border-box}
+ #newTotalOverviewPage .nt-oldstyle-header{display:flex;align-items:center;gap:14px;padding:14px 18px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #d21f39;color:#fff;flex:0 0 auto}
  #newTotalOverviewPage .nt-oldstyle-header img{width:64px;height:64px;object-fit:contain;border-radius:8px}
  #newTotalOverviewPage .nt-oldstyle-header h2{margin:0;font-size:clamp(20px,4vw,30px)}
  #newTotalOverviewPage .nt-oldstyle-header p{margin:5px 0 0;color:#d9e7f7;font-size:15px}
  #newTotalOverviewPage .nt-back{margin-left:auto;flex:0 0 auto;border:1px solid #cbd9e9;border-radius:11px;padding:10px 15px;background:#fff;color:#123d70;font-weight:800}
- #newTotalOverviewPage .nt-oldstyle-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:18px 6px 14px;align-items:center}
- #newTotalOverviewPage .nt-oldstyle-tools>span{grid-column:1/-1;color:#203e63;font-size:18px;font-weight:800}
+ #newTotalOverviewPage .nt-oldstyle-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px 16px;background:#fff;border-bottom:1px solid #dce5f0;flex:0 0 auto;align-items:center}
+ #newTotalOverviewPage .nt-oldstyle-tools>span{grid-column:1/-1;color:#17375f;font-size:14px;font-weight:850;white-space:nowrap}
  #newTotalOverviewPage .nt-oldstyle-tools input,#newTotalOverviewPage .nt-oldstyle-tools select{box-sizing:border-box;width:100%;min-width:0;min-height:54px;padding:12px 14px;border:2px solid #d0dbe9;border-radius:14px;background:#f8fafc;color:#10294d;font-size:16px;font-weight:700}
  #newTotalOverviewPage .nt-oldstyle-tools input{font-weight:500}
- #newTotalOverviewPage .nt-table-wrap{overflow:auto;max-height:calc(100dvh - 340px);min-height:240px;padding:10px 4px 18px;background:#fff}
+ #newTotalOverviewPage .nt-table-wrap{display:block;flex:1 1 auto;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px;background:#f3f6fb}
  #newTotalOverviewPage .parkyscout-overview-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #dce5f0;border-radius:12px}
  #newTotalOverviewPage .parkyscout-overview-table th{position:sticky;top:0;z-index:2;padding:16px 13px;background:#103d72;color:#fff;text-align:left;font-size:14px;font-weight:900;white-space:nowrap;border-bottom:4px solid #d21f39}
  #newTotalOverviewPage .parkyscout-overview-table td{padding:14px 13px;border-bottom:1px solid #e2e9f2;color:#182b45;font-size:15px;vertical-align:middle;white-space:nowrap}
  #newTotalOverviewPage .parkyscout-overview-table tbody tr{cursor:default}
  #newTotalOverviewPage .parkyscout-overview-table .name{color:#1456a0;font-weight:850}
  #newTotalOverviewPage .nt-empty{padding:26px;text-align:center;color:#657891}
- #newTotalOverviewPage .nt-select-footer{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce5f0;box-shadow:0 -5px 18px rgba(16,43,82,.12)}
+ #newTotalOverviewPage .nt-select-footer{position:relative;bottom:auto;z-index:5;display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;gap:9px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce5f0;box-shadow:0 -5px 18px rgba(16,43,82,.12)}
  #newTotalOverviewPage .nt-select-label{min-height:20px;text-align:center;color:#536780;font-size:14px;font-weight:750}
  #newTotalOverviewPage .nt-open-dossier{width:100%;min-height:58px;padding:13px 18px;border:0;border-radius:15px;background:#c9233a;color:#fff;font-size:19px;font-weight:900;cursor:pointer}
  #newTotalOverviewPage .nt-open-dossier:disabled{opacity:.42;cursor:not-allowed}
  #newTotalOverviewPage .parkyscout-overview-table tbody tr.nt-selected{background:#dcecff;outline:2px solid #2872bd;outline-offset:-2px}
 
  @media(max-width:650px){
-  #newTotalOverviewPage{padding:12px 0 26px}
-  #newTotalOverviewPage .nt-oldstyle-header{gap:10px;padding:14px 12px}
-  #newTotalOverviewPage .nt-oldstyle-header img{width:54px;height:54px}
-  #newTotalOverviewPage .nt-oldstyle-header h2{font-size:20px}
-  #newTotalOverviewPage .nt-oldstyle-header p{font-size:12px}
-  #newTotalOverviewPage .nt-back{padding:9px 10px;font-size:12px}
-  #newTotalOverviewPage .nt-oldstyle-tools{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px;padding:12px 2px}
-  #newTotalOverviewPage .nt-oldstyle-tools>span{grid-column:1/-1;font-size:15px}
-  #newTotalOverviewPage .nt-oldstyle-tools input,#newTotalOverviewPage .nt-oldstyle-tools select{min-height:48px;padding:10px 8px;font-size:12px}
-  #newTotalOverviewPage .nt-table-wrap{max-height:calc(100dvh - 320px);min-height:220px;overflow:auto;padding:8px 2px 14px}
+  #newTotalOverviewPage .nt-oldstyle-header{gap:9px;padding:10px 11px}
+  #newTotalOverviewPage .nt-oldstyle-header img{width:64px;height:64px}
+  #newTotalOverviewPage .nt-oldstyle-header h2{font-size:17px}
+  #newTotalOverviewPage .nt-oldstyle-header p{font-size:13px}
+  #newTotalOverviewPage .nt-back{display:none!important}
+  #newTotalOverviewPage .nt-oldstyle-tools{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px;padding:9px 10px}
+  #newTotalOverviewPage .nt-oldstyle-tools>span{grid-column:1/-1;font-size:12px}
+  #newTotalOverviewPage .nt-oldstyle-tools input,#newTotalOverviewPage .nt-oldstyle-tools select{min-height:44px;padding:10px 8px;font-size:12px}
+  #newTotalOverviewPage .nt-table-wrap{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;padding:8px;background:#f3f6fb}
   #newTotalOverviewPage .parkyscout-overview-table th{padding:13px 10px;font-size:13px}
   #newTotalOverviewPage .parkyscout-overview-table td{padding:13px 10px;font-size:14px}
   body[data-active-page="newoverview"] #backToHomeButton,
