@@ -2586,6 +2586,41 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  .player-detail-host #playerCard .pc-trajectory-status{padding:12px!important}
 }
 </style>
+<style id="player-dashboard-correct-dom-target">
+/* De zichtbare #playerCard staat als sibling NA .player-detail-host, dus bewust niet daaronder scopen. */
+#playerCard:not([hidden]){margin:10px 0 16px!important;background:#f4f7fb!important;border:1px solid #d8e2ef!important;border-radius:18px!important;overflow:hidden!important;box-shadow:0 10px 28px rgba(8,38,83,.09)!important}
+#playerCard:not([hidden]) .pc-top{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;padding:14px!important;background:#f4f7fb!important;border:0!important}
+#playerCard:not([hidden]) .pc-block{min-width:0!important;border:1px solid #d8e2ef!important;border-bottom:4px solid #d51f3b!important;border-radius:15px!important;background:linear-gradient(145deg,#082653,#17477d)!important;padding:14px!important;box-shadow:0 4px 14px rgba(8,38,83,.08)!important}
+#playerCard:not([hidden]) .pc-block .pc-kicker{color:#d8e7f8!important;font-size:10px!important;letter-spacing:1px!important}
+#playerCard:not([hidden]) .pc-block .pc-name{font-size:clamp(20px,5vw,27px)!important;color:#fff!important;margin:8px 0 10px!important}
+#playerCard:not([hidden]) .pc-block .pc-meta span{color:#dce7f5!important}
+#playerCard:not([hidden]) .pc-block .pc-meta b{color:#fff!important}
+#playerCard:not([hidden]) .pc-radar-block{background:#fff!important;color:#082653!important;border:1px solid #d8e2ef!important;border-bottom:4px solid #d51f3b!important}
+#playerCard:not([hidden]) .pc-radar-block .pc-kicker{color:#082653!important}
+#playerCard:not([hidden]) .pc-radar-block .radar-labels{fill:#082653!important}
+#playerCard:not([hidden]) .pc-radar-block .radar-shape{fill:#c9233a22!important;stroke:#c9233a!important}
+#playerCard:not([hidden]) .pc-radar-block .radar-dots circle{fill:#c9233a!important}
+#playerCard:not([hidden]) .pc-shield-column{background:linear-gradient(145deg,#082653,#17477d)!important}
+#playerCard:not([hidden]) .pc-trajectory-status{grid-column:1/-1!important;margin:0!important;padding:14px!important;border:1px solid #d8e2ef!important;border-left:6px solid #159447!important;border-radius:15px!important;background:#fff!important;box-shadow:0 4px 14px rgba(8,38,83,.05)!important}
+#playerCard:not([hidden]) .pc-trajectory-head{padding:2px 2px 12px!important}
+#playerCard:not([hidden]) .pc-trajectory-head h3{color:#082653!important;font-size:21px!important}
+#playerCard:not([hidden]) .pc-trajectory-head p{color:#63748b!important}
+#playerCard:not([hidden]) .pc-trajectory-card{border-radius:13px!important}
+#playerCard:not([hidden]) .pc-bottom{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:14px!important;background:#f4f7fb!important}
+#playerCard:not([hidden]) .pc-info{min-width:0!important;border:1px solid #d8e2ef!important;border-left:5px solid #ee9414!important;border-radius:13px!important;background:#fff!important;padding:12px!important;box-shadow:0 3px 12px rgba(8,38,83,.045)!important}
+#playerCard:not([hidden]) .pc-info h4{color:#082653!important;font-size:12px!important}
+#playerCard:not([hidden]) .pc-info p{color:#31445f!important}
+#playerCard:not([hidden]) .pc-info.pc-head-advice{grid-column:1/-1!important;border:1px solid #d8e2ef!important;border-left:5px solid #d51f3b!important;background:#fff!important}
+#playerCard:not([hidden]) .pc-info.pc-report{grid-column:1/-1!important;background:#fff!important}
+.player-detail-host:has(+ #playerCard:not([hidden]))>.panelhead .selected-identity{display:none!important}
+@media(max-width:650px){
+ #playerCard:not([hidden]) .pc-top{grid-template-columns:minmax(0,1fr)!important;padding:10px!important;gap:9px!important}
+ #playerCard:not([hidden]) .pc-bottom{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:10px!important;gap:8px!important}
+ #playerCard:not([hidden]) .pc-info{padding:10px!important}
+ #playerCard:not([hidden]) .pc-info h4{font-size:11px!important}
+ #playerCard:not([hidden]) .pc-trajectory-status{padding:12px!important}
+}
+</style>
 </head>
 <body>
 
