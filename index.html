@@ -2691,6 +2691,60 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  #playerOverviewPage .pd-inclusion-actions button{min-height:48px;padding:8px 5px;font-size:12px}
 }
 </style>
+<style id="pd-scout-info-reference-layout">
+#playerOverviewPage .pd-scout-info{margin:0 0 14px;border:1px solid #d5dfed;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 8px 25px rgba(8,38,83,.09);color:#10294d}
+#playerOverviewPage .pd-scout-info>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:15px 18px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #c9233a;color:#fff;cursor:pointer}
+#playerOverviewPage .pd-scout-info>summary::-webkit-details-marker{display:none}
+#playerOverviewPage .pd-scout-info-icon{font-size:30px;color:#fff}
+#playerOverviewPage .pd-scout-info-heading{display:flex;flex-direction:column;flex:1;min-width:0}
+#playerOverviewPage .pd-scout-info-heading strong{font-size:clamp(18px,3vw,26px);font-weight:950;line-height:1.1}
+#playerOverviewPage .pd-scout-info-heading small{font-size:14px;color:#dce8f8;margin-top:3px}
+#playerOverviewPage .pd-scout-info-filled{white-space:nowrap;padding:9px 14px;border-radius:30px;background:#e4f4e8;color:#176b35;font-size:13px;font-weight:900}
+#playerOverviewPage .pd-scout-info-chevron{font-size:28px;line-height:1;color:#fff;margin-left:4px;transition:transform .15s}
+#playerOverviewPage .pd-scout-info:not([open]) .pd-scout-info-chevron{transform:rotate(180deg)}
+#playerOverviewPage .pd-scout-info-body{padding:14px 16px 16px;background:#fff}
+#playerOverviewPage .pd-scout-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#playerOverviewPage .pd-scout-info-left{display:grid;grid-template-rows:1fr 1fr;gap:12px;min-width:0}
+#playerOverviewPage .pd-scout-info-card{position:relative;min-width:0;padding:16px 16px 16px 20px;border:1px solid #cbd8e9;border-radius:17px;background:linear-gradient(145deg,#f5f8fd,#eaf0fa);overflow:hidden}
+#playerOverviewPage .pd-scout-info-card:before{content:'';position:absolute;left:9px;top:14px;bottom:14px;width:6px;border-radius:5px;background:#c9233a}
+#playerOverviewPage .pd-scout-info-card h4{margin:0 0 12px 12px;color:#10294d;font-size:clamp(14px,2vw,19px);font-weight:950}
+#playerOverviewPage .pd-scout-info-card>strong{display:block;margin-left:12px;color:#10294d;font-size:clamp(17px,2.4vw,25px);line-height:1.25;font-weight:900;overflow-wrap:anywhere}
+#playerOverviewPage .pd-scout-info-card p{margin:4px 0 0 12px;color:#17395f;font-size:clamp(14px,2vw,19px)}
+#playerOverviewPage .pd-scout-weapons ul{list-style:none;margin:0;padding:0 0 0 12px;display:grid;gap:6px}
+#playerOverviewPage .pd-scout-weapons li{position:relative;padding:6px 10px 6px 36px;border-radius:10px;background:#dfe8f5;color:#10294d;font-size:clamp(13px,1.8vw,18px);font-weight:800;line-height:1.25}
+#playerOverviewPage .pd-scout-weapons li:before{content:'✓';position:absolute;left:11px;top:4px;color:#14558f;font-size:20px;font-weight:950}
+#playerOverviewPage .pd-scout-bio{grid-column:1/-1;min-height:100px}
+#playerOverviewPage .pd-scout-notes{width:100%;display:flex;flex-direction:row;align-items:center;gap:15px;margin:12px 0 0;padding:15px 18px;border:0;border-bottom:5px solid #d51f36;border-radius:16px;background:linear-gradient(110deg,#123b70,#0b2d5c);color:#fff;text-align:left;cursor:pointer}
+#playerOverviewPage .pd-scout-notes:before{content:'▤';font-size:36px;color:#fff}
+#playerOverviewPage .pd-scout-notes span{display:block;font-size:clamp(14px,2vw,19px);font-weight:950;letter-spacing:.02em}
+#playerOverviewPage .pd-scout-notes strong{display:block;font-size:clamp(14px,2vw,19px);font-weight:750;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+#playerOverviewPage .pd-scout-notes small{margin-left:auto;white-space:nowrap;color:#dce8f6;font-size:12px}
+#playerOverviewPage .pd-scout-notes small b{font-size:28px;color:#fff;vertical-align:middle}
+@media(max-width:600px){
+ #playerOverviewPage .pd-scout-info>summary{padding:12px 13px;gap:8px}
+ #playerOverviewPage .pd-scout-info-icon{font-size:24px}
+ #playerOverviewPage .pd-scout-info-heading strong{font-size:17px}
+ #playerOverviewPage .pd-scout-info-heading small{font-size:12px}
+ #playerOverviewPage .pd-scout-info-filled{padding:7px 9px;font-size:11px}
+ #playerOverviewPage .pd-scout-info-body{padding:10px}
+ #playerOverviewPage .pd-scout-info-grid{gap:8px}
+ #playerOverviewPage .pd-scout-info-left{gap:8px}
+ #playerOverviewPage .pd-scout-info-card{padding:12px 9px 12px 13px;border-radius:13px}
+ #playerOverviewPage .pd-scout-info-card:before{left:6px;top:10px;bottom:10px;width:4px}
+ #playerOverviewPage .pd-scout-info-card h4{margin:0 0 8px 7px;font-size:12px}
+ #playerOverviewPage .pd-scout-info-card>strong{margin-left:7px;font-size:16px}
+ #playerOverviewPage .pd-scout-info-card p{margin-left:7px;font-size:13px}
+ #playerOverviewPage .pd-scout-weapons ul{padding-left:6px;gap:5px}
+ #playerOverviewPage .pd-scout-weapons li{padding:6px 6px 6px 24px;font-size:12px}
+ #playerOverviewPage .pd-scout-weapons li:before{left:6px;font-size:16px}
+ #playerOverviewPage .pd-scout-bio{min-height:78px}
+ #playerOverviewPage .pd-scout-notes{gap:9px;padding:12px 11px;margin-top:9px}
+ #playerOverviewPage .pd-scout-notes:before{font-size:27px}
+ #playerOverviewPage .pd-scout-notes span{font-size:12px}
+ #playerOverviewPage .pd-scout-notes strong{font-size:13px}
+ #playerOverviewPage .pd-scout-notes small{font-size:10px}
+}
+</style>
 </head>
 <body>
 
@@ -3096,16 +3150,23 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   </div>
  </section>
  
- <details class="pd-compact-info" id="pdCompactInfo">
-  <summary><span>SCOUTINFORMATIE</span><small>Bekijk details</small></summary>
-  <div class="pd-compact-info-grid">
-   <div class="pd-compact-info-item"><span>★ Talentstatus advies scout</span><strong id="pdInfoTalent">—</strong></div>
-   <div class="pd-compact-info-item"><span>⚡ Wapens</span><strong id="pdInfoWeapons">—</strong></div>
-   <div class="pd-compact-info-item"><span>◎ Volgen</span><strong id="pdInfoFollow">—</strong></div>
-   <div class="pd-compact-info-item"><span>Biologische ontwikkeling</span><strong id="pdInfoBio">—</strong></div>
+ <details class="pd-scout-info" id="pdCompactInfo" open>
+  <summary class="pd-scout-info-header">
+   <span class="pd-scout-info-icon">♧</span><span class="pd-scout-info-heading"><strong>SCOUTINFORMATIE</strong><small>Beoordeling scout</small></span>
+   <span class="pd-scout-info-filled">✓ Ingevuld</span><span class="pd-scout-info-chevron">⌃</span>
+  </summary>
+  <div class="pd-scout-info-body">
+   <div class="pd-scout-info-grid">
+    <div class="pd-scout-info-left">
+     <article class="pd-scout-info-card pd-scout-talent"><h4>★ TALENTSTATUS</h4><strong id="pdInfoTalent">—</strong><p id="pdInfoTalentDetail">Speler met potentie</p></article>
+     <article class="pd-scout-info-card pd-scout-advice"><h4>▤ ADVIES SCOUT</h4><strong id="pdInfoAdvice">—</strong></article>
+    </div>
+    <article class="pd-scout-info-card pd-scout-weapons"><h4>ϟ WAPENS</h4><ul id="pdInfoWeaponsList"><li>Niet ingevuld</li></ul></article>
+    <article class="pd-scout-info-card pd-scout-bio"><h4>♧ BIOLOGISCHE ONTWIKKELING</h4><strong id="pdInfoBio">—</strong></article>
+   </div>
+   <button type="button" class="pd-scout-notes" id="pdScoutNotes"><span>▤ OPMERKINGEN / VERSLAG</span><strong id="pdInfoNotes">—</strong><small>Bekijk verslag <b>›</b></small></button>
   </div>
  </details>
- <div class="pd-scout-notes" id="pdScoutNotes"><span>▤ OPMERKINGEN / VERSLAG</span><strong id="pdInfoNotes">—</strong><small>Bekijk verslag</small></div>
  <div class="pd-section-title pd-dossier-title"><h3>Dossieronderdelen</h3><span class="pd-section-hint">Kies een onderdeel</span></div>
  <div class="pd-tiles">
   <button class="pd-tile" data-detail="scout"><span class="ico">◉</span><strong>Scores & beoordeling</strong><small>Scores en gemiddelden</small></button>
@@ -3293,10 +3354,21 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   return total;
  }
 function renderCompactPlayerInfo(p){
-  // Exacte bestaande koppelingen behouden; alleen de aparte kaart Advies scout vervalt.
+  // De bestaande dataset blijft leidend; alleen de presentatie volgt nu de goedgekeurde scoutkaart.
   const display=value=>Array.isArray(value)?value.filter(Boolean).join(' · '):String(value??'').trim();
-  const values={pdInfoTalent:p.talentStatus||p.status,pdInfoWeapons:p.weapons,pdInfoFollow:p.follow,pdInfoBio:p.bio,pdInfoNotes:p.notes};
-  Object.entries(values).forEach(([id,value])=>{const el=$(id);if(!el)return;const clean=display(value);el.textContent=clean&&clean!=='undefined'&&clean!=='null'?clean:'Niet ingevuld';});
+  const clean=value=>{const v=display(value);return v&&v!=='undefined'&&v!=='null'?v:'Niet ingevuld';};
+  const talent=clean(p.talentStatus||p.status),advice=clean(p.advice||p.talentStatus||p.status);
+  const values={pdInfoTalent:talent,pdInfoAdvice:advice,pdInfoBio:p.bio,pdInfoNotes:p.notes};
+  Object.entries(values).forEach(([id,value])=>{const el=$(id);if(el)el.textContent=value;});
+  const weapons=$('pdInfoWeaponsList');
+  if(weapons){
+   const items=(Array.isArray(p.weapons)?p.weapons:String(p.weapons||'').split(/[;,\\n|·]+/)).map(v=>String(v).trim()).filter(Boolean);
+   weapons.replaceChildren();
+   (items.length?items:['Niet ingevuld']).forEach(item=>{const li=document.createElement('li');li.textContent=item;weapons.append(li);});
+  }
+  const filled=[p.talentStatus,p.advice,p.weapons,p.bio,p.notes].some(v=>display(v)!=='');
+  const badge=document.querySelector('#pdCompactInfo .pd-scout-info-filled');
+  if(badge)badge.innerHTML=filled?'✓ Ingevuld':'○ Nog niet ingevuld';
  }
  function updateDevelopmentPlan(p){
   const keys=['techniek','tactisch','snelheid','fysiek','mentaliteit'],labels=['Techniek','Tactisch','Snelheid','Fysiek','Mentaliteit'];
