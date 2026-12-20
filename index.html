@@ -7571,11 +7571,12 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     let dossierNotes=copiedOverview.querySelector('#ntDossierScoutNotes');
     if(!dossierNotes){
      dossierNotes=document.createElement('button');dossierNotes.type='button';dossierNotes.id='ntDossierScoutNotes';dossierNotes.className='ao-scout-notes';
-     dossierNotes.style.cssText='display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;width:calc(100% - 28px);margin:10px 14px 14px;padding:14px 16px;border:0;border-bottom:5px solid #c9233a;border-radius:14px;background:linear-gradient(110deg,#123b70,#0b2d5c);color:#fff;cursor:pointer;box-sizing:border-box';
-     const title=document.createElement('span');title.textContent='▤ OPMERKINGEN / VERSLAG';title.style.cssText='font-size:12px;font-weight:900;letter-spacing:.04em;color:#fff';
-     const body=document.createElement('strong');body.id='ntDossierScoutNotesText';body.style.cssText='font-size:15px;line-height:1.4;font-weight:750;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere';
-     const hint=document.createElement('small');hint.textContent='Tik om verslag te bekijken of aan te passen';hint.style.cssText='font-size:11px;color:#dce8f6';
-     dossierNotes.append(title,body,hint);copiedOverview.appendChild(dossierNotes);
+     dossierNotes.style.cssText='display:flex;flex-direction:row;align-items:center;text-align:left;gap:14px;width:calc(100% - 28px);margin:10px 14px 14px;padding:14px 18px;border:0;border-bottom:5px solid #c9233a;border-radius:14px;background:linear-gradient(110deg,#123b70,#0b2d5c);color:#fff;cursor:pointer;box-sizing:border-box';
+     const copy=document.createElement('span');copy.style.cssText='display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:1;min-width:0';
+     const title=document.createElement('span');title.textContent='▤ OPMERKINGEN / VERSLAG';title.style.cssText='font-size:clamp(14px,2vw,19px);font-weight:900;letter-spacing:.04em;color:#fff';
+     const body=document.createElement('strong');body.id='ntDossierScoutNotesText';body.style.cssText='font-size:clamp(14px,2vw,19px);line-height:1.4;font-weight:750;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere';
+     const hand=document.createElement('span');hand.setAttribute('aria-hidden','true');hand.textContent='☞';hand.style.cssText='flex:0 0 auto;margin-left:auto;color:#fff;font-size:38px;line-height:1;font-family:Arial,sans-serif';
+     copy.append(title,body);dossierNotes.append(copy,hand);copiedOverview.appendChild(dossierNotes);
     }
     const dossierNotesText=dossierNotes.querySelector('#ntDossierScoutNotesText');
     if(dossierNotesText)dossierNotesText.textContent=String(selectedOriginal.dataset.notes||'').trim()||'Nog geen opmerkingen ingevuld';
