@@ -15441,3 +15441,105 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  #newOverviewDossier #ntDossierAssessmentOverview .ao-advice-trigger{font-size:12px!important;padding:6px 8px!important}
 }
 </style>
+
+<style id="new-dossier-extra-compact-score-layout">
+/* Definitieve compacte scorevergelijking volgens het akkoord: gemiddelde links, scores rechts. */
+#newOverviewDossier #ntDossierAssessmentOverview .ao-summary{
+ display:grid!important;
+ grid-template-columns:minmax(0,.29fr) minmax(0,.71fr)!important;
+ gap:10px!important;
+ padding:10px!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-total{
+ min-width:0!important;
+ padding:12px 10px!important;
+ justify-content:center!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-total small{
+ font-size:clamp(11px,1.2vw,15px)!important;
+ line-height:1.2!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-total strong{
+ font-size:clamp(30px,4vw,48px)!important;
+ line-height:1.05!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-total span{
+ font-size:clamp(10px,1.1vw,13px)!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-comparisons{
+ min-width:0!important;
+ display:grid!important;
+ align-content:center!important;
+ gap:2px!important;
+ padding:0 2px!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-comparison{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) auto auto!important;
+ grid-template-areas:"label percent score" "track track track"!important;
+ align-items:center!important;
+ gap:3px 8px!important;
+ padding:7px 0!important;
+ border-bottom:1px solid #d9e2ee!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-comparison b{
+ grid-area:label!important;
+ min-width:0!important;
+ font-size:clamp(13px,1.35vw,17px)!important;
+ line-height:1.15!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-comparison em{
+ grid-area:percent!important;
+ font-size:clamp(11px,1.15vw,14px)!important;
+ font-style:normal!important;
+ font-weight:800!important;
+ white-space:nowrap!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-comparison strong{
+ grid-area:score!important;
+ font-size:clamp(14px,1.55vw,19px)!important;
+ line-height:1.1!important;
+ white-space:nowrap!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-mini-track{
+ grid-area:track!important;
+ height:7px!important;
+ margin-top:1px!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-advice{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) auto!important;
+ align-items:center!important;
+ gap:8px!important;
+ padding-top:7px!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-advice span{
+ font-size:clamp(12px,1.25vw,16px)!important;
+ line-height:1.15!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-advice-trigger{
+ margin:0!important;
+ padding:7px 10px!important;
+ font-size:clamp(12px,1.3vw,16px)!important;
+ line-height:1.15!important;
+}
+@media(max-width:680px){
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-summary{
+  grid-template-columns:minmax(0,.29fr) minmax(0,.71fr)!important;
+  gap:7px!important;
+  padding:8px!important;
+ }
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-total{padding:9px 6px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-total small{font-size:10px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-total strong{font-size:clamp(27px,7vw,36px)!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-total span{font-size:9px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-comparison{gap:3px 5px!important;padding:6px 0!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-comparison b{font-size:clamp(11px,2.7vw,14px)!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-comparison em{font-size:clamp(10px,2.5vw,12px)!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-comparison strong{font-size:clamp(12px,3vw,15px)!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-mini-track{height:6px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-advice{gap:4px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-advice span{font-size:10px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-advice-trigger{font-size:10px!important;padding:5px 6px!important}
+}
+</style>
