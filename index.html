@@ -2658,6 +2658,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  <div class="home-welcome"><div><small>SV Parkhout - spelers &amp; talentmonitor</small><h2>Welkom in de Spelers &amp; Talentmonitor ParkYscout</h2><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="home-welcome-actions"><span class="home-season">SEIZOEN <b id="homeSeasonLabel">2026–2027</b></span><button type="button" class="home-refresh-button" id="homeRefreshButton" title="Ververs de pagina en laad gegevens opnieuw"><span aria-hidden="true">↻</span> Verversen</button></div></div>
 
  <div class="home-tile-grid">
+  <button class="home-tile home-tile-red" data-home-page="playeroverview"><span class="home-tile-icon" aria-hidden="true">✦</span><strong>Totaaloverzichten</strong><small>Nieuw luxe spelersdashboard en persoonlijke ontwikkeling</small></button>
   <button class="home-tile" data-home-page="forms"><span class="home-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M19 11h-5a5 5 0 0 0-5 5v38a5 5 0 0 0 5 5h37a5 5 0 0 0 5-5V16a5 5 0 0 0-5-5h-5" fill="#fff" stroke="#164779" stroke-width="3.5" stroke-linejoin="round"/><rect x="22" y="6" width="20" height="11" rx="3" fill="#fff" stroke="#164779" stroke-width="3.5"/><path d="m18 29 4 4 8-9M18 42l4 4 8-9M36 29h10M36 43h8" fill="none" stroke="#164779" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="49" r="11" fill="#c5223b" stroke="#fff" stroke-width="2"/><path d="M49 42v14M42 49h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span><strong>Scoutingsformulieren</strong><small>Nieuwe scouting en beoordelingen invullen</small></button>
   <button class="home-tile home-tile-red" data-home-page="reviews"><span class="home-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="7" y="34" width="13" height="23" rx="2" fill="#164779"/><rect x="26" y="23" width="13" height="34" rx="2" fill="#164779"/><rect x="45" y="11" width="13" height="46" rx="2" fill="#c5223b"/></svg></span><strong>Totaaloverzicht beoordelingen</strong><small>Teams, spelers, keepers en staf bekijken</small></button>
   <button class="home-tile home-tile-red" data-home-page="dashboard"><span class="home-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="6" y="8" width="52" height="37" rx="4" fill="#fff" stroke="#164779" stroke-width="4"/><path d="M22 56h20M32 45v11" stroke="#164779" stroke-width="4" stroke-linecap="round"/><rect x="14" y="29" width="8" height="10" fill="#c5223b"/><rect x="28" y="20" width="8" height="19" fill="#c5223b"/><rect x="42" y="13" width="8" height="26" fill="#c5223b"/></svg></span><strong>Dashboard</strong><small>KPI's, grafieken en scoutingresultaten</small></button>
@@ -2684,6 +2685,13 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  </div>
  
 
+</section>
+<section id="playerOverviewPage" class="player-overview-page" hidden style="display:none" aria-label="Nieuw spelersdashboard">
+ <div style="background:#071f43;color:#fff;border-bottom:5px solid #cf203b;border-radius:14px 14px 0 0;padding:14px 18px;margin:12px 0 0">
+  <strong style="font-size:17px">Totaaloverzichten · Nieuw spelersdashboard</strong>
+  <div style="font-size:12px;color:#dce7f5;margin-top:3px">Nieuwe luxe weergave · proefversie</div>
+ </div>
+ <iframe title="Nieuw luxe spelersdashboard" src="totaaloverzichten-dashboard.html" loading="lazy" style="display:block;width:100%;height:1250px;border:1px solid #d8e2ef;border-top:0;border-radius:0 0 14px 14px;background:#f7f9fc"></iframe>
 </section>
 <section id="adminSettingsPage" class="admin-settings-page" hidden style="display:none" aria-label="Beheer en instellingen">
  <div class="admin-page-heading"><div><span>ALLEEN HOOFDSCOUT</span><h2>Beheer &amp; Instellingen</h2><p>Centraal beheer van Parkyscout en voorbereiding van een nieuw voetbalseizoen.</p></div><div class="admin-season-chip">Huidig seizoen <b>2026–2027</b></div></div>
@@ -6444,6 +6452,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   }
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
+  const playerOverviewPage=document.getElementById('playerOverviewPage');if(playerOverviewPage){playerOverviewPage.hidden=page!=='playeroverview';playerOverviewPage.style.display=page==='playeroverview'?'block':'none';}
   set(homeScreen,page==='home');set(homeBackBar,page!=='home');const allPlayersPage=document.getElementById('allPlayersPage');if(allPlayersPage){allPlayersPage.hidden=page!=='allplayers';allPlayersPage.style.display=page==='allplayers'?'block':'none';}const adminSettingsPage=document.getElementById('adminSettingsPage');if(adminSettingsPage){adminSettingsPage.hidden=page!=='admin';adminSettingsPage.style.display=page==='admin'?'block':'none';}const performancePage=document.getElementById('performancePage');if(performancePage){performancePage.hidden=page!=='performance';performancePage.style.display=page==='performance'?'block':'none';}const tdmPage=document.getElementById('talentDevelopmentMonitorPage');if(tdmPage)tdmPage.hidden=page!=='talentdevelopmentmonitor';set(tdmPage,page==='talentdevelopmentmonitor');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
   set(intro,page==='dashboard'||page==='reviews');
   // De filterbalk hoort bij Dashboard / Totaaloverzicht / Talentmonitor,
