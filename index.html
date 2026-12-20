@@ -2733,15 +2733,118 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 #playerOverviewPage .pd-modalbox{border-radius:22px;padding:21px;box-shadow:0 24px 80px #0005}
 @media(max-width:650px){#playerOverviewPage{padding:9px}#playerOverviewPage .pd-head{padding:17px;min-height:95px}#playerOverviewPage .pd-head h2{font-size:20px}#playerOverviewPage .pd-panel{padding:12px}#playerOverviewPage .pd-tiles{gap:9px}#playerOverviewPage .pd-tile{min-height:119px;padding:12px}#playerOverviewPage .pd-tile .ico{width:34px;height:34px;margin-bottom:9px}#playerOverviewPage .pd-progress-panel{gap:8px}#playerOverviewPage .pd-progress-card{padding:11px}}
 @media(max-width:370px){#playerOverviewPage .pd-progress-panel{grid-template-columns:1fr}}
+
+/* Large, usable dashboard panels based on approved Parkhout reference */
+#playerOverviewPage .pd-overview{background:#fff;border:1px solid #d8e1ee;border-radius:22px;margin-top:16px;overflow:hidden;box-shadow:0 8px 26px #0b2b5010}
+#playerOverviewPage .pd-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid #dce5ef}
+#playerOverviewPage .pd-section-title h3{margin:0;color:#092b56;font-size:20px;font-weight:900;letter-spacing:-.02em}
+#playerOverviewPage .pd-active-pill,#playerOverviewPage .pd-status-pill,#playerOverviewPage .pd-review-pill{border-radius:99px;padding:8px 13px;background:#e8f6ec;color:#08783b;font-size:11px;font-weight:900;white-space:nowrap}
+#playerOverviewPage .pd-status-pill{background:#fff2df;color:#a76500}
+#playerOverviewPage .pd-review-pill{background:#fff3df;color:#a76500}
+#playerOverviewPage .pd-kpis{padding:16px 18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#playerOverviewPage .pd-kpi{background:#f1f5fb;border:1px solid #d8e2ef;border-radius:17px;padding:16px 17px;min-height:112px;display:flex;flex-direction:column;justify-content:center}
+#playerOverviewPage .pd-kpi small{font-size:12px;color:#63758e;font-weight:650}
+#playerOverviewPage .pd-kpi strong{font-size:25px;line-height:1.2;color:#092b56;margin:7px 0}
+#playerOverviewPage .pd-kpi em{font-size:12px;color:#168448;font-style:normal;font-weight:700}
+#playerOverviewPage .pd-score-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:16px 18px 10px}
+#playerOverviewPage .pd-score-card{border:1px solid #d8e1ed;border-left:6px solid #e99519;border-radius:17px;padding:13px 12px;min-width:0;background:#fff}
+#playerOverviewPage .pd-score-card small{display:block;color:#64758d;font-size:12px;font-weight:700;white-space:nowrap}
+#playerOverviewPage .pd-score-card strong{display:block;color:#e58b12;font-size:19px;margin:6px 0 11px;white-space:nowrap}
+#playerOverviewPage .pd-score-track,#playerOverviewPage .pd-progress-track{height:10px;background:#e6ebf2;border-radius:99px;overflow:hidden}
+#playerOverviewPage .pd-score-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#e58b12,#f4b044)}
+#playerOverviewPage .pd-score-summary{display:grid;grid-template-columns:190px 1fr;gap:14px;padding:10px 18px 17px}
+#playerOverviewPage .pd-score-total{border-radius:17px;background:linear-gradient(145deg,#082650,#103e73);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:15px;min-height:135px}
+#playerOverviewPage .pd-score-total small{font-size:12px;color:#d9e7f6}
+#playerOverviewPage .pd-score-total strong{font-size:38px;line-height:1.2}
+#playerOverviewPage .pd-score-total span{font-size:12px;color:#d9e7f6}
+#playerOverviewPage .pd-score-compare{display:grid;align-content:center}
+#playerOverviewPage .pd-score-compare div,#playerOverviewPage .pd-review-rows div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid #e8edf3}
+#playerOverviewPage .pd-score-compare div:last-child,#playerOverviewPage .pd-review-rows div:last-child{border-bottom:0}
+#playerOverviewPage .pd-score-compare span,#playerOverviewPage .pd-review-rows span{color:#657891;font-size:13px}
+#playerOverviewPage .pd-score-compare b,#playerOverviewPage .pd-review-rows b{color:#102f57;font-size:14px;text-align:right}
+#playerOverviewPage .pd-progress-panel{padding:0 18px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
+#playerOverviewPage .pd-progress-card{padding:14px 15px;border:1px solid #dce5ef;border-radius:15px;background:#f8fafd}
+#playerOverviewPage .pd-progress-head{font-size:12px}
+#playerOverviewPage .pd-progress-fill{background:linear-gradient(90deg,#0d5792,#3286c8)}
+#playerOverviewPage .pd-talent-badge{font-size:10px}
+#playerOverviewPage .pd-review-rows{padding:7px 20px 2px}
+#playerOverviewPage .pd-advice-button{display:block;width:calc(100% - 40px);margin:10px 20px 18px;padding:16px 18px;text-align:left;background:#f8fafd;border:1px solid #d7e1ed;border-radius:16px;color:#0c2e59}
+#playerOverviewPage .pd-advice-button strong{display:block;font-size:14px}
+#playerOverviewPage .pd-advice-button small{display:block;margin-top:5px;color:#687b94;font-size:12px}
+#playerOverviewPage .pd-dossier-title{margin-top:18px;border:0;padding:8px 2px}
+#playerOverviewPage .pd-section-hint{font-size:11px;color:#657891}
+#playerOverviewPage .pd-tiles{gap:14px;margin-top:0}
+#playerOverviewPage .pd-tile{min-height:154px;padding:17px 18px;border-radius:18px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+#playerOverviewPage .pd-tile .ico{width:44px;height:44px;font-size:22px;margin-bottom:12px}
+#playerOverviewPage .pd-tile strong{font-size:17px}
+#playerOverviewPage .pd-tile small{font-size:13px;line-height:1.45}
+#playerOverviewPage .pd-tile.wide{min-height:100px}
+#playerOverviewPage .pd-modal.open{align-items:center}
+#playerOverviewPage .pd-modalbox{width:min(94vw,720px);max-height:88vh;padding:24px;border-radius:22px}
+#playerOverviewPage .pd-modalbox h3{font-size:22px}
+@media(max-width:700px){
+ #playerOverviewPage .pd-kpis{grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+ #playerOverviewPage .pd-kpi{min-height:108px;padding:13px}
+ #playerOverviewPage .pd-kpi strong{font-size:22px}
+ #playerOverviewPage .pd-section-title{padding:15px}
+ #playerOverviewPage .pd-section-title h3{font-size:18px}
+ #playerOverviewPage .pd-score-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:9px}
+ #playerOverviewPage .pd-score-card{padding:13px}
+ #playerOverviewPage .pd-score-card small{font-size:13px}
+ #playerOverviewPage .pd-score-card strong{font-size:20px}
+ #playerOverviewPage .pd-score-summary{grid-template-columns:1fr;padding:8px 12px 14px}
+ #playerOverviewPage .pd-score-total{min-height:110px}
+ #playerOverviewPage .pd-progress-panel{grid-template-columns:1fr;padding:0 12px 14px}
+ #playerOverviewPage .pd-review-rows{padding:5px 15px}
+ #playerOverviewPage .pd-review-rows span{font-size:12px}
+ #playerOverviewPage .pd-review-rows b{font-size:12px}
+ #playerOverviewPage .pd-advice-button{width:calc(100% - 30px);margin:10px 15px 15px}
+ #playerOverviewPage .pd-tiles{grid-template-columns:1fr 1fr;gap:10px}
+ #playerOverviewPage .pd-tile{min-height:150px;padding:13px}
+ #playerOverviewPage .pd-tile strong{font-size:15px}
+ #playerOverviewPage .pd-tile small{font-size:11px}
+}
+@media(max-width:380px){#playerOverviewPage .pd-kpi strong{font-size:19px}#playerOverviewPage .pd-tiles{grid-template-columns:1fr}#playerOverviewPage .pd-tile{min-height:118px}}
 </style>
 <div class="pd-head"><div><small>SV PARKHOUT · TALENTMONITOR 2026–2027</small><h2 id="pdTitle">Spelersoverzicht</h2></div><button class="pd-back" id="pdBack" hidden>← Terug</button></div>
 <div id="pdListView" class="pd-panel"><div class="pd-filters"><select id="pdAge"><option value="">Alle leeftijden</option><option>Onderbouw</option><option>Middenbouw</option><option>Bovenbouw</option></select><select id="pdTeam"><option value="">Alle teams</option></select><select id="pdStatus"><option value="">Alle beoordelingen</option><option value="Talent">Talent</option><option value="Potentie">Potentie</option><option value="Stage">Stage</option><option value="Beoordeeld">Beoordeeld</option></select><input id="pdSearch" placeholder="Zoek speler…"></div><div id="pdCount" style="margin:12px 2px 6px;color:#657891;font-size:11px">Spelers laden…</div><div class="pd-list" id="pdPlayers"></div></div>
 <div id="pdDossierView" hidden>
  <div class="pd-panel"><div class="pd-dossier-top"><div class="pd-avatar" id="pdAvatar">♙</div><div><strong id="pdPlayerName">Speler</strong><small id="pdPlayerMeta">Team · Positie</small></div><span class="pd-score" id="pdPlayerScore">—</span></div>
- <div class="pd-progress-panel" id="pdProgressPanel">
- <div class="pd-progress-card"><div class="pd-progress-head"><span>Beoordelingsvoortgang</span><strong id="pdAssessmentProgressText">0%</strong></div><div class="pd-progress-track"><div class="pd-progress-fill" id="pdAssessmentProgress"></div></div></div>
- <div class="pd-progress-card"><div class="pd-progress-head"><span>Talentstatus</span><span id="pdTalentBadge" class="pd-talent-badge">Nog te bepalen</span></div><div class="pd-progress-track"><div class="pd-progress-fill" id="pdTalentProgress"></div></div></div>
- </div>
+ <section class="pd-overview">
+  <div class="pd-section-title"><h3>Speler in één oogopslag</h3><span class="pd-active-pill">Dossier actief</span></div>
+  <div class="pd-kpis">
+   <article class="pd-kpi"><small>Gemiddelde score</small><strong id="pdAvgScore">— / 4</strong><em id="pdAvgPercent">—</em></article>
+   <article class="pd-kpi"><small>Score scout</small><strong id="pdScoutScore">— / 4</strong><em id="pdScoutPercent">—</em></article>
+   <article class="pd-kpi"><small>Score trainer</small><strong id="pdTrainerScore">— / 4</strong><em id="pdTrainerPercent">Nog niet ingevuld</em></article>
+   <article class="pd-kpi"><small>Hoofdscout</small><strong id="pdHeadScore">Open</strong><em id="pdHeadAdviceStatus">Advies volgt</em></article>
+  </div>
+ </section>
+ <section class="pd-overview">
+  <div class="pd-section-title"><h3>Ontwikkelingsscores</h3><span class="pd-status-pill" id="pdScoreStatus">Scores</span></div>
+  <div class="pd-score-grid">
+   <article class="pd-score-card"><small>Tactisch</small><strong id="pdScoreTactisch">— / 4</strong><div class="pd-score-track"><i id="pdBarTactisch"></i></div></article>
+   <article class="pd-score-card"><small>Techniek</small><strong id="pdScoreTechniek">— / 4</strong><div class="pd-score-track"><i id="pdBarTechniek"></i></div></article>
+   <article class="pd-score-card"><small>Snelheid</small><strong id="pdScoreSnelheid">— / 4</strong><div class="pd-score-track"><i id="pdBarSnelheid"></i></div></article>
+   <article class="pd-score-card"><small>Fysiek</small><strong id="pdScoreFysiek">— / 4</strong><div class="pd-score-track"><i id="pdBarFysiek"></i></div></article>
+   <article class="pd-score-card"><small>Mentaliteit</small><strong id="pdScoreMentaliteit">— / 4</strong><div class="pd-score-track"><i id="pdBarMentaliteit"></i></div></article>
+  </div>
+  <div class="pd-score-summary"><div class="pd-score-total"><small>Gemiddelde</small><strong id="pdScoreAverage">—</strong><small>van 4,0</small><span id="pdScoreAveragePct">—</span></div><div class="pd-score-compare"><div><span>Score scout</span><b id="pdCompareScout">— / 4</b></div><div><span>Score trainer</span><b id="pdCompareTrainer">— / 4</b></div><div><span>Score hoofdscout</span><b id="pdCompareHead">Nog niet ingevuld</b></div></div></div>
+  <div class="pd-progress-panel" id="pdProgressPanel">
+   <div class="pd-progress-card"><div class="pd-progress-head"><span>Beoordelingsvoortgang</span><strong id="pdAssessmentProgressText">0%</strong></div><div class="pd-progress-track"><div class="pd-progress-fill" id="pdAssessmentProgress"></div></div></div>
+   <div class="pd-progress-card"><div class="pd-progress-head"><span>Talentstatus</span><span id="pdTalentBadge" class="pd-talent-badge">Nog te bepalen</span></div><div class="pd-progress-track"><div class="pd-progress-fill" id="pdTalentProgress"></div></div></div>
+  </div>
+ </section>
+ <section class="pd-overview">
+  <div class="pd-section-title"><h3>Beoordeling & advies</h3><span class="pd-review-pill" id="pdReviewState">In behandeling</span></div>
+  <div class="pd-review-rows">
+   <div><span>Beoordeling scout</span><b id="pdReviewScout">Beschikbaar</b></div>
+   <div><span>Beoordeling trainer</span><b id="pdReviewTrainer">—</b></div>
+   <div><span>Hoofdscoutbeoordeling</span><b id="pdReviewHead">In afwachting</b></div>
+   <div><span>Advies hoofdscout</span><b id="pdReviewAdvice">Nog niet definitief</b></div>
+  </div>
+  <button class="pd-advice-button" data-detail="scout"><strong>Bekijk beoordeling & advies ↗</strong><small>Open de volledige bestaande dossierinformatie</small></button>
+ </section>
+ <div class="pd-section-title pd-dossier-title"><h3>Spelersdossier · onderdelen</h3><span class="pd-section-hint">Kies een onderdeel</span></div>
  <div class="pd-tiles">
   <button class="pd-tile" data-detail="basis"><span class="ico">♙</span><strong>Spelersdossier</strong><small>Basisgegevens, team en positie</small></button>
   <button class="pd-tile red" data-detail="scout"><span class="ico">▤</span><strong>Scoutingbeoordeling</strong><small>Beoordeling, scores en observaties</small></button>
@@ -2773,7 +2876,22 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   if(!filtered.length){$('pdPlayers').innerHTML='<div style="padding:18px;text-align:center;color:#657891">Geen spelers gevonden voor deze filters.</div>';return;}
   filtered.forEach(p=>{const b=document.createElement('button');b.className='pd-player';const av=document.createElement('span');av.className='pd-avatar';av.textContent='♙';const name=document.createElement('span');name.style.flex='1';name.innerHTML='<strong>'+safe(p.name)+'</strong><small>'+safe([p.team,p.position].filter(Boolean).join(' · ')||'Team of positie niet ingevuld')+'</small>';const score=document.createElement('span');score.className='pd-score';score.textContent=p.score||'—';const arrow=document.createElement('span');arrow.className='pd-arrow';arrow.textContent='›';b.append(av,name,score,arrow);b.addEventListener('click',()=>openDossier(p));$('pdPlayers').append(b);});
  }
- function openDossier(p){selected=p;$('pdListView').hidden=true;$('pdDossierView').hidden=false;$('pdBack').hidden=false;$('pdTitle').textContent='Spelersdossier';$('pdPlayerName').textContent=p.name;$('pdPlayerMeta').textContent=[p.team,p.position,p.season].filter(Boolean).join(' · ');$('pdPlayerScore').textContent=p.score||'—';$('pdAvatar').textContent=(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'♙').toUpperCase();$('pdAdminTile').hidden=document.body.dataset.authRole!=='head_scout';updateProgress(p);}
+ function openDossier(p){selected=p;updateDashboard(p);$('pdListView').hidden=true;$('pdDossierView').hidden=false;$('pdBack').hidden=false;$('pdTitle').textContent='Spelersdossier';$('pdPlayerName').textContent=p.name;$('pdPlayerMeta').textContent=[p.team,p.position,p.season].filter(Boolean).join(' · ');$('pdPlayerScore').textContent=p.score||'—';$('pdAvatar').textContent=(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'♙').toUpperCase();$('pdAdminTile').hidden=document.body.dataset.authRole!=='head_scout';updateProgress(p);}
+ function setDashboardText(id,value){const el=$(id);if(el)el.textContent=value||'—';}
+ function setDashboardBar(id,value){const el=$(id);if(el){const n=parseFloat(String(value??'').replace(',','.'));el.style.width=Number.isFinite(n)?Math.max(0,Math.min(100,n/4*100))+'%':'0%';}}
+ function updateDashboard(p){
+  const n=v=>{const x=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(x)?x:null;};
+  const fmt=v=>v===null?'—':v.toFixed(2).replace('.',',');
+  const avg=n(p.score),scout=n(p.scoutAverage),trainer=n(p.trainerScore),head=n(p.headScoutScore);
+  setDashboardText('pdAvgScore',fmt(avg)+' / 4');setDashboardText('pdScoutScore',fmt(scout)+' / 4');setDashboardText('pdTrainerScore',fmt(trainer)+' / 4');setDashboardText('pdHeadScore',head===null?'Open':fmt(head));
+  setDashboardText('pdAvgPercent',avg===null?'Nog geen gemiddelde':Math.round(avg/4*100)+'%');setDashboardText('pdScoutPercent',scout===null?'Nog niet ingevuld':Math.round(scout/4*100)+'%');setDashboardText('pdTrainerPercent',trainer===null?'Nog niet ingevuld':Math.round(trainer/4*100)+'%');setDashboardText('pdHeadAdviceStatus',p.headAdvice?'Advies beschikbaar':'Advies volgt');
+  const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'],labels=['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'];
+  keys.forEach((k,i)=>{const v=n(p[k]);setDashboardText('pdScore'+labels[i],fmt(v)+' / 4');setDashboardBar('pdBar'+labels[i],v);});
+  setDashboardText('pdScoreAverage',fmt(avg));setDashboardText('pdScoreAveragePct',avg===null?'—':Math.round(avg/4*100)+'%');
+  setDashboardText('pdCompareScout',fmt(scout)+' / 4');setDashboardText('pdCompareTrainer',fmt(trainer)+' / 4');setDashboardText('pdCompareHead',head===null?'Nog niet ingevuld':fmt(head)+' / 4');
+  setDashboardText('pdReviewScout',p.scout||'Beschikbaar');setDashboardText('pdReviewTrainer',trainer===null?'Nog niet ingevuld':'Beschikbaar');setDashboardText('pdReviewHead',head===null?'In afwachting':'Ingevuld');setDashboardText('pdReviewAdvice',p.headAdvice||'Nog niet definitief');
+  setDashboardText('pdReviewState',p.headAdvice?'Beoordeeld':'In behandeling');
+ }
  function updateProgress(p){
   const vals=[p.tactisch,p.techniek,p.snelheid,p.fysiek,p.mentaliteit].map(v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)&&n>0?n:null;});
   const filled=vals.filter(v=>v!==null).length,progress=Math.round(filled/5*100);
