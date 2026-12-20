@@ -7492,7 +7492,13 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     copyRenderedTile('pcTrajectoryStatus','ntDossierTrajectoryMount','ntDossierTrajectory');
     copyRenderedTile('assessmentOverview','ntDossierAssessmentMount','ntDossierAssessmentOverview');
    };
-   requestAnimationFrame(()=>requestAnimationFrame(syncCopiedTiles));
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    syncCopiedTiles();
+    // Verberg het volledige oude spelersdossier nadat de twee gewenste onderdelen zijn gekopieerd.
+    // Zo blijven alleen Trajectstatus en Totaaloverzicht Beoordeling zichtbaar in het nieuwe dossier.
+    const legacyPlayerCard=document.getElementById('playerCard');
+    if(legacyPlayerCard)legacyPlayerCard.hidden=true;
+   }));
    const trajectorySource=document.getElementById('pcTrajectoryStatus');
    if(trajectorySource){
     if(window.ntDossierTrajectoryObserver)window.ntDossierTrajectoryObserver.disconnect();
