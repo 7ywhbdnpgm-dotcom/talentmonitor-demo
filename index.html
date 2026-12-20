@@ -1556,17 +1556,23 @@ body[data-active-page="reviews"] .lower.review-list-collapsed .panel:first-child
 #playerCard #playerHistory .scout-assessment-history table{width:100%;min-width:560px}
 #playerCard #playerHistory .history-development-table-wrap{overflow-x:auto}
 </style><style id="pc-player-trajectory-status-style">
-.pc-trajectory-status{grid-column:1/-1;margin:18px 0 6px;padding:14px;border:1px solid #d8e2ef;border-radius:20px;background:linear-gradient(180deg,#f7faff,#fff)}
+.pc-trajectory-status{grid-column:1/-1;margin:18px 0 6px;padding:0;border:1px solid #d8e2ef;border-radius:18px;background:#fff;box-shadow:0 5px 16px rgba(8,38,83,.07);overflow:hidden;color:#10294d}
 .pc-trajectory-status[hidden]{display:none!important}
-.pc-trajectory-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 4px 14px}
-.pc-trajectory-head h3{margin:0;color:#12345b;font-size:21px}.pc-trajectory-head p{margin:5px 0 0;color:#52647e;font-size:14px}
-.pc-trajectory-head button{display:flex;align-items:center;gap:10px;max-width:290px;padding:12px 15px;border:0;border-radius:13px;background:#c91f36;color:#fff;font-weight:800;text-align:left;cursor:pointer}
-.pc-trajectory-head button span{font-size:25px}.pc-trajectory-items{display:grid;gap:12px}
-.pc-trajectory-card{display:flex;align-items:center;gap:14px;padding:15px;border-radius:17px;border:1px solid #d9e8dc;border-left:8px solid #0b963e;background:linear-gradient(100deg,#eff9f0,#eaf5ed);color:#11294d}
-.pc-trajectory-card.is-stage{border-color:#f0d7dc;border-left-color:#d51f35;background:linear-gradient(100deg,#fff1f2,#fcebed)}
-.pc-trajectory-icon{display:grid;place-items:center;flex:0 0 62px;height:62px;border-radius:13px;background:#078c36;color:white;font-size:28px}.pc-trajectory-card.is-stage .pc-trajectory-icon{background:#d51f35}
-.pc-trajectory-copy{display:grid;gap:4px;min-width:0}.pc-trajectory-tag{justify-self:start;padding:4px 12px;border-radius:30px;background:#078c36;color:white;font-size:11px;font-weight:900}.is-stage .pc-trajectory-tag{background:#d51f35}
-.pc-trajectory-copy strong{font-size:16px}.pc-trajectory-copy p{margin:0;color:#34465f;font-size:13px;line-height:1.45}
+.pc-trajectory-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #e3eaf2}
+.pc-trajectory-head h3{margin:0;color:#10294d;font-size:17px;font-weight:900}
+.pc-trajectory-badge{flex:0 0 auto;padding:7px 13px;border-radius:30px;background:#fff0d6;color:#945600;font-size:12px;font-weight:900;white-space:nowrap}
+.pc-trajectory-badge.is-active{background:#e5f5e9;color:#13763d}
+.pc-trajectory-badge.is-complete{background:#e8eef5;color:#53657c}
+.pc-trajectory-items{display:grid;gap:0;padding:14px 16px 16px}
+.pc-trajectory-message{padding:14px 15px;border-left:7px solid #159447;border-radius:14px;background:#edf8f0;color:#183b2a}
+.pc-trajectory-message strong{display:block;color:#12345b;font-size:16px;font-weight:900}
+.pc-trajectory-message p{margin:5px 0 0;color:#526b5a;font-size:13px;line-height:1.5}
+.pc-trajectory-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+.pc-trajectory-step{display:block;min-width:0;padding:9px 4px;border-radius:9px;background:#e8eef5;color:#596b82;text-align:center;font-size:11px;font-weight:850}
+.pc-trajectory-step.done{background:#e5f5e9;color:#13763d}
+.pc-trajectory-step.current{background:#fff1dc;color:#a56500}
+.pc-trajectory-records{margin-top:10px;padding:9px 11px;border:1px solid #dce5ef;border-radius:10px;background:#fbfcfe;color:#52647e;font-size:11px;line-height:1.5}
+@media(max-width:520px){.pc-trajectory-head{padding:12px 13px}.pc-trajectory-items{padding:12px 13px 14px}.pc-trajectory-step{padding:8px 2px;font-size:10px}.pc-trajectory-message{padding:12px}.pc-trajectory-message strong{font-size:14px}.pc-trajectory-message p{font-size:12px}}
 @media(max-width:600px){.pc-trajectory-head{align-items:flex-start;flex-direction:column}.pc-trajectory-head button{width:100%;max-width:none;justify-content:space-between}.pc-trajectory-card{padding:12px;gap:10px}.pc-trajectory-icon{flex-basis:52px;height:52px}}
 </style>
 <style id="parkyscout-history-before-pscard">
@@ -4012,7 +4018,7 @@ function renderCompactPlayerInfo(p){
     <div class="pc-info pc-head-advice"><h4>★ Advies hoofdscout</h4><div id="pcHeadAdviceChoices" class="head-advice-choices" aria-label="Advies hoofdscout, meerdere keuzes mogelijk"></div><small id="headAdviceEditHint" style="display:block;margin-top:6px;color:#718096">Meerdere keuzes mogelijk. Alleen aanpasbaar in Beoordelingen.</small><p id="pcHeadAdvice" class="muted" style="margin-top:7px">Nog geen definitief oordeel</p></div>
     <div class="pc-report"><h4>Opmerkingen / verslag</h4><p id="pcReport">Verslag wordt zichtbaar zodra de scout dit bij de beoordeling invult.</p></div>
     <section class="pc-trajectory-status" id="pcTrajectoryStatus" hidden>
-      <div class="pc-trajectory-head"><div><h3>Trajectstatus</h3><p>Lopende trajecten voor deze speler</p></div></div>
+      <div class="pc-trajectory-head"><h3>Trajectstatus</h3><span class="pc-trajectory-badge" id="pcTrajectoryBadge">Status laden…</span></div>
       <div class="pc-trajectory-items" id="pcTrajectoryItems"></div>
     </section>
   </div>
@@ -5741,13 +5747,36 @@ const empty=document.getElementById('playerDetailEmpty');
       cards.push('<article class="pc-trajectory-card is-development"><span class="pc-trajectory-icon">🌱</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">'+escStatus(badge)+'</span><strong>Ontwikkeling toegewezen</strong>'+compact+'</div></article>');
      }
     });
-    // Alleen spelers die expliciet JA hebben gekregen, zien een melding als het traject nog niet is aangemaakt.
-    // NEE of geen stagebesluit: geen Trajectstatus-tegel.
-    if(!cards.length&&selectedForStage){
-     cards.push('<article class="pc-trajectory-card is-empty"><span class="pc-trajectory-icon">ℹ️</span><div class="pc-trajectory-copy"><span class="pc-trajectory-tag">STAGE & ONTWIKKELING</span><strong>Stage nog niet toegewezen</strong><p>Deze speler is geselecteerd voor een stage, maar er is nog geen stage- of ontwikkelingstraject opgeslagen.</p></div></article>');
-    }
-    items.innerHTML=cards.join('');
-    box.hidden=cards.length===0;
+    // De trajectgegevens blijven uit dezelfde bestaande tabellen komen.
+    // Alleen de presentatie wordt gelijkgetrokken met de nieuwe dashboardtegel.
+    const badge=document.getElementById('pcTrajectoryBadge');
+    const activeRecord=trajectories.find(t=>!t.closed_at)||trajectories[0]||null;
+    const hasTrajectory=trajectories.length>0;
+    if(!hasTrajectory&&!selectedForStage){box.hidden=true;return;}
+    const stageDone=hasTrajectory;
+    const evaluationDone=trajectories.some(t=>/evaluatie ontvangen|stage afgerond|afgerond|definitief|doorgestroomd/i.test(String(t.status||'')));
+    const statusText=activeRecord?String(activeRecord.status||'Actief'):'Geen actief traject';
+    const titleText=activeRecord
+      ? (String(activeRecord.trajectory_type||'Ontwikkelingstraject')+' · '+statusText)
+      : 'Stage nog niet toegewezen';
+    const summaryParts=trajectories.map(t=>{
+      const type=String(t.trajectory_type||'Traject');
+      const destination=type==='Stage hoger team'?(teamNames.get(String(t.target_team_id))||'Hoger team'):type==='BVO-traject'?(t.bvo_name||'BVO'):t.target_team_id?(teamNames.get(String(t.target_team_id))||''):'';
+      const bits=[type,t.status||'Status niet ingevuld',t.start_date?'Start '+date(t.start_date):'',t.duration_weeks?t.duration_weeks+' weken':'',destination?'Bestemming '+destination:''].filter(Boolean);
+      return bits.join(' · ');
+    });
+    const bodyText=hasTrajectory
+      ? summaryParts.join(' | ')
+      : 'Deze speler is geselecteerd, maar er is nog geen stage- of ontwikkelingstraject opgeslagen.';
+    badge.textContent=activeRecord?(activeRecord.closed_at||evaluationDone?'Afgerond':'Actief'):'Geen actief traject';
+    badge.className='pc-trajectory-badge'+(activeRecord?(activeRecord.closed_at||evaluationDone?' is-complete':' is-active'):'');
+    const phaseMarkup=['Selectie','Beoordeling','Stage','Evaluatie'].map((label,i)=>{
+      const done=i<2|| (i===2&&stageDone)||(i===3&&evaluationDone);
+      const current=!done&&((i===2&&selectedForStage)||i===3&&stageDone);
+      return '<span class="pc-trajectory-step'+(done?' done':current?' current':'')+'">'+label+'</span>';
+    }).join('');
+    items.innerHTML='<div class="pc-trajectory-message"><strong>'+escStatus(titleText)+'</strong><p>'+escStatus(bodyText)+'</p></div><div class="pc-trajectory-steps">'+phaseMarkup+'</div>';
+    box.hidden=false;
    }catch(error){console.error('Trajectstatus speler laden mislukt:',error);items.innerHTML='';box.hidden=true;}
   };
   loadPlayerTrajectoryStatus();
