@@ -2724,58 +2724,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 </style>
 
 
-<style id="parkyscout-mobile-dossier-navigation-2026">
-/* Nieuwe mobiele startpagina en vaste navigatie, zonder bestaande dossierdata te wijzigen. */
-.home-start-heading{display:flex;align-items:center;gap:12px;margin:4px 0 18px;padding:0 3px;color:#0b3470}
-.home-start-heading .home-start-icon{font-size:30px;line-height:1}
-.home-start-heading h2{margin:0;font-size:25px;font-weight:900;color:#0b3470}
-.home-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.home-tile{min-height:170px;border:1px solid #d8e1eb;border-radius:17px;background:#fff;box-shadow:0 5px 14px rgba(8,38,83,.08);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:17px 16px;gap:8px;color:#102f59}
-.home-tile:before{content:"";position:absolute}
-.home-tile .home-tile-icon{display:flex;align-items:center;justify-content:flex-start;width:54px;height:54px;font-size:38px;color:#164779}
-.home-tile strong{font-size:18px;line-height:1.2;color:#102f59}
-.home-tile small{font-size:13px;line-height:1.45;color:#66758a}
-.home-tile-red{border-color:#d8e1eb;background:#fff}
-.home-tile-red:after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:6px;border-radius:0 8px 8px 0;background:#c9233a}
-.home-tile{position:relative;overflow:hidden}
-.home-tile:not(.home-tile-red):after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:6px;border-radius:0 8px 8px 0;background:#164779}
-.home-welcome{display:none!important}
-.home-performance-area{margin-top:20px}
-.parkyscout-bottom-nav{position:fixed;z-index:100500;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:7px max(8px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));background:#06244b;border-top:3px solid #c9233a;box-shadow:0 -5px 18px #071b3520}
-.parkyscout-bottom-nav button{min-width:0;min-height:62px;border:0;border-radius:11px;background:transparent;color:#e7eef8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 10px/1.2 "Segoe UI",Arial,sans-serif;cursor:pointer}
-.parkyscout-bottom-nav button .nav-icon{font-size:22px;line-height:1.1}
-.parkyscout-bottom-nav button[aria-current="page"]{background:#c9233a;color:#fff}
-body{padding-bottom:0}
-main{padding-bottom:105px}
-#playerOverviewPage{padding-bottom:25px!important}
-#playerOverviewPage .pd-head{border-radius:14px 14px 0 0}
-#playerOverviewPage .pd-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
-#playerOverviewPage .pd-player{min-height:68px}
-@media(min-width:700px){
- .parkyscout-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,760px);border-radius:16px 16px 0 0}
- .home-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px}
-}
-@media(max-width:540px){
- main{padding:18px 12px calc(105px + env(safe-area-inset-bottom))}
- .home-start-heading{margin:3px 0 15px}
- .home-start-heading h2{font-size:24px}
- .home-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
- .home-tile{min-height:174px;padding:14px 13px;gap:7px}
- .home-tile .home-tile-icon{height:48px;width:48px;font-size:34px}
- .home-tile strong{font-size:16px}
- .home-tile small{font-size:12px}
- #playerOverviewPage .pd-head{padding:14px 13px}
- #playerOverviewPage .pd-head h2{font-size:19px}
- #playerOverviewPage .pd-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- #playerOverviewPage .pd-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:360px){
- .home-tile{min-height:160px;padding:12px 10px}
- .home-tile strong{font-size:15px}
- .home-tile small{font-size:11px}
- .parkyscout-bottom-nav button{font-size:9px}
-}
-</style>
+
 </head>
 <body>
 
@@ -7247,7 +7196,11 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const devAdvice=document.getElementById('devScoutAdvice');if(devAdvice)devAdvice.textContent='Nog geen advies';
    const lower=document.querySelector('.lower');if(lower)lower.classList.remove('mobile-selected');
   }
-  document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
+  document.body.dataset.activePage=page;
+  document.querySelectorAll('[data-parkyscout-nav]').forEach(button=>{
+   if(button.dataset.parkyscoutNav===page)button.setAttribute('aria-current','page');
+   else button.removeAttribute('aria-current');
+  });if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
  document.querySelectorAll('[data-parkyscout-nav]').forEach(button=>button.addEventListener('click',()=>{
@@ -7273,6 +7226,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const requestedDestination=tile.dataset.homePage;
   // Totaaloverzicht opent de nieuwe spelerslijst en daarna het volledige spelersdossier.
   const destination=requestedDestination==='reviews'?'playeroverview':requestedDestination;
+  if(requestedDestination==='reviews')document.getElementById('pdBack')?.click();
   showPage(destination);
   history.replaceState(null,'','#'+destination);
   if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));
@@ -13585,6 +13539,58 @@ body[data-active-page="development"] #parkyscoutUnifiedBack{display:inline-flex!
   width:100%!important;
   margin:10px 0 12px!important;
  }
+}
+</style>
+<style id="parkyscout-mobile-dossier-navigation-2026">
+/* Nieuwe mobiele startpagina en vaste navigatie, zonder bestaande dossierdata te wijzigen. */
+.home-start-heading{display:flex;align-items:center;gap:12px;margin:4px 0 18px;padding:0 3px;color:#0b3470}
+.home-start-heading .home-start-icon{font-size:30px;line-height:1}
+.home-start-heading h2{margin:0;font-size:25px;font-weight:900;color:#0b3470}
+.home-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.home-tile{min-height:170px;border:1px solid #d8e1eb;border-radius:17px;background:#fff;box-shadow:0 5px 14px rgba(8,38,83,.08);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:17px 16px;gap:8px;color:#102f59}
+.home-tile:before{content:"";position:absolute}
+.home-tile .home-tile-icon{display:flex;align-items:center;justify-content:flex-start;width:54px;height:54px;font-size:38px;color:#164779}
+.home-tile strong{font-size:18px;line-height:1.2;color:#102f59}
+.home-tile small{font-size:13px;line-height:1.45;color:#66758a}
+.home-tile-red{border-color:#d8e1eb;background:#fff}
+.home-tile-red:after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:6px;border-radius:0 8px 8px 0;background:#c9233a}
+.home-tile{position:relative;overflow:hidden}
+.home-tile:not(.home-tile-red):after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:6px;border-radius:0 8px 8px 0;background:#164779}
+.home-welcome{display:none!important}
+.home-performance-area{margin-top:20px}
+.parkyscout-bottom-nav{position:fixed;z-index:100500;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:7px max(8px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));background:#06244b;border-top:3px solid #c9233a;box-shadow:0 -5px 18px #071b3520}
+.parkyscout-bottom-nav button{min-width:0;min-height:62px;border:0;border-radius:11px;background:transparent;color:#e7eef8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 10px/1.2 "Segoe UI",Arial,sans-serif;cursor:pointer}
+.parkyscout-bottom-nav button .nav-icon{font-size:22px;line-height:1.1}
+.parkyscout-bottom-nav button[aria-current="page"]{background:#c9233a;color:#fff}
+body{padding-bottom:0}
+main{padding-bottom:105px}
+#playerOverviewPage{padding-bottom:25px!important}
+#playerOverviewPage .pd-head{border-radius:14px 14px 0 0}
+#playerOverviewPage .pd-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+#playerOverviewPage .pd-player{min-height:68px}
+@media(min-width:700px){
+ .parkyscout-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,760px);border-radius:16px 16px 0 0}
+ .home-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px}
+}
+@media(max-width:540px){
+ main{padding:18px 12px calc(105px + env(safe-area-inset-bottom))}
+ .home-start-heading{margin:3px 0 15px}
+ .home-start-heading h2{font-size:24px}
+ .home-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .home-tile{min-height:174px;padding:14px 13px;gap:7px}
+ .home-tile .home-tile-icon{height:48px;width:48px;font-size:34px}
+ .home-tile strong{font-size:16px}
+ .home-tile small{font-size:12px}
+ #playerOverviewPage .pd-head{padding:14px 13px}
+ #playerOverviewPage .pd-head h2{font-size:19px}
+ #playerOverviewPage .pd-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #playerOverviewPage .pd-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .home-tile{min-height:160px;padding:12px 10px}
+ .home-tile strong{font-size:15px}
+ .home-tile small{font-size:11px}
+ .parkyscout-bottom-nav button{font-size:9px}
 }
 </style>
 </body></html>
