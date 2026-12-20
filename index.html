@@ -7497,7 +7497,15 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     // Verberg het volledige oude spelersdossier nadat de twee gewenste onderdelen zijn gekopieerd.
     // Zo blijven alleen Trajectstatus en Totaaloverzicht Beoordeling zichtbaar in het nieuwe dossier.
     const legacyPlayerCard=document.getElementById('playerCard');
-    if(legacyPlayerCard)legacyPlayerCard.hidden=true;
+    if(legacyPlayerCard){legacyPlayerCard.hidden=true;legacyPlayerCard.style.setProperty('display','none','important');}
+    // Verberg ook de afzonderlijke oude ontwikkel- en stagepanelen die buiten playerCard staan.
+    window.ntNewDossierLegacyVisibility=[];
+    ['stageDecisionControl','developmentDossier'].forEach(id=>{
+     const el=document.getElementById(id);
+     if(!el)return;
+     window.ntNewDossierLegacyVisibility.push({el,hidden:el.hidden,display:el.style.getPropertyValue('display'),priority:el.style.getPropertyPriority('display')});
+     el.hidden=true;el.style.setProperty('display','none','important');
+    });
    }));
    const trajectorySource=document.getElementById('pcTrajectoryStatus');
    if(trajectorySource){
@@ -7518,7 +7526,19 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  };
  ['newOverviewSearch','newOverviewAge','newOverviewType','newOverviewTeam'].forEach(id=>document.getElementById(id)?.addEventListener(id==='newOverviewSearch'?'input':'change',()=>window.renderParkyscoutNewOverview?.()));
  document.getElementById('newOverviewBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
- const returnToNewOverview=()=>{document.getElementById('newOverviewDossier').hidden=true;document.getElementById('newOverviewSelectFooter').hidden=false;document.getElementById('newOverviewFloatingBack').hidden=false;};
+ const returnToNewOverview=()=>{
+  document.getElementById('newOverviewDossier').hidden=true;
+  document.getElementById('newOverviewSelectFooter').hidden=false;
+  document.getElementById('newOverviewFloatingBack').hidden=false;
+  (window.ntNewDossierLegacyVisibility||[]).forEach(item=>{
+   item.el.hidden=item.hidden;
+   if(item.display)item.el.style.setProperty('display',item.display,item.priority||'');
+   else item.el.style.removeProperty('display');
+  });
+  window.ntNewDossierLegacyVisibility=[];
+  const legacyPlayerCard=document.getElementById('playerCard');
+  if(legacyPlayerCard){legacyPlayerCard.hidden=false;legacyPlayerCard.style.removeProperty('display');}
+ };
  document.getElementById('ntDossierBack')?.addEventListener('click',returnToNewOverview);
  document.getElementById('newOverviewFloatingBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  const overviewSourceRows=document.getElementById('rows');if(overviewSourceRows)new MutationObserver(()=>{if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();}).observe(overviewSourceRows,{childList:true,subtree:true,attributes:true,attributeFilter:['data-name','data-type','data-team','data-season','data-average','data-status']});
