@@ -2865,6 +2865,21 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  #playerOverviewPage .pd-score-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
  #playerOverviewPage .pd-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
+
+/* Trajectstatus and development progress: compact, green progress indicators */
+#playerOverviewPage .pd-trajectory-step{display:block;text-align:center;padding:8px 3px;border-radius:8px;background:#e8eef5;color:#6b7e95;font-size:10px;font-weight:800;position:relative}
+#playerOverviewPage .pd-trajectory-step.done{background:#e5f5e9;color:#13763d}
+#playerOverviewPage .pd-trajectory-step.current{background:#fff1dc;color:#a56500}
+#playerOverviewPage .pd-development-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#playerOverviewPage .pd-development-card{border:1px solid #dce5ef;border-radius:12px;padding:11px;background:#fbfcfe;min-width:0}
+#playerOverviewPage .pd-development-card>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#17395f;font-size:11px}
+#playerOverviewPage .pd-development-card b{color:#168448;font-size:12px}
+#playerOverviewPage .pd-development-track{height:8px;background:#e5ebf1;border-radius:99px;overflow:hidden;margin:9px 0 6px}
+#playerOverviewPage .pd-development-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#159447,#36b86b);border-radius:99px;transition:width .25s ease}
+#playerOverviewPage .pd-development-card small{display:block;color:#6b7d93;font-size:9px;line-height:1.35}
+#playerOverviewPage .pd-development-footer{margin-top:10px;padding:10px 11px;background:#f0f7f2;border-radius:10px;color:#486b55;font-size:10px;line-height:1.45}
+#playerOverviewPage #pdTrajectoryMessage{border-left-color:#159447!important}
+@media(min-width:700px){#playerOverviewPage .pd-development-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <div class="pd-head"><div><small>SV PARKHOUT · TALENTMONITOR 2026–2027</small><h2 id="pdTitle">Spelersoverzicht</h2></div><button class="pd-back" id="pdBack" hidden>← Terug</button></div>
 <div id="pdListView" class="pd-panel"><div class="pd-filters"><select id="pdAge"><option value="">Alle leeftijden</option><option>Onderbouw</option><option>Middenbouw</option><option>Bovenbouw</option></select><select id="pdTeam"><option value="">Alle teams</option></select><select id="pdStatus"><option value="">Alle beoordelingen</option><option value="Talent">Talent</option><option value="Potentie">Potentie</option><option value="Stage">Stage</option><option value="Beoordeeld">Beoordeeld</option></select><input id="pdSearch" placeholder="Zoek speler…"></div><div id="pdCount" style="margin:12px 2px 6px;color:#657891;font-size:11px">Spelers laden…</div><div class="pd-list" id="pdPlayers"></div></div>
@@ -2904,6 +2919,31 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   </div>
   <button class="pd-advice-button" data-detail="scout"><strong>Bekijk beoordeling & advies ↗</strong><small>Open de volledige bestaande dossierinformatie</small></button>
  </section>
+ <section class="pd-overview" id="pdTrajectorySection">
+  <div class="pd-section-title"><h3>Trajectstatus</h3><span class="pd-status-pill" id="pdTrajectoryBadge">Status laden…</span></div>
+  <div style="padding:14px 16px 16px">
+   <div id="pdTrajectoryMessage" style="border-left:6px solid #159447;background:#edf8f0;border-radius:13px;padding:13px 14px;color:#183b2a">
+    <strong id="pdTrajectoryTitle" style="display:block;font-size:14px;color:#12345b">Trajectgegevens laden…</strong>
+    <p id="pdTrajectoryText" style="font-size:12px;line-height:1.5;margin:5px 0 0;color:#526b5a">De actuele trajectstatus wordt opgehaald uit het bestaande spelersdossier.</p>
+   </div>
+   <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px" id="pdTrajectorySteps">
+    <span class="pd-trajectory-step">Selectie</span><span class="pd-trajectory-step">Beoordeling</span><span class="pd-trajectory-step">Stage</span><span class="pd-trajectory-step">Evaluatie</span>
+   </div>
+  </div>
+ </section>
+ <section class="pd-overview" id="pdDevelopmentSection">
+  <div class="pd-section-title"><h3>Ontwikkelplan</h3><span class="pd-section-hint">Voortgang per ontwikkelgebied</span></div>
+  <div style="padding:12px 14px 15px">
+   <div class="pd-development-grid" id="pdDevelopmentGrid">
+    <article class="pd-development-card"><div><strong>Techniek</strong><b id="pdDevTechniekValue">—</b></div><div class="pd-development-track"><i id="pdDevTechniekBar"></i></div><small id="pdDevTechniekText">Nog geen voortgang geregistreerd</small></article>
+    <article class="pd-development-card"><div><strong>Tactiek</strong><b id="pdDevTactischValue">—</b></div><div class="pd-development-track"><i id="pdDevTactischBar"></i></div><small id="pdDevTactischText">Nog geen voortgang geregistreerd</small></article>
+    <article class="pd-development-card"><div><strong>Snelheid</strong><b id="pdDevSnelheidValue">—</b></div><div class="pd-development-track"><i id="pdDevSnelheidBar"></i></div><small id="pdDevSnelheidText">Nog geen voortgang geregistreerd</small></article>
+    <article class="pd-development-card"><div><strong>Fysiek</strong><b id="pdDevFysiekValue">—</b></div><div class="pd-development-track"><i id="pdDevFysiekBar"></i></div><small id="pdDevFysiekText">Nog geen voortgang geregistreerd</small></article>
+    <article class="pd-development-card"><div><strong>Mentaliteit</strong><b id="pdDevMentaliteitValue">—</b></div><div class="pd-development-track"><i id="pdDevMentaliteitBar"></i></div><small id="pdDevMentaliteitText">Nog geen voortgang geregistreerd</small></article>
+   </div>
+   <div class="pd-development-footer" id="pdDevelopmentGoals">Ontwikkelpunten en persoonlijke doelen worden uit de bestaande spelers- en trainergegevens getoond.</div>
+  </div>
+ </section>
  <div class="pd-section-title pd-dossier-title"><h3>Dossieronderdelen</h3><span class="pd-section-hint">Kies een onderdeel</span></div>
  <div class="pd-tiles">
   <button class="pd-tile" data-detail="scout"><span class="ico">◉</span><strong>Scores & beoordeling</strong><small>Scores en gemiddelden</small></button>
@@ -2934,7 +2974,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   if(!filtered.length){$('pdPlayers').innerHTML='<div style="padding:18px;text-align:center;color:#657891">Geen spelers gevonden voor deze filters.</div>';return;}
   filtered.forEach(p=>{const b=document.createElement('button');b.className='pd-player';const av=document.createElement('span');av.className='pd-avatar';av.textContent='♙';const name=document.createElement('span');name.style.flex='1';name.innerHTML='<strong>'+safe(p.name)+'</strong><small>'+safe([p.team,p.position].filter(Boolean).join(' · ')||'Team of positie niet ingevuld')+'</small>';const score=document.createElement('span');score.className='pd-score';score.textContent=p.score||'—';const arrow=document.createElement('span');arrow.className='pd-arrow';arrow.textContent='›';b.append(av,name,score,arrow);b.addEventListener('click',()=>openDossier(p));$('pdPlayers').append(b);});
  }
- function openDossier(p){selected=p;updateDashboard(p);$('pdListView').hidden=true;$('pdDossierView').hidden=false;$('pdBack').hidden=false;$('pdTitle').textContent='Spelersdossier';$('pdPlayerName').textContent=p.name;$('pdPlayerMeta').textContent=[p.team,p.position,p.season].filter(Boolean).join(' · ');$('pdPlayerScore').textContent=p.score||'—';$('pdAvatar').textContent=(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'♙').toUpperCase();$('pdAdminTile').hidden=document.body.dataset.authRole!=='head_scout';updateProgress(p);}
+ function openDossier(p){selected=p;updateDashboard(p);updateDevelopmentPlan(p);loadPlayerTrajectory(p);$('pdListView').hidden=true;$('pdDossierView').hidden=false;$('pdBack').hidden=false;$('pdTitle').textContent='Spelersdossier';$('pdPlayerName').textContent=p.name;$('pdPlayerMeta').textContent=[p.team,p.position,p.season].filter(Boolean).join(' · ');$('pdPlayerScore').textContent=p.score||'—';$('pdAvatar').textContent=(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'♙').toUpperCase();$('pdAdminTile').hidden=document.body.dataset.authRole!=='head_scout';updateProgress(p);}
  function setDashboardText(id,value){const el=$(id);if(el)el.textContent=value||'—';}
  function setDashboardBar(id,value){const el=$(id);if(el){const n=parseFloat(String(value??'').replace(',','.'));el.style.width=Number.isFinite(n)?Math.max(0,Math.min(100,n/4*100))+'%':'0%';}}
  function updateDashboard(p){
@@ -2958,6 +2998,34 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   let label='Nog te bepalen',cls='',width=0;
   if(Number.isFinite(score)){width=Math.max(0,Math.min(100,score/4*100));if(score>=3.5){label='TALENT';cls='talent'}else if(score>=3.1){label='POTENTIE';cls='potential'}else if(score>=2.6){label='OP NIVEAU';cls='level'}else if(score<=2.3){label='ONDER NIVEAU';cls='below'}else{label='IN ONTWIKKELING';cls='';}}
   const badge=$('pdTalentBadge');badge.textContent=label;badge.className='pd-talent-badge '+cls;$('pdTalentProgress').style.width=width+'%';
+ }
+
+ function updateDevelopmentPlan(p){
+  const keys=['techniek','tactisch','snelheid','fysiek','mentaliteit'],labels=['Techniek','Tactisch','Snelheid','Fysiek','Mentaliteit'];
+  keys.forEach((key,i)=>{const raw=parseFloat(String(p[key]??'').replace(',','.'));const valid=Number.isFinite(raw)&&raw>0;const pct=valid?Math.max(0,Math.min(100,raw/4*100)):0;const value=$('pdDev'+labels[i]+'Value'),bar=$('pdDev'+labels[i]+'Bar'),txt=$('pdDev'+labels[i]+'Text');if(value)value.textContent=valid?raw.toFixed(2).replace('.',',')+'/4':'—';if(bar)bar.style.width=pct+'%';if(txt)txt.textContent=valid?'Score '+Math.round(pct)+'% van maximaal niveau':'Nog geen score geregistreerd';});
+  let steps=[];try{steps=JSON.parse(p.nextSteps||'[]')}catch(e){steps=[]}if(!Array.isArray(steps))steps=[];
+  const goals=$('pdDevelopmentGoals');if(goals)goals.textContent=steps.length?'Vervolgstappen: '+steps.join(' · '):(p.notes?'Ontwikkelnotitie: '+p.notes:'Ontwikkelpunten en persoonlijke doelen worden zichtbaar zodra ze in het bestaande dossier zijn vastgelegd.');
+ }
+ async function loadPlayerTrajectory(p){
+  const title=$('pdTrajectoryTitle'),body=$('pdTrajectoryText'),badge=$('pdTrajectoryBadge'),steps=$('pdTrajectorySteps');
+  if(!title||!body||!badge||!steps)return;
+  title.textContent='Trajectstatus wordt opgehaald…';body.textContent='Gegevens uit het bestaande trajectregister.';badge.textContent='Laden…';
+  steps.querySelectorAll('.pd-trajectory-step').forEach((el,i)=>{el.className='pd-trajectory-step'+(i<2?' done':'');});
+  try{
+   const client=window.parkyscoutSupabase;
+   if(!client||!p.playerId){title.textContent='Nog geen traject geregistreerd';body.textContent='Er is geen gekoppeld traject gevonden voor deze speler.';badge.textContent='Geen traject';return;}
+   let query=client.from('talent_development_trajectories').select('trajectory_type,status,season,start_date,duration_weeks,closed_at,player_id').eq('player_id',p.playerId);
+   if(p.season)query=query.eq('season',p.season);
+   const result=await query.order('created_at',{ascending:false}).limit(10);
+   if(result.error)throw result.error;
+   const records=result.data||[];
+   if(!records.length){title.textContent='Stage nog niet toegewezen';body.textContent='Deze speler is geselecteerd, maar er is nog geen stage- of ontwikkelingstraject opgeslagen.';badge.textContent='Geen actief traject';steps.querySelectorAll('.pd-trajectory-step').forEach((el,i)=>{el.className='pd-trajectory-step'+(i<2?' done':'')+(i===2?' current':'');});return;}
+   const active=records.find(x=>!x.closed_at)||records[0],status=String(active.status||'Status niet ingevuld'),type=String(active.trajectory_type||'Ontwikkelingstraject');
+   title.textContent=type+' · '+status;body.textContent='Seizoen '+(active.season||p.season||'—')+(active.start_date?' · Start '+new Date(active.start_date+'T00:00:00').toLocaleDateString('nl-NL'):'');
+   badge.textContent=active.closed_at?'Afgerond':'Actief';
+   const lower=(status+' '+type).toLowerCase(),stageDone=/stage|bvo|traject gestart|actief|afgerond|evaluatie/.test(lower),evaluationDone=/evaluatie ontvangen|afgerond|definitief/.test(lower);
+   steps.querySelectorAll('.pd-trajectory-step').forEach((el,i)=>{const done=i===0||i===1||(i===2&&stageDone)||(i===3&&evaluationDone);el.className='pd-trajectory-step'+(done?' done':(!done&&((i===2&&!evaluationDone)||i===3)?' current':''));});
+  }catch(error){console.error('Trajectstatus dashboard laden mislukt:',error);title.textContent='Trajectstatus niet beschikbaar';body.textContent='De bestaande trajectgegevens konden op dit moment niet worden opgehaald.';badge.textContent='Niet geladen';}
  }
  function back(){selected=null;$('pdDossierView').hidden=true;$('pdListView').hidden=false;$('pdBack').hidden=true;$('pdTitle').textContent='Spelersoverzicht';renderList();}
  function showDetail(key){
