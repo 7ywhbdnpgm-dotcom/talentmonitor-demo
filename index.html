@@ -3457,7 +3457,10 @@ function renderCompactPlayerInfo(p){
  /* Definitieve stijl: voorbeeld 2 met Parky-logo */
  #newTotalOverviewPage .nt-dossier-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:4px solid #d21f39}
  #newTotalOverviewPage .nt-dossier-brand{display:flex;align-items:center;gap:11px;min-width:0}
- #newTotalOverviewPage .nt-dossier-brand img{width:54px;height:54px;flex:0 0 54px;object-fit:contain;border-radius:10px;background:#fff}
+ #newTotalOverviewPage .nt-dossier-brand img{width:60px;height:60px;flex:0 0 60px;object-fit:contain;object-position:center;border:2px solid rgba(255,255,255,.72);border-radius:12px;background:#fff;padding:2px;box-sizing:border-box}
+ #newTotalOverviewPage .nt-dossier-header{min-height:84px;box-sizing:border-box}
+ #newTotalOverviewPage .nt-dossier-header p{font-size:13px;line-height:1.35;white-space:normal}
+
  #newTotalOverviewPage .nt-dossier-header small{display:block;font-size:10px;line-height:1.2;letter-spacing:.07em}
  #newTotalOverviewPage .nt-dossier-header h2{margin:3px 0;font-size:20px;line-height:1.1}
  #newTotalOverviewPage .nt-dossier-header p{margin:0;font-size:12px;line-height:1.2;color:#d9e7f7}
@@ -3475,7 +3478,10 @@ function renderCompactPlayerInfo(p){
  @media(max-width:650px){
   #newTotalOverviewPage .nt-dossier-header{padding:9px 11px;gap:8px}
   #newTotalOverviewPage .nt-dossier-brand{gap:9px}
-  #newTotalOverviewPage .nt-dossier-brand img{width:48px;height:48px;flex-basis:48px}
+  #newTotalOverviewPage .nt-dossier-brand img{width:54px;height:54px;flex-basis:54px}
+  #newTotalOverviewPage .nt-dossier-header{min-height:78px}
+  #newTotalOverviewPage .nt-dossier-header p{font-size:11px;line-height:1.3}
+
   #newTotalOverviewPage .nt-dossier-header small{font-size:9px}
   #newTotalOverviewPage .nt-dossier-header h2{font-size:18px}
   #newTotalOverviewPage .nt-dossier-header p{font-size:11px}
@@ -3597,7 +3603,6 @@ function renderCompactPlayerInfo(p){
  <div class="nt-new-dossier" id="newOverviewDossier" hidden>
   <header class="nt-dossier-header"><div class="nt-dossier-brand"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parky logo"><div><small>SV PARKHOUT · SPELERSDOSSIER</small><h2 id="ntDossierPlayerName">Spelersdossier</h2><p id="ntDossierPlayerMeta"></p></div></div><button type="button" id="ntDossierBack">← Terug</button></header>
   <main class="nt-dossier-content">
-   <section class="nt-dossier-tile"><div class="nt-dossier-section-title"><span>01</span><h3>Spelersgegevens</h3></div><div class="nt-dossier-fields"><div><span>Naam speler</span><strong id="ntDossierName">—</strong></div><div><span>Team</span><strong id="ntDossierTeam">—</strong></div><div><span>Positie</span><strong id="ntDossierPosition">—</strong></div><div><span>Seizoen</span><strong id="ntDossierSeason">—</strong></div></div></section>
    <div class="nt-dossier-copied-tile" id="ntDossierTrajectoryMount"></div><div class="nt-dossier-copied-tile" id="ntDossierAssessmentMount"></div>
   </main>
  </div>
@@ -7579,11 +7584,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     window.ntDossierTrajectoryObserver.observe(trajectorySource,{childList:true,subtree:true,attributes:true,characterData:true});
    }
    document.getElementById('ntDossierPlayerName').textContent=d.name||'Spelersdossier';
-   document.getElementById('ntDossierPlayerMeta').textContent=[d.team,d.position].filter(Boolean).join(' · ');
-   document.getElementById('ntDossierName').textContent=d.name||'—';
-   document.getElementById('ntDossierTeam').textContent=d.team||'—';
-   document.getElementById('ntDossierPosition').textContent=d.position||'—';
-   document.getElementById('ntDossierSeason').textContent=d.season||'2026-2027';
+   document.getElementById('ntDossierPlayerMeta').textContent=[d.team||'Team onbekend',d.position||'Positie onbekend','Seizoen '+(d.season||'2026-2027')].join(' · ');
    document.getElementById('newOverviewDossier').hidden=false;
    document.getElementById('newOverviewSelectFooter').hidden=true;
    document.getElementById('newOverviewFloatingBack').hidden=true;
