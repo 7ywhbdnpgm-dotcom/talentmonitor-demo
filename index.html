@@ -3490,6 +3490,101 @@ function renderCompactPlayerInfo(p){
   #newTotalOverviewPage .nt-dossier-fields span{font-size:10px}
   #newTotalOverviewPage .nt-dossier-fields strong{font-size:14px}
  }
+
+ #newOverviewDossier .nt-dossier-copied-tile{width:100%;margin-top:10px;min-width:0}
+ #newOverviewDossier #ntDossierTrajectoryMount .pc-trajectory-status{display:block!important;grid-column:auto;margin:0!important}
+ #newOverviewDossier #ntDossierTrajectoryMount .pc-trajectory-status[hidden]{display:none!important}
+ #newOverviewDossier #ntDossierAssessmentOverview{width:100%;margin:0 0 10px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-header{padding:16px 18px}
+ @media(max-width:680px){
+  #newOverviewDossier #ntDossierTrajectoryMount .pc-trajectory-head{flex-direction:row;align-items:center}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-header{padding:13px 15px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-header h3{font-size:19px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-header p{font-size:12px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-scores{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 9px 10px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-score{padding:9px 8px;border-left-width:4px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-score-name{font-size:11px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-score-value{font-size:15px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-summary{grid-template-columns:minmax(0,1fr);margin:0 9px 10px;padding:9px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-total{padding:11px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-total strong{font-size:36px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-comparison{grid-template-columns:minmax(90px,.8fr) minmax(0,1fr) auto}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-info{margin:0 9px;gap:7px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-info-card{padding:9px}
+ }
+</style>
+<style id="new-dossier-assessment-overview-style">
+/* Nieuwe professionele totaalbeoordeling: alleen presentatie, bestaande databronnen blijven leidend. */
+#ntDossierAssessmentOverview{margin:0 0 14px;padding:0 0 14px;border:1px solid #d6e0ed;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 10px 28px rgba(8,38,83,.09);color:#10294d}
+#ntDossierAssessmentOverview .ao-header{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:19px 20px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #c9233a;color:#fff}
+#ntDossierAssessmentOverview .ao-header h3{margin:0;color:#fff;font-size:clamp(20px,3vw,27px);font-weight:900;letter-spacing:-.02em}
+#ntDossierAssessmentOverview .ao-header p{margin:3px 0 0;color:#dce8f8;font-size:13px}
+#ntDossierAssessmentOverview .ao-meta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:14px 14px 16px;padding:12px 4px;background:#eef3fa;border:1px solid #dce5f0;border-radius:14px}
+#ntDossierAssessmentOverview .ao-meta-item{min-width:0;padding:4px 11px;border-right:1px solid #cbd8e8}
+#ntDossierAssessmentOverview .ao-meta-item:last-child{border:0}
+#ntDossierAssessmentOverview .ao-meta small{display:block;color:#63758d;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.04em}
+#ntDossierAssessmentOverview .ao-meta strong{display:block;margin-top:3px;color:#10294d;font-size:15px;font-weight:900;overflow-wrap:anywhere}
+#ntDossierAssessmentOverview .ao-scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 14px 14px}
+#ntDossierAssessmentOverview .ao-score{--score-color:#159447;min-width:0;padding:13px 14px 12px;border:1px solid #d8e2ef;border-left:5px solid var(--score-color);border-radius:15px;background:linear-gradient(145deg,#fff,#f3f6fb);box-shadow:0 5px 13px rgba(8,38,83,.06)}
+#ntDossierAssessmentOverview .ao-score.orange{--score-color:#ed9415}
+#ntDossierAssessmentOverview .ao-score.red{--score-color:#dc292e}
+#ntDossierAssessmentOverview .ao-score-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#ntDossierAssessmentOverview .ao-score-name{font-size:14px;font-weight:900;color:#18365d}
+#ntDossierAssessmentOverview .ao-score-value{font-size:21px;font-weight:950;color:var(--score-color);white-space:nowrap}
+#ntDossierAssessmentOverview .ao-score-percent{display:block;margin-top:1px;text-align:right;font-size:10px;font-weight:850;color:#60718a}
+#ntDossierAssessmentOverview .ao-track{height:9px;margin-top:9px;background:#e2e8f1;border-radius:20px;overflow:hidden}
+#ntDossierAssessmentOverview .ao-track i{display:block;height:100%;width:0;border-radius:20px;background:var(--score-color)}
+#ntDossierAssessmentOverview .ao-summary{display:grid;grid-template-columns:minmax(155px,.8fr) minmax(0,1.4fr);gap:12px;margin:0 14px 14px;padding:12px;border:1px solid #cbd9eb;border-radius:16px;background:#f3f7fc}
+#ntDossierAssessmentOverview .ao-total{display:flex;flex-direction:column;justify-content:center;padding:15px;border-radius:13px;background:linear-gradient(145deg,#174b82,#082653);color:#fff}
+#ntDossierAssessmentOverview .ao-total small{font-size:12px;font-weight:800;color:#dce8f8}
+#ntDossierAssessmentOverview .ao-total strong{font-size:clamp(34px,6vw,49px);line-height:1.1;font-weight:950;white-space:nowrap}
+#ntDossierAssessmentOverview .ao-total span{font-size:12px;color:#dce8f8}
+#ntDossierAssessmentOverview .ao-comparisons{display:grid;align-content:center;gap:8px;padding:3px 5px}
+#ntDossierAssessmentOverview .ao-comparison{display:grid;grid-template-columns:minmax(105px,.8fr) minmax(0,1.4fr) auto;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #d9e2ee}
+#ntDossierAssessmentOverview .ao-comparison:last-child{border:0}
+#ntDossierAssessmentOverview .ao-comparison b{font-size:12px;color:#243d60}
+#ntDossierAssessmentOverview .ao-comparison strong{font-size:17px;color:#10294d;white-space:nowrap}
+#ntDossierAssessmentOverview .ao-comparison em{font-size:12px;font-style:normal;font-weight:900;color:#178344}
+#ntDossierAssessmentOverview .ao-mini-track{grid-column:2/4;height:7px;background:#e0e7f0;border-radius:20px;overflow:hidden}
+#ntDossierAssessmentOverview .ao-mini-track i{display:block;height:100%;border-radius:20px;background:#159447}
+#ntDossierAssessmentOverview .ao-advice{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ntDossierAssessmentOverview .ao-advice span{font-size:12px;font-weight:850;color:#243d60}
+#ntDossierAssessmentOverview .ao-advice strong{padding:7px 15px;border-radius:10px;background:#d9f1d0;color:#17632d;font-size:18px;text-align:center}
+#ntDossierAssessmentOverview .ao-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px}
+#ntDossierAssessmentOverview .ao-info-card{padding:12px 14px;border:1px solid #d8e2ef;border-radius:13px;background:#fff}
+#ntDossierAssessmentOverview .ao-info-card h4{margin:0 0 7px;color:#12345d;font-size:12px;text-transform:uppercase}
+#ntDossierAssessmentOverview .ao-info-card p{margin:0;color:#18365d;font-size:14px;font-weight:750;line-height:1.45;overflow-wrap:anywhere}
+#talentMonitorSelection{margin:0 14px 14px!important;padding:14px 16px!important;border:1px solid #cbd9eb!important;border-left:5px solid #c9233a!important;border-radius:14px!important;background:#f2f6fc!important;display:flex;flex-direction:column;gap:8px}
+#talentMonitorSelection label{margin:0!important;color:#12345d!important;font-size:14px!important;font-weight:900!important;text-transform:none!important}
+#talentMonitorSelection select{min-height:48px!important;border:2px solid #245b9b!important;border-radius:11px!important;font-size:15px!important;font-weight:800!important;color:#10294d!important}
+#talentMonitorSelection span{font-size:12px;color:#63758d}
+#playerCard .pc-radar-block{display:none!important}
+#playerCard .pc-top{grid-template-columns:1fr!important}
+#playerCard .pc-shield-column{border:0!important}
+@media(max-width:680px){
+ #ntDossierAssessmentOverview{border-radius:16px}
+ #ntDossierAssessmentOverview .ao-header{padding:15px 16px}
+ #ntDossierAssessmentOverview .ao-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:10px 10px 12px;padding:6px 3px}
+ #ntDossierAssessmentOverview .ao-meta-item{padding:7px 9px;border-right:1px solid #cbd8e8;border-bottom:1px solid #cbd8e8}
+ #ntDossierAssessmentOverview .ao-meta-item:nth-child(2n){border-right:0}
+ #ntDossierAssessmentOverview .ao-meta-item:last-child{grid-column:1/-1;border-bottom:0}
+ #ntDossierAssessmentOverview .ao-meta strong{font-size:14px}
+ #ntDossierAssessmentOverview .ao-scores{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 10px 11px}
+ #ntDossierAssessmentOverview .ao-score{padding:10px 10px 9px}
+ #ntDossierAssessmentOverview .ao-score-name{font-size:12px}
+ #ntDossierAssessmentOverview .ao-score-value{font-size:19px}
+ #ntDossierAssessmentOverview .ao-summary{grid-template-columns:1fr;margin:0 10px 11px;padding:9px;gap:8px}
+ #ntDossierAssessmentOverview .ao-total{padding:12px 14px}
+ #ntDossierAssessmentOverview .ao-total strong{font-size:39px}
+ #ntDossierAssessmentOverview .ao-comparisons{padding:2px 4px}
+ #ntDossierAssessmentOverview .ao-info{margin:0 10px;gap:8px}
+ #ntDossierAssessmentOverview .ao-info-card{padding:10px}
+ #ntDossierAssessmentOverview .ao-info-card h4{font-size:10px}
+ #ntDossierAssessmentOverview .ao-info-card p{font-size:12px}
+ #talentMonitorSelection{margin:0 10px 11px!important;padding:12px!important}
+ #playerCard .pc-shield{max-width:275px}
+}
+@media(max-width:380px){#ntDossierAssessmentOverview .ao-score-head{align-items:flex-start;flex-direction:column;gap:2px}#ntDossierAssessmentOverview .ao-score-percent{text-align:left}}
 </style>
  <div class="nt-oldstyle-header"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parkyscout"><div><h2>Totaaloverzicht Beoordelingen</h2><p>Overzicht van beoordelingen, scores en ontwikkeling</p></div><button type="button" class="nt-back" id="newOverviewBack">← Startpagina</button></div>
  <div class="nt-oldstyle-tools"><span id="newOverviewCount">Gegevens laden…</span><select id="newOverviewAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select><select id="newOverviewType" aria-label="Filter beoordelingstype"><option value="all">Alle beoordelingen</option><option value="Team">Teambeoordeling</option><option value="Speler">Spelerbeoordeling</option><option value="Keeper">Keeperbeoordeling</option><option value="Staf">Stafbeoordeling</option></select><select id="newOverviewTeam" aria-label="Filter team"><option value="all">Alle teams</option></select><input id="newOverviewSearch" type="search" placeholder="Zoek speler, team of beoordeling…" aria-label="Zoek speler, team of beoordeling"></div>
@@ -3503,7 +3598,7 @@ function renderCompactPlayerInfo(p){
   <header class="nt-dossier-header"><div class="nt-dossier-brand"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parky logo"><div><small>SV PARKHOUT · SPELERSDOSSIER</small><h2 id="ntDossierPlayerName">Spelersdossier</h2><p id="ntDossierPlayerMeta"></p></div></div><button type="button" id="ntDossierBack">← Terug</button></header>
   <main class="nt-dossier-content">
    <section class="nt-dossier-tile"><div class="nt-dossier-section-title"><span>01</span><h3>Spelersgegevens</h3></div><div class="nt-dossier-fields"><div><span>Naam speler</span><strong id="ntDossierName">—</strong></div><div><span>Team</span><strong id="ntDossierTeam">—</strong></div><div><span>Positie</span><strong id="ntDossierPosition">—</strong></div><div><span>Seizoen</span><strong id="ntDossierSeason">—</strong></div></div></section>
-   <div class="nt-dossier-build-note">Dit is de nieuwe dossieromgeving. We bouwen de volgende onderdelen hier afzonderlijk op. De oude dossierindeling wordt niet overgenomen.</div>
+   <div class="nt-dossier-copied-tile" id="ntDossierTrajectoryMount"></div><div class="nt-dossier-copied-tile" id="ntDossierAssessmentMount"></div>
   </main>
  </div>
 </section>
@@ -7382,6 +7477,28 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   button.onclick=()=>{
    if(!selectedOriginal)return;
    const d=selectedOriginal.dataset||{};
+   if(!['Speler','Keeper'].includes(d.type||'Speler')){label.textContent='Open spelersdossier is alleen beschikbaar voor een speler of keeper.';return;}
+   // Gebruik dezelfde bestaande dossier-renderer als het oude overzicht. Kopieer alleen de twee tegels naar de nieuwe omgeving.
+   if(typeof showDetail==='function')showDetail(selectedOriginal);
+   const copyRenderedTile=(sourceId,mountId,newId)=>{
+    const source=document.getElementById(sourceId),mount=document.getElementById(mountId);
+    if(!source||!mount)return;
+    const clone=source.cloneNode(true);clone.id=newId;
+    clone.querySelectorAll('[id]').forEach(el=>{el.id='ntcopy-'+el.id;});
+    clone.hidden=!!source.hidden;clone.removeAttribute('aria-live');
+    mount.replaceChildren(clone);
+   };
+   const syncCopiedTiles=()=>{
+    copyRenderedTile('pcTrajectoryStatus','ntDossierTrajectoryMount','ntDossierTrajectory');
+    copyRenderedTile('assessmentOverview','ntDossierAssessmentMount','ntDossierAssessmentOverview');
+   };
+   requestAnimationFrame(()=>requestAnimationFrame(syncCopiedTiles));
+   const trajectorySource=document.getElementById('pcTrajectoryStatus');
+   if(trajectorySource){
+    if(window.ntDossierTrajectoryObserver)window.ntDossierTrajectoryObserver.disconnect();
+    window.ntDossierTrajectoryObserver=new MutationObserver(syncCopiedTiles);
+    window.ntDossierTrajectoryObserver.observe(trajectorySource,{childList:true,subtree:true,attributes:true,characterData:true});
+   }
    document.getElementById('ntDossierPlayerName').textContent=d.name||'Spelersdossier';
    document.getElementById('ntDossierPlayerMeta').textContent=[d.team,d.position].filter(Boolean).join(' · ');
    document.getElementById('ntDossierName').textContent=d.name||'—';
