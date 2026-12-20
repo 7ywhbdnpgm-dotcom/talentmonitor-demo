@@ -7606,23 +7606,25 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
       save.id='ntDossierScoutReportSave';
       save.__saveReport=async()=>{
        status.textContent='Opslaan gestart…';
-       const databaseId=String(row?.dataset?.databaseId||'').trim();
+       // selectedOriginal is de echte bronrij uit #rows; row bestaat niet in deze scope.
+       const sourceRow=selectedOriginal;
+       const databaseId=String(sourceRow?.dataset?.databaseId||'').trim();
        const client=window.parkyscoutSupabase;
-       if(!databaseId){status.textContent='Opslaan niet mogelijk: deze beoordeling heeft geen database-ID.';return;}
+       if(!sourceRow||!databaseId){status.textContent='Opslaan niet mogelijk: de oorspronkelijke beoordeling heeft geen database-ID.';return;}
        if(!client||document.body.dataset.authenticated!=='true'){status.textContent='Geen actieve databaseverbinding. Log opnieuw in.';return;}
        save.disabled=true;save.textContent='Opslaan…';status.textContent='Verslag wordt opgeslagen…';
        try{
-        const {data,error}=await client.from('assessments').update({notes:area.value}).eq('id',databaseId).select('id,notes').single();
+        const {error}=await client.from('assessments').update({notes:area.value}).eq('id',databaseId);
         if(error)throw error;
-        if(!data?.id)throw new Error('Geen bijgewerkt beoordelingsrecord ontvangen. Controleer de databasekoppeling en rechten.');
-        row.dataset.notes=area.value;selectedOriginal.dataset.notes=area.value;
+        sourceRow.dataset.notes=area.value;
         document.querySelectorAll('#rows tr[data-database-id]').forEach(item=>{if(String(item.dataset.databaseId)===databaseId)item.dataset.notes=area.value;});
-        setText('pcReport',area.value.trim(),'Geen opmerkingen ingevuld');setText('pcReportTileText',area.value.trim(),'Geen opmerkingen ingevuld');
+        const reportDisplay=document.getElementById('pcReport');if(reportDisplay)reportDisplay.textContent=area.value.trim()||'Geen opmerkingen ingevuld';
+        const tileDisplay=document.getElementById('pcReportTileText');if(tileDisplay)tileDisplay.textContent=area.value.trim()||'Geen opmerkingen ingevuld';
         if(dossierNotesText)dossierNotesText.textContent='Klik op de tegel om het verslag te lezen';
         const authStatus=document.getElementById('parkyscoutAuthMessage');if(authStatus)authStatus.textContent='Het verslag is centraal opgeslagen.';
         status.textContent='Verslag succesvol opgeslagen.';overlay.remove();
        }catch(error){console.error('Verslag opslaan mislukt:',error);status.textContent='Opslaan mislukt: '+(error.message||'controleer de databaseverbinding en rechten.');save.disabled=false;save.textContent='Opnieuw proberen';}
-      };
+      };;
       actions.insertBefore(save,close);
      }
      overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});
