@@ -7485,9 +7485,19 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   // Een lege tussenstand mag nooit een eerder geladen spelerslijst weggooien.
   const existingRows=host.querySelectorAll('.parkyscout-overview-table tbody tr:not(.empty-result)');
   if(!all.length&&existingRows.length&&document.body.dataset.authenticated==='true')return;
-  const identity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
+  // Eén regel per speler/team/type/datum. De scoutnaam is geen unieke sleutel:
+  // een lokale kopie en de centrale registratie kunnen daarin verschillen.
+  const identity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
   const groups=new Map();all.forEach(row=>{const key=identity(row);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);});
-  const sourceRows=[],seen=new Set();groups.forEach(group=>{const db=group.filter(row=>String(row.dataset.databaseId||'').trim());if(db.length)db.forEach(row=>{const id=String(row.dataset.databaseId||'').trim();if(!seen.has(id)){seen.add(id);sourceRows.push(row);}});else if(group.length)sourceRows.push(group[0]);});
+  const sourceRows=[];groups.forEach(group=>{
+   const db=group.filter(row=>String(row.dataset.databaseId||'').trim());
+   if(db.length){
+    // Kies één centrale registratie; voorkom dat dubbele database-/lokale kopieën
+    // of dubbele imports dezelfde speler op dezelfde datum herhalen.
+    db.sort((a,b)=>String(b.dataset.createdAt||'').localeCompare(String(a.dataset.createdAt||'')));
+    sourceRows.push(db[0]);
+   }else if(group.length)sourceRows.push(group[0]);
+  });
   // Als er een centrale beoordeling voor speler/team/type/seizoen bestaat, toon geen
   // lokale legacy-kopie als tweede formulier. Meerdere echte centrale beoordelingen blijven wel zichtbaar.
   const sourceIdentity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.season].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
