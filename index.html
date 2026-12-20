@@ -4746,7 +4746,8 @@ function renderHeadAdviceChoices(values){
  const chosen=Array.isArray(values)?values:String(values||'').split(' | ').filter(Boolean);
  const panel=host.closest('.pc-head-advice');if(panel)panel.hidden=false;
  host.innerHTML='';
- const readonly=!['reviews','development'].includes(document.body.dataset.activePage);
+ const dossierHeadScoutEdit=document.body.dataset.activePage==='newoverview'&&document.body.dataset.authRole==='head_scout';
+ const readonly=!['reviews','development'].includes(document.body.dataset.activePage)&&!dossierHeadScoutEdit;
  host.className=readonly?'head-advice-choices head-advice-readonly':'head-advice-editor';
  const chips=document.createElement('div');chips.className='head-advice-selected';
  const drawChips=list=>{
@@ -4791,7 +4792,8 @@ function renderHeadAdviceChoices(values){
  save.addEventListener('click',async()=>{
   const selected=Array.from(options.querySelectorAll('input:checked')).map(input=>input.value);
   save.disabled=true;save.textContent='Opslaan…';
-  const ok=await updateHeadScoutAdvice(selected);
+  const selectedRow=dossierHeadScoutEdit?document.querySelector('#rows tr.selected'):null;
+  const ok=await updateHeadScoutAdvice(selected,selectedRow);
   save.disabled=false;save.textContent='Advies opslaan';
   if(!ok)return;
   drawChips(selected);closeModal();
@@ -5281,7 +5283,13 @@ function showDetail(row){
     const id=x.dataset.databaseId||[x.dataset.visitDate,x.dataset.scout,x.dataset.type,x.dataset.name,x.dataset.team,x.dataset.average].map(normAssessmentValue).join('|');
     if(seenAssessmentIds.has(id))return false;seenAssessmentIds.add(id);return true;
    });
-   if(!relatedAssessments.some(x=>x===row))relatedAssessments.push(row);
+   // Centrale databasebeoordelingen zijn leidend. Lokale/legacy-kopieën mogen
+   // nooit als extra beoordeling meetellen zodra voor deze speler centrale records bestaan.
+   const centralAssessmentRows=relatedAssessments.filter(x=>String(x.dataset.databaseId||'').trim());
+   if(centralAssessmentRows.length){
+    relatedAssessments=centralAssessmentRows;
+    if(row.dataset.databaseId&&!relatedAssessments.some(x=>String(x.dataset.databaseId)===String(row.dataset.databaseId)))relatedAssessments.push(row);
+   }else if(!relatedAssessments.some(x=>x===row))relatedAssessments.push(row);
    const assessmentNumber=value=>{const n=parseFloat(String(value??'').replace(',','.'));return Number.isFinite(n)?n:null;};
    const meanOf=values=>{const nums=values.map(assessmentNumber).filter(v=>v!==null);return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:null;};
    const dateSortValue=x=>String(x.dataset.visitDate||x.dataset.createdAt||'');
@@ -5725,11 +5733,14 @@ function showDetail(row){
        const averageCell=row.querySelector('td:nth-child(4)');if(averageCell)averageCell.innerHTML=window.scoreMeterMarkup(combinedAverage,true);
        const headCell=row.querySelector('.head-scout-score-cell');if(headCell)headCell.innerHTML=window.scoreMeterMarkup(average,true);
        close();showDetail(row);
+       if(document.body.dataset.activePage==='newoverview')window.parkyscoutSyncCopiedDossierTiles?.();
        const authMessage=document.getElementById('parkyscoutAuthMessage');if(authMessage)authMessage.textContent='De vijf indicatoren en het gemiddelde zijn centraal bijgewerkt.';
       }catch(error){console.error('Indicatoren aanpassen mislukt:',error);status.textContent='Niet opgeslagen: '+(error.message||'controleer de toegang en probeer opnieuw.');save.disabled=false;save.textContent='Scores opslaan';}
      });
      actions.append(cancel,save);dialog.append(heading,intro,fields,averagePreview,status,actions);overlay.appendChild(dialog);document.body.appendChild(overlay);document.addEventListener('keydown',escapeClose);cancel.focus();
     };
+    // Bewaar de echte editorfunctie zodat het gekopieerde dossier deze rechtstreeks kan uitvoeren.
+    averageTrigger.__openIndicatorEditor=openIndicatorEditor;
     averageTrigger.addEventListener('click',openIndicatorEditor);
     averageTrigger.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openIndicatorEditor();}});
    }
@@ -7520,54 +7531,22 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      const openCopiedScoreEditor=()=>{
       // Gebruik exact de bestaande editor, die aan de oorspronkelijke scoretegel hangt.
       const sourceTrigger=document.querySelector('#assessmentOverview .ao-total strong');
-      if(sourceTrigger)sourceTrigger.click();
-      else alert('De bestaande scorebewerking is niet beschikbaar. Open de beoordeling opnieuw.');
+      if(typeof sourceTrigger?.__openIndicatorEditor==='function')sourceTrigger.__openIndicatorEditor();
+      else alert('De bestaande scorebewerking is niet beschikbaar. Open het spelersdossier opnieuw.');
      };
      copiedTotal.addEventListener('click',openCopiedScoreEditor);
      copiedTotal.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openCopiedScoreEditor();}});
     }
     const copiedAdvice=copiedOverview.querySelector('.ao-advice-trigger');
     if(copiedAdvice){
-     copiedAdvice.addEventListener('click',async()=>{
-      await loadHeadAdviceOptions();
-      const optionsList=Array.isArray(headAdviceOptions)?headAdviceOptions:[];
-      if(!optionsList.length){alert('De advieskeuzes konden niet worden geladen. Probeer opnieuw.');return;}
-      const current=String(selectedOriginal?.dataset?.headAdvice||'').split(' | ').filter(Boolean);
-      const overlay=document.createElement('div');
-      overlay.style.cssText='position:fixed;inset:0;z-index:100120;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,40,.72);box-sizing:border-box';
-      const dialog=document.createElement('div');
-      dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
-      dialog.style.cssText='width:min(100%,520px);max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;color:#123b70';
-      const heading=document.createElement('h3');heading.textContent='Advies hoofdscout aanpassen';heading.style.cssText='margin:0 0 7px;font-size:19px;color:#123b70';
-      const hint=document.createElement('p');hint.textContent='Selecteer één of meerdere adviezen.';hint.style.cssText='margin:0 0 13px;color:#64748b;font-size:14px';
-      const choices=document.createElement('div');choices.style.cssText='display:grid;grid-template-columns:1fr;gap:8px';
-      optionsList.forEach(value=>{
-       const label=document.createElement('label');label.className='head-advice-option';
-       const input=document.createElement('input');input.type='checkbox';input.value=value;input.checked=current.includes(value);
-       const textNode=document.createElement('span');textNode.textContent=value;label.append(input,textNode);choices.append(label);
-      });
-      const status=document.createElement('p');status.setAttribute('role','status');status.style.cssText='min-height:18px;margin:10px 0 0;color:#64748b;font-size:13px';
-      const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;margin-top:15px';
-      const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='min-height:42px;padding:0 15px;border:1px solid #d5deea;border-radius:10px;background:#fff;color:#123b70;font-weight:700';
-      const save=document.createElement('button');save.type='button';save.textContent='Advies opslaan';save.style.cssText='min-height:42px;padding:0 17px;border:0;border-radius:10px;background:#123b70;color:#fff;font-weight:800';
-      const close=()=>overlay.remove();
-      cancel.addEventListener('click',close);overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
-      save.addEventListener('click',async()=>{
-       if(!selectedOriginal?.dataset?.databaseId){status.textContent='Deze beoordeling heeft geen centrale databasekoppeling.';return;}
-       const values=[...choices.querySelectorAll('input:checked')].map(input=>input.value);
-       save.disabled=true;save.textContent='Opslaan…';status.textContent='Advies wordt centraal opgeslagen…';
-       try{
-        const ok=await updateHeadScoutAdvice(values,selectedOriginal);
-        if(!ok)throw new Error('De centrale opslag is niet gelukt. Controleer je hoofdscoutrechten en verbinding.');
-        copiedAdvice.textContent=values.join(' · ')||'Nog geen definitief advies';
-        const sourceAdvice=document.querySelector('#assessmentOverview #openCentralHeadAdvice');
-        if(sourceAdvice)sourceAdvice.textContent=values.join(' · ')||'Nog geen definitief advies';
-        close();
-       }catch(error){status.textContent=error.message||'Opslaan mislukt.';save.disabled=false;save.textContent='Advies opslaan';}
-      });
-      actions.append(cancel,save);dialog.append(heading,hint,choices,status,actions);overlay.append(dialog);document.body.append(overlay);
+     copiedAdvice.addEventListener('click',()=>{
+      // Open exact dezelfde bestaande advieseditor als in de beoordelingstegel.
+      const sourceEditor=document.querySelector('#pcHeadAdviceChoices .head-advice-edit');
+      if(sourceEditor&&!sourceEditor.disabled)sourceEditor.click();
+      else alert('De bestaande advieskeuzes zijn niet beschikbaar. Open het spelersdossier opnieuw.');
      });
     }
+    window.parkyscoutSyncCopiedDossierTiles=syncCopiedTiles;
    };
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
     syncCopiedTiles();
