@@ -7463,13 +7463,18 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  }
  window.showParkyscoutPage=showPage;
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
- nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));});
+ nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='newoverview')requestAnimationFrame(()=>requestAnimationFrame(()=>Promise.resolve(window.parkyscoutReloadCentralPlayerAssessments?.()).finally(()=>{if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();})));});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{
   const destination=tile.dataset.homePage;
   showPage(destination);
   history.replaceState(null,'','#'+destination);
-  if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='newoverview')requestAnimationFrame(()=>window.renderParkyscoutNewOverview?.());
+  if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));
+  if(destination==='newoverview')requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   Promise.resolve(window.parkyscoutReloadCentralPlayerAssessments?.())
+    .catch(error=>console.error('Totaaloverzicht nieuw laden mislukt:',error))
+    .finally(()=>{if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();});
+  }));
  }));
  window.renderParkyscoutNewOverview=function(){
   const host=document.getElementById('newOverviewTableHost');if(!host)return;
@@ -9577,7 +9582,12 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
   retryTimer=setTimeout(()=>{retryTimer=null;if(!loaded)loadCentralPlayerAssessments();},delay);
  };
  async function loadCentralPlayerAssessments(){
-  if(loading||!clientReady())return;
+  // Wacht op een lopende laadactie in plaats van direct terug te keren.
+  if(loading){
+   const waitStarted=Date.now();
+   while(loading&&Date.now()-waitStarted<20000)await new Promise(resolve=>setTimeout(resolve,100));
+  }
+  if(!clientReady())return false;
   loading=true;
   try{
    const client=window.parkyscoutSupabase;
@@ -9726,6 +9736,8 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     submissions.prepend(sub);
    });
    if(typeof applyAllFilters==='function')applyAllFilters();
+   loaded=true;
+   return true;
   }catch(error){
    console.error('Centrale spelersbeoordelingen ophalen mislukt:',error);
    const detail='Ingelogd, maar centrale spelersbeoordelingen konden niet worden geladen: '+(error.message||'Onbekende fout');
