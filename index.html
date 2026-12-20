@@ -13741,6 +13741,30 @@ main{padding-bottom:105px}
 #assessmentOverview .ao-aggregate-db-history>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #edf1f6;font-size:12px}
 @media(max-width:600px){#assessmentOverview .ao-aggregate-db-body{padding:9px}#assessmentOverview .ao-aggregate-db-metrics{gap:7px}#assessmentOverview .ao-aggregate-db-metrics article{padding:10px 8px}#assessmentOverview .ao-aggregate-db-summary{grid-template-columns:1fr;gap:9px}#assessmentOverview .ao-aggregate-db-total{min-height:130px}#assessmentOverview .ao-aggregate-db-total strong{font-size:43px}}
 </style>
+
+<style id="home-refresh-button-visible-style">
+.home-start-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important}
+.home-start-heading .home-refresh-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:42px!important;padding:9px 14px!important;border:1px solid #7894b9!important;border-radius:10px!important;background:#123f78!important;color:#fff!important;font-size:13px!important;font-weight:850!important;cursor:pointer!important;white-space:nowrap!important}
+.home-start-heading .home-refresh-button span{font-size:20px!important;line-height:1!important}
+.home-start-heading .home-refresh-button:disabled{opacity:.7;cursor:wait}
+</style>
+
+
+<script id="home-refresh-button-visible-script">
+(function(){
+ function placeRefreshButton(){
+  const button=document.getElementById('homeRefreshButton');
+  const heading=document.querySelector('#homeScreen .home-start-heading');
+  if(!button||!heading||button.parentElement===heading)return;
+  button.setAttribute('aria-label','Ververs de pagina en laad gegevens opnieuw');
+  button.title='Ververs de pagina en laad gegevens opnieuw';
+  heading.appendChild(button);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',placeRefreshButton,{once:true});
+ else placeRefreshButton();
+})();
+</script>
+
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
