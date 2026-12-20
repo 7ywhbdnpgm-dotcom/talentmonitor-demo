@@ -2723,6 +2723,59 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 }
 </style>
 
+
+<style id="parkyscout-mobile-dossier-navigation-2026">
+/* Nieuwe mobiele startpagina en vaste navigatie, zonder bestaande dossierdata te wijzigen. */
+.home-start-heading{display:flex;align-items:center;gap:12px;margin:4px 0 18px;padding:0 3px;color:#0b3470}
+.home-start-heading .home-start-icon{font-size:30px;line-height:1}
+.home-start-heading h2{margin:0;font-size:25px;font-weight:900;color:#0b3470}
+.home-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.home-tile{min-height:170px;border:1px solid #d8e1eb;border-radius:17px;background:#fff;box-shadow:0 5px 14px rgba(8,38,83,.08);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:17px 16px;gap:8px;color:#102f59}
+.home-tile:before{content:"";position:absolute}
+.home-tile .home-tile-icon{display:flex;align-items:center;justify-content:flex-start;width:54px;height:54px;font-size:38px;color:#164779}
+.home-tile strong{font-size:18px;line-height:1.2;color:#102f59}
+.home-tile small{font-size:13px;line-height:1.45;color:#66758a}
+.home-tile-red{border-color:#d8e1eb;background:#fff}
+.home-tile-red:after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:6px;border-radius:0 8px 8px 0;background:#c9233a}
+.home-tile{position:relative;overflow:hidden}
+.home-tile:not(.home-tile-red):after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:6px;border-radius:0 8px 8px 0;background:#164779}
+.home-welcome{display:none!important}
+.home-performance-area{margin-top:20px}
+.parkyscout-bottom-nav{position:fixed;z-index:100500;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:7px max(8px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));background:#06244b;border-top:3px solid #c9233a;box-shadow:0 -5px 18px #071b3520}
+.parkyscout-bottom-nav button{min-width:0;min-height:62px;border:0;border-radius:11px;background:transparent;color:#e7eef8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 10px/1.2 "Segoe UI",Arial,sans-serif;cursor:pointer}
+.parkyscout-bottom-nav button .nav-icon{font-size:22px;line-height:1.1}
+.parkyscout-bottom-nav button[aria-current="page"]{background:#c9233a;color:#fff}
+body{padding-bottom:0}
+main{padding-bottom:105px}
+#playerOverviewPage{padding-bottom:25px!important}
+#playerOverviewPage .pd-head{border-radius:14px 14px 0 0}
+#playerOverviewPage .pd-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+#playerOverviewPage .pd-player{min-height:68px}
+@media(min-width:700px){
+ .parkyscout-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,760px);border-radius:16px 16px 0 0}
+ .home-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px}
+}
+@media(max-width:540px){
+ main{padding:18px 12px calc(105px + env(safe-area-inset-bottom))}
+ .home-start-heading{margin:3px 0 15px}
+ .home-start-heading h2{font-size:24px}
+ .home-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .home-tile{min-height:174px;padding:14px 13px;gap:7px}
+ .home-tile .home-tile-icon{height:48px;width:48px;font-size:34px}
+ .home-tile strong{font-size:16px}
+ .home-tile small{font-size:12px}
+ #playerOverviewPage .pd-head{padding:14px 13px}
+ #playerOverviewPage .pd-head h2{font-size:19px}
+ #playerOverviewPage .pd-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #playerOverviewPage .pd-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .home-tile{min-height:160px;padding:12px 10px}
+ .home-tile strong{font-size:15px}
+ .home-tile small{font-size:11px}
+ .parkyscout-bottom-nav button{font-size:9px}
+}
+</style>
 </head>
 <body>
 
@@ -2756,7 +2809,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 <header><div class="brand"><div class="brand-identity"><img class="brand-logo" alt="Parky scoutinglogo" src="data:image/jpeg;base64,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"><div><h1>SV Parkhout</h1><p>Spelers &amp; talentmonitor</p></div></div><div class="header-tools"><div id="parkyscoutAuthUser"></div><button type="button" class="header-admin-tile" id="homeAdminSettingsTile" data-home-page="admin"><span class="home-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 7h12l2 7 6 3 7-2 6 10-5 5v7l5 5-6 10-7-2-6 3-2 7H26l-2-7-6-3-7 2-6-10 5-5v-7l-5-5 6-10 7 2 6-3z"/><circle cx="32" cy="33" r="10"/><circle cx="32" cy="33" r="3" fill="#fff" stroke="none"/></svg></span><strong>Beheer</strong><small>Seizoensbeheer, spelers, teams en gebruikers</small></button><div class="season">SEIZOEN <b id="headerSeasonLabel">2026–2027</b></div><button type="button" id="layoutToggle" aria-pressed="false">📱 Telefoonweergave</button></div></div></header>
 <div id="homeBackBar" class="home-back-bar" style="display:none"><button type="button" id="backToHomeButton">← Terug naar startpagina</button></div>
 <main>
-<section id="homeScreen" class="home-screen">
+<section id="homeScreen" class="home-screen">\n <div class="home-start-heading"><span class="home-start-icon" aria-hidden="true">⌂</span><h2>Start</h2></div>
  <div class="home-welcome"><div><small>SV Parkhout - spelers &amp; talentmonitor</small><h2>Welkom in de Spelers &amp; Talentmonitor ParkYscout</h2><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="home-welcome-actions"><span class="home-season">SEIZOEN <b id="homeSeasonLabel">2026–2027</b></span><button type="button" class="home-refresh-button" id="homeRefreshButton" title="Ververs de pagina en laad gegevens opnieuw"><span aria-hidden="true">↻</span> Verversen</button></div></div>
 
  <div class="home-tile-grid">
@@ -3033,7 +3086,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 #playerOverviewPage .pd-assessment-record-total{text-align:right;margin-top:7px;font-size:10px;color:#536983}
 #playerOverviewPage .pd-assessment-record-foot{padding:8px 2px 0;color:#64748b;font-size:9px}
 </style>
-<div class="pd-head"><div><small>SV PARKHOUT · TALENTMONITOR 2026–2027</small><h2 id="pdTitle">Spelersoverzicht</h2></div><button class="pd-back" id="pdBack" hidden>← Terug</button></div>
+<div class="pd-head"><div><small>SV PARKHOUT · TALENTMONITOR 2026–2027</small><h2 id="pdTitle">Totaaloverzicht beoordelingen</h2></div><button class="pd-back" id="pdBack" hidden>← Terug</button></div>
 <div id="pdListView" class="pd-panel"><div class="pd-filters"><select id="pdAge"><option value="">Alle leeftijden</option><option>Onderbouw</option><option>Middenbouw</option><option>Bovenbouw</option></select><select id="pdTeam"><option value="">Alle teams</option></select><select id="pdStatus"><option value="">Alle beoordelingen</option><option value="Talent">Talent</option><option value="Potentie">Potentie</option><option value="Stage">Stage</option><option value="Beoordeeld">Beoordeeld</option></select><input id="pdSearch" placeholder="Zoek speler…"></div><div id="pdCount" style="margin:12px 2px 6px;color:#657891;font-size:11px">Spelers laden…</div><div class="pd-list" id="pdPlayers"></div></div>
 <div id="pdDossierView" hidden>
  <div class="pd-panel"><div class="pd-dossier-top"><div class="pd-avatar" id="pdAvatar">♙</div><div><strong id="pdPlayerName">Speler</strong><small id="pdPlayerMeta">Team · Positie</small></div><span class="pd-score" id="pdPlayerScore">—</span></div>
@@ -3353,7 +3406,7 @@ function renderCompactPlayerInfo(p){
    steps.querySelectorAll('.pd-trajectory-step').forEach((el,i)=>{const done=i===0||i===1||(i===2&&stageDone)||(i===3&&evaluationDone);el.className='pd-trajectory-step'+(done?' done':(!done&&((i===2&&!evaluationDone)||i===3)?' current':''));});
   }catch(error){console.error('Trajectstatus dashboard laden mislukt:',error);title.textContent='Trajectstatus niet beschikbaar';body.textContent='De bestaande trajectgegevens konden op dit moment niet worden opgehaald.';badge.textContent='Niet geladen';}
  }
- function back(){selected=null;$('pdDossierView').hidden=true;$('pdListView').hidden=false;$('pdBack').hidden=true;$('pdTitle').textContent='Spelersoverzicht';renderList();}
+ function back(){selected=null;$('pdDossierView').hidden=true;$('pdListView').hidden=false;$('pdBack').hidden=true;$('pdTitle').textContent='Totaaloverzicht beoordelingen';renderList();}
  function showDetail(key){
   if(!selected)return;
   const p=selected;let title='',html='';
@@ -4230,6 +4283,13 @@ function renderCompactPlayerInfo(p){
 })();
 </script>
 </main>
+<nav class="parkyscout-bottom-nav" aria-label="Hoofdnavigatie">
+ <button type="button" data-parkyscout-nav="home" aria-current="page"><span class="nav-icon">⌂</span><span>Start</span></button>
+ <button type="button" data-parkyscout-nav="allplayers"><span class="nav-icon">♙</span><span>Spelers</span></button>
+ <button type="button" data-parkyscout-nav="playeroverview"><span class="nav-icon">▣</span><span>Spelersdossier</span></button>
+ <button type="button" data-parkyscout-nav="development"><span class="nav-icon">▥</span><span>Talentmonitor</span></button>
+</nav>
+
 <nav class="bottom app-nav"><a href="#start" data-page="home"><b>⌂</b>Start</a><a href="#scoutformulieren" data-page="forms"><b>＋</b>Scoutformulieren</a><a href="#dashboard" data-page="dashboard"><b>▦</b>Dashboard</a><a href="#beoordelingen" data-page="reviews"><b>◎</b>Beoordelingen</a><a href="#talentontwikkeling" data-page="development"><b>◉</b>Talentontwikkeling</a><a href="#talentherkenning" data-page="talentrecognition"><b>✧</b>Talentherkenning</a></nav>
 <script>
 
@@ -7190,11 +7250,29 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
+ document.querySelectorAll('[data-parkyscout-nav]').forEach(button=>button.addEventListener('click',()=>{
+  const destination=button.dataset.parkyscoutNav;
+  showPage(destination);
+  history.replaceState(null,'','#'+(destination==='home'?'start':destination));
+ }));
+ document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-parkyscout-nav]');
+  if(!button)return;
+  document.querySelectorAll('[data-parkyscout-nav]').forEach(item=>{
+   if(item===button)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');
+  });
+ });
+ window.addEventListener('hashchange',()=>{
+  const page=location.hash.replace(/^#/,'');
+  if(['home','allplayers','playeroverview','development'].includes(page))showPage(page);
+ });
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
  nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{
-  const destination=tile.dataset.homePage;
+  const requestedDestination=tile.dataset.homePage;
+  // Totaaloverzicht opent de nieuwe spelerslijst en daarna het volledige spelersdossier.
+  const destination=requestedDestination==='reviews'?'playeroverview':requestedDestination;
   showPage(destination);
   history.replaceState(null,'','#'+destination);
   if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));
