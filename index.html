@@ -2660,6 +2660,18 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  .ao-summary-premium .ao-comparison strong{font-size:18px!important}
 }
 </style>
+
+<style id="parkhout-one-overview-no-duplicate-summary">
+/* Eén geïntegreerd beoordelingsoverzicht: geen losse dubbele scoretegels of toastmelding. */
+#assessmentOverview .ao-meta{display:none!important}
+#assessmentOverview{border-radius:20px!important;background:#fff!important;box-shadow:0 10px 28px rgba(8,38,83,.09)!important}
+#assessmentOverview .ao-header{padding:20px 22px!important;background:linear-gradient(110deg,#082653,#174b82)!important;border-bottom:6px solid #c9233a!important}
+#assessmentOverview .ao-header h3{font-size:clamp(22px,3vw,30px)!important}
+#assessmentOverview .ao-header p{font-size:15px!important}
+#assessmentOverview .ao-aggregate{margin:0 14px 14px!important}
+#assessmentOverview .ao-scores{margin:0 14px 14px!important}
+#assessmentOverview .ao-summary-premium{margin:0 14px 14px!important}
+</style>
 </head>
 <body>
 
@@ -5535,26 +5547,11 @@ const empty=document.getElementById('playerDetailEmpty');
 }
 // Toon bij iedere manier van openen een melding wanneer dezelfde speler meerdere beoordelingen heeft.
 function showParkyscoutMultipleAssessmentNotice(row){
- if(!row||row.dataset.type!=='Speler')return;
- const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
- const name=normalize(row.dataset.name);
- if(!name)return;
- const matches=[...document.querySelectorAll('#rows tr[data-name]')].filter(candidate=>
-  candidate.dataset.type==='Speler'&&normalize(candidate.dataset.name)===name
- );
- const keys=matches.map(candidate=>candidate.dataset.databaseId||candidate.dataset.id||candidate.dataset.visitDate||candidate);
- const count=new Set(keys).size;
+ // De dubbele losse melding is vervallen: het aantal beoordelingen staat voortaan
+ // uitsluitend in de groene inklapbare vergelijkingsbalk in hetzelfde overzicht.
  document.getElementById('parkyscout-multiple-assessments-toast')?.remove();
- if(count<=1)return;
- const toast=document.createElement('div');
- toast.id='parkyscout-multiple-assessments-toast';
- toast.setAttribute('role','status');
- toast.setAttribute('aria-live','polite');
- toast.textContent='Deze speler heeft '+count+' beoordelingen. Je vindt ze terug in het spelersdossier.';
- toast.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100700;width:min(calc(100% - 32px),480px);padding:18px 22px;border-radius:15px;background:#103d72;color:#fff;text-align:center;font-size:16px;font-weight:800;line-height:1.5;box-shadow:0 12px 36px #071b3560;box-sizing:border-box;';
- document.body.appendChild(toast);
- window.setTimeout(()=>toast.remove(),7000);
 }
+
 // De oude automatisch gegenereerde fictieve spelers zijn verwijderd.
 // Eén centrale klikafhandeling voorkomt dubbele updates en vastlopers.
 const playerRowsHost=document.getElementById('rows');
