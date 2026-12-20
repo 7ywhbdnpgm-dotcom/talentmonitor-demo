@@ -3345,7 +3345,7 @@ function updateBasicPlayerInfo(p){
    steps.querySelectorAll('.pd-trajectory-step').forEach((el,i)=>{const done=i===0||i===1||(i===2&&stageDone)||(i===3&&evaluationDone);el.className='pd-trajectory-step'+(done?' done':(!done&&((i===2&&!evaluationDone)||i===3)?' current':''));});
   }catch(error){console.error('Trajectstatus dashboard laden mislukt:',error);title.textContent='Trajectstatus niet beschikbaar';body.textContent='De bestaande trajectgegevens konden op dit moment niet worden opgehaald.';badge.textContent='Niet geladen';}
  }
- function back(){selected=null;$('pdDossierView').hidden=true;$('pdListView').hidden=false;$('pdBack').hidden=true;$('pdTitle').textContent='Spelersoverzicht';renderList();}
+ function back(){selected=null;$('pdDossierView').hidden=true;$('pdListView').hidden=false;$('pdBack').hidden=true;$('pdTitle').textContent='Spelersoverzicht';renderList();if(window.parkyscoutDossierReturnFromReview){window.parkyscoutDossierReturnFromReview=false;if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('reviews');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(typeof window.openParkyscoutOverview==='function')window.openParkyscoutOverview();}));}}
  function showDetail(key){
   if(!selected)return;
   const p=selected;let title='',html='';
@@ -3367,6 +3367,15 @@ function updateBasicPlayerInfo(p){
  window.addEventListener('parkyscout:authenticated',()=>setTimeout(refresh,500));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
  const rows=document.getElementById('rows');if(rows)new MutationObserver(()=>refresh()).observe(rows,{childList:true,subtree:true,attributes:true,attributeFilter:['data-database-id','data-name','data-season','data-team']});
+ window.openParkyscoutPlayerDossierFromReview=function(row){
+  refresh();
+  const databaseId=String(row?.dataset?.databaseId||'').trim();
+  const player=all.find(item=>item.id===databaseId);
+  if(!player){alert('Deze speler kon niet worden gekoppeld aan het bestaande spelersrecord. Er zijn geen gegevens gewijzigd.');return;}
+  window.parkyscoutDossierReturnFromReview=true;
+  if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('playeroverview');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>openDossier(player)));
+ };
  refresh();
 })();
 </script>
@@ -7319,8 +7328,6 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const openSelectedOverviewRow=()=>{
    const original=parkyscoutOverviewSelected;
    if(!original)return;
-   // Bewaar de exacte Talentmonitor-lijstweergave voordat het overzicht sluit.
-   // Zo komt Terug weer bij dezelfde namen, filters en scrollpositie.
    const overviewOverlay=document.getElementById('parkyscout-full-overview-modal');
    const overviewScroller=overviewOverlay?.querySelector('.parkyscout-overview-scroll');
    const overviewFilters=overviewOverlay?.querySelectorAll('select');
@@ -7332,43 +7339,11 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     scrollTop:overviewScroller?.scrollTop||0
    };
    closeParkyscoutOverview(false,true);
-   // Eerst de beoordelingspagina activeren. showPage('reviews') klapt de lijst
-   // standaard in; daarom pas daarna de lijst- en dossierweergave herstellen.
-   if(document.body.dataset.activePage!=='reviews'&&typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('reviews');
-   const lower=document.querySelector('.lower');
-   const originalWrap=document.querySelector('.lower>.panel:first-child .tablewrap');
-   lower?.classList.remove('review-list-collapsed');
-   originalWrap?.classList.remove('review-list-collapsed');
-   if(originalWrap){originalWrap.hidden=false;originalWrap.style.removeProperty('display');}
-   const titleBar=document.getElementById('potentialTalentTitleBar');if(titleBar)titleBar.style.display='flex';
-   if(reviewToggle){reviewToggle.textContent='Klap overzicht in';reviewToggle.setAttribute('aria-expanded','true');}
-   showParkyscoutMultipleAssessmentNotice(original);
-   // Laat de beoordelingspagina eerst de mobiele/desktop dossierkolom opbouwen.
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    showDetail(original);
-    const host=document.querySelector('.player-detail-host');
-    const card=document.getElementById('playerCard');
-    const empty=document.getElementById('playerDetailEmpty');
-    if(host){host.hidden=false;host.style.removeProperty('display');}
-    if(card){card.hidden=false;card.style.removeProperty('display');}
-    if(empty)empty.hidden=true;
-    if(window.matchMedia('(max-width: 650px)').matches){
-     const bundle=document.querySelector('.mobile-detail-bundle');
-     if(bundle){
-      if(host&&host.parentElement!==bundle)bundle.appendChild(host);
-      if(card&&card.parentElement!==bundle)bundle.appendChild(card);
-      bundle.hidden=false;bundle.style.removeProperty('display');
-     }
-    }else{
-     const detailColumn=document.querySelector('.lower>.panel:nth-child(2)');
-     if(detailColumn){detailColumn.hidden=false;detailColumn.style.display='block';}
-    }
-    showParkyscoutReturnToNames();
-    const target=window.matchMedia('(max-width: 650px)')
-      ?(document.querySelector('.mobile-detail-bundle')||host||card)
-      :(host||card);
-    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
-   }));
+   if(typeof window.openParkyscoutPlayerDossierFromReview!=='function'){
+    alert('Het nieuwe spelersdossier kan nog niet worden geopend. Ververs de pagina en probeer het opnieuw.');
+    return;
+   }
+   window.openParkyscoutPlayerDossierFromReview(original);
   };
   openButton.addEventListener('click',openSelectedOverviewRow);
   footer.append(selectedLabel,openButton);
