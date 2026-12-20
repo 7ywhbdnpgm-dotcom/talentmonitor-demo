@@ -2675,7 +2675,20 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 #assessmentOverview .ao-scores{margin:0 14px 14px!important}
 #assessmentOverview .ao-summary-premium{margin:0 14px 14px!important}
 </style>
-</head>
+<style id="ao-score-columns-dynamic">
+#assessmentOverview .ao-scores{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important;margin:0 14px 14px!important}
+#assessmentOverview .ao-score{grid-column:span 2!important;min-width:0!important;padding:11px 12px!important;border:1px solid #d6e1ef!important;border-left:6px solid var(--score-color)!important;border-radius:15px!important;background:linear-gradient(145deg,#fff,#f5f8fc)!important;box-shadow:0 4px 12px rgba(8,38,83,.055)!important}
+#assessmentOverview .ao-score:nth-child(4){grid-column:2/span 2!important}
+#assessmentOverview .ao-score:nth-child(5){grid-column:4/span 2!important}
+#assessmentOverview .ao-score.green{--score-color:#168f50!important}
+#assessmentOverview .ao-score.orange{--score-color:#ed9415!important}
+#assessmentOverview .ao-score.red{--score-color:#dc292e!important}
+#assessmentOverview .ao-score-name{font-size:clamp(12px,1.7vw,15px)!important;font-weight:850!important;color:#173b68!important}
+#assessmentOverview .ao-score-value{font-size:clamp(16px,2.1vw,22px)!important;font-weight:900!important;color:var(--score-color)!important;white-space:nowrap!important}
+#assessmentOverview .ao-score-percent{display:block!important;margin:4px 0 0!important;text-align:right!important;font-size:12px!important;font-weight:850!important;color:#64748b!important}
+#assessmentOverview .ao-track{height:9px!important;margin-top:8px!important;border-radius:20px!important;background:#e1e8f0!important;overflow:hidden!important}
+#assessmentOverview .ao-track i{display:block!important;height:100%!important;border-radius:20px!important;background:var(--score-color)!important}
+</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -4519,7 +4532,7 @@ function showDetail(row){
      '<div style="margin-top:8px;font-size:12px;color:#64748b">Meest recente beoordeling: '+safe(latestAssessment.dataset.scout||'Scout')+' · '+safe(latestDate)+'.</div></div></details>'
     :'';
    const metrics=[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
-   const metricCards=metrics.map(([label,key],index)=>{const value=aggregateMetrics[index]?.value??numeric(d[key]);const tone=scoreTone(value);return '<div class="ao-score '+(tone==='green'?'':tone)+'"><div class="ao-score-head"><span class="ao-score-name">'+label+'</span><strong class="ao-score-value">'+fmt(value)+' / 4</strong></div><span class="ao-score-percent">'+percent(value)+'%</span><div class="ao-track"><i style="width:'+percent(value)+'%"></i></div></div>';}).join('');
+   const metricCards=metrics.map(([label,key],index)=>{const value=aggregateMetrics[index]?.value??numeric(d[key]);const tone=scoreTone(value);return '<div class="ao-score '+tone+'"><div class="ao-score-head"><span class="ao-score-name">'+label+'</span><strong class="ao-score-value">'+fmt(value)+' / 4</strong></div><span class="ao-score-percent">'+percent(value)+'%</span><div class="ao-track"><i style="width:'+percent(value)+'%"></i></div></div>';}).join('');
    const average=aggregateAverage,finalScore=aggregateScoutAverage;
    const trainerPercent=percent(latestTrainerScore);
    const scoutPercent=percent(aggregateScoutAverage);
