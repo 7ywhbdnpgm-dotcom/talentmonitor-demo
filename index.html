@@ -7494,6 +7494,14 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     const clone=source.cloneNode(true);clone.id=newId;
     clone.querySelectorAll('[id]').forEach(el=>{el.id='ntcopy-'+el.id;});
     clone.hidden=!!source.hidden;clone.removeAttribute('aria-live');
+    // Het nieuwe dossier toont uitsluitend de hoofdbeoordeling:
+    // kop, optionele vergelijking, vijf kwaliteiten en scorevergelijking.
+    // Aanvullende legacy-tegels blijven in de oorspronkelijke omgeving beschikbaar.
+    if(sourceId==='assessmentOverview'){
+     Array.from(clone.children).forEach(child=>{
+      if(!child.matches('.ao-header,.ao-aggregate,.ao-scores,.ao-summary'))child.remove();
+     });
+    }
     mount.replaceChildren(clone);
    };
    const syncCopiedTiles=()=>{
