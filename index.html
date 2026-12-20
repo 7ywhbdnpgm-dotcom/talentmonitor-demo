@@ -3149,23 +3149,29 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 
 
  function renderAssessmentComparison(p){
-  const panel=$('pdAssessmentCompare'),body=$('pdAssessmentCompareBody'),count=$('pdCompareCount');if(!panel||!body||!count)return;panel.hidden=true;
+  const panel=$('pdAssessmentCompare'),body=$('pdAssessmentCompareBody'),count=$('pdCompareCount');
+  if(!panel||!body||!count)return;
+  panel.hidden=true;
   const norm=v=>String(v??'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
   const metricKeys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
-  const source=(all||[]).filter(x=>norm(x.name)===norm(p.name)&&norm(x.team)===norm(p.team)&&String(x.season||'')===String(p.season||''));
+  const records=(all||[]).filter(x=>norm(x.name)===norm(p.name)&&norm(x.team)===norm(p.team)&&String(x.season||'')===String(p.season||''));
+  const currentId=p.row?.dataset.databaseId;
+  if(currentId&&!records.some(x=>x.row?.dataset.databaseId===currentId))records.push(p);
   const unique=new Map();
-  source.forEach(x=>{const key=x.row?.dataset.databaseId||[x.row?.dataset.visitDate,x.scout,x.score].map(norm).join('|');if(!unique.has(key))unique.set(key,x);});
-  const records=[...unique.values()].sort((x,y)=>String(x.row?.dataset.visitDate||x.row?.dataset.createdAt||'').localeCompare(String(y.row?.dataset.visitDate||y.row?.dataset.createdAt||'')));
-  const panel=$('pdAssessmentCompare');
-  if(records.length===0){if(panel)panel.hidden=true;return;}
-  if(panel)panel.hidden=false;
-  count.textContent=records.length+' '+(records.length===1?'beoordeling':'beoordelingen');
-  if(records.length===1){body.innerHTML='<p>Er is één ingevuld formulier. Zodra een tweede beoordeling beschikbaar is, verschijnt hier automatisch de vergelijking.</p>';return;}
-  const previous=records[records.length-2],latest=records[records.length-1];
+  records.forEach(x=>{
+   const id=x.row?.dataset.databaseId;
+   const key=id||[x.row?.dataset.visitDate,x.row?.dataset.createdAt,x.scout,x.score].map(norm).join('|');
+   if(!unique.has(key))unique.set(key,x);
+  });
+  const ordered=[...unique.values()].sort((x,y)=>String(x.row?.dataset.visitDate||x.row?.dataset.createdAt||'').localeCompare(String(y.row?.dataset.visitDate||y.row?.dataset.createdAt||'')));
+  if(ordered.length<2)return;
+  count.textContent=ordered.length+' beoordelingen';
+  panel.hidden=false;
+  const previous=ordered[ordered.length-2],latest=ordered[ordered.length-1];
   const val=(record,key)=>{const raw=record.row?.dataset[key]??record[key];const n=parseFloat(String(raw??'').replace(',','.'));return Number.isFinite(n)?n:null;};
   const fmt=n=>n===null?'—':n.toFixed(2).replace('.',',');
   const date=record=>{const raw=record.row?.dataset.visitDate||record.row?.dataset.createdAt;return raw?new Date(raw.length===10?raw+'T12:00:00':raw).toLocaleDateString('nl-NL'):'Datum onbekend';};
-  const rows=[...metricKeys.map(key=>({label:key==='tactisch'?'Tactisch':key[0].toUpperCase()+key.slice(1),key})),{label:'Totaalscore',key:'average'}];
+  const rows=[...metricKeys.map(key=>({label:key[0].toUpperCase()+key.slice(1),key})),{label:'Totaalscore',key:'average'}];
   body.innerHTML='<div class="pd-compare-head"><span>Onderdeel</span><span>Vorige → nieuwste</span><span>Verschil</span></div>'+rows.map(item=>{
    const before=val(previous,item.key),after=val(latest,item.key),delta=before===null||after===null?null:after-before;
    const cls=delta===null?'pd-compare-flat':delta>0.001?'pd-compare-up':delta< -0.001?'pd-compare-down':'pd-compare-flat';
