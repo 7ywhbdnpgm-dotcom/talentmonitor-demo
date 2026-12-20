@@ -7501,6 +7501,12 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      Array.from(clone.children).forEach(child=>{
       if(!child.matches('.ao-header,.ao-aggregate,.ao-scores,.ao-summary'))child.remove();
      });
+     // Toon de hoofdscoutscore alleen als deze echt is ingevuld.
+     const scoreRows=clone.querySelectorAll('.ao-comparison');
+     scoreRows.forEach(row=>{
+      if(/^Score hoofdscout$/i.test(row.querySelector('b')?.textContent?.trim()||'') &&
+         !/^\d/.test(row.querySelector('strong')?.textContent?.trim()||''))row.remove();
+     });
     }
     mount.replaceChildren(clone);
    };
@@ -15356,15 +15362,15 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
   gap:8px!important;margin:0 9px 10px!important;padding:9px!important;
  }
  #newOverviewDossier #ntDossierAssessmentOverview .ao-total{min-width:0!important;padding:10px 8px!important;align-items:flex-start!important}
- #newOverviewDossier #ntDossierAssessmentOverview .ao-total small{font-size:10px!important;line-height:1.2!important}
- #newOverviewDossier #ntDossierAssessmentOverview .ao-total strong{font-size:clamp(25px,7vw,36px)!important}
- #newOverviewDossier #ntDossierAssessmentOverview .ao-total span{font-size:9px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-total small{font-size:12px!important;line-height:1.25!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-total strong{font-size:clamp(30px,8vw,42px)!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-total span{font-size:11px!important}
  #newOverviewDossier #ntDossierAssessmentOverview .ao-comparisons{min-width:0!important;padding:1px!important;gap:4px!important}
  #newOverviewDossier #ntDossierAssessmentOverview .ao-comparison{grid-template-columns:minmax(0,1fr) auto!important;gap:3px 5px!important;padding:5px 0!important}
- #newOverviewDossier #ntDossierAssessmentOverview .ao-comparison b{font-size:9px!important}
- #newOverviewDossier #ntDossierAssessmentOverview .ao-comparison strong{font-size:12px!important}
- #newOverviewDossier #ntDossierAssessmentOverview .ao-comparison em{font-size:9px!important}
- #newOverviewDossier #ntDossierAssessmentOverview .ao-mini-track{grid-column:1/-1!important;height:6px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-comparison b{font-size:11px!important;line-height:1.25!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-comparison strong{font-size:14px!important;line-height:1.2!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-comparison em{font-size:11px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-mini-track{grid-column:1/-1!important;height:7px!important}
  #newOverviewDossier #ntDossierAssessmentOverview .ao-advice{align-items:flex-start!important;flex-direction:column!important;gap:3px!important}
  #newOverviewDossier #ntDossierAssessmentOverview .ao-advice span{font-size:9px!important}
  #newOverviewDossier #ntDossierAssessmentOverview .ao-advice-trigger{font-size:11px!important;padding:5px 7px!important}
