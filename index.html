@@ -7808,6 +7808,14 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     sourceRows.push(group[0]);
    }
   });
+  // Gebruik dezelfde bronkeuze als Totaaloverzicht nieuw:
+  // centrale registraties zijn leidend; lokale kopieën van dezelfde speler/team/type
+  // worden niet als extra beoordelingen getoond. De bronrijen zelf blijven onaangeroerd.
+  const canonicalKey=row=>[row.dataset.name,row.dataset.team,row.dataset.type]
+   .map(value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
+  const centralKeys=new Set(sourceRows.filter(row=>String(row.dataset.databaseId||'').trim()).map(canonicalKey));
+  const canonicalRows=sourceRows.filter(row=>String(row.dataset.databaseId||'').trim()||!centralKeys.has(canonicalKey(row)));
+  sourceRows.splice(0,sourceRows.length,...canonicalRows);
   const overlay=document.createElement('div');overlay.id='parkyscout-full-overview-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','parkyscoutOverviewTitle');
   const shell=document.createElement('section');shell.className='parkyscout-overview-shell';
   const header=document.createElement('header');header.className='parkyscout-overview-header';
