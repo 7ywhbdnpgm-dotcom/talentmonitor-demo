@@ -7533,12 +7533,9 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      });
      if(scoutInfo)clone.appendChild(scoutInfo);
      if(scoutNotes)clone.appendChild(scoutNotes);
-     // Toon de hoofdscoutscore alleen als deze echt is ingevuld.
-     const scoreRows=clone.querySelectorAll('.ao-comparison');
-     scoreRows.forEach(row=>{
-      if(/^Score hoofdscout$/i.test(row.querySelector('b')?.textContent?.trim()||'') &&
-         !/^\\d/.test(row.querySelector('strong')?.textContent?.trim()||''))row.remove();
-     });
+     // Score hoofdscout altijd zichtbaar houden, ook als er nog geen score is.
+     // De hoofdscout past deze aan via de blauwe gemiddelde-scoretegel.
+     // Score scout blijft een vaste, niet-bewerkbare bronwaarde.
     }
     mount.replaceChildren(clone);
    };
