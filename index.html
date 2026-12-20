@@ -2891,6 +2891,18 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 #playerOverviewPage #pdStageDecisionStatus,#playerOverviewPage #pdIncludeStatus{display:block;margin-top:9px;color:#63758d;font-size:11px;line-height:1.4}
 #playerOverviewPage #pdIncludeChoice{min-height:44px;padding:10px 12px;border:1.5px solid #245b9b;border-radius:10px;background:#f9fbfe;color:#12345b;font-size:13px;font-weight:800}
 @media(min-width:700px){#playerOverviewPage #pdDecisionSection,#playerOverviewPage #pdIncludeSection{display:inline-block;vertical-align:top;width:calc(50% - 6px)}#playerOverviewPage #pdDecisionSection{margin-right:8px}}
+
+#playerOverviewPage .pd-compact-info{margin:0 0 12px;border:1px solid #d8e2ef;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 3px 12px rgba(13,42,79,.045)}
+#playerOverviewPage .pd-compact-info summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;cursor:pointer;color:#12345b;font-size:12px;font-weight:850}
+#playerOverviewPage .pd-compact-info summary::-webkit-details-marker{display:none}
+#playerOverviewPage .pd-compact-info summary:after{content:'＋';font-size:15px;color:#245b9b}
+#playerOverviewPage .pd-compact-info[open] summary:after{content:'−'}
+#playerOverviewPage .pd-compact-info summary small{margin-left:auto;color:#71829a;font-size:10px;font-weight:600;white-space:nowrap}
+#playerOverviewPage .pd-compact-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 10px 10px}
+#playerOverviewPage .pd-compact-info-item{min-width:0;border-left:3px solid #d3223b;background:#f2f5fa;border-radius:7px;padding:8px 9px}
+#playerOverviewPage .pd-compact-info-item span{display:block;color:#63758d;font-size:9px;line-height:1.3;font-weight:750}
+#playerOverviewPage .pd-compact-info-item strong{display:block;margin-top:4px;color:#17395f;font-size:11px;line-height:1.35;overflow-wrap:anywhere;font-weight:800}
+@media(min-width:700px){#playerOverviewPage .pd-compact-info-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <div class="pd-head"><div><small>SV PARKHOUT · TALENTMONITOR 2026–2027</small><h2 id="pdTitle">Spelersoverzicht</h2></div><button class="pd-back" id="pdBack" hidden>← Terug</button></div>
 <div id="pdListView" class="pd-panel"><div class="pd-filters"><select id="pdAge"><option value="">Alle leeftijden</option><option>Onderbouw</option><option>Middenbouw</option><option>Bovenbouw</option></select><select id="pdTeam"><option value="">Alle teams</option></select><select id="pdStatus"><option value="">Alle beoordelingen</option><option value="Talent">Talent</option><option value="Potentie">Potentie</option><option value="Stage">Stage</option><option value="Beoordeeld">Beoordeeld</option></select><input id="pdSearch" placeholder="Zoek speler…"></div><div id="pdCount" style="margin:12px 2px 6px;color:#657891;font-size:11px">Spelers laden…</div><div class="pd-list" id="pdPlayers"></div></div>
@@ -2973,6 +2985,17 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
    <div class="pd-development-footer" id="pdDevelopmentGoals">Ontwikkelpunten en persoonlijke doelen worden uit de bestaande spelers- en trainergegevens getoond.</div>
   </div>
  </section>
+ <details class="pd-compact-info" id="pdCompactInfo">
+  <summary><span>Spelerskenmerken & scoutinformatie</span><small>Bekijk details</small></summary>
+  <div class="pd-compact-info-grid">
+   <div class="pd-compact-info-item"><span>★ Talentstatus advies scout</span><strong id="pdInfoTalent">—</strong></div>
+   <div class="pd-compact-info-item"><span>⚡ Wapens</span><strong id="pdInfoWeapons">—</strong></div>
+   <div class="pd-compact-info-item"><span>▤ Advies scout</span><strong id="pdInfoAdvice">—</strong></div>
+   <div class="pd-compact-info-item"><span>◎ Volgen</span><strong id="pdInfoFollow">—</strong></div>
+   <div class="pd-compact-info-item"><span>Biologische ontwikkeling</span><strong id="pdInfoBio">—</strong></div>
+   <div class="pd-compact-info-item"><span>▤ Opmerkingen / verslag</span><strong id="pdInfoNotes">—</strong></div>
+  </div>
+ </details>
  <div class="pd-section-title pd-dossier-title"><h3>Dossieronderdelen</h3><span class="pd-section-hint">Kies een onderdeel</span></div>
  <div class="pd-tiles">
   <button class="pd-tile" data-detail="scout"><span class="ico">◉</span><strong>Scores & beoordeling</strong><small>Scores en gemiddelden</small></button>
@@ -2991,7 +3014,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function sourceRows(){return [...document.querySelectorAll('#rows tr[data-database-id][data-name]')].filter(r=>['Speler','Keeper'].includes(r.dataset.type||'Speler'));}
  function refresh(){
-  all=sourceRows().map(r=>({row:r,id:r.dataset.databaseId,name:r.dataset.name||'',team:r.dataset.team||'',position:r.dataset.position||'',season:r.dataset.season||'',score:r.dataset.average||r.dataset.scoutAverage||'',status:r.dataset.status||'Beoordeeld',age:(r.dataset.team||'').match(/^O\d+/)?.[0]||'',scout:r.dataset.scout||'',scoutAverage:r.dataset.scoutAverage||'',trainerScore:r.dataset.trainerScore||'',headScoutScore:r.dataset.headScoutScore||'',tactisch:r.dataset.scoutTactisch||r.dataset.tactisch||'',techniek:r.dataset.scoutTechniek||r.dataset.techniek||'',snelheid:r.dataset.scoutSnelheid||r.dataset.snelheid||'',fysiek:r.dataset.scoutFysiek||r.dataset.fysiek||'',mentaliteit:r.dataset.scoutMentaliteit||r.dataset.mentaliteit||'',advice:r.dataset.advice||'',headAdvice:r.dataset.headAdvice||'',notes:r.dataset.notes||'',weapons:r.dataset.weapons||'',bio:r.dataset.bio||'',nextSteps:r.dataset.nextSteps||'[]',playerId:r.dataset.playerId||''}));
+  all=sourceRows().map(r=>({row:r,id:r.dataset.databaseId,name:r.dataset.name||'',team:r.dataset.team||'',position:r.dataset.position||'',season:r.dataset.season||'',score:r.dataset.average||r.dataset.scoutAverage||'',status:r.dataset.status||'Beoordeeld',talentStatus:r.dataset.talentStatus||r.dataset.talentLabel||'',follow:r.dataset.follow||r.dataset.followStatus||'',age:(r.dataset.team||'').match(/^O\d+/)?.[0]||'',scout:r.dataset.scout||'',scoutAverage:r.dataset.scoutAverage||'',trainerScore:r.dataset.trainerScore||'',headScoutScore:r.dataset.headScoutScore||'',tactisch:r.dataset.scoutTactisch||r.dataset.tactisch||'',techniek:r.dataset.scoutTechniek||r.dataset.techniek||'',snelheid:r.dataset.scoutSnelheid||r.dataset.snelheid||'',fysiek:r.dataset.scoutFysiek||r.dataset.fysiek||'',mentaliteit:r.dataset.scoutMentaliteit||r.dataset.mentaliteit||'',advice:r.dataset.advice||'',headAdvice:r.dataset.headAdvice||'',notes:r.dataset.notes||'',weapons:r.dataset.weapons||'',bio:r.dataset.bio||'',nextSteps:r.dataset.nextSteps||'[]',playerId:r.dataset.playerId||''}));
   const teams=[...new Set(all.map(p=>p.team).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl'));const current=$('pdTeam').value;$('pdTeam').replaceChildren(new Option('Alle teams',''),...teams.map(t=>new Option(t,t)));if(teams.includes(current))$('pdTeam').value=current;
   renderList();
  }
@@ -3003,7 +3026,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   if(!filtered.length){$('pdPlayers').innerHTML='<div style="padding:18px;text-align:center;color:#657891">Geen spelers gevonden voor deze filters.</div>';return;}
   filtered.forEach(p=>{const b=document.createElement('button');b.className='pd-player';const av=document.createElement('span');av.className='pd-avatar';av.textContent='♙';const name=document.createElement('span');name.style.flex='1';name.innerHTML='<strong>'+safe(p.name)+'</strong><small>'+safe([p.team,p.position].filter(Boolean).join(' · ')||'Team of positie niet ingevuld')+'</small>';const score=document.createElement('span');score.className='pd-score';score.textContent=p.score||'—';const arrow=document.createElement('span');arrow.className='pd-arrow';arrow.textContent='›';b.append(av,name,score,arrow);b.addEventListener('click',()=>openDossier(p));$('pdPlayers').append(b);});
  }
- function openDossier(p){selected=p;updateDashboard(p);updateDevelopmentPlan(p);loadPlayerTrajectory(p);loadStageDecision(p);loadTalentMonitorInclusion(p);$('pdListView').hidden=true;$('pdDossierView').hidden=false;$('pdBack').hidden=false;$('pdTitle').textContent='Spelersdossier';$('pdPlayerName').textContent=p.name;$('pdPlayerMeta').textContent=[p.team,p.position,p.season].filter(Boolean).join(' · ');$('pdPlayerScore').textContent=p.score||'—';$('pdAvatar').textContent=(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'♙').toUpperCase();$('pdAdminTile').hidden=document.body.dataset.authRole!=='head_scout';updateProgress(p);}
+ function openDossier(p){selected=p;updateDashboard(p);updateDevelopmentPlan(p);loadPlayerTrajectory(p);loadStageDecision(p);loadTalentMonitorInclusion(p);renderCompactPlayerInfo(p);$('pdListView').hidden=true;$('pdDossierView').hidden=false;$('pdBack').hidden=false;$('pdTitle').textContent='Spelersdossier';$('pdPlayerName').textContent=p.name;$('pdPlayerMeta').textContent=[p.team,p.position,p.season].filter(Boolean).join(' · ');$('pdPlayerScore').textContent=p.score||'—';$('pdAvatar').textContent=(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'♙').toUpperCase();$('pdAdminTile').hidden=document.body.dataset.authRole!=='head_scout';updateProgress(p);}
  function setDashboardText(id,value){const el=$(id);if(el)el.textContent=value||'—';}
  function setDashboardBar(id,value){const el=$(id);if(el){const n=parseFloat(String(value??'').replace(',','.'));el.style.width=Number.isFinite(n)?Math.max(0,Math.min(100,n/4*100))+'%':'0%';}}
  function updateDashboard(p){
@@ -3108,6 +3131,11 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
     finally{choice.disabled=!canEdit;}
    };
   }catch(error){console.error('Talentmonitor-keuze dashboard:',error);status.textContent='Ophalen mislukt: '+(error.message||'controleer de verbinding.');badge.textContent='Niet geladen';}
+ }
+
+ function renderCompactPlayerInfo(p){
+  const values={pdInfoTalent:p.talentStatus||p.status||'Niet ingevuld',pdInfoWeapons:p.weapons,pdInfoAdvice:p.advice,pdInfoFollow:p.follow,pdInfoBio:p.bio,pdInfoNotes:p.notes};
+  Object.entries(values).forEach(([id,value])=>{const el=$(id);if(!el)return;const clean=String(value??'').trim();el.textContent=clean&&clean!=='undefined'&&clean!=='null'?clean:'Niet ingevuld';});
  }
  function updateDevelopmentPlan(p){
   const keys=['techniek','tactisch','snelheid','fysiek','mentaliteit'],labels=['Techniek','Tactisch','Snelheid','Fysiek','Mentaliteit'];
