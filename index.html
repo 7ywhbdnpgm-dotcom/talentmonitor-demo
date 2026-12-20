@@ -3258,7 +3258,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   const panel=$('pdAssessmentCompare'),body=$('pdAssessmentCompareBody'),count=$('pdCompareCount');
   if(!panel||!body||!count)return 0;
   panel.hidden=true;
-  const norm=v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
+  const norm=v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ').replace(/[–—]/g,'-');
   const samePlayer=row=>{
    const x=row.dataset||{};
    const sameIdentity=p.playerId&&x.playerId?String(x.playerId)===String(p.playerId):
@@ -4773,7 +4773,7 @@ function showDetail(row){
   const field=(label,value)=>'<div class="staff-detail-item"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>';
   const score=Number(d.overallScore)||0,scoreClass=({4:'team-score-4',3:'team-score-3',2:'team-score-2',1:'team-score-1'})[score]||'team-score-none';
   const scoreLabel=d.overallLabel||({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[score]||'Niet ingevuld');
-  const norm=value=>String(value||'').toUpperCase().replace(/\\s+/g,'').replace(/[–—]/g,'-');
+  const norm=value=>String(value||'').toUpperCase().replace(/\s+/g,'').replace(/[–—]/g,'-');
   const linkedPlayers=[...document.querySelectorAll('#rows tr[data-name]')].filter(candidate=>candidate.dataset.type==='Speler'&&norm(candidate.dataset.team)===norm(d.team)&&candidate.dataset.season===d.season);
   const linkedKeepers=[...document.querySelectorAll('#rows tr[data-name]')].filter(candidate=>candidate.dataset.type==='Keeper'&&norm(candidate.dataset.team)===norm(d.team)&&candidate.dataset.season===d.season);
   const memberButton=(member,type)=>'<li><button type="button" class="team-member-link" data-member-type="'+type+'" data-member-name="'+esc(member.dataset.name)+'" data-member-team="'+esc(member.dataset.team)+'" data-member-season="'+esc(member.dataset.season)+'"><strong>'+esc(member.dataset.name)+'</strong><span>'+esc(member.dataset.position||'')+'</span><span class="team-player-open">Open beoordeling →</span></button></li>';
@@ -5053,7 +5053,7 @@ function showDetail(row){
    const dateValue=d.visitDate?new Date(d.visitDate+'T12:00:00').toLocaleDateString('nl-NL'):'—';
    // Verzamel alle afzonderlijke beoordelingen van dezelfde speler, seizoen en categorie.
    // Een centrale databasebeoordeling vervangt alleen een identieke oude lokale kopie; echte beoordelingen blijven apart.
-   const normAssessmentValue=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
+   const normAssessmentValue=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ').replace(/[–—]/g,'-');
    const samePlayerAssessment=row=>{
     const x=row.dataset||{};
     const sameIdentity=d.playerId&&x.playerId?String(x.playerId)===String(d.playerId):
@@ -6264,7 +6264,7 @@ function applyAllFilters(){
   });
  const searchedNames=q?[...document.querySelectorAll('#rows tr[data-name]')].filter(r=>String(r.dataset.name||'').toLowerCase().includes(q)).map(r=>r.dataset.name):[];
  const historyNameSet=new Set(searchedNames);
- const normTeam=value=>String(value||'').toUpperCase().replace(/\\s+/g,'').replace(/[–—]/g,'-');
+ const normTeam=value=>String(value||'').toUpperCase().replace(/\s+/g,'').replace(/[–—]/g,'-');
  const matches=(r)=> (document.body.dataset.activePage!=='development' || String(r.dataset.talentMonitorIncluded||'false')==='true') &&
    (type==='Alle'||r.dataset.type===type) &&
    (age==='Alle'||teamMatchesAgeGroup(r.dataset.team,age)) &&
@@ -7228,7 +7228,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
   if(!sourceTable){host.innerHTML='<div class="nt-empty">Het bestaande beoordelingsoverzicht is nog niet geladen.</div>';return;}
   const all=[...(sourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result'));
-  const identity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ')).join('|');
+  const identity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
   const groups=new Map();all.forEach(row=>{const key=identity(row);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);});
   const sourceRows=[],seen=new Set();groups.forEach(group=>{const db=group.filter(row=>String(row.dataset.databaseId||'').trim());if(db.length)db.forEach(row=>{const id=String(row.dataset.databaseId||'').trim();if(!seen.has(id)){seen.add(id);sourceRows.push(row);}});else if(group.length)sourceRows.push(group[0]);});
   const age=document.getElementById('newOverviewAge')?.value||'all',type=document.getElementById('newOverviewType')?.value||'all',team=document.getElementById('newOverviewTeam')?.value||'all',q=(document.getElementById('newOverviewSearch')?.value||'').trim().toLocaleLowerCase('nl');
@@ -7244,7 +7244,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const visibleRows=[...body.rows];
   visibleRows.forEach(row=>{
    const d=row.dataset;const rowType=String(d.type||''),rowTeam=String(d.team||'');
-   const ageText=String(d.team||'')+' '+String(d.name||'');const m=ageText.match(/O\\s*(\\d{1,2})/i);const n=m?Number(m[1]):null;
+   const ageText=String(d.team||'')+' '+String(d.name||'');const m=ageText.match(/O\s*(\d{1,2})/i);const n=m?Number(m[1]):null;
    const ageMatch=age==='all'||(n!==null&&((age==='onderbouw'&&n>=8&&n<=12)||(age==='middenbouw'&&n>=13&&n<=15)||(age==='bovenbouw'&&n>=16&&n<=19)));
    row.hidden=!(ageMatch&&(type==='all'||rowType===type)&&(team==='all'||rowTeam===team)&&(!q||row.textContent.toLocaleLowerCase('nl').includes(q)));
    row.classList.remove('selected');
