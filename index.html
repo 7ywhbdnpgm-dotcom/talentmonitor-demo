@@ -3370,7 +3370,36 @@ function renderCompactPlayerInfo(p){
  #newTotalOverviewPage .parkyscout-overview-table tbody tr{cursor:default}
  #newTotalOverviewPage .parkyscout-overview-table .name{color:#1456a0;font-weight:850}
  #newTotalOverviewPage .nt-empty{padding:26px;text-align:center;color:#657891}
- #newTotalOverviewPage .nt-select-footer{position:relative;bottom:auto;z-index:5;display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;gap:9px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce5f0;box-shadow:0 -5px 18px rgba(16,43,82,.12)}
+ #newTotalOverviewPage .nt-select-footer{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce5f0;box-shadow:0 -5px 18px rgba(16,43,82,.12)}
+ #newTotalOverviewPage .nt-table-wrap{padding-bottom:150px}
+ #newTotalOverviewPage .nt-floating-back{position:absolute;right:28px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:6;border:0;border-radius:48px;padding:16px 27px;background:#123f78;color:#fff;font-size:19px;font-weight:900;box-shadow:0 8px 26px #0b2d5540;cursor:pointer}
+ #newTotalOverviewPage .nt-new-dossier{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;min-height:0;background:#f3f6fb;overflow:auto}
+ #newTotalOverviewPage .nt-new-dossier[hidden]{display:none!important}
+ #newTotalOverviewPage .nt-dossier-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #d21f39;color:#fff}
+ #newTotalOverviewPage .nt-dossier-header small{font-weight:800;letter-spacing:.08em}
+ #newTotalOverviewPage .nt-dossier-header h2{margin:5px 0;font-size:24px}
+ #newTotalOverviewPage .nt-dossier-header p{margin:0;color:#d9e7f7}
+ #newTotalOverviewPage .nt-dossier-header button{border:0;border-radius:12px;padding:12px 18px;background:#fff;color:#123d70;font-weight:850}
+ #newTotalOverviewPage .nt-dossier-content{width:100%;max-width:1100px;margin:0 auto;padding:20px}
+ #newTotalOverviewPage .nt-dossier-tile{padding:22px;border:1px solid #d7e2ef;border-left:7px solid #164779;border-radius:20px;background:#fff;box-shadow:0 8px 25px #0b2d550d}
+ #newTotalOverviewPage .nt-dossier-kicker{color:#164779;font-size:13px;font-weight:900;letter-spacing:.06em}
+ #newTotalOverviewPage .nt-dossier-tile h3{margin:8px 0 20px;color:#102f58;font-size:25px}
+ #newTotalOverviewPage .nt-dossier-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ #newTotalOverviewPage .nt-dossier-fields>div{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid #dce5f0;border-radius:15px;background:#f4f7fb}
+ #newTotalOverviewPage .nt-dossier-fields span{color:#687d96;font-size:14px;font-weight:700}
+ #newTotalOverviewPage .nt-dossier-fields strong{color:#173e6b;font-size:20px}
+ #newTotalOverviewPage .nt-dossier-build-note{margin-top:16px;padding:16px;border-radius:14px;background:#eaf1f8;color:#536b86;font-size:14px}
+ @media(max-width:650px){
+  #newTotalOverviewPage .nt-floating-back{right:22px;bottom:calc(145px + env(safe-area-inset-bottom));padding:15px 25px;font-size:18px}
+  #newTotalOverviewPage .nt-dossier-header{padding:15px 13px;gap:8px}
+  #newTotalOverviewPage .nt-dossier-header h2{font-size:20px}
+  #newTotalOverviewPage .nt-dossier-header p{font-size:12px}
+  #newTotalOverviewPage .nt-dossier-content{padding:14px}
+  #newTotalOverviewPage .nt-dossier-tile{padding:17px}
+  #newTotalOverviewPage .nt-dossier-fields{gap:9px}
+  #newTotalOverviewPage .nt-dossier-fields>div{padding:12px}
+  #newTotalOverviewPage .nt-dossier-fields strong{font-size:17px}
+ }
  #newTotalOverviewPage .nt-select-label{min-height:20px;text-align:center;color:#536780;font-size:14px;font-weight:750}
  #newTotalOverviewPage .nt-open-dossier{width:100%;min-height:58px;padding:13px 18px;border:0;border-radius:15px;background:#c9233a;color:#fff;font-size:19px;font-weight:900;cursor:pointer}
  #newTotalOverviewPage .nt-open-dossier:disabled{opacity:.42;cursor:not-allowed}
@@ -3400,6 +3429,14 @@ function renderCompactPlayerInfo(p){
  <div class="nt-select-footer" id="newOverviewSelectFooter">
   <div class="nt-select-label" id="newOverviewSelectedLabel">Selecteer een speler of beoordeling</div>
   <button type="button" class="nt-open-dossier" id="newOverviewOpenDossier" disabled>Open spelersdossier</button>
+ </div>
+ <button type="button" class="nt-floating-back" id="newOverviewFloatingBack">← Terug</button>
+ <div class="nt-new-dossier" id="newOverviewDossier" hidden>
+  <header class="nt-dossier-header"><div><small>SV PARKHOUT · NIEUW SPELERSDOSSIER</small><h2 id="ntDossierPlayerName">Spelersdossier</h2><p id="ntDossierPlayerMeta"></p></div><button type="button" id="ntDossierBack">← Terug</button></header>
+  <main class="nt-dossier-content">
+   <section class="nt-dossier-tile"><div class="nt-dossier-kicker">ONDERDEEL 1 · NIEUW SPELERSDOSSIER</div><h3>Spelersgegevens</h3><div class="nt-dossier-fields"><div><span>Naam speler</span><strong id="ntDossierName">—</strong></div><div><span>Team</span><strong id="ntDossierTeam">—</strong></div><div><span>Positie</span><strong id="ntDossierPosition">—</strong></div><div><span>Seizoen</span><strong id="ntDossierSeason">—</strong></div></div></section>
+   <div class="nt-dossier-build-note">Dit is de nieuwe dossieromgeving. We bouwen de volgende onderdelen hier afzonderlijk op. De oude dossierindeling wordt niet overgenomen.</div>
+  </main>
  </div>
 </section>
 <section id="adminSettingsPage" class="admin-settings-page" hidden style="display:none" aria-label="Beheer en instellingen">
@@ -7276,30 +7313,23 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   });
   button.onclick=()=>{
    if(!selectedOriginal)return;
-   const original=selectedOriginal;
-   showPage('reviews');
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    const lower=document.querySelector('.lower'),wrap=document.querySelector('.lower>.panel:first-child .tablewrap');
-    lower?.classList.remove('review-list-collapsed');wrap?.classList.remove('review-list-collapsed');
-    if(wrap){wrap.hidden=false;wrap.style.removeProperty('display');}
-    const titleBar=document.getElementById('potentialTalentTitleBar');if(titleBar)titleBar.style.display='flex';
-    if(typeof reviewToggle!=='undefined'&&reviewToggle){reviewToggle.textContent='Klap overzicht in';reviewToggle.setAttribute('aria-expanded','true');}
-    showDetail(original);
-    const host=document.querySelector('.player-detail-host'),card=document.getElementById('playerCard'),empty=document.getElementById('playerDetailEmpty');
-    if(host){host.hidden=false;host.style.removeProperty('display');}
-    if(card){card.hidden=false;card.style.removeProperty('display');}
-    if(empty)empty.hidden=true;
-    if(window.matchMedia('(max-width:650px)').matches){
-     const bundle=document.querySelector('.mobile-detail-bundle');
-     if(bundle){if(host&&host.parentElement!==bundle)bundle.appendChild(host);if(card&&card.parentElement!==bundle)bundle.appendChild(card);bundle.hidden=false;bundle.style.removeProperty('display');}
-    }
-    showParkyscoutReturnToNames();
-    (document.querySelector('.mobile-detail-bundle')||host||card)?.scrollIntoView({behavior:'smooth',block:'start'});
-   }));
+   const d=selectedOriginal.dataset||{};
+   document.getElementById('ntDossierPlayerName').textContent=d.name||'Spelersdossier';
+   document.getElementById('ntDossierPlayerMeta').textContent=[d.team,d.position].filter(Boolean).join(' · ');
+   document.getElementById('ntDossierName').textContent=d.name||'—';
+   document.getElementById('ntDossierTeam').textContent=d.team||'—';
+   document.getElementById('ntDossierPosition').textContent=d.position||'—';
+   document.getElementById('ntDossierSeason').textContent=d.season||'2026-2027';
+   document.getElementById('newOverviewDossier').hidden=false;
+   document.getElementById('newOverviewSelectFooter').hidden=true;
+   document.getElementById('newOverviewFloatingBack').hidden=true;
   };
  };
  ['newOverviewSearch','newOverviewAge','newOverviewType','newOverviewTeam'].forEach(id=>document.getElementById(id)?.addEventListener(id==='newOverviewSearch'?'input':'change',()=>window.renderParkyscoutNewOverview?.()));
  document.getElementById('newOverviewBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
+ const returnToNewOverview=()=>{document.getElementById('newOverviewDossier').hidden=true;document.getElementById('newOverviewSelectFooter').hidden=false;document.getElementById('newOverviewFloatingBack').hidden=false;};
+ document.getElementById('ntDossierBack')?.addEventListener('click',returnToNewOverview);
+ document.getElementById('newOverviewFloatingBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  const overviewSourceRows=document.getElementById('rows');if(overviewSourceRows)new MutationObserver(()=>{if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();}).observe(overviewSourceRows,{childList:true,subtree:true,attributes:true,attributeFilter:['data-name','data-type','data-team','data-season','data-average','data-status']});
  const adminTile=document.getElementById('homeAdminSettingsTile');
  const syncAdminTile=()=>{const allowed=document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';if(adminTile){adminTile.hidden=!allowed;adminTile.style.display=allowed?'':'none';}};
