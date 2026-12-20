@@ -7496,6 +7496,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   });
   button.onclick=()=>{
    if(!selectedOriginal)return;
+   // Hergebruik exact dezelfde melding als in het bestaande spelersoverzicht bij twee of meer beoordelingen.
+   if(typeof showParkyscoutMultipleAssessmentNotice==='function')showParkyscoutMultipleAssessmentNotice(selectedOriginal);
    const d=selectedOriginal.dataset||{};
    if(!['Speler','Keeper'].includes(d.type||'Speler')){label.textContent='Open spelersdossier is alleen beschikbaar voor een speler of keeper.';return;}
    // Gebruik dezelfde bestaande dossier-renderer als het oude overzicht. Kopieer alleen de twee tegels naar de nieuwe omgeving.
