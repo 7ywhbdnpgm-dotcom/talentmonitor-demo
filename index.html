@@ -9764,18 +9764,19 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     });
     submissions.prepend(sub);
    });
-   // Maak #rows de enige canonieke bron voor beide overzichten.
-   // Verwijder uitsluitend lokale DOM-kopieën van spelers waarvoor de centrale
-   // database een beoordeling levert; databasegegevens en andere typen blijven intact.
-   const normalizePlayerKey=row=>[row.dataset.name,row.dataset.team,row.dataset.type]
+   // De database is leidend: een oude browserrij kan nog een verouderd/fictief
+   // databaseId hebben. Alleen een ID dat in deze actuele query terugkomt is centraal.
+   // Zo verwijderen we oude lokale kopieën van dezelfde speler/team, ook als die
+   // per ongeluk een oud ID dragen. De echte databasebeoordelingen blijven allemaal staan.
+   const normalizePlayerKey=(name,team)=>[name,team,'Speler']
     .map(value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
-   const centralPlayerKeys=new Set([...tbody.querySelectorAll('tr[data-database-id]')]
-    .filter(row=>String(row.dataset.type||'').toLocaleLowerCase('nl-NL')==='speler')
-    .map(normalizePlayerKey));
+   const currentDatabaseIds=new Set((records||[]).map(record=>String(record.id)));
+   const currentPlayerKeys=new Set((records||[]).map(record=>normalizePlayerKey(record.player_name,record.team_name)));
    [...tbody.querySelectorAll('tr[data-name]')].forEach(row=>{
-    const isCentral=String(row.dataset.databaseId||'').trim()!=='';
-    const isPlayer=String(row.dataset.type||'').toLocaleLowerCase('nl-NL')==='speler';
-    if(!isCentral&&isPlayer&&centralPlayerKeys.has(normalizePlayerKey(row)))row.remove();
+    const isPlayer=String(row.dataset.type||'').trim().toLocaleLowerCase('nl-NL')==='speler';
+    const key=normalizePlayerKey(row.dataset.name,row.dataset.team);
+    const id=String(row.dataset.databaseId||'').trim();
+    if(isPlayer&&currentPlayerKeys.has(key)&&!currentDatabaseIds.has(id))row.remove();
    });
    if(typeof applyAllFilters==='function')applyAllFilters();
    loaded=true;
