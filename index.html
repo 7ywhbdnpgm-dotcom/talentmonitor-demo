@@ -5358,7 +5358,8 @@ function showDetail(row){
     comparisonRow('Score trainer',latestTrainerScore)+
     comparisonRow('Score hoofdscout',latestHeadScoutScore)+
     '<div class="ao-advice"><span>Advies hoofdscout</span><button type="button" class="ao-advice-trigger" id="openCentralHeadAdvice">'+safe(advice)+'</button></div></div></div>'+
-    '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
+    '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div><div class="ao-info-card"><h4>◎ Volgen</h4><p>'+safe(d.follow||'Niet ingevuld')+'</p></div><div class="ao-info-card"><h4>Biologische ontwikkeling</h4><p>'+safe(d.bio||'Niet ingevuld')+'</p></div></div>'+
+     '<div class="ao-scout-notes" id="aoScoutNotes"><span>▤ OPMERKINGEN / VERSLAG</span><strong>'+safe(d.notes||'Niet ingevuld')+'</strong><small>Bekijk volledig verslag</small></div>';
    // Vergelijk beoordelingen is optioneel: standaard altijd dicht bij het openen van ieder spelersdossier.
    const comparisonToggle=overview.querySelector('#playerAssessmentComparison');
    if(comparisonToggle)comparisonToggle.open=false;
@@ -5535,6 +5536,10 @@ function showDetail(row){
     if(scoutWeaponsTiles&&scoutWeaponsTiles.parentElement!==furtherContent)furtherContent.appendChild(scoutWeaponsTiles);
     if(fiveTileGroup.parentElement!==furtherContent)furtherContent.appendChild(fiveTileGroup);
     if(furtherInfo.parentElement!==overview)overview.appendChild(furtherInfo);
+    // Opmerkingen blijven bewust buiten de inklapbare beoordelingstegel zichtbaar.
+    const scoutNotes=overview.querySelector('#aoScoutNotes');
+    if(scoutNotes&&scoutNotes.parentElement!==overview)overview.appendChild(scoutNotes);
+    if(scoutNotes&&furtherInfo.nextElementSibling!==scoutNotes)furtherInfo.insertAdjacentElement('afterend',scoutNotes);
     // Plaats 'Verdere informatie beoordeling' vóór de losse tegels Talentstatus advies scout en Wapens.
     const orderTarget=[...overview.querySelectorAll('h3,h4,h5,strong,b,span')].find(node=>/talentstatus advies scout|wapens/i.test(String(node.textContent||'').trim()));
     if(orderTarget){
@@ -15627,6 +15632,26 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  document.addEventListener('click',function(event){
   const notes=event.target.closest('#pdScoutNotes');if(!notes)return;
   const text=document.getElementById('pdInfoNotes')?.textContent||'Niet ingevuld';
+  const modal=document.createElement('div');modal.style.cssText='position:fixed;inset:0;z-index:100300;background:rgba(5,20,43,.72);display:flex;align-items:center;justify-content:center;padding:16px';
+  const panel=document.createElement('div');panel.style.cssText='width:min(560px,100%);max-height:80vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;color:#12345d;box-shadow:0 20px 60px #0005';
+  const heading=document.createElement('h3');heading.textContent='Opmerkingen / verslag';heading.style.cssText='margin:0 0 12px;font-size:18px';
+  const body=document.createElement('p');body.textContent=text;body.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:0 0 18px';
+  const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='padding:10px 16px;border:0;border-radius:9px;background:#123b70;color:#fff;font-weight:800';close.addEventListener('click',()=>modal.remove());
+  panel.append(heading,body,close);modal.appendChild(panel);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.appendChild(modal);
+ });
+</script>
+
+<style id="ao-scout-notes-visible-20261220">
+ #assessmentOverview .ao-scout-notes{display:flex!important;flex-direction:column;gap:5px;grid-column:1/-1!important;width:auto!important;margin:10px 14px 14px!important;padding:14px 16px!important;border-radius:14px!important;background:linear-gradient(110deg,#123b70 0%,#0b2d5c 100%)!important;border-bottom:5px solid #d51f36!important;color:#fff!important;box-shadow:0 4px 12px rgba(8,38,83,.12)!important;cursor:pointer!important}
+ #assessmentOverview .ao-scout-notes span{font-size:12px;font-weight:900;letter-spacing:.04em;color:#fff}
+ #assessmentOverview .ao-scout-notes strong{font-size:15px;line-height:1.4;font-weight:750;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+ #assessmentOverview .ao-scout-notes small{font-size:11px;color:#dce8f6}
+ @media(max-width:680px){#assessmentOverview .ao-scout-notes{margin:8px 9px 12px!important;padding:12px!important}#assessmentOverview .ao-scout-notes strong{font-size:13px}}
+</style>
+<script id="ao-scout-notes-modal-20261220">
+ document.addEventListener('click',function(event){
+  const notes=event.target.closest('#aoScoutNotes');if(!notes)return;
+  const text=notes.querySelector('strong')?.textContent||'Niet ingevuld';
   const modal=document.createElement('div');modal.style.cssText='position:fixed;inset:0;z-index:100300;background:rgba(5,20,43,.72);display:flex;align-items:center;justify-content:center;padding:16px';
   const panel=document.createElement('div');panel.style.cssText='width:min(560px,100%);max-height:80vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;color:#12345d;box-shadow:0 20px 60px #0005';
   const heading=document.createElement('h3');heading.textContent='Opmerkingen / verslag';heading.style.cssText='margin:0 0 12px;font-size:18px';
