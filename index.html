@@ -4767,7 +4767,7 @@ function renderHeadAdviceChoices(values){
  open.style.cssText='width:28px;height:28px;min-width:28px;padding:0;border:1px solid #ffffff55;border-radius:50%;background:transparent;color:#dce7f5;font-size:13px;font-weight:500;opacity:.65;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;';
 
  const overlay=document.createElement('div');overlay.className='parkyscout-head-advice-modal';
- overlay.style.cssText='position:fixed;inset:0;z-index:100001;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,40,.72);box-sizing:border-box;';
+ overlay.style.cssText='position:fixed;inset:0;z-index:100600;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,40,.72);box-sizing:border-box;';
  const dialog=document.createElement('div');dialog.style.cssText='width:min(100%,520px);max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;';
  const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;';
  const title=document.createElement('strong');title.textContent='Advies hoofdscout aanpassen';title.style.cssText='font-size:19px;color:#123b70;';
@@ -5677,7 +5677,7 @@ function showDetail(row){
      const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
      const labels=['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'];
      const overlay=document.createElement('div');
-     overlay.style.cssText='position:fixed;inset:0;z-index:10060;background:rgba(5,20,45,.76);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+     overlay.style.cssText='position:fixed;inset:0;z-index:100600;background:rgba(5,20,45,.76);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
      const dialog=document.createElement('div');
      dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Indicatoren bewerken');
      dialog.style.cssText='width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 24px 70px #0006;color:#10294d;box-sizing:border-box';
