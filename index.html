@@ -7595,17 +7595,23 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      if(canEdit){
       const save=document.createElement('button');save.type='button';save.textContent='Verslag opslaan';save.style.cssText='padding:11px 18px;border:0;border-radius:10px;background:#08744b;color:#fff;font-weight:800;font-size:14px';
       save.addEventListener('click',async()=>{
-       if(!row.dataset.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){status.textContent='De centrale database is niet beschikbaar. Log opnieuw in.';return;}
+       const databaseId=String(row?.dataset?.databaseId||'').trim();
+       const client=window.parkyscoutSupabase;
+       if(!databaseId){status.textContent='Opslaan niet mogelijk: deze beoordeling heeft geen database-ID.';return;}
+       if(!client||document.body.dataset.authenticated!=='true'){status.textContent='Geen actieve databaseverbinding. Log opnieuw in.';return;}
        save.disabled=true;save.textContent='Opslaan…';status.textContent='Verslag wordt opgeslagen…';
        try{
-        const result=await window.parkyscoutSupabase.from('assessments').update({notes:area.value}).eq('id',row.dataset.databaseId);
+        const result=await client.from('assessments').update({notes:area.value}).eq('id',databaseId).select('id,notes').single();
         if(result.error)throw result.error;
+        if(!result.data?.id)throw new Error('De database heeft geen bijgewerkt record teruggegeven. Controleer de rechten en de koppeling.');
         row.dataset.notes=area.value;selectedOriginal.dataset.notes=area.value;
+        document.querySelectorAll('#rows tr[data-database-id]').forEach(item=>{if(String(item.dataset.databaseId)===databaseId)item.dataset.notes=area.value;});
         setText('pcReport',area.value.trim(),'Geen opmerkingen ingevuld');setText('pcReportTileText',area.value.trim(),'Geen opmerkingen ingevuld');
         if(dossierNotesText)dossierNotesText.textContent='Klik op de tegel om het verslag te lezen';
-        const authStatus=document.getElementById('parkyscoutAuthMessage');if(authStatus)authStatus.textContent='Het verslag is centraal bijgewerkt.';
+        const authStatus=document.getElementById('parkyscoutAuthMessage');if(authStatus)authStatus.textContent='Het verslag is centraal opgeslagen.';
+        status.textContent='Verslag succesvol opgeslagen.';
         overlay.remove();
-       }catch(error){console.error('Verslag opslaan mislukt:',error);status.textContent='Opslaan mislukt: '+(error.message||'controleer de verbinding.');save.disabled=false;save.textContent='Verslag opslaan';}
+       }catch(error){console.error('Verslag opslaan mislukt:',error);status.textContent='Opslaan mislukt: '+(error.message||'controleer de databaseverbinding en rechten.');save.disabled=false;save.textContent='Opnieuw proberen';}
       });
       actions.insertBefore(save,close);
      }
