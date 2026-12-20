@@ -9582,12 +9582,15 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
   retryTimer=setTimeout(()=>{retryTimer=null;if(!loaded)loadCentralPlayerAssessments();},delay);
  };
  async function loadCentralPlayerAssessments(){
-  // Wacht op een lopende laadactie in plaats van direct terug te keren.
+  // Wacht tot een al lopende database-ophaalactie echt klaar is.
+  // Een vroege return laat de pagina anders renderen met een onvolledige spelerslijst.
   if(loading){
    const waitStarted=Date.now();
-   while(loading&&Date.now()-waitStarted<20000)await new Promise(resolve=>setTimeout(resolve,100));
+   while(loading&&Date.now()-waitStarted<30000){
+    await new Promise(resolve=>setTimeout(resolve,100));
+   }
+   if(loading)throw new Error('Het ophalen van spelersbeoordelingen duurt te lang. Probeer het opnieuw.');
   }
-  if(loading)return false;
   if(!clientReady())return false;
   loading=true;
   try{
