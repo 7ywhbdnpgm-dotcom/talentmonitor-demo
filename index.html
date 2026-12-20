@@ -14573,6 +14573,53 @@ body[data-active-page="development"] #developmentDossier>#assessmentOverview{
  }
 }
 </style>
+
+<style id="parkyscout-development-square-tile-ratio-fix-20261220">
+/* De compacte inhoudstegels moeten werkelijk vierkant zijn (1:1), niet alleen even breed. */
+body[data-active-page="development"] #developmentDossier #assessmentOverview>details.ao-scout-assessment,
+body[data-active-page="development"] #developmentDossier #assessmentOverview>.tp-entry,
+body[data-active-page="development"] #developmentDossier #assessmentOverview>#pcNextTile,
+body[data-active-page="development"] #developmentDossier #assessmentOverview>.pc-next,
+body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao-scout-form-section{
+ aspect-ratio:1 / 1!important;
+ height:auto!important;
+ min-height:0!important;
+ align-self:start!important;
+ overflow:hidden!important;
+}
+body[data-active-page="development"] #developmentDossier #assessmentOverview>details.ao-scout-assessment>summary{
+ min-height:0!important;
+ height:100%!important;
+ flex:1 1 auto!important;
+ justify-content:space-between!important;
+ gap:clamp(5px,1vw,10px)!important;
+}
+body[data-active-page="development"] #developmentDossier #assessmentOverview>.tp-entry,
+body[data-active-page="development"] #developmentDossier #assessmentOverview>.pc-next,
+body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao-scout-form-section{
+ justify-content:space-between!important;
+ gap:clamp(5px,1vw,10px)!important;
+}
+@media(max-width:650px){
+ body[data-active-page="development"] #developmentDossier #assessmentOverview{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start!important;
+ }
+ body[data-active-page="development"] #developmentDossier #assessmentOverview>details.ao-scout-assessment,
+ body[data-active-page="development"] #developmentDossier #assessmentOverview>.tp-entry,
+ body[data-active-page="development"] #developmentDossier #assessmentOverview>#pcNextTile,
+ body[data-active-page="development"] #developmentDossier #assessmentOverview>.pc-next,
+ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao-scout-form-section{
+  aspect-ratio:1 / 1!important;
+  min-height:0!important;
+  height:auto!important;
+  padding:clamp(8px,2.4vw,11px)!important;
+ }
+ body[data-active-page="development"] #developmentDossier #assessmentOverview>details.ao-scout-assessment>summary{
+  min-height:0!important;
+ }
+}
+</style>
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
