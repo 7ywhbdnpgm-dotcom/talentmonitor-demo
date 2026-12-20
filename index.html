@@ -2665,6 +2665,47 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  #playerCard:not([hidden]) .pc-trajectory-step{padding:6px 2px!important;font-size:9px!important}
 }
 </style>
+
+<style id="parkhout-player-dossier-redesign-2026">
+/* Nieuwe compacte spelersdossier-presentatie; bestaande data- en opslaglogica blijft intact. */
+#playerOverviewPage .pd-head{align-items:center;margin-bottom:14px}
+#playerOverviewPage .pd-head h2{font-size:clamp(22px,3vw,28px);font-weight:900;letter-spacing:-.35px}
+#playerOverviewPage #pdDossierView>.pd-panel{padding:12px!important;border-radius:18px!important}
+#playerOverviewPage #pdDossierView .pd-dossier-top{display:flex!important;align-items:center!important;gap:12px!important;padding:12px 14px!important;margin-bottom:12px!important;border-radius:15px!important;background:linear-gradient(110deg,#082653,#17477d)!important;border-bottom:4px solid #c9233a!important;color:#fff!important}
+#playerOverviewPage #pdDossierView .pd-dossier-top #pdPlayerName{color:#fff!important;font-size:19px!important;font-weight:900!important}
+#playerOverviewPage #pdDossierView .pd-dossier-top #pdPlayerMeta{color:#e0eaf7!important;font-size:12px!important}
+#playerOverviewPage #pdDossierView .pd-dossier-top .pd-score{margin-left:auto!important;min-width:62px!important;text-align:center!important;border-radius:9px!important;background:#dff5e7!important;color:#10294d!important;font-size:18px!important;font-weight:900!important;padding:8px!important}
+#playerOverviewPage #pdDossierView .pd-overview,
+#playerOverviewPage #pdDossierView #pdCompactInfo{display:none!important}
+#playerOverviewPage #pdDossierView .pd-section-title.pd-dossier-title{margin:8px 2px 11px!important;padding:0!important;border:0!important}
+#playerOverviewPage #pdDossierView .pd-section-title.pd-dossier-title h3{font-size:17px!important;font-weight:900!important;color:#12345d!important}
+#playerOverviewPage #pdDossierView .pd-tiles-redesigned{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+#playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile{min-width:0!important;min-height:105px!important;display:grid!important;grid-template-columns:40px minmax(0,1fr) 22px!important;grid-template-rows:auto auto!important;align-items:center!important;column-gap:9px!important;row-gap:3px!important;padding:12px!important;border:1px solid #d5e0ee!important;border-radius:14px!important;background:linear-gradient(145deg,#082653,#174779)!important;color:#fff!important;text-align:left!important;box-shadow:0 4px 12px rgba(8,38,83,.10)!important}
+#playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile:nth-child(2){background:linear-gradient(145deg,#c9233a,#a7192e)!important}
+#playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile .ico{grid-row:1/3!important;grid-column:1!important;width:38px!important;height:38px!important;display:grid!important;place-items:center!important;border-radius:11px!important;background:#ffffff20!important;color:#fff!important;font-size:19px!important;font-weight:900!important}
+#playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile strong{grid-column:2!important;grid-row:1!important;align-self:end!important;color:#fff!important;font-size:13px!important;line-height:1.2!important;font-weight:900!important}
+#playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile small{grid-column:2!important;grid-row:2!important;align-self:start!important;color:#e3edf9!important;font-size:10px!important;line-height:1.3!important}
+#playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile:after{content:"›";grid-column:3!important;grid-row:1/3!important;justify-self:end!important;align-self:center!important;width:23px!important;height:23px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#fff!important;color:#123b70!important;font-size:21px!important;font-weight:900!important}
+#playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile.wide{grid-column:1/-1!important;min-height:76px!important;background:#edf3fb!important;color:#12345d!important}
+#playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile.wide strong{color:#12345d!important}
+#playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile.wide small{color:#61748d!important}
+#playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile.wide .ico{background:#dce8f7!important;color:#123b70!important}
+#playerOverviewPage #pdModal{z-index:100800}
+#playerOverviewPage #pdModal .pd-modalbox{width:min(720px,calc(100vw - 24px))!important;max-height:88dvh!important;overflow:auto!important;border-radius:18px!important}
+#playerOverviewPage #pdModalTitle{color:#12345d!important;font-size:20px!important;font-weight:900!important}
+@media(max-width:600px){
+ #playerOverviewPage #pdDossierView>.pd-panel{padding:9px!important}
+ #playerOverviewPage #pdDossierView .pd-dossier-top{padding:10px!important;gap:9px!important}
+ #playerOverviewPage #pdDossierView .pd-dossier-top #pdPlayerName{font-size:16px!important}
+ #playerOverviewPage #pdDossierView .pd-tiles-redesigned{gap:8px!important}
+ #playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile{min-height:100px!important;padding:9px!important;grid-template-columns:32px minmax(0,1fr) 18px!important;column-gap:7px!important}
+ #playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile .ico{width:31px!important;height:31px!important;font-size:16px!important}
+ #playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile strong{font-size:11px!important}
+ #playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile small{font-size:9px!important}
+ #playerOverviewPage #pdDossierView .pd-tiles-redesigned .pd-tile:after{width:19px!important;height:19px!important;font-size:18px!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -3077,13 +3118,15 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   </div>
  </details>
  <div class="pd-section-title pd-dossier-title"><h3>Dossieronderdelen</h3><span class="pd-section-hint">Kies een onderdeel</span></div>
- <div class="pd-tiles">
-  <button class="pd-tile" data-detail="scout"><span class="ico">◉</span><strong>Scores & beoordeling</strong><small>Scores en gemiddelden</small></button>
-  <button class="pd-tile" data-detail="development"><span class="ico">◎</span><strong>Ontwikkelplan</strong><small>Doelen en aandachtspunten</small></button>
-  <button class="pd-tile" data-detail="stage"><span class="ico">⇢</span><strong>Stage & traject</strong><small>Status en vervolgstappen</small></button>
-  <button class="pd-tile" data-detail="scout"><span class="ico">▤</span><strong>Advies hoofdscout</strong><small>Bestaande dossierinformatie</small></button>
-  <button class="pd-tile wide" data-detail="timeline"><span class="ico">◷</span><strong>Spelerhistorie</strong><small>Beoordelingen en stages</small></button>
-  <button class="pd-tile wide" data-detail="admin" id="pdAdminTile" hidden><span class="ico">⚙</span><strong>Hoofdscout beheer</strong><small>Instellingen, PS-indicatoren, rechten en seizoenen</small></button>
+ <div class="pd-tiles pd-tiles-redesigned">
+  <button class="pd-tile" data-detail="basis"><span class="ico">♙</span><strong>Spelersdossier</strong><small>Basisgegevens, team en positie</small></button>
+  <button class="pd-tile" data-detail="scout"><span class="ico">▤</span><strong>Scoutingbeoordeling</strong><small>Beoordeling, scores en observaties</small></button>
+  <button class="pd-tile" data-detail="ps"><span class="ico">PS</span><strong>PS-kaart</strong><small>Talentstatus en overzicht scores</small></button>
+  <button class="pd-tile" data-detail="stage"><span class="ico">⇢</span><strong>Stage en vervolg</strong><small>Interne stage, BVO-stage en besluitvorming</small></button>
+  <button class="pd-tile" data-detail="development"><span class="ico">◎</span><strong>Ontwikkeling</strong><small>Ontwikkelpunten en voortgang</small></button>
+  <button class="pd-tile" data-detail="performance"><span class="ico">⌁</span><strong>Performance</strong><small>Prestatiebeoordeling door selectietrainer</small></button>
+  <button class="pd-tile wide" data-detail="timeline"><span class="ico">◷</span><strong>Tijdlijn</strong><small>Belangrijke momenten en beoordelingen in chronologische volgorde</small></button>
+  <button class="pd-tile wide" data-detail="admin" id="pdAdminTile" hidden><span class="ico">⚙</span><strong>Hoofdscout beheer</strong><small>Instellingen, PS-indicatoren, rechten, seizoenen en export</small></button>
  </div></div>v>
 </div>
 <div class="pd-modal" id="pdModal"><div class="pd-modalbox"><button class="pd-close" id="pdClose">×</button><h3 id="pdModalTitle">Details</h3><div id="pdModalBody"></div></div></div>
