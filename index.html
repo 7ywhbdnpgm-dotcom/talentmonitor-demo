@@ -5738,16 +5738,28 @@ function showDetail(row){
        keys.forEach((key,index)=>headScoutScores[key]=next[index]);scores.head_scout_scores=headScoutScores;scores.head_scout_average=Number(average.toFixed(2));
        const {error}=await window.parkyscoutSupabase.from('assessments').update({scores}).eq('id',row.dataset.databaseId);
        if(error)throw error;
+       // Werk eerst de volledige bronrij bij; de dossierweergave leest deze dataset opnieuw uit.
        keys.forEach((key,index)=>row.dataset[key]=String(next[index]));
        row.dataset.headScoutAverage=average.toFixed(2);row.dataset.headScoutScore=average.toFixed(2);
-       const combined=[row.dataset.scoutScore,row.dataset.trainerScore,String(average)].map(Number).filter((v,i)=>[row.dataset.scoutScore,row.dataset.trainerScore,String(average)][i]!==''&&Number.isFinite(v));
+       const combinedInputs=[row.dataset.scoutScore,row.dataset.trainerScore,String(average)];
+       const combined=combinedInputs.filter(value=>value!==''&&value!==null&&value!==undefined&&Number.isFinite(Number(value))).map(Number);
        const combinedAverage=combined.length?combined.reduce((a,b)=>a+b,0)/combined.length:NaN;
        row.dataset.average=Number.isFinite(combinedAverage)?combinedAverage.toFixed(2):'';
        const averageCell=row.querySelector('td:nth-child(4)');if(averageCell)averageCell.innerHTML=window.scoreMeterMarkup(combinedAverage,true);
        const headCell=row.querySelector('.head-scout-score-cell');if(headCell)headCell.innerHTML=window.scoreMeterMarkup(average,true);
-       close();showDetail(row);
-       if(document.body.dataset.activePage==='newoverview')window.parkyscoutSyncCopiedDossierTiles?.();
-       const authMessage=document.getElementById('parkyscoutAuthMessage');if(authMessage)authMessage.textContent='De vijf indicatoren en het gemiddelde zijn centraal bijgewerkt.';
+       // Bevestig de centrale opslag en gebruik de definitief opgeslagen waarden voor de weergave.
+       const verify=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',row.dataset.databaseId).single();
+       if(verify.error)throw verify.error;
+       const savedHead=verify.data?.scores?.head_scout_scores||{};
+       keys.forEach(key=>{if(savedHead[key]!==undefined&&savedHead[key]!==null)row.dataset[key]=String(savedHead[key]);});
+       const savedAverage=Number(verify.data?.scores?.head_scout_average);
+       if(Number.isFinite(savedAverage)){row.dataset.headScoutAverage=savedAverage.toFixed(2);row.dataset.headScoutScore=savedAverage.toFixed(2);}
+       close();
+       showDetail(row);
+       if(document.body.dataset.activePage==='newoverview'){
+        requestAnimationFrame(()=>requestAnimationFrame(()=>window.parkyscoutSyncCopiedDossierTiles?.()));
+       }
+       const authMessage=document.getElementById('parkyscoutAuthMessage');if(authMessage)authMessage.textContent='De vijf indicatoren en de hoofdscoutscore zijn opgeslagen en bijgewerkt.';
       }catch(error){console.error('Indicatoren aanpassen mislukt:',error);status.textContent='Niet opgeslagen: '+(error.message||'controleer de toegang en probeer opnieuw.');save.disabled=false;save.textContent='Scores opslaan';}
      });
      actions.append(cancel,save);dialog.append(heading,intro,fields,averagePreview,status,actions);overlay.appendChild(dialog);document.body.appendChild(overlay);document.addEventListener('keydown',escapeClose);cancel.focus();
