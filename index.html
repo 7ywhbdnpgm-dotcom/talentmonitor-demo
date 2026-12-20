@@ -2665,6 +2665,32 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  #playerCard:not([hidden]) .pc-trajectory-step{padding:6px 2px!important;font-size:9px!important}
 }
 </style>
+<style id="pd-inclusion-stage-decision-style">
+/* De opnamekeuze krijgt exact dezelfde Parkhout-beslissingskaart als Stagebeslissing hoofdscout. */
+#playerOverviewPage #pdIncludeSection.pd-inclusion-decision{
+ margin:14px 0 18px!important;padding:17px!important;border:0!important;border-radius:16px!important;
+ background:linear-gradient(115deg,#0b2b5b,#174779)!important;border-bottom:5px solid #c9233a!important;
+ color:#fff!important;box-shadow:0 8px 20px rgba(11,43,91,.16)!important;overflow:hidden
+}
+#playerOverviewPage .pd-inclusion-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#playerOverviewPage .pd-inclusion-icon{flex:0 0 auto;color:#fff;font-size:30px;line-height:1}
+#playerOverviewPage .pd-inclusion-heading>div{min-width:0;flex:1}
+#playerOverviewPage .pd-inclusion-heading strong{display:block;color:#fff;font-size:17px;font-weight:900;letter-spacing:.02em;line-height:1.25}
+#playerOverviewPage .pd-inclusion-heading span:not(.pd-inclusion-icon){display:block;margin-top:3px;color:#e5edf8;font-size:13px;line-height:1.4}
+#playerOverviewPage .pd-inclusion-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#playerOverviewPage .pd-inclusion-actions button{min-width:0;min-height:50px;padding:10px 8px;border-radius:11px;font-size:15px;font-weight:900;line-height:1.25;cursor:pointer}
+#playerOverviewPage .pd-inclusion-actions button.is-selected{box-shadow:0 0 0 3px rgba(255,255,255,.28)!important}
+#playerOverviewPage .pd-inclusion-actions button:disabled{opacity:.58;cursor:not-allowed}
+#playerOverviewPage .pd-inclusion-status{margin:11px 0 0!important;color:#e5edf8!important;font-size:12px!important;line-height:1.45!important}
+#playerOverviewPage #pdIncludeChoice,#playerOverviewPage #pdIncludeBadge{display:none!important}
+@media(max-width:520px){
+ #playerOverviewPage #pdIncludeSection.pd-inclusion-decision{padding:14px!important}
+ #playerOverviewPage .pd-inclusion-heading strong{font-size:14px}
+ #playerOverviewPage .pd-inclusion-heading span:not(.pd-inclusion-icon){font-size:12px}
+ #playerOverviewPage .pd-inclusion-actions{gap:7px}
+ #playerOverviewPage .pd-inclusion-actions button{min-height:48px;padding:8px 5px;font-size:12px}
+}
+</style>
 </head>
 <body>
 
@@ -3027,16 +3053,18 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
    <small id="pdStageDecisionStatus" aria-live="polite">Stagebeslissing wordt opgehaald…</small>
   </div>
  </section>
- <section class="pd-overview" id="pdIncludeSection">
-  <div class="pd-section-title"><h3>Opnemen in Ontwikkeling en Talentmonitor</h3><span class="pd-status-pill" id="pdIncludeBadge">Laden…</span></div>
-  <div class="pd-include-content">
-   <div class="pd-decision-actions" id="pdIncludeActions" aria-label="Opnemen in Ontwikkeling en Talentmonitor">
-    <button type="button" class="pd-decision-yes" id="pdIncludeYes">✓ Ja – opnemen</button>
-    <button type="button" class="pd-decision-no" id="pdIncludeNo">× Nee – niet opnemen</button>
-   </div>
-   <select id="pdIncludeChoice" aria-label="Opnemen in Ontwikkeling en Talentmonitor" tabindex="-1" aria-hidden="true"><option value="true">Ja – opnemen</option><option value="false">Nee – niet opnemen</option></select>
-   <small id="pdIncludeStatus" aria-live="polite">Keuze wordt opgehaald…</small>
+ <section class="pd-overview pd-inclusion-decision" id="pdIncludeSection">
+  <div class="pd-inclusion-heading">
+   <span class="pd-inclusion-icon" aria-hidden="true">◎</span>
+   <div><strong>OPNEMEN IN ONTWIKKELING EN TALENTMONITOR</strong><span>Bepaal of deze speler wordt opgenomen in Ontwikkeling en Talentmonitor.</span></div>
   </div>
+  <div class="pd-inclusion-actions" id="pdIncludeActions" aria-label="Opnemen in Ontwikkeling en Talentmonitor">
+   <button type="button" class="pd-decision-yes" id="pdIncludeYes">✓ &nbsp; Ja – opnemen</button>
+   <button type="button" class="pd-decision-no" id="pdIncludeNo">× &nbsp; Nee – niet opnemen</button>
+  </div>
+  <p class="pd-inclusion-status" id="pdIncludeStatus" aria-live="polite">Keuze wordt opgehaald…</p>
+  <span class="pd-status-pill" id="pdIncludeBadge" hidden>Laden…</span>
+  <select id="pdIncludeChoice" aria-label="Opnemen in Ontwikkeling en Talentmonitor" tabindex="-1" aria-hidden="true" hidden><option value="true">Ja – opnemen</option><option value="false">Nee – niet opnemen</option></select>
  </section>
  <section class="pd-overview" id="pdTrajectorySection">
   <div class="pd-section-title"><h3>Trajectstatus</h3><span class="pd-status-pill" id="pdTrajectoryBadge">Status laden…</span></div>
