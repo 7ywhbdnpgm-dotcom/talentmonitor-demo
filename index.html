@@ -7604,6 +7604,21 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      };
      actions.append(close,save);dialog.append(heading,area,status,actions);overlay.appendChild(dialog);overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove();});document.body.appendChild(overlay);area.focus();
     };
+    // iOS: onderschep de tik vóór eventuele dossier-/terug-navigatiehandlers.
+    // De kaart wordt dynamisch gekopieerd; daarom werkt eventdelegatie op window
+    // betrouwbaarder dan uitsluitend een onclick op de gekopieerde knop.
+    if(!window.__parkyscoutDossierNotesCapture){
+     window.__parkyscoutDossierNotesCapture=true;
+     window.addEventListener('click',event=>{
+      const trigger=event.target?.closest?.('#ntDossierScoutNotes');
+      if(!trigger||!trigger.isConnected)return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      const openPopup=trigger.onclick;
+      if(typeof openPopup==='function')openPopup.call(trigger,event);
+     },true);
+    }
     const copiedAdvice=copiedOverview.querySelector('.ao-advice-trigger');
     if(copiedAdvice){
      copiedAdvice.addEventListener('click',()=>{
