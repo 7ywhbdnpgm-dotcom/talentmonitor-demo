@@ -9764,6 +9764,19 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     });
     submissions.prepend(sub);
    });
+   // Maak #rows de enige canonieke bron voor beide overzichten.
+   // Verwijder uitsluitend lokale DOM-kopieën van spelers waarvoor de centrale
+   // database een beoordeling levert; databasegegevens en andere typen blijven intact.
+   const normalizePlayerKey=row=>[row.dataset.name,row.dataset.team,row.dataset.type]
+    .map(value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ')).join('|');
+   const centralPlayerKeys=new Set([...tbody.querySelectorAll('tr[data-database-id]')]
+    .filter(row=>String(row.dataset.type||'').toLocaleLowerCase('nl-NL')==='speler')
+    .map(normalizePlayerKey));
+   [...tbody.querySelectorAll('tr[data-name]')].forEach(row=>{
+    const isCentral=String(row.dataset.databaseId||'').trim()!=='';
+    const isPlayer=String(row.dataset.type||'').toLocaleLowerCase('nl-NL')==='speler';
+    if(!isCentral&&isPlayer&&centralPlayerKeys.has(normalizePlayerKey(row)))row.remove();
+   });
    if(typeof applyAllFilters==='function')applyAllFilters();
    loaded=true;
    return true;
