@@ -4504,7 +4504,7 @@ function showDetail(row){
      '<div style="margin-top:8px;font-size:12px;color:#64748b">Meest recente beoordeling: '+safe(latestAssessment.dataset.scout||'Scout')+' · '+safe(latestDate)+'.</div></div></details>'
     :'';
    const metrics=[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
-   const metricCards=metrics.map(([label,key])=>{const value=numeric(d[key]);const tone=scoreTone(value);return '<div class="ao-score '+(tone==='green'?'':tone)+'"><div class="ao-score-head"><span class="ao-score-name">'+label+'</span><strong class="ao-score-value">'+fmt(value)+' / 4</strong></div><span class="ao-score-percent">'+percent(value)+'%</span><div class="ao-track"><i style="width:'+percent(value)+'%"></i></div></div>';}).join('');
+   const metricCards=metrics.map(([label,key],index)=>{const value=aggregateMetrics[index]?.value??numeric(d[key]);const tone=scoreTone(value);return '<div class="ao-score '+(tone==='green'?'':tone)+'"><div class="ao-score-head"><span class="ao-score-name">'+label+'</span><strong class="ao-score-value">'+fmt(value)+' / 4</strong></div><span class="ao-score-percent">'+percent(value)+'%</span><div class="ao-track"><i style="width:'+percent(value)+'%"></i></div></div>';}).join('');
    const average=aggregateAverage,finalScore=aggregateScoutAverage;
    const trainerPercent=percent(latestTrainerScore);
    const scoutPercent=percent(aggregateScoutAverage);
