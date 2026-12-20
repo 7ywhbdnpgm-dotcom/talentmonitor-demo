@@ -5819,20 +5819,21 @@ function showDetail(row){
       if(error){console.error('Trainersscore ophalen voor Totaaloverzicht mislukt:',error);return;}
       if(!trainerAssessment||!overview.isConnected||overview.dataset.trainerPlayerId!==overviewPlayerId)return;
       const comparisonHost=overview.querySelector('.ao-comparisons');
-      if(!comparisonHost||comparisonHost.querySelector('.ao-trainer-comparison'))return;
+      if(!comparisonHost)return;
       const values=['tactical','technical','physical','speed','mentality'].map(key=>Number(trainerAssessment[key]));
       const stored=Number(trainerAssessment.total_score);
       const trainerAverage=Number.isFinite(stored)?stored:(values.every(Number.isFinite)?values.reduce((sum,value)=>sum+value,0)/5:NaN);
       if(!Number.isFinite(trainerAverage))return;
-      const trainerCard=document.createElement('div');trainerCard.className='ao-comparison ao-trainer-comparison';
-      const label=document.createElement('b');label.textContent='Score trainer';
-      const score=document.createElement('strong');score.textContent=trainerAverage.toFixed(1).replace('.',',')+' / 4,0';
-      const pct=document.createElement('em');pct.textContent=Math.round(Math.max(0,Math.min(4,trainerAverage))/4*100)+'%';
-      const track=document.createElement('div');track.className='ao-mini-track';
-      const fill=document.createElement('i');fill.style.width=(Math.max(0,Math.min(4,trainerAverage))/4*100)+'%';track.appendChild(fill);
-      trainerCard.append(label,score,pct,track);
-      const scoutCard=comparisonHost.querySelector('.ao-comparison');
-      if(scoutCard)scoutCard.insertAdjacentElement('afterend',trainerCard);else comparisonHost.prepend(trainerCard);
+      // Werk de reeds gerenderde trainerscore bij; voeg nooit een tweede Score trainer-regel toe.
+      let trainerCard=Array.from(comparisonHost.querySelectorAll('.ao-comparison')).find(card=>card.querySelector('b')?.textContent.trim()==='Score trainer');
+      if(!trainerCard){
+       trainerCard=document.createElement('div');
+       trainerCard.className='ao-comparison';
+       comparisonHost.insertBefore(trainerCard,comparisonHost.querySelector('.ao-advice'));
+      }
+      trainerCard.classList.add('ao-trainer-comparison');
+      const pctValue=Math.round(Math.max(0,Math.min(4,trainerAverage))/4*100);
+      trainerCard.innerHTML='<b>Score trainer</b><strong>'+trainerAverage.toFixed(1).replace('.',',')+' / 4,0</strong><em>'+pctValue+'%</em><div class="ao-mini-track"><i style="width:'+pctValue+'%"></i></div>';
      });
    }
    const selection=document.getElementById('talentMonitorSelection');
