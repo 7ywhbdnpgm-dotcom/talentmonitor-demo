@@ -3353,46 +3353,44 @@ function renderCompactPlayerInfo(p){
 <section id="newTotalOverviewPage" class="new-total-overview-page" hidden style="display:none" aria-label="Totaaloverzicht Nieuw">
  <style>
  #newTotalOverviewPage{padding:18px 0 34px;color:#102d52}
- #newTotalOverviewPage .nt-head{background:linear-gradient(115deg,#08264d,#164b82);color:#fff;border-bottom:5px solid #c5223b;border-radius:16px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
- #newTotalOverviewPage .nt-head h2{margin:0;font-size:clamp(22px,4vw,30px)}#newTotalOverviewPage .nt-head p{margin:6px 0 0;color:#d9e7f7}
- #newTotalOverviewPage .nt-back{border:1px solid #cbd9e9;border-radius:11px;padding:10px 15px;background:#fff;color:#123d70;font-weight:800}
- #newTotalOverviewPage .nt-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
- #newTotalOverviewPage input,#newTotalOverviewPage select{padding:12px;border:1px solid #d5e0ed;border-radius:10px;background:#fff;color:#12345b;min-width:0}
- #newTotalOverviewPage .nt-search{flex:1 1 240px}
- #newTotalOverviewPage .nt-count{color:#657891;font-size:13px;font-weight:700;align-self:center}
- #newTotalOverviewPage .nt-table-wrap{overflow:auto;background:#fff;border:1px solid #d8e3ef;border-radius:15px;box-shadow:0 6px 20px #0a2b5010}
- #newTotalOverviewPage table{border-collapse:collapse;width:100%;min-width:760px}
- #newTotalOverviewPage th{background:#edf3fa;color:#163d6b;text-align:left;padding:14px 13px;font-size:13px;white-space:nowrap}
- #newTotalOverviewPage td{padding:13px;border-top:1px solid #e7edf4;font-size:14px}
- #newTotalOverviewPage tbody tr:hover{background:#f6f9fd}
- #newTotalOverviewPage .nt-name{font-weight:800;color:#123d70}
+ #newTotalOverviewPage .nt-oldstyle-header{display:flex;align-items:center;gap:14px;padding:18px 22px;background:linear-gradient(110deg,#082b59,#174d83);border-bottom:6px solid #c9233a;color:#fff}
+ #newTotalOverviewPage .nt-oldstyle-header img{width:64px;height:64px;object-fit:contain;border-radius:8px}
+ #newTotalOverviewPage .nt-oldstyle-header h2{margin:0;font-size:clamp(20px,4vw,30px)}
+ #newTotalOverviewPage .nt-oldstyle-header p{margin:5px 0 0;color:#d9e7f7;font-size:15px}
+ #newTotalOverviewPage .nt-back{margin-left:auto;flex:0 0 auto;border:1px solid #cbd9e9;border-radius:11px;padding:10px 15px;background:#fff;color:#123d70;font-weight:800}
+ #newTotalOverviewPage .nt-oldstyle-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:18px 6px 14px;align-items:center}
+ #newTotalOverviewPage .nt-oldstyle-tools>span{grid-column:1/-1;color:#203e63;font-size:18px;font-weight:800}
+ #newTotalOverviewPage .nt-oldstyle-tools input,#newTotalOverviewPage .nt-oldstyle-tools select{box-sizing:border-box;width:100%;min-width:0;min-height:54px;padding:12px 14px;border:2px solid #d0dbe9;border-radius:14px;background:#f8fafc;color:#10294d;font-size:16px;font-weight:700}
+ #newTotalOverviewPage .nt-oldstyle-tools input{font-weight:500}
+ #newTotalOverviewPage .nt-table-wrap{overflow:auto;max-height:calc(100dvh - 340px);min-height:240px;padding:10px 4px 18px;background:#fff}
+ #newTotalOverviewPage .parkyscout-overview-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #dce5f0;border-radius:12px}
+ #newTotalOverviewPage .parkyscout-overview-table th{position:sticky;top:0;z-index:2;padding:16px 13px;background:#103d72;color:#fff;text-align:left;font-size:14px;font-weight:900;white-space:nowrap;border-bottom:4px solid #d21f39}
+ #newTotalOverviewPage .parkyscout-overview-table td{padding:14px 13px;border-bottom:1px solid #e2e9f2;color:#182b45;font-size:15px;vertical-align:middle;white-space:nowrap}
+ #newTotalOverviewPage .parkyscout-overview-table tbody tr{cursor:default}
+ #newTotalOverviewPage .parkyscout-overview-table .name{color:#1456a0;font-weight:850}
  #newTotalOverviewPage .nt-empty{padding:26px;text-align:center;color:#657891}
- #newTotalOverviewPage .nt-note{margin-top:13px;padding:13px 15px;background:#eef4fa;border-radius:11px;color:#526b88;font-size:13px}
  @media(max-width:650px){
   #newTotalOverviewPage{padding:12px 0 26px}
-  #newTotalOverviewPage .nt-head{align-items:flex-start;flex-direction:column}
-  #newTotalOverviewPage .nt-toolbar>*{flex:1 1 100%}
-  #newTotalOverviewPage .nt-table-wrap{overflow:visible;border:0;background:transparent;box-shadow:none}
-  #newTotalOverviewPage table,#newTotalOverviewPage thead,#newTotalOverviewPage tbody{display:block;width:100%;min-width:0}
-  #newTotalOverviewPage thead{display:none}
-  #newTotalOverviewPage tbody{display:grid;gap:10px}
-  #newTotalOverviewPage tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;background:#fff;border:1px solid #d8e3ef;border-radius:13px;padding:12px;box-shadow:0 4px 14px #0a2b500b}
-  #newTotalOverviewPage tbody td{display:block;min-width:0;padding:8px 0;border:0;border-bottom:1px solid #edf1f6;font-size:14px;overflow-wrap:anywhere}
-  #newTotalOverviewPage tbody td::before{content:attr(data-label);display:block;margin-bottom:3px;color:#657891;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
-  #newTotalOverviewPage tbody td:last-child{border-bottom:0}
-  #newTotalOverviewPage tbody td.nt-empty{grid-column:1/-1;text-align:center;border:0}
-  #newTotalOverviewPage tbody td.nt-empty::before{content:none}
-  #newTotalOverviewPage .nt-note{display:none}
+  #newTotalOverviewPage .nt-oldstyle-header{gap:10px;padding:14px 12px}
+  #newTotalOverviewPage .nt-oldstyle-header img{width:54px;height:54px}
+  #newTotalOverviewPage .nt-oldstyle-header h2{font-size:20px}
+  #newTotalOverviewPage .nt-oldstyle-header p{font-size:12px}
+  #newTotalOverviewPage .nt-back{padding:9px 10px;font-size:12px}
+  #newTotalOverviewPage .nt-oldstyle-tools{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px;padding:12px 2px}
+  #newTotalOverviewPage .nt-oldstyle-tools>span{grid-column:1/-1;font-size:15px}
+  #newTotalOverviewPage .nt-oldstyle-tools input,#newTotalOverviewPage .nt-oldstyle-tools select{min-height:48px;padding:10px 8px;font-size:12px}
+  #newTotalOverviewPage .nt-table-wrap{max-height:calc(100dvh - 320px);min-height:220px;overflow:auto;padding:8px 2px 14px}
+  #newTotalOverviewPage .parkyscout-overview-table th{padding:13px 10px;font-size:13px}
+  #newTotalOverviewPage .parkyscout-overview-table td{padding:13px 10px;font-size:14px}
   body[data-active-page="newoverview"] #backToHomeButton,
   body[data-active-page="newoverview"] #parkyscout-modal-return-names,
   body[data-active-page="newoverview"] #parkyscoutUnifiedBack,
   body[data-active-page="newoverview"] #developmentBackToNames{display:none!important}
  }
  </style>
- <div class="nt-head"><div><small>SV PARKHOUT · NIEUWE OMGEVING</small><h2>Totaaloverzicht Nieuw</h2><p>Een zelfstandig overzicht dat we stap voor stap opnieuw inrichten.</p></div><button type="button" class="nt-back" id="newOverviewBack">← Startpagina</button></div>
- <div class="nt-toolbar"><input class="nt-search" id="newOverviewSearch" type="search" placeholder="Zoek op naam, team of positie"><select id="newOverviewType"><option value="">Alle typen</option><option value="Speler">Spelers</option><option value="Keeper">Keepers</option><option value="Staf">Staf</option><option value="Team">Teams</option></select><select id="newOverviewSeason"><option value="">Alle seizoenen</option></select><span class="nt-count" id="newOverviewCount">Gegevens laden…</span></div>
- <div class="nt-table-wrap"><table aria-label="Nieuw totaaloverzicht"><thead><tr><th>Naam</th><th>Type</th><th>Team</th><th>Positie</th><th>Gemiddelde score</th><th>Talentstatus</th><th>Seizoen</th></tr></thead><tbody id="newOverviewRows"><tr><td colspan="7" class="nt-empty">Gegevens worden geladen…</td></tr></tbody></table></div>
- <div class="nt-note">Dit nieuwe overzicht leest de bestaande beoordelingen. Er worden geen spelers, teams of beoordelingen gekopieerd of aangemaakt. De kolommen en indeling bouwen we hier verder op; het oude totaaloverzicht blijft ongewijzigd.</div>
+ <div class="nt-oldstyle-header"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parkyscout"><div><h2>Totaaloverzicht Nieuw</h2><p>Overzicht van beoordelingen, scores en ontwikkeling</p></div><button type="button" class="nt-back" id="newOverviewBack">← Startpagina</button></div>
+ <div class="nt-oldstyle-tools"><span id="newOverviewCount">Gegevens laden…</span><select id="newOverviewAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select><select id="newOverviewType" aria-label="Filter beoordelingstype"><option value="all">Alle beoordelingen</option><option value="Team">Teambeoordeling</option><option value="Speler">Spelerbeoordeling</option><option value="Keeper">Keeperbeoordeling</option><option value="Staf">Stafbeoordeling</option></select><select id="newOverviewTeam" aria-label="Filter team"><option value="all">Alle teams</option></select><input id="newOverviewSearch" type="search" placeholder="Zoek speler, team of beoordeling…" aria-label="Zoek speler, team of beoordeling"></div>
+ <div class="nt-table-wrap parkyscout-overview-scroll" id="newOverviewTableHost"><div class="nt-empty">Beoordelingen laden…</div></div>
 </section>
 <section id="adminSettingsPage" class="admin-settings-page" hidden style="display:none" aria-label="Beheer en instellingen">
  <div class="admin-page-heading"><div><span>ALLEEN HOOFDSCOUT</span><h2>Beheer &amp; Instellingen</h2><p>Centraal beheer van Parkyscout en voorbereiding van een nieuw voetbalseizoen.</p></div><div class="admin-season-chip">Huidig seizoen <b>2026–2027</b></div></div>
@@ -7226,24 +7224,35 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='newoverview')requestAnimationFrame(()=>window.renderParkyscoutNewOverview?.());
  }));
  window.renderParkyscoutNewOverview=function(){
-  const body=document.getElementById('newOverviewRows');if(!body)return;
-  const source=[...document.querySelectorAll('#rows tr[data-name]')];
-  const typeFilter=document.getElementById('newOverviewType')?.value||'';
-  const seasonFilter=document.getElementById('newOverviewSeason')?.value||'';
-  const query=(document.getElementById('newOverviewSearch')?.value||'').toLocaleLowerCase('nl-NL');
-  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const seasons=[...new Set(source.map(r=>r.dataset.season||'').filter(Boolean))].sort().reverse();
-  const seasonSelect=document.getElementById('newOverviewSeason'),current=seasonSelect.value;
-  if(seasonSelect.options.length!==seasons.length+1){seasonSelect.replaceChildren(new Option('Alle seizoenen',''),...seasons.map(v=>new Option(v,v)));if(seasons.includes(current))seasonSelect.value=current;}
-  const rows=source.filter(r=>{
-   const d=r.dataset;const hay=[d.name,d.team,d.position,d.type].join(' ').toLocaleLowerCase('nl-NL');
-   return (!typeFilter||(d.type||'Speler')===typeFilter)&&(!seasonFilter||(d.season||'')===seasonFilter)&&(!query||hay.includes(query));
+  const host=document.getElementById('newOverviewTableHost');if(!host)return;
+  const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
+  if(!sourceTable){host.innerHTML='<div class="nt-empty">Het bestaande beoordelingsoverzicht is nog niet geladen.</div>';return;}
+  const all=[...(sourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result'));
+  const identity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ')).join('|');
+  const groups=new Map();all.forEach(row=>{const key=identity(row);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);});
+  const sourceRows=[],seen=new Set();groups.forEach(group=>{const db=group.filter(row=>String(row.dataset.databaseId||'').trim());if(db.length)db.forEach(row=>{const id=String(row.dataset.databaseId||'').trim();if(!seen.has(id)){seen.add(id);sourceRows.push(row);}});else if(group.length)sourceRows.push(group[0]);});
+  const age=document.getElementById('newOverviewAge')?.value||'all',type=document.getElementById('newOverviewType')?.value||'all',team=document.getElementById('newOverviewTeam')?.value||'all',q=(document.getElementById('newOverviewSearch')?.value||'').trim().toLocaleLowerCase('nl');
+  const teamSelect=document.getElementById('newOverviewTeam'),oldTeam=teamSelect.value;
+  const teams=[...new Set(sourceRows.map(r=>String(r.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
+  if(teamSelect.options.length!==teams.length+1){teamSelect.replaceChildren(new Option('Alle teams','all'),...teams.map(v=>new Option(v,v)));if(teams.includes(oldTeam))teamSelect.value=oldTeam;}
+  const table=sourceTable.cloneNode(true);table.className='parkyscout-overview-table';
+  const body=table.tBodies[0];body.replaceChildren(...sourceRows.map(r=>r.cloneNode(true)));
+  const head=table.tHead?.rows?.[0]||table.querySelector('tr');
+  const dev=table.querySelector('th[data-development-column]');if(dev){dev.textContent='Ontwikkeling gestart';dev.classList.add('parkyscout-development-header');}
+  const dateIndex=head?[...head.cells].findIndex(c=>c.textContent.trim().toLocaleLowerCase('nl')==='datum'):-1;
+  if(dateIndex>=0&&dateIndex<head.cells.length-1)[...table.rows].forEach(row=>{const cell=row.cells[dateIndex];if(cell)row.appendChild(cell);});
+  const visibleRows=[...body.rows];
+  visibleRows.forEach(row=>{
+   const d=row.dataset;const rowType=String(d.type||''),rowTeam=String(d.team||'');
+   const ageText=String(d.team||'')+' '+String(d.name||'');const m=ageText.match(/O\\s*(\\d{1,2})/i);const n=m?Number(m[1]):null;
+   const ageMatch=age==='all'||(n!==null&&((age==='onderbouw'&&n>=8&&n<=12)||(age==='middenbouw'&&n>=13&&n<=15)||(age==='bovenbouw'&&n>=16&&n<=19)));
+   row.hidden=!(ageMatch&&(type==='all'||rowType===type)&&(team==='all'||rowTeam===team)&&(!q||row.textContent.toLocaleLowerCase('nl').includes(q)));
+   row.classList.remove('selected');
   });
-  document.getElementById('newOverviewCount').textContent=rows.length+' resultaten · '+source.length+' totaal';
-  if(!rows.length){body.innerHTML='<tr><td colspan="7" class="nt-empty">Geen beoordelingen gevonden voor deze selectie.</td></tr>';return;}
-  body.innerHTML=rows.map(r=>{const d=r.dataset;return '<tr><td class="nt-name" data-label="Naam">'+esc(d.name)+'</td><td data-label="Type">'+esc(d.type||'Speler')+'</td><td data-label="Team">'+esc(d.team||'—')+'</td><td data-label="Positie">'+esc(d.position||'—')+'</td><td data-label="Gemiddelde score">'+esc(d.average||d.scoutAverage||'—')+'</td><td data-label="Talentstatus">'+esc(d.talentStatus||d.talentLabel||d.status||'—')+'</td><td data-label="Seizoen">'+esc(d.season||'—')+'</td></tr>';}).join('');
+  document.getElementById('newOverviewCount').textContent=visibleRows.filter(r=>!r.hidden).length+' beoordelingen';
+  host.replaceChildren(table);
  };
- ['newOverviewSearch','newOverviewType','newOverviewSeason'].forEach(id=>document.getElementById(id)?.addEventListener(id==='newOverviewSearch'?'input':'change',()=>window.renderParkyscoutNewOverview?.()));
+ ['newOverviewSearch','newOverviewAge','newOverviewType','newOverviewTeam'].forEach(id=>document.getElementById(id)?.addEventListener(id==='newOverviewSearch'?'input':'change',()=>window.renderParkyscoutNewOverview?.()));
  document.getElementById('newOverviewBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  const overviewSourceRows=document.getElementById('rows');if(overviewSourceRows)new MutationObserver(()=>{if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();}).observe(overviewSourceRows,{childList:true,subtree:true,attributes:true,attributeFilter:['data-name','data-type','data-team','data-season','data-average','data-status']});
  const adminTile=document.getElementById('homeAdminSettingsTile');
