@@ -7524,14 +7524,20 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     // kop, optionele vergelijking, vijf kwaliteiten en scorevergelijking.
     // Aanvullende legacy-tegels blijven in de oorspronkelijke omgeving beschikbaar.
     if(sourceId==='assessmentOverview'){
+     // Neem scoutinformatie uit de originele beoordeling mee; de bron kan .ao-info al
+     // binnen de inklapbare 'Verdere informatie beoordeling' hebben geplaatst.
+     const scoutInfo=clone.querySelector('.ao-info');
+     const scoutNotes=clone.querySelector('#aoScoutNotes');
      Array.from(clone.children).forEach(child=>{
       if(!child.matches('.ao-header,.ao-aggregate,.ao-scores,.ao-summary'))child.remove();
      });
+     if(scoutInfo)clone.appendChild(scoutInfo);
+     if(scoutNotes)clone.appendChild(scoutNotes);
      // Toon de hoofdscoutscore alleen als deze echt is ingevuld.
      const scoreRows=clone.querySelectorAll('.ao-comparison');
      scoreRows.forEach(row=>{
       if(/^Score hoofdscout$/i.test(row.querySelector('b')?.textContent?.trim()||'') &&
-         !/^\d/.test(row.querySelector('strong')?.textContent?.trim()||''))row.remove();
+         !/^\\d/.test(row.querySelector('strong')?.textContent?.trim()||''))row.remove();
      });
     }
     mount.replaceChildren(clone);
