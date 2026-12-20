@@ -3422,7 +3422,38 @@ function renderCompactPlayerInfo(p){
   body[data-active-page="newoverview"] #parkyscoutUnifiedBack,
   body[data-active-page="newoverview"] #developmentBackToNames{display:none!important}
  }
- </style>
+ 
+ /* Compacte nieuwe spelersdossier-weergave */
+ #newTotalOverviewPage .nt-dossier-header{padding:12px 16px;min-height:0}
+ #newTotalOverviewPage .nt-dossier-header small{font-size:11px}
+ #newTotalOverviewPage .nt-dossier-header h2{margin:4px 0;font-size:21px;line-height:1.15}
+ #newTotalOverviewPage .nt-dossier-header p{font-size:13px}
+ #newTotalOverviewPage .nt-dossier-header button{padding:9px 13px;font-size:13px}
+ #newTotalOverviewPage .nt-dossier-content{max-width:900px;padding:12px 16px}
+ #newTotalOverviewPage .nt-dossier-tile{padding:15px;border-left-width:5px;border-radius:16px;box-shadow:0 4px 14px #0b2d5508}
+ #newTotalOverviewPage .nt-dossier-kicker{font-size:11px;letter-spacing:.045em}
+ #newTotalOverviewPage .nt-dossier-tile h3{margin:5px 0 11px;font-size:21px;line-height:1.2}
+ #newTotalOverviewPage .nt-dossier-fields{gap:9px}
+ #newTotalOverviewPage .nt-dossier-fields>div{gap:4px;padding:10px 12px;border-radius:12px}
+ #newTotalOverviewPage .nt-dossier-fields span{font-size:12px}
+ #newTotalOverviewPage .nt-dossier-fields strong{font-size:17px;line-height:1.2}
+ #newTotalOverviewPage .nt-dossier-build-note{display:none}
+ @media(max-width:650px){
+  #newTotalOverviewPage .nt-dossier-header{padding:10px 12px;gap:8px}
+  #newTotalOverviewPage .nt-dossier-header small{font-size:10px}
+  #newTotalOverviewPage .nt-dossier-header h2{font-size:19px}
+  #newTotalOverviewPage .nt-dossier-header p{font-size:12px}
+  #newTotalOverviewPage .nt-dossier-header button{padding:8px 11px;font-size:12px}
+  #newTotalOverviewPage .nt-dossier-content{padding:10px 12px}
+  #newTotalOverviewPage .nt-dossier-tile{padding:13px;border-left-width:5px;border-radius:15px}
+  #newTotalOverviewPage .nt-dossier-kicker{font-size:10px}
+  #newTotalOverviewPage .nt-dossier-tile h3{margin:4px 0 9px;font-size:19px}
+  #newTotalOverviewPage .nt-dossier-fields{gap:8px}
+  #newTotalOverviewPage .nt-dossier-fields>div{gap:3px;padding:9px 10px;border-radius:11px}
+  #newTotalOverviewPage .nt-dossier-fields span{font-size:11px}
+  #newTotalOverviewPage .nt-dossier-fields strong{font-size:15px}
+ }
+</style>
  <div class="nt-oldstyle-header"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parkyscout"><div><h2>Totaaloverzicht Beoordelingen</h2><p>Overzicht van beoordelingen, scores en ontwikkeling</p></div><button type="button" class="nt-back" id="newOverviewBack">← Startpagina</button></div>
  <div class="nt-oldstyle-tools"><span id="newOverviewCount">Gegevens laden…</span><select id="newOverviewAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select><select id="newOverviewType" aria-label="Filter beoordelingstype"><option value="all">Alle beoordelingen</option><option value="Team">Teambeoordeling</option><option value="Speler">Spelerbeoordeling</option><option value="Keeper">Keeperbeoordeling</option><option value="Staf">Stafbeoordeling</option></select><select id="newOverviewTeam" aria-label="Filter team"><option value="all">Alle teams</option></select><input id="newOverviewSearch" type="search" placeholder="Zoek speler, team of beoordeling…" aria-label="Zoek speler, team of beoordeling"></div>
  <div class="nt-table-wrap parkyscout-overview-scroll" id="newOverviewTableHost"><div class="nt-empty">Beoordelingen laden…</div></div>
