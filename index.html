@@ -2621,6 +2621,45 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  #playerCard:not([hidden]) .pc-trajectory-status{padding:12px!important}
 }
 </style>
+
+<style id="parkhout-photo-three-premium-overview">
+/* Definitieve compacte opbouw volgens de goedgekeurde derde referentieafbeelding */
+.ao-aggregate{width:100%;box-sizing:border-box}
+.ao-aggregate>summary::-webkit-details-marker{display:none}
+.ao-scores{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px!important;align-items:stretch}
+.ao-score{grid-column:span 2;min-width:0!important;padding:14px 13px!important;border:1px solid #d6e1ef!important;border-left:7px solid #16834a!important;border-radius:17px!important;background:linear-gradient(145deg,#fff,#f5f8fc)!important;box-shadow:0 5px 14px rgba(8,38,83,.06)!important}
+.ao-score:nth-child(4){grid-column:2/span 2}
+.ao-score:nth-child(5){grid-column:4/span 2}
+.ao-score-name{font-size:clamp(12px,1.8vw,16px)!important;font-weight:800!important;color:#173b68!important}
+.ao-score-value{font-size:clamp(17px,2.2vw,24px)!important;color:#16834a!important;white-space:nowrap}
+.ao-score-percent{display:block;text-align:right;font-size:13px!important;font-weight:800;color:#64748b!important;margin:5px 0}
+.ao-track{height:10px!important;border-radius:20px!important;background:#e1e8f0!important}
+.ao-track i{height:100%!important;border-radius:20px!important;background:#168f50!important}
+.ao-summary-premium{display:grid!important;grid-template-columns:minmax(145px,.8fr) minmax(0,1.4fr)!important;gap:14px!important;padding:14px!important;border:2px solid #cbd9e9!important;border-radius:22px!important;background:#f2f6fc!important;box-shadow:0 5px 16px rgba(8,38,83,.06)!important}
+.ao-summary-premium .ao-total{display:flex;flex-direction:column;justify-content:center;min-height:220px!important;padding:18px!important;border-radius:18px!important;background:linear-gradient(145deg,#174b82,#082653)!important;color:#fff!important}
+.ao-summary-premium .ao-total small,.ao-summary-premium .ao-total span{color:#eaf2fb!important}
+.ao-summary-premium .ao-total strong{font-size:clamp(42px,6vw,66px)!important;color:#fff!important;line-height:1.05}
+.ao-summary-premium .ao-comparisons{display:flex!important;flex-direction:column!important;gap:12px!important;min-width:0}
+.ao-summary-premium .ao-comparison{display:grid!important;grid-template-columns:1fr auto!important;gap:5px 12px!important;padding:7px 4px 12px!important;border-bottom:1px solid #d5dfeb!important}
+.ao-summary-premium .ao-comparison b{font-size:15px!important;color:#243b5a!important}
+.ao-summary-premium .ao-comparison strong{font-size:20px!important;color:#102f5c!important;white-space:nowrap}
+.ao-summary-premium .ao-comparison em{grid-column:1/-1;font-style:normal;font-weight:800;color:#16834a!important}
+.ao-summary-premium .ao-mini-track{grid-column:1/-1;height:10px!important;background:#dfe7ef!important;border-radius:20px!important;overflow:hidden}
+.ao-summary-premium .ao-mini-track i{display:block;height:100%;background:#168f50!important;border-radius:20px!important}
+.ao-summary-premium .ao-advice{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:9px!important;padding:4px!important}
+.ao-summary-premium .ao-advice>span{font-size:15px!important;font-weight:800;color:#243b5a!important}
+.ao-summary-premium .ao-advice-result{max-width:100%;padding:14px 18px;border-radius:15px;background:#d9f2d4;color:#17633b;font-size:clamp(16px,2vw,23px);font-weight:900;overflow-wrap:anywhere}
+.ao-info{display:none!important}
+@media(max-width:600px){
+ .ao-scores{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:7px!important}
+ .ao-score{padding:10px 8px!important;border-left-width:5px!important;border-radius:13px!important}
+ .ao-score:nth-child(4){grid-column:2/span 2}.ao-score:nth-child(5){grid-column:4/span 2}
+ .ao-summary-premium{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;padding:10px!important}
+ .ao-summary-premium .ao-total{min-height:130px!important;align-items:flex-start}
+ .ao-summary-premium .ao-total strong{font-size:48px!important}
+ .ao-summary-premium .ao-comparison strong{font-size:18px!important}
+}
+</style>
 </head>
 <body>
 
@@ -4455,33 +4494,30 @@ function showDetail(row){
     return '<div style="padding:10px 11px;border:1px solid #dbe4ef;border-radius:10px;background:#fff;margin-top:8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px"><strong style="color:#173b68;font-size:13px">Beoordeling '+(index+1)+'</strong><span style="font-size:12px;color:#64748b">'+safe(date)+' · '+safe(assessment.dataset.scout||'Scout')+'</span></div><div style="font-size:11px;color:#64748b;margin-bottom:7px">'+safe(assessment.dataset.assessmentKind||'Beoordeling')+'</div><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px">'+values.map(v=>'<div style="min-width:0;padding:6px 4px;background:#f4f7fb;border-radius:7px;text-align:center"><small style="display:block;font-size:9px;color:#64748b;overflow-wrap:anywhere">'+v.label+'</small><strong style="display:block;font-size:13px;color:#173b68">'+(v.value===null?'—':v.value.toFixed(2).replace('.',','))+'</strong></div>').join('')+'</div><div style="margin-top:7px;font-size:12px;color:#536983;text-align:right">Totaalscore: <strong style="color:#173b68">'+(assessmentNumber(assessment.dataset.average)===null?'—':assessmentNumber(assessment.dataset.average).toFixed(2).replace('.',','))+' / 4</strong></div></div>';
    }).join('');
    const comparisonMarkup=relatedAssessments.length>1
-    ?'<div style="margin-top:10px"><div style="font-size:12px;font-weight:800;color:#536983;margin-bottom:4px">Scores per beoordeling</div>'+comparisonRows+'</div>'
-    :'<div style="margin-top:8px;padding:9px 10px;background:#f1f5f9;border-radius:9px;color:#64748b;font-size:12px">Er is nog één beoordeling. Een vergelijking verschijnt zodra er een volgende beoordeling is.</div>';
+    ?'<div style="margin-top:12px;padding:12px;border-radius:12px;background:#f1f5fb"><strong style="display:block;color:#12345d;margin-bottom:8px">Vergelijking per beoordeling</strong>'+comparisonRows+'</div>'
+    :'';
    const aggregateSummary=relatedAssessments.length>1
-    ?'<details class="ao-aggregate" id="playerAssessmentComparison" style="margin:10px 0;border:1px solid #cbd9e9;border-left:4px solid #16834a;border-radius:11px;background:#f7fafc;overflow:hidden">'+
-     '<summary style="list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;background:#16834a;color:#fff"><span style="min-width:0"><strong style="display:block;color:#fff;font-size:15px">Vergelijk beoordelingen</strong><small style="display:block;color:#fff;font-size:11px;margin-top:2px;opacity:.95">'+relatedAssessments.length+' beoordelingen · alle scouts tellen even zwaar mee</small></span><span style="flex:none;color:#fff;font-size:20px;font-weight:800">＋</span></summary>'+
-     '<div style="padding:0 12px 12px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin-top:3px">'+aggregateMetrics.map(m=>'<div style="padding:8px;background:#fff;border:1px solid #e1e8f0;border-radius:8px"><small style="display:block;color:#64748b;font-size:10px;font-weight:700">'+m.label+'</small><strong style="color:#173b68;font-size:15px">'+(m.value===null?'—':m.value.toFixed(2).replace('.',','))+' / 4</strong></div>').join('')+'</div>'+
-     comparisonMarkup+
-     '<div style="margin-top:10px;padding:10px 11px;border-radius:9px;background:#eaf2fb;display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:12px;font-weight:800;color:#536983">TOTAAL GEMIDDELDE ('+relatedAssessments.length+' beoordelingen)</span><strong style="font-size:21px;color:#173b68;white-space:nowrap">'+(aggregateAverage===null?'—':aggregateAverage.toFixed(2).replace('.',','))+' / 4</strong></div>'+
-     '<div style="margin-top:8px;font-size:11px;color:#64748b">Meest recente beoordeling: '+safe(latestAssessment.dataset.scout||'Scout')+' · '+safe(latestDate)+'. De PS Card blijft afzonderlijk door de hoofdscout te bepalen.</div></div></details>'
+    ?'<details class="ao-aggregate" id="playerAssessmentComparison" style="grid-column:1/-1;margin:0 0 12px;border:1px solid #16834a;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 5px 16px rgba(8,38,83,.08)">'+
+     '<summary style="list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#16834a;color:#fff;min-height:76px"><span style="min-width:0"><strong style="display:block;color:#fff;font-size:20px;line-height:1.2">Vergelijk beoordelingen</strong><small style="display:block;color:#fff;font-size:14px;margin-top:5px;opacity:.98">'+relatedAssessments.length+' beoordelingen · alle scouts tellen even zwaar mee</small></span><span style="flex:none;color:#fff;font-size:30px;font-weight:800">＋</span></summary>'+
+     '<div style="padding:12px 14px 14px">'+comparisonMarkup+
+     '<div style="margin-top:10px;padding:12px 14px;border-radius:10px;background:#eaf2fb;display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:13px;font-weight:800;color:#536983">GEMIDDELDE SCOUTBEOORDELING ('+relatedAssessments.length+' formulieren)</span><strong style="font-size:22px;color:#173b68;white-space:nowrap">'+(aggregateScoutAverage===null?'—':aggregateScoutAverage.toFixed(2).replace('.',','))+' / 4</strong></div>'+
+     '<div style="margin-top:8px;font-size:12px;color:#64748b">Meest recente beoordeling: '+safe(latestAssessment.dataset.scout||'Scout')+' · '+safe(latestDate)+'.</div></div></details>'
     :'';
    const metrics=[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
    const metricCards=metrics.map(([label,key])=>{const value=numeric(d[key]);const tone=scoreTone(value);return '<div class="ao-score '+(tone==='green'?'':tone)+'"><div class="ao-score-head"><span class="ao-score-name">'+label+'</span><strong class="ao-score-value">'+fmt(value)+' / 4</strong></div><span class="ao-score-percent">'+percent(value)+'%</span><div class="ao-track"><i style="width:'+percent(value)+'%"></i></div></div>';}).join('');
-   const average=numeric(d.average),finalScore=average;
+   const average=aggregateAverage,finalScore=aggregateScoutAverage;
+   const trainerPercent=percent(latestTrainerScore);
+   const scoutPercent=percent(aggregateScoutAverage);
    const advice=String(d.headAdvice||'').split(' | ').filter(Boolean).join(' · ')||'Nog geen definitief advies';
-   overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div>'+aggregateSummary+
-
+   overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div>'+
+    aggregateSummary+
     '<div class="ao-scores">'+metricCards+'</div>'+
-    '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><button type="button" class="ao-advice-trigger" id="openCentralHeadAdvice">'+safe(advice)+'</button></div></div></div>'+
-    '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
-   // De stagebeslissing wordt pas na het opbouwen van alle beoordelingstegels geplaatst.
-   const centralAdviceButton=overview.querySelector('#openCentralHeadAdvice');
-   if(centralAdviceButton)centralAdviceButton.addEventListener('click',()=>{
-    const editor=document.querySelector('#pcHeadAdviceChoices .head-advice-edit');
-    if(editor&&!editor.disabled)editor.click();
-    else alert('Het advies kan alleen door de hoofdscout worden aangepast wanneer de centrale beoordeling beschikbaar is.');
-   });
-   // Vergelijk beoordelingen is optioneel: standaard altijd dicht bij het openen van ieder spelersdossier.
+    '<div class="ao-summary ao-summary-premium"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons">'+
+    '<div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+scoutPercent+'%</em><div class="ao-mini-track"><i style="width:'+scoutPercent+'%"></i></div></div>'+
+    '<div class="ao-comparison"><b>Score trainer</b><strong>'+fmt(latestTrainerScore)+' / 4,0</strong><em>'+trainerPercent+'%</em><div class="ao-mini-track"><i style="width:'+trainerPercent+'%"></i></div></div>'+
+    '<div class="ao-advice"><span>Advies hoofdscout</span><div class="ao-advice-result">'+safe(advice)+'</div></div></div></div>';
+   const centralAdviceButton=null;
+   // Vergelijk beoordelingen verschijnt uitsluitend bij twee of meer formulieren en staat standaard ingeklapt.
    const comparisonToggle=overview.querySelector('#playerAssessmentComparison');
    if(comparisonToggle)comparisonToggle.open=false;
    // Volledig opgeslagen spelersformulier rechtstreeks uit de centrale database tonen.
