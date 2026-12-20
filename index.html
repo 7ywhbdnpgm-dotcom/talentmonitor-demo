@@ -3155,10 +3155,12 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   const source=(all||[]).filter(x=>norm(x.name)===norm(p.name)&&norm(x.team)===norm(p.team)&&String(x.season||'')===String(p.season||''));
   const unique=new Map();
   source.forEach(x=>{const key=x.row?.dataset.databaseId||[x.row?.dataset.visitDate,x.scout,x.score].map(norm).join('|');if(!unique.has(key))unique.set(key,x);});
-  let records=[...unique.values()].sort((x,y)=>String(x.row?.dataset.visitDate||x.row?.dataset.createdAt||'').localeCompare(String(y.row?.dataset.visitDate||y.row?.dataset.createdAt||'')));
-  if(!records.some(x=>x.row===p.row))records.push(p);
+  const records=[...unique.values()].sort((x,y)=>String(x.row?.dataset.visitDate||x.row?.dataset.createdAt||'').localeCompare(String(y.row?.dataset.visitDate||y.row?.dataset.createdAt||'')));
+  const panel=$('pdAssessmentCompare');
+  if(records.length===0){if(panel)panel.hidden=true;return;}
+  if(panel)panel.hidden=false;
   count.textContent=records.length+' '+(records.length===1?'beoordeling':'beoordelingen');
-  if(records.length<2){body.innerHTML='<p>Er is één ingevuld formulier. Zodra een tweede beoordeling beschikbaar is, verschijnt hier automatisch het verschil.</p>';return;}
+  if(records.length===1){body.innerHTML='<p>Er is één ingevuld formulier. Zodra een tweede beoordeling beschikbaar is, verschijnt hier automatisch de vergelijking.</p>';return;}
   const previous=records[records.length-2],latest=records[records.length-1];
   const val=(record,key)=>{const raw=record.row?.dataset[key]??record[key];const n=parseFloat(String(raw??'').replace(',','.'));return Number.isFinite(n)?n:null;};
   const fmt=n=>n===null?'—':n.toFixed(2).replace('.',',');
