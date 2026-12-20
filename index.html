@@ -3097,16 +3097,15 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  </section>
  
  <details class="pd-compact-info" id="pdCompactInfo">
-  <summary><span>Spelerskenmerken & scoutinformatie</span><small>Bekijk details</small></summary>
+  <summary><span>SCOUTINFORMATIE</span><small>Bekijk details</small></summary>
   <div class="pd-compact-info-grid">
    <div class="pd-compact-info-item"><span>★ Talentstatus advies scout</span><strong id="pdInfoTalent">—</strong></div>
    <div class="pd-compact-info-item"><span>⚡ Wapens</span><strong id="pdInfoWeapons">—</strong></div>
-   <div class="pd-compact-info-item"><span>▤ Advies scout</span><strong id="pdInfoAdvice">—</strong></div>
    <div class="pd-compact-info-item"><span>◎ Volgen</span><strong id="pdInfoFollow">—</strong></div>
    <div class="pd-compact-info-item"><span>Biologische ontwikkeling</span><strong id="pdInfoBio">—</strong></div>
-   <div class="pd-compact-info-item"><span>▤ Opmerkingen / verslag</span><strong id="pdInfoNotes">—</strong></div>
   </div>
  </details>
+ <div class="pd-scout-notes" id="pdScoutNotes"><span>▤ OPMERKINGEN / VERSLAG</span><strong id="pdInfoNotes">—</strong><small>Bekijk verslag</small></div>
  <div class="pd-section-title pd-dossier-title"><h3>Dossieronderdelen</h3><span class="pd-section-hint">Kies een onderdeel</span></div>
  <div class="pd-tiles">
   <button class="pd-tile" data-detail="scout"><span class="ico">◉</span><strong>Scores & beoordeling</strong><small>Scores en gemiddelden</small></button>
@@ -3294,8 +3293,10 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   return total;
  }
 function renderCompactPlayerInfo(p){
-  const values={pdInfoTalent:p.talentStatus||p.status||'Niet ingevuld',pdInfoWeapons:p.weapons,pdInfoAdvice:p.advice,pdInfoFollow:p.follow,pdInfoBio:p.bio,pdInfoNotes:p.notes};
-  Object.entries(values).forEach(([id,value])=>{const el=$(id);if(!el)return;const clean=String(value??'').trim();el.textContent=clean&&clean!=='undefined'&&clean!=='null'?clean:'Niet ingevuld';});
+  // Exacte bestaande koppelingen behouden; alleen de aparte kaart Advies scout vervalt.
+  const display=value=>Array.isArray(value)?value.filter(Boolean).join(' · '):String(value??'').trim();
+  const values={pdInfoTalent:p.talentStatus||p.status,pdInfoWeapons:p.weapons,pdInfoFollow:p.follow,pdInfoBio:p.bio,pdInfoNotes:p.notes};
+  Object.entries(values).forEach(([id,value])=>{const el=$(id);if(!el)return;const clean=display(value);el.textContent=clean&&clean!=='undefined'&&clean!=='null'?clean:'Niet ingevuld';});
  }
  function updateDevelopmentPlan(p){
   const keys=['techniek','tactisch','snelheid','fysiek','mentaliteit'],labels=['Techniek','Tactisch','Snelheid','Fysiek','Mentaliteit'];
@@ -15614,3 +15615,23 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  }
 }
 </style>
+
+<style id="pd-scout-info-notes-visible-20261220">
+ #pdScoutNotes{display:flex;flex-direction:column;gap:4px;margin:10px 0 0;padding:13px 15px;border-radius:13px;background:linear-gradient(110deg,#123b70 0%,#0b2d5c 100%);border-bottom:4px solid #d51f36;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(8,38,83,.12)}
+ #pdScoutNotes span{font-size:12px;font-weight:900;letter-spacing:.04em;color:#fff}
+ #pdScoutNotes strong{font-size:15px;line-height:1.4;font-weight:750;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+ #pdScoutNotes small{font-size:11px;color:#dce8f6}
+ @media(max-width:540px){#pdScoutNotes{padding:11px 12px;margin-top:8px}#pdScoutNotes strong{font-size:14px}}
+</style>
+<script id="pd-scout-notes-open-detail-20261220">
+ document.addEventListener('click',function(event){
+  const notes=event.target.closest('#pdScoutNotes');if(!notes)return;
+  const text=document.getElementById('pdInfoNotes')?.textContent||'Niet ingevuld';
+  const modal=document.createElement('div');modal.style.cssText='position:fixed;inset:0;z-index:100300;background:rgba(5,20,43,.72);display:flex;align-items:center;justify-content:center;padding:16px';
+  const panel=document.createElement('div');panel.style.cssText='width:min(560px,100%);max-height:80vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;color:#12345d;box-shadow:0 20px 60px #0005';
+  const heading=document.createElement('h3');heading.textContent='Opmerkingen / verslag';heading.style.cssText='margin:0 0 12px;font-size:18px';
+  const body=document.createElement('p');body.textContent=text;body.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:0 0 18px';
+  const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='padding:10px 16px;border:0;border-radius:9px;background:#123b70;color:#fff;font-weight:800';close.addEventListener('click',()=>modal.remove());
+  panel.append(heading,body,close);modal.appendChild(panel);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.appendChild(modal);
+ });
+</script>
