@@ -7500,7 +7500,10 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   });
   // Als er een centrale beoordeling voor speler/team/type/seizoen bestaat, toon geen
   // lokale legacy-kopie als tweede formulier. Meerdere echte centrale beoordelingen blijven wel zichtbaar.
-  const sourceIdentity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.season].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
+  // Koppel legacy-rijen aan centrale spelersbeoordelingen zonder seizoen als sleutel:
+  // oude lokale rijen missen soms het seizoen of hebben een afwijkende seizoenswaarde.
+  // De centrale database is leidend zodra voor dezelfde speler/team/type een record bestaat.
+  const sourceIdentity=row=>[row.dataset.name,row.dataset.team,row.dataset.type].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
   const centralSourceIdentities=new Set(sourceRows.filter(row=>String(row.dataset.databaseId||'').trim()).map(sourceIdentity));
   const authoritativeSourceRows=sourceRows.filter(row=>String(row.dataset.databaseId||'').trim()||!centralSourceIdentities.has(sourceIdentity(row)));
   sourceRows.splice(0,sourceRows.length,...authoritativeSourceRows);
