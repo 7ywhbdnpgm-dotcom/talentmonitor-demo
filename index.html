@@ -5329,12 +5329,20 @@ function showDetail(row){
     :'';
    const metrics=[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
    const metricCards=metrics.map(([label,key])=>{const value=numeric(d[key]);const tone=scoreTone(value);return '<div class="ao-score '+(tone==='green'?'':tone)+'"><div class="ao-score-head"><span class="ao-score-name">'+label+'</span><strong class="ao-score-value">'+fmt(value)+' / 4</strong></div><span class="ao-score-percent">'+percent(value)+'%</span><div class="ao-track"><i style="width:'+percent(value)+'%"></i></div></div>';}).join('');
-   const average=numeric(d.average),finalScore=average;
+   const average=aggregateAverage!==null?aggregateAverage:numeric(d.average);
    const advice=String(d.headAdvice||'').split(' | ').filter(Boolean).join(' · ')||'Nog geen definitief advies';
+   const comparisonRow=(label,value)=>{
+    const score=assessmentNumber(value);
+    return '<div class="ao-comparison"><b>'+label+'</b><strong>'+(score===null?'—':fmt(score))+' / 4,0</strong><em>'+(score===null?'—':percent(score)+'%')+'</em><div class="ao-mini-track"><i style="width:'+(score===null?0:percent(score))+'%"></i></div></div>';
+   };
    overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div>'+aggregateSummary+
 
     '<div class="ao-scores">'+metricCards+'</div>'+
-    '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(d.average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons"><div class="ao-comparison"><b>Score scout</b><strong>'+fmt(finalScore)+' / 4,0</strong><em>'+percent(finalScore)+'%</em><div class="ao-mini-track"><i style="width:'+percent(finalScore)+'%"></i></div></div><div class="ao-advice"><span>Advies hoofdscout</span><button type="button" class="ao-advice-trigger" id="openCentralHeadAdvice">'+safe(advice)+'</button></div></div></div>'+
+    '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons">'+
+    comparisonRow('Score scout',aggregateScoutAverage)+
+    comparisonRow('Score trainer',latestTrainerScore)+
+    comparisonRow('Score hoofdscout',latestHeadScoutScore)+
+    '<div class="ao-advice"><span>Advies hoofdscout</span><button type="button" class="ao-advice-trigger" id="openCentralHeadAdvice">'+safe(advice)+'</button></div></div></div>'+
     '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
    // De stagebeslissing wordt pas na het opbouwen van alle beoordelingstegels geplaatst.
    const centralAdviceButton=overview.querySelector('#openCentralHeadAdvice');
