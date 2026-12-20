@@ -9556,6 +9556,34 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   #assessmentOverview #devPointsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   #assessmentOverview #devPointsSection .dev-help{margin:0 0 10px}
   @media(max-width:600px){#assessmentOverview #devPointsGrid{grid-template-columns:1fr}#assessmentOverview details.review-other-tile>summary{padding:12px 13px;font-size:14px}}
+
+  /* Compacte, vierkante dossiertegels op telefoon en desktop. */
+  #assessmentOverview .review-dossier-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important;margin:14px 0!important;align-items:stretch!important}
+  #assessmentOverview .review-dossier-grid>*{grid-column:auto!important;min-width:0!important;width:100%!important;max-width:none!important;min-height:178px!important;height:100%!important;margin:0!important;box-sizing:border-box!important;border:1px solid #d5e1f0!important;border-left:5px solid #245b9b!important;border-radius:16px!important;background:#f5f8fd!important;box-shadow:0 4px 13px rgba(8,38,83,.06)!important;overflow:hidden!important}
+  #assessmentOverview .review-dossier-grid .pc-next{padding:15px!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;cursor:pointer!important}
+  #assessmentOverview .review-dossier-grid .pc-next-tile-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
+  #assessmentOverview .review-dossier-grid .pc-next-tile-head h4{font-size:14px!important;line-height:1.25!important;margin:0!important;color:#174b82!important}
+  #assessmentOverview .review-dossier-grid .pc-next-current{font-size:13px!important;line-height:1.4!important;margin:12px 0 0!important;color:#17365f!important}
+  #assessmentOverview .review-dossier-grid details.ao-scout-assessment{display:flex!important;flex-direction:column!important}
+  #assessmentOverview .review-dossier-grid details.ao-scout-assessment>summary{padding:15px 13px!important;min-height:100%!important;align-items:flex-start!important;flex:1!important;flex-direction:column!important;justify-content:flex-start!important;gap:10px!important;font-size:14px!important}
+  #assessmentOverview .review-dossier-grid details.ao-scout-assessment>summary .ao-scout-title{font-size:14px!important;line-height:1.3!important}
+  #assessmentOverview .review-dossier-grid details.ao-scout-assessment>summary .ao-scout-title small{font-size:11px!important;line-height:1.35!important}
+  #assessmentOverview .review-dossier-grid .tp-entry{display:flex!important;flex-direction:column!important;justify-content:space-between!important;padding:15px!important}
+  #assessmentOverview .review-dossier-grid .tp-entry h4{font-size:15px!important;line-height:1.25!important;margin:0 0 8px!important;color:#123b70!important}
+  #assessmentOverview .review-dossier-grid .tp-entry p{font-size:12px!important;line-height:1.4!important;margin:0 0 10px!important}
+  #assessmentOverview .review-dossier-grid .tp-entry .tp-open{width:100%!important;margin-top:auto!important;padding:11px 9px!important;font-size:12px!important;line-height:1.3!important;border-radius:11px!important}
+  #assessmentOverview .review-dossier-grid .ao-scout-form-section{display:flex!important;flex-direction:column!important;justify-content:space-between!important;padding:15px!important}
+  #assessmentOverview .review-dossier-grid .ao-scout-form-section h4{font-size:15px!important;line-height:1.25!important}
+  #assessmentOverview .review-dossier-grid .ao-scout-form-section p{font-size:12px!important;line-height:1.4!important}
+  #assessmentOverview .review-dossier-grid .ao-scout-form-section button{margin-top:auto!important;padding:11px 9px!important;font-size:12px!important;line-height:1.3!important}
+  #assessmentOverview .review-ps-development-group{display:block!important;grid-column:1/-1!important;width:100%!important;margin:12px 0 16px!important;padding:15px!important;border:1px solid #d5e1f0!important;border-left:6px solid #245b9b!important;border-radius:17px!important;background:#f5f8fd!important;box-sizing:border-box!important;box-shadow:0 4px 14px rgba(8,38,83,.06)!important}
+  #assessmentOverview .review-ps-development-group>h4{margin:0 0 12px!important;color:#173b68!important;font-size:17px!important;font-weight:900!important}
+  #assessmentOverview .review-ps-development-group>details{display:block!important;width:100%!important;margin:8px 0!important}
+  #assessmentOverview .review-ps-development-group>details:last-child{margin-bottom:0!important}
+  #assessmentOverview .review-ps-development-group .review-other-subcontent{padding:12px!important}
+  #assessmentOverview .review-dossier-grid .ao-scout-content{display:block!important}
+  #assessmentOverview .review-dossier-grid .ao-scout-content>.review-other-tile{margin-top:10px!important}
+  @media(max-width:390px){#assessmentOverview .review-dossier-grid{gap:8px!important}#assessmentOverview .review-dossier-grid>*{min-height:165px!important}#assessmentOverview .review-dossier-grid .tp-entry,#assessmentOverview .review-dossier-grid .ao-scout-form-section{padding:11px!important}}
   `;
   if(!style.isConnected)document.head.appendChild(style);
   const addPart=(id,label,node)=>{
@@ -9608,6 +9636,32 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    scoutHistorySource=scoutHistory;
    if(!scoutHistoryHome&&scoutHistory.parentNode){scoutHistoryHome=document.createComment('Scout assessment history original position');scoutHistory.parentNode.insertBefore(scoutHistoryHome,scoutHistory);}
    addPart('scout-assessments','Ingevulde beoordeling door scout',scoutHistory);
+  }
+  // Bouw het afgesproken compacte overzicht: vier tegels in twee kolommen.
+  let dossierGrid=overview.querySelector(':scope > .review-dossier-grid');
+  if(!dossierGrid){dossierGrid=document.createElement('div');dossierGrid.className='review-dossier-grid';}
+  const nextTile=document.querySelector('#playerCard #pcNextTile');
+  const scoutTile=overview.querySelector(':scope > details.ao-scout-assessment');
+  const talentTile=overview.querySelector(':scope > .tp-entry');
+  const summaryTile=overview.querySelector(':scope > .ao-scout-form-section');
+  const firstTile=nextTile||scoutTile||talentTile||summaryTile;
+  if(firstTile&&dossierGrid.parentElement!==overview)overview.insertBefore(dossierGrid,firstTile);
+  [nextTile,scoutTile,talentTile,summaryTile].filter(Boolean).forEach(tile=>{if(tile.parentElement!==dossierGrid)dossierGrid.appendChild(tile);});
+  // De oorspronkelijke ingevulde scoutbeoordeling blijft beschikbaar binnen de scoutingtegel.
+  const scoutHistoryTile=overview.querySelector(':scope > details[data-other-part="scout-assessments"]');
+  const scoutContent=scoutTile?.querySelector('.ao-scout-content');
+  if(scoutHistoryTile&&scoutContent&&scoutHistoryTile.parentElement!==scoutContent){
+   const heading=scoutHistoryTile.querySelector(':scope > summary');if(heading)heading.textContent='Ingevulde beoordeling door scout';
+   scoutContent.appendChild(scoutHistoryTile);
+  }
+  // PS Card en de historische ontwikkeling vormen samen één brede sectie.
+  const psTile=overview.querySelector(':scope > details[data-other-part="ps-card"]');
+  const historyTile=overview.querySelector(':scope > details[data-other-part="development-history"]');
+  let psGroup=overview.querySelector(':scope > .review-ps-development-group');
+  if(psTile||historyTile){
+   if(!psGroup){psGroup=document.createElement('section');psGroup.className='review-ps-development-group';psGroup.innerHTML='<h4>PS CARD &amp; ONTWIKKELING</h4>';}
+   if(psGroup.parentElement!==overview)overview.appendChild(psGroup);
+   [psTile,historyTile].filter(Boolean).forEach(tile=>{if(tile.parentElement!==psGroup)psGroup.appendChild(tile);});
   }
  }
  function mount(){
