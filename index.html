@@ -5344,6 +5344,22 @@ function showDetail(row){
     comparisonRow('Score hoofdscout',latestHeadScoutScore)+
     '<div class="ao-advice"><span>Advies hoofdscout</span><button type="button" class="ao-advice-trigger" id="openCentralHeadAdvice">'+safe(advice)+'</button></div></div></div>'+
     '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus advies scout</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div></div>';
+   // Koppel de blauwe gemiddelde-scoretegel aan exact dezelfde hoofdscout-editor als in de bestaande beoordelingstegel.
+   const dossierAverageTile=overview.querySelector('.ao-total');
+   if(dossierAverageTile&&document.body.dataset.authRole==='head_scout'){
+    dossierAverageTile.style.cursor='pointer';
+    dossierAverageTile.setAttribute('role','button');
+    dossierAverageTile.setAttribute('tabindex','0');
+    dossierAverageTile.setAttribute('aria-label','Gemiddelde en vijf hoofdscoutscores aanpassen');
+    dossierAverageTile.title='Tik om de vijf scores aan te passen';
+    const openDossierScoreEditor=()=>{
+     const sourceTrigger=document.querySelector('#assessmentOverview .ao-total strong');
+     if(sourceTrigger)sourceTrigger.click();
+     else alert('De scorebewerking is niet beschikbaar. Open eerst de bestaande beoordelingstegel.');
+    };
+    dossierAverageTile.addEventListener('click',openDossierScoreEditor);
+    dossierAverageTile.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openDossierScoreEditor();}});
+   }
    // De stagebeslissing wordt pas na het opbouwen van alle beoordelingstegels geplaatst.
    const centralAdviceButton=overview.querySelector('#openCentralHeadAdvice');
    if(centralAdviceButton)centralAdviceButton.addEventListener('click',()=>{
@@ -15542,5 +15558,31 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  #newOverviewDossier #ntDossierAssessmentOverview .ao-advice{gap:4px!important}
  #newOverviewDossier #ntDossierAssessmentOverview .ao-advice span{font-size:10px!important}
  #newOverviewDossier #ntDossierAssessmentOverview .ao-advice-trigger{font-size:10px!important;padding:5px 6px!important}
+}
+</style>
+
+<style id="new-dossier-headscout-controls">
+/* Bediening in het compacte totaaloverzicht: duidelijke klikvlakken op mobiel. */
+#newOverviewDossier #ntDossierAssessmentOverview .ao-total[role="button"]{
+ cursor:pointer!important;user-select:none;
+ transition:filter .15s ease,transform .15s ease;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-total[role="button"]:active{filter:brightness(1.12);transform:scale(.99)}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-advice-trigger{
+ min-height:40px!important;
+ padding:9px 15px!important;
+ border:0!important;
+ border-radius:12px!important;
+ background:#d9f1d0!important;
+ color:#17632d!important;
+ font-size:clamp(13px,1.5vw,17px)!important;
+ font-weight:850!important;
+ line-height:1.2!important;
+ cursor:pointer!important;
+}
+@media(max-width:680px){
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-advice-trigger{
+  min-height:42px!important;padding:10px 12px!important;font-size:13px!important;
+ }
 }
 </style>
