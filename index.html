@@ -3289,7 +3289,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   const panel=$('pdAssessmentCompare'),body=$('pdAssessmentCompareBody'),count=$('pdCompareCount');
   if(!panel||!body||!count)return 0;
   panel.hidden=true;panel.open=false;
-  const norm=v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
+  const norm=v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/[ ]+/g,' ').replace(/[–—]/g,'-');
   const samePlayer=row=>{
    const x=row.dataset||{};
    const sameIdentity=p.playerId&&x.playerId?String(x.playerId)===String(p.playerId):
