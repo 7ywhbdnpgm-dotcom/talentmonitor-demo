@@ -3453,6 +3453,43 @@ function renderCompactPlayerInfo(p){
   #newTotalOverviewPage .nt-dossier-fields span{font-size:11px}
   #newTotalOverviewPage .nt-dossier-fields strong{font-size:15px}
  }
+
+ /* Definitieve stijl: voorbeeld 2 met Parky-logo */
+ #newTotalOverviewPage .nt-dossier-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:4px solid #d21f39}
+ #newTotalOverviewPage .nt-dossier-brand{display:flex;align-items:center;gap:11px;min-width:0}
+ #newTotalOverviewPage .nt-dossier-brand img{width:54px;height:54px;flex:0 0 54px;object-fit:contain;border-radius:10px;background:#fff}
+ #newTotalOverviewPage .nt-dossier-header small{display:block;font-size:10px;line-height:1.2;letter-spacing:.07em}
+ #newTotalOverviewPage .nt-dossier-header h2{margin:3px 0;font-size:20px;line-height:1.1}
+ #newTotalOverviewPage .nt-dossier-header p{margin:0;font-size:12px;line-height:1.2;color:#d9e7f7}
+ #newTotalOverviewPage .nt-dossier-header button{flex:0 0 auto;padding:9px 12px;border-radius:10px;font-size:12px}
+ #newTotalOverviewPage .nt-dossier-content{max-width:900px;padding:10px 14px}
+ #newTotalOverviewPage .nt-dossier-tile{padding:12px;border-left:5px solid #164779;border-radius:14px;box-shadow:0 3px 12px #0b2d5508}
+ #newTotalOverviewPage .nt-dossier-section-title{display:flex;align-items:center;gap:9px;margin:0 0 9px}
+ #newTotalOverviewPage .nt-dossier-section-title>span{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#e8f0f8;color:#164779;font-size:12px;font-weight:900}
+ #newTotalOverviewPage .nt-dossier-section-title h3{margin:0;color:#102f58;font-size:17px;line-height:1.15}
+ #newTotalOverviewPage .nt-dossier-fields{gap:7px}
+ #newTotalOverviewPage .nt-dossier-fields>div{gap:3px;padding:8px 10px;border-radius:10px}
+ #newTotalOverviewPage .nt-dossier-fields span{font-size:11px}
+ #newTotalOverviewPage .nt-dossier-fields strong{font-size:15px;line-height:1.15}
+ #newTotalOverviewPage .nt-dossier-build-note{display:none}
+ @media(max-width:650px){
+  #newTotalOverviewPage .nt-dossier-header{padding:9px 11px;gap:8px}
+  #newTotalOverviewPage .nt-dossier-brand{gap:9px}
+  #newTotalOverviewPage .nt-dossier-brand img{width:48px;height:48px;flex-basis:48px}
+  #newTotalOverviewPage .nt-dossier-header small{font-size:9px}
+  #newTotalOverviewPage .nt-dossier-header h2{font-size:18px}
+  #newTotalOverviewPage .nt-dossier-header p{font-size:11px}
+  #newTotalOverviewPage .nt-dossier-header button{padding:8px 10px;font-size:12px}
+  #newTotalOverviewPage .nt-dossier-content{padding:9px 11px}
+  #newTotalOverviewPage .nt-dossier-tile{padding:10px;border-left-width:4px;border-radius:12px}
+  #newTotalOverviewPage .nt-dossier-section-title{gap:7px;margin-bottom:7px}
+  #newTotalOverviewPage .nt-dossier-section-title>span{width:24px;height:24px;font-size:11px}
+  #newTotalOverviewPage .nt-dossier-section-title h3{font-size:16px}
+  #newTotalOverviewPage .nt-dossier-fields{gap:6px}
+  #newTotalOverviewPage .nt-dossier-fields>div{padding:7px 9px;border-radius:9px}
+  #newTotalOverviewPage .nt-dossier-fields span{font-size:10px}
+  #newTotalOverviewPage .nt-dossier-fields strong{font-size:14px}
+ }
 </style>
  <div class="nt-oldstyle-header"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parkyscout"><div><h2>Totaaloverzicht Beoordelingen</h2><p>Overzicht van beoordelingen, scores en ontwikkeling</p></div><button type="button" class="nt-back" id="newOverviewBack">← Startpagina</button></div>
  <div class="nt-oldstyle-tools"><span id="newOverviewCount">Gegevens laden…</span><select id="newOverviewAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select><select id="newOverviewType" aria-label="Filter beoordelingstype"><option value="all">Alle beoordelingen</option><option value="Team">Teambeoordeling</option><option value="Speler">Spelerbeoordeling</option><option value="Keeper">Keeperbeoordeling</option><option value="Staf">Stafbeoordeling</option></select><select id="newOverviewTeam" aria-label="Filter team"><option value="all">Alle teams</option></select><input id="newOverviewSearch" type="search" placeholder="Zoek speler, team of beoordeling…" aria-label="Zoek speler, team of beoordeling"></div>
@@ -3463,9 +3500,9 @@ function renderCompactPlayerInfo(p){
  </div>
  <button type="button" class="nt-floating-back" id="newOverviewFloatingBack">← Terug</button>
  <div class="nt-new-dossier" id="newOverviewDossier" hidden>
-  <header class="nt-dossier-header"><div><small>SV PARKHOUT · NIEUW SPELERSDOSSIER</small><h2 id="ntDossierPlayerName">Spelersdossier</h2><p id="ntDossierPlayerMeta"></p></div><button type="button" id="ntDossierBack">← Terug</button></header>
+  <header class="nt-dossier-header"><div class="nt-dossier-brand"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parky logo"><div><small>SV PARKHOUT · SPELERSDOSSIER</small><h2 id="ntDossierPlayerName">Spelersdossier</h2><p id="ntDossierPlayerMeta"></p></div></div><button type="button" id="ntDossierBack">← Terug</button></header>
   <main class="nt-dossier-content">
-   <section class="nt-dossier-tile"><div class="nt-dossier-kicker">ONDERDEEL 1 · NIEUW SPELERSDOSSIER</div><h3>Spelersgegevens</h3><div class="nt-dossier-fields"><div><span>Naam speler</span><strong id="ntDossierName">—</strong></div><div><span>Team</span><strong id="ntDossierTeam">—</strong></div><div><span>Positie</span><strong id="ntDossierPosition">—</strong></div><div><span>Seizoen</span><strong id="ntDossierSeason">—</strong></div></div></section>
+   <section class="nt-dossier-tile"><div class="nt-dossier-section-title"><span>01</span><h3>Spelersgegevens</h3></div><div class="nt-dossier-fields"><div><span>Naam speler</span><strong id="ntDossierName">—</strong></div><div><span>Team</span><strong id="ntDossierTeam">—</strong></div><div><span>Positie</span><strong id="ntDossierPosition">—</strong></div><div><span>Seizoen</span><strong id="ntDossierSeason">—</strong></div></div></section>
    <div class="nt-dossier-build-note">Dit is de nieuwe dossieromgeving. We bouwen de volgende onderdelen hier afzonderlijk op. De oude dossierindeling wordt niet overgenomen.</div>
   </main>
  </div>
