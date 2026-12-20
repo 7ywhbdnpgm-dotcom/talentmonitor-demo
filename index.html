@@ -3369,6 +3369,12 @@ function renderCompactPlayerInfo(p){
  #newTotalOverviewPage .parkyscout-overview-table tbody tr{cursor:default}
  #newTotalOverviewPage .parkyscout-overview-table .name{color:#1456a0;font-weight:850}
  #newTotalOverviewPage .nt-empty{padding:26px;text-align:center;color:#657891}
+ #newTotalOverviewPage .nt-select-footer{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce5f0;box-shadow:0 -5px 18px rgba(16,43,82,.12)}
+ #newTotalOverviewPage .nt-select-label{min-height:20px;text-align:center;color:#536780;font-size:14px;font-weight:750}
+ #newTotalOverviewPage .nt-open-dossier{width:100%;min-height:58px;padding:13px 18px;border:0;border-radius:15px;background:#c9233a;color:#fff;font-size:19px;font-weight:900;cursor:pointer}
+ #newTotalOverviewPage .nt-open-dossier:disabled{opacity:.42;cursor:not-allowed}
+ #newTotalOverviewPage .parkyscout-overview-table tbody tr.nt-selected{background:#dcecff;outline:2px solid #2872bd;outline-offset:-2px}
+
  @media(max-width:650px){
   #newTotalOverviewPage{padding:12px 0 26px}
   #newTotalOverviewPage .nt-oldstyle-header{gap:10px;padding:14px 12px}
@@ -3391,6 +3397,10 @@ function renderCompactPlayerInfo(p){
  <div class="nt-oldstyle-header"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parkyscout"><div><h2>Totaaloverzicht Nieuw</h2><p>Overzicht van beoordelingen, scores en ontwikkeling</p></div><button type="button" class="nt-back" id="newOverviewBack">← Startpagina</button></div>
  <div class="nt-oldstyle-tools"><span id="newOverviewCount">Gegevens laden…</span><select id="newOverviewAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select><select id="newOverviewType" aria-label="Filter beoordelingstype"><option value="all">Alle beoordelingen</option><option value="Team">Teambeoordeling</option><option value="Speler">Spelerbeoordeling</option><option value="Keeper">Keeperbeoordeling</option><option value="Staf">Stafbeoordeling</option></select><select id="newOverviewTeam" aria-label="Filter team"><option value="all">Alle teams</option></select><input id="newOverviewSearch" type="search" placeholder="Zoek speler, team of beoordeling…" aria-label="Zoek speler, team of beoordeling"></div>
  <div class="nt-table-wrap parkyscout-overview-scroll" id="newOverviewTableHost"><div class="nt-empty">Beoordelingen laden…</div></div>
+ <div class="nt-select-footer" id="newOverviewSelectFooter">
+  <div class="nt-select-label" id="newOverviewSelectedLabel">Selecteer een speler of beoordeling</div>
+  <button type="button" class="nt-open-dossier" id="newOverviewOpenDossier" disabled>Open spelersdossier</button>
+ </div>
 </section>
 <section id="adminSettingsPage" class="admin-settings-page" hidden style="display:none" aria-label="Beheer en instellingen">
  <div class="admin-page-heading"><div><span>ALLEEN HOOFDSCOUT</span><h2>Beheer &amp; Instellingen</h2><p>Centraal beheer van Parkyscout en voorbereiding van een nieuw voetbalseizoen.</p></div><div class="admin-season-chip">Huidig seizoen <b>2026–2027</b></div></div>
@@ -7251,6 +7261,42 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   });
   document.getElementById('newOverviewCount').textContent=visibleRows.filter(r=>!r.hidden).length+' beoordelingen';
   host.replaceChildren(table);
+  const label=document.getElementById('newOverviewSelectedLabel'),button=document.getElementById('newOverviewOpenDossier');
+  let selectedOriginal=null;
+  button.disabled=true;label.textContent='Selecteer een speler of beoordeling';
+  visibleRows.forEach((row,index)=>{
+   row.addEventListener('click',()=>{
+    if(row.hidden)return;
+    table.querySelectorAll('tbody tr.nt-selected').forEach(item=>item.classList.remove('nt-selected'));
+    row.classList.add('nt-selected');selectedOriginal=sourceRows[index]||null;
+    const d=selectedOriginal?.dataset||row.dataset;
+    label.textContent=(d.name||'Beoordeling')+' · '+(d.team||'')+' · '+(d.type||'Speler');
+    button.disabled=!selectedOriginal;
+   });
+  });
+  button.onclick=()=>{
+   if(!selectedOriginal)return;
+   const original=selectedOriginal;
+   showPage('reviews');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const lower=document.querySelector('.lower'),wrap=document.querySelector('.lower>.panel:first-child .tablewrap');
+    lower?.classList.remove('review-list-collapsed');wrap?.classList.remove('review-list-collapsed');
+    if(wrap){wrap.hidden=false;wrap.style.removeProperty('display');}
+    const titleBar=document.getElementById('potentialTalentTitleBar');if(titleBar)titleBar.style.display='flex';
+    if(typeof reviewToggle!=='undefined'&&reviewToggle){reviewToggle.textContent='Klap overzicht in';reviewToggle.setAttribute('aria-expanded','true');}
+    showDetail(original);
+    const host=document.querySelector('.player-detail-host'),card=document.getElementById('playerCard'),empty=document.getElementById('playerDetailEmpty');
+    if(host){host.hidden=false;host.style.removeProperty('display');}
+    if(card){card.hidden=false;card.style.removeProperty('display');}
+    if(empty)empty.hidden=true;
+    if(window.matchMedia('(max-width:650px)').matches){
+     const bundle=document.querySelector('.mobile-detail-bundle');
+     if(bundle){if(host&&host.parentElement!==bundle)bundle.appendChild(host);if(card&&card.parentElement!==bundle)bundle.appendChild(card);bundle.hidden=false;bundle.style.removeProperty('display');}
+    }
+    showParkyscoutReturnToNames();
+    (document.querySelector('.mobile-detail-bundle')||host||card)?.scrollIntoView({behavior:'smooth',block:'start'});
+   }));
+  };
  };
  ['newOverviewSearch','newOverviewAge','newOverviewType','newOverviewTeam'].forEach(id=>document.getElementById(id)?.addEventListener(id==='newOverviewSearch'?'input':'change',()=>window.renderParkyscoutNewOverview?.()));
  document.getElementById('newOverviewBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
