@@ -4233,10 +4233,22 @@ if(playerCardElement) playerCardElement.parentNode.insertBefore(playerCardPlaceh
 const mobileDetailBundle=document.createElement('div');
 mobileDetailBundle.className='mobile-detail-bundle';
 function showMobilePlayerDetails(){
- const panel=document.querySelector('.lower>.panel:first-child');
- const tableWrap=panel?.querySelector('.tablewrap');
- if(!tableWrap || !playerDetailHost || !playerCardElement) return;
- tableWrap.insertAdjacentElement('afterend',mobileDetailBundle);
+ if(!playerDetailHost || !playerCardElement) return;
+ const lower=document.querySelector('.lower');
+ if(document.body.dataset.activePage==='development'){
+  // Talentmonitor: plaats de mobiele dossierbundel rechtstreeks in .lower.
+  // Niet in het eerste lijstpaneel; dat paneel kan een smallere gridkolom hebben.
+  if(!lower)return;
+  if(mobileDetailBundle.parentElement!==lower)lower.appendChild(mobileDetailBundle);
+ }else{
+  // Totaaloverzicht behoudt de bestaande mobiele lijst/dossier-opbouw.
+  const panel=document.querySelector('.lower>.panel:first-child');
+  const tableWrap=panel?.querySelector('.tablewrap');
+  if(!tableWrap)return;
+  if(mobileDetailBundle.parentElement!==panel)tableWrap.insertAdjacentElement('afterend',mobileDetailBundle);
+ }
+ mobileDetailBundle.hidden=false;
+ mobileDetailBundle.style.removeProperty('display');
  mobileDetailBundle.appendChild(playerDetailHost);
  mobileDetailBundle.appendChild(playerCardElement);
 }
@@ -14527,6 +14539,54 @@ body[data-active-page="development"] #developmentDossier>#assessmentOverview{
  width:100%!important;
  max-width:100%!important;
  min-width:0!important;
+}
+</style>
+
+<style id="parkyscout-development-mobile-bundle-root-fix-v1">
+/* De mobiele Talentmonitor-bundel is een rechtstreeks kind van .lower.
+   Zo erft het dossier nooit meer de beperkte breedte van het eerste overzichtspaneel. */
+@media(max-width:650px){
+ body[data-active-page="development"] .lower{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  justify-items:stretch!important;
+  align-items:start!important;
+ }
+ body[data-active-page="development"] .lower.mobile-selected>.panel:first-child{
+  display:none!important;
+ }
+ body[data-active-page="development"] .lower>.mobile-detail-bundle{
+  display:block!important;
+  grid-column:1/-1!important;
+  justify-self:stretch!important;
+  align-self:start!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+ }
+ body[data-active-page="development"] .lower>.mobile-detail-bundle>.player-detail-host,
+ body[data-active-page="development"] .lower>.mobile-detail-bundle>#playerCard{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+ }
+ body[data-active-page="development"] .lower>.mobile-detail-bundle>#playerCard{display:none!important}
+ body[data-active-page="development"] .lower>.mobile-detail-bundle .development-dossier{
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+ }
 }
 </style>
 </body></html>
