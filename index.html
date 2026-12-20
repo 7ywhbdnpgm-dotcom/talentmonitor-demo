@@ -2995,7 +2995,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
    <div class="pd-development-footer" id="pdDevelopmentGoals">Ontwikkelpunten en persoonlijke doelen worden uit de bestaande spelers- en trainergegevens getoond.</div>
   </div>
  </section>
- <details class="pd-compact-info" id="pdAssessmentCompare">
+ <details class="pd-compact-info" id="pdAssessmentCompare" hidden>
   <summary><span>Vergelijk beoordelingen</span><small id="pdCompareCount">Meerdere formulieren</small></summary>
   <div id="pdAssessmentCompareBody" class="pd-assessment-compare-body"><p>Vergelijking wordt geladen…</p></div>
  </details>
@@ -3149,7 +3149,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 
 
  function renderAssessmentComparison(p){
-  const body=$('pdAssessmentCompareBody'),count=$('pdCompareCount');if(!body||!count)return;
+  const panel=$('pdAssessmentCompare'),body=$('pdAssessmentCompareBody'),count=$('pdCompareCount');if(!panel||!body||!count)return;panel.hidden=true;
   const norm=v=>String(v??'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
   const metricKeys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
   const source=(all||[]).filter(x=>norm(x.name)===norm(p.name)&&norm(x.team)===norm(p.team)&&String(x.season||'')===String(p.season||''));
