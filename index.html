@@ -9535,39 +9535,46 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function mountReviewOtherParts(){
   overview=document.getElementById('assessmentOverview');
   if(document.body.dataset.activePage!=='reviews'||!overview||!document.getElementById('playerCard')||document.getElementById('playerCard').hidden)return;
-  let group=document.getElementById('reviewOtherParts');
-  if(!group){
-   group=document.createElement('details');group.id='reviewOtherParts';group.className='review-other-parts';
-   const summary=document.createElement('summary');summary.innerHTML='<span><strong>OVERIGE ONDERDELEN</strong><small>PS Card en spelersontwikkeling</small></span><b aria-hidden="true">＋</b>';
-   group.append(summary);
-   const content=document.createElement('div');content.className='review-other-parts-content';group.append(content);
-   const style=document.getElementById('review-other-parts-style')||document.createElement('style');style.id='review-other-parts-style';
-   style.textContent='body:not([data-active-page="reviews"]) #reviewOtherParts{display:none!important}#assessmentOverview details.review-other-parts{grid-column:1/-1;width:100%;margin:14px 0 4px;border:1px solid #d5e1f0;border-left:6px solid #174b82;border-radius:15px;background:#fff;overflow:hidden;box-sizing:border-box}#assessmentOverview details.review-other-parts>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;background:#123b70;color:#fff;cursor:pointer;list-style:none}#assessmentOverview details.review-other-parts>summary::-webkit-details-marker{display:none}#assessmentOverview details.review-other-parts>summary strong{display:block;font-size:16px;font-weight:900}#assessmentOverview details.review-other-parts>summary small{display:block;margin-top:3px;color:#dce8f6;font-size:11px;font-weight:600}#assessmentOverview details.review-other-parts>summary>b{font-size:25px}#assessmentOverview details.review-other-parts[open]>summary>b{transform:rotate(45deg)}#assessmentOverview .review-other-subitem{display:block;margin:10px;border:1px solid #dce5f0;border-radius:12px;background:#f7f9fc;overflow:hidden}#assessmentOverview .review-other-subitem>summary{padding:14px 16px;color:#17365f;font-weight:850;cursor:pointer;list-style:none}#assessmentOverview .review-other-subitem>summary::-webkit-details-marker{display:none}#assessmentOverview .review-other-subcontent{padding:12px;background:#fff}#assessmentOverview .review-other-close{display:block;width:100%;margin:16px 0 4px;padding:13px 18px;border:0;border-radius:12px;background:#123b70;color:#fff;font-size:15px;font-weight:800;cursor:pointer}#assessmentOverview #devPointsSection{display:block!important;margin:0!important}#assessmentOverview #devPointsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#assessmentOverview #devPointsSection .dev-help{margin:0 0 10px}@media(max-width:600px){#assessmentOverview #devPointsGrid{grid-template-columns:1fr}}';
-   if(!style.isConnected)document.head.appendChild(style);
-   overview.appendChild(group);
-   group.addEventListener('toggle',()=>{const icon=group.querySelector(':scope>summary>b');if(icon)icon.textContent=group.open?'−':'＋';});
+  // Verwijder de oude verzameltegel; de onderdelen worden zelfstandige tegels.
+  const oldGroup=document.getElementById('reviewOtherParts');
+  if(oldGroup){
+   [...oldGroup.querySelectorAll(':scope > .review-other-parts-content > .review-other-subitem')].forEach(item=>overview.insertBefore(item,oldGroup));
+   oldGroup.remove();
   }
-  const content=group.querySelector('.review-other-parts-content');
+  const style=document.getElementById('review-other-parts-style')||document.createElement('style');
+  style.id='review-other-parts-style';
+  style.textContent=`body:not([data-active-page="reviews"]) .review-other-tile{display:none!important}
+  #assessmentOverview details.review-other-tile{display:block;grid-column:1/-1;width:100%;margin:12px 0;padding:0;border:1px solid #d5e1f0;border-left:5px solid #174b82;border-radius:14px;background:#fff;overflow:hidden;box-sizing:border-box;box-shadow:0 3px 10px rgba(13,42,79,.055)}
+  #assessmentOverview details.review-other-tile>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;color:#17365f;font-size:15px;font-weight:850;cursor:pointer;list-style:none;background:#f7f9fc}
+  #assessmentOverview details.review-other-tile>summary::-webkit-details-marker{display:none}
+  #assessmentOverview details.review-other-tile>summary:after{content:"＋";flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#123b70;color:#fff;font-size:21px;line-height:1}
+  #assessmentOverview details.review-other-tile[open]>summary{background:#123b70;color:#fff}
+  #assessmentOverview details.review-other-tile[open]>summary:after{content:"−";background:#fff;color:#123b70}
+  #assessmentOverview .review-other-subcontent{padding:14px;background:#fff}
+  #assessmentOverview .review-other-close{display:block;width:100%;margin:16px 0 4px;padding:13px 18px;border:0;border-radius:12px;background:#123b70;color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+  #assessmentOverview #devPointsSection{display:block!important;margin:0!important}
+  #assessmentOverview #devPointsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #assessmentOverview #devPointsSection .dev-help{margin:0 0 10px}
+  @media(max-width:600px){#assessmentOverview #devPointsGrid{grid-template-columns:1fr}#assessmentOverview details.review-other-tile>summary{padding:12px 13px;font-size:14px}}
+  `;
+  if(!style.isConnected)document.head.appendChild(style);
   const addPart=(id,label,node)=>{
    if(!node)return;
-   let item=content.querySelector('[data-other-part="'+id+'"]');
-   if(!item){item=document.createElement('details');item.className='review-other-subitem';item.dataset.otherPart=id;const head=document.createElement('summary');head.textContent=label;const body=document.createElement('div');body.className='review-other-subcontent';item.append(head,body);content.append(item);}
+   let item=overview.querySelector(':scope > details[data-other-part="'+id+'"]');
+   if(!item){
+    item=document.createElement('details');item.className='review-other-tile';item.dataset.otherPart=id;
+    const head=document.createElement('summary');head.textContent=label;
+    const body=document.createElement('div');body.className='review-other-subcontent';
+    item.append(head,body);overview.append(item);
+   }
    const body=item.querySelector('.review-other-subcontent');
    if(node.parentElement!==body)body.append(node);
    if(id==='development-plan-points'){
     let close=body.querySelector('.review-other-close');
     if(!close){
-     close=document.createElement('button');
-     close.type='button';
-     close.className='review-other-close';
-     close.textContent='Onderdeel sluiten';
+     close=document.createElement('button');close.type='button';close.className='review-other-close';close.textContent='Onderdeel sluiten';
      close.setAttribute('aria-label','Ontwikkelplan en ontwikkelpunten sluiten');
-     close.addEventListener('click',event=>{
-      event.preventDefault();
-      event.stopPropagation();
-      item.open=false;
-      item.querySelector('summary')?.scrollIntoView({behavior:'smooth',block:'nearest'});
-     });
+     close.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();item.open=false;item.querySelector('summary')?.scrollIntoView({behavior:'smooth',block:'nearest'});});
     }
     const pointsHelp=body.querySelector('#devPointsSection .dev-help');
     if(pointsHelp&&close.previousElementSibling!==pointsHelp)pointsHelp.insertAdjacentElement('afterend',close);
@@ -9591,13 +9598,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    points.id='devPointsSection';
   }
   if(plan||points){
-   const combined=document.createElement('div');
-   combined.className='review-development-plan-points';
-   if(plan)combined.append(plan);
-   if(points)combined.append(points);
+   const combined=document.createElement('div');combined.className='review-development-plan-points';
+   if(plan)combined.append(plan);if(points)combined.append(points);
    addPart('development-plan-points','Ontwikkelplan en ontwikkelpunten',combined);
   }
-  if(history){history.hidden=false;addPart('development-history','Ontwikkeling door de jaren heen',history);}
+  if(history)addPart('development-history','Ontwikkeling door de jaren heen',history);
   const scoutHistory=history.querySelector('.scout-assessment-history');
   if(scoutHistory){
    scoutHistorySource=scoutHistory;
