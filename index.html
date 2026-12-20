@@ -2510,6 +2510,46 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  box-sizing:border-box!important;
 }
 </style>
+<style id="player-dashboard-parkhout-refresh">
+/* Spelersdashboard – Parkhout facelift. Alleen presentatie; bestaande velden, IDs en databindingen blijven intact. */
+.player-detail-host{background:#f4f7fb!important;border:1px solid #d8e2ef!important;border-radius:18px!important;overflow:hidden!important;box-shadow:0 10px 28px rgba(8,38,83,.09)!important}
+.player-detail-host>.panelhead{background:linear-gradient(115deg,#082653,#17477d)!important;color:#fff!important;border-bottom:6px solid #d51f3b!important;box-shadow:none!important;padding:16px 18px!important}
+.player-detail-host #selectedPlayerTitle{color:#fff!important;font-size:clamp(18px,2.4vw,23px)!important;font-weight:900!important}
+.player-detail-host #selectedPlayerType{background:#fff!important;color:#082653!important;border-radius:9px!important;padding:5px 10px!important}
+.player-detail-host .player-detail-empty{background:#fff!important;margin:12px!important;border-radius:12px!important;border:1px dashed #cbd8e8!important}
+.player-detail-host #selectedPlayerMetrics{background:transparent!important;padding:14px!important;gap:10px!important}
+.player-detail-host .quality-score{background:#fff!important;border:1px solid #d8e2ef!important;border-left:5px solid #ee9414!important;border-radius:14px!important;padding:12px!important;box-shadow:0 3px 12px rgba(8,38,83,.045)!important;min-width:0!important}
+.player-detail-host .quality-score span{color:#17385f!important;font-weight:800!important;font-size:12px!important}
+.player-detail-host .quality-score strong{color:#ee9414!important;font-size:clamp(19px,2vw,24px)!important;font-weight:900!important}
+.player-detail-host .quality-score i{height:8px!important;background:#e4eaf2!important;border-radius:99px!important}
+.player-detail-host .quality-score i em{background:linear-gradient(90deg,#ee9414,#f6b84b)!important;border-radius:99px!important}
+.player-detail-host .quality-summary{background:#082653!important;border:1px solid #17477d!important;border-left:6px solid #d51f3b!important;border-radius:14px!important;padding:14px!important;gap:8px 12px!important}
+.player-detail-host .quality-summary span{color:#dce7f5!important;font-size:11px!important}
+.player-detail-host .quality-summary strong{color:#fff!important;font-size:19px!important}
+.player-detail-host #stageDecisionControl{border-radius:15px!important;border:1px solid #17477d!important;border-bottom:5px solid #d51f3b!important;box-shadow:0 7px 18px rgba(8,38,83,.12)!important;margin:10px 14px 14px!important}
+.player-detail-host #playerHistory{margin:10px 14px 14px!important;padding:0!important;background:#fff!important;border:1px solid #d8e2ef!important;border-radius:15px!important;overflow:hidden!important}
+.player-detail-host #playerHistory .history-head{padding:13px 15px!important;margin:0!important;background:#f2f6fb!important;border-bottom:1px solid #d8e2ef!important}
+.player-detail-host #playerHistory .history-head h4{color:#082653!important}
+.player-detail-host #playerHistory .history-development-tile{padding:12px!important}
+.player-detail-host #developmentDossier{margin:10px 14px 16px!important;border:1px solid #d8e2ef!important;border-radius:16px!important;overflow:hidden!important;box-shadow:0 5px 18px rgba(8,38,83,.06)!important}
+.player-detail-host #developmentDossier .dev-dossier-head{background:linear-gradient(115deg,#082653,#17477d)!important;border-bottom:5px solid #d51f3b!important;color:#fff!important;padding:16px!important}
+.player-detail-host #developmentDossier .dev-dossier-head h3,.player-detail-host #developmentDossier .dev-dossier-head p,.player-detail-host #developmentDossier .dev-dossier-head .dev-kicker{color:#fff!important}
+.player-detail-host #developmentDossier .dev-section,.player-detail-host #developmentDossier .dev-highlight{border-radius:13px!important;border-color:#d8e2ef!important}
+.player-detail-host #developmentDossier .dev-section h4,.player-detail-host #developmentDossier .dev-highlight h4{color:#082653!important}
+.player-detail-host #playerCard{margin:10px 14px 16px!important;border-radius:16px!important}
+@media(min-width:851px){.player-detail-host #selectedPlayerMetrics{grid-template-columns:repeat(3,minmax(0,1fr))!important}.player-detail-host #selectedPlayerMetrics .quality-summary{grid-column:1/-1!important}}
+@media(max-width:650px){
+ .player-detail-host>.panelhead{position:sticky!important;top:0!important;z-index:35!important;padding:13px 14px!important}
+ .player-detail-host #selectedPlayerMetrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:10px!important;gap:8px!important}
+ .player-detail-host .quality-score{padding:10px!important}
+ .player-detail-host .quality-score strong{font-size:20px!important}
+ .player-detail-host .quality-summary{grid-template-columns:1fr auto!important}
+ .player-detail-host #stageDecisionControl{margin:8px 10px 12px!important;padding:13px!important}
+ .player-detail-host #playerHistory{margin:8px 10px 12px!important}
+ .player-detail-host #developmentDossier{margin:8px 10px 12px!important}
+ .player-detail-host #playerCard{margin:8px 10px 12px!important}
+}
+</style>
 </head>
 <body>
 
