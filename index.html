@@ -16421,6 +16421,138 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 #talentDevelopmentMonitorPage>#tdmFunctionalAdmin{display:block}
 #tdmSelectedPlayersPanel button:focus-visible{outline:3px solid #e0a526;outline-offset:3px}
 </style>
+
+<!-- PARKYSOUT STAGEMMONITOR COMPACT LAYOUT V1 -->
+<style id="parkyscout-stagemonitor-compact-v1">
+#talentDevelopmentMonitorPage{max-width:1120px;margin:0 auto;padding:0 12px 42px}
+#talentDevelopmentMonitorPage .tdm-hero{margin:12px 0 14px!important;padding:20px 22px!important;border-radius:20px!important;background:linear-gradient(115deg,#082653,#1455a3)!important;border-bottom:5px solid #c9233a!important;box-shadow:0 8px 22px #08265318!important}
+#talentDevelopmentMonitorPage .tdm-hero h2{font-size:clamp(23px,4vw,32px)!important;margin:5px 0!important}
+#tdmCompactKpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 14px}
+#tdmCompactKpis .tdm-compact-kpi{min-width:0;background:#fff;border:1px solid #d6e1ef;border-radius:13px;padding:11px 12px;box-shadow:0 3px 10px #0b2b5b0a}
+#tdmCompactKpis .tdm-compact-kpi strong{display:block;color:#123b70;font-size:clamp(21px,3vw,28px);line-height:1.1}
+#tdmCompactKpis .tdm-compact-kpi span{display:block;color:#64748b;font-size:11px;font-weight:750;margin-top:4px;line-height:1.2}
+#tdmCandidatesAccordion,#tdmTotalAccordion{display:block;margin:0 0 12px;border:1px solid #cbd9e9;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 4px 14px #0b2b5b0b}
+#tdmCandidatesAccordion>summary,#tdmTotalAccordion>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:62px;padding:13px 16px;background:linear-gradient(110deg,#082653,#1455a3);color:#fff;font-weight:850;cursor:pointer}
+#tdmCandidatesAccordion>summary::-webkit-details-marker,#tdmTotalAccordion>summary::-webkit-details-marker{display:none}
+#tdmCandidatesAccordion>summary .tdm-acc-title,#tdmTotalAccordion>summary .tdm-acc-title{flex:1;min-width:0;font-size:17px}
+#tdmCandidatesAccordion>summary .tdm-acc-count{flex:0 0 auto;padding:6px 11px;border-radius:20px;background:#fff;color:#123b70;font-size:12px;font-weight:900}
+#tdmCandidatesAccordion>summary .tdm-acc-chevron,#tdmTotalAccordion>summary .tdm-acc-chevron{font-size:25px;line-height:1;transition:transform .15s ease}
+#tdmCandidatesAccordion[open]>summary .tdm-acc-chevron,#tdmTotalAccordion[open]>summary .tdm-acc-chevron{transform:rotate(180deg)}
+#tdmCandidatesAccordion #tdmSelectedPlayersPanel{margin:0!important;padding:12px!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#tdmCandidatesAccordion #tdmSelectedPlayersPanel>div:first-child{display:none!important}
+#tdmCandidatesAccordion #tdmSelectedPlayersList{grid-template-columns:1fr!important}
+#tdmCandidatesAccordion .tdm-candidates-content{padding:0}
+#tdmTotalAccordion .tdm-total{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#tdmTotalAccordion .tdm-total>h3{display:none!important}
+#tdmTotalAccordion .tdm-total>div{border-radius:0 0 14px 14px}
+#talentDevelopmentMonitorPage .tdm-stage-archive{margin:0 0 12px!important}
+#talentDevelopmentMonitorPage .tdm-stage-archive-toggle{min-height:62px!important;border-radius:15px!important;background:linear-gradient(110deg,#082653,#1455a3)!important;color:#fff!important;padding:13px 16px!important}
+#talentDevelopmentMonitorPage .tdm-stage-archive-heading strong{color:#fff!important;font-size:17px!important}
+#talentDevelopmentMonitorPage .tdm-stage-archive-heading small{color:#e1ebf8!important}
+#talentDevelopmentMonitorPage .tdm-stage-archive-chevron{color:#fff!important}
+#talentDevelopmentMonitorPage .tdm-editor{margin:0 0 12px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#talentDevelopmentMonitorPage .tdm-editor>.tdm-panel-head{display:flex!important;align-items:center!important;gap:10px!important;min-height:68px!important;padding:13px 16px!important;border:0!important;border-radius:16px!important;background:#c9233a!important;color:#fff!important;box-shadow:0 5px 14px #c9233a24!important}
+#talentDevelopmentMonitorPage .tdm-editor>.tdm-panel-head h3{flex:1!important;margin:0!important;color:#fff!important;font-size:17px!important}
+#talentDevelopmentMonitorPage .tdm-editor .tdm-lock{color:#fff!important;font-size:11px!important}
+#talentDevelopmentMonitorPage .tdm-editor-toggle{flex:0 0 42px!important;width:42px!important;height:42px!important;border:1px solid #ffffff99!important;border-radius:12px!important;background:#ffffff18!important;color:#fff!important;font-size:27px!important}
+#talentDevelopmentMonitorPage .tdm-editor #tdmEditorBody{margin-top:10px;padding:15px!important;border:1px solid #d6e1ef!important;border-radius:15px!important;background:#fff!important}
+#talentDevelopmentMonitorPage #tdmFunctionalAdmin{margin-top:12px!important;border:1px solid #d6e1ef!important;border-radius:14px!important;background:#fff!important}
+#talentDevelopmentMonitorPage #tdmFunctionalAdmin>summary{padding:15px!important;font-weight:850!important;color:#123b70!important}
+#talentDevelopmentMonitorPage #tcAdviceInboxOpen{display:block!important;min-height:48px!important;margin:0 0 12px!important;border-radius:12px!important}
+#talentDevelopmentMonitorPage #tcStageAdvicePanel{margin:0 0 12px!important}
+#talentDevelopmentMonitorPage>.tdm-tiles,
+#talentDevelopmentMonitorPage>#tdmOpenPlayers,
+#talentDevelopmentMonitorPage>#tdmQuickStageOptions,
+#talentDevelopmentMonitorPage>.tdm-quick-stage-options-style,
+#talentDevelopmentMonitorPage>.tdm-legacy-list{display:none!important}
+#talentDevelopmentMonitorPage .tdm-total{margin-top:0!important}
+#talentDevelopmentMonitorPage .tdm-total>div{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#talentDevelopmentMonitorPage button:focus-visible,#talentDevelopmentMonitorPage summary:focus-visible{outline:3px solid #e6b83f!important;outline-offset:3px!important}
+@media(max-width:680px){
+ #talentDevelopmentMonitorPage{padding:0 10px 32px}
+ #talentDevelopmentMonitorPage .tdm-hero{padding:17px!important}
+ #tdmCompactKpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #tdmCompactKpis .tdm-compact-kpi{padding:9px 10px}
+ #tdmCandidatesAccordion>summary,#tdmTotalAccordion>summary{min-height:58px;padding:11px 12px;gap:8px}
+ #tdmCandidatesAccordion>summary .tdm-acc-title,#tdmTotalAccordion>summary .tdm-acc-title{font-size:15px}
+ #tdmCandidatesAccordion>summary .tdm-acc-count{font-size:11px;padding:5px 9px}
+ #tdmCandidatesAccordion #tdmSelectedPlayersPanel{padding:9px!important}
+ #tdmCandidatesAccordion #tdmSelectedPlayersList{grid-template-columns:1fr!important}
+ #talentDevelopmentMonitorPage .tdm-editor>.tdm-panel-head{min-height:60px!important;padding:10px 12px!important}
+ #talentDevelopmentMonitorPage .tdm-editor>.tdm-panel-head h3{font-size:15px!important}
+ #talentDevelopmentMonitorPage .tdm-editor .tdm-lock{max-width:108px;text-align:right;line-height:1.2}
+ #talentDevelopmentMonitorPage .tdm-total>div{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
+<script id="parkyscout-stagemonitor-compact-layout-v1">
+(function(){
+ const init=()=>{
+  const page=document.getElementById('talentDevelopmentMonitorPage');
+  if(!page||page.dataset.compactLayoutReady==='true')return;
+  page.dataset.compactLayoutReady='true';
+  const hero=page.querySelector('.tdm-hero');
+  const candidates=document.getElementById('tdmSelectedPlayersPanel');
+  const editor=document.getElementById('tdmEditor');
+  const archive=document.getElementById('tdmStageArchive');
+  const total=page.querySelector('.tdm-total');
+  const admin=document.getElementById('tdmFunctionalAdmin');
+  if(!hero||!candidates||!editor||!archive||!total)return;
+
+  const kpis=document.createElement('section');
+  kpis.id='tdmCompactKpis';
+  kpis.setAttribute('aria-label','Samenvatting trajecten');
+  kpis.innerHTML='<div class="tdm-compact-kpi"><strong id="tdmKpiRunning">0</strong><span>Lopende trajecten</span></div><div class="tdm-compact-kpi"><strong id="tdmKpiTc">0</strong><span>TC-verzoeken</span></div><div class="tdm-compact-kpi"><strong id="tdmKpiEval">0</strong><span>Evaluaties</span></div><div class="tdm-compact-kpi"><strong id="tdmKpiClosed">0</strong><span>Afgerond</span></div>';
+  hero.insertAdjacentElement('afterend',kpis);
+
+  const candidateDetails=document.createElement('details');
+  candidateDetails.id='tdmCandidatesAccordion';
+  candidateDetails.innerHTML='<summary><span class="tdm-acc-title">Spelers in aanmerking</span><span class="tdm-acc-count" id="tdmCandidatesCount">0 spelers</span><span class="tdm-acc-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-candidates-content"></div>';
+  kpis.insertAdjacentElement('afterend',candidateDetails);
+  candidateDetails.querySelector('.tdm-candidates-content').appendChild(candidates);
+
+  const totalDetails=document.createElement('details');
+  totalDetails.id='tdmTotalAccordion';
+  totalDetails.innerHTML='<summary><span class="tdm-acc-title">Totaaloverzicht trajecten</span><span class="tdm-acc-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-total-content"></div>';
+  archive.insertAdjacentElement('afterend',totalDetails);
+  totalDetails.querySelector('.tdm-total-content').appendChild(total);
+
+  const editorTitle=editor.querySelector('.tdm-panel-head h3');
+  if(editorTitle)editorTitle.textContent='Nieuw traject / stage aanvragen';
+  const editorToggle=document.getElementById('tdmEditorToggle');
+  if(editorToggle){editorToggle.setAttribute('aria-label','Nieuw traject of stage aanmaken');editorToggle.title='Nieuw traject of stage aanmaken';}
+  editor.insertAdjacentElement('afterend',archive);
+  if(admin)totalDetails.insertAdjacentElement('afterend',admin);
+
+  const oldTiles=page.querySelector('.tdm-tiles');
+  if(oldTiles)oldTiles.hidden=true;
+  const quick=page.querySelector('#tdmQuickStageOptions');
+  if(quick)quick.hidden=true;
+  const duplicatePlayers=page.querySelector('#tdmOpenPlayers');
+  if(duplicatePlayers)duplicatePlayers.hidden=true;
+
+  const read=id=>Number(String(document.getElementById(id)?.textContent||'0').replace(/[^0-9-]/g,''))||0;
+  const sync=()=>{
+   const candidateCount=document.getElementById('tdmSelectedPlayersCount')?.textContent?.trim()||'0 spelers';
+   const candidateBadge=document.getElementById('tdmCandidatesCount');
+   if(candidateBadge)candidateBadge.textContent=candidateCount;
+   const running=['tdmCountInternal','tdmCountBvo','tdmCountChallenge','tdmCountOwnTeam','tdmCountNpp','tdmCountYoungPotential'].reduce((sum,id)=>sum+read(id),0);
+   const tcCount=document.getElementById('tcAdviceList')?.children?.length||0;
+   const evaluations=read('tdmTotalEvalPending')+read('tdmTotalEvalReceived');
+   const closed=read('tdmCountClosed');
+   const values={tdmKpiRunning:running,tdmKpiTc:tcCount,tdmKpiEval:evaluations,tdmKpiClosed:closed};
+   Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el&&el.textContent!==String(value))el.textContent=String(value);});
+  };
+  sync();
+  const observer=new MutationObserver(sync);
+  ['tdmSelectedPlayersCount','tdmCountInternal','tdmCountBvo','tdmCountChallenge','tdmCountOwnTeam','tdmCountNpp','tdmCountYoungPotential','tdmCountClosed','tdmTotalEvalPending','tdmTotalEvalReceived','tcAdviceList'].forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true});});
+  page.addEventListener('click',event=>{
+   const summary=event.target.closest('summary');
+   if(summary&&summary.parentElement?.matches('#tdmCandidatesAccordion,#tdmTotalAccordion'))requestAnimationFrame(sync);
+  });
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
