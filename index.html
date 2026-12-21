@@ -4043,8 +4043,10 @@ function renderCompactPlayerInfo(p){
    <h3 style="margin:0;color:#123b70;font-size:clamp(16px,2vw,19px)">Geselecteerde spelers</h3>
    <strong id="tdmSelectedPlayersCount" style="color:#123b70;font-size:13px;white-space:nowrap">0 spelers</strong>
   </div>
-  <div class="tdm-player-filters" style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 12px">
-   <input id="tdmFilterSearch" type="search" placeholder="Zoek speler of positie…" aria-label="Zoek speler of positie">
+  <div class="tdm-player-filters" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px">
+   <select id="tdmFilterAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select>
+   <select id="tdmFilterTeam" aria-label="Filter team"><option value="all">Alle teams</option></select>
+   <select id="tdmFilterAdvice" aria-label="Filter advies hoofdscout" style="grid-column:1/-1"><option value="all">Alle talentstatussen / adviezen</option></select>
   </div>
   <div id="tdmSelectedPlayersList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:7px">
    <p style="color:#64748b;margin:0">Geselecteerde spelers worden geladen…</p>
@@ -11501,11 +11503,25 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const scoutNameById=new Map((profileResult.data||[]).map(profile=>[String(profile.id),profile.display_name||'Scout']));
    const assessmentByPlayer=new Map();
    (assessmentResult.data||[]).forEach(item=>{const key=String(item.player_id||'');if(key&&!assessmentByPlayer.has(key))assessmentByPlayer.set(key,item);});
+   const teamValues=[...new Set(players.map(player=>nameByTeam.get(player.current_team_id||player.team_id)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
+   const teamFilter=$('tdmFilterTeam');
+   if(teamFilter){const previous=teamFilter.value;teamFilter.replaceChildren(new Option('Alle teams','all'),...teamValues.map(value=>new Option(value,value)));if(teamValues.includes(previous))teamFilter.value=previous;}
+   let adviceOptions=['Speler speelt op niveau','Speler met potentie','Keeper met Potentie','Talent','Top talent','Meer uitdaging nodig','NPP','Stage hoger team','BVO kandidaat','Advies lager niveau','Selectie kandidaat'];
+   try{
+    const settings=await sb().from('app_settings').select('setting_value').eq('setting_key','head_scout_advice_options').maybeSingle();
+    if(!settings.error&&Array.isArray(settings.data?.setting_value)&&settings.data.setting_value.length)adviceOptions=settings.data.setting_value.map(value=>String(value).trim()).filter(Boolean);
+   }catch(_){}
+   const adviceFilter=$('tdmFilterAdvice');
+   if(adviceFilter){const previous=adviceFilter.value;adviceFilter.replaceChildren(new Option('Alle talentstatussen / adviezen','all'),...adviceOptions.map(value=>new Option(value,value)));if(adviceOptions.includes(previous))adviceFilter.value=previous;}
    const renderPlayers=()=>{
-    const query=($('tdmFilterSearch')?.value||'').trim().toLocaleLowerCase('nl-NL');
+    const ageFilter=$('tdmFilterAge')?.value||'all',teamChoice=$('tdmFilterTeam')?.value||'all',adviceChoice=$('tdmFilterAdvice')?.value||'all';
     const visible=players.filter(player=>{
      const team=nameByTeam.get(player.current_team_id||player.team_id)||'Team onbekend';
-     return !query||(String(player.full_name||'')+' '+team+' '+String(player.position||'')).toLocaleLowerCase('nl-NL').includes(query);
+     const age=Number((String(team).match(/^O(\\d+)/i)||[])[1]||0);
+     const ageGroup=age>=8&&age<=12?'onderbouw':age>=13&&age<=15?'middenbouw':age>=16&&age<=19?'bovenbouw':'overig';
+     const raw=assessmentByPlayer.get(String(player.id))?.head_scout_advice;
+     const adviceValues=(Array.isArray(raw)?raw:[raw]).flatMap(value=>String(value??'').split('|')).map(value=>value.trim().toLocaleLowerCase('nl-NL')).filter(Boolean);
+     return (ageFilter==='all'||ageGroup===ageFilter)&&(teamChoice==='all'||team===teamChoice)&&(adviceChoice==='all'||adviceValues.includes(adviceChoice.toLocaleLowerCase('nl-NL')));
     });
     count.textContent=visible.length+' van '+players.length+' spelers';
     host.replaceChildren();
@@ -11533,7 +11549,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      host.appendChild(card);
     });
    };
-   $('tdmFilterSearch')?.addEventListener('input',renderPlayers);
+   ['tdmFilterAge','tdmFilterTeam','tdmFilterAdvice'].forEach(id=>$(id)?.addEventListener('change',renderPlayers));
    renderPlayers();
   }catch(error){
    console.error('Geselecteerde Talentmonitor-spelers laden mislukt:',error);
@@ -16350,11 +16366,10 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 @media(max-width:600px){#tdmSelectedPlayersPanel{margin:10px 0!important;padding:10px!important}#tdmSelectedPlayersPanel #tdmSelectedPlayersList{grid-template-columns:1fr!important}}
 </style>
 <style id="tdm-player-list-compact-filters">
-#tdmSelectedPlayersPanel .tdm-player-filters select,#tdmSelectedPlayersPanel .tdm-player-filters input{width:100%;min-width:0;min-height:39px;padding:8px 10px;border:1px solid #cbd8e8;border-radius:9px;background:#fff;color:#173b68;font:inherit;font-size:12px;box-sizing:border-box}
-#tdmSelectedPlayersPanel .tdm-player-filters input{grid-column:1/-1}
-@media(min-width:720px){#tdmSelectedPlayersPanel .tdm-player-filters{grid-template-columns:repeat(4,minmax(0,1fr))!important}#tdmSelectedPlayersPanel .tdm-player-filters input{grid-column:span 4}}
-@media(max-width:420px){#tdmSelectedPlayersPanel{padding:13px!important}#tdmSelectedPlayersList{grid-template-columns:1fr!important}}
+#tdmSelectedPlayersPanel .tdm-player-filters select{width:100%;min-width:0;min-height:39px;padding:8px 10px;border:1px solid #cbd8e8;border-radius:9px;background:#fff;color:#173b68;font:inherit;font-size:12px;box-sizing:border-box}
+@media(max-width:420px){#tdmSelectedPlayersPanel .tdm-player-filters{grid-template-columns:1fr!important}#tdmSelectedPlayersPanel .tdm-player-filters select[style*="grid-column"]{grid-column:auto!important}}
 </style>
+
 <style id="tdm-selected-players-only-view">
 /* Nieuwe opbouw: alleen de titel en de geselecteerde spelers uit Totaaloverzicht Nieuw zijn zichtbaar. */
 #talentDevelopmentMonitorPage>:not(.tdm-hero):not(#tdmSelectedPlayersPanel){display:none!important}
