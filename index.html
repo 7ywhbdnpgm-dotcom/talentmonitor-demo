@@ -7862,17 +7862,13 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      // showDetail() verplaatst de bestaande kwaliteits- en ontwikkelvelden eerst
      // naar #pcFurtherAssessmentInfo. Haal die echte velden terug naar de accordion
      // voordat de oude omhullende tegel uit de kopie wordt verwijderd.
-     const accordionContent=developmentAccordion?.querySelector('.ao-accordion-content');
-     // IDs in the copied tree have already been prefixed with "ntcopy-".
-     // Find the existing source fields by stable class and ID suffix instead.
+     // Gebruik uitsluitend de nieuwe dossier-accordion met de vijf samengevoegde
+     // scoutvelden uit assessmentOverview (.ao-info). Kopieer GEEN legacy-tegels
+     // uit de oude spelerskaart (#pcFurtherAssessmentInfo / #pcOverviewFive):
+     // die bevatten dubbele Advies scout-, Volgen-, Bio- en verslagkaarten.
      const previousFurtherInfo=clone.querySelector('[id$="pcFurtherAssessmentInfo"]');
-     if(accordionContent){
-      const existingInfo=previousFurtherInfo?.querySelector('.ao-info')||clone.querySelector('.ao-info');
-      const existingFiveTiles=previousFurtherInfo?.querySelector('[id$="pcOverviewFive"]')||clone.querySelector('[id$="pcOverviewFive"]');
-      if(existingInfo)accordionContent.appendChild(existingInfo);
-      if(existingFiveTiles)accordionContent.appendChild(existingFiveTiles);
-      if(previousFurtherInfo)previousFurtherInfo.remove();
-     }
+     if(previousFurtherInfo)previousFurtherInfo.remove();
+     clone.querySelectorAll('[id$="pcOverviewFive"]').forEach(tileGroup=>tileGroup.remove());
      Array.from(clone.children).forEach(child=>{
       if(!child.matches('.ao-header,.ao-aggregate,.ao-scores,.ao-summary,.ao-player-development-accordion'))child.remove();
      });
