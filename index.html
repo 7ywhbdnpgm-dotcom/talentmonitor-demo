@@ -8680,14 +8680,15 @@ window.renderParkyscoutNewOverview=function(){
    document.getElementById('newOverviewSelectFooter').hidden=true;
    document.getElementById('newOverviewFloatingBack').hidden=true;
   };
-  window.openParkyscoutNewDossierForPlayer=function(playerId){
-   // Zoek uitsluitend een beoordeling die in het nieuwe spelersdossier expliciet op Ja staat.
+  window.openParkyscoutNewDossierForPlayer=function(playerId,allowNotIncluded=false){
+   // Zoek de speler in de centrale Totaaloverzicht-nieuw lijst. Vanuit een stage is
+   // opname in de talentmonitorselectie geen voorwaarde om het dossier te openen.
    const ageFilter=document.getElementById('newOverviewAge'),typeFilter=document.getElementById('newOverviewType'),teamFilter=document.getElementById('newOverviewTeam'),searchFilter=document.getElementById('newOverviewSearch');
    if(ageFilter)ageFilter.value='all';if(typeFilter)typeFilter.value='all';if(teamFilter)teamFilter.value='all';if(searchFilter)searchFilter.value='';
    window.renderParkyscoutNewOverview?.();
    const target=[...(document.querySelectorAll('#newOverviewTableHost tbody tr'))].find(row=>
     String(row.dataset.playerId||'')===String(playerId)&&
-    String(row.dataset.talentMonitorIncluded||'false')==='true'&&
+    (allowNotIncluded||String(row.dataset.talentMonitorIncluded||'false')==='true')&&
     ['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))
    );
    if(!target)return false;
@@ -8704,6 +8705,20 @@ window.renderParkyscoutNewOverview=function(){
   document.getElementById('newOverviewDossier').hidden=true;
   document.getElementById('newOverviewSelectFooter').hidden=false;
   document.getElementById('newOverviewFloatingBack').hidden=false;
+  if(window.parkyscoutNewDossierReturn?.page==='talentdevelopmentmonitor'){
+   const origin=window.parkyscoutNewDossierReturn;window.parkyscoutNewDossierReturn=null;
+   document.getElementById('newTotalOverviewPage').hidden=true;
+   document.getElementById('newTotalOverviewPage').style.display='none';
+   window.showParkyscoutPage?.('talentdevelopmentmonitor');
+   history.replaceState(null,'','#talentdevelopmentmonitor');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const archive=document.getElementById('tdmStageArchive');
+    if(origin.archiveOpen){const body=document.getElementById('tdmStageArchiveBody'),toggle=document.getElementById('tdmStageArchiveToggle');if(body&&toggle){body.hidden=false;toggle.setAttribute('aria-expanded','true');document.getElementById('tdmStageArchiveChevron').textContent='⌃';}}
+    if(typeof window.loadParkyscoutStageMonitor==='function')window.loadParkyscoutStageMonitor();
+    archive?.scrollIntoView({behavior:'smooth',block:'start'});
+   }));
+   return;
+  }
   (window.ntNewDossierLegacyVisibility||[]).forEach(item=>{
    item.el.hidden=item.hidden;
    if(item.display)item.el.style.setProperty('display',item.display,item.priority||'');
@@ -11924,20 +11939,18 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const record=records.find(x=>String(x.id)===String(card.dataset.archiveId));if(!record)return;
   const dossier=e.target.closest('[data-archive-dossier]');if(dossier){
    const pid=String(record.player_id||''),pname=playerName(record.player_id),pteam=teamName(record.current_team_id),pseason=record.season||season();
-   const row=[...document.querySelectorAll('#rows tr[data-name]')].find(item=>String(item.dataset.playerId||'')===pid&&['Speler','Keeper'].includes(item.dataset.type));
-   if(row){
-    document.querySelectorAll('#rows tr').forEach(item=>item.classList.remove('selected'));
-    row.hidden=false;row.style.removeProperty('display');row.classList.add('selected');
-    if(typeof window.showDetail==='function')window.showDetail(row);
-    const panel=document.getElementById('developmentDossier');
-    if(panel){panel.hidden=false;panel.style.removeProperty('display');panel.dataset.playerId=pid;panel.dataset.season=pseason;}
-    const host=document.querySelector('.player-detail-host');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{(panel&&!panel.hidden?panel:host||row).scrollIntoView({behavior:'smooth',block:'start'});}));
-   }else if(typeof window.openPlayerDevelopment==='function'){
-    window.openPlayerDevelopment(pid,pname,pteam,pseason);
-   }else{
-    alert('Het spelersdossier kan niet worden geopend: de spelersbeoordeling is niet geladen. Ververs het Stageoverzicht en probeer opnieuw.');
-   }
+   // Open altijd het centrale dossier uit Totaaloverzicht nieuw, niet de oude inline dossierweergave.
+   window.parkyscoutNewDossierReturn={page:'talentdevelopmentmonitor',scrollY:window.scrollY,archiveOpen:!$('tdmStageArchiveBody')?.hidden,playerId:pid};
+   if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('newoverview');
+   history.replaceState(null,'','#newoverview');
+   let attempts=0;
+   const openCentralDossier=()=>{
+    if(typeof window.openParkyscoutNewDossierForPlayer==='function'&&window.openParkyscoutNewDossierForPlayer(pid,true))return;
+    if(++attempts<20){requestAnimationFrame(openCentralDossier);return;}
+    window.parkyscoutNewDossierReturn=null;
+    alert('Het spelersdossier van '+pname+' kon niet worden gevonden in Totaaloverzicht nieuw. Er zijn geen gegevens gewijzigd.');
+   };
+   requestAnimationFrame(()=>requestAnimationFrame(openCentralDossier));
    return;
   }
   const qualityButton=e.target.closest('[data-edit-stage-quality]');if(qualityButton){await editStageDossierChoices(record,qualityButton.dataset.editStageQuality,qualityButton);return;}
