@@ -7838,7 +7838,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const devAdvice=document.getElementById('devScoutAdvice');if(devAdvice)devAdvice.textContent='Nog geen advies';
    const lower=document.querySelector('.lower');if(lower)lower.classList.remove('mobile-selected');
   }
-  document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='newoverview')requestAnimationFrame(()=>window.renderParkyscoutNewOverview?.());if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
+  document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='newoverview')requestAnimationFrame(async()=>{if(typeof window.refreshCentralPlayerAssessments==='function')await window.refreshCentralPlayerAssessments();window.renderParkyscoutNewOverview?.();});if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
@@ -8756,6 +8756,8 @@ window.renderParkyscoutNewOverview=function(){
    else item.el.style.removeProperty('display');
   });
   window.ntNewDossierLegacyVisibility=[];
+  // Bij terugkeer eerst de centrale beoordelingen opnieuw ophalen; daarna pas het overzicht tekenen.
+  if(typeof window.refreshCentralPlayerAssessments==='function')window.refreshCentralPlayerAssessments().then(ok=>{if(ok&&document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();});
   const legacyPlayerCard=document.getElementById('playerCard');
   if(legacyPlayerCard){legacyPlayerCard.hidden=false;legacyPlayerCard.style.removeProperty('display');}
  };
@@ -10790,6 +10792,17 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
    scheduleRetry();
   }finally{loading=false;}
  }
+ // Publieke, afwachtbare verversing voor terugkeer naar Totaaloverzicht nieuw.
+ // Een succesvolle eerdere laadactie mag een nieuwe controle van Supabase niet blokkeren.
+ window.refreshCentralPlayerAssessments=async function(){
+  if(!clientReady())return false;
+  while(loading)await new Promise(resolve=>setTimeout(resolve,60));
+  loaded=false;
+  window.parkyscoutCentralPlayerAssessmentsLoaded=false;
+  loadCentralPlayerAssessments();
+  while(loading)await new Promise(resolve=>setTimeout(resolve,60));
+  return loaded===true;
+ };
  // Herstel bij een trage mobiele verbinding of wanneer de app eerder opent dan de sessie volledig klaarstaat.
  const retryIfEmpty=()=>{
   if(!clientReady()||loaded||document.querySelector('#rows tr[data-database-id]'))return;
