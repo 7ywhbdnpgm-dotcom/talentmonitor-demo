@@ -4196,12 +4196,10 @@ function renderCompactPlayerInfo(p){
  </form>
 </section>
 <section class="entry-panel" id="playerEntry" hidden>
- <div class="entry-head"><div><h3>sv Parkhout · Spelersbeoordeling</h3><p>Scoutingformulier · Seizoen 2026–2027</p></div><button type="button" class="close-entry" onclick="closePlayerForm()">Sluiten</button></div>
+ <div class="entry-head"><div><h3>Spelersformulier</h3><p>De scout selecteert hier de wapens en het advies. Deze keuzes verschijnen op de spelerskaart.</p></div><button type="button" class="close-entry" onclick="closePlayerForm()">Sluiten</button></div>
  <form id="newPlayerForm">
   <div class="entry-grid">
    <label>Team<select name="team" required><option value="">Selecteer team</option><option value="O9-1">O9-1</option><option value="O9-2">O9-2</option><option value="O9-3">O9-3</option><option value="O9-4">O9-4</option><option value="O9-5">O9-5</option><option value="O9-6">O9-6</option><option value="O9-7">O9-7</option><option value="O9-8">O9-8</option><option value="O10-1">O10-1</option><option value="O10-2">O10-2</option><option value="O10-3">O10-3</option><option value="O10-4">O10-4</option><option value="O10-5">O10-5</option><option value="O10-6">O10-6</option><option value="O10-7">O10-7</option><option value="O10-8">O10-8</option><option value="O10-9">O10-9</option><option value="O11-1">O11-1</option><option value="O11-2">O11-2</option><option value="O11-3">O11-3</option><option value="O11-4">O11-4</option><option value="O11-5">O11-5</option><option value="O11-6">O11-6</option><option value="O11-7">O11-7</option><option value="O12-1">O12-1</option><option value="O12-2">O12-2</option><option value="O12-3">O12-3</option><option value="O12-4">O12-4</option><option value="O12-5">O12-5</option><option value="O12-6">O12-6</option><option value="O12-7">O12-7</option><option value="O13-1">O13-1</option><option value="O13-2">O13-2</option><option value="O13-3">O13-3</option><option value="O13-4">O13-4</option><option value="O14-1">O14-1</option><option value="O14-2">O14-2</option><option value="O14-3">O14-3</option><option value="O14-4">O14-4</option><option value="O14-5">O14-5</option><option value="O14-6">O14-6</option><option value="O15-1">O15-1</option><option value="O15-2">O15-2</option><option value="O15-3">O15-3</option><option value="O15-4">O15-4</option><option value="O15-5">O15-5</option><option value="O15-6">O15-6</option><option value="O16-1">O16-1</option><option value="O16-2">O16-2</option><option value="O16-3">O16-3</option><option value="O17-1">O17-1</option><option value="O17-2">O17-2</option><option value="O17-3">O17-3</option><option value="O17-4">O17-4</option><option value="O19-1">O19-1</option><option value="O19-2">O19-2</option><option value="O19-3">O19-3</option><option value="O19-4">O19-4</option><option value="O19-5">O19-5</option><option value="MO12-1">MO12-1</option><option value="MO12-2">MO12-2</option><option value="MO13-1">MO13-1</option><option value="MO13-2">MO13-2</option><option value="MO15-1">MO15-1</option><option value="MO15-2">MO15-2</option><option value="MO17-1">MO17-1</option><option value="MO17-2">MO17-2</option><option value="MO20-1">MO20-1</option><option value="MO20-2">MO20-2</option><option value="O16-4">O16-4</option><option value="M20-1">M20-1</option><option value="M20-2">M20-2</option><option value="M17-1">M17-1</option><option value="M17-2">M17-2</option><option value="M15-1">M15-1</option><option value="M15-2">M15-2</option><option value="M13-1">M13-1</option><option value="M13-2">M13-2</option><option value="M12-1">M12-1</option><option value="M12-2">M12-2</option><option value="M11-1">M11-1</option></select></label>
-   <label>Leeftijdscategorie<select name="ageCategory" id="playerAgeCategory" required><option value="">Selecteer categorie</option><option>Onderbouw O8 t/m O12</option><option>Middenbouw O13 t/m O15</option><option>Bovenbouw O16 t/m O19</option></select></label>
-   <label>Seizoen<input name="seasonDisplay" id="playerSeasonDisplay" value="2026–2027" readonly></label>
    <label>Naam speler<select name="playerChoice" id="playerNameChoice" required disabled><option value="">Selecteer eerst een team</option></select><input name="name" id="manualPlayerName" placeholder="Vul de naam van de speler in" hidden></label>
    <label>Datum scouting<input type="date" name="visitDate" required></label>
    <label>Type beoordeling<select name="assessmentKind" id="playerAssessmentKind" required><option value="Nieuwe beoordeling" selected>Nieuwe beoordeling</option><option value="Herbeoordeling">Herbeoordeling</option></select></label>
@@ -4212,7 +4210,7 @@ function renderCompactPlayerInfo(p){
   </div>
   <h4>Te beoordelen ontwikkelgebieden</h4>
 <details class="development-guide-accordion">
- <summary><span class="development-guide-icon">i</span><span><strong>Zie hier verdere informatie over de ontwikkelgebieden</strong><small>Open voor de omschrijvingen van de vijf ontwikkelgebieden.</small></span><span class="development-guide-chevron">⌄</span></summary>
+ <summary><span class="development-guide-icon">i</span><span><strong>Bekijk de uitleg van de ontwikkelingsgebieden</strong><small>Lees wat we onder tactisch, technisch, snelheid, fysiek en mentaliteit verstaan.</small></span><span class="development-guide-chevron">⌄</span></summary>
  <div class="development-areas-guide">
   <p><strong>Tactisch</strong><span>Spelinzicht, positionering, het herkennen van spelsituaties en het maken van slimme keuzes in het samenspel.</span></p>
   <p><strong>Technisch</strong><span>Balbehandeling, passing, aanname, dribbelvaardigheid en afwerken.</span></p>
@@ -4228,40 +4226,9 @@ function renderCompactPlayerInfo(p){
 <div class="player-score-control" data-score-key="mentaliteit"><div class="player-score-top"><strong>Mentaliteit</strong><output for="player-score-mentaliteit">2,5 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Mentaliteit verlagen">−</button><input id="player-score-mentaliteit" name="mentaliteit" type="range" min="1" max="4" step="0.1" value="2.5" required aria-label="Mentaliteit score"><button type="button" class="player-score-plus" aria-label="Mentaliteit verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
 </div>
   
-  <section class="ps-form-section ps-form-weapons">
-   <div class="ps-form-section-head"><span class="ps-form-step">03</span><div><h4>Wapens en sterke punten</h4><p>Kies maximaal vijf kwaliteiten die deze speler onderscheiden.</p></div><span class="ps-form-counter" id="weaponCount">0 / 5</span></div>
-   <div class="ps-weapon-groups">
-    <details class="ps-weapon-group"><summary>Techniek en balbeheersing</summary><div class="choice-grid"><label class="choice"><input type="checkbox" name="weapon" value="Technisch sterk in kleine ruimtes"><span>Technisch sterk in kleine ruimtes</span></label><label class="choice"><input type="checkbox" name="weapon" value="Goede dribbel en passeeractie"><span>Goede dribbel en passeeractie</span></label><label class="choice"><input type="checkbox" name="weapon" value="Goede passing en voorzet"><span>Goede passing en voorzet</span></label><label class="choice"><input type="checkbox" name="weapon" value="Sterk in aannemen en verwerken van de bal"><span>Sterk in aannemen en verwerken van de bal</span></label><label class="choice"><input type="checkbox" name="weapon" value="Voetballend vermogen onder druk"><span>Voetballend vermogen onder druk</span></label></div></details>
-    <details class="ps-weapon-group"><summary>Tactisch inzicht</summary><div class="choice-grid"><label class="choice"><input type="checkbox" name="weapon" value="Voetbalslim en tactisch sterk"><span>Voetbalslim en tactisch sterk</span></label><label class="choice"><input type="checkbox" name="weapon" value="Goed positie kiezen"><span>Goed positie kiezen</span></label><label class="choice"><input type="checkbox" name="weapon" value="Sterk in opbouwen en spel verplaatsen"><span>Sterk in opbouwen en spel verplaatsen</span></label><label class="choice"><input type="checkbox" name="weapon" value="Herkent ruimtes en kansen"><span>Herkent ruimtes en kansen</span></label><label class="choice"><input type="checkbox" name="weapon" value="Coacht en organiseert medespelers"><span>Coacht en organiseert medespelers</span></label></div></details>
-    <details class="ps-weapon-group"><summary>Aanvallende kwaliteiten</summary><div class="choice-grid"><label class="choice"><input type="checkbox" name="weapon" value="Effectief in de zestien"><span>Effectief in de zestien</span></label><label class="choice"><input type="checkbox" name="weapon" value="Sterk in één-tegen-één situaties"><span>Sterk in één-tegen-één situaties</span></label><label class="choice"><input type="checkbox" name="weapon" value="Diepgang en loopacties"><span>Diepgang en loopacties</span></label><label class="choice"><input type="checkbox" name="weapon" value="Doelgericht en scorend vermogen"><span>Doelgericht en scorend vermogen</span></label><label class="choice"><input type="checkbox" name="weapon" value="Sterk in voorzetten en eindpasses"><span>Sterk in voorzetten en eindpasses</span></label></div></details>
-    <details class="ps-weapon-group"><summary>Verdedigende kwaliteiten</summary><div class="choice-grid"><label class="choice"><input type="checkbox" name="weapon" value="Sterk in één-tegen-één verdedigen"><span>Sterk in één-tegen-één verdedigen</span></label><label class="choice"><input type="checkbox" name="weapon" value="Goed in onderscheppen en anticiperen"><span>Goed in onderscheppen en anticiperen</span></label><label class="choice"><input type="checkbox" name="weapon" value="Sterk in duels"><span>Sterk in duels</span></label><label class="choice"><input type="checkbox" name="weapon" value="Goed in positioneren en rugdekking"><span>Goed in positioneren en rugdekking</span></label><label class="choice"><input type="checkbox" name="weapon" value="Kopsterk"><span>Kopsterk</span></label></div></details>
-    <details class="ps-weapon-group"><summary>Fysieke en mentale kwaliteiten</summary><div class="choice-grid"><label class="choice"><input type="checkbox" name="weapon" value="Snelheid en acceleratie"><span>Snelheid en acceleratie</span></label><label class="choice"><input type="checkbox" name="weapon" value="Groot loopvermogen en hoge intensiteit"><span>Groot loopvermogen en hoge intensiteit</span></label><label class="choice"><input type="checkbox" name="weapon" value="Fysiek sterk"><span>Fysiek sterk</span></label><label class="choice"><input type="checkbox" name="weapon" value="Sterke mentaliteit en doorzettingsvermogen"><span>Sterke mentaliteit en doorzettingsvermogen</span></label><label class="choice"><input type="checkbox" name="weapon" value="Rustig en effectief onder druk"><span>Rustig en effectief onder druk</span></label><label class="choice"><input type="checkbox" name="weapon" value="Tweebenig"><span>Tweebenig</span></label></div></details>
-   </div>
-  </section>
-  <section class="ps-form-section ps-development-points">
-   <div class="ps-form-section-head"><span class="ps-form-step">04</span><div><h4>Ontwikkelpunten</h4><p>Klap een onderdeel open en kies maximaal drie aandachtspunten.</p></div><span class="ps-form-counter" id="developmentCount">0 / 3</span></div>
-   <div id="positionDevelopmentChoices" class="ps-development-accordions" aria-label="Ontwikkelpunten"></div>
-   <label>Eigen ontwikkelpunt toevoegen<input id="customDevelopmentPoint" type="text" maxlength="120" placeholder="Beschrijf een aanvullend ontwikkelpunt"></label>
-   <button type="button" class="ps-add-development" id="addDevelopmentPoint"><span aria-hidden="true">＋</span> Eigen ontwikkelpunt toevoegen</button>
-   <div id="selectedDevelopmentPoints" class="ps-selected-points" aria-live="polite">Nog geen ontwikkelpunten gekozen.</div>
-  </section>
-  <section class="ps-form-section ps-form-status">
-   <div class="ps-form-section-head"><span class="ps-form-step">05</span><div><h4>Talentstatus scout</h4><p>Tik op het keuzeveld om een status te selecteren.</p></div></div>
-   <button type="button" class="ps-status-open" id="openTalentStatus" aria-haspopup="dialog"><span id="talentStatusLabel">Selecteer talentstatus</span><span class="ps-status-plus" aria-hidden="true">＋</span></button>
-   <input type="hidden" name="advice" id="talentStatusValue">
-   <label>Vervolgstap<select name="follow_up_advice"><option value="">Selecteer vervolgstap</option><option>Blijven volgen</option><option>Stage bij een hoger team</option><option>Extra ontwikkelaandacht</option><option>Plaatsing in een lager team</option></select></label>
-  </section>
-  <dialog id="talentStatusDialog" class="ps-status-dialog" aria-labelledby="talentStatusDialogTitle">
-   <div class="ps-status-dialog-head"><div><h3 id="talentStatusDialogTitle">Talentstatus scout</h3><p>Kies de status die het beste bij de speler past.</p></div><button type="button" id="closeTalentStatus" aria-label="Sluiten">×</button></div>
-   <div class="ps-status-dialog-options">
-    <button type="button" class="ps-status-choice" data-status="Speelt op juiste niveau">Speelt op juiste niveau</button>
-    <button type="button" class="ps-status-choice" data-status="Speler met potentie">Speler met potentie</button>
-    <button type="button" class="ps-status-choice" data-status="Talent">Talent</button>
-    <button type="button" class="ps-status-choice" data-status="Toptalent">Toptalent</button>
-    <button type="button" class="ps-status-choice" data-status="Speler kan het huidige niveau niet aan">Speler kan het huidige niveau niet aan</button>
-   </div>
-   <button type="button" class="ps-status-save" id="saveTalentStatus" disabled>Status opslaan</button>
-  </dialog>
+  <h4>Wapens / voetbalkwaliteiten <small>(meerdere keuzes mogelijk)</small></h4><div class="choice-grid"><label class="choice"><input type="checkbox" name="weapon" value="Technisch en balvaardig in kleine ruimtes"><span>Technisch en balvaardig in kleine ruimtes</span></label><label class="choice"><input type="checkbox" name="weapon" value="Hoge intensiteit"><span>Hoge intensiteit</span></label><label class="choice"><input type="checkbox" name="weapon" value="Fysiek sterk"><span>Fysiek sterk</span></label><label class="choice"><input type="checkbox" name="weapon" value="Voetbalslim / tactisch sterk"><span>Voetbalslim / tactisch sterk</span></label><label class="choice"><input type="checkbox" name="weapon" value="Opbouwende kwaliteiten"><span>Opbouwende kwaliteiten</span></label><label class="choice"><input type="checkbox" name="weapon" value="Goede dribbel"><span>Goede dribbel</span></label><label class="choice"><input type="checkbox" name="weapon" value="Voetballend vermogen onder druk"><span>Voetballend vermogen onder druk</span></label><label class="choice"><input type="checkbox" name="weapon" value="Snelheid / acceleratie"><span>Snelheid / acceleratie</span></label><label class="choice"><input type="checkbox" name="weapon" value="Coaching"><span>Coaching</span></label><label class="choice"><input type="checkbox" name="weapon" value="Effectief in de 16"><span>Effectief in de 16</span></label><label class="choice"><input type="checkbox" name="weapon" value="Goede voorzet / pass"><span>Goede voorzet / pass</span></label><label class="choice"><input type="checkbox" name="weapon" value="Links- en rechtsbenig"><span>Links- en rechtsbenig</span></label><label class="choice"><input type="checkbox" name="weapon" value="Kopsterk"><span>Kopsterk</span></label><label class="choice"><input type="checkbox" name="weapon" value="Groot loopvermogen"><span>Groot loopvermogen</span></label></div>
+  
+  <h4>Talentstatus en advies scout <small>(meerdere keuzes mogelijk)</small></h4><div class="choice-grid"><label class="choice"><input type="checkbox" name="advice" value="Speelt op juiste niveau"><span>Speelt op juiste niveau</span></label><label class="choice"><input type="checkbox" name="advice" value="Kan hoger niveau aan"><span>Kan hoger niveau aan</span></label><label class="choice"><input type="checkbox" name="advice" value="Speler met potentie"><span>Speler met potentie</span></label><label class="choice"><input type="checkbox" name="advice" value="Top talent"><span>Top talent</span></label><label class="choice"><input type="checkbox" name="advice" value="Talent"><span>Talent</span></label><label class="choice"><input type="checkbox" name="advice" value="Aanmelden BVO (FC Utrecht)"><span>Aanmelden BVO (FC Utrecht)</span></label><label class="choice"><input type="checkbox" name="advice" value="Huidig niveau niet haalbaar"><span>Huidig niveau niet haalbaar</span></label><label class="choice"><input type="checkbox" name="advice" value="Advies lager team"><span>Advies lager team</span></label><label class="choice"><input type="checkbox" name="advice" value="Stage hoger team"><span>Stage hoger team</span></label></div>
   <div class="entry-grid">
    <label>Speler blijven volgen<select name="follow"><option value="">Selecteer</option><option>Ja</option><option>Nee</option><option>Ja door andere scout</option></select></label>
    <label>Biologische ontwikkeling<select name="bio"><option value="">Selecteer</option><option>Vroegrijp</option><option>Normaal</option><option>Laatrijp</option></select></label>
@@ -4281,7 +4248,7 @@ function renderCompactPlayerInfo(p){
 <label>Scout<select name="scout" class="scout-directory-select" required><option value="">Scouts laden…</option></select></label></div>
 <h4>Te beoordelen ontwikkelgebieden</h4>
 <details class="development-guide-accordion">
- <summary><span class="development-guide-icon">i</span><span><strong>Zie hier verdere informatie over de ontwikkelgebieden</strong><small>Open voor de omschrijvingen van de vijf ontwikkelgebieden.</small></span><span class="development-guide-chevron">⌄</span></summary>
+ <summary><span class="development-guide-icon">i</span><span><strong>Bekijk de uitleg van de ontwikkelingsgebieden</strong><small>Lees wat we onder tactisch, technisch, snelheid, fysiek en mentaliteit verstaan.</small></span><span class="development-guide-chevron">⌄</span></summary>
  <div class="development-areas-guide">
   <p><strong>Tactisch</strong><span>Spelinzicht, positionering, het herkennen van spelsituaties en het maken van slimme keuzes in het samenspel.</span></p>
   <p><strong>Technisch</strong><span>Balbehandeling, passing, aanname, dribbelvaardigheid en afwerken.</span></p>
@@ -7272,11 +7239,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
  const vals=keys.map(k=>Number(f.get(k))), avg=vals.reduce((a,b)=>a+b,0)/5, final=avg;
  const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice'),headAdvice='';
- const developmentPoints=[...form.querySelectorAll('#selectedDevelopmentPoints [data-point]')].map(n=>n.dataset.point);
- const followUpAdvice=String(f.get('follow_up_advice')||'');
- if(selectedWeapons.length>5){alert('Je kunt maximaal vijf wapens selecteren.');return;}
- if(developmentPoints.length>3){alert('Je kunt maximaal drie ontwikkelpunten selecteren.');return;}
- const status=(()=>{if(selectedAdvice.includes('Toptalent')||selectedAdvice.includes('Talent'))return 'Talent';if(selectedAdvice.includes('Speler met potentie'))return 'Potentie';if(selectedAdvice.includes('Speler kan het huidige niveau niet aan'))return 'Advies lager niveau';if(selectedAdvice.includes('Speelt op juiste niveau'))return 'Op niveau';return 'Beoordeeld';})();
+ const status=(()=>{if(selectedAdvice.some(v=>['Top talent','Talent'].includes(v)))return 'Talent';if(selectedAdvice.some(v=>['Speler met potentie','Keeper met Potentie'].includes(v)))return 'Potentie';if(selectedAdvice.some(v=>['Stage hoger team','NPP','BVO kandidaat','Aanmelden BVO (FC Utrecht)'].includes(v)))return 'Stage';if(selectedAdvice.includes('Huidig niveau niet haalbaar')||selectedAdvice.includes('Advies lager team'))return 'Advies lager niveau';if(selectedAdvice.includes('Kan hoger niveau aan'))return 'Meer uitdaging';return 'Beoordeeld';})();
  const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');
  if(!window.parkyscoutSupabase){alert('De centrale database is nog niet verbonden. Log opnieuw in en probeer het nogmaals.');return;}
  if(submitButton){submitButton.disabled=true;submitButton.dataset.originalText=submitButton.textContent;submitButton.textContent='Centraal opslaan…';}
@@ -7290,7 +7253,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
    p_season:season,
    p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final,
     scout_original:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:Number(avg.toFixed(2))},
-    follow:String(f.get('follow')||''),follow_up_advice:followUpAdvice,development_points:developmentPoints,bio:bioValue,biological_development:bioValue,assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling')},
+    follow:String(f.get('follow')||''),bio:bioValue,biological_development:bioValue,assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling')},
    p_weapons:selectedWeapons,
    p_scout_advice:selectedAdvice,
    p_head_scout_advice:[],
@@ -7329,7 +7292,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||'Opslaan';}
  const row=document.createElement('tr');
  row.dataset.databaseId=assessmentId||'';
- Object.assign(row.dataset,{visitDate,season,type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',followUpAdvice,developmentPoints:JSON.stringify(developmentPoints),nextSteps:'[]',bio:f.get('bio')||'',notes:f.get('notes')||''});
+ Object.assign(row.dataset,{visitDate,season,type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',nextSteps:'[]',bio:f.get('bio')||'',notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td>'+new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL')+'</td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].innerHTML=scoreMeterMarkup(avg,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;
  row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
@@ -15891,215 +15854,3 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 }
 </style>
 
-
-<style id="parkyscout-interactive-player-form-v1">
-#playerEntry .entry-head{background:linear-gradient(110deg,#0b2c59,#174b82);color:#fff;border-radius:15px;padding:17px;margin-bottom:15px}
-#playerEntry .entry-head h3{color:#fff;margin:0 0 5px}#playerEntry .entry-head p{color:#e5edf8;margin:0}
-#playerEntry .ps-form-section{margin:18px 0;padding:16px;border:1px solid #d7e2ef;border-radius:15px;background:#fff;box-shadow:0 4px 14px rgba(13,43,82,.06)}
-#playerEntry .ps-form-section-head{display:flex;align-items:center;gap:12px;margin-bottom:13px}
-#playerEntry .ps-form-step{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;background:#123d70;color:#fff;font-weight:900}
-#playerEntry .ps-form-section h4{margin:0;color:#123b70;font-size:17px}
-#playerEntry .ps-form-section-head p{margin:3px 0 0;color:#64748b;font-size:12px}
-#playerEntry .ps-form-counter{margin-left:auto;padding:6px 10px;border-radius:20px;background:#eaf1fa;color:#123b70;font-weight:900;font-size:12px;white-space:nowrap}
-#playerEntry .ps-weapon-group{margin:9px 0;border:1px solid #dce5ef;border-radius:11px;overflow:hidden}
-#playerEntry .ps-weapon-group summary{padding:13px 14px;background:#f3f6fa;color:#123b70;font-weight:850;cursor:pointer;list-style:none}
-#playerEntry .ps-weapon-group summary:after{content:"＋";float:right;color:#c9233a}
-#playerEntry .ps-weapon-group[open] summary:after{content:"−"}
-#playerEntry .ps-weapon-group .choice-grid{padding:10px;display:grid;grid-template-columns:1fr;gap:7px}
-#playerEntry .ps-weapon-group .choice{margin:0;min-height:42px}
-#playerEntry .ps-status-options{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
-#playerEntry .ps-status-option{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #dce5ef;border-radius:10px;background:#f8fafc;font-weight:750}
-#playerEntry .ps-status-option:has(input:checked){border-color:#174b82;background:#eaf2ff;color:#123b70}
-#playerEntry .ps-selected-points{margin-top:9px;padding:10px;border-radius:9px;background:#f2f6fb;color:#123b70;font-size:13px}
-#playerEntry .ps-selected-point{display:inline-block;margin:3px;padding:5px 8px;border-radius:7px;background:#e2edf9;font-weight:700}
-#playerEntry .ps-add-development{margin-top:8px;border:0;border-radius:9px;padding:10px 13px;background:#123d70;color:#fff;font-weight:800}
-#playerEntry #positionDevelopmentChoices{min-height:118px}
-@media(min-width:700px){#playerEntry .ps-weapon-group .choice-grid{grid-template-columns:1fr 1fr}#playerEntry .ps-status-options{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){#playerEntry .ps-form-section{padding:12px}#playerEntry .ps-form-section-head{gap:8px}#playerEntry .ps-form-section h4{font-size:15px}}
-</style>
-<script id="parkyscout-interactive-player-form-behavior-v1">
-(function(){
- const form=document.getElementById('newPlayerForm');if(!form||form.dataset.interactiveV2)return;form.dataset.interactiveV2='true';
- const weapons=[...form.querySelectorAll('input[name="weapon"]')],weaponCount=document.getElementById('weaponCount');
- function updateWeapons(){const n=weapons.filter(x=>x.checked).length;if(weaponCount)weaponCount.textContent=n+' / 5';weapons.forEach(x=>{x.disabled=!x.checked&&n>=5;x.closest('label')?.classList.toggle('is-disabled',x.disabled);});}
- weapons.forEach(x=>x.addEventListener('change',updateWeapons));updateWeapons();
- const position=form.querySelector('[name="position"]'),choice=document.getElementById('positionDevelopmentChoices'),custom=document.getElementById('customDevelopmentPoint'),selected=document.getElementById('selectedDevelopmentPoints'),count=document.getElementById('developmentCount'),add=document.getElementById('addDevelopmentPoint');
- const sets={
-  aanvaller:{'Aanvallen en afronden':['Afwerken met beide benen','Kansen herkennen en benutten','Vrijlopen en diepgang maken','Aannemen en draaien richting doel'],'Balbezit en techniek':['Bal vasthouden en kaatsen','Passeeractie in één-tegen-één','Balcontrole op hoge snelheid','Combineren in kleine ruimtes'],'Spelinzicht':['Keuzes maken in de eindfase','Timing van loopacties','Samenspel met medespelers','Omschakelen na balverlies'],'Fysiek en mentaal':['Explosiviteit verbeteren','Duelkracht ontwikkelen','Rust bewaren voor het doel','Actief blijven zonder bal']},
-  middenveld:{'Passing en balbezit':['Vooruit spelen en dieptepass','Passing met beide benen','Bal aannemen onder druk','Spel verplaatsen'],'Spelinzicht':['Vrijlopen en aanspeelbaar zijn','Vooruit kijken vóór balontvangst','Positiespel verbeteren','Keuzes in kleine ruimtes'],'Omschakeling en verdedigen':['Balverovering en omschakeling','Druk zetten op juiste moment','Verdedigende positie kiezen','Rugdekking geven'],'Fysiek en mentaal':['Handelingssnelheid verhogen','Loopvermogen verbeteren','Duelkracht ontwikkelen','Communicatie en coaching']},
-  verdediging:{'Verdedigen':['Eén-tegen-één verdedigen','Positie kiezen en rugdekking','Doordekken en timing','Luchtduels en koptechniek'],'Opbouwen':['Opbouwen onder druk','Vooruit inspelen door linies','Passing met beide benen','Rust aan de bal bewaren'],'Spelinzicht':['Afstanden bewaken','Spelsituaties eerder herkennen','Coachen en organiseren','Omschakelen na balverlies'],'Fysiek en mentaal':['Duelkracht ontwikkelen','Snelheid in diepteverdediging',' Wendbaarheid verbeteren','Concentratie vasthouden']},
-  keeper:{'Keepen en redden':['Positionering en uitgangshouding','Vangen en verwerken van ballen','1-tegen-1 handelen','Reactievermogen verbeteren'],'Hoge ballen en voetenwerk':['Hoge ballen beoordelen','Voetwerk en verplaatsing','Duiken en vallen','Tweede bal verwerken'],'Opbouw en coaching':['Opbouw en spelhervatting','Passing met beide benen','Verdediging coachen','Keuzes onder druk'],'Fysiek en mentaal':['Explosiviteit verbeteren','Wendbaarheid verbeteren','Concentratie vasthouden','Zelfvertrouwen en coaching']}
- };
- let points=[],pendingStatus='';
- function groupForPosition(v){v=(v||'').toLowerCase();if(v.includes('keeper'))return 'keeper';if(/aanvaller|spits|links|rechtsbuiten/.test(v))return 'aanvaller';if(/middenveld|middenvelder|cm|vm|am/.test(v))return 'middenveld';return 'verdediging';}
- function renderChoices(){if(!choice)return;const groups=sets[groupForPosition(position?.value)]||sets.verdediging;choice.innerHTML=Object.entries(groups).map(([group,items],i)=>'<details class="ps-development-group"><summary><span>'+group+'</span><b>＋</b></summary><div class="ps-development-options">'+items.map(v=>'<button type="button" class="ps-development-option" data-point="'+v.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" aria-pressed="'+points.includes(v)+'">'+v+'</button>').join('')+'</div></details>').join('');}
- function renderPoints(){if(selected)selected.innerHTML=points.length?points.map(v=>'<button type="button" class="ps-selected-point" data-remove-point="'+v.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" data-point="'+v.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" aria-label="Verwijder '+v.replace(/"/g,'')+'">'+v+' <b>×</b></button>').join(''):'Nog geen ontwikkelpunten gekozen.';if(count)count.textContent=points.length+' / 3';choice?.querySelectorAll('[data-point]').forEach(b=>{b.setAttribute('aria-pressed',String(points.includes(b.dataset.point)));b.disabled=!points.includes(b.dataset.point)&&points.length>=3;});}
- position?.addEventListener('change',renderChoices);renderChoices();
- choice?.addEventListener('click',e=>{const b=e.target.closest('[data-point]');if(!b)return;const v=b.dataset.point;if(points.includes(v))points=points.filter(x=>x!==v);else if(points.length<3)points.push(v);else{alert('Je kunt maximaal drie ontwikkelpunten kiezen.');return;}renderPoints();});
- selected?.addEventListener('click',e=>{const b=e.target.closest('[data-remove-point]');if(b){points=points.filter(x=>x!==b.dataset.removePoint);renderPoints();}});
- add?.addEventListener('click',()=>{const v=custom.value.trim();if(!v)return;if(points.length>=3){alert('Je kunt maximaal drie ontwikkelpunten kiezen.');return;}if(!points.includes(v))points.push(v);custom.value='';renderPoints();});
- renderPoints();
- const dialog=document.getElementById('talentStatusDialog'),open=document.getElementById('openTalentStatus'),close=document.getElementById('closeTalentStatus'),save=document.getElementById('saveTalentStatus'),value=document.getElementById('talentStatusValue'),label=document.getElementById('talentStatusLabel');
- function openDialog(){pendingStatus=value.value||'';dialog?.querySelectorAll('[data-status]').forEach(b=>b.classList.toggle('is-selected',b.dataset.status===pendingStatus));if(save)save.disabled=!pendingStatus;if(dialog?.showModal)dialog.showModal();else if(dialog)dialog.setAttribute('open','');}
- open?.addEventListener('click',openDialog);close?.addEventListener('click',()=>dialog?.close?dialog.close():dialog?.removeAttribute('open'));
- dialog?.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
- dialog?.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',()=>{pendingStatus=b.dataset.status;dialog.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('is-selected',x===b));if(save)save.disabled=false;}));
- save?.addEventListener('click',()=>{if(!pendingStatus)return;value.value=pendingStatus;label.textContent=pendingStatus;open?.classList.add('has-value');dialog.close();});
- form.addEventListener('submit',e=>{if(!value.value){e.preventDefault();e.stopImmediatePropagation();open?.classList.add('needs-value');open?.focus();alert('Selecteer eerst een talentstatus.');}});
- form.addEventListener('reset',()=>{setTimeout(()=>{points=[];renderPoints();updateWeapons();if(value)value.value='';if(label)label.textContent='Selecteer talentstatus';open?.classList.remove('has-value');},0);});
-})();
-</script>
-
-<style id="parkyscout-player-form-accordion-popup-v2">
-#playerEntry .ps-weapon-group{border:2px solid #d5e4f5!important;margin:11px 0!important;box-shadow:0 3px 10px rgba(13,43,82,.07)}
-#playerEntry .ps-weapon-group summary{background:linear-gradient(100deg,#e7f1ff,#f7faff)!important;color:#103d70!important;font-size:16px!important;padding:17px 16px!important;min-height:56px;display:block}
-#playerEntry .ps-weapon-group summary:after{content:"＋"!important;float:right;font-size:26px!important;line-height:20px;color:#e22c48!important;font-weight:950}
-#playerEntry .ps-weapon-group[open] summary:after{content:"−"!important}
-#playerEntry .ps-weapon-group .choice{padding:12px!important;border-radius:10px!important;background:#f3f8ff!important;border:1px solid #d8e6f5!important;font-size:14px!important;line-height:1.35}
-#playerEntry .ps-weapon-group .choice input{width:21px;height:21px;accent-color:#e52c4b}
-#playerEntry .ps-weapon-group .choice:has(input:checked){background:#e2f5e9!important;border-color:#42a86b!important;color:#145b35!important}
-#playerEntry .ps-weapon-group summary:focus-visible,#playerEntry .ps-add-development:focus-visible,#playerEntry .ps-status-open:focus-visible{outline:3px solid #f3b52b;outline-offset:3px}
-#playerEntry .ps-add-development{background:linear-gradient(110deg,#123d70,#1763a5)!important;font-size:16px!important;padding:14px 18px!important;min-height:52px!important;border-radius:12px!important;box-shadow:0 4px 10px #123d7030}
-#playerEntry .ps-add-development span{font-size:25px;vertical-align:-2px;margin-right:5px}
-#playerEntry .ps-development-group{border:1px solid #d5e2ef;border-radius:12px;margin:9px 0;overflow:hidden}
-#playerEntry .ps-development-group summary{list-style:none;cursor:pointer;padding:15px;background:#edf4fc;color:#123d70;font-weight:850;font-size:15px;min-height:50px}
-#playerEntry .ps-development-group summary::-webkit-details-marker{display:none}
-#playerEntry .ps-development-group summary b{float:right;color:#e22c48;font-size:23px;line-height:18px}
-#playerEntry .ps-development-group[open] summary b{transform:rotate(45deg)}
-#playerEntry .ps-development-options{display:grid;grid-template-columns:1fr;gap:8px;padding:10px;background:#fff}
-#playerEntry .ps-development-option{border:1px solid #cbd9e8;border-radius:10px;background:#f8fbff;color:#173b62;text-align:left;padding:13px 14px;min-height:48px;font-weight:700;font-size:14px}
-#playerEntry .ps-development-option:before{content:"＋";display:inline-grid;place-items:center;width:25px;height:25px;margin-right:9px;border-radius:8px;background:#dcecff;color:#14518b;font-size:19px;vertical-align:middle}
-#playerEntry .ps-development-option[aria-pressed="true"]{background:#e4f6e9;border:2px solid #39a866;color:#145b35}
-#playerEntry .ps-development-option[aria-pressed="true"]:before{content:"✓";background:#2f9b5b;color:white}
-#playerEntry .ps-development-option:disabled{opacity:.45}
-#playerEntry .ps-selected-point{border:0;cursor:pointer}
-#playerEntry .ps-selected-point b{font-size:17px;margin-left:6px;color:#a21d35}
-#playerEntry .ps-status-open{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;padding:14px 16px;border:2px solid #cbd9e8;border-radius:12px;background:#f8fbff;color:#163d67;font-size:16px;font-weight:850;text-align:left;margin:12px 0}
-#playerEntry .ps-status-open.has-value{background:#e8f5ed;border-color:#48a56c;color:#155d36}
-#playerEntry .ps-status-plus{font-size:25px;color:#e12d49}
-#playerEntry .ps-status-dialog{width:min(92vw,480px);max-width:480px;border:0;border-radius:18px;padding:20px;box-shadow:0 20px 70px #061b3580}
-#playerEntry .ps-status-dialog::backdrop{background:#071b35a8;backdrop-filter:blur(3px)}
-#playerEntry .ps-status-dialog-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:16px}
-#playerEntry .ps-status-dialog-head h3{margin:0;color:#123d70;font-size:20px}
-#playerEntry .ps-status-dialog-head p{margin:5px 0;color:#64748b;font-size:13px}
-#playerEntry .ps-status-dialog-head button{border:0;background:#edf3fa;border-radius:9px;width:38px;height:38px;font-size:26px;color:#123d70}
-#playerEntry .ps-status-dialog-options{display:grid;gap:9px}
-#playerEntry .ps-status-choice{padding:14px;border:1px solid #cfdae7;border-radius:11px;background:#f7faff;color:#173b62;text-align:left;font-size:15px;font-weight:800;min-height:52px}
-#playerEntry .ps-status-choice.is-selected{background:#e4f6e9;border:2px solid #35a463;color:#145b35}
-#playerEntry .ps-status-choice.is-selected:before{content:"✓  ";color:#168448}
-#playerEntry .ps-status-save{width:100%;margin-top:16px;border:0;border-radius:11px;padding:15px;background:#123d70;color:#fff;font-size:16px;font-weight:850}
-#playerEntry .ps-status-save:disabled{opacity:.4}
-#playerEntry .ps-status-open.needs-value{border-color:#d52b45;box-shadow:0 0 0 2px #d52b4520}
-@media(min-width:700px){#playerEntry .ps-development-options{grid-template-columns:1fr 1fr}}
-</style>
-
-<style id="parkyscout-five-step-wizard-v1">
-#playerEntry .entry-head{background:linear-gradient(115deg,#061d43 0%,#0d3975 55%,#071d42 100%)!important;color:#fff!important;border-radius:20px 20px 0 0!important;padding:24px 20px!important}
-#playerEntry .entry-head h3{color:#fff!important;font-size:clamp(23px,5vw,32px)!important;font-weight:900!important}
-#playerEntry .entry-head p{color:#e8f1ff!important;font-size:15px!important}
-#playerEntry .ps-wizard{background:#f4f8fd;border:1px solid #dce6f1;border-radius:0 0 20px 20px;padding:14px;box-shadow:0 12px 30px #102f5512}
-#playerEntry .ps-wizard-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:7px 2px 15px;margin-bottom:12px;border-bottom:1px solid #dce5ef}
-#playerEntry .ps-wizard-step{border:0;background:transparent;color:#73839a;padding:5px 1px;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;font-size:11px;font-weight:750}
-#playerEntry .ps-wizard-step b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#d7e0eb;color:#52657e;font-size:15px;box-shadow:inset 0 0 0 2px #fff}
-#playerEntry .ps-wizard-step.is-active{color:#102f59}
-#playerEntry .ps-wizard-step.is-active b{background:#c91f32;color:#fff;box-shadow:0 3px 9px #c91f3240}
-#playerEntry .ps-wizard-step.is-done b{background:#176c43;color:#fff}
-#playerEntry .ps-wizard-step.is-done b:before{content:"✓"}
-#playerEntry .ps-wizard-step.is-done b span{display:none}
-#playerEntry .ps-wizard-panel{display:none;background:#fff;border:1px solid #e0e8f1;border-radius:16px;padding:16px 14px;box-shadow:0 4px 16px #17385c0c}
-#playerEntry .ps-wizard-panel.is-active{display:block;animation:psWizardIn .18s ease-out}
-@keyframes psWizardIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
-#playerEntry .ps-wizard-panel>.entry-grid{margin-top:0}
-#playerEntry .ps-wizard-title{display:flex;align-items:center;gap:12px;margin:2px 0 16px;padding:13px 15px;border-radius:12px;background:linear-gradient(105deg,#082d62,#14518f);color:#fff;font-size:17px;font-weight:900}
-#playerEntry .ps-wizard-title .ps-wizard-symbol{font-size:23px}
-#playerEntry .ps-wizard-panel label{font-weight:750;color:#18385e}
-#playerEntry .ps-wizard-panel input:not([type=checkbox]):not([type=radio]):not([type=range]),#playerEntry .ps-wizard-panel select,#playerEntry .ps-wizard-panel textarea{border:1px solid #cbd7e5;border-radius:10px;min-height:48px;padding:11px 13px;font-size:15px;background:#fff;color:#152c49;max-width:100%}
-#playerEntry .ps-wizard-panel .player-score-control{border:1px solid #dce6f0;border-radius:14px;padding:13px;background:#fff;box-shadow:0 3px 10px #12345d0b}
-#playerEntry .ps-wizard-panel .player-score-top strong{font-size:15px}
-#playerEntry .ps-wizard-panel .player-score-top output{background:#f0f5fb;border-radius:8px;padding:5px 9px;min-width:66px;text-align:center}
-#playerEntry .ps-wizard-panel .player-score-adjust button{background:#123e75!important;width:38px!important;min-width:38px!important;height:38px!important}
-#playerEntry .ps-wizard-panel .player-score-adjust input[type=range]::-webkit-slider-runnable-track{height:10px!important;border-radius:99px;background:linear-gradient(90deg,#d91f35 0%,#f2a52c 43%,#c9d94c 58%,#319b50 100%)!important}
-#playerEntry .ps-wizard-panel .player-score-adjust input[type=range]::-moz-range-track{height:10px!important;border-radius:99px;background:linear-gradient(90deg,#d91f35 0%,#f2a52c 43%,#c9d94c 58%,#319b50 100%)!important}
-#playerEntry .ps-wizard-panel .ps-form-section{margin:0 0 12px;padding:14px;border-radius:14px;box-shadow:none}
-#playerEntry .ps-wizard-panel .ps-form-section-head h4{font-size:16px}
-#playerEntry .ps-wizard-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px}
-#playerEntry .ps-wizard-nav button{min-height:48px;border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:850;cursor:pointer}
-#playerEntry .ps-wizard-prev{background:#e8edf3;color:#193553}
-#playerEntry .ps-wizard-next{background:linear-gradient(100deg,#d51e35,#ed3347);color:#fff;margin-left:auto;box-shadow:0 4px 12px #c91f3233}
-#playerEntry .ps-wizard-draft{background:#dce9f7;color:#123e70}
-#playerEntry .ps-wizard-finish{background:linear-gradient(100deg,#16833e,#36a84f);color:#fff}
-#playerEntry .ps-wizard-nav button:disabled{opacity:.4}
-#playerEntry .ps-wizard-panel .ps-weapon-group{border:1px solid #d7e3f0!important;border-radius:12px!important;overflow:hidden}
-#playerEntry .ps-wizard-panel .ps-weapon-group summary{background:linear-gradient(100deg,#e6f0fc,#f7faff)!important;color:#123d70!important;font-size:15px!important;font-weight:850;padding:16px!important;min-height:54px}
-#playerEntry .ps-wizard-panel .ps-weapon-group summary:after{font-size:27px!important;color:#d51e3a!important}
-#playerEntry .ps-wizard-panel .ps-weapon-group .choice{display:flex;align-items:center;gap:10px;padding:12px!important;border-radius:10px;background:#f4f8fe;border:1px solid #dbe7f4;font-size:14px;line-height:1.35}
-#playerEntry .ps-wizard-panel .ps-weapon-group .choice input{width:21px;height:21px;accent-color:#d51e3a}
-#playerEntry .ps-wizard-panel .ps-weapon-group .choice:has(input:checked){background:#e5f6eb!important;border-color:#4aaa70!important;color:#155b35!important}
-#playerEntry .ps-wizard-panel .ps-development-group{border:1px solid #d5e2ef;border-radius:12px;margin:9px 0;overflow:hidden}
-#playerEntry .ps-wizard-panel .ps-development-group summary{list-style:none;cursor:pointer;padding:15px;background:#edf4fc;color:#123d70;font-weight:850;font-size:15px;min-height:50px}
-#playerEntry .ps-wizard-panel .ps-development-group summary::-webkit-details-marker{display:none}
-#playerEntry .ps-wizard-panel .ps-development-group summary b{float:right;color:#e22c48;font-size:23px;line-height:18px}
-#playerEntry .ps-wizard-panel .ps-development-options{display:grid;grid-template-columns:1fr;gap:8px;padding:10px}
-#playerEntry .ps-wizard-panel .ps-development-option{border:1px solid #cbd9e8;border-radius:10px;background:#f8fbff;color:#173b62;text-align:left;padding:13px;min-height:48px;font-weight:700;font-size:14px}
-#playerEntry .ps-wizard-panel .ps-development-option:before{content:"＋";display:inline-grid;place-items:center;width:25px;height:25px;margin-right:9px;border-radius:8px;background:#dcecff;color:#14518b;font-size:19px;vertical-align:middle}
-#playerEntry .ps-wizard-panel .ps-development-option[aria-pressed=true]{background:#e4f6e9;border:2px solid #39a866;color:#145b35}
-#playerEntry .ps-wizard-panel .ps-development-option[aria-pressed=true]:before{content:"✓";background:#2f9b5b;color:#fff}
-#playerEntry .ps-wizard-panel .ps-selected-point{border:0;cursor:pointer}
-#playerEntry .ps-wizard-panel .ps-status-open{min-height:58px}
-#playerEntry .ps-wizard-panel .wide-label textarea{width:100%;min-height:100px}
-#playerEntry .ps-wizard-panel .entry-note{font-size:12px;color:#66778d}
-@media(min-width:700px){#playerEntry .ps-wizard{padding:22px}#playerEntry .ps-wizard-panel{padding:22px}#playerEntry .ps-wizard-panel .ps-development-options{grid-template-columns:1fr 1fr}}
-@media(max-width:540px){#playerEntry .ps-wizard{padding:9px;border-radius:0 0 16px 16px}#playerEntry .ps-wizard-panel{padding:12px 10px}#playerEntry .ps-wizard-step{font-size:10px}#playerEntry .ps-wizard-step b{width:31px;height:31px}#playerEntry .ps-wizard-nav{flex-wrap:wrap}#playerEntry .ps-wizard-nav button{flex:1 1 42%;padding:11px 8px;font-size:13px}}
-</style>
-
-<script id="parkyscout-five-step-wizard-behavior-v1">
-(function(){
- const form=document.getElementById('newPlayerForm');if(!form||form.dataset.wizardV1)return;form.dataset.wizardV1='true';
- const children=[...form.children];
- const firstGrid=children.find(n=>n.matches?.('.entry-grid'));
- const guideTitle=children.find(n=>n.matches?.('h4'));
- const guide=children.find(n=>n.matches?.('details.development-guide-accordion'));
- const scores=children.find(n=>n.matches?.('.scores-entry'));
- const weapons=children.find(n=>n.matches?.('.ps-form-weapons'));
- const development=children.find(n=>n.matches?.('.ps-development-points'));
- const status=children.find(n=>n.matches?.('.ps-form-status'));
- const otherGrid=children.filter(n=>n.matches?.('.entry-grid')).slice(1)[0];
- const notes=children.find(n=>n.matches?.('.wide-label'));
- const submit=children.find(n=>n.matches?.('button[type="submit"]'));
- const note=children.find(n=>n.matches?.('.entry-note'));
- if(!firstGrid||!scores||!weapons||!development||!status||!submit){console.error('Wizard: required form parts not found; original form left intact.');return;}
- const shell=document.createElement('div');shell.className='ps-wizard';
- const progress=document.createElement('nav');progress.className='ps-wizard-progress';progress.setAttribute('aria-label','Voortgang spelersbeoordeling');
- const labels=['Speler','Beoordeling','Wapens','Ontwikkeling','Talentstatus'];
- const panels=labels.map((label,i)=>{const p=document.createElement('section');p.className='ps-wizard-panel';p.dataset.step=String(i);p.setAttribute('aria-label',(i+1)+'. '+label);const h=document.createElement('div');h.className='ps-wizard-title';h.innerHTML='<span class="ps-wizard-symbol">'+['♙','▥','⚡','◎','♜'][i]+'</span><span>'+(i+1)+'. '+['Spelergegevens','Ontwikkelingsgebieden','Wapens / voetbalkwaliteiten','Ontwikkelpunten','Talentstatus & advies scout'][i]+'</span>';p.appendChild(h);return p;});
- const move=(node,p)=>{if(node)p.appendChild(node);};
- move(firstGrid,panels[0]);
- if(guideTitle)move(guideTitle,panels[1]);move(guide,panels[1]);move(scores,panels[1]);
- move(weapons,panels[2]);move(development,panels[3]);
- move(status,panels[4]);move(otherGrid,panels[4]);move(notes,panels[4]);move(submit,panels[4]);move(note,panels[4]);
- const dialog=status.querySelector('#talentStatusDialog');if(dialog&&dialog.parentElement!==status)status.appendChild(dialog);
- const stepButtons=labels.map((label,i)=>{const b=document.createElement('button');b.type='button';b.className='ps-wizard-step';b.innerHTML='<b><span>'+(i+1)+'</span></b><span>'+label+'</span>';b.addEventListener('click',()=>{if(i<=current)show(i);});progress.appendChild(b);return b;});
- panels.forEach(p=>shell.appendChild(p));const nav=document.createElement('div');nav.className='ps-wizard-nav';
- const prev=document.createElement('button');prev.type='button';prev.className='ps-wizard-prev';prev.textContent='‹ Vorige';
- const draft=document.createElement('button');draft.type='button';draft.className='ps-wizard-draft';draft.textContent='▣ Opslaan als concept';
- const next=document.createElement('button');next.type='button';next.className='ps-wizard-next';next.textContent='Volgende ›';
- const finish=document.createElement('button');finish.type='button';finish.className='ps-wizard-finish';finish.textContent='✓ Afronden';
- nav.append(prev,draft,next,finish);shell.prepend(progress);shell.append(nav);form.insertBefore(shell,form.firstChild);
- const teamField=form.querySelector('[name="team"]'),ageField=form.querySelector('#playerAgeCategory'),dateField=form.querySelector('[name="visitDate"]'),seasonField=form.querySelector('#playerSeasonDisplay');
- function syncCategory(){const team=teamField?.value||'',m=team.match(/^(?:MO|M)?O?(\d{1,2})/i);if(!m||!ageField)return;const age=Number(m[1]);ageField.value=age<=12?'Onderbouw O8 t/m O12':age<=15?'Middenbouw O13 t/m O15':'Bovenbouw O16 t/m O19';}
- function syncSeason(){if(!dateField?.value||!seasonField)return;const d=new Date(dateField.value+'T12:00:00'),y=d.getMonth()>=6?d.getFullYear():d.getFullYear()-1;seasonField.value=y+'–'+(y+1);}
- teamField?.addEventListener('change',syncCategory);dateField?.addEventListener('change',syncSeason);syncCategory();syncSeason();
- const storageKey='parkyscout-player-form-draft-v1';let current=0;
- function validatePanel(index){const p=panels[index];for(const el of p.querySelectorAll('input,select,textarea')){if(el.disabled||el.type==='hidden'||el.type==='button'||el.type==='submit')continue;if(el.required&&!el.checkValidity()){el.reportValidity();el.focus({preventScroll:false});return false;}}return true;}
- function show(index){current=Math.max(0,Math.min(4,index));panels.forEach((p,i)=>p.classList.toggle('is-active',i===current));stepButtons.forEach((b,i)=>{b.classList.toggle('is-active',i===current);b.classList.toggle('is-done',i<current);b.setAttribute('aria-current',i===current?'step':'false');});prev.hidden=current===0;next.hidden=current===4;finish.hidden=current!==4;draft.hidden=false;shell.scrollIntoView({behavior:'smooth',block:'start'});}
- prev.addEventListener('click',()=>show(current-1));
- next.addEventListener('click',()=>{if(validatePanel(current))show(current+1);});
- const originalSubmit=submit.textContent;submit.textContent='Beoordeling opslaan';
- function saveDraft(){const data={developmentPoints:[...form.querySelectorAll('#selectedDevelopmentPoints [data-point]')].map(el=>el.dataset.point)};[...form.elements].forEach(el=>{if(!el.name||el.type==='submit'||el.type==='button')return;if(el.type==='checkbox'){data[el.name]??=[];if(el.checked)data[el.name].push(el.value);}else if(el.type==='radio'){if(el.checked)data[el.name]=el.value;}else data[el.name]=el.value;});try{sessionStorage.setItem(storageKey,JSON.stringify(data));draft.textContent='✓ Concept bewaard';setTimeout(()=>draft.textContent='▣ Opslaan als concept',1800);}catch(e){alert('Concept kon niet op dit apparaat worden bewaard.');}}
- draft.addEventListener('click',saveDraft);
- try{const saved=JSON.parse(sessionStorage.getItem(storageKey)||'null');if(saved){Object.entries(saved).forEach(([name,value])=>{const els=[...form.querySelectorAll('[name="'+CSS.escape(name)+'"]')];els.forEach(el=>{if(el.type==='checkbox')el.checked=Array.isArray(value)&&value.includes(el.value);else if(el.type==='radio')el.checked=el.value===value;else if(!el.disabled)el.value=value;});});form.querySelector('[name="team"]')?.dispatchEvent(new Event('change',{bubbles:true}));form.querySelector('[name="position"]')?.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{(saved.developmentPoints||[]).forEach(v=>{const option=[...form.querySelectorAll('#positionDevelopmentChoices [data-point]')].find(el=>el.dataset.point===v);if(option)option.click();else{const custom=form.querySelector('#customDevelopmentPoint'),add=form.querySelector('#addDevelopmentPoint');if(custom&&add){custom.value=v;add.click();}}});},80);}}catch(e){console.warn('Concept kon niet worden teruggezet',e);}
- finish.addEventListener('click',()=>{for(let i=0;i<5;i++){if(!validatePanel(i)){show(i);return;}}const statusValue=form.querySelector('#talentStatusValue');if(statusValue&&!statusValue.value){show(4);form.querySelector('#openTalentStatus')?.click();return;}if(!form.reportValidity())return;submit.click();});
- form.addEventListener('submit',()=>{try{sessionStorage.removeItem(storageKey);}catch(e){}});
- show(0);
-})();
-</script>
