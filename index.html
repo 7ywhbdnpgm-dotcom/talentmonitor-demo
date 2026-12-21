@@ -4060,12 +4060,12 @@ function renderCompactPlayerInfo(p){
   <button type="button" class="tdm-tile" data-tdm-type="Stage hoger team"><span>↗</span><b>Stage hoger team</b><small>Spelers die een stap omhoog kunnen maken.</small><strong id="tdmCountInternal">0</strong></button>
   <button type="button" class="tdm-tile" data-tdm-type="BVO-traject"><span>♢</span><b>BVO-traject</b><small>Uitnodigingen, stages en resultaten.</small><strong id="tdmCountBvo">0</strong></button>
   <button type="button" class="tdm-tile" data-tdm-type="Meer uitdaging"><span>◎</span><b>Meer uitdaging</b><small>Extra ontwikkelmogelijkheden voor spelers.</small><strong id="tdmCountChallenge">0</strong></button>
-  <button type="button" class="tdm-tile" data-tdm-type="Eigen team"><span>⚽</span><b>Eigen team</b><small>Ontwikkeling binnen het eigen team.</small><strong id="tdmCountOwnTeam">0</strong></button>
+  <button type="button" class="tdm-tile" data-tdm-type="Eigen team"><span>⚽</span><b>Ontwikkeling in eigen team</b><small>Ontwikkeling binnen het eigen team.</small><strong id="tdmCountOwnTeam">0</strong></button>
   <button type="button" class="tdm-tile" data-tdm-type="NPP"><span>✦</span><b>NPP</b><small>Persoonlijk ontwikkelprogramma voor spelers.</small><strong id="tdmCountNpp">0</strong></button>
   <button type="button" class="tdm-tile" data-tdm-type="Young potential"><span>★</span><b>Young potential</b><small>Jonge spelers met extra ontwikkelpotentie.</small><strong id="tdmCountYoungPotential">0</strong></button>
   <button type="button" class="tdm-tile" data-tdm-type="Afgeronde trajecten"><span>▤</span><b>Afgeronde trajecten</b><small>Historie en eerdere ontwikkelstappen.</small><strong id="tdmCountClosed">0</strong></button>
  </div>
- <section class="tdm-total"><h3>Totaal overzicht trajecten <small id="tdmSeasonLabel">seizoen 2026-2027</small><span class="tdm-total-actions" hidden><button type="button" id="tdmOpenRunning" class="tdm-overview-button">Bekijk lopende stages</button></span></h3><div><article><b id="tdmTotalInternal">0</b><span>Stage hoger team</span></article><article><b id="tdmTotalBvo">0</b><span>BVO-traject</span></article><article><b id="tdmTotalChallenge">0</b><span>Meer uitdaging</span></article><article><b id="tdmTotalOwnTeam">0</b><span>Eigen team</span></article><article><b id="tdmTotalNpp">0</b><span>NPP</span></article><article><b id="tdmTotalYoungPotential">0</b><span>Young potential</span></article><article><b id="tdmTotalClosed">0</b><span>Afgerond</span></article><article class="tdm-eval-kpi"><b id="tdmTotalEvalPending">0</b><span>Evaluatie gevraagd</span></article><article class="tdm-eval-kpi"><b id="tdmTotalEvalReceived">0</b><span>Evaluatie ontvangen</span></article></div></section>
+ <section class="tdm-total"><h3>Totaal overzicht trajecten <small id="tdmSeasonLabel">seizoen 2026-2027</small><span class="tdm-total-actions" hidden><button type="button" id="tdmOpenRunning" class="tdm-overview-button">Bekijk lopende stages</button></span></h3><div><article><b id="tdmTotalInternal">0</b><span>Stage hoger team</span></article><article><b id="tdmTotalBvo">0</b><span>BVO-traject</span></article><article><b id="tdmTotalChallenge">0</b><span>Meer uitdaging</span></article><article><b id="tdmTotalOwnTeam">0</b><span>Ontwikkeling in eigen team</span></article><article><b id="tdmTotalNpp">0</b><span>NPP</span></article><article><b id="tdmTotalYoungPotential">0</b><span>Young potential</span></article><article><b id="tdmTotalClosed">0</b><span>Afgerond</span></article><article class="tdm-eval-kpi"><b id="tdmTotalEvalPending">0</b><span>Evaluatie gevraagd</span></article><article class="tdm-eval-kpi"><b id="tdmTotalEvalReceived">0</b><span>Evaluatie ontvangen</span></article></div></section>
  <div class="tdm-player-modal" id="tdmPlayerModal" hidden role="dialog" aria-modal="true" aria-labelledby="tdmPlayerModalTitle"><div class="tdm-player-modal-backdrop" data-player-modal-close></div><section class="tdm-player-modal-card"><header class="tdm-player-modal-head"><h3 id="tdmPlayerModalTitle">Selecteer speler</h3><button type="button" aria-label="Sluiten" data-player-modal-close>×</button></header><div class="tdm-player-modal-list" id="tdmPlayerModalList"></div><footer class="tdm-player-modal-legend"><div><i class="available"></i> Beschikbaar = geen actief traject</div><div><i class="assigned"></i> Toegewezen = al een actief traject</div></footer></section></div>
  <div class="tdm-error-modal" id="tdmSaveErrorModal" hidden role="dialog" aria-modal="true" aria-labelledby="tdmSaveErrorTitle"><div class="tdm-modal-backdrop" data-save-error-close></div><section class="tdm-error-card"><header class="tdm-error-head"><h3 id="tdmSaveErrorTitle">Traject niet opgeslagen</h3></header><div class="tdm-error-body"><p id="tdmSaveErrorText">Er is iets misgegaan bij het opslaan van het traject.</p><div class="tdm-error-note">Je bestaande spelergegevens, beoordelingen en eerdere stages blijven behouden.</div><button type="button" class="tdm-error-action" data-save-error-close>Begrepen</button></div></section></div>
  <div class="tdm-modal" id="tdmRunningModal" hidden role="dialog" aria-modal="true" aria-labelledby="tdmRunningTitle">
@@ -4142,7 +4142,7 @@ function renderCompactPlayerInfo(p){
  <div id="tcAdviceHeadControls" hidden style="display:grid;gap:10px;margin-top:14px">
   <label style="display:grid;gap:5px;font-weight:700;color:#334155">Speler<select id="tcAdvicePlayer" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"><option value="">Selecteer speler</option></select></label>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
-   <label style="display:grid;gap:5px;font-weight:700;color:#334155">Stagevorm<select id="tcAdviceType" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"><option>Stage hoger team</option><option>BVO-traject</option><option>Meer uitdaging</option><option value="Eigen team">Ontwikkeling eigen team</option><option>NPP</option><option>Young potential</option></select></label>
+   <label style="display:grid;gap:5px;font-weight:700;color:#334155">Stagevorm<select id="tcAdviceType" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"><option>Stage hoger team</option><option>BVO-traject</option><option>Meer uitdaging</option><option value="Eigen team">Ontwikkeling in eigen team</option><option>NPP</option><option>Young potential</option></select></label>
    <label style="display:grid;gap:5px;font-weight:700;color:#334155">Goedkeuring / beoordeling door<select id="tcAdviceRole" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"><option value="tc_breedte">TC Breedte Teams</option><option value="tc_selection">TC Selectie</option><option value="head_scout">Hoofdscout (zelf beoordelen)</option></select></label>
   </div>
   <div class="tc-advice-dates" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px">
@@ -11397,7 +11397,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  let trajectoryChoicesExpanded=false;
  function renderTrajectoryChoices(){
   const host=$('tdmTrajectoryChoices'),select=$('tdmFormType');if(!host||!select)return;
-  const selected=select.value||'Stage hoger team',label=value=>({'Stage hoger team':'Stage hoofdteam','BVO-traject':'BVO traject','Meer uitdaging':'Meer uitdaging eigen team','Eigen team':'Ontwikkeling eigen team'}[value]||value);
+  const selected=select.value||'Stage hoger team',label=value=>({'Stage hoger team':'Stage hoofdteam','BVO-traject':'BVO traject','Meer uitdaging':'Meer uitdaging eigen team','Eigen team':'Ontwikkeling in eigen team'}[value]||value);
   if(!trajectoryChoicesExpanded){
    host.innerHTML='<button type="button" class="tdm-trajectory-choice selected" data-toggle-trajectory aria-expanded="false"><span class="tdm-trajectory-choice-check" aria-hidden="true">✓</span><span>'+esc(label(selected))+'</span><span class="tdm-trajectory-choice-change">Wijzigen⌄</span></button>';
    return;
@@ -15036,7 +15036,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   if(!['Stage hoger team','BVO-traject'].includes(stage)){
    if(!p||!team){say('Selecteer eerst een speler met een huidig team.',true);return;}
    if(!desiredStartDate||desiredStartDate<new Date().toISOString().slice(0,10)||!['3','4','5','6'].includes($('tcAdviceDuration').value)){say('Vul een geldige gewenste startdatum (vandaag of later) en een stageduur van 3, 4, 5 of 6 weken in.',true);return;}
-   const button=$('tcAdviceCreate');button.disabled=true;say('Ontwikkeling eigen team wordt opgeslagen…');
+   const button=$('tcAdviceCreate');button.disabled=true;say('Ontwikkeling in eigen team wordt opgeslagen…');
    try{
     const auth=await db().auth.getUser();
     if(auth.error||!auth.data?.user?.id)throw new Error('Je sessie kon niet worden gecontroleerd. Log opnieuw in.');
@@ -15045,11 +15045,11 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
     if(saved.error)throw saved.error;
     if(!saved.data?.id)throw new Error('De database heeft geen bevestiging van de opslag teruggegeven.');
     panel.hidden=true;document.body.style.overflow='';
-    say('Ontwikkeling eigen team succesvol aangemaakt en toegewezen aan '+p.full_name+'.');
+    say('Ontwikkeling in eigen team succesvol aangemaakt en toegewezen aan '+p.full_name+'.');
     $('tcAdviceDesiredStartDate').value='';$('tcAdviceDuration').value='';
     window.dispatchEvent(new CustomEvent('parkyscout:stage-record-changed',{detail:{playerId:p.id,trajectoryId:saved.data.id}}));
     await loadRequests();
-   }catch(error){say('Ontwikkeling eigen team niet opgeslagen: '+(error?.message||String(error)),true);}
+   }catch(error){say('Ontwikkeling in eigen team niet opgeslagen: '+(error?.message||String(error)),true);}
    finally{button.disabled=false;}
    return;
   }
