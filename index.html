@@ -11533,7 +11533,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    status.innerHTML='<div class="tdm-evaluation-actions"><button type="button" class="tdm-secondary" data-eval-copy="'+esc(link)+'">Kopieer evaluatielink</button><button type="button" class="tdm-secondary" data-eval-share="'+esc(message)+'">Deel evaluatielink</button><a href="https://wa.me/?text='+encodeURIComponent(message)+'" target="_blank" rel="noopener" class="tdm-primary">Deel via WhatsApp</a></div><small>De persoonlijke link is 14 dagen geldig en kan één keer worden ingevuld. Kies zelf de trainer in WhatsApp.</small>';
    button.hidden=true;msg('Evaluatielink aangemaakt. Je kunt de link kopiëren, delen of direct via WhatsApp versturen.');
   }catch(error){console.error('Evaluatieverzoek maken mislukt:',error);status.textContent=error.message||'Evaluatieverzoek kon niet worden aangemaakt.';button.hidden=false;msg('De evaluatielink kon niet worden aangemaakt: '+(error.message||'controleer de verbinding.'),true);}
-  finally{button.disabled=false;if(statusHost?.dataset.linkReady==='true'){button.textContent='Evaluatie sluiten';}else{button.innerHTML='<span aria-hidden="true">↗</span> Deel evaluatieformulier via WhatsApp';}}
+  finally{button.disabled=false;if(statusHost?.dataset.linkReady==='true'){button.textContent=statusHost.dataset.panelOpen==='false'?'Evaluatie openen':'Evaluatie sluiten';}else{button.innerHTML='<span aria-hidden="true">↗</span> Deel evaluatieformulier via WhatsApp';}}
  }
  async function createStageEvaluationLink(trajectoryId,button){
   if(!isHeadScout())return;
@@ -11553,7 +11553,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const message='Beste trainer, wil je de stage-evaluatie van '+name+' invullen? Het gaat om '+type+' ('+destination+').\n\nOpen het persoonlijke evaluatieformulier via deze link; inloggen bij Parkyscout is niet nodig:\n'+link+'\n\nAlvast bedankt namens SV Parkhout.';
    const subject='Stage-evaluatie SV Parkhout – '+name;
    statusHost.innerHTML='<div style="margin-top:10px;padding:12px;border:1px solid #c8d8ee;border-radius:12px;background:#f4f8ff"><strong style="display:block;color:#12643a;margin-bottom:6px">✓ Persoonlijke evaluatielink aangemaakt</strong><p style="margin:0 0 10px;font-size:13px;color:#526987">De trainer kan dit formulier zonder Parkyscout-account invullen. De link is 14 dagen geldig en kan één keer worden verzonden.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" data-eval-copy-link="'+esc(link)+'" style="border:0;border-radius:9px;padding:10px 12px;background:#e4edf9;color:#123b70;font-weight:800">Kopieer link</button><a href="https://wa.me/?text='+encodeURIComponent(message)+'" target="_blank" rel="noopener" style="display:inline-block;border-radius:9px;padding:10px 12px;background:#087b48;color:#fff;text-decoration:none;font-weight:800">Verstuur via WhatsApp</a><a href="mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(message)+'" style="display:inline-block;border-radius:9px;padding:10px 12px;background:#123b70;color:#fff;text-decoration:none;font-weight:800">Verstuur via e-mail</a></div></div>';
-   button.textContent='Evaluatie sluiten';statusHost.dataset.linkReady='true';statusHost.hidden=false;
+   button.textContent='Evaluatie sluiten';statusHost.dataset.linkReady='true';statusHost.dataset.panelOpen='true';statusHost.hidden=false;statusHost.style.setProperty('display','block','important');
    const status=document.querySelector('.tdm-modal-item[data-id="'+trajectoryId+'"] .tdm-modal-status span');
    if(status)status.textContent='Evaluatie gevraagd';
   }catch(error){
@@ -11921,17 +11921,28 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const card=e.target.closest('[data-archive-id]');if(!card)return;
   const record=records.find(x=>String(x.id)===String(card.dataset.archiveId));if(!record)return;
   const dossier=e.target.closest('[data-archive-dossier]');if(dossier){
-   const pid=String(record.player_id),pname=playerName(record.player_id),pteam=teamName(record.current_team_id);
-   const row=[...document.querySelectorAll('#rows tr[data-name]')].find(item=>String(item.dataset.playerId||'')===pid);
-   if(row){document.querySelectorAll('#rows tr').forEach(item=>item.classList.remove('selected'));row.hidden=false;row.style.display='table-row';row.classList.add('selected');if(typeof showDetail==='function')showDetail(row);const panel=document.getElementById('developmentDossier');if(panel){panel.hidden=false;panel.style.display='block';panel.dataset.playerId=pid;panel.dataset.season=record.season||season();panel.scrollIntoView({behavior:'smooth',block:'start'});}else openPlayerDevelopment(pid,pname,pteam,record.season||season());}
-   else openPlayerDevelopment(pid,pname,pteam,record.season||season());
+   const pid=String(record.player_id||''),pname=playerName(record.player_id),pteam=teamName(record.current_team_id),pseason=record.season||season();
+   const row=[...document.querySelectorAll('#rows tr[data-name]')].find(item=>String(item.dataset.playerId||'')===pid&&['Speler','Keeper'].includes(item.dataset.type));
+   if(row){
+    document.querySelectorAll('#rows tr').forEach(item=>item.classList.remove('selected'));
+    row.hidden=false;row.style.removeProperty('display');row.classList.add('selected');
+    if(typeof window.showDetail==='function')window.showDetail(row);
+    const panel=document.getElementById('developmentDossier');
+    if(panel){panel.hidden=false;panel.style.removeProperty('display');panel.dataset.playerId=pid;panel.dataset.season=pseason;}
+    const host=document.querySelector('.player-detail-host');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{(panel&&!panel.hidden?panel:host||row).scrollIntoView({behavior:'smooth',block:'start'});}));
+   }else if(typeof window.openPlayerDevelopment==='function'){
+    window.openPlayerDevelopment(pid,pname,pteam,pseason);
+   }else{
+    alert('Het spelersdossier kan niet worden geopend: de spelersbeoordeling is niet geladen. Ververs het Stageoverzicht en probeer opnieuw.');
+   }
    return;
   }
   const qualityButton=e.target.closest('[data-edit-stage-quality]');if(qualityButton){await editStageDossierChoices(record,qualityButton.dataset.editStageQuality,qualityButton);return;}
   const editButton=e.target.closest('[data-archive-edit]');if(editButton){openEditModal(record.id);return;}
   const evalButton=e.target.closest('[data-send-stage-eval]');if(evalButton){
    const host=card.querySelector('[data-evaluation-status]');
-   if(host?.dataset.linkReady==='true'){const willOpen=host.hidden;host.hidden=!willOpen;evalButton.textContent=willOpen?'Evaluatie sluiten':'Evaluatie';return;}
+   if(host?.dataset.linkReady==='true'){const willOpen=host.dataset.panelOpen!=='true';host.dataset.panelOpen=String(willOpen);host.hidden=!willOpen;host.style.setProperty('display',willOpen?'block':'none','important');evalButton.textContent=willOpen?'Evaluatie sluiten':'Evaluatie openen';return;}
    await createStageEvaluationLink(record.id,evalButton);return;
   }
  });
