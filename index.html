@@ -14904,7 +14904,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   }
   panel.hidden=false;document.body.style.overflow='hidden';
  };
- async async function createRequest(){
+ async function createRequest(){
   const stage=$('tcAdviceType').value;
   if(!['Stage hoger team','BVO-traject'].includes(stage)){const p=players.find(x=>x.id===$('tcAdvicePlayer').value);if(!p){say('Selecteer eerst een speler uit de kandidatenlijst.',true);return;}const playerPicker=$('tdmPlayer');if(playerPicker){playerPicker.value=p.id;playerPicker.dispatchEvent(new Event('change',{bubbles:true}));}$('tdmFormType').value=stage;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));panel.hidden=true;document.body.style.overflow='';$('tdmEditorToggle')?.click();say('Voor dit traject is geen TC-goedkeuring vereist. Controleer de gegevens en leg het traject vast.');return;}
   const p=players.find(x=>x.id===$('tcAdvicePlayer').value),team=currentTeam(p),selectedRecipient=$('tcAdviceRecipient').value,target=selectedRecipient==='__head_scout__'?'':selectedRecipient,roleValue=selectedRecipient==='__head_scout__'?'head_scout':$('tcAdviceRole').value,targetTeam=$('tcAdviceTargetTeam').value,desiredStartDate=$('tcAdviceDesiredStartDate').value,durationWeeks=Number($('tcAdviceDuration').value);
