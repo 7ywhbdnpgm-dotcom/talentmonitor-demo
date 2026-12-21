@@ -9738,6 +9738,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     submissions.prepend(sub);
    });
    if(typeof applyAllFilters==='function')applyAllFilters();
+   loaded=true;retryCount=0;if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
    window.parkyscoutCentralPlayerAssessmentsLoaded=true;
    // Als de gebruiker het nieuwe overzicht al heeft geopend, bouw het pas nu op
    // met de volledige en geverifieerde centrale bron.
