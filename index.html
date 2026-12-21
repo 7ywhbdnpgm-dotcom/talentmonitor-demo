@@ -11472,7 +11472,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    host.innerHTML='<p style="grid-column:1/-1;color:#b42335;margin:0">Spelers konden niet worden geladen: '+esc(error.message||'Controleer de verbinding en toegangsrechten.')+'</p>';
   }
  }
- async function save(){ async function save(){
+ async function save(){
   if(!isHeadScout()){msg('Alleen de hoofdscout kan trajecten wijzigen.',true);return;}
   const player=$('tdmPlayer').value,type=$('tdmFormType').value,status=$('tdmFormStatus').value,startDate=$('tdmStartDate').value;
   if(!player){msg('Selecteer eerst een speler.',true);return;}
