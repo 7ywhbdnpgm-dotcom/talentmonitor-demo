@@ -11356,7 +11356,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   };
   host.innerHTML=(evaluationLoadError?'<div style="grid-column:1/-1;margin-bottom:10px;padding:12px;border:1px solid #e8c7c7;border-radius:10px;background:#fff3f3;color:#9f2634;font-size:13px;font-weight:700">'+esc(evaluationLoadError)+'</div>':'')+(sortedGroups.length?sortedGroups.map(([teamId,rows])=>{
    const teamLabel=teamId==='__unknown__'?'Team niet bekend':teamName(teamId),uniquePlayers=new Set(rows.map(r=>r.player_id)).size;
-   return '<details class="tdm-archive-team-group"><summary><span class="tdm-archive-team-name">'+esc(teamLabel)+'</span><span class="tdm-archive-team-count">'+uniquePlayers+' '+(uniquePlayers===1?'speler':'spelers')+' · '+rows.length+' '+(rows.length===1?'traject':'trajecten')+'</span><span class="tdm-archive-team-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-archive-team-rows">'+rows.slice().sort(playerSort).map(cardMarkup).join('')+'</div></details>';
+   return '<details class="tdm-archive-team-group" open><summary><span class="tdm-archive-team-name">'+esc(teamLabel)+'</span><span class="tdm-archive-team-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-archive-team-rows">'+rows.slice().sort(playerSort).map(cardMarkup).join('')+'</div></details>';
   }).join(''):'<div class="tdm-archive-empty">Geen stagegegevens gevonden voor deze selectie.</div>');
  }
  function renderArchiveEvaluation(record,host){
