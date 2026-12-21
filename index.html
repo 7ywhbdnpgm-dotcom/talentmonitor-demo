@@ -3757,7 +3757,7 @@ function renderCompactPlayerInfo(p){
  <div class="nt-new-dossier" id="newOverviewDossier" hidden>
   <header class="nt-dossier-header"><div class="nt-dossier-brand"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parky logo"><div><small>SV PARKHOUT · SPELERSDOSSIER</small><h2 id="ntDossierPlayerName">Spelersdossier</h2><p id="ntDossierPlayerMeta"></p></div></div><button type="button" id="ntDossierBack">← Terug</button></header>
   <main class="nt-dossier-content">
-   <div class="nt-dossier-copied-tile" id="ntDossierTrajectoryMount"></div><div class="nt-dossier-copied-tile nt-dossier-below-red" id="ntDossierBelowRedMount"></div><div class="nt-dossier-copied-tile" id="ntDossierAssessmentMount"></div>
+   <div class="nt-dossier-copied-tile" id="ntDossierTrajectoryMount"></div><div class="nt-dossier-copied-tile" id="ntDossierAssessmentMount"></div><div class="nt-dossier-copied-tile nt-dossier-below-red" id="ntDossierBelowRedMount"></div>
   </main>
  </div>
 </section>
@@ -7901,7 +7901,16 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     // Neem de bestaande Stagebeslissing Hoofdscout-tegel één-op-één over.
     // Alleen de tegel en de databankbediening worden gekopieerd; geen navigatieknop.
     const sourceStageTile=document.getElementById('stageDecisionControl');
-    if(sourceStageTile&&!copiedOverview.querySelector('#ntStageDecisionControl')){
+    const belowRedMount=document.getElementById('ntDossierBelowRedMount');
+    // De oorspronkelijke tegel blijft in het oude dossier verborgen; alleen de kopie
+    // wordt in Totaaloverzicht nieuw getoond. Forceer dit ook tegen bestaande CSS-regels.
+    if(sourceStageTile){
+     sourceStageTile.hidden=true;
+     sourceStageTile.style.setProperty('display','none','important');
+    }
+    // Controleer op de vaste doelcontainer (niet op copiedOverview): zo maakt
+    // iedere synchronisatie nooit opnieuw een tweede stagebeslissing aan.
+    if(sourceStageTile&&belowRedMount&&!belowRedMount.querySelector('#ntStageDecisionControl')){
      const stageTile=sourceStageTile.cloneNode(true);
      stageTile.id='ntStageDecisionControl';
      // De bron-tegel wordt in Totaaloverzicht nieuw bewust verborgen.
@@ -7916,8 +7925,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      if(stageYes)stageYes.id='ntStageDecisionYes';
      if(stageNo)stageNo.id='ntStageDecisionNo';
      if(stageStatus)stageStatus.id='ntStageDecisionStatus';
-     const belowRedMount=document.getElementById('ntDossierBelowRedMount');
-     if(belowRedMount)belowRedMount.appendChild(stageTile);
+     belowRedMount.appendChild(stageTile);
      const yes=stageTile.querySelector('#ntStageDecisionYes');
      const no=stageTile.querySelector('#ntStageDecisionNo');
      const status=stageTile.querySelector('#ntStageDecisionStatus');
