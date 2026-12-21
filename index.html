@@ -7859,6 +7859,18 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      // binnen de inklapbare 'Verdere informatie beoordeling' hebben geplaatst.
      const developmentAccordion=clone.querySelector('.ao-player-development-accordion');
      const scoutNotes=clone.querySelector('#aoScoutNotes');
+     // showDetail() verplaatst de bestaande kwaliteits- en ontwikkelvelden eerst
+     // naar #pcFurtherAssessmentInfo. Haal die echte velden terug naar de accordion
+     // voordat de oude omhullende tegel uit de kopie wordt verwijderd.
+     const accordionContent=developmentAccordion?.querySelector('.ao-accordion-content');
+     const previousFurtherInfo=clone.querySelector('#pcFurtherAssessmentInfo');
+     if(accordionContent&&previousFurtherInfo){
+      const existingInfo=previousFurtherInfo.querySelector('.ao-info');
+      const existingFiveTiles=previousFurtherInfo.querySelector('#pcOverviewFive');
+      if(existingInfo)accordionContent.appendChild(existingInfo);
+      if(existingFiveTiles)accordionContent.appendChild(existingFiveTiles);
+      previousFurtherInfo.remove();
+     }
      Array.from(clone.children).forEach(child=>{
       if(!child.matches('.ao-header,.ao-aggregate,.ao-scores,.ao-summary,.ao-player-development-accordion'))child.remove();
      });
@@ -15751,6 +15763,18 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion>summary{cursor:pointer!important;touch-action:manipulation!important;pointer-events:auto!important}
 #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion>summary>*{pointer-events:none!important}
 #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion[open] .ao-accordion-star{transform:rotate(180deg)!important}
+</style>
+
+<style id="new-overview-accordion-full-content-fix">
+/* Totaaloverzicht nieuw: alle bestaande aanvullende beoordelingsvelden binnen dezelfde accordion. */
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-accordion-content{display:block!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-info{display:grid!important;grid-template-columns:1fr!important;gap:9px!important;margin:10px 10px 0!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion #pcOverviewFive{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;width:auto!important;margin:10px 10px 0!important;padding:0!important;background:transparent!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion #pcOverviewFive>.pc-info{display:block!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0!important;padding:12px!important;box-sizing:border-box!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion #pcOverviewFive .pc-report-tile{grid-column:1/-1!important}
+@media(max-width:540px){
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion #pcOverviewFive{grid-template-columns:1fr!important}
+}
 </style>
 </body></html>
 
