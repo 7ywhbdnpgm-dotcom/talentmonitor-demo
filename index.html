@@ -7857,14 +7857,13 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     if(sourceId==='assessmentOverview'){
      // Neem scoutinformatie uit de originele beoordeling mee; de bron kan .ao-info al
      // binnen de inklapbare 'Verdere informatie beoordeling' hebben geplaatst.
-     const scoutInfo=clone.querySelector('.ao-info');
-     const bioRow=clone.querySelector('.ao-bio-row');
+     const developmentAccordion=clone.querySelector('.ao-player-development-accordion');
      const scoutNotes=clone.querySelector('#aoScoutNotes');
      Array.from(clone.children).forEach(child=>{
-      if(!child.matches('.ao-header,.ao-aggregate,.ao-scores,.ao-summary'))child.remove();
+      if(!child.matches('.ao-header,.ao-aggregate,.ao-scores,.ao-summary,.ao-player-development-accordion'))child.remove();
      });
-     if(scoutInfo)clone.appendChild(scoutInfo);
-     if(bioRow)clone.appendChild(bioRow);
+     // Behoud de volledige inklapbare wrapper; haal de inhoud niet los uit de details.
+     if(developmentAccordion&&!clone.contains(developmentAccordion))clone.appendChild(developmentAccordion);
      if(scoutNotes)clone.appendChild(scoutNotes);
      // Score hoofdscout altijd zichtbaar houden, ook als er nog geen score is.
      // De hoofdscout past deze aan via de blauwe gemiddelde-scoretegel.
@@ -7878,29 +7877,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     // cloneNode neemt geen eventlisteners mee. Koppel daarom de twee knoppen pas NA het kopiëren.
     const copiedOverview=document.getElementById('ntDossierAssessmentOverview');
     if(!copiedOverview)return;
-    // Bouw het statuspaneel zoals de referentie: Talentstatus, Volgen en biologische ontwikkeling.
-    const infoGrid=copiedOverview.querySelector('.ao-info');
-    if(infoGrid&&!copiedOverview.querySelector('.nt-status-panel')){
-     const cards=[...infoGrid.querySelectorAll('.ao-info-card')];
-     const talent=cards.find(c=>c.querySelector('h4')?.textContent?.includes('Talentstatus'));
-     const follow=cards.find(c=>c.querySelector('h4')?.textContent?.includes('Volgen'));
-     const bio=copiedOverview.querySelector('.ao-bio-row');
-     const panel=document.createElement('section');panel.className='nt-status-panel';
-     const makeStatus=(icon,label,value)=>{
-      const row=document.createElement('div');row.className='nt-status-row';
-      const left=document.createElement('div');left.className='nt-status-label';
-      const mark=document.createElement('span');mark.className='nt-status-icon';mark.textContent=icon;
-      const title=document.createElement('span');title.textContent=label;left.append(mark,title);
-      const right=document.createElement('strong');right.className='nt-status-value';right.textContent=value||'Niet ingevuld';
-      row.append(left,right);return row;
-     };
-     const talentValue=talent?.querySelector('p')?.textContent||'Nog niet ingevuld';
-     const followValue=follow?.querySelector('p')?.textContent||'Niet ingevuld';
-     const bioValue=bio?.querySelector('strong')?.textContent||'Niet ingevuld';
-     panel.append(makeStatus('★','TALENTSTATUS',talentValue),makeStatus('◎','VOLGEN',followValue),makeStatus('⚑','BIOLOGISCHE ONTWIKKELING',bioValue));
-     infoGrid.before(panel);
-     talent?.remove();follow?.remove();bio?.remove();
-    }
+    // De samenvatting staat nu in de summary van het inklapbare menu.
+    // Maak geen tweede los statuspaneel; alle vijf detailvelden blijven binnen de accordion.
     const formatChoiceCard=card=>{
      const paragraph=card?.querySelector('p');if(!paragraph)return;
      const raw=paragraph.textContent.trim();
@@ -15740,6 +15718,13 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
  #newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-status{max-width:38%;padding:5px 7px!important}
  #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-info{margin:9px 9px 0!important}
 }
+</style>
+
+<style id="new-overview-accordion-copy-fix">
+/* Totaaloverzicht nieuw: de accordion wordt als één geheel gekopieerd en getoond. */
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion{display:block!important}
+#newOverviewDossier #ntDossierAssessmentOverview .nt-status-panel{display:none!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-info{margin:10px 12px 0!important}
 </style>
 </body></html>
 
