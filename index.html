@@ -4164,6 +4164,12 @@ function renderCompactPlayerInfo(p){
   </div><div class="tdm-actions"><button type="button" class="tdm-secondary" id="tdmNew">Nieuw traject</button><button type="button" class="tdm-primary" id="tdmSave">Traject opslaan</button></div><p id="tdmMessage" role="status" aria-live="polite"></p>
   </div>
  </section>
+ <section id="tdmQuickStageOptions" aria-label="Kies stagevorm" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 12px">
+  <button type="button" class="tdm-quick-stage selected" data-tdm-stage-preset="Stage hoger team" aria-pressed="true"><strong>Stage hoofdteam</strong><small>Meelopen in een hoger team</small></button>
+  <button type="button" class="tdm-quick-stage" data-tdm-stage-preset="BVO-traject" aria-pressed="false"><strong>BVO traject</strong><small>Stage bij een BVO</small></button>
+  <button type="button" class="tdm-quick-stage" data-tdm-stage-preset="Meer uitdaging" aria-pressed="false"><strong>Meer uitdaging eigen team</strong><small>Extra uitdaging in eigen team</small></button>
+ </section>
+ <style id="tdm-quick-stage-options-style">#tdmQuickStageOptions .tdm-quick-stage{min-width:0;display:grid;gap:5px;align-content:center;text-align:left;padding:13px 14px;border:1px solid #d5e0ed;border-radius:12px;background:#fff;color:#123b70;box-shadow:0 3px 10px #0b2b5b0d;cursor:pointer}#tdmQuickStageOptions .tdm-quick-stage strong{font-size:13px;line-height:1.2}#tdmQuickStageOptions .tdm-quick-stage small{font-size:11px;line-height:1.3;color:#64748b}#tdmQuickStageOptions .tdm-quick-stage.selected{background:#eaf2ff;border:2px solid #1455a3;box-shadow:0 0 0 2px #1455a322}#tdmQuickStageOptions .tdm-quick-stage[data-tdm-stage-preset="BVO-traject"].selected{background:#fff0f1;border-color:#c5223b;box-shadow:0 0 0 2px #c5223b22}@media(max-width:600px){#tdmQuickStageOptions{grid-template-columns:1fr!important;gap:7px!important}#tdmQuickStageOptions .tdm-quick-stage{padding:10px 12px}}</style>
  <button type="button" id="tdmOpenPlayers" class="tdm-eligible-cta"><span class="tdm-eligible-icon">♙</span><span class="tdm-eligible-copy"><strong>Spelers in aanmerking</strong><small>Overzicht van alle spelers voor ontwikkeling en stage</small></span><span class="tdm-eligible-arrow">›</span></button>
  <section class="tdm-stage-archive" id="tdmStageArchive">
   <button type="button" class="tdm-stage-archive-toggle" id="tdmStageArchiveToggle" aria-expanded="false" aria-controls="tdmStageArchiveBody">
@@ -11288,7 +11294,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   return 'Status niet ingevuld';
  }
  async function markExpiredStages(rows){const terminal=/afgerond|definitief|doorgestroomd|terug naar eigen team|geannuleerd|afgesloten|evaluatie gevraagd|evaluatie ontvangen/i;const due=(rows||[]).filter(r=>isStageExpired(r)&&!terminal.test(String(r.status||''))&&r.status!==EXPIRED_STAGE_STATUS);for(const r of due){const result=await sb().from('talent_development_trajectories').update({status:EXPIRED_STAGE_STATUS,updated_at:new Date().toISOString()}).eq('id',r.id).is('closed_at',null);if(result.error)console.error('Stage verlopen, status bijwerken mislukt:',r.id,result.error);else r.status=EXPIRED_STAGE_STATUS;}return rows;}
- let players=[],teams=[],records=[],editing=null,activeType='',adminAllowNextOpen=false;const season=()=>$('tdmSeason')?.value||'2026-2027';const isHeadScout=()=>document.body.dataset.authRole==='head_scout';
+ let players=[],teams=[],records=[],editing=null,activeType='',adminAllowNextOpen=false,preferredStageType='Stage hoger team';const season=()=>$('tdmSeason')?.value||'2026-2027';const isHeadScout=()=>document.body.dataset.authRole==='head_scout';
  const teamName=id=>teams.find(t=>t.id===id)?.name||'—',playerName=id=>players.find(p=>p.id===id)?.full_name||'Onbekende speler';
  const ageOf=name=>{const n=parseInt(String(name||'').replace(/\D/g,''),10);return !n?'':n<=12?'Onderbouw':n<=15?'Middenbouw':'Bovenbouw';};
  function msg(s,bad=false){const host=$('tdmMessage');host.textContent=s;host.style.color=bad?'#b42335':'#176b3b';const oldBack=host.querySelector('[data-tdm-back]');if(oldBack)oldBack.remove();if(bad){const back=document.createElement('button');back.type='button';back.dataset.tdmBack='true';back.className='tdm-message-back';back.textContent='Terug naar overzicht';back.addEventListener('click',()=>{setEditorOpen(false);$('tdmListTitle').scrollIntoView({behavior:'smooth',block:'start'});});host.appendChild(back);}}
@@ -11551,7 +11557,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      card.addEventListener('click',()=>{
       if(!isHeadScout()){msg('Alleen de hoofdscout kan een stage aanmaken of verlengen.',true);return;}
       if(activeStage){openEditModal(activeStage.id);return;}
-      reset();$('tdmPlayer').value=player.id;$('tdmPlayer').dispatchEvent(new Event('change',{bubbles:true}));setEditorOpen(true);$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});msg('Nieuwe stage voor '+player.full_name+'. Kies de stagevorm, het stageteam en de periode.');
+      reset();$('tdmFormType').value=preferredStageType;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));$('tdmPlayer').value=player.id;$('tdmPlayer').dispatchEvent(new Event('change',{bubbles:true}));setEditorOpen(true);$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});msg('Nieuwe stage voor '+player.full_name+'. Kies de stagevorm, het stageteam en de periode.');
      });
      host.appendChild(card);
     });
@@ -11679,6 +11685,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function updateFilterSummary(){const ids=['tdmAge','tdmTeam','tdmTargetTeam','tdmType','tdmStatus','tdmSeason','tdmSearch'];const active=ids.filter(id=>{const el=$(id);return el&&String(el.value||'').trim()!==''&&!(id==='tdmSeason'&&el.value==='2026-2027');}).length;const summary=$('tdmFilterSummary');if(summary)summary.textContent=active?active+' actieve filters':'Geen filters actief';}
  function toggleFilters(){const panel=$('tdmFilters'),button=$('tdmFilterToggle');if(!panel||!button)return;const opening=panel.hidden;panel.hidden=!opening;button.setAttribute('aria-expanded',String(opening));$('tdmFilterSummary').textContent=opening?'Verberg filters':$('tdmFilterSummary').textContent;$('tdmFilterChevron').textContent=opening?'−':'＋';}
  function init(){if(!$('talentDevelopmentMonitorPage'))return;setEditorOpen(false);
+ const quickStageOptions=$('tdmQuickStageOptions');if(quickStageOptions)quickStageOptions.addEventListener('click',e=>{const button=e.target.closest('[data-tdm-stage-preset]');if(!button)return;preferredStageType=button.dataset.tdmStagePreset;quickStageOptions.querySelectorAll('[data-tdm-stage-preset]').forEach(item=>{const selected=item===button;item.classList.toggle('selected',selected);item.setAttribute('aria-pressed',String(selected));});});
  $('tdmStageArchiveToggle').addEventListener('click',()=>{const body=$('tdmStageArchiveBody'),button=$('tdmStageArchiveToggle'),open=body.hidden;body.hidden=!open;button.setAttribute('aria-expanded',String(open));$('tdmStageArchiveChevron').textContent=open?'⌃':'⌄';if(open)renderStageArchive();});
  ['tdmArchiveType','tdmArchiveStatus','tdmArchiveTeam'].forEach(id=>$(id).addEventListener('change',renderStageArchive));
  $('tdmArchiveSearch').addEventListener('input',renderStageArchive);
