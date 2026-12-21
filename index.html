@@ -167,8 +167,10 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 .entry-panel label{display:block;font-size:13px;font-weight:700;color:#19375e}.entry-panel input:not([type=checkbox]),.entry-panel select,.entry-panel textarea{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}
 .entry-panel h4{margin:20px 0 10px;color:#0b3470}.entry-panel h4 small{font-weight:400;color:#718096}
 .weapon-help{margin:0 0 10px;color:#52647c;font-size:13px}
-.weapon-position-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.weapon-open{border:1px solid #c9d8ea;background:#edf4fc;color:#123b70;border-radius:10px;padding:12px 8px;font-weight:800;cursor:pointer}
+.weapon-open{border:1px solid #c9d8ea;background:#edf4fc;color:#123b70;border-radius:10px;padding:12px 14px;font-weight:800;cursor:pointer;width:100%;text-align:center}
+.weapon-group-title{margin:16px 0 8px!important;padding-bottom:6px;border-bottom:1px solid #dce5f0;color:#123b70;font-size:14px}
+.weapon-dialog{width:min(560px,calc(100% - 24px));max-height:85vh;overflow-y:auto}
+.weapon-dialog .weapon-group-title:first-of-type{margin-top:8px!important}
 .weapon-selected-summary{margin-top:9px;padding:10px 12px;border-radius:9px;background:#f3f6fb;color:#33445c;font-size:13px}
 .weapon-dialog{width:min(440px,calc(100% - 28px));max-height:80vh;border:0;border-radius:16px;padding:18px;box-shadow:0 18px 55px #071d3c55}
 .weapon-dialog::backdrop{background:#071d3c88}
@@ -181,7 +183,7 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 .weapon-dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
 .weapon-count{font-size:12px;color:#64748b;font-weight:700}
 .weapon-done{border:0;border-radius:9px;background:#1455a3;color:#fff;padding:10px 18px;font-weight:800;cursor:pointer}
-@media(max-width:600px){.weapon-position-buttons{grid-template-columns:1fr}.weapon-open{padding:13px}}
+@media(max-width:600px){.weapon-open{padding:13px}.weapon-dialog{padding:14px;max-height:88vh}}
 .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.entry-panel .choice{display:flex;align-items:flex-start;gap:8px;padding:9px;background:#f2f6fb;border-radius:8px;font-weight:500;line-height:1.35}.entry-panel .choice input{margin:2px 0 0;accent-color:#124b83;flex:none}
 .wide-label{display:block;margin:14px 0}.save-entry{background:#1455a3!important;color:#fff!important;margin-top:12px;border:0;border-radius:10px;padding:12px 20px;font-weight:800;cursor:pointer}.entry-note{font-size:11px;color:#718096;margin:12px 0 0}
 #pcWeapons,#pcAdvice{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
@@ -2693,36 +2695,27 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview .ao
   <h4>Beoordeling per kwaliteit (1–4)</h4><div class="score-legend"><span class="score-key score-key-4">4 · Uitstekend</span><span class="score-key score-key-3">3 · Zeer goed</span><span class="score-key score-key-2">2 · Op niveau</span><span class="score-key score-key-1">1 · Onder niveau</span></div><div class="entry-grid scores-entry"><label>Tactisch<select name="tactisch" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label><label>Techniek<select name="techniek" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label><label>Snelheid<select name="snelheid" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label><label>Fysiek<select name="fysiek" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label><label>Mentaliteit<select name="mentaliteit" required><option value="">Kies score</option><option value="4">4 – Uitstekend</option><option value="3">3 – Zeer goed</option><option value="2">2 – Op niveau</option><option value="1">1 – Onder niveau</option></select></label></div>
   
   <h4>Wapens / onderscheidende voetbalkwaliteiten</h4>
-  <p class="weapon-help">Kies per speler maximaal <strong>3 onderscheidende wapens</strong>. Open de positie die past bij de speler.</p>
-  <div class="weapon-position-buttons">
-   <button type="button" class="weapon-open" data-weapon-dialog="defender">🛡️ Verdediger</button>
-   <button type="button" class="weapon-open" data-weapon-dialog="midfielder">⚙️ Middenvelder</button>
-   <button type="button" class="weapon-open" data-weapon-dialog="attacker">⚽ Aanvaller</button>
-  </div>
-  <div class="weapon-selected-summary" id="weaponSelectedSummary" aria-live="polite">Nog geen wapens geselecteerd (maximaal 3).</div>
-  <dialog class="weapon-dialog" id="weaponDialogDefender" aria-labelledby="weaponDefenderTitle">
-   <div class="weapon-dialog-head"><h3 id="weaponDefenderTitle">Wapens – verdediger</h3><button type="button" class="weapon-close" data-weapon-close>×</button></div>
-   <p>Kies de kwaliteiten die deze speler onderscheidend maken.</p>
+  <p class="weapon-help">Kies maximaal <strong>3 onderscheidende kwaliteiten</strong>. Je kunt kwaliteiten uit verschillende groepen combineren.</p>
+  <button type="button" class="weapon-open" data-open-weapons>⚽ Kies onderscheidende kwaliteiten</button>
+  <div class="weapon-selected-summary" id="weaponSelectedSummary" aria-live="polite">Nog geen kwaliteiten geselecteerd (maximaal 3).</div>
+  <dialog class="weapon-dialog" id="weaponDialog" aria-labelledby="weaponDialogTitle">
+   <div class="weapon-dialog-head"><h3 id="weaponDialogTitle">Onderscheidende voetbalkwaliteiten</h3><button type="button" class="weapon-close" data-weapon-close aria-label="Sluiten">×</button></div>
+   <p>Selecteer maximaal drie kwaliteiten. Je mag keuzes uit verschillende groepen combineren.</p>
+   <h4 class="weapon-group-title">🛡️ Verdedigers</h4>
    <label class="choice"><input type="checkbox" name="weapon" value="Sterk in verdedigende duels"><span>Sterk in verdedigende duels</span></label>
-   <label class="choice"><input type="checkbox" name="weapon" value="Positioneel sterk verdedigen"><span>Positioneel sterk verdedigen</span></label>
-   <label class="choice"><input type="checkbox" name="weapon" value="Sterk in opbouw en inspeelpasses"><span>Sterk in opbouw en inspeelpasses</span></label>
-   <div class="weapon-dialog-foot"><span class="weapon-count">0 van 3 geselecteerd</span><button type="button" class="weapon-done" data-weapon-close>Klaar</button></div>
-  </dialog>
-  <dialog class="weapon-dialog" id="weaponDialogMidfielder" aria-labelledby="weaponMidfielderTitle">
-   <div class="weapon-dialog-head"><h3 id="weaponMidfielderTitle">Wapens – middenvelder</h3><button type="button" class="weapon-close" data-weapon-close>×</button></div>
-   <p>Kies de kwaliteiten die deze speler onderscheidend maken.</p>
+   <label class="choice"><input type="checkbox" name="weapon" value="Positioneel sterk"><span>Positioneel sterk</span></label>
+   <label class="choice"><input type="checkbox" name="weapon" value="Sterk in de opbouw"><span>Sterk in de opbouw</span></label>
+   <label class="choice"><input type="checkbox" name="weapon" value="Rust aan de bal en maakt goede keuzes"><span>Rust aan de bal en maakt goede keuzes</span></label>
+   <h4 class="weapon-group-title">⚙️ Middenvelders</h4>
    <label class="choice"><input type="checkbox" name="weapon" value="Uitstekend spelinzicht"><span>Uitstekend spelinzicht</span></label>
-   <label class="choice"><input type="checkbox" name="weapon" value="Sterk in passing en spelverlegging"><span>Sterk in passing en spelverlegging</span></label>
-   <label class="choice"><input type="checkbox" name="weapon" value="Balvast onder druk"><span>Balvast onder druk</span></label>
-   <label class="choice"><input type="checkbox" name="weapon" value="Groot loopvermogen en sterke omschakeling"><span>Groot loopvermogen en sterke omschakeling</span></label>
-   <div class="weapon-dialog-foot"><span class="weapon-count">0 van 3 geselecteerd</span><button type="button" class="weapon-done" data-weapon-close>Klaar</button></div>
-  </dialog>
-  <dialog class="weapon-dialog" id="weaponDialogAttacker" aria-labelledby="weaponAttackerTitle">
-   <div class="weapon-dialog-head"><h3 id="weaponAttackerTitle">Wapens – aanvaller</h3><button type="button" class="weapon-close" data-weapon-close>×</button></div>
-   <p>Kies de kwaliteiten die deze speler onderscheidend maken.</p>
-   <label class="choice"><input type="checkbox" name="weapon" value="Explosief en sterk in de diepte"><span>Explosief en sterk in de diepte</span></label>
-   <label class="choice"><input type="checkbox" name="weapon" value="Sterk in individuele acties"><span>Sterk in individuele acties</span></label>
-   <label class="choice"><input type="checkbox" name="weapon" value="Doelgericht en sterk in afronding"><span>Doelgericht en sterk in afronding</span></label>
+   <label class="choice"><input type="checkbox" name="weapon" value="Hoge intensiteit"><span>Hoge intensiteit</span></label>
+   <label class="choice"><input type="checkbox" name="weapon" value="Sterk in de aanvallende en verdedigende omschakeling"><span>Sterk in de aanvallende en verdedigende omschakeling</span></label>
+   <label class="choice"><input type="checkbox" name="weapon" value="Passing en spelverlegging"><span>Passing en spelverlegging</span></label>
+   <h4 class="weapon-group-title">⚽ Aanvallers</h4>
+   <label class="choice"><input type="checkbox" name="weapon" value="Explosiviteit en diepgang"><span>Explosiviteit en diepgang</span></label>
+   <label class="choice"><input type="checkbox" name="weapon" value="Individuele actie en passeerbeweging"><span>Individuele actie en passeerbeweging</span></label>
+   <label class="choice"><input type="checkbox" name="weapon" value="Scorend vermogen en afronding"><span>Scorend vermogen en afronding</span></label>
+   <label class="choice"><input type="checkbox" name="weapon" value="Vrijlopen en positioneren"><span>Vrijlopen en positioneren</span></label>
    <div class="weapon-dialog-foot"><span class="weapon-count">0 van 3 geselecteerd</span><button type="button" class="weapon-done" data-weapon-close>Klaar</button></div>
   </dialog>
   
@@ -11043,28 +11036,25 @@ body[data-auth-role="selection_trainer"] #performanceSelectionMonitor[hidden]{di
 <script id="player-weapon-popups">
 (function(){
  const form=document.getElementById('newPlayerForm');if(!form)return;
- const dialogs=[...form.querySelectorAll('.weapon-dialog')];
+ const dialog=form.querySelector('#weaponDialog');
  const boxes=[...form.querySelectorAll('input[name="weapon"]')];
  const summary=form.querySelector('#weaponSelectedSummary');
  const selected=()=>boxes.filter(x=>x.checked);
  function refresh(){
   const chosen=selected(),count=chosen.length;
-  summary.textContent=count?chosen.map(x=>x.value).join(' • ')+' ('+count+'/3 gekozen)':'Nog geen wapens geselecteerd (maximaal 3).';
-  dialogs.forEach(d=>{const counter=d.querySelector('.weapon-count');if(counter)counter.textContent=count+' van 3 geselecteerd';});
+  summary.textContent=count?chosen.map(x=>x.value).join(' • ')+' ('+count+'/3 gekozen)':'Nog geen kwaliteiten geselecteerd (maximaal 3).';
+  const counter=dialog?.querySelector('.weapon-count');
+  if(counter)counter.textContent=count+' van 3 geselecteerd';
  }
- form.querySelectorAll('[data-weapon-dialog]').forEach(btn=>btn.addEventListener('click',()=>{
-  const key=btn.dataset.weaponDialog;
-  const dialog=form.querySelector('#weaponDialog'+key.charAt(0).toUpperCase()+key.slice(1));
+ form.querySelector('[data-open-weapons]')?.addEventListener('click',()=>{
   if(dialog&&!dialog.open)dialog.showModal();
- }));
+ });
  form.querySelectorAll('[data-weapon-close]').forEach(btn=>btn.addEventListener('click',()=>btn.closest('dialog')?.close()));
  boxes.forEach(box=>box.addEventListener('change',()=>{
-  if(selected().length>3){box.checked=false;alert('Je kunt maximaal drie onderscheidende wapens per speler selecteren.');}
+  if(selected().length>3){box.checked=false;alert('Je kunt maximaal drie onderscheidende kwaliteiten per speler selecteren.');}
   refresh();
  }));
- dialogs.forEach(dialog=>dialog.addEventListener('click',event=>{
-  if(event.target===dialog)dialog.close();
- }));
+ dialog?.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
  form.addEventListener('reset',()=>setTimeout(refresh,0));
  refresh();
 })();
