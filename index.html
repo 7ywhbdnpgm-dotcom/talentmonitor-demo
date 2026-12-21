@@ -1422,6 +1422,10 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 #assessmentOverview .ao-info-card{padding:12px 14px;border:1px solid #d8e2ef;border-radius:13px;background:#fff}
 #assessmentOverview .ao-info-card h4{margin:0 0 7px;color:#12345d;font-size:12px;text-transform:uppercase}
 #assessmentOverview .ao-info-card p{margin:0;color:#18365d;font-size:14px;font-weight:750;line-height:1.45;overflow-wrap:anywhere}
+#assessmentOverview .ao-bio-row,#ntDossierAssessmentOverview .ao-bio-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:10px 14px 0;padding:12px 16px;border:1px solid #d5e1f0;border-radius:14px;background:#f1f6fc;box-sizing:border-box;min-width:0}
+#assessmentOverview .ao-bio-row span,#ntDossierAssessmentOverview .ao-bio-row span{font-size:12px;font-weight:900;letter-spacing:.025em;color:#173b68}
+#assessmentOverview .ao-bio-row strong,#ntDossierAssessmentOverview .ao-bio-row strong{font-size:14px;font-weight:850;color:#173b68;text-align:right}
+
 #talentMonitorSelection{margin:0 14px 14px!important;padding:14px 16px!important;border:1px solid #cbd9eb!important;border-left:5px solid #c9233a!important;border-radius:14px!important;background:#f2f6fc!important;display:flex;flex-direction:column;gap:8px}
 #talentMonitorSelection label{margin:0!important;color:#12345d!important;font-size:14px!important;font-weight:900!important;text-transform:none!important}
 #talentMonitorSelection select{min-height:48px!important;border:2px solid #245b9b!important;border-radius:11px!important;font-size:15px!important;font-weight:800!important;color:#10294d!important}
@@ -5555,7 +5559,8 @@ function showDetail(row){
     comparisonRow('Score trainer',latestTrainerScore)+
     comparisonRow('Score hoofdscout',latestHeadScoutScore)+
     '<div class="ao-advice"><span>Advies hoofdscout</span><button type="button" class="ao-advice-trigger" id="openCentralHeadAdvice">'+safe(advice)+'</button></div></div></div>'+
-    '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div><div class="ao-info-card"><h4>✦ Ontwikkeladvies</h4><p>'+safe(d.developmentGoals&&d.developmentGoals!=='Geen ontwikkeldoelen geselecteerd'?d.developmentGoals:'Nog geen ontwikkeladvies ingevuld')+'</p></div><div class="ao-info-card"><h4>◎ Volgen</h4><p>'+safe(d.follow||'Niet ingevuld')+'</p></div><div class="ao-info-card"><h4>Biologische ontwikkeling</h4><p>'+safe(d.bio||'Niet ingevuld')+'</p></div></div>'+
+    '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div><div class="ao-info-card"><h4>✦ Ontwikkeladvies</h4><p>'+safe(d.developmentGoals&&d.developmentGoals!=='Geen ontwikkeldoelen geselecteerd'?d.developmentGoals:'Nog geen ontwikkeladvies ingevuld')+'</p></div><div class="ao-info-card"><h4>◎ Volgen</h4><p>'+safe(d.follow||'Niet ingevuld')+'</p></div></div>'+
+    '<div class="ao-bio-row"><span>♧ BIOLOGISCHE ONTWIKKELING</span><strong>'+safe(d.bio||'Niet ingevuld')+'</strong></div>'+
      '<div class="ao-scout-notes" id="aoScoutNotes"><span>▤ OPMERKINGEN / VERSLAG</span><strong>'+safe(d.notes||'Niet ingevuld')+'</strong><small>Klik op de tegel om het verslag te openen</small></div>';
    // Vergelijk beoordelingen is optioneel: standaard altijd dicht bij het openen van ieder spelersdossier.
    const comparisonToggle=overview.querySelector('#playerAssessmentComparison');
@@ -7777,11 +7782,13 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      // Neem scoutinformatie uit de originele beoordeling mee; de bron kan .ao-info al
      // binnen de inklapbare 'Verdere informatie beoordeling' hebben geplaatst.
      const scoutInfo=clone.querySelector('.ao-info');
+     const bioRow=clone.querySelector('.ao-bio-row');
      const scoutNotes=clone.querySelector('#aoScoutNotes');
      Array.from(clone.children).forEach(child=>{
       if(!child.matches('.ao-header,.ao-aggregate,.ao-scores,.ao-summary'))child.remove();
      });
      if(scoutInfo)clone.appendChild(scoutInfo);
+     if(bioRow)clone.appendChild(bioRow);
      if(scoutNotes)clone.appendChild(scoutNotes);
      // Score hoofdscout altijd zichtbaar houden, ook als er nog geen score is.
      // De hoofdscout past deze aan via de blauwe gemiddelde-scoretegel.
