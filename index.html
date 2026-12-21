@@ -3950,7 +3950,7 @@ function renderCompactPlayerInfo(p){
   const inviteButton=event.target.closest('[data-invite-player-id]');
   if(inviteButton){const playerId=inviteButton.dataset.invitePlayerId;closeModal();if(typeof window.openTcStageInvite==='function')window.openTcStageInvite(playerId);else alert('Uitnodigen is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');return;}
   const playerRow=event.target.closest('.home-development-player-row[data-player-id]');
-  if(playerRow){closeModal();if(typeof window.openPlayerDevelopment==='function')window.openPlayerDevelopment(playerRow.dataset.playerId,playerRow.dataset.playerName,playerRow.dataset.playerTeam,playerRow.dataset.playerSeason);else alert('Het spelersdossier kan nog niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');return;}
+  if(playerRow){closeModal();if(typeof window.openParkyscoutStageForPlayer==='function')window.openParkyscoutStageForPlayer(playerRow.dataset.playerId);else if(typeof window.openPlayerDevelopment==='function')window.openPlayerDevelopment(playerRow.dataset.playerId,playerRow.dataset.playerName,playerRow.dataset.playerTeam,playerRow.dataset.playerSeason);else alert('De stagefunctie kan nog niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');return;}
  });
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('homeDevelopmentPlayersModal')?.hidden){closeModal();return;}if((event.key==='Enter'||event.key===' ')&&!$('homeDevelopmentPlayersModal')?.hidden&&event.target.closest('.home-development-player-row[data-player-id]')){event.preventDefault();event.target.closest('.home-development-player-row[data-player-id]').click();}});
  window.addEventListener('parkyscout:stage-candidate-changed',event=>{
@@ -11589,6 +11589,13 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(result.error){const detail=result.error.message||'';let friendly='Controleer de ingevulde gegevens en probeer het opnieuw.';if(detail.includes('trajectory_type_check'))friendly='Deze trajectsoort wordt nog niet door de database herkend. De toegestane trajectsoorten zijn inmiddels bijgewerkt. Vernieuw Parkyscout en probeer het opnieuw.';else if(detail.toLowerCase().includes('duplicate'))friendly='Deze speler heeft deze toewijzing mogelijk al. Controleer het bestaande traject.';else if(detail.toLowerCase().includes('permission')||detail.toLowerCase().includes('policy'))friendly='Je hebt onvoldoende rechten om dit traject op te slaan. Alleen de hoofdscout kan trajecten wijzigen.';$('tdmSaveErrorText').textContent=friendly;$('tdmSaveErrorModal').hidden=false;document.body.style.overflow='hidden';return;}
   msg('Traject succesvol opgeslagen.');await load();reset();setEditorOpen(false);if(!$('tdmEditModal').hidden)closeEditModal();
  }
+ window.openParkyscoutStageForPlayer=function(playerId){
+  if(!isHeadScout()){msg('Alleen de hoofdscout kan een stage aanmaken of verlengen.',true);return false;}
+  const player=players.find(item=>String(item.id)===String(playerId));if(!player){msg('Deze speler staat niet meer in de actuele kandidatenlijst. Vernieuw het overzicht en probeer opnieuw.',true);return false;}
+  const activeStage=records.find(r=>String(r.player_id)===String(player.id)&&r.season===season()&&isStageRecord(r)&&!r.closed_at);
+  if(activeStage){openEditModal(activeStage.id);return true;}
+  reset();$('tdmFormType').value=preferredStageType;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));$('tdmPlayer').value=player.id;$('tdmPlayer').dispatchEvent(new Event('change',{bubbles:true}));setEditorOpen(true);$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});msg('Nieuwe stage voor '+player.full_name+'. Controleer de stagevorm, het stageteam en de periode.');return true;
+ };
  function openRunningModal(mode='active'){
   const modal=$('tdmRunningModal'),host=$('tdmRunningContent');
   const list=mode==='filtered'?filtered():records.filter(r=>r.season===season()&&!r.closed_at);
