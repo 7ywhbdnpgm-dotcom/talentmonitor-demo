@@ -5633,7 +5633,7 @@ function showDetail(row){
     comparisonRow('Score trainer',latestTrainerScore)+
     comparisonRow('Score hoofdscout',latestHeadScoutScore)+
     '<div class="ao-advice"><span>Advies hoofdscout</span><button type="button" class="ao-advice-trigger" id="openCentralHeadAdvice">'+safe(advice)+'</button></div></div></div>'+
-    '<details class="ao-player-development-accordion"><summary><span class="ao-accordion-star" aria-hidden="true">★</span><span class="ao-accordion-heading">TALENTSTATUS &amp; ONTWIKKELING</span><span class="ao-accordion-status">'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:(d.talentStatus||'Status nog niet ingevuld'))+'</span><span class="ao-accordion-chevron" aria-hidden="true">⌄</span></summary><div class="ao-accordion-content">'+
+    '<details class="ao-player-development-accordion"><summary><span class="ao-accordion-star" aria-hidden="true">↓</span><span class="ao-accordion-heading">TALENTSTATUS &amp; ONTWIKKELADVIES SCOUT</span><span class="ao-accordion-status">'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:(d.talentStatus||'Status nog niet ingevuld'))+'</span><span class="ao-accordion-chevron" aria-hidden="true">⌄</span></summary><div class="ao-accordion-content">'+
     '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:(d.talentStatus||'Nog niet ingevuld'))+'</p></div><div class="ao-info-card"><h4>◎ Volgen</h4><p>'+safe(d.follow||'Niet ingevuld')+'</p></div><div class="ao-info-card"><h4>♧ Biologische ontwikkeling</h4><p>'+safe(d.bio||'Niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div><div class="ao-info-card"><h4>✦ Ontwikkeladvies</h4><p>'+safe(d.developmentGoals&&d.developmentGoals!=='Geen ontwikkeldoelen geselecteerd'?d.developmentGoals:'Nog geen ontwikkeladvies ingevuld')+'</p></div></div></div></details>'+
     
      '<div class="ao-scout-notes" id="aoScoutNotes"><span>▤ OPMERKINGEN / VERSLAG</span><strong>'+safe(d.notes||'Niet ingevuld')+'</strong><small>Klik op de tegel om het verslag te openen</small></div>';
@@ -7879,6 +7879,26 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     if(!copiedOverview)return;
     // De samenvatting staat nu in de summary van het inklapbare menu.
     // Maak geen tweede los statuspaneel; alle vijf detailvelden blijven binnen de accordion.
+    // iOS Safari: expliciete toggle voorkomt dat een gekopieerde <details>-summary niet reageert.
+    copiedOverview.querySelectorAll('.ao-player-development-accordion').forEach(details=>{
+     const summary=details.querySelector(':scope > summary');
+     if(summary&&!summary.dataset.ntToggleBound){
+      summary.dataset.ntToggleBound='true';
+      summary.setAttribute('role','button');
+      summary.setAttribute('tabindex','0');
+      summary.setAttribute('aria-expanded',String(details.open));
+      const toggle=event=>{
+       if(event){event.preventDefault();event.stopPropagation();}
+       details.open=!details.open;
+       summary.setAttribute('aria-expanded',String(details.open));
+      };
+      summary.addEventListener('click',toggle);
+      summary.addEventListener('keydown',event=>{
+       if(event.key==='Enter'||event.key===' '){toggle(event);}
+      });
+      details.addEventListener('toggle',()=>summary.setAttribute('aria-expanded',String(details.open)));
+     }
+    });
     const formatChoiceCard=card=>{
      const paragraph=card?.querySelector('p');if(!paragraph)return;
      const raw=paragraph.textContent.trim();
@@ -15692,7 +15712,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
  background:linear-gradient(110deg,#f5f8fc,#eaf1f9)!important;color:#082653!important;
 }
 #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion>summary::-webkit-details-marker{display:none!important}
-#newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-star{flex:0 0 auto;color:#e5ae22;font-size:23px!important;line-height:1}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-star{flex:0 0 auto;color:#168b45;font-size:30px!important;font-weight:950!important;line-height:1;transition:transform .18s ease!important}
 #newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-heading{min-width:0;flex:1;font-size:clamp(12px,2.7vw,16px)!important;font-weight:950!important;line-height:1.2!important}
 #newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-status{
  flex:0 1 auto;max-width:45%;padding:6px 9px!important;border-radius:20px!important;
@@ -15703,7 +15723,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
  flex:0 0 auto;color:#174b82;font-size:24px!important;font-weight:900!important;
  transition:transform .18s ease!important;line-height:1!important;
 }
-#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion[open] .ao-accordion-chevron{transform:rotate(180deg)!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion[open] .ao-accordion-chevron{transform:rotate(180deg)!important} #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion[open] .ao-accordion-star{transform:rotate(180deg)!important}
 #newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-content{padding:0 0 12px!important}
 #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-info{
  display:grid!important;grid-template-columns:1fr!important;gap:8px!important;margin:10px 12px 0!important;
@@ -15725,6 +15745,12 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion{display:block!important}
 #newOverviewDossier #ntDossierAssessmentOverview .nt-status-panel{display:none!important}
 #newOverviewDossier #ntDossierAssessmentOverview .ao-info{margin:10px 12px 0!important}
+</style>
+
+<style id="new-overview-accordion-ios-toggle">
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion>summary{cursor:pointer!important;touch-action:manipulation!important;pointer-events:auto!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion>summary>*{pointer-events:none!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion[open] .ao-accordion-star{transform:rotate(180deg)!important}
 </style>
 </body></html>
 
