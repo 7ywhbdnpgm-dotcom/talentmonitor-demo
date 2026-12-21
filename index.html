@@ -11482,7 +11482,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     host.innerHTML='<div style="grid-column:1/-1;padding:20px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">Er zijn nog geen spelers op Ja gezet in het nieuwe spelersdossier.</div>';
     return;
    }
-   const assessmentResult=await sb().from('assessments').select('id,player_id,scores,head_scout_advice,created_at,visit_date,season,scout_id,team_name').in('id',assessmentIds).is('archived_at',null).order('created_at',{ascending:false});
+   const assessmentResult=await sb().from('assessments').select('id,player_id,scores,head_scout_advice,created_at,visit_date,season,scout_id,team_name,position').in('id',assessmentIds).is('archived_at',null).order('created_at',{ascending:false});
    if(assessmentResult.error)throw assessmentResult.error;
    const latestAssessmentByPlayer=new Map();
    (assessmentResult.data||[]).forEach(item=>{const key=String(item.player_id||'');if(key&&!latestAssessmentByPlayer.has(key))latestAssessmentByPlayer.set(key,item);});
@@ -11537,7 +11537,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      card.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;padding:9px 11px;text-align:left;border:1px solid #d7e2f0;border-left:4px solid '+tone.border+';border-bottom:2px solid #c9233b;border-radius:10px;background:linear-gradient(145deg,#fff,#f7f9fc);color:#123b70;box-shadow:0 2px 6px rgba(18,59,112,.045);cursor:pointer;font:inherit;min-height:66px';
      const identity=document.createElement('span');identity.style.cssText='display:flex;flex-direction:column;gap:2px;min-width:0;flex:1';
      const name=document.createElement('strong');name.textContent=player.full_name||'Onbekende speler';name.style.cssText='font-size:14px;font-weight:850;line-height:1.2;overflow-wrap:anywhere';
-     const meta=document.createElement('small');meta.textContent=[nameByTeam.get(teamId)||'Team onbekend',player.position||'Positie onbekend'].join(' · ');meta.style.cssText='font-size:11px;color:#64748b;line-height:1.25';
+     const meta=document.createElement('small');meta.textContent=[nameByTeam.get(teamId)||'Team onbekend',player.position||assessment.position||'Positie onbekend'].join(' · ');meta.style.cssText='font-size:11px;color:#64748b;line-height:1.25';
      const advice=document.createElement('small');advice.textContent=adviceLabel;advice.style.cssText='font-size:11px;line-height:1.2;color:'+tone.text+';font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%';
      identity.append(name,meta,advice);
      const right=document.createElement('span');right.style.cssText='display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto';
