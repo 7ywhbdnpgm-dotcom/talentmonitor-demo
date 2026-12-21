@@ -15061,6 +15061,11 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   }
   panel.hidden=false;document.body.style.overflow='hidden';
  };
+ async function findOpenPlayerStage(playerId,seasonValue){
+  const result=await db().from('talent_development_trajectories').select('id,trajectory_type,status,start_date').eq('player_id',playerId).eq('season',seasonValue).is('closed_at',null).in('trajectory_type',['Stage hoger team','BVO-traject','Eigen team']).limit(1);
+  if(result.error)throw result.error;
+  return result.data?.[0]||null;
+ }
  async function createRequest(){
   const stage=$('tcAdviceType').value;
   const p=players.find(x=>String(x.id)===String($('tcAdvicePlayer').value));
@@ -15070,6 +15075,10 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   if(!['Stage hoger team','BVO-traject'].includes(stage)){
    if(!p||!team){say('Selecteer eerst een speler met een huidig team.',true);return;}
    if(!desiredStartDate||desiredStartDate<new Date().toISOString().slice(0,10)||!['3','4','5','6'].includes($('tcAdviceDuration').value)){say('Vul een geldige gewenste startdatum (vandaag of later) en een stageduur van 3, 4, 5 of 6 weken in.',true);return;}
+  try{
+   const existingStage=await findOpenPlayerStage(p.id,p.season||'2026-2027');
+   if(existingStage){say(p.full_name+' heeft al een open stage ('+existingStage.trajectory_type+'). Een nieuwe stage kan pas na afronding; verleng dan de bestaande stage.',true);return;}
+  }catch(error){say('Bestaande stage kon niet worden gecontroleerd. Er is niets aangemaakt: '+(error?.message||String(error)),true);return;}
    const button=$('tcAdviceCreate');button.disabled=true;say('Ontwikkeling in eigen team wordt opgeslagen…');
    try{
     const auth=await db().auth.getUser();
