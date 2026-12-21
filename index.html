@@ -8010,7 +8010,31 @@ window.renderParkyscoutNewOverview=function(){
    // Team- en stafbeoordelingen openen hun eigen bestaande detailweergave.
    // Alleen speler- en keeperbeoordelingen gebruiken de gekopieerde spelersdossier-tegels.
    if(['Team','Staf'].includes(d.type)){
+    // Render team- en stafverslagen binnen de zichtbare omgeving van Totaaloverzicht nieuw.
     if(typeof showDetail==='function')showDetail(selectedOriginal);
+    const dossier=document.getElementById('newOverviewDossier');
+    const footer=document.getElementById('newOverviewSelectFooter');
+    const floatingBack=document.getElementById('newOverviewFloatingBack');
+    const title=document.getElementById('ntDossierPlayerName');
+    const meta=document.getElementById('ntDossierPlayerMeta');
+    const mount=document.getElementById('ntDossierAssessmentMount');
+    const sourcePanel=document.getElementById(d.type==='Team'?'teamDetailPanel':'staffDetailPanel');
+    if(dossier&&mount){
+     if(title)title.textContent=d.name||(d.type==='Team'?'Teamverslag':'Stafbeoordeling');
+     if(meta)meta.textContent=(d.type==='Team'?'TEAMVERSLAG':'STAFBEOORDELING')+' · '+(d.team||'')+(d.visitDate?' · '+d.visitDate:'');
+     if(sourcePanel){
+      const clone=sourcePanel.cloneNode(true);clone.hidden=false;clone.style.removeProperty('display');
+      clone.querySelectorAll('[id]').forEach((el,index)=>{el.id='nt-'+d.type.toLowerCase()+'-'+index+'-'+el.id;});
+      mount.replaceChildren(clone);
+     }else{
+      const esc=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const fields=[['Naam',d.name],['Team',d.team],['Datum',d.visitDate],['Scout',d.scout],['Beoordeling',d.status],['Houding en gedrag',d.attitude],['Omgang met spelers',d.positiveCoaching||d.playerInteraction],['Opvolging door TC',d.tcFollowUp],['Opmerkingen',d.notes]].filter(x=>String(x[1]||'').trim());
+      mount.innerHTML='<section class="staff-detail-panel"><h3>'+(d.type==='Team'?'Teamverslag':'Stafbeoordeling')+'</h3>'+fields.map(x=>'<div class="staff-detail-item"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('')+'</section>';
+     }
+     dossier.hidden=false;dossier.style.display='block';
+     if(footer)footer.hidden=true;if(floatingBack)floatingBack.hidden=true;
+     dossier.scrollIntoView({behavior:'smooth',block:'start'});
+    }
     return;
    }
    // Hergebruik de bestaande melding voor spelers met meerdere beoordelingen.
