@@ -15037,7 +15037,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
    try{
     const auth=await db().auth.getUser();
     if(auth.error||!auth.data?.user?.id)throw new Error('Je sessie kon niet worden gecontroleerd. Log opnieuw in.');
-    const payload={player_id:p.id,season:p.season||'2026-2027',trajectory_type:stage,status:'Stage gepland',current_team_id:team,target_team_id:team,bvo_name:null,start_date:desiredStartDate,duration_weeks:durationWeeks,created_by:auth.data.user.id,updated_by:auth.data.user.id,updated_at:new Date().toISOString(),closed_at:null};
+    const payload={player_id:p.id,season:p.season||'2026-2027',trajectory_type:stage,status:'Stage gepland',current_team_id:team,target_team_id:null,bvo_name:null,start_date:desiredStartDate,duration_weeks:durationWeeks,created_by:auth.data.user.id,updated_by:auth.data.user.id,updated_at:new Date().toISOString(),closed_at:null};
     const saved=await db().from('talent_development_trajectories').insert(payload).select('id').single();
     if(saved.error)throw saved.error;
     if(!saved.data?.id)throw new Error('De database heeft geen bevestiging van de opslag teruggegeven.');
