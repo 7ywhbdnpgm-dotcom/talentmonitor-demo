@@ -11608,6 +11608,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      records.forEach(record=>{record._evaluationRequest=byTrajectory.get(String(record.id))||null;});
     }catch(error){evaluationLoadError='Stage-evaluaties konden niet worden opgehaald. Vernieuw het overzicht of controleer de verbinding.';console.error('Stage-evaluaties laden mislukt:',error);}
    }
+   // Stage-KPI's en het volledige stageoverzicht worden altijd bijgewerkt, ook wanneer er geen spelers op Ja staan in de aparte talentselectie.
+   render();renderStageArchive();
    if(!assessmentIds.length){
     players=[];
     count.textContent='0 spelers';
