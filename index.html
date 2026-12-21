@@ -7861,24 +7861,6 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     // cloneNode neemt geen eventlisteners mee. Koppel daarom de twee knoppen pas NA het kopiëren.
     const copiedOverview=document.getElementById('ntDossierAssessmentOverview');
     if(!copiedOverview)return;
-    // Koppel de bewerkbare kaarten direct na het kopiëren. Dit gebeurt vóór de
-    // database-aanvraag, zodat de pop-up ook opent als laden van scores traag is.
-    const dossierBio=copiedOverview.querySelector('.ao-bio-row');
-    const infoGrid=copiedOverview.querySelector('.ao-info');
-    if(dossierBio&&infoGrid&&dossierBio.nextElementSibling!==infoGrid)infoGrid.before(dossierBio);
-    const formatChoiceCard=card=>{
-     const paragraph=card?.querySelector('p');if(!paragraph)return;
-     const raw=paragraph.textContent.trim();
-     const values=raw.split(/\\s*[·•]\\s*/).map(value=>value.trim()).filter(value=>value&&value!=='Nog geen wapens ingevuld'&&value!=='Nog geen ontwikkeladvies ingevuld');
-     if(!values.length){paragraph.classList.remove('ao-choice-list');return;}
-     paragraph.classList.add('ao-choice-list');
-     paragraph.replaceChildren(...values.map(value=>{const line=document.createElement('span');line.textContent=value;return line;}));
-    };
-    copiedOverview.querySelectorAll('.ao-info-card').forEach(card=>{
-     const heading=card.querySelector('h4')?.textContent||'';
-     if(heading.includes('Wapens')||heading.includes('Ontwikkeladvies'))formatChoiceCard(card);
-    });
-
     // Bouw het statuspaneel zoals de referentie: Talentstatus, Volgen en biologische ontwikkeling.
     const infoGrid=copiedOverview.querySelector('.ao-info');
     if(infoGrid&&!copiedOverview.querySelector('.nt-status-panel')){
