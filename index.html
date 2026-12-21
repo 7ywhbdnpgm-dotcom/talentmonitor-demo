@@ -4999,7 +4999,7 @@ function renderHeadAdviceChoices(values){
  save.addEventListener('click',async()=>{
   const selected=Array.from(options.querySelectorAll('input:checked')).map(input=>input.value);
   save.disabled=true;save.textContent='Opslaan…';
-  const selectedRow=dossierHeadScoutEdit?document.querySelector('#rows tr.selected'):null;
+  const selectedRow=dossierHeadScoutEdit?(document.querySelector('#rows tr.selected')||window.__ntActiveAssessmentRow||null):null;
   const ok=await updateHeadScoutAdvice(selected,selectedRow);
   save.disabled=false;save.textContent='Advies opslaan';
   if(!ok)return;
@@ -5010,7 +5010,7 @@ function renderHeadAdviceChoices(values){
 
 async function updateHeadScoutAdvice(values,rowOverride=null){
  if(!rowOverride&&!['reviews','development','newoverview'].includes(document.body.dataset.activePage))return false;
- const row=rowOverride||document.querySelector('#rows tr.selected');if(!row)return false;
+ const row=rowOverride||document.querySelector('#rows tr.selected')||window.__ntActiveAssessmentRow||null;if(!row)return false;
  const clean=[...new Set((Array.isArray(values)?values:[values]).filter(Boolean))];
  // Bewaar het hoofdscoutadvies én werk de centrale talentstatus bij als de hoofdscout die wijzigt.
  const normalized=clean.map(v=>String(v).toLowerCase());
@@ -7755,7 +7755,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    row.addEventListener('click',()=>{
     if(row.hidden)return;
     table.querySelectorAll('tbody tr.nt-selected').forEach(item=>item.classList.remove('nt-selected'));
-    row.classList.add('nt-selected');selectedOriginal=sourceRows[index]||null;
+    row.classList.add('nt-selected');selectedOriginal=sourceRows[index]||null;window.__ntActiveAssessmentRow=selectedOriginal;
     const d=selectedOriginal?.dataset||row.dataset;
     label.textContent=(d.name||'Beoordeling')+' · '+(d.team||'')+' · '+(d.type||'Speler');
     button.disabled=!selectedOriginal;
@@ -7802,6 +7802,36 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     // cloneNode neemt geen eventlisteners mee. Koppel daarom de twee knoppen pas NA het kopiëren.
     const copiedOverview=document.getElementById('ntDossierAssessmentOverview');
     if(!copiedOverview)return;
+    // Koppel de bewerkbare kaarten direct na het kopiëren. Dit gebeurt vóór de
+    // database-aanvraag, zodat de pop-up ook opent als laden van scores traag is.
+    const canEditPlayerQualities=document.body.dataset.authRole==='head_scout'&&document.body.dataset.authenticated==='true';
+    if(canEditPlayerQualities&&!copiedOverview.dataset.qualityClickBound){
+     copiedOverview.dataset.qualityClickBound='true';
+     copiedOverview.addEventListener('click',event=>{
+      const card=event.target?.closest?.('.ao-info-card');
+      if(!card||!copiedOverview.contains(card))return;
+      const heading=card.querySelector('h4')?.textContent||'';
+      const kind=heading.includes('Wapens')?'weapons':heading.includes('Ontwikkeladvies')?'development':null;
+      if(!kind)return;
+      event.preventDefault();event.stopPropagation();
+      openQualityChoiceEditor(kind);
+     });
+     copiedOverview.querySelectorAll('.ao-info-card').forEach(card=>{
+      const heading=card.querySelector('h4')?.textContent||'';
+      if(heading.includes('Wapens')||heading.includes('Ontwikkeladvies')){
+       card.style.cursor='pointer';card.title='Tik om keuzes aan te passen';
+       card.setAttribute('role','button');card.setAttribute('tabindex','0');
+      }
+     });
+     copiedOverview.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'&&event.key!==' ')return;
+      const card=event.target?.closest?.('.ao-info-card');
+      const heading=card?.querySelector('h4')?.textContent||'';
+      const kind=heading.includes('Wapens')?'weapons':heading.includes('Ontwikkeladvies')?'development':null;
+      if(!kind)return;
+      event.preventDefault();event.stopPropagation();openQualityChoiceEditor(kind);
+     });
+    }
     // Haal ontwikkeldoelen opnieuw op uit de opgeslagen beoordeling. De nieuwe
     // dossierweergave wordt gekopieerd uit een kaart die niet altijd alle JSON-scores
     // in de rijdata heeft; daarom is de database de leidende bron.
@@ -7828,7 +7858,6 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      }
     })();
     // Wapens en ontwikkeladvies zijn alleen door de hoofdscout te bewerken.
-    const canEditPlayerQualities=document.body.dataset.authRole==='head_scout'&&document.body.dataset.authenticated==='true';
     const openQualityChoiceEditor=async(kind)=>{
      if(!canEditPlayerQualities)return;
      const assessmentId=String(selectedOriginal?.dataset?.databaseId||selectedOriginal?.dataset?.id||'');
@@ -7928,12 +7957,6 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
       selected=[...source];draw();
      }catch(error){console.error('Keuzes ophalen mislukt:',error);status.textContent='Keuzes konden niet worden opgehaald: '+(error.message||'controleer de verbinding');}
     };
-    ['Wapens','Ontwikkeladvies'].forEach(label=>{
-     const card=[...copiedOverview.querySelectorAll('.ao-info-card')].find(item=>item.querySelector('h4')?.textContent?.includes(label));
-     if(!card)return;
-     card.style.cursor=canEditPlayerQualities?'pointer':'default';
-     if(canEditPlayerQualities){card.title='Klik om '+label.toLocaleLowerCase('nl-NL')+' aan te passen';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.addEventListener('click',()=>openQualityChoiceEditor(label==='Wapens'?'weapons':'development'));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openQualityChoiceEditor(label==='Wapens'?'weapons':'development');}});}
-    });
     // De notitiekaart is voor de dossierweergave; alleen scorebewerking is hoofdscout-only.
     if(document.body.dataset.authRole==='head_scout'){
     const copiedTotal=copiedOverview.querySelector('.ao-total');
@@ -8035,6 +8058,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     if(copiedAdvice){
      copiedAdvice.addEventListener('click',()=>{
       // Open exact dezelfde bestaande advieseditor als in de beoordelingstegel.
+      window.__ntActiveAssessmentRow=selectedOriginal;
       const sourceEditor=document.querySelector('#pcHeadAdviceChoices .head-advice-edit');
       if(sourceEditor&&!sourceEditor.disabled)sourceEditor.click();
       else alert('De bestaande advieskeuzes zijn niet beschikbaar. Open het spelersdossier opnieuw.');
