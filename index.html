@@ -11525,7 +11525,9 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    (assessmentResult.data||[]).forEach(item=>{const key=String(item.player_id||'');if(key&&!latestAssessmentByPlayer.has(key))latestAssessmentByPlayer.set(key,item);});
    const playerIds=[...new Set((assessmentResult.data||[]).map(x=>String(x.player_id||'')).filter(Boolean))];
    if(!playerIds.length){
-    players=[];teams=[];records=[];count.textContent='0 spelers';
+    // Houd de al onafhankelijk geladen stagehistorie intact, ook als er geen kandidatenbeoordelingen zijn.
+    players=[];teams=stageTeamResult.data||[];count.textContent='0 spelers';
+    renderStageArchive();
     host.innerHTML='<div style="grid-column:1/-1;padding:20px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">De geselecteerde beoordelingen zijn niet aan een actieve speler gekoppeld.</div>';return;
    }
    const scoutIds=[...new Set((assessmentResult.data||[]).map(x=>x.scout_id).filter(Boolean))];
