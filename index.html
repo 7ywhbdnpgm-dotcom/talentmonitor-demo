@@ -7795,6 +7795,31 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     // cloneNode neemt geen eventlisteners mee. Koppel daarom de twee knoppen pas NA het kopiëren.
     const copiedOverview=document.getElementById('ntDossierAssessmentOverview');
     if(!copiedOverview)return;
+    // Haal ontwikkeldoelen opnieuw op uit de opgeslagen beoordeling. De nieuwe
+    // dossierweergave wordt gekopieerd uit een kaart die niet altijd alle JSON-scores
+    // in de rijdata heeft; daarom is de database de leidende bron.
+    (async()=>{
+     const assessmentId=String(selectedOriginal?.dataset?.databaseId||selectedOriginal?.dataset?.id||'');
+     const client=window.parkyscoutSupabase;
+     if(!assessmentId||!client||document.body.dataset.authenticated!=='true')return;
+     try{
+      const result=await client.from('assessments').select('scores').eq('id',assessmentId).single();
+      if(result.error)throw result.error;
+      const scores=result.data?.scores&&typeof result.data.scores==='object'?result.data.scores:{};
+      const rawGoals=scores.development_goals;
+      const goalText=Array.isArray(rawGoals)&&rawGoals.length?rawGoals.join(' · '):'Nog geen ontwikkeladvies ingevuld';
+      const card=[...copiedOverview.querySelectorAll('.ao-info-card')].find(item=>item.querySelector('h4')?.textContent?.includes('Ontwikkeladvies'));
+      const value=card?.querySelector('p');
+      if(value)value.textContent=goalText;
+      const sourceCard=[...document.querySelectorAll('#assessmentOverview .ao-info-card')].find(item=>item.querySelector('h4')?.textContent?.includes('Ontwikkeladvies'));
+      const sourceValue=sourceCard?.querySelector('p');
+      if(sourceValue)sourceValue.textContent=goalText;
+     }catch(error){
+      console.error('Ontwikkeladvies in nieuw spelersdossier laden mislukt:',error);
+      const card=[...copiedOverview.querySelectorAll('.ao-info-card')].find(item=>item.querySelector('h4')?.textContent?.includes('Ontwikkeladvies'));
+      const value=card?.querySelector('p');if(value)value.textContent='Ontwikkeladvies kon niet worden geladen';
+     }
+    })();
     // De notitiekaart is voor de dossierweergave; alleen scorebewerking is hoofdscout-only.
     if(document.body.dataset.authRole==='head_scout'){
     const copiedTotal=copiedOverview.querySelector('.ao-total');
