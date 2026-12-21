@@ -7841,9 +7841,17 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  if(!db||document.body.dataset.authenticated!=='true'){count.textContent='0 spelers';host.innerHTML='<p style="grid-column:1/-1;color:#64748b;margin:0">Log in om de geselecteerde spelers te bekijken.</p>';return;}
  count.textContent='Laden…';host.innerHTML='<p style="grid-column:1/-1;color:#64748b;margin:0">Geselecteerde spelers worden geladen…</p>';
  try{
-  const selected=await db.from('talent_development_selection').select('player_id').eq('included',true);
+  // Dezelfde expliciete Ja/Nee-keuze gebruiken als in het spelersdossier.
+  // Een speler komt in deze tegel zodra minimaal één actieve beoordeling op Ja staat.
+  const selected=await db.from('talent_development_assessment_selection').select('assessment_id').eq('included',true);
   if(selected.error)throw selected.error;
-  const ids=[...new Set((selected.data||[]).map(x=>String(x.player_id||'')).filter(Boolean))];
+  const assessmentIds=[...new Set((selected.data||[]).map(x=>String(x.assessment_id||'')).filter(Boolean))];
+  let ids=[];
+  if(assessmentIds.length){
+   const linked=await db.from('assessments').select('player_id').in('id',assessmentIds).is('archived_at',null);
+   if(linked.error)throw linked.error;
+   ids=[...new Set((linked.data||[]).map(x=>String(x.player_id||'')).filter(Boolean))];
+  }
   if(!ids.length){count.textContent='0 spelers';host.innerHTML='<p style="grid-column:1/-1;padding:16px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px;margin:0">Er zijn nog geen spelers opgenomen in de Talenten en ontwikkelmonitor.</p>';return;}
   const result=await db.from('players').select('id,full_name').is('archived_at',null).in('id',ids).order('full_name');
   if(result.error)throw result.error;
