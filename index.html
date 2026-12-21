@@ -16077,9 +16077,10 @@ body[data-active-page="development"] #developmentDossier #devScoreMount{width:10
 
 <style id="parkyscout-stagemonitor-four-kpis-v3">
 /* Stagemonitor: toon de koptekst zonder clublogo; behoud de Parkhout-kleuren. */
-#talentDevelopmentMonitorPage .tdm-hero .tdm-parky-logo{display:none!important}
+#talentDevelopmentMonitorPage .tdm-hero .tdm-parky-logo,
+#talentDevelopmentMonitorPage .tdm-hero>small{display:none!important}
 
-#talentDevelopmentMonitorPage #tdmQuickKpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;margin:14px 0 16px!important;width:100%!important}
+#talentDevelopmentMonitorPage #tdmQuickKpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;margin:16px 0 18px!important;width:100%!important}
 #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi{box-sizing:border-box!important;min-width:0!important;min-height:108px!important;padding:12px 9px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:space-between!important;gap:8px!important;border:1px solid #d5e0ed!important;border-left:6px solid #1593c8!important;border-radius:17px!important;background:linear-gradient(145deg,#fff,#f3f7fc)!important;box-shadow:0 5px 14px rgba(8,38,83,.08)!important;text-align:left!important}
 #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi:nth-child(2){border-left-color:#36b565!important}
 #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi:nth-child(3){border-left-color:#7546d2!important}
@@ -16087,11 +16088,30 @@ body[data-active-page="development"] #developmentDossier #devScoreMount{width:10
 #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>span{display:block!important;font-size:clamp(10px,2.7vw,13px)!important;line-height:1.2!important;font-weight:850!important;color:#173b68!important;overflow-wrap:anywhere!important}
 #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>b{align-self:flex-end!important;display:grid!important;place-items:center!important;min-width:35px!important;min-height:38px!important;padding:0 8px!important;border-radius:11px!important;background:#e8f0fa!important;color:#123b70!important;font-size:24px!important;line-height:1!important;font-weight:950!important;font-variant-numeric:tabular-nums!important}
 #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi:nth-child(4)>b{background:#fbdde2!important;color:#c9233a!important}
-#talentDevelopmentMonitorPage #tdmTotalAccordion>summary{grid-template-columns:minmax(0,1fr) 44px!important;gap:12px!important}
+#talentDevelopmentMonitorPage #tdmTotalAccordion>summary{display:grid!important;grid-template-columns:minmax(0,1fr) 44px!important;align-items:center!important;gap:14px!important;width:100%!important;box-sizing:border-box!important;min-height:92px!important;padding:20px 22px!important}
+#talentDevelopmentMonitorPage #tdmTotalAccordion>summary .tdm-acc-title-wrap{display:block!important;min-width:0!important;width:100%!important;max-width:none!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
+#talentDevelopmentMonitorPage #tdmTotalAccordion>summary .tdm-acc-title{display:block!important;font-size:clamp(19px,2.4vw,25px)!important;line-height:1.2!important;font-weight:900!important;white-space:normal!important}
+#talentDevelopmentMonitorPage #tdmTotalAccordion>summary small{display:block!important;margin-top:7px!important;font-size:14px!important;line-height:1.45!important;font-weight:550!important;color:#e3edfa!important;white-space:normal!important;overflow-wrap:break-word!important}
+#talentDevelopmentMonitorPage #tdmTotalAccordion>summary .tdm-acc-chevron{justify-self:end!important;align-self:center!important;width:42px!important;height:42px!important;display:grid!important;place-items:center!important;border-radius:12px!important;background:#ffffff20!important;font-size:25px!important}
 #talentDevelopmentMonitorPage #tdmTotalAccordion .tdm-overview-mark{display:none!important}
 #talentDevelopmentMonitorPage #tdmTotalAccordion .tdm-acc-title-wrap{padding-left:0!important;border-left:0!important}
 #talentDevelopmentMonitorPage #tdmTotalAccordion .tdm-total article .tdm-card-icon,#talentDevelopmentMonitorPage #tdmQuickKpis .tdm-card-icon{display:none!important}
-@media(max-width:390px){#talentDevelopmentMonitorPage #tdmQuickKpis{gap:7px!important;margin:12px 0 14px!important}#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi{min-height:100px!important;padding:10px 7px!important;border-radius:14px!important}#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>span{font-size:10px!important;line-height:1.15!important}#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>b{min-width:31px!important;min-height:34px!important;font-size:22px!important}}
+@media(max-width:680px){
+ #talentDevelopmentMonitorPage #tdmQuickKpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:14px 0 16px!important}
+ #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi{min-height:104px!important;padding:13px 14px!important;border-radius:16px!important}
+ #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>span{font-size:14px!important;line-height:1.25!important;overflow-wrap:normal!important}
+ #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>b{min-width:42px!important;min-height:42px!important;font-size:25px!important}
+ #talentDevelopmentMonitorPage #tdmTotalAccordion>summary{grid-template-columns:minmax(0,1fr) 42px!important;min-height:88px!important;padding:17px 16px!important;gap:10px!important}
+ #talentDevelopmentMonitorPage #tdmTotalAccordion>summary .tdm-acc-title{font-size:19px!important}
+ #talentDevelopmentMonitorPage #tdmTotalAccordion>summary small{font-size:13px!important;line-height:1.4!important}
+ #talentDevelopmentMonitorPage .tdm-total>div{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:14px!important}
+ #talentDevelopmentMonitorPage .tdm-total>div article{min-width:0!important;box-sizing:border-box!important}
+}
+@media(max-width:390px){
+ #talentDevelopmentMonitorPage #tdmQuickKpis{gap:8px!important}
+ #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi{min-height:98px!important;padding:11px 10px!important}
+ #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>span{font-size:12px!important}
+}
 </style>
 
 </body></html>
@@ -16932,6 +16952,11 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    tcCard.dataset.tdmOverview='tc';
    const evalCard=totalGrid.querySelector('#tdmTotalEvalPending')?.closest('article');
    totalGrid.insertBefore(tcCard,evalCard||null);
+   const tcReceivedCard=document.createElement('article');
+   tcReceivedCard.className='tdm-tc-request-kpi tdm-tc-received-kpi';
+   tcReceivedCard.innerHTML='<b id="tdmTotalTcReceived">0</b><span>TC-verzoeken ontvangen</span>';
+   tcReceivedCard.dataset.tdmOverview='tc-received';
+   totalGrid.insertBefore(tcReceivedCard,evalCard||null);
    const divider=document.createElement('div');
    divider.className='tdm-evaluation-divider';
    divider.setAttribute('aria-hidden','true');
@@ -16945,6 +16970,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
     tdmTotalYoungPotential:'<path d="m32 5 8 18 19 2-14 13 4 20-17-10-17 10 4-20L5 25l19-2z"/>',
     tdmTotalClosed:'<circle cx="32" cy="32" r="26"/><path d="m18 32 9 10 20-22"/>',
     tdmTotalTcRequests:'<circle cx="20" cy="20" r="8"/><circle cx="44" cy="20" r="8"/><path d="M4 54c0-11 7-18 16-18s16 7 16 18M28 54c0-11 7-18 16-18s16 7 16 18"/>',
+    tdmTotalTcReceived:'<path d="m12 32 13 13 27-29"/><circle cx="32" cy="32" r="27"/>',
     tdmTotalEvalReceived:'<rect x="14" y="10" width="36" height="46" rx="4"/><path d="M24 10V6h16v4M22 25h20M22 35h20M22 45h11"/>',
     tdmTotalEvalPending:'<rect x="12" y="8" width="36" height="46" rx="4"/><path d="M22 8V4h16v4M20 23h18M20 32h18"/><path d="m39 48 15-15 6 6-15 15-8 2z"/>'
    };
@@ -16986,6 +17012,9 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    const tcCount=document.querySelectorAll('#tcAdviceList article[data-request-status="pending"]').length;
    const tcTotal=document.getElementById('tdmTotalTcRequests');
    if(tcTotal&&tcTotal.textContent!==String(tcCount))tcTotal.textContent=String(tcCount);
+   const tcReceivedCount=document.querySelectorAll('#tcAdviceList article[data-request-status="approved"],#tcAdviceList article[data-request-status="rejected"]').length;
+   const tcReceivedTotal=document.getElementById('tdmTotalTcReceived');
+   if(tcReceivedTotal&&tcReceivedTotal.textContent!==String(tcReceivedCount))tcReceivedTotal.textContent=String(tcReceivedCount);
    const runningCount=['tdmCountInternal','tdmCountOwnTeam','tdmCountBvo','tdmCountChallenge','tdmCountNpp','tdmCountYoungPotential'].reduce((sum,id)=>sum+read(id),0);
    const runningTarget=document.getElementById('tdmQuickRunningCount');
    if(runningTarget&&runningTarget.textContent!==String(runningCount))runningTarget.textContent=String(runningCount);
