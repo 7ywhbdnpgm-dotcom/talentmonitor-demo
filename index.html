@@ -7904,7 +7904,12 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     if(sourceStageTile&&!copiedOverview.querySelector('#ntStageDecisionControl')){
      const stageTile=sourceStageTile.cloneNode(true);
      stageTile.id='ntStageDecisionControl';
+     // De bron-tegel wordt in Totaaloverzicht nieuw bewust verborgen.
+     // cloneNode neemt die inline display:none!important mee; verwijder die
+     // gekopieerde verbergstijl zodat ook latere synchronisaties zichtbaar blijven.
      stageTile.hidden=false;
+     stageTile.removeAttribute('hidden');
+     stageTile.style.removeProperty('display');
      const stageYes=stageTile.querySelector('#stageDecisionYes');
      const stageNo=stageTile.querySelector('#stageDecisionNo');
      const stageStatus=stageTile.querySelector('#stageDecisionStatus');
