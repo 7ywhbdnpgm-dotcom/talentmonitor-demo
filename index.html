@@ -7465,9 +7465,16 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   if(document.body.dataset.authenticated==='true'&&!window.parkyscoutCentralPlayerAssessmentsLoaded){
    host.innerHTML='<div class="nt-empty">Spelersbeoordelingen worden geladen…</div>';return;
   }
-  const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
+  const liveSourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
+  // Bewaar een sessiecache van de laatst bekende volledige bron. Het oude overzicht
+  // kan tijdens paginawissels tijdelijk leeg/in opbouw zijn; dat mag de nieuwe lijst
+  // nooit overschrijven met een lege tabel.
+  if(liveSourceTable)window.parkyscoutNewOverviewTableTemplate=liveSourceTable.cloneNode(true);
+  const sourceTable=liveSourceTable||window.parkyscoutNewOverviewTableTemplate;
   if(!sourceTable){host.innerHTML='<div class="nt-empty">Het bestaande beoordelingsoverzicht is nog niet geladen.</div>';return;}
-  const all=[...(sourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result'));
+  const liveRows=liveSourceTable?[...(liveSourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result')):[];
+  const cachedRows=Array.isArray(window.parkyscoutNewOverviewRowsCache)?window.parkyscoutNewOverviewRowsCache:[];
+  const all=(liveRows.length?liveRows:cachedRows).map(row=>row.cloneNode(true));
   // Gebruik uitsluitend database-ID's uit de actuele, geslaagde Supabase-query als bewijs
   // dat een rij centraal is. Oude lokale browserregels kunnen een verouderd/fictief ID dragen.
   const realIds=window.parkyscoutCentralPlayerAssessmentIds||new Set();
@@ -7499,6 +7506,9 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    if(seenOtherRows.has(otherKey))return;
    seenOtherRows.add(otherKey);sourceRows.push(row);
   });
+  // Werk de cache alleen bij als de live bron daadwerkelijk rijen bevat.
+  // Een tijdelijke lege DOM-bron wist dus nooit de laatst bekende spelers.
+  if(liveRows.length)window.parkyscoutNewOverviewRowsCache=sourceRows.map(row=>row.cloneNode(true));
   const age=document.getElementById('newOverviewAge')?.value||'all',type=document.getElementById('newOverviewType')?.value||'all',team=document.getElementById('newOverviewTeam')?.value||'all',q=(document.getElementById('newOverviewSearch')?.value||'').trim().toLocaleLowerCase('nl');
   const teamSelect=document.getElementById('newOverviewTeam'),oldTeam=teamSelect.value;
   const teams=[...new Set(sourceRows.map(r=>String(r.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
