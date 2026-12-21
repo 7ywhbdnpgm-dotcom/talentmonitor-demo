@@ -11622,7 +11622,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(stageTeamResult.error)throw new Error('Teams voor het Stageoverzicht ophalen mislukt: '+stageTeamResult.error.message);
    teams=stageTeamResult.data||[];
    stagePlayers=stagePlayerResult.error?[]:(stagePlayerResult.data||[]);
-   if(stagePlayerResult.error&&stagePlayerIds.length){
+   if(stagePlayerIds.length&&stagePlayers.length<stagePlayerIds.length){
     // Naamfallback via beoordelingen: een beperking op de spelerslijst mag het Stageoverzicht niet blokkeren.
     const fallback=await sb().from('assessments').select('player_id,player_name,team_name,position,season').in('player_id',stagePlayerIds).order('created_at',{ascending:false});
     if(!fallback.error){
