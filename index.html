@@ -7898,6 +7898,96 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     // cloneNode neemt geen eventlisteners mee. Koppel daarom de twee knoppen pas NA het kopiëren.
     const copiedOverview=document.getElementById('ntDossierAssessmentOverview');
     if(!copiedOverview)return;
+    // Neem de bestaande Stagebeslissing Hoofdscout-tegel één-op-één over.
+    // Alleen de tegel en de databankbediening worden gekopieerd; geen navigatieknop.
+    const sourceStageTile=document.getElementById('stageDecisionControl');
+    if(sourceStageTile&&!copiedOverview.querySelector('#ntStageDecisionControl')){
+     const stageTile=sourceStageTile.cloneNode(true);
+     stageTile.id='ntStageDecisionControl';
+     stageTile.hidden=false;
+     const stageYes=stageTile.querySelector('#stageDecisionYes');
+     const stageNo=stageTile.querySelector('#stageDecisionNo');
+     const stageStatus=stageTile.querySelector('#stageDecisionStatus');
+     if(stageYes)stageYes.id='ntStageDecisionYes';
+     if(stageNo)stageNo.id='ntStageDecisionNo';
+     if(stageStatus)stageStatus.id='ntStageDecisionStatus';
+     copiedOverview.appendChild(stageTile);
+     const yes=stageTile.querySelector('#ntStageDecisionYes');
+     const no=stageTile.querySelector('#ntStageDecisionNo');
+     const status=stageTile.querySelector('#ntStageDecisionStatus');
+     const canManage=document.body.dataset.authRole==='head_scout'&&document.body.dataset.authenticated==='true';
+     const client=window.parkyscoutSupabase;
+     const sourceRow=selectedOriginal;
+     const rowData=sourceRow?.dataset||{};
+     const requestKey=[rowData.databaseId||'',rowData.name||'',rowData.team||'',rowData.season||''].join('|');
+     stageTile.dataset.requestKey=requestKey;
+     let stagePlayerId=String(rowData.playerId||'');
+     const paintStageDecision=included=>{
+      if(stageTile.dataset.requestKey!==requestKey)return;
+      stageTile.dataset.included=included?'true':'false';
+      status.textContent=included?'✓ Deze speler staat op de kandidatenlijst ‘Spelers in aanmerking voor stage’.':'Deze speler is niet geselecteerd voor een stage.';
+      yes.style.opacity=included?'1':'.78';no.style.opacity=included?'.78':'1';
+      yes.style.boxShadow=included?'0 0 0 3px rgba(255,255,255,.25)':'none';
+      no.style.boxShadow=included?'none':'0 0 0 3px rgba(255,255,255,.25)';
+      yes.disabled=no.disabled=!canManage||!stagePlayerId;
+     };
+     const loadStageDecision=async()=>{
+      yes.disabled=no.disabled=true;
+      yes.style.opacity=no.style.opacity='.58';
+      if(!client||document.body.dataset.authenticated!=='true'){
+       status.textContent='Geen actieve databaseverbinding.';return;
+      }
+      try{
+       if(!stagePlayerId){
+        const teams=await client.from('teams').select('id').eq('name',String(rowData.team||'').trim()).eq('season',String(rowData.season||'')).eq('active',true).limit(2);
+        if(teams.error)throw teams.error;
+        if((teams.data||[]).length!==1){
+         status.textContent=(teams.data||[]).length?'Meerdere teams met deze naam gevonden; koppeling niet automatisch gemaakt.':'Team niet gevonden voor deze speler.';
+         return;
+        }
+        const players=await client.from('players').select('id').eq('full_name',String(rowData.name||'').trim()).eq('team_id',teams.data[0].id).eq('season',String(rowData.season||'')).eq('active',true).is('archived_at',null).limit(2);
+        if(players.error)throw players.error;
+        if((players.data||[]).length!==1){
+         status.textContent=(players.data||[]).length?'Meerdere spelers met deze naam gevonden; koppeling niet automatisch gemaakt.':'Geen actief spelersrecord gevonden.';
+         return;
+        }
+        stagePlayerId=String(players.data[0].id);
+       }
+       stageTile.dataset.playerId=stagePlayerId;
+       status.textContent='Stagebeslissing wordt opgehaald…';
+       const result=await client.from('talent_development_selection').select('included').eq('player_id',stagePlayerId).maybeSingle();
+       if(result.error)throw result.error;
+       paintStageDecision(result.data?!!result.data.included:false);
+      }catch(error){
+       status.textContent='Ophalen mislukt: '+(error.message||'controleer de verbinding en rechten.');
+       console.error('Stagebeslissing Totaaloverzicht nieuw:',error);
+      }
+     };
+     const saveStageDecision=async included=>{
+      if(!canManage||!stagePlayerId||!client)return;
+      yes.disabled=no.disabled=true;status.textContent='Stagebeslissing wordt opgeslagen…';
+      try{
+       const auth=await client.auth.getUser();if(auth.error)throw auth.error;
+       const saved=await client.from('talent_development_selection').upsert({player_id:stagePlayerId,included,updated_by:auth.data.user?.id||null,updated_at:new Date().toISOString()},{onConflict:'player_id'});
+       if(saved.error)throw saved.error;
+       if(stageTile.dataset.requestKey!==requestKey)return;
+       paintStageDecision(included);
+       if(sourceRow?.dataset)sourceRow.dataset.developmentIncluded=String(included);
+       document.querySelectorAll('#rows tr[data-player-id]').forEach(loadedRow=>{
+        if(String(loadedRow.dataset.playerId||'')===stagePlayerId)loadedRow.dataset.developmentIncluded=String(included);
+       });
+       status.textContent=included?'✓ Speler toegevoegd aan ‘Spelers in aanmerking voor stage’.':'Speler verwijderd uit de kandidatenlijst. Bestaande trajecten blijven behouden.';
+       window.dispatchEvent(new CustomEvent('parkyscout:stage-candidate-changed',{detail:{playerId:stagePlayerId,included}}));
+      }catch(error){
+       status.textContent='Niet opgeslagen: '+(error.message||'controleer de verbinding en rechten.');
+       console.error('Stagebeslissing Totaaloverzicht nieuw opslaan:',error);
+       yes.disabled=no.disabled=!canManage;
+      }
+     };
+     yes.onclick=()=>saveStageDecision(true);
+     no.onclick=()=>saveStageDecision(false);
+     loadStageDecision();
+    }
     // De samenvatting staat nu in de summary van het inklapbare menu.
     // Maak geen tweede los statuspaneel; alle vijf detailvelden blijven binnen de accordion.
     // iOS Safari: expliciete toggle voorkomt dat een gekopieerde <details>-summary niet reageert.
