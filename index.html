@@ -14868,7 +14868,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   const selfReview=r==='head_scout',needsApproval=['Stage hoger team','BVO-traject'].includes($('tcAdviceType').value);
   $('tcAdviceRecipientWrap').hidden=!needsApproval;
   sel.required=needsApproval&&!selfReview;
-  $('tcAdviceCreate').textContent=needsApproval?(selfReview?'Stage direct aanmaken':'Advies aanvragen'):'Verder met traject';
+  $('tcAdviceCreate').textContent=needsApproval?(selfReview?'Stage direct aanmaken':'Advies aanvragen'):'Traject aanmaken';
   if(selfReview){
    sel.innerHTML='<option value="__head_scout__">Ingevuld door hoofdscout</option>';
    sel.value='__head_scout__';
@@ -15029,7 +15029,27 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
  };
  async function createRequest(){
   const stage=$('tcAdviceType').value;
-  if(!['Stage hoger team','BVO-traject'].includes(stage)){const p=players.find(x=>x.id===$('tcAdvicePlayer').value);if(!p){say('Selecteer eerst een speler uit de kandidatenlijst.',true);return;}const playerPicker=$('tdmPlayer');if(playerPicker){playerPicker.value=p.id;playerPicker.dispatchEvent(new Event('change',{bubbles:true}));}$('tdmFormType').value=stage;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));panel.hidden=true;document.body.style.overflow='';$('tdmEditorToggle')?.click();say('Voor dit traject is geen TC-goedkeuring vereist. Controleer de gegevens en leg het traject vast.');return;}
+  if(!['Stage hoger team','BVO-traject'].includes(stage)){
+   const p=players.find(x=>String(x.id)===String($('tcAdvicePlayer').value)),team=currentTeam(p),desiredStartDate=$('tcAdviceDesiredStartDate').value,durationWeeks=Number($('tcAdviceDuration').value);
+   if(!p||!team){say('Selecteer eerst een speler met een huidig team.',true);return;}
+   if(!desiredStartDate||desiredStartDate<new Date().toISOString().slice(0,10)||!['3','4','5','6'].includes($('tcAdviceDuration').value)){say('Vul een geldige gewenste startdatum (vandaag of later) en een stageduur van 3, 4, 5 of 6 weken in.',true);return;}
+   const button=$('tcAdviceCreate');button.disabled=true;say('Ontwikkeling eigen team wordt opgeslagen…');
+   try{
+    const auth=await db().auth.getUser();
+    if(auth.error||!auth.data?.user?.id)throw new Error('Je sessie kon niet worden gecontroleerd. Log opnieuw in.');
+    const payload={player_id:p.id,season:p.season||'2026-2027',trajectory_type:stage,status:'Stage gepland',current_team_id:team,target_team_id:team,bvo_name:null,start_date:desiredStartDate,duration_weeks:durationWeeks,created_by:auth.data.user.id,updated_by:auth.data.user.id,updated_at:new Date().toISOString(),closed_at:null};
+    const saved=await db().from('talent_development_trajectories').insert(payload).select('id').single();
+    if(saved.error)throw saved.error;
+    if(!saved.data?.id)throw new Error('De database heeft geen bevestiging van de opslag teruggegeven.');
+    panel.hidden=true;document.body.style.overflow='';
+    say('Ontwikkeling eigen team succesvol aangemaakt en toegewezen aan '+p.full_name+'.');
+    $('tcAdviceDesiredStartDate').value='';$('tcAdviceDuration').value='';
+    window.dispatchEvent(new CustomEvent('parkyscout:stage-record-changed',{detail:{playerId:p.id,trajectoryId:saved.data.id}}));
+    await loadRequests();
+   }catch(error){say('Ontwikkeling eigen team niet opgeslagen: '+(error?.message||String(error)),true);}
+   finally{button.disabled=false;}
+   return;
+  }const playerPicker=$('tdmPlayer');if(playerPicker){playerPicker.value=p.id;playerPicker.dispatchEvent(new Event('change',{bubbles:true}));}$('tdmFormType').value=stage;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));panel.hidden=true;document.body.style.overflow='';$('tdmEditorToggle')?.click();say('Voor dit traject is geen TC-goedkeuring vereist. Controleer de gegevens en leg het traject vast.');return;}
   const p=players.find(x=>x.id===$('tcAdvicePlayer').value),team=currentTeam(p),selectedRecipient=$('tcAdviceRecipient').value,target=selectedRecipient==='__head_scout__'?'':selectedRecipient,roleValue=selectedRecipient==='__head_scout__'?'head_scout':$('tcAdviceRole').value,targetTeam=$('tcAdviceTargetTeam').value,desiredStartDate=$('tcAdviceDesiredStartDate').value,durationWeeks=Number($('tcAdviceDuration').value);
   if(!p||!team){say('Selecteer eerst een speler met een huidig team.',true);return;}
   if(!desiredStartDate||desiredStartDate<new Date().toISOString().slice(0,10)||!['3','4','5','6'].includes($('tcAdviceDuration').value)){say('Vul een geldige gewenste startdatum (vandaag of later) en een stageduur van 3, 4, 5 of 6 weken in.',true);return;}
