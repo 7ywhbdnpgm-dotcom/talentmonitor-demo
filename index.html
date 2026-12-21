@@ -14735,14 +14735,19 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   if(visible)fillTargetTeams();
  }
  function fillRecipients(){
-  const p=players.find(x=>x.id===$('tcAdvicePlayer').value),team=currentTeam(p),r=$('tcAdviceRole').value;
+  const p=players.find(x=>x.id===$('tcAdvicePlayer').value),team=currentTeam(p),r=$('tcAdviceRole').value,sel=$('tcAdviceRecipient'),previous=sel.value;
   const selfReview=r==='head_scout',needsApproval=['Stage hoger team','BVO-traject'].includes($('tcAdviceType').value);
-  $('tcAdviceRecipientWrap').hidden=!needsApproval||selfReview;
-  $('tcAdviceRecipient').required=needsApproval&&!selfReview;
+  $('tcAdviceRecipientWrap').hidden=!needsApproval;
+  sel.required=needsApproval&&!selfReview;
   $('tcAdviceCreate').textContent=needsApproval?(selfReview?'Stage direct aanmaken':'Advies aanvragen'):'Verder met traject';
-  if(selfReview){$('tcAdviceRecipient').innerHTML='<option value="">Wordt beoordeeld door de hoofdscout</option>';syncTargetTeamField();return;}
+  if(selfReview){
+   sel.innerHTML='<option value="__head_scout__">Ingevuld door hoofdscout</option>';
+   sel.value='__head_scout__';
+   syncTargetTeamField();return;
+  }
   const list=profiles.filter(x=>x.role===r&&x.active&&(x.assigned_team_ids||[]).includes(team));
-  $('tcAdviceRecipient').innerHTML=list.length?'<option value="">Selecteer TC</option>'+list.map(x=>'<option value="'+x.id+'">'+esc(x.display_name||'TC')+'</option>').join(''):'<option value="">Geen actieve TC aan dit team toegewezen</option>';
+  sel.innerHTML='<option value="">'+(list.length?'Selecteer TC':'Geen actieve TC aan dit team toegewezen')+'</option>'+list.map(x=>'<option value="'+x.id+'">'+esc(x.display_name||'TC')+'</option>').join('')+'<option value="__head_scout__">Ingevuld door hoofdscout</option>';
+  if(list.some(x=>x.id===previous)||previous==='__head_scout__')sel.value=previous;
   syncTargetTeamField();
  }
 
@@ -14896,7 +14901,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
  async function createRequest(){
   const stage=$('tcAdviceType').value;
   if(!['Stage hoger team','BVO-traject'].includes(stage)){const p=players.find(x=>x.id===$('tcAdvicePlayer').value);if(!p){say('Selecteer eerst een speler uit de kandidatenlijst.',true);return;}const playerPicker=$('tdmPlayer');if(playerPicker){playerPicker.value=p.id;playerPicker.dispatchEvent(new Event('change',{bubbles:true}));}$('tdmFormType').value=stage;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));panel.hidden=true;document.body.style.overflow='';$('tdmEditorToggle')?.click();say('Voor dit traject is geen TC-goedkeuring vereist. Controleer de gegevens en leg het traject vast.');return;}
-  const p=players.find(x=>x.id===$('tcAdvicePlayer').value),team=currentTeam(p),target=$('tcAdviceRecipient').value,roleValue=$('tcAdviceRole').value,targetTeam=$('tcAdviceTargetTeam').value,desiredStartDate=$('tcAdviceDesiredStartDate').value,durationWeeks=Number($('tcAdviceDuration').value);
+  const p=players.find(x=>x.id===$('tcAdvicePlayer').value),team=currentTeam(p),selectedRecipient=$('tcAdviceRecipient').value,target=selectedRecipient==='__head_scout__'?'':selectedRecipient,roleValue=selectedRecipient==='__head_scout__'?'head_scout':$('tcAdviceRole').value,targetTeam=$('tcAdviceTargetTeam').value,desiredStartDate=$('tcAdviceDesiredStartDate').value,durationWeeks=Number($('tcAdviceDuration').value);
   if(!p||!team){say('Selecteer eerst een speler met een huidig team.',true);return;}
   if(!desiredStartDate||desiredStartDate<new Date().toISOString().slice(0,10)||!['3','4','5','6'].includes($('tcAdviceDuration').value)){say('Vul een geldige gewenste startdatum (vandaag of later) en een stageduur van 3, 4, 5 of 6 weken in.',true);return;}
   if(stage==='Stage hoger team'&&(!targetTeam||targetTeam===team)){say('Selecteer het team waarin de speler stage gaat lopen. Dit moet een ander team zijn dan het huidige team.',true);return;}
@@ -14924,7 +14929,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   $('tcAdviceNote').value='';$('tcAdviceDesiredStartDate').value='';$('tcAdviceDuration').value='';await loadRequests();
 
  }
- function closeAdvicePanel(){panel.hidden=true;document.body.style.overflow='';} $('tcAdviceClose')?.addEventListener('click',closeAdvicePanel); panel.addEventListener('click',e=>{if(e.target===panel)closeAdvicePanel();}); document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)closeAdvicePanel();}); $('tcAdvicePlayer').addEventListener('change',()=>{fillRecipients();fillTargetTeams();});$('tcAdviceRole').addEventListener('change',fillRecipients);$('tcAdviceType').addEventListener('change',()=>{const needs=['Stage hoger team','BVO-traject'].includes($('tcAdviceType').value);$('tcAdviceRole').closest('label').hidden=!needs;fillRecipients();syncTargetTeamField();});$('tcAdviceInboxOpen')?.addEventListener('click',()=>{panel.hidden=false;document.body.style.overflow='hidden';});$('tcAdviceCreate').addEventListener('click',createRequest);
+ function closeAdvicePanel(){panel.hidden=true;document.body.style.overflow='';} $('tcAdviceClose')?.addEventListener('click',closeAdvicePanel); panel.addEventListener('click',e=>{if(e.target===panel)closeAdvicePanel();}); document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)closeAdvicePanel();}); $('tcAdvicePlayer').addEventListener('change',()=>{fillRecipients();fillTargetTeams();});$('tcAdviceRole').addEventListener('change',fillRecipients);$('tcAdviceRecipient').addEventListener('change',()=>{if($('tcAdviceRecipient').value==='__head_scout__')$('tcAdviceRole').value='head_scout';else if($('tcAdviceRole').value==='head_scout')$('tcAdviceRole').value='tc_breedte';fillRecipients();});$('tcAdviceType').addEventListener('change',()=>{const needs=['Stage hoger team','BVO-traject'].includes($('tcAdviceType').value);$('tcAdviceRole').closest('label').hidden=!needs;fillRecipients();syncTargetTeamField();});$('tcAdviceInboxOpen')?.addEventListener('click',()=>{panel.hidden=false;document.body.style.overflow='hidden';});$('tcAdviceCreate').addEventListener('click',createRequest);
  // Tweede beveiligingslaag in de database controleert dit ook; de client controleert vóór opslaan voor duidelijke feedback.
  let retryApprovedStage=false,headScoutDirectStage=false;
  $('tdmSave')?.addEventListener('click',async e=>{
