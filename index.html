@@ -4237,23 +4237,29 @@ function renderCompactPlayerInfo(p){
    </div>
   </section>
   <section class="ps-form-section ps-development-points">
-   <div class="ps-form-section-head"><span class="ps-form-step">04</span><div><h4>Ontwikkelpunten</h4><p>Kies maximaal drie aandachtspunten passend bij de positie.</p></div><span class="ps-form-counter" id="developmentCount">0 / 3</span></div>
-   <label>Ontwikkelpunten<select id="positionDevelopmentChoices" multiple size="5" aria-label="Ontwikkelpunten"></select></label>
+   <div class="ps-form-section-head"><span class="ps-form-step">04</span><div><h4>Ontwikkelpunten</h4><p>Klap een onderdeel open en kies maximaal drie aandachtspunten.</p></div><span class="ps-form-counter" id="developmentCount">0 / 3</span></div>
+   <div id="positionDevelopmentChoices" class="ps-development-accordions" aria-label="Ontwikkelpunten"></div>
    <label>Eigen ontwikkelpunt toevoegen<input id="customDevelopmentPoint" type="text" maxlength="120" placeholder="Beschrijf een aanvullend ontwikkelpunt"></label>
-   <button type="button" class="ps-add-development" id="addDevelopmentPoint">+ Eigen ontwikkelpunt toevoegen</button>
+   <button type="button" class="ps-add-development" id="addDevelopmentPoint"><span aria-hidden="true">＋</span> Eigen ontwikkelpunt toevoegen</button>
    <div id="selectedDevelopmentPoints" class="ps-selected-points" aria-live="polite">Nog geen ontwikkelpunten gekozen.</div>
   </section>
   <section class="ps-form-section ps-form-status">
-   <div class="ps-form-section-head"><span class="ps-form-step">05</span><div><h4>Talentstatus scout</h4><p>Kies één status die het beste bij de speler past.</p></div></div>
-   <div class="ps-status-options">
-    <label class="ps-status-option"><input type="radio" name="advice" value="Speelt op juiste niveau" required><span>Speelt op juiste niveau</span></label>
-    <label class="ps-status-option"><input type="radio" name="advice" value="Speler met potentie"><span>Speler met potentie</span></label>
-    <label class="ps-status-option"><input type="radio" name="advice" value="Talent"><span>Talent</span></label>
-    <label class="ps-status-option"><input type="radio" name="advice" value="Toptalent"><span>Toptalent</span></label>
-    <label class="ps-status-option"><input type="radio" name="advice" value="Speler kan het huidige niveau niet aan"><span>Speler kan het huidige niveau niet aan</span></label>
-   </div>
+   <div class="ps-form-section-head"><span class="ps-form-step">05</span><div><h4>Talentstatus scout</h4><p>Tik op het keuzeveld om een status te selecteren.</p></div></div>
+   <button type="button" class="ps-status-open" id="openTalentStatus" aria-haspopup="dialog"><span id="talentStatusLabel">Selecteer talentstatus</span><span class="ps-status-plus" aria-hidden="true">＋</span></button>
+   <input type="hidden" name="advice" id="talentStatusValue">
    <label>Vervolgstap<select name="follow_up_advice"><option value="">Selecteer vervolgstap</option><option>Blijven volgen</option><option>Stage bij een hoger team</option><option>Extra ontwikkelaandacht</option><option>Plaatsing in een lager team</option></select></label>
   </section>
+  <dialog id="talentStatusDialog" class="ps-status-dialog" aria-labelledby="talentStatusDialogTitle">
+   <div class="ps-status-dialog-head"><div><h3 id="talentStatusDialogTitle">Talentstatus scout</h3><p>Kies de status die het beste bij de speler past.</p></div><button type="button" id="closeTalentStatus" aria-label="Sluiten">×</button></div>
+   <div class="ps-status-dialog-options">
+    <button type="button" class="ps-status-choice" data-status="Speelt op juiste niveau">Speelt op juiste niveau</button>
+    <button type="button" class="ps-status-choice" data-status="Speler met potentie">Speler met potentie</button>
+    <button type="button" class="ps-status-choice" data-status="Talent">Talent</button>
+    <button type="button" class="ps-status-choice" data-status="Toptalent">Toptalent</button>
+    <button type="button" class="ps-status-choice" data-status="Speler kan het huidige niveau niet aan">Speler kan het huidige niveau niet aan</button>
+   </div>
+   <button type="button" class="ps-status-save" id="saveTalentStatus" disabled>Status opslaan</button>
+  </dialog>
   <div class="entry-grid">
    <label>Speler blijven volgen<select name="follow"><option value="">Selecteer</option><option>Ja</option><option>Nee</option><option>Ja door andere scout</option></select></label>
    <label>Biologische ontwikkeling<select name="bio"><option value="">Selecteer</option><option>Vroegrijp</option><option>Normaal</option><option>Laatrijp</option></select></label>
@@ -15911,25 +15917,76 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 </style>
 <script id="parkyscout-interactive-player-form-behavior-v1">
 (function(){
- const form=document.getElementById('newPlayerForm');if(!form||form.dataset.interactiveV1)return;form.dataset.interactiveV1='true';
+ const form=document.getElementById('newPlayerForm');if(!form||form.dataset.interactiveV2)return;form.dataset.interactiveV2='true';
  const weapons=[...form.querySelectorAll('input[name="weapon"]')],weaponCount=document.getElementById('weaponCount');
- function updateWeapons(){const count=weapons.filter(x=>x.checked).length;if(weaponCount)weaponCount.textContent=count+' / 5';weapons.forEach(x=>{x.disabled=!x.checked&&count>=5;x.closest('label')?.classList.toggle('is-disabled',x.disabled);});}
+ function updateWeapons(){const n=weapons.filter(x=>x.checked).length;if(weaponCount)weaponCount.textContent=n+' / 5';weapons.forEach(x=>{x.disabled=!x.checked&&n>=5;x.closest('label')?.classList.toggle('is-disabled',x.disabled);});}
  weapons.forEach(x=>x.addEventListener('change',updateWeapons));updateWeapons();
  const position=form.querySelector('[name="position"]'),choice=document.getElementById('positionDevelopmentChoices'),custom=document.getElementById('customDevelopmentPoint'),selected=document.getElementById('selectedDevelopmentPoints'),count=document.getElementById('developmentCount'),add=document.getElementById('addDevelopmentPoint');
  const sets={
-  aanvaller:['Afwerken en scorend vermogen','Vrijlopen en diepgang','Bal vasthouden en kaatsen','Eén-tegen-één acties verbeteren','Keuzes maken in de eindfase'],
-  middenveld:['Vooruit spelen en dieptepass','Handelingssnelheid verhogen','Positiespel en vrijlopen','Balverovering en omschakeling','Spel verplaatsen en overzicht houden'],
-  verdediging:['Eén-tegen-één verdedigen','Positie kiezen en rugdekking','Doordekken en timing','Opbouwen onder druk','Luchtduels en koptechniek'],
-  keeper:['Positionering en uitgangshouding','Vangen en verwerken van ballen','1-tegen-1 handelen','Hoge ballen beoordelen','Opbouw en spelhervatting']
+  aanvaller:{'Aanvallen en afronden':['Afwerken met beide benen','Kansen herkennen en benutten','Vrijlopen en diepgang maken','Aannemen en draaien richting doel'],'Balbezit en techniek':['Bal vasthouden en kaatsen','Passeeractie in één-tegen-één','Balcontrole op hoge snelheid','Combineren in kleine ruimtes'],'Spelinzicht':['Keuzes maken in de eindfase','Timing van loopacties','Samenspel met medespelers','Omschakelen na balverlies'],'Fysiek en mentaal':['Explosiviteit verbeteren','Duelkracht ontwikkelen','Rust bewaren voor het doel','Actief blijven zonder bal']},
+  middenveld:{'Passing en balbezit':['Vooruit spelen en dieptepass','Passing met beide benen','Bal aannemen onder druk','Spel verplaatsen'],'Spelinzicht':['Vrijlopen en aanspeelbaar zijn','Vooruit kijken vóór balontvangst','Positiespel verbeteren','Keuzes in kleine ruimtes'],'Omschakeling en verdedigen':['Balverovering en omschakeling','Druk zetten op juiste moment','Verdedigende positie kiezen','Rugdekking geven'],'Fysiek en mentaal':['Handelingssnelheid verhogen','Loopvermogen verbeteren','Duelkracht ontwikkelen','Communicatie en coaching']},
+  verdediging:{'Verdedigen':['Eén-tegen-één verdedigen','Positie kiezen en rugdekking','Doordekken en timing','Luchtduels en koptechniek'],'Opbouwen':['Opbouwen onder druk','Vooruit inspelen door linies','Passing met beide benen','Rust aan de bal bewaren'],'Spelinzicht':['Afstanden bewaken','Spelsituaties eerder herkennen','Coachen en organiseren','Omschakelen na balverlies'],'Fysiek en mentaal':['Duelkracht ontwikkelen','Snelheid in diepteverdediging',' Wendbaarheid verbeteren','Concentratie vasthouden']},
+  keeper:{'Keepen en redden':['Positionering en uitgangshouding','Vangen en verwerken van ballen','1-tegen-1 handelen','Reactievermogen verbeteren'],'Hoge ballen en voetenwerk':['Hoge ballen beoordelen','Voetwerk en verplaatsing','Duiken en vallen','Tweede bal verwerken'],'Opbouw en coaching':['Opbouw en spelhervatting','Passing met beide benen','Verdediging coachen','Keuzes onder druk'],'Fysiek en mentaal':['Explosiviteit verbeteren','Wendbaarheid verbeteren','Concentratie vasthouden','Zelfvertrouwen en coaching']}
  };
- let points=[];
- function groupForPosition(v){v=(v||'').toLowerCase();if(['keeper'].includes(v))return 'keeper';if(['aanvaller','spits','lv','rv'].includes(v))return 'aanvaller';if(['middenveld','lm','cm','rm','vm','am'].includes(v))return 'middenveld';return 'verdediging';}
- function renderChoices(){const vals=sets[groupForPosition(position?.value)]||sets.verdediging;choice.innerHTML=vals.map(v=>'<option value="'+v.replace(/"/g,'&quot;')+'">'+v+'</option>').join('');}
- function renderPoints(){selected.innerHTML=points.length?points.map(v=>'<span class="ps-selected-point" data-point="'+v.replace(/"/g,'&quot;')+'">'+v+'</span>').join(''):'Nog geen ontwikkelpunten gekozen.';count.textContent=points.length+' / 3';}
+ let points=[],pendingStatus='';
+ function groupForPosition(v){v=(v||'').toLowerCase();if(v.includes('keeper'))return 'keeper';if(/aanvaller|spits|links|rechtsbuiten/.test(v))return 'aanvaller';if(/middenveld|middenvelder|cm|vm|am/.test(v))return 'middenveld';return 'verdediging';}
+ function renderChoices(){if(!choice)return;const groups=sets[groupForPosition(position?.value)]||sets.verdediging;choice.innerHTML=Object.entries(groups).map(([group,items],i)=>'<details class="ps-development-group"><summary><span>'+group+'</span><b>＋</b></summary><div class="ps-development-options">'+items.map(v=>'<button type="button" class="ps-development-option" data-point="'+v.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" aria-pressed="'+points.includes(v)+'">'+v+'</button>').join('')+'</div></details>').join('');}
+ function renderPoints(){if(selected)selected.innerHTML=points.length?points.map(v=>'<button type="button" class="ps-selected-point" data-remove-point="'+v.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" aria-label="Verwijder '+v.replace(/"/g,'')+'">'+v+' <b>×</b></button>').join(''):'Nog geen ontwikkelpunten gekozen.';if(count)count.textContent=points.length+' / 3';choice?.querySelectorAll('[data-point]').forEach(b=>{b.setAttribute('aria-pressed',String(points.includes(b.dataset.point)));b.disabled=!points.includes(b.dataset.point)&&points.length>=3;});}
  position?.addEventListener('change',renderChoices);renderChoices();
- choice?.addEventListener('change',()=>{[...choice.selectedOptions].forEach(o=>{if(points.length<3&&!points.includes(o.value))points.push(o.value);});choice.selectedIndex=-1;renderPoints();});
- add?.addEventListener('click',()=>{const v=custom.value.trim();if(!v)return;if(points.length>=3){alert('Maximaal drie ontwikkelpunten.');return;}if(!points.includes(v))points.push(v);custom.value='';renderPoints();});
+ choice?.addEventListener('click',e=>{const b=e.target.closest('[data-point]');if(!b)return;const v=b.dataset.point;if(points.includes(v))points=points.filter(x=>x!==v);else if(points.length<3)points.push(v);else{alert('Je kunt maximaal drie ontwikkelpunten kiezen.');return;}renderPoints();});
+ selected?.addEventListener('click',e=>{const b=e.target.closest('[data-remove-point]');if(b){points=points.filter(x=>x!==b.dataset.removePoint);renderPoints();}});
+ add?.addEventListener('click',()=>{const v=custom.value.trim();if(!v)return;if(points.length>=3){alert('Je kunt maximaal drie ontwikkelpunten kiezen.');return;}if(!points.includes(v))points.push(v);custom.value='';renderPoints();});
  renderPoints();
- form.addEventListener('reset',()=>{setTimeout(()=>{points=[];renderPoints();updateWeapons();},0);});
+ const dialog=document.getElementById('talentStatusDialog'),open=document.getElementById('openTalentStatus'),close=document.getElementById('closeTalentStatus'),save=document.getElementById('saveTalentStatus'),value=document.getElementById('talentStatusValue'),label=document.getElementById('talentStatusLabel');
+ function openDialog(){pendingStatus=value.value||'';dialog?.querySelectorAll('[data-status]').forEach(b=>b.classList.toggle('is-selected',b.dataset.status===pendingStatus));if(save)save.disabled=!pendingStatus;if(dialog?.showModal)dialog.showModal();else if(dialog)dialog.setAttribute('open','');}
+ open?.addEventListener('click',openDialog);close?.addEventListener('click',()=>dialog?.close?dialog.close():dialog?.removeAttribute('open'));
+ dialog?.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+ dialog?.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',()=>{pendingStatus=b.dataset.status;dialog.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('is-selected',x===b));if(save)save.disabled=false;}));
+ save?.addEventListener('click',()=>{if(!pendingStatus)return;value.value=pendingStatus;label.textContent=pendingStatus;open?.classList.add('has-value');dialog.close();});
+ form.addEventListener('submit',e=>{if(!value.value){e.preventDefault();e.stopImmediatePropagation();open?.classList.add('needs-value');open?.focus();alert('Selecteer eerst een talentstatus.');}});
+ form.addEventListener('reset',()=>{setTimeout(()=>{points=[];renderPoints();updateWeapons();if(value)value.value='';if(label)label.textContent='Selecteer talentstatus';open?.classList.remove('has-value');},0);});
 })();
 </script>
+
+<style id="parkyscout-player-form-accordion-popup-v2">
+#playerEntry .ps-weapon-group{border:2px solid #d5e4f5!important;margin:11px 0!important;box-shadow:0 3px 10px rgba(13,43,82,.07)}
+#playerEntry .ps-weapon-group summary{background:linear-gradient(100deg,#e7f1ff,#f7faff)!important;color:#103d70!important;font-size:16px!important;padding:17px 16px!important;min-height:56px;display:block}
+#playerEntry .ps-weapon-group summary:after{content:"＋"!important;float:right;font-size:26px!important;line-height:20px;color:#e22c48!important;font-weight:950}
+#playerEntry .ps-weapon-group[open] summary:after{content:"−"!important}
+#playerEntry .ps-weapon-group .choice{padding:12px!important;border-radius:10px!important;background:#f3f8ff!important;border:1px solid #d8e6f5!important;font-size:14px!important;line-height:1.35}
+#playerEntry .ps-weapon-group .choice input{width:21px;height:21px;accent-color:#e52c4b}
+#playerEntry .ps-weapon-group .choice:has(input:checked){background:#e2f5e9!important;border-color:#42a86b!important;color:#145b35!important}
+#playerEntry .ps-weapon-group summary:focus-visible,#playerEntry .ps-add-development:focus-visible,#playerEntry .ps-status-open:focus-visible{outline:3px solid #f3b52b;outline-offset:3px}
+#playerEntry .ps-add-development{background:linear-gradient(110deg,#123d70,#1763a5)!important;font-size:16px!important;padding:14px 18px!important;min-height:52px!important;border-radius:12px!important;box-shadow:0 4px 10px #123d7030}
+#playerEntry .ps-add-development span{font-size:25px;vertical-align:-2px;margin-right:5px}
+#playerEntry .ps-development-group{border:1px solid #d5e2ef;border-radius:12px;margin:9px 0;overflow:hidden}
+#playerEntry .ps-development-group summary{list-style:none;cursor:pointer;padding:15px;background:#edf4fc;color:#123d70;font-weight:850;font-size:15px;min-height:50px}
+#playerEntry .ps-development-group summary::-webkit-details-marker{display:none}
+#playerEntry .ps-development-group summary b{float:right;color:#e22c48;font-size:23px;line-height:18px}
+#playerEntry .ps-development-group[open] summary b{transform:rotate(45deg)}
+#playerEntry .ps-development-options{display:grid;grid-template-columns:1fr;gap:8px;padding:10px;background:#fff}
+#playerEntry .ps-development-option{border:1px solid #cbd9e8;border-radius:10px;background:#f8fbff;color:#173b62;text-align:left;padding:13px 14px;min-height:48px;font-weight:700;font-size:14px}
+#playerEntry .ps-development-option:before{content:"＋";display:inline-grid;place-items:center;width:25px;height:25px;margin-right:9px;border-radius:8px;background:#dcecff;color:#14518b;font-size:19px;vertical-align:middle}
+#playerEntry .ps-development-option[aria-pressed="true"]{background:#e4f6e9;border:2px solid #39a866;color:#145b35}
+#playerEntry .ps-development-option[aria-pressed="true"]:before{content:"✓";background:#2f9b5b;color:white}
+#playerEntry .ps-development-option:disabled{opacity:.45}
+#playerEntry .ps-selected-point{border:0;cursor:pointer}
+#playerEntry .ps-selected-point b{font-size:17px;margin-left:6px;color:#a21d35}
+#playerEntry .ps-status-open{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;padding:14px 16px;border:2px solid #cbd9e8;border-radius:12px;background:#f8fbff;color:#163d67;font-size:16px;font-weight:850;text-align:left;margin:12px 0}
+#playerEntry .ps-status-open.has-value{background:#e8f5ed;border-color:#48a56c;color:#155d36}
+#playerEntry .ps-status-plus{font-size:25px;color:#e12d49}
+#playerEntry .ps-status-dialog{width:min(92vw,480px);max-width:480px;border:0;border-radius:18px;padding:20px;box-shadow:0 20px 70px #061b3580}
+#playerEntry .ps-status-dialog::backdrop{background:#071b35a8;backdrop-filter:blur(3px)}
+#playerEntry .ps-status-dialog-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:16px}
+#playerEntry .ps-status-dialog-head h3{margin:0;color:#123d70;font-size:20px}
+#playerEntry .ps-status-dialog-head p{margin:5px 0;color:#64748b;font-size:13px}
+#playerEntry .ps-status-dialog-head button{border:0;background:#edf3fa;border-radius:9px;width:38px;height:38px;font-size:26px;color:#123d70}
+#playerEntry .ps-status-dialog-options{display:grid;gap:9px}
+#playerEntry .ps-status-choice{padding:14px;border:1px solid #cfdae7;border-radius:11px;background:#f7faff;color:#173b62;text-align:left;font-size:15px;font-weight:800;min-height:52px}
+#playerEntry .ps-status-choice.is-selected{background:#e4f6e9;border:2px solid #35a463;color:#145b35}
+#playerEntry .ps-status-choice.is-selected:before{content:"✓  ";color:#168448}
+#playerEntry .ps-status-save{width:100%;margin-top:16px;border:0;border-radius:11px;padding:15px;background:#123d70;color:#fff;font-size:16px;font-weight:850}
+#playerEntry .ps-status-save:disabled{opacity:.4}
+#playerEntry .ps-status-open.needs-value{border-color:#d52b45;box-shadow:0 0 0 2px #d52b4520}
+@media(min-width:700px){#playerEntry .ps-development-options{grid-template-columns:1fr 1fr}}
+</style>
