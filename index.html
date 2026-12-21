@@ -7420,7 +7420,7 @@ document.getElementById('newKeeperForm').addEventListener('submit',async functio
   }).select('id').single();
   if(error)throw error;
   const row=document.createElement('tr');
-  Object.assign(row.dataset,{databaseId:record.id,visitDate,createdAt:new Date().toISOString(),season,type:'Keeper',age:team.match(/^O\\d+/)?.[0]||'Overig',team,scout,name,position:'Keeper',...scores,average:average.toFixed(2),final,status,headAdvice:'',weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',follow,bio,notes});
+  Object.assign(row.dataset,{databaseId:record.id,visitDate,createdAt:new Date().toISOString(),season,type:'Keeper',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout,name,position:'Keeper',...scores,average:average.toFixed(2),final,status,headAdvice:'',weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',follow,bio,notes});
   row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
   row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[2].textContent=new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL');row.children[3].innerHTML=scoreMeterMarkup(average,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
   const tbody=document.getElementById('rows');tbody.prepend(row);row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));
@@ -7879,7 +7879,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const renderPlayers=()=>{
    const ageFilter=document.getElementById('tdoFilterAge')?.value||'all',teamChoice=document.getElementById('tdoFilterTeam')?.value||'all',adviceChoice=document.getElementById('tdoFilterAdvice')?.value||'all';
    const visible=players.filter(player=>{
-    const team=teamNameFor(player),age=Number((String(team).match(/^O(\\d+)/i)||[])[1]||0);
+    const team=teamNameFor(player),age=Number((String(team).match(/^O(\d+)/i)||[])[1]||0);
     const ageGroup=age>=8&&age<=12?'onderbouw':age>=13&&age<=15?'middenbouw':age>=16&&age<=19?'bovenbouw':'overig';
     const raw=assessmentByPlayer.get(String(player.id))?.head_scout_advice;
     const adviceValues=(Array.isArray(raw)?raw:[raw]).flatMap(value=>String(value??'').split('|')).map(value=>value.trim().toLocaleLowerCase('nl-NL')).filter(Boolean);
@@ -7892,7 +7892,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     const rawAverage=scores.average??scores.final??null,averageNumber=rawAverage===null||rawAverage===''?null:Number(String(rawAverage).replace(',','.')),averageLabel=Number.isFinite(averageNumber)?averageNumber.toFixed(2).replace('.',',')+' / 4':'— / 4';
     const rawAdvice=assessment.head_scout_advice,adviceLabel=(Array.isArray(rawAdvice)?rawAdvice.filter(Boolean).join(' · '):String(rawAdvice??'').trim())||'Nog geen hoofdscoutadvies';
     const normalizedAdvice=adviceLabel.toLocaleLowerCase('nl-NL');
-    const isTalent=/\\btalent\\b/.test(normalizedAdvice)&&!normalizedAdvice.includes('potentie'),isPotential=normalizedAdvice.includes('potentie'),isLevel=normalizedAdvice.includes('op niveau');
+    const isTalent=/\btalent\b/.test(normalizedAdvice)&&!normalizedAdvice.includes('potentie'),isPotential=normalizedAdvice.includes('potentie'),isLevel=normalizedAdvice.includes('op niveau');
     const tone=isTalent?{bg:'#e3f2e7',border:'#176b36',text:'#14532d',label:'Talent'}:isPotential?{bg:'#eaf5e9',border:'#3d9853',text:'#26723a',label:'Potentie'}:isLevel?{bg:'#eef7e9',border:'#8dbb69',text:'#527d36',label:'Op niveau'}:{bg:'#f3f6fa',border:'#174f86',text:'#52647d',label:adviceLabel};
     const card=document.createElement('button');card.type='button';card.dataset.playerId=player.id;
     card.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;padding:6px 8px;text-align:left;border:1px solid #d7e2f0;border-left:4px solid '+tone.border+';border-bottom:2px solid #c9233b;border-radius:8px;background:linear-gradient(145deg,#fff,#f7f9fc);color:#123b70;box-shadow:0 1px 4px rgba(18,59,112,.04);cursor:pointer;font:inherit;min-height:48px';
