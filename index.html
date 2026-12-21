@@ -7464,15 +7464,37 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
   if(!sourceTable){host.innerHTML='<div class="nt-empty">Het bestaande beoordelingsoverzicht is nog niet geladen.</div>';return;}
   const all=[...(sourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result'));
-  const identity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
-  const groups=new Map();all.forEach(row=>{const key=identity(row);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);});
-  const sourceRows=[],seen=new Set();groups.forEach(group=>{const db=group.filter(row=>String(row.dataset.databaseId||'').trim());if(db.length)db.forEach(row=>{const id=String(row.dataset.databaseId||'').trim();if(!seen.has(id)){seen.add(id);sourceRows.push(row);}});else if(group.length)sourceRows.push(group[0]);});
-  // Als er een centrale beoordeling voor speler/team/type/seizoen bestaat, toon geen
-  // lokale legacy-kopie als tweede formulier. Meerdere echte centrale beoordelingen blijven wel zichtbaar.
-  const sourceIdentity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.season].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
-  const centralSourceIdentities=new Set(sourceRows.filter(row=>String(row.dataset.databaseId||'').trim()).map(sourceIdentity));
-  const authoritativeSourceRows=sourceRows.filter(row=>String(row.dataset.databaseId||'').trim()||!centralSourceIdentities.has(sourceIdentity(row)));
-  sourceRows.splice(0,sourceRows.length,...authoritativeSourceRows);
+  // Gebruik uitsluitend database-ID's uit de actuele, geslaagde Supabase-query als bewijs
+  // dat een rij centraal is. Oude lokale browserregels kunnen een verouderd/fictief ID dragen.
+  const realIds=window.parkyscoutCentralPlayerAssessmentIds||new Set();
+  const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
+  const playerKey=row=>[row.dataset.name,row.dataset.team,'Speler'].map(norm).join('|');
+  const playerCentralRows=all.filter(row=>norm(row.dataset.type)==='speler'&&realIds.has(String(row.dataset.databaseId||'')));
+  const centralPlayerKeys=new Set(playerCentralRows.map(playerKey));
+  const sourceRows=[],seenCentralIds=new Set(),seenLocalPlayerAssessments=new Set(),seenOtherRows=new Set();
+  all.forEach(row=>{
+   const id=String(row.dataset.databaseId||'').trim();
+   const isPlayer=norm(row.dataset.type)==='speler';
+   if(isPlayer){
+    if(id&&realIds.has(id)){
+     if(!seenCentralIds.has(id)){seenCentralIds.add(id);sourceRows.push(row);}
+     return;
+    }
+    // Zodra de centrale database deze speler/team kent, vervalt de lokale kopie,
+    // ook als die een afwijkende datum, scoutnaam, seizoen of oud database-ID heeft.
+    const canonical=playerKey(row);
+    if(centralPlayerKeys.has(canonical))return;
+    // Zonder centrale registratie: behoud afzonderlijke lokale beoordelingsdatums,
+    // maar toon een lokale kopie van dezelfde beoordeling niet twee keer.
+    const localKey=[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate].map(norm).join('|');
+    if(seenLocalPlayerAssessments.has(localKey))return;
+    seenLocalPlayerAssessments.add(localKey);sourceRows.push(row);return;
+   }
+   // Overige beoordelingstypen behouden hun bestaande herkenning.
+   const otherKey=[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout].map(norm).join('|');
+   if(seenOtherRows.has(otherKey))return;
+   seenOtherRows.add(otherKey);sourceRows.push(row);
+  });
   const age=document.getElementById('newOverviewAge')?.value||'all',type=document.getElementById('newOverviewType')?.value||'all',team=document.getElementById('newOverviewTeam')?.value||'all',q=(document.getElementById('newOverviewSearch')?.value||'').trim().toLocaleLowerCase('nl');
   const teamSelect=document.getElementById('newOverviewTeam'),oldTeam=teamSelect.value;
   const teams=[...new Set(sourceRows.map(r=>String(r.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
@@ -9578,6 +9600,9 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     .eq('assessment_type','player').is('archived_at',null)
     .order('created_at',{ascending:false});
    if(error)throw error;
+   // Leg de echte centrale ID's vast uit deze actuele query; niet uit DOM-attributen.
+   // De nieuwe tegel gebruikt deze lijst om lokale legacy-kopieën betrouwbaar te herkennen.
+   window.parkyscoutCentralPlayerAssessmentIds=new Set((records||[]).map(record=>String(record.id)));
    // Controleer of een leeg antwoord echt betekent dat er geen gegevens zijn.
    // Dit voorkomt dat een tijdelijke sessie-/RLS-race als een lege spelerslijst wordt getoond.
    if(!(records||[]).length){
