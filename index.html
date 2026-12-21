@@ -7485,25 +7485,16 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   // Een lege tussenstand mag nooit een eerder geladen spelerslijst weggooien.
   const existingRows=host.querySelectorAll('.parkyscout-overview-table tbody tr:not(.empty-result)');
   if(!all.length&&existingRows.length&&document.body.dataset.authenticated==='true')return;
-  // Eén regel per speler/team/type/datum. De scoutnaam is geen unieke sleutel:
-  // een lokale kopie en de centrale registratie kunnen daarin verschillen.
-  const realIds=window.parkyscoutCentralPlayerAssessmentIds||new Set();
-   const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ').replace(/[–—]/g,'-');
-   const key=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate].map(norm).join('|');
-   const centralRows=all.filter(row=>realIds.has(String(row.dataset.databaseId||'')));
-   const centralKeys=new Set(centralRows.map(key));
-   const seenIds=new Set(),seenLocal=new Set(),sourceRows=[];
-   all.forEach(row=>{
-    const id=String(row.dataset.databaseId||'');
-    if(id&&realIds.has(id)){
-     if(!seenIds.has(id)){seenIds.add(id);sourceRows.push(row);}
-     return;
-    }
-    const rowKey=key(row);
-    if(centralKeys.has(rowKey)||seenLocal.has(rowKey))return;
-    seenLocal.add(rowKey);sourceRows.push(row);
-   });
-   const age=document.getElementById('newOverviewAge')?.value||'all',type=document.getElementById('newOverviewType')?.value||'all',team=document.getElementById('newOverviewTeam')?.value||'all',q=(document.getElementById('newOverviewSearch')?.value||'').trim().toLocaleLowerCase('nl');
+  const identity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
+  const groups=new Map();all.forEach(row=>{const key=identity(row);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);});
+  const sourceRows=[],seen=new Set();groups.forEach(group=>{const db=group.filter(row=>String(row.dataset.databaseId||'').trim());if(db.length)db.forEach(row=>{const id=String(row.dataset.databaseId||'').trim();if(!seen.has(id)){seen.add(id);sourceRows.push(row);}});else if(group.length)sourceRows.push(group[0]);});
+  // Als er een centrale beoordeling voor speler/team/type/seizoen bestaat, toon geen
+  // lokale legacy-kopie als tweede formulier. Meerdere echte centrale beoordelingen blijven wel zichtbaar.
+  const sourceIdentity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.season].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
+  const centralSourceIdentities=new Set(sourceRows.filter(row=>String(row.dataset.databaseId||'').trim()).map(sourceIdentity));
+  const authoritativeSourceRows=sourceRows.filter(row=>String(row.dataset.databaseId||'').trim()||!centralSourceIdentities.has(sourceIdentity(row)));
+  sourceRows.splice(0,sourceRows.length,...authoritativeSourceRows);
+  const age=document.getElementById('newOverviewAge')?.value||'all',type=document.getElementById('newOverviewType')?.value||'all',team=document.getElementById('newOverviewTeam')?.value||'all',q=(document.getElementById('newOverviewSearch')?.value||'').trim().toLocaleLowerCase('nl');
   const teamSelect=document.getElementById('newOverviewTeam'),oldTeam=teamSelect.value;
   const teams=[...new Set(sourceRows.map(r=>String(r.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
   if(teamSelect.options.length!==teams.length+1){teamSelect.replaceChildren(new Option('Alle teams','all'),...teams.map(v=>new Option(v,v)));if(teams.includes(oldTeam))teamSelect.value=oldTeam;}
@@ -7781,23 +7772,30 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   if(!sourceTable)return;
   closeParkyscoutOverview(false);
   const allSourceRows=[...(sourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result'));
-   const realIds=window.parkyscoutCentralPlayerAssessmentIds||new Set();
-   const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ').replace(/[–—]/g,'-');
-   const key=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate].map(norm).join('|');
-   const centralRows=allSourceRows.filter(row=>realIds.has(String(row.dataset.databaseId||'')));
-   const centralKeys=new Set(centralRows.map(key));
-   const seenIds=new Set(),seenLocal=new Set(),sourceRows=[];
-   allSourceRows.forEach(row=>{
-    const id=String(row.dataset.databaseId||'');
-    if(id&&realIds.has(id)){
-     if(!seenIds.has(id)){seenIds.add(id);sourceRows.push(row);}
-     return;
-    }
-    const rowKey=key(row);
-    if(centralKeys.has(rowKey)||seenLocal.has(rowKey))return;
-    seenLocal.add(rowKey);sourceRows.push(row);
-   });
-   const overlay=document.createElement('div');overlay.id='parkyscout-full-overview-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','parkyscoutOverviewTitle');
+  // Centrale databasebeoordelingen kunnen naast een oudere lokale weergaveregel staan.
+  // Toon in dat geval alleen de centrale regel; laat afzonderlijke databasebeoordelingen intact.
+  const rowIdentity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout]
+   .map(value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
+  // Groepeer eerst op beoordelingsgegevens. Als centrale database-regels bestaan,
+  // gebruik die als bron; behoud verschillende database-ID's (meerdere echte formulieren),
+  // maar toon hetzelfde database-ID nooit meer dan één keer.
+  const identityGroups=new Map();
+  allSourceRows.forEach(row=>{const key=rowIdentity(row);if(!identityGroups.has(key))identityGroups.set(key,[]);identityGroups.get(key).push(row);});
+  const sourceRows=[];
+  const seenDatabaseIds=new Set();
+  identityGroups.forEach(group=>{
+   const databaseRows=group.filter(row=>String(row.dataset.databaseId||'').trim());
+   if(databaseRows.length){
+    databaseRows.forEach(row=>{
+     const id=String(row.dataset.databaseId||'').trim();
+     if(!seenDatabaseIds.has(id)){seenDatabaseIds.add(id);sourceRows.push(row);}
+    });
+   }else if(group.length){
+    // Oudere lokale regels zonder database-ID: één weergave per identieke beoordeling.
+    sourceRows.push(group[0]);
+   }
+  });
+  const overlay=document.createElement('div');overlay.id='parkyscout-full-overview-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','parkyscoutOverviewTitle');
   const shell=document.createElement('section');shell.className='parkyscout-overview-shell';
   const header=document.createElement('header');header.className='parkyscout-overview-header';
   const brand=document.createElement('div');brand.className='parkyscout-overview-brand';const brandLogo=document.createElement('img');brandLogo.src='https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg';brandLogo.alt='Parkyscout';brand.appendChild(brandLogo);
@@ -9747,20 +9745,6 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
      if(text)text.textContent='Spelerbeoordeling · '+name+' · Team '+team+' · '+(date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—')+' · Scout: '+scout+' · Score: '+(final||'—')+'/4';
     });
     submissions.prepend(sub);
-   });
-   // De database is leidend: een oude browserrij kan nog een verouderd/fictief
-   // databaseId hebben. Alleen een ID dat in deze actuele query terugkomt is centraal.
-   // Zo verwijderen we oude lokale kopieën van dezelfde speler/team, ook als die
-   // per ongeluk een oud ID dragen. De echte databasebeoordelingen blijven allemaal staan.
-   const normalizePlayerKey=(name,team)=>[name,team,'Speler']
-    .map(value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
-   const currentDatabaseIds=new Set((records||[]).map(record=>String(record.id)));
-   const currentPlayerKeys=new Set((records||[]).map(record=>normalizePlayerKey(record.player_name,record.team_name)));
-   [...tbody.querySelectorAll('tr[data-name]')].forEach(row=>{
-    const isPlayer=String(row.dataset.type||'').trim().toLocaleLowerCase('nl-NL')==='speler';
-    const key=normalizePlayerKey(row.dataset.name,row.dataset.team);
-    const id=String(row.dataset.databaseId||'').trim();
-    if(isPlayer&&currentPlayerKeys.has(key)&&!currentDatabaseIds.has(id))row.remove();
    });
    if(typeof applyAllFilters==='function')applyAllFilters();
    loaded=true;
