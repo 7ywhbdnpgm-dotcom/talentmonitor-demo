@@ -7813,7 +7813,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
       const result=await client.from('assessments').select('scores').eq('id',assessmentId).single();
       if(result.error)throw result.error;
       const scores=result.data?.scores&&typeof result.data.scores==='object'?result.data.scores:{};
-      const rawGoals=scores.development_goals;
+      const rawGoals=Array.isArray(scores.development_goals_override)?scores.development_goals_override:scores.development_goals;
       const goalText=Array.isArray(rawGoals)&&rawGoals.length?rawGoals.join(' · '):'Nog geen ontwikkeladvies ingevuld';
       const card=[...copiedOverview.querySelectorAll('.ao-info-card')].find(item=>item.querySelector('h4')?.textContent?.includes('Ontwikkeladvies'));
       const value=card?.querySelector('p');
@@ -7827,6 +7827,82 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
       const value=card?.querySelector('p');if(value)value.textContent='Ontwikkeladvies kon niet worden geladen';
      }
     })();
+    // Wapens en ontwikkeladvies zijn alleen door de hoofdscout te bewerken.
+    const canEditPlayerQualities=document.body.dataset.authRole==='head_scout'&&document.body.dataset.authenticated==='true';
+    const openQualityChoiceEditor=async(kind)=>{
+     if(!canEditPlayerQualities)return;
+     const assessmentId=String(selectedOriginal?.dataset?.databaseId||selectedOriginal?.dataset?.id||'');
+     const client=window.parkyscoutSupabase;
+     if(!assessmentId||!client){alert('Geen gekoppelde databasebeoordeling gevonden. Er is niets gewijzigd.');return;}
+     const card=[...copiedOverview.querySelectorAll('.ao-info-card')].find(item=>item.querySelector('h4')?.textContent?.includes(kind==='weapons'?'Wapens':'Ontwikkeladvies'));
+     if(!card)return;
+     const value=card.querySelector('p');
+     const overlay=document.createElement('div');
+     overlay.style.cssText='position:fixed;inset:0;z-index:100240;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,18,40,.76);box-sizing:border-box';
+     const dialog=document.createElement('div');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.style.cssText='width:min(560px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;color:#17365f';
+     const heading=document.createElement('h3');heading.textContent=kind==='weapons'?'Wapens aanpassen':'Ontwikkeladvies aanpassen';heading.style.cssText='margin:0 0 7px;color:#123b70;font-size:20px';
+     const hint=document.createElement('p');hint.textContent='Selecteer of verwijder keuzes. Je kunt ook zelf een omschrijving toevoegen.';hint.style.cssText='margin:0 0 14px;color:#64748b;font-size:13px';
+     const status=document.createElement('p');status.style.cssText='min-height:18px;margin:10px 0;color:#b45309;font-size:13px';
+     const list=document.createElement('div');list.style.cssText='display:grid;gap:8px';
+     const add=document.createElement('div');add.style.cssText='display:flex;gap:8px;margin-top:12px';
+     const custom=document.createElement('input');custom.type='text';custom.placeholder=kind==='weapons'?'Eigen wapen toevoegen':'Eigen ontwikkeladvies toevoegen';custom.style.cssText='flex:1;min-width:0;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;color:#17365f';
+     const addButton=document.createElement('button');addButton.type='button';addButton.textContent='Toevoegen';addButton.style.cssText='padding:0 13px;border:0;border-radius:9px;background:#e8eef6;color:#17365f;font-weight:800';
+     add.append(custom,addButton);
+     const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;margin-top:14px';
+     const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='min-height:42px;padding:0 15px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#18385f;font-weight:700';
+     const save=document.createElement('button');save.type='button';save.textContent='Opslaan';save.style.cssText='min-height:42px;padding:0 17px;border:0;border-radius:9px;background:#123b70;color:#fff;font-weight:800';
+     actions.append(cancel,save);dialog.append(heading,hint,list,add,status,actions);overlay.appendChild(dialog);document.body.appendChild(overlay);
+     const close=()=>overlay.remove();cancel.onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+     let selected=[];
+     const draw=()=>{
+      list.replaceChildren();
+      selected.forEach((choice,index)=>{
+       const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #dce6f1;border-radius:10px;background:#f7faff;color:#19375e;font-size:14px;line-height:1.35';
+       const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=true;checkbox.style.cssText='width:19px;height:19px;accent-color:#123b70';
+       checkbox.addEventListener('change',()=>{if(!checkbox.checked){selected.splice(index,1);draw();}});
+       const text=document.createElement('span');text.textContent=choice;label.append(checkbox,text);list.appendChild(label);
+      });
+      if(!selected.length){const empty=document.createElement('p');empty.textContent='Geen keuzes geselecteerd.';empty.style.cssText='margin:4px 0;color:#64748b;font-size:13px';list.appendChild(empty);}
+     };
+     addButton.onclick=()=>{const v=custom.value.trim();if(!v)return;if(!selected.some(x=>x.toLocaleLowerCase('nl-NL')===v.toLocaleLowerCase('nl-NL')))selected.push(v);custom.value='';draw();};
+     custom.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addButton.click();}});
+     save.onclick=async()=>{
+      save.disabled=true;save.textContent='Opslaan…';status.textContent='Wijzigingen worden centraal opgeslagen…';
+      try{
+       if(kind==='weapons'){
+        const result=await client.from('assessments').update({weapons:selected}).eq('id',assessmentId).select('weapons').single();
+        if(result.error)throw result.error;
+        const display=selected.length?selected.join(' · '):'Nog geen wapens ingevuld';
+        if(value)value.textContent=display;
+        selectedOriginal.dataset.weapons=selected.join(' · ')||'Geen wapens geselecteerd';
+       }else{
+        const current=await client.from('assessments').select('scores').eq('id',assessmentId).single();
+        if(current.error)throw current.error;
+        const scores=current.data?.scores&&typeof current.data.scores==='object'?current.data.scores:{};
+        const updated={...scores,development_goals_override:selected};
+        const result=await client.from('assessments').update({scores:updated}).eq('id',assessmentId).select('scores').single();
+        if(result.error)throw result.error;
+        const saved=result.data?.scores?.development_goals_override;
+        if(!Array.isArray(saved)||JSON.stringify(saved)!==JSON.stringify(selected))throw new Error('De opgeslagen ontwikkeladviezen konden niet worden bevestigd.');
+        if(value)value.textContent=selected.length?selected.join(' · '):'Nog geen ontwikkeladvies ingevuld';
+       }
+       close();
+      }catch(error){console.error('Spelersdossierkeuze opslaan mislukt:',error);status.textContent='Niet opgeslagen: '+(error.message||'controleer de databaseverbinding');save.disabled=false;save.textContent='Opnieuw proberen';}
+     };
+     try{
+      const result=await client.from('assessments').select('weapons,scores').eq('id',assessmentId).single();
+      if(result.error)throw result.error;
+      const scores=result.data?.scores&&typeof result.data.scores==='object'?result.data.scores:{};
+      const source=kind==='weapons'?(Array.isArray(result.data?.weapons)?result.data.weapons:[]):(Array.isArray(scores.development_goals_override)?scores.development_goals_override:(Array.isArray(scores.development_goals)?scores.development_goals:[]));
+      selected=[...source];draw();
+     }catch(error){console.error('Keuzes ophalen mislukt:',error);status.textContent='Keuzes konden niet worden opgehaald: '+(error.message||'controleer de verbinding');}
+    };
+    ['Wapens','Ontwikkeladvies'].forEach(label=>{
+     const card=[...copiedOverview.querySelectorAll('.ao-info-card')].find(item=>item.querySelector('h4')?.textContent?.includes(label));
+     if(!card)return;
+     card.style.cursor=canEditPlayerQualities?'pointer':'default';
+     if(canEditPlayerQualities){card.title='Klik om '+label.toLocaleLowerCase('nl-NL')+' aan te passen';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.addEventListener('click',()=>openQualityChoiceEditor(label==='Wapens'?'weapons':'development'));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openQualityChoiceEditor(label==='Wapens'?'weapons':'development');}});}
+    });
     // De notitiekaart is voor de dossierweergave; alleen scorebewerking is hoofdscout-only.
     if(document.body.dataset.authRole==='head_scout'){
     const copiedTotal=copiedOverview.querySelector('.ao-total');
