@@ -16861,6 +16861,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
  const init=()=>{
   const page=document.getElementById('talentDevelopmentMonitorPage');
   if(!page||page.dataset.compactLayoutReady==='true')return;
+  page.dataset.compactLayoutReady='true';
   const hero=page.querySelector('.tdm-hero');
   const candidates=document.getElementById('tdmSelectedPlayersPanel');
   const editor=document.getElementById('tdmEditor');
@@ -16868,36 +16869,32 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   const total=page.querySelector('.tdm-total');
   const admin=document.getElementById('tdmFunctionalAdmin');
   if(!hero||!candidates||!editor||!archive||!total)return;
-  page.dataset.compactLayoutReady='true';
+
+  const kpis=document.createElement('section');
+  kpis.id='tdmCompactKpis';
+  kpis.setAttribute('aria-label','Samenvatting trajecten');
+  kpis.innerHTML='<div class="tdm-compact-kpi"><strong id="tdmKpiRunning">0</strong><span>Lopende trajecten</span></div><div class="tdm-compact-kpi"><strong id="tdmKpiTc">0</strong><span>TC-verzoeken</span></div><div class="tdm-compact-kpi"><strong id="tdmKpiEval">0</strong><span>Evaluaties</span></div><div class="tdm-compact-kpi"><strong id="tdmKpiClosed">0</strong><span>Afgerond</span></div>';
+  hero.insertAdjacentElement('afterend',kpis);
 
   const candidateDetails=document.createElement('details');
   candidateDetails.id='tdmCandidatesAccordion';
   candidateDetails.innerHTML='<summary><span class="tdm-acc-title">Spelers in aanmerking</span><span class="tdm-acc-count" id="tdmCandidatesCount">0 spelers</span><span class="tdm-acc-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-candidates-content"></div>';
+  kpis.insertAdjacentElement('afterend',archive);
+  archive.insertAdjacentElement('afterend',candidateDetails);
   candidateDetails.querySelector('.tdm-candidates-content').appendChild(candidates);
 
   const totalDetails=document.createElement('details');
   totalDetails.id='tdmTotalAccordion';
-  totalDetails.open=true;
   totalDetails.innerHTML='<summary><span class="tdm-acc-title">Totaaloverzicht trajecten</span><span class="tdm-acc-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-total-content"></div>';
+  archive.insertAdjacentElement('afterend',totalDetails);
   totalDetails.querySelector('.tdm-total-content').appendChild(total);
-  const totalGrid=total.querySelector(':scope > div');
-  if(totalGrid&&!document.getElementById('tdmTotalTcRequests')){
-   const tcArticle=document.createElement('article');
-   tcArticle.id='tdmTotalTcRequests';
-   tcArticle.className='tdm-tc-kpi';
-   tcArticle.innerHTML='<b id="tdmTotalTcRequestsCount">0</b><span>TC-verzoeken</span>';
-   totalGrid.appendChild(tcArticle);
-  }
-
-  hero.insertAdjacentElement('afterend',totalDetails);
-  totalDetails.insertAdjacentElement('afterend',archive);
-  archive.insertAdjacentElement('afterend',candidateDetails);
-  if(admin)candidateDetails.insertAdjacentElement('afterend',admin);
 
   const editorTitle=editor.querySelector('.tdm-panel-head h3');
   if(editorTitle)editorTitle.textContent='Nieuw traject / stage aanvragen';
   const editorToggle=document.getElementById('tdmEditorToggle');
   if(editorToggle){editorToggle.setAttribute('aria-label','Nieuw traject of stage aanmaken');editorToggle.title='Nieuw traject of stage aanmaken';}
+  // Stageoverzicht staat direct onder de vier KPI-indicatoren.
+  if(admin)totalDetails.insertAdjacentElement('afterend',admin);
 
   const oldTiles=page.querySelector('.tdm-tiles');
   if(oldTiles)oldTiles.hidden=true;
@@ -16911,13 +16908,16 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    const candidateCount=document.getElementById('tdmSelectedPlayersCount')?.textContent?.trim()||'0 spelers';
    const candidateBadge=document.getElementById('tdmCandidatesCount');
    if(candidateBadge)candidateBadge.textContent=candidateCount;
+   const running=['tdmCountInternal','tdmCountBvo','tdmCountChallenge','tdmCountOwnTeam','tdmCountNpp','tdmCountYoungPotential'].reduce((sum,id)=>sum+read(id),0);
    const tcCount=document.querySelectorAll('#tcAdviceList article[data-request-status="pending"]').length;
-   const tcTarget=document.getElementById('tdmTotalTcRequestsCount');
-   if(tcTarget&&tcTarget.textContent!==String(tcCount))tcTarget.textContent=String(tcCount);
+   const evaluations=read('tdmTotalEvalReceived');
+   const closed=read('tdmCountClosed');
+   const values={tdmKpiRunning:running,tdmKpiTc:tcCount,tdmKpiEval:evaluations,tdmKpiClosed:closed};
+   Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el&&el.textContent!==String(value))el.textContent=String(value);});
   };
   sync();
   const observer=new MutationObserver(sync);
-  observer.observe(page,{childList:true,subtree:true,characterData:true});
+  ['tdmSelectedPlayersCount','tdmCountInternal','tdmCountBvo','tdmCountChallenge','tdmCountOwnTeam','tdmCountNpp','tdmCountYoungPotential','tdmCountClosed','tdmTotalEvalPending','tdmTotalEvalReceived','tcAdviceList'].forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true});});
   page.addEventListener('click',event=>{
    const summary=event.target.closest('summary');
    if(summary&&summary.parentElement?.matches('#tdmCandidatesAccordion,#tdmTotalAccordion'))requestAnimationFrame(sync);
