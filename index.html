@@ -7451,19 +7451,22 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  }
  window.showParkyscoutPage=showPage;
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
- nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));});
+ nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='newoverview')requestAnimationFrame(()=>requestAnimationFrame(()=>Promise.resolve(window.parkyscoutReloadCentralPlayerAssessments?.()).catch(error=>console.error('Totaaloverzicht spelers opnieuw laden mislukt:',error)).finally(()=>{if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();})));});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{
   const destination=tile.dataset.homePage;
   showPage(destination);
   history.replaceState(null,'','#'+destination);
-  if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='newoverview')requestAnimationFrame(()=>window.renderParkyscoutNewOverview?.());
+  if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='newoverview')requestAnimationFrame(()=>requestAnimationFrame(()=>Promise.resolve(window.parkyscoutReloadCentralPlayerAssessments?.()).catch(error=>console.error('Totaaloverzicht spelers opnieuw laden mislukt:',error)).finally(()=>{if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();})));
  }));
  window.renderParkyscoutNewOverview=function(){
   const host=document.getElementById('newOverviewTableHost');if(!host)return;
   const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
   if(!sourceTable){host.innerHTML='<div class="nt-empty">Het bestaande beoordelingsoverzicht is nog niet geladen.</div>';return;}
   const all=[...(sourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result'));
+  // Een tijdelijke lege bron tijdens laden/navigeren mag een eerder getoonde lijst niet wissen.
+  const existingRows=host.querySelectorAll('.parkyscout-overview-table tbody tr:not(.empty-result)');
+  if(!all.length&&existingRows.length&&document.body.dataset.authenticated==='true')return;
   const identity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
   const groups=new Map();all.forEach(row=>{const key=identity(row);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);});
   const sourceRows=[],seen=new Set();groups.forEach(group=>{const db=group.filter(row=>String(row.dataset.databaseId||'').trim());if(db.length)db.forEach(row=>{const id=String(row.dataset.databaseId||'').trim();if(!seen.has(id)){seen.add(id);sourceRows.push(row);}});else if(group.length)sourceRows.push(group[0]);});
@@ -9724,6 +9727,8 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
   if(!clientReady()||loaded||document.querySelector('#rows tr[data-database-id]'))return;
   loadCentralPlayerAssessments();
  };
+ // Herlaadfunctie voor terugkeer naar Totaaloverzicht; bestaande database-ID's worden niet dubbel toegevoegd.
+ window.parkyscoutReloadCentralPlayerAssessments=()=>loadCentralPlayerAssessments();
  window.addEventListener('parkyscout:authenticated',loadCentralPlayerAssessments);
  window.addEventListener('pageshow',()=>setTimeout(retryIfEmpty,700));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(retryIfEmpty,400);});
