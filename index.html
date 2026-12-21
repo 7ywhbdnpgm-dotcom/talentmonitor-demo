@@ -4040,7 +4040,7 @@ function renderCompactPlayerInfo(p){
  <section id="tdmFreshBuildArea" aria-label="Nieuwe Talent- en ontwikkelmonitor" style="margin:18px 0;padding:20px;background:#fff;border:1px solid #d5e0ee;border-radius:16px;min-height:110px;box-shadow:0 5px 16px rgba(18,59,112,.06)"><h3 style="margin:0;color:#123b70;font-size:18px">Nieuwe monitor</h3><p style="margin:6px 0 0;color:#64748b;font-size:13px">Deze ruimte is klaar om samen opnieuw in te richten.</p></section>
  <section id="tdmSelectedPlayersPanel" aria-label="Spelers in Ontwikkeling en Talentmonitor" style="margin:18px 0;padding:18px;background:#fff;border:1px solid #d5e0ee;border-radius:18px;box-shadow:0 8px 22px rgba(18,59,112,.07)">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px">
-   <div><h3 style="margin:0;color:#123b70;font-size:clamp(17px,2.4vw,22px)">Spelers in Ontwikkeling en Talentmonitor</h3><p style="margin:4px 0 0;color:#64748b;font-size:13px">Geselecteerd door de hoofdscout</p></div>
+   <div><h3 style="margin:0;color:#123b70;font-size:clamp(17px,2.4vw,22px)">Geselecteerde spelers</h3><p style="margin:4px 0 0;color:#64748b;font-size:13px">Opgenomen via ‘Ja – opnemen’ in het spelersdossier van Totaaloverzicht Nieuw. Tik op een speler om het volledige dossier te openen.</p></div>
    <strong id="tdmSelectedPlayersCount" style="color:#123b70;font-size:14px;white-space:nowrap">0 spelers</strong>
   </div>
   <div id="tdmSelectedPlayersList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px">
@@ -16328,12 +16328,11 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 </style>
 
 <style id="tdm-selected-players-only-view">
-/* Oude monitoronderdelen blijven technisch beschikbaar, maar zijn uit de nieuwe lege werkruimte gehaald. */
-#talentDevelopmentMonitorPage>:not(.tdm-hero):not(#tdmFreshBuildArea){display:none!important}
-#talentDevelopmentMonitorPage>#tdmSelectedPlayersPanel{display:none!important}
+/* Nieuwe opbouw: alleen de titel en de geselecteerde spelers uit Totaaloverzicht Nieuw zijn zichtbaar. */
+#talentDevelopmentMonitorPage>:not(.tdm-hero):not(#tdmFreshBuildArea):not(#tdmSelectedPlayersPanel){display:none!important}
 #talentDevelopmentMonitorPage>#tdmFreshBuildArea{display:block!important}
+#talentDevelopmentMonitorPage>#tdmSelectedPlayersPanel{display:block!important;margin-top:12px!important}
 #tdmSelectedPlayersPanel button:focus-visible{outline:3px solid #e0a526;outline-offset:3px}
-.home-screen button.talent-development-monitor-banner{margin:18px 0 22px;}
 </style>
 </body></html>
 
