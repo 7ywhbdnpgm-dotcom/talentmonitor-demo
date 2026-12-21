@@ -3143,6 +3143,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
    <div class="pd-compact-info-item"><span>★ Talentstatus advies scout</span><strong id="pdInfoTalent">—</strong></div>
    <div class="pd-compact-info-item"><span>⚡ Wapens</span><strong id="pdInfoWeapons">—</strong></div>
    <div class="pd-compact-info-item"><span>◎ Ontwikkelpunten</span><strong id="pdInfoDevelopmentGoals">Nog niet ingevuld</strong></div>
+   <div class="pd-compact-info-item"><span>✦ Ontwikkeladvies</span><strong id="pdInfoDevelopmentAdvice">Nog niet ingevuld</strong></div>
    <div class="pd-compact-info-item"><span>Stageadvies hoger team</span><strong id="pdInfoStageAdvice">Nog niet ingevuld</strong></div>
    <div class="pd-compact-info-item"><span>◎ Volgen</span><strong id="pdInfoFollow">—</strong></div>
    <div class="pd-compact-info-item"><span>Biologische ontwikkeling</span><strong id="pdInfoBio">—</strong></div>
@@ -3338,7 +3339,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 function renderCompactPlayerInfo(p){
   // Exacte bestaande koppelingen behouden; alleen de aparte kaart Advies scout vervalt.
   const display=value=>Array.isArray(value)?value.filter(Boolean).join(' · '):String(value??'').trim();
-  const values={pdInfoTalent:p.talentStatus||p.status,pdInfoWeapons:p.weapons,pdInfoDevelopmentGoals:p.developmentGoals,pdInfoStageAdvice:p.stageHigherTeam,pdInfoFollow:p.follow,pdInfoBio:p.bio,pdInfoNotes:p.notes};
+  const values={pdInfoTalent:p.talentStatus||p.status,pdInfoWeapons:p.weapons,pdInfoDevelopmentGoals:p.developmentGoals,pdInfoDevelopmentAdvice:p.developmentAdvice||p.development_advice||p.developmentRecommendation,pdInfoStageAdvice:p.stageHigherTeam,pdInfoFollow:p.follow,pdInfoBio:p.bio,pdInfoNotes:p.notes};
   Object.entries(values).forEach(([id,value])=>{const el=$(id);if(!el)return;const clean=display(value);el.textContent=clean&&clean!=='undefined'&&clean!=='null'?clean:'Niet ingevuld';});
  }
  async function loadPlayerDevelopmentGoals(p){
@@ -3361,6 +3362,10 @@ function renderCompactPlayerInfo(p){
    if(dashboardGoals)dashboardGoals.textContent=goals.length?goalText:'Nog geen ontwikkeldoelen geselecteerd in het scoutformulier.';
    const stageAdvice=$('pdDevelopmentStageAdvice');
    if(stageAdvice)stageAdvice.textContent=p.stageHigherTeam||'Nog geen stageadvies ingevuld.';
+   const developmentAdvice=$('pdInfoDevelopmentAdvice');
+   if(developmentAdvice)developmentAdvice.textContent=p.developmentAdvice||p.development_advice||p.developmentRecommendation||'Nog geen ontwikkeladvies ingevuld.';
+   const dossierStageAdvice=$('pdInfoStageAdvice');
+   if(dossierStageAdvice)dossierStageAdvice.textContent=p.stageHigherTeam||'Nog geen stageadvies ingevuld.';
   }catch(error){
    console.error('Ontwikkelpunten in spelersdossier laden mislukt:',error);
    el.textContent='Niet beschikbaar';
