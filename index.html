@@ -4087,10 +4087,17 @@ function renderCompactPlayerInfo(p){
   </div>
   <div class="team-assessment-fields staf-assessment-fields">
    <h4>HOUDING, GEDRAG EN COACHING – SV PARKHOUT</h4>
-   <p class="team-assessment-intro">Beoordeel wat je tijdens de training of wedstrijd daadwerkelijk hebt waargenomen.</p>
+   <p class="team-assessment-intro">Beoordeel wat je tijdens de wedstrijd daadwerkelijk hebt waargenomen.</p>
+   <fieldset class="staff-coaching-choices" style="border:0;padding:0;margin:0;min-width:0">
+    <legend style="font-weight:700;margin-bottom:8px">Omgang met spelers – selecteer maximaal 2 gedragingen</legend>
+    <label><input type="checkbox" name="coachingBehaviors" value="Stimuleert spelers positief en geeft complimenten."> Stimuleert spelers positief en geeft complimenten.</label>
+    <label><input type="checkbox" name="coachingBehaviors" value="Geeft duidelijke en opbouwende aanwijzingen."> Geeft duidelijke en opbouwende aanwijzingen.</label>
+    <label><input type="checkbox" name="coachingBehaviors" value="Moedigt spelers aan, ook wanneer het minder goed gaat."> Moedigt spelers aan, ook wanneer het minder goed gaat.</label>
+    <label><input type="checkbox" name="coachingBehaviors" value="Reageert regelmatig boos of geïrriteerd op spelers."> Reageert regelmatig boos of geïrriteerd op spelers.</label>
+    <label><input type="checkbox" name="coachingBehaviors" value="Is nadrukkelijk en voortdurend hoorbaar aanwezig langs het veld en schreeuwt tijdens de wedstrijd."> Is nadrukkelijk en voortdurend hoorbaar aanwezig langs het veld en schreeuwt tijdens de wedstrijd.</label>
+    <label><input type="checkbox" name="coachingBehaviors" value="Geeft geen opbouwende aanwijzingen en coacht op een negatieve manier."> Geeft geen opbouwende aanwijzingen en coacht op een negatieve manier.</label>
+   </fieldset>
    <label>Houding en gedrag<select name="attitude" required><option value="">Selecteer beoordeling</option><option>Uitstekend</option><option>Goed</option><option>Voldoende</option><option>Onvoldoende</option><option>Zorgwekkend</option></select></label>
-   <label>Positief coachen<select name="positiveCoaching" required><option value="">Selecteer beoordeling</option><option>Stimuleert spelers op een positieve manier</option><option>Geeft opbouwende en duidelijke aanwijzingen</option><option>Benadrukt ontwikkeling en inzet</option><option>Coacht overwegend resultaatgericht</option><option>Gebruikt regelmatig negatieve of afkeurende coaching</option></select></label>
-   <label>Omgang met spelers<select name="playerInteraction" required><option value="">Selecteer beoordeling</option><option>Respectvol en motiverend</option><option>Betrokken en ondersteunend</option><option>Wisselend in benadering</option><option>Onvoldoende respectvol of ondersteunend</option></select></label>
    <label>Moet de teamstaf door de TC worden aangesproken?<select name="tcFollowUp" required><option value="">Selecteer opvolging</option><option>Nee</option><option>Ja, aandachtspunt bespreken</option><option>Ja, formeel gesprek noodzakelijk</option></select></label>
   </div>
   <label class="wide-label">Opmerkingen / onderbouwing<textarea name="notes" rows="4" placeholder="Beschrijf concreet wat je hebt waargenomen en geef voorbeelden."></textarea></label>
@@ -5031,7 +5038,7 @@ function showDetail(row){
   const d=row.dataset;
   const esc=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const field=(label,value)=>String(value||'').trim()?'<div class="staff-detail-item"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>':'';
-  const fields=[field('Houding en gedrag',d.attitude),field('Positief coachen',d.positiveCoaching),field('Omgang met spelers',d.playerInteraction),field('Opvolging door TC',d.tcFollowUp)].filter(Boolean).join('');
+  const fields=[field('Omgang met spelers',d.positiveCoaching||d.playerInteraction),field('Houding en gedrag',d.attitude),field('Opvolging door TC',d.tcFollowUp)].filter(Boolean).join('');
   const notes=String(d.notes||'').trim();
   const status=String(d.status||'').trim();
   const followUpResolved=String(d.followUpStatus||'Open')==='Resolved';
@@ -6888,8 +6895,9 @@ function openStafForm(){
 }
 function closeStafForm(){const panel=document.getElementById('stafEntry');panel.hidden=true;panel.style.display='none';}
 function classifyStaffAssessment(data){
+ const behaviorText=[data.positiveCoaching,data.playerInteraction].filter(Boolean).join(' ').toLowerCase();
  const negative=['Onvoldoende','Zorgwekkend'].includes(data.attitude) ||
-  String(data.positiveCoaching||'').includes('negatieve of afkeurende') ||
+  /negatieve|schreeuwt|boos of geïrriteerd|afkeurende/.test(behaviorText) ||
   String(data.playerInteraction||'').startsWith('Onvoldoende') ||
   String(data.tcFollowUp||'').startsWith('Ja');
  return negative?'Negatief':'Positief';
@@ -6957,8 +6965,13 @@ function addStaffAssessment(data){
 function restoreStafAssessments(){
  try{const saved=JSON.parse(localStorage.getItem(stafStorageKey)||'[]');if(Array.isArray(saved))saved.forEach(addStaffAssessment);}catch(error){console.warn('Stafbeoordelingen konden niet worden hersteld',error);}
 }
+document.querySelectorAll('#newStafForm input[name="coachingBehaviors"]').forEach(input=>input.addEventListener('change',function(){
+ const checked=[...document.querySelectorAll('#newStafForm input[name="coachingBehaviors"]:checked')];
+ if(checked.length>2){this.checked=false;alert('Je kunt maximaal twee gedragingen selecteren.');}
+}));
 document.getElementById('newStafForm').addEventListener('submit',async function(e){
- e.preventDefault();const form=this,data=Object.fromEntries(new FormData(form).entries());
+ e.preventDefault();const form=this,formData=new FormData(form),data=Object.fromEntries(formData.entries());
+ data.positiveCoaching=formData.getAll('coachingBehaviors').join(' | ');data.playerInteraction='';
  const d=new Date(data.visitDate+'T12:00:00'),year=d.getFullYear(),month=d.getMonth()+1,start=month>=7?year:year-1;
  data.season=start+'-'+(start+1);data.type='Staf';data.status=classifyStaffAssessment(data);data.createdAt=new Date().toISOString();
  if(!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){
@@ -6970,7 +6983,7 @@ document.getElementById('newStafForm').addEventListener('submit',async function(
    team_name:data.team,staff_name:data.staffName,
    scout_id:document.body.dataset.authUserId,scout_name:data.scout,
    visit_date:data.visitDate,season:data.season,attitude:data.attitude||null,
-   positive_coaching:data.positiveCoaching||null,player_interaction:data.playerInteraction||null,
+   positive_coaching:data.positiveCoaching||null,player_interaction:null,
    tc_follow_up:data.tcFollowUp||null,notes:data.notes||null
   }).select('id').single();
   if(error)throw error;
