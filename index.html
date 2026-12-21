@@ -18203,3 +18203,82 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>span{font-size:11px!important}
 }
 </style>
+
+
+<style id="parkyscout-stagemonitor-kpi-balanced-v4">
+/* KPI's als rustige, gelijkmatige dashboardtegels: cijfer links, label gecentreerd rechts. */
+#talentDevelopmentMonitorPage #tdmQuickKpis{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:10px!important;
+ width:100%!important;
+ margin:12px 0 16px!important;
+ align-items:stretch!important;
+}
+#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi{
+ box-sizing:border-box!important;
+ display:grid!important;
+ grid-template-columns:38px minmax(0,1fr)!important;
+ grid-template-rows:1fr!important;
+ align-items:center!important;
+ justify-items:stretch!important;
+ gap:9px!important;
+ width:100%!important;
+ min-width:0!important;
+ height:76px!important;
+ min-height:76px!important;
+ max-height:76px!important;
+ margin:0!important;
+ padding:10px 11px!important;
+ border:1px solid #d8e2ee!important;
+ border-left:4px solid #168fc1!important;
+ border-radius:9px!important;
+ background:#fff!important;
+ box-shadow:none!important;
+ text-align:center!important;
+}
+#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi:nth-child(2){border-left-color:#36a96a!important}
+#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi:nth-child(3){border-left-color:#7650bd!important}
+#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi:nth-child(4){
+ border-left-color:#c9233a!important;background:#fffafb!important;
+}
+#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>b{
+ display:grid!important;
+ grid-column:1!important;grid-row:1!important;
+ place-items:center!important;
+ width:36px!important;min-width:36px!important;
+ height:36px!important;min-height:36px!important;
+ margin:0!important;padding:0!important;
+ border:0!important;border-radius:8px!important;
+ background:#edf2f8!important;color:#123d70!important;
+ font-size:21px!important;line-height:1!important;font-weight:850!important;
+}
+#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi:nth-child(4)>b{
+ background:#f9e1e5!important;color:#c9233a!important;
+}
+#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>span{
+ display:flex!important;
+ grid-column:2!important;grid-row:1!important;
+ align-items:center!important;justify-content:center!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ min-height:0!important;margin:0!important;padding:0!important;
+ text-align:center!important;
+ color:#193e68!important;
+ font-size:12px!important;line-height:1.25!important;font-weight:750!important;
+ white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;
+}
+@media(min-width:700px){
+ #talentDevelopmentMonitorPage #tdmQuickKpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:360px){
+ #talentDevelopmentMonitorPage #tdmQuickKpis{gap:7px!important}
+ #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi{
+  grid-template-columns:32px minmax(0,1fr)!important;gap:6px!important;padding:8px!important;
+  height:72px!important;min-height:72px!important;max-height:72px!important;
+ }
+ #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>b{
+  width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;font-size:18px!important;
+ }
+ #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>span{font-size:11px!important}
+}
+</style>
