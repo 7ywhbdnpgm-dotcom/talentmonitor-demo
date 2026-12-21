@@ -4226,20 +4226,9 @@ function renderCompactPlayerInfo(p){
 <div class="player-score-control" data-score-key="mentaliteit"><div class="player-score-top"><strong>Mentaliteit</strong><output for="player-score-mentaliteit">2,5 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Mentaliteit verlagen">−</button><input id="player-score-mentaliteit" name="mentaliteit" type="range" min="1" max="4" step="0.1" value="2.5" required aria-label="Mentaliteit score"><button type="button" class="player-score-plus" aria-label="Mentaliteit verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
 </div>
   
-  <section class="parkyscout-strengths" id="parkyscoutStrengths">
- <div class="parkyscout-strengths-head"><div><h4>Wapens / sterke kwaliteiten</h4><p>Kies maximaal acht kwaliteiten die de speler onderscheiden.</p></div><strong id="weaponCount" aria-live="polite">0 / 8</strong></div>
- <div class="parkyscout-strengths-row" role="group" aria-label="Sterke kwaliteiten voor spitsen, middenvelders en verdedigers">
-  <label class="parkyscout-strength-choice"><input type="checkbox" name="weapon" value="Technisch sterk en balvaardig"><span>Technisch sterk en balvaardig</span></label>
-  <label class="parkyscout-strength-choice"><input type="checkbox" name="weapon" value="Voetbalslim en tactisch sterk"><span>Voetbalslim en tactisch sterk</span></label>
-  <label class="parkyscout-strength-choice"><input type="checkbox" name="weapon" value="Sterk in één-tegen-één situaties"><span>Sterk in één-tegen-één situaties</span></label>
-  <label class="parkyscout-strength-choice"><input type="checkbox" name="weapon" value="Goede passing en spelverplaatsing"><span>Goede passing en spelverplaatsing</span></label>
-  <label class="parkyscout-strength-choice"><input type="checkbox" name="weapon" value="Snelheid en acceleratie"><span>Snelheid en acceleratie</span></label>
-  <label class="parkyscout-strength-choice"><input type="checkbox" name="weapon" value="Fysiek sterk en duelvaardig"><span>Fysiek sterk en duelvaardig</span></label>
-  <label class="parkyscout-strength-choice"><input type="checkbox" name="weapon" value="Groot loopvermogen en hoge intensiteit"><span>Groot loopvermogen en hoge intensiteit</span></label>
-  <label class="parkyscout-strength-choice"><input type="checkbox" name="weapon" value="Effectief in de afronding"><span>Effectief in de afronding</span></label>
- </div>
-</section>
- <h4>Talentstatus en advies scout <small>(meerdere keuzes mogelijk)</small></h4><div class="choice-grid"><label class="choice"><input type="checkbox" name="advice" value="Speelt op juiste niveau"><span>Speelt op juiste niveau</span></label><label class="choice"><input type="checkbox" name="advice" value="Kan hoger niveau aan"><span>Kan hoger niveau aan</span></label><label class="choice"><input type="checkbox" name="advice" value="Speler met potentie"><span>Speler met potentie</span></label><label class="choice"><input type="checkbox" name="advice" value="Top talent"><span>Top talent</span></label><label class="choice"><input type="checkbox" name="advice" value="Talent"><span>Talent</span></label><label class="choice"><input type="checkbox" name="advice" value="Aanmelden BVO (FC Utrecht)"><span>Aanmelden BVO (FC Utrecht)</span></label><label class="choice"><input type="checkbox" name="advice" value="Huidig niveau niet haalbaar"><span>Huidig niveau niet haalbaar</span></label><label class="choice"><input type="checkbox" name="advice" value="Advies lager team"><span>Advies lager team</span></label><label class="choice"><input type="checkbox" name="advice" value="Stage hoger team"><span>Stage hoger team</span></label></div>
+  <h4>Wapens / voetbalkwaliteiten <small>(meerdere keuzes mogelijk)</small></h4><div class="choice-grid"><label class="choice"><input type="checkbox" name="weapon" value="Technisch en balvaardig in kleine ruimtes"><span>Technisch en balvaardig in kleine ruimtes</span></label><label class="choice"><input type="checkbox" name="weapon" value="Hoge intensiteit"><span>Hoge intensiteit</span></label><label class="choice"><input type="checkbox" name="weapon" value="Fysiek sterk"><span>Fysiek sterk</span></label><label class="choice"><input type="checkbox" name="weapon" value="Voetbalslim / tactisch sterk"><span>Voetbalslim / tactisch sterk</span></label><label class="choice"><input type="checkbox" name="weapon" value="Opbouwende kwaliteiten"><span>Opbouwende kwaliteiten</span></label><label class="choice"><input type="checkbox" name="weapon" value="Goede dribbel"><span>Goede dribbel</span></label><label class="choice"><input type="checkbox" name="weapon" value="Voetballend vermogen onder druk"><span>Voetballend vermogen onder druk</span></label><label class="choice"><input type="checkbox" name="weapon" value="Snelheid / acceleratie"><span>Snelheid / acceleratie</span></label><label class="choice"><input type="checkbox" name="weapon" value="Coaching"><span>Coaching</span></label><label class="choice"><input type="checkbox" name="weapon" value="Effectief in de 16"><span>Effectief in de 16</span></label><label class="choice"><input type="checkbox" name="weapon" value="Goede voorzet / pass"><span>Goede voorzet / pass</span></label><label class="choice"><input type="checkbox" name="weapon" value="Links- en rechtsbenig"><span>Links- en rechtsbenig</span></label><label class="choice"><input type="checkbox" name="weapon" value="Kopsterk"><span>Kopsterk</span></label><label class="choice"><input type="checkbox" name="weapon" value="Groot loopvermogen"><span>Groot loopvermogen</span></label></div>
+  
+  <h4>Talentstatus en advies scout <small>(meerdere keuzes mogelijk)</small></h4><div class="choice-grid"><label class="choice"><input type="checkbox" name="advice" value="Speelt op juiste niveau"><span>Speelt op juiste niveau</span></label><label class="choice"><input type="checkbox" name="advice" value="Kan hoger niveau aan"><span>Kan hoger niveau aan</span></label><label class="choice"><input type="checkbox" name="advice" value="Speler met potentie"><span>Speler met potentie</span></label><label class="choice"><input type="checkbox" name="advice" value="Top talent"><span>Top talent</span></label><label class="choice"><input type="checkbox" name="advice" value="Talent"><span>Talent</span></label><label class="choice"><input type="checkbox" name="advice" value="Aanmelden BVO (FC Utrecht)"><span>Aanmelden BVO (FC Utrecht)</span></label><label class="choice"><input type="checkbox" name="advice" value="Huidig niveau niet haalbaar"><span>Huidig niveau niet haalbaar</span></label><label class="choice"><input type="checkbox" name="advice" value="Advies lager team"><span>Advies lager team</span></label><label class="choice"><input type="checkbox" name="advice" value="Stage hoger team"><span>Stage hoger team</span></label></div>
   <div class="entry-grid">
    <label>Speler blijven volgen<select name="follow"><option value="">Selecteer</option><option>Ja</option><option>Nee</option><option>Ja door andere scout</option></select></label>
    <label>Biologische ontwikkeling<select name="bio"><option value="">Selecteer</option><option>Vroegrijp</option><option>Normaal</option><option>Laatrijp</option></select></label>
@@ -7250,7 +7239,6 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
  const vals=keys.map(k=>Number(f.get(k))), avg=vals.reduce((a,b)=>a+b,0)/5, final=avg;
  const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice'),headAdvice='';
- if(selectedWeapons.length>8){alert('Je kunt maximaal acht sterke kwaliteiten selecteren.');return;}
  const status=(()=>{if(selectedAdvice.some(v=>['Top talent','Talent'].includes(v)))return 'Talent';if(selectedAdvice.some(v=>['Speler met potentie','Keeper met Potentie'].includes(v)))return 'Potentie';if(selectedAdvice.some(v=>['Stage hoger team','NPP','BVO kandidaat','Aanmelden BVO (FC Utrecht)'].includes(v)))return 'Stage';if(selectedAdvice.includes('Huidig niveau niet haalbaar')||selectedAdvice.includes('Advies lager team'))return 'Advies lager niveau';if(selectedAdvice.includes('Kan hoger niveau aan'))return 'Meer uitdaging';return 'Beoordeeld';})();
  const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');
  if(!window.parkyscoutSupabase){alert('De centrale database is nog niet verbonden. Log opnieuw in en probeer het nogmaals.');return;}
@@ -15866,27 +15854,3 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 }
 </style>
 
-
-<style id="parkyscout-strengths-single-row-v1">
-#parkyscoutStrengths{margin:18px 0;padding:16px;border:1px solid #d6e3f1;border-radius:16px;background:linear-gradient(145deg,#f7faff,#edf4fc)}
-#parkyscoutStrengths .parkyscout-strengths-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
-#parkyscoutStrengths .parkyscout-strengths-head h4{margin:0;color:#123d70;font-size:17px;font-weight:900}
-#parkyscoutStrengths .parkyscout-strengths-head p{margin:4px 0 0;color:#526983;font-size:13px}
-#parkyscoutStrengths #weaponCount{flex:0 0 auto;padding:7px 11px;border-radius:999px;background:#123d70;color:#fff;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
-#parkyscoutStrengths .parkyscout-strengths-row{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:3px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-#parkyscoutStrengths .parkyscout-strength-choice{position:relative;display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:48px;max-width:230px;padding:10px 13px;border:1px solid #c9d9eb;border-radius:12px;background:#fff;color:#173c65;font-size:13px;font-weight:750;line-height:1.25;cursor:pointer;scroll-snap-align:start;box-shadow:0 2px 6px #123d700d}
-#parkyscoutStrengths .parkyscout-strength-choice input{width:19px;height:19px;flex:0 0 19px;margin:0;accent-color:#17864c}
-#parkyscoutStrengths .parkyscout-strength-choice:has(input:checked){border:2px solid #239354;background:#e4f6eb;color:#145b35;box-shadow:0 3px 9px #23935420}
-#parkyscoutStrengths .parkyscout-strength-choice:has(input:checked):before{content:"✓";position:absolute;top:-7px;right:-5px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#168449;color:#fff;font-size:12px;font-weight:900}
-#parkyscoutStrengths .parkyscout-strength-choice.is-disabled{opacity:.42;cursor:not-allowed}
-@media(min-width:900px){#parkyscoutStrengths .parkyscout-strengths-row{flex-wrap:wrap;overflow:visible}#parkyscoutStrengths .parkyscout-strength-choice{flex:1 1 calc(25% - 8px);max-width:none}}
-@media(max-width:600px){#parkyscoutStrengths{padding:12px}#parkyscoutStrengths .parkyscout-strength-choice{min-height:50px;max-width:210px;font-size:13px}}
-</style>
-<script id="parkyscout-strengths-single-row-behavior-v1">
-(function(){
- const root=document.getElementById('parkyscoutStrengths');if(!root||root.dataset.bound)return;root.dataset.bound='true';
- const boxes=[...root.querySelectorAll('input[name="weapon"]')],counter=root.querySelector('#weaponCount');
- function update(){const n=boxes.filter(b=>b.checked).length;counter.textContent=n+' / 8';boxes.forEach(b=>{b.disabled=!b.checked&&n>=8;b.closest('label')?.classList.toggle('is-disabled',b.disabled);});}
- boxes.forEach(b=>b.addEventListener('change',update));update();
-})();
-</script>
