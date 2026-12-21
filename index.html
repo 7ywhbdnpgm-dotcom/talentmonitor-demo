@@ -6866,8 +6866,8 @@ function applyAllFilters(){
   const typeA=order[a.dataset.type]??9,typeB=order[b.dataset.type]??9;
   if(typeA!==typeB)return typeA-typeB;
   const teamA=String(a.dataset.team||''),teamB=String(b.dataset.team||'');
-  const ageA=Number((teamA.match(/^O(\\d+)/i)||[])[1]||99);
-  const ageB=Number((teamB.match(/^O(\\d+)/i)||[])[1]||99);
+  const ageA=Number((teamA.match(/^O(\d+)/i)||[])[1]||99);
+  const ageB=Number((teamB.match(/^O(\d+)/i)||[])[1]||99);
   return ageA-ageB||teamA.localeCompare(teamB,'nl',{numeric:true,sensitivity:'base'})||
    String(a.dataset.name||'').localeCompare(String(b.dataset.name||''),'nl',{numeric:true,sensitivity:'base'});
  };
@@ -11514,7 +11514,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const renderPlayers=()=>{
     const seasonFilter=$('tdmFilterSeason')?.value||'all',ageFilter=$('tdmFilterAge')?.value||'all',teamFilter=$('tdmFilterTeam')?.value||'all',scoutFilter=$('tdmFilterScout')?.value||'all',query=($('tdmFilterSearch')?.value||'').trim().toLocaleLowerCase('nl-NL');
     const visible=players.filter(player=>{
-     const assessment=assessmentByPlayer.get(String(player.id))||{},team=nameByTeam.get(player.current_team_id||player.team_id)||'Team onbekend',scout=scoutNameById.get(String(assessment.scout_id||''))||'Scout onbekend',seasonValue=String(assessment.season||player.season||''),age=String(team).match(/^O(\\d+)/i)?.[1]||'',ageNumber=Number(age);
+     const assessment=assessmentByPlayer.get(String(player.id))||{},team=nameByTeam.get(player.current_team_id||player.team_id)||'Team onbekend',scout=scoutNameById.get(String(assessment.scout_id||''))||'Scout onbekend',seasonValue=String(assessment.season||player.season||''),age=String(team).match(/^O(\d+)/i)?.[1]||'',ageNumber=Number(age);
      const ageGroup=ageNumber>=8&&ageNumber<=12?'onderbouw':ageNumber>=13&&ageNumber<=15?'middenbouw':ageNumber>=16&&ageNumber<=19?'bovenbouw':'overig';
      return (seasonFilter==='all'||seasonValue===seasonFilter)&&(ageFilter==='all'||ageGroup===ageFilter)&&(teamFilter==='all'||team===teamFilter)&&(scoutFilter==='all'||scout===scoutFilter)&&(!query||(String(player.full_name||'')+' '+team+' '+String(player.position||'')).toLocaleLowerCase('nl-NL').includes(query));
     });
@@ -11526,7 +11526,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      const rawAverage=scores.average??scores.final??null,averageNumber=rawAverage===null||rawAverage===''?null:Number(String(rawAverage).replace(',','.')),averageLabel=Number.isFinite(averageNumber)?averageNumber.toFixed(2).replace('.',',')+' / 4':'— / 4';
      const rawAdvice=assessment.head_scout_advice,adviceLabel=(Array.isArray(rawAdvice)?rawAdvice.filter(Boolean).join(' · '):String(rawAdvice??'').trim())||'Nog geen hoofdscoutadvies';
      const normalizedAdvice=adviceLabel.toLocaleLowerCase('nl-NL');
-     const isTalent=/\\btalent\\b/.test(normalizedAdvice)&&!normalizedAdvice.includes('potentie'),isPotential=normalizedAdvice.includes('potentie'),isLevel=normalizedAdvice.includes('op niveau');
+     const isTalent=/\btalent\b/.test(normalizedAdvice)&&!normalizedAdvice.includes('potentie'),isPotential=normalizedAdvice.includes('potentie'),isLevel=normalizedAdvice.includes('op niveau');
      const tone=isTalent?{bg:'#e3f2e7',border:'#176b36',text:'#14532d',label:'Talent'}:isPotential?{bg:'#eaf5e9',border:'#3d9853',text:'#26723a',label:'Potentie'}:isLevel?{bg:'#eef7e9',border:'#8dbb69',text:'#527d36',label:'Op niveau'}:{bg:'#f3f6fa',border:'#174f86',text:'#52647d',label:adviceLabel};
      const card=document.createElement('button');card.type='button';card.dataset.playerId=player.id;
      card.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;padding:9px 11px;text-align:left;border:1px solid #d7e2f0;border-left:4px solid '+tone.border+';border-bottom:2px solid #c9233b;border-radius:10px;background:linear-gradient(145deg,#fff,#f7f9fc);color:#123b70;box-shadow:0 2px 6px rgba(18,59,112,.045);cursor:pointer;font:inherit;min-height:66px';
