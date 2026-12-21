@@ -5633,8 +5633,9 @@ function showDetail(row){
     comparisonRow('Score trainer',latestTrainerScore)+
     comparisonRow('Score hoofdscout',latestHeadScoutScore)+
     '<div class="ao-advice"><span>Advies hoofdscout</span><button type="button" class="ao-advice-trigger" id="openCentralHeadAdvice">'+safe(advice)+'</button></div></div></div>'+
-    '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:'Nog niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div><div class="ao-info-card"><h4>✦ Ontwikkeladvies</h4><p>'+safe(d.developmentGoals&&d.developmentGoals!=='Geen ontwikkeldoelen geselecteerd'?d.developmentGoals:'Nog geen ontwikkeladvies ingevuld')+'</p></div><div class="ao-info-card"><h4>◎ Volgen</h4><p>'+safe(d.follow||'Niet ingevuld')+'</p></div></div>'+
-    '<div class="ao-bio-row"><span>♧ BIOLOGISCHE ONTWIKKELING</span><strong>'+safe(d.bio||'Niet ingevuld')+'</strong></div>'+
+    '<details class="ao-player-development-accordion"><summary><span class="ao-accordion-star" aria-hidden="true">★</span><span class="ao-accordion-heading">TALENTSTATUS &amp; ONTWIKKELING</span><span class="ao-accordion-status">'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:(d.talentStatus||'Status nog niet ingevuld'))+'</span><span class="ao-accordion-chevron" aria-hidden="true">⌄</span></summary><div class="ao-accordion-content">'+
+    '<div class="ao-info"><div class="ao-info-card"><h4>★ Talentstatus</h4><p>'+safe(d.advice&&d.advice!=='Geen advies geselecteerd'?d.advice:(d.talentStatus||'Nog niet ingevuld'))+'</p></div><div class="ao-info-card"><h4>◎ Volgen</h4><p>'+safe(d.follow||'Niet ingevuld')+'</p></div><div class="ao-info-card"><h4>♧ Biologische ontwikkeling</h4><p>'+safe(d.bio||'Niet ingevuld')+'</p></div><div class="ao-info-card"><h4>⚡ Wapens</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div><div class="ao-info-card"><h4>✦ Ontwikkeladvies</h4><p>'+safe(d.developmentGoals&&d.developmentGoals!=='Geen ontwikkeldoelen geselecteerd'?d.developmentGoals:'Nog geen ontwikkeladvies ingevuld')+'</p></div></div></div></details>'+
+    
      '<div class="ao-scout-notes" id="aoScoutNotes"><span>▤ OPMERKINGEN / VERSLAG</span><strong>'+safe(d.notes||'Niet ingevuld')+'</strong><small>Klik op de tegel om het verslag te openen</small></div>';
    // Vergelijk beoordelingen is optioneel: standaard altijd dicht bij het openen van ieder spelersdossier.
    const comparisonToggle=overview.querySelector('#playerAssessmentComparison');
@@ -15698,6 +15699,46 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
  body[data-active-page="development"] #developmentDossier #assessmentOverview>details.ao-scout-assessment>summary{
   min-height:0!important;
  }
+}
+</style>
+
+<style id="new-overview-talentstatus-development-accordion">
+/* Alleen de spelerskaart in Totaaloverzicht nieuw: compacte inklapbare talentstatus en ontwikkeling. */
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion{
+ margin:14px 14px 0!important;border:1px solid #c8d7e9!important;border-radius:16px!important;
+ background:#fff!important;box-shadow:0 5px 16px rgba(8,38,83,.08)!important;overflow:hidden!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion>summary{
+ display:flex!important;align-items:center!important;gap:10px!important;min-height:62px!important;
+ padding:11px 14px!important;list-style:none!important;cursor:pointer!important;
+ background:linear-gradient(110deg,#f5f8fc,#eaf1f9)!important;color:#082653!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion>summary::-webkit-details-marker{display:none!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-star{flex:0 0 auto;color:#e5ae22;font-size:23px!important;line-height:1}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-heading{min-width:0;flex:1;font-size:clamp(12px,2.7vw,16px)!important;font-weight:950!important;line-height:1.2!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-status{
+ flex:0 1 auto;max-width:45%;padding:6px 9px!important;border-radius:20px!important;
+ background:#d9f3df!important;color:#08783a!important;font-size:clamp(10px,2.4vw,12px)!important;
+ font-weight:850!important;line-height:1.2!important;text-align:center!important;overflow-wrap:anywhere!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-chevron{
+ flex:0 0 auto;color:#174b82;font-size:24px!important;font-weight:900!important;
+ transition:transform .18s ease!important;line-height:1!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion[open] .ao-accordion-chevron{transform:rotate(180deg)!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-content{padding:0 0 12px!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-info{
+ display:grid!important;grid-template-columns:1fr!important;gap:8px!important;margin:10px 12px 0!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-info-card{
+ width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;
+}
+@media(max-width:540px){
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion{margin:12px 9px 0!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion>summary{gap:7px!important;padding:10px 9px!important;min-height:58px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-star{font-size:20px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-accordion-status{max-width:38%;padding:5px 7px!important}
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-info{margin:9px 9px 0!important}
 }
 </style>
 </body></html>
