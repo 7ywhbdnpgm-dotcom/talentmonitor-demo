@@ -2300,7 +2300,7 @@ body[data-active-page="reviews"] #playerHistory .scout-assessment-history p{font
 .pc-next-modal-head p{margin:0;color:#64748b;font-size:14px}
 .pc-next-modal-x{border:0;background:#eef3f7;color:#15365e;width:36px;height:36px;border-radius:50%;font-size:25px;line-height:1;cursor:pointer}
 .pc-next-modal .pc-next-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:16px 0}
-.pc-next-modal .pc-next-option{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #d5e2dc;border-radius:10px;background:#f8fcf9;color:#18385f;font-weight:650;font-size:14px;line-height:1.35;cursor:pointer}
+.pc-next-modal .pc-next-option{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #d5e2dc;border-radius:10px;background:#f8fcf9;color:#18385f;font-weight:650;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.4;cursor:pointer}
 .pc-next-modal .pc-next-option:has(input:checked){border-color:#078b49;background:#e8fff5}
 .pc-next-modal .pc-next-option input{width:19px;height:19px;flex:0 0 19px;accent-color:#078b49}
 .pc-next-modal-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #e4eaf0;padding-top:14px}
@@ -7933,9 +7933,9 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      const value=card.querySelector('p');
      const overlay=document.createElement('div');
      overlay.style.cssText='position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,18,40,.82);box-sizing:border-box;isolation:isolate;';
-     const dialog=document.createElement('div');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.style.cssText='width:min(560px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;color:#17365f';
-     const heading=document.createElement('h3');heading.textContent=kind==='weapons'?'Wapens aanpassen':'Ontwikkeladvies aanpassen';heading.style.cssText='margin:0 0 7px;color:#123b70;font-size:20px';
-     const hint=document.createElement('p');hint.textContent='Selecteer of verwijder keuzes. Je kunt ook zelf een omschrijving toevoegen.';hint.style.cssText='margin:0 0 14px;color:#64748b;font-size:13px';
+     const dialog=document.createElement('div');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.style.cssText='width:min(560px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;color:#17365f;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.45';
+     const heading=document.createElement('h3');heading.textContent=kind==='weapons'?'Wapens aanpassen':'Ontwikkeladvies aanpassen';heading.style.cssText='margin:0 0 7px;color:#123b70;font-family:Arial,Helvetica,sans-serif;font-size:21px;font-weight:800;line-height:1.25';
+     const hint=document.createElement('p');hint.textContent='Selecteer of verwijder keuzes. Je kunt ook zelf een omschrijving toevoegen.';hint.style.cssText='margin:0 0 14px;color:#64748b;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.45';
      const status=document.createElement('p');status.style.cssText='min-height:18px;margin:10px 0;color:#b45309;font-size:13px';
      const list=document.createElement('div');list.style.cssText='display:grid;gap:8px';
      const add=document.createElement('div');add.style.cssText='display:flex;gap:8px;margin-top:12px';
@@ -8066,10 +8066,10 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
       const rowGoals=normalizeGoals(selectedOriginal?.dataset?.developmentGoals);
       const rawGoals=overrideGoals.length?overrideGoals:(scoutGoals.length?scoutGoals:rowGoals);
       const goalText=rawGoals.length?rawGoals.join(' · '):'Nog geen ontwikkelpunten ingevuld';
-      const card=[...copiedOverview.querySelectorAll('.ao-info-card')].find(item=>item.querySelector('h4')?.textContent?.includes('Ontwikkeladvies'));
+      const card=[...copiedOverview.querySelectorAll('.ao-info-card')].find(item=>(item.querySelector('h4')?.textContent||'').toLocaleLowerCase('nl-NL').includes('ontwikkeladvies'));
       const value=card?.querySelector('p');
       if(value){value.textContent=goalText;formatChoiceCard(card);}
-      const sourceCard=[...document.querySelectorAll('#assessmentOverview .ao-info-card')].find(item=>item.querySelector('h4')?.textContent?.includes('Ontwikkeladvies'));
+      const sourceCard=[...document.querySelectorAll('#assessmentOverview .ao-info-card')].find(item=>(item.querySelector('h4')?.textContent||'').toLocaleLowerCase('nl-NL').includes('ontwikkeladvies'));
       const sourceValue=sourceCard?.querySelector('p');
       if(sourceValue)sourceValue.textContent=goalText;
      }catch(error){
