@@ -11533,7 +11533,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    status.innerHTML='<div class="tdm-evaluation-actions"><button type="button" class="tdm-secondary" data-eval-copy="'+esc(link)+'">Kopieer evaluatielink</button><button type="button" class="tdm-secondary" data-eval-share="'+esc(message)+'">Deel evaluatielink</button><a href="https://wa.me/?text='+encodeURIComponent(message)+'" target="_blank" rel="noopener" class="tdm-primary">Deel via WhatsApp</a></div><small>De persoonlijke link is 14 dagen geldig en kan één keer worden ingevuld. Kies zelf de trainer in WhatsApp.</small>';
    button.hidden=true;msg('Evaluatielink aangemaakt. Je kunt de link kopiëren, delen of direct via WhatsApp versturen.');
   }catch(error){console.error('Evaluatieverzoek maken mislukt:',error);status.textContent=error.message||'Evaluatieverzoek kon niet worden aangemaakt.';button.hidden=false;msg('De evaluatielink kon niet worden aangemaakt: '+(error.message||'controleer de verbinding.'),true);}
-  finally{button.disabled=false;button.innerHTML='<span aria-hidden="true">↗</span> Deel evaluatieformulier via WhatsApp';}
+  finally{button.disabled=false;if(statusHost?.dataset.linkReady==='true'){button.textContent='Evaluatie sluiten';}else{button.innerHTML='<span aria-hidden="true">↗</span> Deel evaluatieformulier via WhatsApp';}}
  }
  async function createStageEvaluationLink(trajectoryId,button){
   if(!isHeadScout())return;
