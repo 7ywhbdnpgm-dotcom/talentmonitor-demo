@@ -4195,6 +4195,16 @@ function renderCompactPlayerInfo(p){
    <p class="tdm-stage-archive-note">Vertrouwelijk · Stagegegevens en evaluaties zijn alleen zichtbaar volgens de ingestelde gebruikersrechten.</p>
   </div>
  </section>
+ <section class="tdm-stage-archive" id="tdmCompletedArchive">
+  <button type="button" class="tdm-stage-archive-toggle" id="tdmCompletedArchiveToggle" aria-expanded="false" aria-controls="tdmCompletedArchiveBody">
+   <span class="tdm-stage-archive-icon">✓</span><span class="tdm-stage-archive-heading"><strong>Afgeronde projecten</strong><small>Overzicht van spelers met een afgeronde stage of ontwikkeling.</small></span><span class="tdm-stage-archive-chevron" id="tdmCompletedArchiveChevron">⌄</span>
+  </button>
+  <div class="tdm-stage-archive-body" id="tdmCompletedArchiveBody" hidden>
+   <div class="tdm-stage-archive-list-head"><strong>Afgeronde trajecten</strong><span id="tdmCompletedArchiveCount">0 trajecten</span></div>
+   <div id="tdmCompletedArchiveList" class="tdm-stage-archive-list"><div class="tdm-archive-empty">Afgeronde trajecten worden geladen…</div></div>
+   <p class="tdm-stage-archive-note">Vertrouwelijk · Afgeronde stagegegevens blijven bewaard in het spelersdossier.</p>
+  </div>
+ </section>
  <section class="tdm-panel tdm-legacy-list" hidden><div class="tdm-panel-head"><h3 id="tdmListTitle">Spelers in aanmerking</h3><div class="tdm-list-actions"><span id="tdmRecordCount">0 trajecten</span></div></div>
   <div class="tdm-filter-toggle-row"><button type="button" id="tdmFilterToggle" class="tdm-filter-toggle" aria-expanded="false" aria-controls="tdmFilters"><span>Filters</span><small id="tdmFilterSummary">Filters tonen</small><b id="tdmFilterChevron">＋</b></button></div>
   <div class="tdm-filters" id="tdmFilters" hidden>
@@ -11453,6 +11463,19 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   }).join('');
   host.innerHTML=filtered.length?'<div class="tdm-archive-team-rows">'+rows+'</div>':'<div class="tdm-archive-empty">Er lopen momenteel geen stages binnen deze selectie.</div>';
  }
+
+ function renderCompletedArchive(){
+  const host=$('tdmCompletedArchiveList');if(!host)return;
+  const completed=records.filter(r=>isArchiveTrajectoryRecord(r)&&archiveIsCompleted(r)).sort((a,b)=>String(b.start_date||'').localeCompare(String(a.start_date||''))||playerName(a.player_id).localeCompare(playerName(b.player_id),'nl'));
+  $('tdmCompletedArchiveCount').textContent=completed.length+' trajecten';
+  host.innerHTML=completed.length?'<div class="tdm-archive-team-rows">'+completed.map(r=>{
+   const start=r.start_date?new Date(String(r.start_date).slice(0,10)+'T00:00:00'):null,end=stageEndDate(r);
+   const period=(start?start.toLocaleDateString('nl-NL'):'Startdatum onbekend')+(end?' t/m '+end.toLocaleDateString('nl-NL'):'');
+   const destination=r.trajectory_type==='BVO-traject'?(r.bvo_name||'BVO-traject'):r.target_team_id?teamName(r.target_team_id):'';
+   const status=archiveStatus(r)==='received'?'Evaluatie ontvangen':String(r.status||'Afgerond');
+   return '<article class="tdm-archive-row" data-archive-id="'+esc(r.id)+'"><div class="tdm-archive-player"><strong>'+esc(playerName(r.player_id))+'</strong><small>Huidig team · '+esc(teamName(r.current_team_id))+'</small></div><div class="tdm-archive-cell tdm-archive-trajectory"><b>'+esc(r.trajectory_type==='Eigen team'?'Ontwikkeling in eigen team':r.trajectory_type)+'</b>'+(destination?'<small>'+esc(destination)+'</small>':'')+'</div><div class="tdm-archive-cell tdm-archive-period"><b>'+esc(period)+'</b><small>'+esc(status)+'</small></div></article>';
+  }).join('')+'</div>':'<div class="tdm-archive-empty">Er zijn nog geen afgeronde projecten.</div>';
+ }
  function renderArchiveEvaluation(record,host){
   const v=record?._evaluationRequest?.evaluation;if(!v||!host)return;
   const sc=v.scores||{},labels=[['technical','Techniek'],['tactical','Tactiek'],['speed','Snelheid'],['physical','Fysiek'],['mentality','Mentaliteit']],valid=labels.map(x=>Number(sc[x[0]])).filter(x=>Number.isFinite(x)&&x>=1&&x<=4),average=valid.length?valid.reduce((a,b)=>a+b,0)/valid.length:null,received=record._evaluationRequest.submitted_at?new Date(record._evaluationRequest.submitted_at).toLocaleString('nl-NL'):'—';
@@ -11599,7 +11622,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(stagePlayerResult.error||stageTeamResult.error)throw stagePlayerResult.error||stageTeamResult.error;
    stagePlayers=stagePlayerResult.data||[];teams=stageTeamResult.data||[];evaluationLoadError='';
    // Toon de opgeslagen trajecten direct. Evaluatiegegevens zijn aanvullend en mogen de zichtbaarheid niet vertragen.
-   render();renderStageArchive();
+   render();renderStageArchive();renderCompletedArchive();
    if(isHeadScout()&&records.length){
     const evaluationIds=records.map(r=>r.id);
     sb().functions.invoke('stage-evaluation',{body:{action:'list',trajectory_ids:evaluationIds}}).then(evaluationResult=>{
@@ -11730,7 +11753,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(editing){records=records.map(record=>String(record.id)===String(editing)?savedRecord:record);}
   else{records=[savedRecord,...records.filter(record=>String(record.id)!==String(savedRecord.id))];}
   // Directe lokale update: wacht niet op een tweede volledige database-rondgang.
-  render();renderStageArchive();renderAdminAssignments();
+  render();renderStageArchive();renderCompletedArchive();renderAdminAssignments();
   msg('Traject succesvol opgeslagen.');
   reset();setEditorOpen(false);if(!$('tdmEditModal').hidden)closeEditModal();
   // Synchroniseer op de achtergrond; het overzicht blijft ondertussen direct bruikbaar.
@@ -11842,6 +11865,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function init(){if(!$('talentDevelopmentMonitorPage'))return;setEditorOpen(false);
  const quickStageOptions=$('tdmQuickStageOptions');if(quickStageOptions)quickStageOptions.addEventListener('click',e=>{const button=e.target.closest('[data-tdm-stage-preset]');if(!button)return;preferredStageType=button.dataset.tdmStagePreset;quickStageOptions.querySelectorAll('[data-tdm-stage-preset]').forEach(item=>{const selected=item===button;item.classList.toggle('selected',selected);item.setAttribute('aria-pressed',String(selected));});});
  $('tdmStageArchiveToggle').addEventListener('click',()=>{const body=$('tdmStageArchiveBody'),button=$('tdmStageArchiveToggle'),open=body.hidden;body.hidden=!open;button.setAttribute('aria-expanded',String(open));$('tdmStageArchiveChevron').textContent=open?'⌃':'⌄';if(open)renderStageArchive();});
+ $('tdmCompletedArchiveToggle').addEventListener('click',()=>{const body=$('tdmCompletedArchiveBody'),button=$('tdmCompletedArchiveToggle'),open=body.hidden;body.hidden=!open;button.setAttribute('aria-expanded',String(open));$('tdmCompletedArchiveChevron').textContent=open?'⌃':'⌄';if(open)renderCompletedArchive();});
  $('tdmArchiveFiltersToggle').addEventListener('click',()=>{const panel=$('tdmArchiveFiltersPanel'),button=$('tdmArchiveFiltersToggle'),open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));$('tdmArchiveFilterChevron').textContent=open?'⌃':'＋';});
  ['tdmArchiveType','tdmArchiveStatus','tdmArchiveTeam'].forEach(id=>$(id).addEventListener('change',()=>{updateArchiveFilterSummary();renderStageArchive();}));
  $('tdmArchiveSearch').addEventListener('input',()=>{updateArchiveFilterSummary();renderStageArchive();});
