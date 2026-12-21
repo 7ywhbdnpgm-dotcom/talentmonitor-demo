@@ -8000,59 +8000,15 @@ window.renderParkyscoutNewOverview=function(){
     row.classList.add('nt-selected');selectedOriginal=sourceRows[index]||null;window.__ntActiveAssessmentRow=selectedOriginal;
     const d=selectedOriginal?.dataset||row.dataset;
     label.textContent=(d.name||'Beoordeling')+' · '+(d.team||'')+' · '+(d.type||'Speler');
-    const selectedType=String(d.type||'Speler');
-    button.textContent=selectedType==='Team'?'Open teambeoordeling':selectedType==='Staf'?'Open stafbeoordeling':'Open spelersdossier';
     button.disabled=!selectedOriginal;
    });
   });
   button.onclick=()=>{
    if(!selectedOriginal)return;
-   const d=selectedOriginal.dataset||{};
-   // Teambeoordelingen openen als volledig teamverslag in dezelfde nieuwe overzichtsomgeving.
-   // De bestaande showDetail-renderer blijft de bron; de opgeslagen beoordeling wordt niet aangepast.
-   if(String(d.type||'')==='Team'){
-    if(typeof showDetail!=='function'){label.textContent='De teambeoordeling kan momenteel niet worden geopend.';return;}
-    showDetail(selectedOriginal);
-    const sourceTeamPanel=document.getElementById('teamDetailPanel');
-    const mount=document.getElementById('ntDossierAssessmentMount');
-    if(!sourceTeamPanel||!mount){label.textContent='Het teamverslag kon niet worden opgebouwd.';return;}
-    const teamClone=sourceTeamPanel.cloneNode(true);
-    teamClone.id='ntTeamAssessmentDetail';
-    teamClone.querySelectorAll('[id]').forEach((el,index)=>{el.id='nt-team-'+index+'-'+el.id;});
-    teamClone.hidden=false;teamClone.removeAttribute('hidden');teamClone.style.removeProperty('display');
-    const notesPanel=[...teamClone.querySelectorAll('.staff-detail-notes')].find(el=>el.querySelector('h4')?.textContent.trim()==='Opmerkingen');
-    if(notesPanel&&typeof addHeadScoutReportEditor==='function')addHeadScoutReportEditor(notesPanel,selectedOriginal,'team_assessments',notesPanel.querySelector('p'));
-    // Herstel de bestaande doorklik naar gekoppelde spelers vanuit het teamverslag.
-    teamClone.addEventListener('click',event=>{
-     const link=event.target.closest('.team-member-link');if(!link)return;
-     const memberRow=[...document.querySelectorAll('#newOverviewTableHost tbody tr')].find(candidate=>
-      candidate.dataset.type===link.dataset.memberType&&candidate.dataset.name===link.dataset.memberName&&
-      candidate.dataset.team===link.dataset.memberTeam&&candidate.dataset.season===link.dataset.memberSeason);
-     if(memberRow){
-      document.getElementById('ntDossierBack')?.click();
-      memberRow.click();
-      document.getElementById('newOverviewOpenDossier')?.click();
-     }
-    });
-    mount.replaceChildren(teamClone);
-    const trajectoryMount=document.getElementById('ntDossierTrajectoryMount');
-    if(trajectoryMount)trajectoryMount.hidden=true;
-    const dossier=document.getElementById('newOverviewDossier');
-    const dossierTitle=document.getElementById('ntDossierPlayerName');
-    const dossierMeta=document.getElementById('ntDossierPlayerMeta');
-    const kicker=dossier?.querySelector('.nt-dossier-brand small');
-    if(kicker)kicker.textContent='SV PARKHOUT · TEAMVERSLAG';
-    if(dossierTitle)dossierTitle.textContent=(d.team||d.name||'Team')+' · Teambeoordeling';
-    if(dossierMeta)dossierMeta.textContent=[d.assessment,d.visitDate,d.scout?'Scout: '+d.scout:''].filter(Boolean).join(' · ');
-    document.getElementById('newOverviewSelectFooter').hidden=true;
-    document.getElementById('newOverviewFloatingBack').hidden=true;
-    dossier.hidden=false;
-    dossier.scrollTop=0;
-    return;
-   }
    // Hergebruik exact dezelfde melding als in het bestaande spelersoverzicht bij twee of meer beoordelingen.
    if(typeof showParkyscoutMultipleAssessmentNotice==='function')showParkyscoutMultipleAssessmentNotice(selectedOriginal);
-   if(!['Speler','Keeper'].includes(d.type||'Speler')){label.textContent='Dit formulier heeft geen spelersdossier.';return;}
+   const d=selectedOriginal.dataset||{};
+   if(!['Speler','Keeper'].includes(d.type||'Speler')){label.textContent='Open spelersdossier is alleen beschikbaar voor een speler of keeper.';return;}
    // Gebruik dezelfde bestaande dossier-renderer als het oude overzicht. Kopieer alleen de twee tegels naar de nieuwe omgeving.
    if(typeof showDetail==='function')showDetail(selectedOriginal);
    const copyRenderedTile=(sourceId,mountId,newId)=>{
@@ -10362,16 +10318,6 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   out.addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
   userBar.appendChild(out);
   window.dispatchEvent(new CustomEvent('parkyscout:authenticated',{detail:{profile:profile,user:session.user}}));
-  // Een succesvolle login begint altijd op het startscherm. Herstel geen eerder
-  // geopende overzichts-/dossierpagina uit een achtergebleven mobiele browsersessie.
-  if(typeof window.showParkyscoutPage==='function'){
-   window.showParkyscoutPage('home');
-   try{history.replaceState(null,'','#start');}catch(_){}
-  }
-  const staleOverview=document.getElementById('newTotalOverviewPage');
-  if(staleOverview){staleOverview.hidden=true;staleOverview.style.setProperty('display','none','important');}
-  const staleDossier=document.getElementById('newOverviewDossier');
-  if(staleDossier)staleDossier.hidden=true;
  }
  const passwordLabel=document.getElementById('parkyscoutPasswordLabel');
  const passwordInput=document.getElementById('parkyscoutLoginPassword');
@@ -18493,102 +18439,6 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  #talentDevelopmentMonitorPage #tdmTotalAccordion .tdm-total>div>article>span:not(.tdm-card-icon){font-size:11px!important}
  #talentDevelopmentMonitorPage #tdmTotalAccordion .tdm-total>div>article>b{
   width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;font-size:17px!important;
- }
-}
-</style>
-
-
-<style id="parkyscout-new-overview-ios-scroll-and-team-open-v1">
-/* iOS: geef de tabel een expliciete flex-scrollruimte tussen filters en vaste actiebalk. */
-#newTotalOverviewPage{
- height:100vh!important;height:100dvh!important;min-height:0!important;
- overscroll-behavior:none!important;
-}
-#newTotalOverviewPage .nt-table-wrap{
- position:relative!important;display:block!important;
- flex:1 1 0%!important;height:0!important;min-height:0!important;max-height:none!important;
- overflow-x:auto!important;overflow-y:auto!important;
- -webkit-overflow-scrolling:touch!important;
- overscroll-behavior-x:contain!important;overscroll-behavior-y:contain!important;
- touch-action:pan-x pan-y!important;
- padding-bottom:calc(190px + env(safe-area-inset-bottom))!important;
-}
-#newTotalOverviewPage .parkyscout-overview-table tbody tr{cursor:pointer!important;touch-action:manipulation!important}
-#newTotalOverviewPage .nt-select-footer{pointer-events:none!important}
-#newTotalOverviewPage .nt-select-footer>*{pointer-events:auto!important}
-#newTotalOverviewPage .nt-open-dossier{touch-action:manipulation!important}
-#newTotalOverviewPage .nt-new-dossier{
- position:absolute!important;inset:0!important;min-height:0!important;
- overflow-x:hidden!important;overflow-y:auto!important;
- -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
-}
-#newTotalOverviewPage #ntTeamAssessmentDetail{
- display:block!important;width:100%!important;max-width:100%!important;
- margin:0!important;padding:14px!important;box-sizing:border-box!important;
-}
-#newTotalOverviewPage #ntTeamAssessmentDetail .staff-detail-grid{
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:10px!important;
-}
-#newTotalOverviewPage #ntTeamAssessmentDetail .team-linked-players{padding-left:0!important;list-style:none!important}
-#newTotalOverviewPage #ntTeamAssessmentDetail .team-linked-players li{margin:7px 0!important}
-@media(max-width:650px){
- #newTotalOverviewPage .nt-table-wrap{
-  flex:1 1 0%!important;height:0!important;min-height:0!important;
-  overflow-x:auto!important;overflow-y:scroll!important;
-  padding-bottom:calc(205px + env(safe-area-inset-bottom))!important;
-  touch-action:pan-x pan-y!important;
- }
- #newTotalOverviewPage .nt-select-footer{z-index:20!important}
- #newTotalOverviewPage .nt-floating-back{z-index:21!important}
- #newTotalOverviewPage #ntTeamAssessmentDetail{padding:10px!important}
- #newTotalOverviewPage #ntTeamAssessmentDetail .staff-detail-grid{grid-template-columns:1fr!important}
-}
-</style>
-
-
-<style id="parkyscout-new-overview-mobile-list-height-fix-v2">
-/* Herstel de flexhoogte van de lijst: de tabel krijgt alle vrije ruimte boven de vaste actiebalk. */
-#newTotalOverviewPage{
- flex-direction:column!important;
- height:100vh!important;
- height:100dvh!important;
- min-height:0!important;
- overflow:hidden!important;
-}
-/* Alleen flex tonen wanneer showPage de pagina actief maakt; verborgen pagina's blijven verborgen. */
-#newTotalOverviewPage[style*="display: block"]{display:flex!important;}
-#newTotalOverviewPage>.nt-oldstyle-header,
-#newTotalOverviewPage>.nt-oldstyle-tools{
- flex:0 0 auto!important;
-}
-#newTotalOverviewPage>.nt-table-wrap{
- display:block!important;
- position:relative!important;
- flex:1 1 0px!important;
- width:100%!important;
- height:auto!important;
- min-height:0!important;
- max-height:none!important;
- overflow-x:auto!important;
- overflow-y:auto!important;
- -webkit-overflow-scrolling:touch!important;
- overscroll-behavior:contain!important;
- touch-action:pan-x pan-y!important;
- padding-bottom:calc(190px + env(safe-area-inset-bottom))!important;
-}
-#newTotalOverviewPage>.nt-select-footer{position:absolute!important;left:0!important;right:0!important;bottom:0!important}
-#newTotalOverviewPage>.nt-floating-back{position:absolute!important}
-#newTotalOverviewPage>.nt-table-wrap>.parkyscout-overview-table{margin:0!important}
-@media(max-width:650px){
- #newTotalOverviewPage>.nt-table-wrap{
-  flex:1 1 0px!important;
-  height:auto!important;
-  min-height:0!important;
-  max-height:none!important;
-  overflow-x:auto!important;
-  overflow-y:auto!important;
-  padding:8px 8px calc(205px + env(safe-area-inset-bottom))!important;
  }
 }
 </style>
