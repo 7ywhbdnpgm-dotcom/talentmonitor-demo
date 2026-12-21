@@ -8235,18 +8235,18 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      copiedOverview.querySelector('#ntDossierTalentMonitorInclusion')?.remove();
      const inclusionTile=document.createElement('section');
      inclusionTile.id='ntDossierTalentMonitorInclusion';
-     inclusionTile.style.cssText='width:calc(100% - 28px);margin:12px 14px 18px;padding:17px 18px 15px;border:1px solid #c8d8eb;border-left:6px solid #174f86;border-bottom:5px solid #c9233a;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#f0f5fc 100%);box-shadow:0 7px 18px rgba(18,59,112,.09);box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;color:#17365f';
+     inclusionTile.style.cssText='width:calc(100% - 36px);margin:9px 18px 12px;padding:11px 13px 10px;border:1px solid #c8d8eb;border-left:4px solid #174f86;border-bottom:3px solid #c9233a;border-radius:12px;background:linear-gradient(145deg,#fff 0%,#f0f5fc 100%);box-shadow:0 3px 10px rgba(18,59,112,.07);box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;color:#17365f';
      const inclusionTop=document.createElement('div');
-     inclusionTop.style.cssText='display:flex;align-items:center;gap:11px;margin-bottom:12px';
-     const inclusionIcon=document.createElement('span');inclusionIcon.textContent='◎';inclusionIcon.style.cssText='display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:#123b70;color:#fff;font-size:25px;font-weight:800';
+     inclusionTop.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px';
+     const inclusionIcon=document.createElement('span');inclusionIcon.textContent='◎';inclusionIcon.style.cssText='display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:#123b70;color:#fff;font-size:20px;font-weight:800';
      const inclusionHeading=document.createElement('div');inclusionHeading.style.cssText='display:flex;flex-direction:column;gap:2px;min-width:0;flex:1';
-     const inclusionTitle=document.createElement('strong');inclusionTitle.textContent='OPNEMEN IN ONTWIKKELING EN TALENTMONITOR';inclusionTitle.style.cssText='font-size:clamp(14px,2.2vw,17px);font-weight:900;line-height:1.25;color:#123b70';
-     const inclusionSubtitle=document.createElement('span');inclusionSubtitle.textContent='Bepaal of deze speler wordt opgenomen in de ontwikkel- en talentmonitor.';inclusionSubtitle.style.cssText='font-size:12px;line-height:1.4;color:#526987';
+     const inclusionTitle=document.createElement('strong');inclusionTitle.textContent='OPNEMEN IN ONTWIKKELING EN TALENTMONITOR';inclusionTitle.style.cssText='font-size:clamp(12px,2vw,15px);font-weight:900;line-height:1.2;color:#123b70';
+     const inclusionSubtitle=document.createElement('span');inclusionSubtitle.textContent='Bepaal of deze speler wordt opgenomen in de ontwikkel- en talentmonitor.';inclusionSubtitle.style.cssText='font-size:11px;line-height:1.3;color:#526987';
      inclusionHeading.append(inclusionTitle,inclusionSubtitle);inclusionTop.append(inclusionIcon,inclusionHeading);
      const inclusionSelect=document.createElement('select');inclusionSelect.id='ntDossierTalentMonitorInclusionChoice';inclusionSelect.setAttribute('aria-label','Opnemen in Ontwikkeling en Talentmonitor');
      inclusionSelect.innerHTML='<option value="true">Ja – opnemen</option><option value="false">Nee – niet opnemen</option>';
-     inclusionSelect.style.cssText='display:block;width:100%;min-height:48px;padding:10px 13px;border:2px solid #245b9b;border-radius:11px;background:#fff;color:#10294d;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:800;box-sizing:border-box';
-     const inclusionStatus=document.createElement('p');inclusionStatus.id='ntDossierTalentMonitorInclusionStatus';inclusionStatus.setAttribute('aria-live','polite');inclusionStatus.style.cssText='margin:10px 2px 0;text-align:center;color:#63758d;font-size:12px;line-height:1.4';
+     inclusionSelect.style.cssText='display:block;width:100%;min-height:40px;padding:7px 11px;border:1.5px solid #245b9b;border-radius:9px;background:#fff;color:#10294d;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:800;box-sizing:border-box';
+     const inclusionStatus=document.createElement('p');inclusionStatus.id='ntDossierTalentMonitorInclusionStatus';inclusionStatus.setAttribute('aria-live','polite');inclusionStatus.style.cssText='margin:6px 2px 0;text-align:center;color:#63758d;font-size:11px;line-height:1.3';
      inclusionTile.append(inclusionTop,inclusionSelect,inclusionStatus);
      copiedOverview.appendChild(inclusionTile);
 
