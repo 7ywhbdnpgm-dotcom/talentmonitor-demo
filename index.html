@@ -5738,28 +5738,16 @@ function showDetail(row){
        keys.forEach((key,index)=>headScoutScores[key]=next[index]);scores.head_scout_scores=headScoutScores;scores.head_scout_average=Number(average.toFixed(2));
        const {error}=await window.parkyscoutSupabase.from('assessments').update({scores}).eq('id',row.dataset.databaseId);
        if(error)throw error;
-       // Werk eerst de volledige bronrij bij; de dossierweergave leest deze dataset opnieuw uit.
        keys.forEach((key,index)=>row.dataset[key]=String(next[index]));
        row.dataset.headScoutAverage=average.toFixed(2);row.dataset.headScoutScore=average.toFixed(2);
-       const combinedInputs=[row.dataset.scoutScore,row.dataset.trainerScore,String(average)];
-       const combined=combinedInputs.filter(value=>value!==''&&value!==null&&value!==undefined&&Number.isFinite(Number(value))).map(Number);
+       const combined=[row.dataset.scoutScore,row.dataset.trainerScore,String(average)].map(Number).filter((v,i)=>[row.dataset.scoutScore,row.dataset.trainerScore,String(average)][i]!==''&&Number.isFinite(v));
        const combinedAverage=combined.length?combined.reduce((a,b)=>a+b,0)/combined.length:NaN;
        row.dataset.average=Number.isFinite(combinedAverage)?combinedAverage.toFixed(2):'';
        const averageCell=row.querySelector('td:nth-child(4)');if(averageCell)averageCell.innerHTML=window.scoreMeterMarkup(combinedAverage,true);
        const headCell=row.querySelector('.head-scout-score-cell');if(headCell)headCell.innerHTML=window.scoreMeterMarkup(average,true);
-       // Bevestig de centrale opslag en gebruik de definitief opgeslagen waarden voor de weergave.
-       const verify=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',row.dataset.databaseId).single();
-       if(verify.error)throw verify.error;
-       const savedHead=verify.data?.scores?.head_scout_scores||{};
-       keys.forEach(key=>{if(savedHead[key]!==undefined&&savedHead[key]!==null)row.dataset[key]=String(savedHead[key]);});
-       const savedAverage=Number(verify.data?.scores?.head_scout_average);
-       if(Number.isFinite(savedAverage)){row.dataset.headScoutAverage=savedAverage.toFixed(2);row.dataset.headScoutScore=savedAverage.toFixed(2);}
-       close();
-       showDetail(row);
-       if(document.body.dataset.activePage==='newoverview'){
-        requestAnimationFrame(()=>requestAnimationFrame(()=>window.parkyscoutSyncCopiedDossierTiles?.()));
-       }
-       const authMessage=document.getElementById('parkyscoutAuthMessage');if(authMessage)authMessage.textContent='De vijf indicatoren en de hoofdscoutscore zijn opgeslagen en bijgewerkt.';
+       close();showDetail(row);
+       if(document.body.dataset.activePage==='newoverview')window.parkyscoutSyncCopiedDossierTiles?.();
+       const authMessage=document.getElementById('parkyscoutAuthMessage');if(authMessage)authMessage.textContent='De vijf indicatoren en het gemiddelde zijn centraal bijgewerkt.';
       }catch(error){console.error('Indicatoren aanpassen mislukt:',error);status.textContent='Niet opgeslagen: '+(error.message||'controleer de toegang en probeer opnieuw.');save.disabled=false;save.textContent='Scores opslaan';}
      });
      actions.append(cancel,save);dialog.append(heading,intro,fields,averagePreview,status,actions);overlay.appendChild(dialog);document.body.appendChild(overlay);document.addEventListener('keydown',escapeClose);cancel.focus();
@@ -7463,28 +7451,19 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  }
  window.showParkyscoutPage=showPage;
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
- nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='newoverview')requestAnimationFrame(()=>requestAnimationFrame(()=>Promise.resolve(window.parkyscoutReloadCentralPlayerAssessments?.()).finally(()=>{if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();})));});
+ nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{
   const destination=tile.dataset.homePage;
   showPage(destination);
   history.replaceState(null,'','#'+destination);
-  if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));
-  if(destination==='newoverview')requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   Promise.resolve(window.parkyscoutReloadCentralPlayerAssessments?.())
-    .catch(error=>console.error('Totaaloverzicht nieuw laden mislukt:',error))
-    .finally(()=>{if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();});
-  }));
+  if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='newoverview')requestAnimationFrame(()=>window.renderParkyscoutNewOverview?.());
  }));
  window.renderParkyscoutNewOverview=function(){
   const host=document.getElementById('newOverviewTableHost');if(!host)return;
   const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
   if(!sourceTable){host.innerHTML='<div class="nt-empty">Het bestaande beoordelingsoverzicht is nog niet geladen.</div>';return;}
   const all=[...(sourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result'));
-  // Bescherm de nieuwe lijst tegen een tijdelijke lege brontabel tijdens laden/navigeren.
-  // Een lege tussenstand mag nooit een eerder geladen spelerslijst weggooien.
-  const existingRows=host.querySelectorAll('.parkyscout-overview-table tbody tr:not(.empty-result)');
-  if(!all.length&&existingRows.length&&document.body.dataset.authenticated==='true')return;
   const identity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
   const groups=new Map();all.forEach(row=>{const key=identity(row);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);});
   const sourceRows=[],seen=new Set();groups.forEach(group=>{const db=group.filter(row=>String(row.dataset.databaseId||'').trim());if(db.length)db.forEach(row=>{const id=String(row.dataset.databaseId||'').trim();if(!seen.has(id)){seen.add(id);sourceRows.push(row);}});else if(group.length)sourceRows.push(group[0]);});
@@ -7529,8 +7508,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   });
   button.onclick=()=>{
    if(!selectedOriginal)return;
-   // Geen legacy-melding tonen in Totaaloverzicht nieuw:
-   // die telt ook lokale kopieën mee en kan ten onrechte dubbele beoordelingen suggereren.
+   // Hergebruik exact dezelfde melding als in het bestaande spelersoverzicht bij twee of meer beoordelingen.
+   if(typeof showParkyscoutMultipleAssessmentNotice==='function')showParkyscoutMultipleAssessmentNotice(selectedOriginal);
    const d=selectedOriginal.dataset||{};
    if(!['Speler','Keeper'].includes(d.type||'Speler')){label.textContent='Open spelersdossier is alleen beschikbaar voor een speler of keeper.';return;}
    // Gebruik dezelfde bestaande dossier-renderer als het oude overzicht. Kopieer alleen de twee tegels naar de nieuwe omgeving.
@@ -7716,11 +7695,6 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   window.ntNewDossierLegacyVisibility=[];
   const legacyPlayerCard=document.getElementById('playerCard');
   if(legacyPlayerCard){legacyPlayerCard.hidden=false;legacyPlayerCard.style.removeProperty('display');}
-  // Herlaad centrale beoordelingen voordat de nieuwe lijst opnieuw wordt opgebouwd.
-  const refresh=window.parkyscoutReloadCentralPlayerAssessments;
-  Promise.resolve(typeof refresh==='function'?refresh():null)
-   .catch(error=>console.error('Beoordelingenlijst vernieuwen mislukt:',error))
-   .finally(()=>{if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();});
  };
  document.getElementById('ntDossierBack')?.addEventListener('click',returnToNewOverview);
  document.getElementById('newOverviewFloatingBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
@@ -9586,16 +9560,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
   retryTimer=setTimeout(()=>{retryTimer=null;if(!loaded)loadCentralPlayerAssessments();},delay);
  };
  async function loadCentralPlayerAssessments(){
-  // Wacht tot een al lopende database-ophaalactie echt klaar is.
-  // Een vroege return laat de pagina anders renderen met een onvolledige spelerslijst.
-  if(loading){
-   const waitStarted=Date.now();
-   while(loading&&Date.now()-waitStarted<30000){
-    await new Promise(resolve=>setTimeout(resolve,100));
-   }
-   if(loading)throw new Error('Het ophalen van spelersbeoordelingen duurt te lang. Probeer het opnieuw.');
-  }
-  if(!clientReady())return false;
+  if(loading||!clientReady())return;
   loading=true;
   try{
    const client=window.parkyscoutSupabase;
@@ -9661,9 +9626,6 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     if(result.error)throw result.error;
     (result.data||[]).forEach(p=>profiles[p.id]=p.display_name||'');
    }
-   // Alleen IDs uit deze geslaagde actuele databasequery zijn echte centrale rijen.
-   // Oude lokale kopieën kunnen een verouderd of fictief databaseId-attribuut hebben.
-   window.parkyscoutCentralPlayerAssessmentIds=new Set((records||[]).map(record=>String(record.id)));
    const tbody=document.getElementById('rows');
    const submissions=document.getElementById('submissionRows');
    if(!tbody||!submissions)return;
@@ -9747,8 +9709,6 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     submissions.prepend(sub);
    });
    if(typeof applyAllFilters==='function')applyAllFilters();
-   loaded=true;
-   return true;
   }catch(error){
    console.error('Centrale spelersbeoordelingen ophalen mislukt:',error);
    const detail='Ingelogd, maar centrale spelersbeoordelingen konden niet worden geladen: '+(error.message||'Onbekende fout');
@@ -9764,8 +9724,6 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
   if(!clientReady()||loaded||document.querySelector('#rows tr[data-database-id]'))return;
   loadCentralPlayerAssessments();
  };
- // Exposeer de centrale laadfunctie voor terugkeer naar Totaaloverzicht Nieuw.
- window.parkyscoutReloadCentralPlayerAssessments=()=>loadCentralPlayerAssessments();
  window.addEventListener('parkyscout:authenticated',loadCentralPlayerAssessments);
  window.addEventListener('pageshow',()=>setTimeout(retryIfEmpty,700));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(retryIfEmpty,400);});
