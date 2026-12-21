@@ -4246,7 +4246,7 @@ function renderCompactPlayerInfo(p){
   <section class="ps-form-section ps-form-status">
    <div class="ps-form-section-head"><span class="ps-form-step">05</span><div><h4>Talentstatus scout</h4><p>Kies één status die het beste bij de speler past.</p></div></div>
    <div class="ps-status-options">
-    <label class="ps-status-option"><input type="radio" name="advice" value="Speelt op juiste niveau"><span>Speelt op juiste niveau</span></label>
+    <label class="ps-status-option"><input type="radio" name="advice" value="Speelt op juiste niveau" required><span>Speelt op juiste niveau</span></label>
     <label class="ps-status-option"><input type="radio" name="advice" value="Speler met potentie"><span>Speler met potentie</span></label>
     <label class="ps-status-option"><input type="radio" name="advice" value="Talent"><span>Talent</span></label>
     <label class="ps-status-option"><input type="radio" name="advice" value="Toptalent"><span>Toptalent</span></label>
@@ -7268,7 +7268,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  const followUpAdvice=String(f.get('follow_up_advice')||'');
  if(selectedWeapons.length>5){alert('Je kunt maximaal vijf wapens selecteren.');return;}
  if(developmentPoints.length>3){alert('Je kunt maximaal drie ontwikkelpunten selecteren.');return;}
- const status=(()=>{if(selectedAdvice.some(v=>['Top talent','Talent'].includes(v)))return 'Talent';if(selectedAdvice.some(v=>['Speler met potentie','Keeper met Potentie'].includes(v)))return 'Potentie';if(selectedAdvice.some(v=>['Stage hoger team','NPP','BVO kandidaat','Aanmelden BVO (FC Utrecht)'].includes(v)))return 'Stage';if(selectedAdvice.includes('Huidig niveau niet haalbaar')||selectedAdvice.includes('Advies lager team'))return 'Advies lager niveau';if(selectedAdvice.includes('Kan hoger niveau aan'))return 'Meer uitdaging';return 'Beoordeeld';})();
+ const status=(()=>{if(selectedAdvice.includes('Toptalent')||selectedAdvice.includes('Talent'))return 'Talent';if(selectedAdvice.includes('Speler met potentie'))return 'Potentie';if(selectedAdvice.includes('Speler kan het huidige niveau niet aan'))return 'Advies lager niveau';if(selectedAdvice.includes('Speelt op juiste niveau'))return 'Op niveau';return 'Beoordeeld';})();
  const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');
  if(!window.parkyscoutSupabase){alert('De centrale database is nog niet verbonden. Log opnieuw in en probeer het nogmaals.');return;}
  if(submitButton){submitButton.disabled=true;submitButton.dataset.originalText=submitButton.textContent;submitButton.textContent='Centraal opslaan…';}
