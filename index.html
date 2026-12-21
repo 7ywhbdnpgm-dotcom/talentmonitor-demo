@@ -11557,6 +11557,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      card.addEventListener('click',()=>{
       if(!isHeadScout()){msg('Alleen de hoofdscout kan een stage aanmaken of verlengen.',true);return;}
       if(activeStage){openEditModal(activeStage.id);return;}
+      if(['Stage hoger team','BVO-traject'].includes(preferredStageType)&&typeof window.openTcStageInvite==='function'){window.openTcStageInvite(player.id,preferredStageType);return;}
       reset();$('tdmFormType').value=preferredStageType;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));$('tdmPlayer').value=player.id;$('tdmPlayer').dispatchEvent(new Event('change',{bubbles:true}));setEditorOpen(true);$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});msg('Nieuwe stage voor '+player.full_name+'. Kies de stagevorm, het stageteam en de periode.');
      });
      host.appendChild(card);
@@ -14830,14 +14831,25 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   }
   await loadRequests();
  }
- window.openTcStageInvite=async function(playerId){
+ window.openTcStageInvite=async function(playerId,stageType='Stage hoger team'){
   await load();
-  const candidate=players.find(p=>p.id===playerId);
+  const candidate=players.find(p=>String(p.id)===String(playerId));
   if(!candidate){say('Deze speler staat niet (meer) in de tegel Spelers in aanmerking. Alleen spelers uit die lijst kunnen worden uitgenodigd.',true);return;}
+  const allowed=['Stage hoger team','BVO-traject'];if(!allowed.includes(stageType))stageType='Stage hoger team';
   $('tcAdvicePlayer').value=playerId;
   $('tcAdvicePlayer').dispatchEvent(new Event('change',{bubbles:true}));
-  $('tcAdviceType').value='Stage hoger team';
+  $('tcAdviceType').value=stageType;
   $('tcAdviceType').dispatchEvent(new Event('change',{bubbles:true}));
+  const approvedQuery=await db().from('stage_advice_requests').select('id,target_team_id,stage_type,target_role,status,season,created_at').eq('player_id',playerId).eq('season',candidate.season||'2026-2027').eq('stage_type',stageType).eq('status','approved').order('created_at',{ascending:false}).limit(1);
+  if(approvedQuery.error){say('Eerder TC-akkoord kon niet worden gecontroleerd: '+approvedQuery.error.message,true);panel.hidden=false;document.body.style.overflow='hidden';return;}
+  const approval=approvedQuery.data?.[0];
+  if(approval){
+   panel.hidden=true;document.body.style.overflow='';
+   reset();$('tdmFormType').value=stageType;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));$('tdmPlayer').value=playerId;$('tdmPlayer').dispatchEvent(new Event('change',{bubbles:true}));
+   if(approval.target_team_id)$('tdmFormTargetTeam').value=approval.target_team_id;
+   setEditorOpen(true);$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});
+   msg('TC-akkoord gevonden. Vul de startdatum en duur in en rond de stagegegevens af.');return;
+  }
   panel.hidden=false;document.body.style.overflow='hidden';
  };
  async function createRequest(){
