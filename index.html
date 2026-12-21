@@ -16017,12 +16017,12 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 </style>
 
 <style id="new-overview-matching-expand-controls">
-/* De twee uitklapbare tegels krijgen dezelfde herkenbare ronde pijlbediening. */
+/* Alle uitklapbare dossiertegels gebruiken een duidelijke groene ronde pijlknop. */
 #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion>summary .ao-accordion-chevron{
  display:flex!important;align-items:center!important;justify-content:center!important;
  flex:0 0 42px!important;width:42px!important;height:42px!important;
- border-radius:50%!important;background:rgba(255,255,255,.62)!important;
- color:#082653!important;font-size:30px!important;font-weight:900!important;
+ border:0!important;border-radius:50%!important;background:#159447!important;
+ color:#fff!important;font-size:30px!important;font-weight:900!important;
  line-height:1!important;box-sizing:border-box!important;
 }
 #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion[open]>summary .ao-accordion-chevron{
@@ -16035,16 +16035,18 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 #newOverviewDossier #ntDossierAssessmentOverview #ntDossierScoutNotes>span:first-child{
  flex:1 1 auto!important;min-width:0!important;
 }
-#newOverviewDossier #ntDossierAssessmentOverview #ntDossierScoutNotes .ao-notes-expand{
+#newOverviewDossier #ntDossierAssessmentOverview #ntDossierScoutNotes .ao-notes-expand,
+#newOverviewDossier #ntDossierAssessmentOverview #ntDossierFollowups button>span:last-child{
  display:flex!important;align-items:center!important;justify-content:center!important;
  flex:0 0 42px!important;width:42px!important;height:42px!important;
- border:2px solid rgba(255,255,255,.95)!important;border-radius:50%!important;
+ border:0!important;border-radius:50%!important;background:#159447!important;
  color:#fff!important;font-size:30px!important;font-weight:900!important;
  line-height:1!important;box-sizing:border-box!important;
 }
 @media(max-width:540px){
  #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion>summary .ao-accordion-chevron,
- #newOverviewDossier #ntDossierAssessmentOverview #ntDossierScoutNotes .ao-notes-expand{
+ #newOverviewDossier #ntDossierAssessmentOverview #ntDossierScoutNotes .ao-notes-expand,
+ #newOverviewDossier #ntDossierAssessmentOverview #ntDossierFollowups button>span:last-child{
   flex-basis:38px!important;width:38px!important;height:38px!important;font-size:27px!important;
  }
 }
