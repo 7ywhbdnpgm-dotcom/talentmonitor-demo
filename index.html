@@ -4262,6 +4262,42 @@ function renderCompactPlayerInfo(p){
  }
  </script>
   
+  <section class="development-goals-picker" style="margin:12px 0 18px;padding:16px;border:1px solid #d5e1f0;border-radius:16px;background:linear-gradient(135deg,#f7faff,#edf4fc)">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div><h4 style="margin:0;color:#173f70">Ontwikkeldoelen</h4><p style="margin:5px 0 0;color:#64748b;font-size:13px">Kies maximaal drie ontwikkeldoelen voor deze speler.</p></div>
+    <button type="button" onclick="document.getElementById('developmentGoalsDialog').showModal()" style="border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;cursor:pointer">Ontwikkeldoelen kiezen</button>
+   </div>
+   <div id="developmentGoalsSelectedSummary" style="margin-top:12px;color:#29496f;font-size:13px">Nog geen ontwikkeldoelen geselecteerd</div>
+  </section>
+  <dialog id="developmentGoalsDialog" style="width:min(560px,calc(100% - 28px));max-height:85vh;overflow:auto;border:0;border-radius:20px;padding:0;box-shadow:0 24px 80px #10294d55;color:#18385f">
+   <div style="padding:20px;background:#fff">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><div style="font-size:12px;font-weight:800;letter-spacing:.08em;color:#6280a4;text-transform:uppercase">Scouting · ontwikkeling</div><h3 style="margin:5px 0 0;color:#173f70;font-size:22px">Ontwikkeldoelen selecteren</h3></div><button type="button" onclick="document.getElementById('developmentGoalsDialog').close()" aria-label="Sluiten" style="width:38px;height:38px;border:0;border-radius:50%;background:#edf3fa;color:#173f70;font-size:20px">×</button></div>
+    <p style="margin:12px 0;color:#64748b">Selecteer maximaal drie ontwikkeldoelen. Je kunt de doelen combineren.</p>
+    <div id="developmentGoalsChoiceCount" style="display:inline-block;margin:0 0 12px;padding:6px 11px;border-radius:20px;background:#e4effd;color:#17477f;font-weight:800">0 / 3 gekozen</div>
+    <div style="display:grid;gap:9px">
+     <label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer"><input type="checkbox" name="development_goal" value="Technische vaardigheden verbeteren" onchange="updateDevelopmentGoalSelection(this)" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>1. Technische vaardigheden verbeteren</span></label>
+     <label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer"><input type="checkbox" name="development_goal" value="Balbehandeling en eerste aanname verbeteren" onchange="updateDevelopmentGoalSelection(this)" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>2. Balbehandeling en eerste aanname verbeteren</span></label>
+     <label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer"><input type="checkbox" name="development_goal" value="Passing en traptechniek verbeteren" onchange="updateDevelopmentGoalSelection(this)" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>3. Passing en traptechniek verbeteren</span></label>
+     <label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer"><input type="checkbox" name="development_goal" value="Spelinzicht en slimmere keuzes maken verbeteren" onchange="updateDevelopmentGoalSelection(this)" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>4. Spelinzicht en slimmere keuzes maken verbeteren</span></label>
+     <label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer"><input type="checkbox" name="development_goal" value="Positiespel en vrijlopen verbeteren" onchange="updateDevelopmentGoalSelection(this)" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>5. Positiespel en vrijlopen verbeteren</span></label>
+     <label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer"><input type="checkbox" name="development_goal" value="Eén-tegen-één aanvallen verbeteren" onchange="updateDevelopmentGoalSelection(this)" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>6. Eén-tegen-één aanvallen verbeteren</span></label>
+     <label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer"><input type="checkbox" name="development_goal" value="Eén-tegen-één verdedigen verbeteren" onchange="updateDevelopmentGoalSelection(this)" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>7. Eén-tegen-één verdedigen verbeteren</span></label>
+     <label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer"><input type="checkbox" name="development_goal" value="Snelheid en explosiviteit ontwikkelen" onchange="updateDevelopmentGoalSelection(this)" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>8. Snelheid en explosiviteit ontwikkelen</span></label>
+     <label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer"><input type="checkbox" name="development_goal" value="Intensiteit en omschakeling verbeteren" onchange="updateDevelopmentGoalSelection(this)" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>9. Intensiteit en omschakeling verbeteren</span></label>
+     <label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer"><input type="checkbox" name="development_goal" value="Zelfvertrouwen en mentale weerbaarheid ontwikkelen" onchange="updateDevelopmentGoalSelection(this)" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>10. Zelfvertrouwen en mentale weerbaarheid ontwikkelen</span></label>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:18px"><button type="button" onclick="document.getElementById('developmentGoalsDialog').close()" style="border:0;border-radius:11px;background:#17477f;color:white;padding:12px 20px;font-weight:800">Keuze bevestigen</button></div>
+   </div>
+  </dialog>
+  <script>
+  function updateDevelopmentGoalSelection(el){
+   const d=document.getElementById('developmentGoalsDialog'),a=[...d.querySelectorAll('input[name="development_goal"]:checked')];
+   if(a.length>3){el.checked=false;return;}
+   document.getElementById('developmentGoalsChoiceCount').textContent=a.length+' / 3 gekozen';
+   document.getElementById('developmentGoalsSelectedSummary').textContent=a.length?a.map(x=>x.value).join(' · '):'Nog geen ontwikkeldoelen geselecteerd';
+  }
+  </script>
+
   <h4>Talentstatus en advies scout</h4>
   <p style="margin:0 0 10px;color:#64748b;font-size:13px">Kies één beoordeling die het beste bij de speler past.</p>
   <section style="margin:0 0 18px;padding:14px;border:1px solid #d5e1f0;border-radius:14px;background:#f7faff">
@@ -7285,7 +7321,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  const dateObj=new Date(visitDate+'T12:00:00'),seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1,season=seasonStart+'-'+(seasonStart+1);
  const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
  const vals=keys.map(k=>Number(f.get(k))), avg=vals.reduce((a,b)=>a+b,0)/5, final=avg;
- const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice'),headAdvice='';
+ const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice'),selectedDevelopmentGoals=f.getAll('development_goal'),headAdvice='';
  const status=(()=>{if(selectedAdvice.some(v=>['Top talent','Talent'].includes(v)))return 'Talent';if(selectedAdvice.some(v=>['Speler met potentie','Keeper met Potentie'].includes(v)))return 'Potentie';if(selectedAdvice.some(v=>['Stage hoger team','NPP','BVO kandidaat','Aanmelden BVO (FC Utrecht)'].includes(v)))return 'Stage';if(selectedAdvice.includes('Huidig niveau niet haalbaar')||selectedAdvice.includes('Advies lager team'))return 'Advies lager niveau';if(selectedAdvice.includes('Kan hoger niveau aan'))return 'Meer uitdaging';if(selectedAdvice.includes('Speelt op juiste niveau'))return 'Op niveau';return 'Beoordeeld';})();
  const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');
  if(!window.parkyscoutSupabase){alert('De centrale database is nog niet verbonden. Log opnieuw in en probeer het nogmaals.');return;}
@@ -7310,16 +7346,19 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
   if(error)throw error;
   assessmentId=typeof data==='string'?data:(data?.id||data?.assessment_id||'');
   if(!assessmentId)throw new Error('De database heeft geen beoordelings-ID teruggegeven.');
-  // De RPC bewaart niet alle aanvullende scorevelden. Sla biologische ontwikkeling
-  // daarom expliciet op in het scores-JSON van hetzelfde beoordelingsrecord.
-  if(bioValue){
+  // Bewaar aanvullende intakegegevens in het scores-JSON van dezelfde beoordeling.
+  if(bioValue||selectedDevelopmentGoals.length){
    const currentScores=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',assessmentId).single();
    if(currentScores.error)throw currentScores.error;
-   const mergedScores={...(currentScores.data?.scores||{}),bio:bioValue,biological_development:bioValue};
-   const bioSave=await window.parkyscoutSupabase.from('assessments').update({scores:mergedScores}).eq('id',assessmentId).select('scores').single();
-   if(bioSave.error)throw bioSave.error;
-   const savedBio=String(bioSave.data?.scores?.bio||bioSave.data?.scores?.biological_development||'').trim();
-   if(savedBio!==bioValue)throw new Error('Biologische ontwikkeling is niet bevestigd in de database. De inzending is niet volledig opgeslagen.');
+   const mergedScores={...(currentScores.data?.scores||{}),...(bioValue?{bio:bioValue,biological_development:bioValue}:{}),development_goals:selectedDevelopmentGoals};
+   const extraSave=await window.parkyscoutSupabase.from('assessments').update({scores:mergedScores}).eq('id',assessmentId).select('scores').single();
+   if(extraSave.error)throw extraSave.error;
+   const savedGoals=extraSave.data?.scores?.development_goals||[];
+   if(JSON.stringify(savedGoals)!==JSON.stringify(selectedDevelopmentGoals))throw new Error('De ontwikkeldoelen zijn niet bevestigd in de database. De inzending is niet volledig opgeslagen.');
+   if(bioValue){
+    const savedBio=String(extraSave.data?.scores?.bio||extraSave.data?.scores?.biological_development||'').trim();
+    if(savedBio!==bioValue)throw new Error('Biologische ontwikkeling is niet bevestigd in de database. De inzending is niet volledig opgeslagen.');
+   }
   }
   // Haal de echte spelerkoppeling op uit de opgeslagen centrale beoordeling.
   const linked=await window.parkyscoutSupabase.from('assessments').select('player_id,season').eq('id',assessmentId).single();
@@ -7339,7 +7378,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||'Opslaan';}
  const row=document.createElement('tr');
  row.dataset.databaseId=assessmentId||'';
- Object.assign(row.dataset,{visitDate,season,type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',nextSteps:'[]',bio:f.get('bio')||'',notes:f.get('notes')||''});
+ Object.assign(row.dataset,{visitDate,season,type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',developmentGoals:selectedDevelopmentGoals.join(' · ')||'Geen ontwikkeldoelen geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',nextSteps:'[]',bio:f.get('bio')||'',notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td>'+new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL')+'</td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].innerHTML=scoreMeterMarkup(avg,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;
  row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
