@@ -4043,12 +4043,8 @@ function renderCompactPlayerInfo(p){
    <div><h3 style="margin:0;color:#123b70;font-size:clamp(17px,2.4vw,22px)">Geselecteerde spelers</h3><p style="margin:4px 0 0;color:#64748b;font-size:13px">Opgenomen via ‘Ja – opnemen’ in het spelersdossier. Tik op een speler om het volledige dossier te openen.</p></div>
    <strong id="tdmSelectedPlayersCount" style="color:#123b70;font-size:14px;white-space:nowrap">0 spelers</strong>
   </div>
-  <div class="tdm-player-filters" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px">
-   <select id="tdmFilterSeason" aria-label="Filter seizoen"><option value="all">Alle seizoenen</option></select>
-   <select id="tdmFilterAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select>
-   <select id="tdmFilterTeam" aria-label="Filter team"><option value="all">Alle teams</option></select>
-   <select id="tdmFilterScout" aria-label="Filter scout"><option value="all">Alle scouts</option></select>
-   <input id="tdmFilterSearch" type="search" placeholder="Zoek speler of positie…" aria-label="Zoek speler of positie" style="grid-column:1/-1">
+  <div class="tdm-player-filters" style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 12px">
+   <input id="tdmFilterSearch" type="search" placeholder="Zoek speler of positie…" aria-label="Zoek speler of positie">
   </div>
   <div id="tdmSelectedPlayersList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:7px">
    <p style="color:#64748b;margin:0">Geselecteerde spelers worden geladen…</p>
@@ -11505,18 +11501,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const scoutNameById=new Map((profileResult.data||[]).map(profile=>[String(profile.id),profile.display_name||'Scout']));
    const assessmentByPlayer=new Map();
    (assessmentResult.data||[]).forEach(item=>{const key=String(item.player_id||'');if(key&&!assessmentByPlayer.has(key))assessmentByPlayer.set(key,item);});
-   const filterIds=['tdmFilterSeason','tdmFilterAge','tdmFilterTeam','tdmFilterScout','tdmFilterSearch'];
-   const fillFilter=(id,values,label)=>{const el=$(id);if(!el)return;const previous=el.value;el.replaceChildren(new Option(label,'all'),...values.map(v=>new Option(v,v)));if(values.includes(previous))el.value=previous;};
-   const seasonValues=[...new Set(players.map(player=>assessmentByPlayer.get(String(player.id))?.season||player.season).filter(Boolean).map(String))].sort((a,b)=>b.localeCompare(a,'nl',{numeric:true}));
-   const teamValues=[...new Set(players.map(player=>nameByTeam.get(player.current_team_id||player.team_id)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
-   const scoutValues=[...new Set(players.map(player=>scoutNameById.get(String(assessmentByPlayer.get(String(player.id))?.scout_id||''))).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl'));
-   fillFilter('tdmFilterSeason',seasonValues,'Alle seizoenen');fillFilter('tdmFilterTeam',teamValues,'Alle teams');fillFilter('tdmFilterScout',scoutValues,'Alle scouts');
    const renderPlayers=()=>{
-    const seasonFilter=$('tdmFilterSeason')?.value||'all',ageFilter=$('tdmFilterAge')?.value||'all',teamFilter=$('tdmFilterTeam')?.value||'all',scoutFilter=$('tdmFilterScout')?.value||'all',query=($('tdmFilterSearch')?.value||'').trim().toLocaleLowerCase('nl-NL');
+    const query=($('tdmFilterSearch')?.value||'').trim().toLocaleLowerCase('nl-NL');
     const visible=players.filter(player=>{
-     const assessment=assessmentByPlayer.get(String(player.id))||{},team=nameByTeam.get(player.current_team_id||player.team_id)||'Team onbekend',scout=scoutNameById.get(String(assessment.scout_id||''))||'Scout onbekend',seasonValue=String(assessment.season||player.season||''),age=String(team).match(/^O(\d+)/i)?.[1]||'',ageNumber=Number(age);
-     const ageGroup=ageNumber>=8&&ageNumber<=12?'onderbouw':ageNumber>=13&&ageNumber<=15?'middenbouw':ageNumber>=16&&ageNumber<=19?'bovenbouw':'overig';
-     return (seasonFilter==='all'||seasonValue===seasonFilter)&&(ageFilter==='all'||ageGroup===ageFilter)&&(teamFilter==='all'||team===teamFilter)&&(scoutFilter==='all'||scout===scoutFilter)&&(!query||(String(player.full_name||'')+' '+team+' '+String(player.position||'')).toLocaleLowerCase('nl-NL').includes(query));
+     const team=nameByTeam.get(player.current_team_id||player.team_id)||'Team onbekend';
+     return !query||(String(player.full_name||'')+' '+team+' '+String(player.position||'')).toLocaleLowerCase('nl-NL').includes(query);
     });
     count.textContent=visible.length+' van '+players.length+' spelers';
     host.replaceChildren();
@@ -11544,7 +11533,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      host.appendChild(card);
     });
    };
-   filterIds.forEach(id=>$(id)?.addEventListener(id==='tdmFilterSearch'?'input':'change',renderPlayers));
+   $('tdmFilterSearch')?.addEventListener('input',renderPlayers);
    renderPlayers();
   }catch(error){
    console.error('Geselecteerde Talentmonitor-spelers laden mislukt:',error);
