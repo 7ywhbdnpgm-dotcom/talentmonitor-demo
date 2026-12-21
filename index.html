@@ -8045,7 +8045,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
       const result=await client.from('assessments').select('weapons,scores').eq('id',assessmentId).single();
       if(result.error)throw result.error;
       const scores=result.data?.scores&&typeof result.data.scores==='object'?result.data.scores:{};
-      const source=kind==='weapons'?(Array.isArray(result.data?.weapons)?result.data.weapons:[]):(Array.isArray(scores.development_goals_override)?scores.development_goals_override:(Array.isArray(scores.development_goals)?scores.development_goals:[]));
+      const baseGoals=Array.isArray(scores.development_goals)&&scores.development_goals.length?scores.development_goals:(Array.isArray(scores.developmentGoals)?scores.developmentGoals:[]);const overrideGoals=Array.isArray(scores.development_goals_override)&&scores.development_goals_override.length?scores.development_goals_override:baseGoals;const source=kind==='weapons'?(Array.isArray(result.data?.weapons)?result.data.weapons:[]):overrideGoals;
       selected=[...source];draw();
      }catch(error){console.error('Keuzes ophalen mislukt:',error);status.textContent='Keuzes konden niet worden opgehaald: '+(error.message||'controleer de verbinding');}
     };
@@ -8061,8 +8061,12 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
       const result=await client.from('assessments').select('scores').eq('id',assessmentId).single();
       if(result.error)throw result.error;
       const scores=result.data?.scores&&typeof result.data.scores==='object'?result.data.scores:{};
-      const rawGoals=Array.isArray(scores.development_goals_override)?scores.development_goals_override:scores.development_goals;
-      const goalText=Array.isArray(rawGoals)&&rawGoals.length?rawGoals.join(' · '):'Nog geen ontwikkeladvies ingevuld';
+      const normalizeGoals=value=>Array.isArray(value)?value.filter(Boolean).map(String):typeof value==='string'?value.split(/\\s*[·•,;]\\s*/).map(x=>x.trim()).filter(Boolean):value&&typeof value==='object'?Object.values(value).flatMap(v=>Array.isArray(v)?v.filter(Boolean).map(String):typeof v==='string'&&v.trim()?[v.trim()]:[]):[];
+      const overrideGoals=normalizeGoals(scores.development_goals_override);
+      const scoutGoals=normalizeGoals(scores.development_goals??scores.developmentGoals);
+      const rowGoals=normalizeGoals(selectedOriginal?.dataset?.developmentGoals);
+      const rawGoals=overrideGoals.length?overrideGoals:(scoutGoals.length?scoutGoals:rowGoals);
+      const goalText=rawGoals.length?rawGoals.join(' · '):'Nog geen ontwikkelpunten ingevuld';
       const card=[...copiedOverview.querySelectorAll('.ao-info-card')].find(item=>item.querySelector('h4')?.textContent?.includes('Ontwikkeladvies'));
       const value=card?.querySelector('p');
       if(value){value.textContent=goalText;formatChoiceCard(card);}
