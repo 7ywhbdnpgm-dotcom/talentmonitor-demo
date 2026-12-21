@@ -2691,6 +2691,29 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  #playerOverviewPage .pd-inclusion-actions button{min-height:48px;padding:8px 5px;font-size:12px}
 }
 </style>
+<style id="staff-coaching-popup-style">
+.staff-coaching-choices{margin:8px 0 16px}
+.staff-coaching-choices>label{display:block;font-weight:700;margin-bottom:7px}
+.staff-coaching-choice-field{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#243b5a;text-align:left;font:inherit;cursor:pointer}
+.staff-coaching-choice-field:focus-visible{outline:3px solid #c9233a55;outline-offset:2px}
+.staff-coaching-choice-field span:last-child{color:#c9233a;font-size:18px}
+.staff-coaching-modal[hidden]{display:none!important}
+.staff-coaching-modal{position:fixed;inset:0;z-index:2147483201;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+.staff-coaching-backdrop{position:absolute;inset:0;background:rgba(3,12,30,.78);backdrop-filter:blur(3px)}
+.staff-coaching-card{position:relative;display:flex;flex-direction:column;width:min(100%,540px);max-height:88dvh;overflow:hidden;border-radius:18px;background:#f4f7fc;color:#12345e;box-shadow:0 20px 60px #0006}
+.staff-coaching-card>header{display:flex;justify-content:space-between;gap:12px;padding:18px;background:#0b2b5b;color:#fff;border-bottom:5px solid #c9233a}
+.staff-coaching-card>header small{font-size:10px;font-weight:800;letter-spacing:.08em;color:#dce9ff}
+.staff-coaching-card>header h3{margin:6px 0;font-size:20px;color:#fff}
+.staff-coaching-card>header p{margin:0;color:#dce9ff;font-size:13px;line-height:1.4}
+.staff-coaching-card>header button{flex:0 0 40px;height:40px;border:0;border-radius:9px;background:#234777;color:#fff;font-size:28px;cursor:pointer}
+.staff-coaching-options{display:grid;gap:8px;padding:13px;overflow:auto}
+.staff-coaching-options label{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #dce5f0;border-radius:11px;background:#fff;font-size:14px;line-height:1.4;cursor:pointer}
+.staff-coaching-options input{width:19px;height:19px;flex:0 0 19px;margin:1px 0 0;accent-color:#c9233a}
+.staff-coaching-card>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-top:1px solid #dce5f0;background:#fff}
+.staff-coaching-card>footer span{font-size:12px;font-weight:700;color:#52647c}
+.staff-coaching-card>footer button{border:0;border-radius:9px;padding:11px 15px;background:#c9233a;color:#fff;font-weight:700;cursor:pointer}
+@media(max-width:520px){.staff-coaching-card{max-height:92dvh}.staff-coaching-options label{font-size:13px}}
+</style>
 </head>
 <body>
 
@@ -4088,15 +4111,27 @@ function renderCompactPlayerInfo(p){
   <div class="team-assessment-fields staf-assessment-fields">
    <h4>HOUDING, GEDRAG EN COACHING – SV PARKHOUT</h4>
    <p class="team-assessment-intro">Beoordeel wat je tijdens de wedstrijd daadwerkelijk hebt waargenomen.</p>
-   <fieldset class="staff-coaching-choices" style="border:0;padding:0;margin:0;min-width:0">
-    <legend style="font-weight:700;margin-bottom:8px">Omgang met spelers – selecteer maximaal 2 gedragingen</legend>
-    <label><input type="checkbox" name="coachingBehaviors" value="Stimuleert spelers positief en geeft complimenten."> Stimuleert spelers positief en geeft complimenten.</label>
-    <label><input type="checkbox" name="coachingBehaviors" value="Geeft duidelijke en opbouwende aanwijzingen."> Geeft duidelijke en opbouwende aanwijzingen.</label>
-    <label><input type="checkbox" name="coachingBehaviors" value="Moedigt spelers aan, ook wanneer het minder goed gaat."> Moedigt spelers aan, ook wanneer het minder goed gaat.</label>
-    <label><input type="checkbox" name="coachingBehaviors" value="Reageert regelmatig boos of geïrriteerd op spelers."> Reageert regelmatig boos of geïrriteerd op spelers.</label>
-    <label><input type="checkbox" name="coachingBehaviors" value="Is nadrukkelijk en voortdurend hoorbaar aanwezig langs het veld en schreeuwt tijdens de wedstrijd."> Is nadrukkelijk en voortdurend hoorbaar aanwezig langs het veld en schreeuwt tijdens de wedstrijd.</label>
-    <label><input type="checkbox" name="coachingBehaviors" value="Geeft geen opbouwende aanwijzingen en coacht op een negatieve manier."> Geeft geen opbouwende aanwijzingen en coacht op een negatieve manier.</label>
-   </fieldset>
+   <div class="staff-coaching-choices">
+    <label for="staffCoachingOpen">Omgang met spelers</label>
+    <button type="button" class="staff-coaching-choice-field" id="staffCoachingOpen" aria-haspopup="dialog" aria-controls="staffCoachingModal">
+     <span id="staffCoachingSummary">Selecteer maximaal 2 gedragingen</span><span aria-hidden="true">▾</span>
+    </button>
+    <div class="staff-coaching-modal" id="staffCoachingModal" hidden role="dialog" aria-modal="true" aria-labelledby="staffCoachingTitle">
+     <div class="staff-coaching-backdrop" data-staff-coaching-close></div>
+     <section class="staff-coaching-card">
+      <header><div><small>SV PARKHOUT · STAFBEOORDELING</small><h3 id="staffCoachingTitle">Omgang met spelers</h3><p>Selecteer maximaal twee gedragingen die je tijdens de wedstrijd hebt waargenomen.</p></div><button type="button" data-staff-coaching-close aria-label="Sluiten">×</button></header>
+      <div class="staff-coaching-options">
+       <label><input type="checkbox" name="coachingBehaviors" value="Stimuleert spelers positief en geeft complimenten."><span>Stimuleert spelers positief en geeft complimenten.</span></label>
+       <label><input type="checkbox" name="coachingBehaviors" value="Geeft duidelijke en opbouwende aanwijzingen."><span>Geeft duidelijke en opbouwende aanwijzingen.</span></label>
+       <label><input type="checkbox" name="coachingBehaviors" value="Moedigt spelers aan, ook wanneer het minder goed gaat."><span>Moedigt spelers aan, ook wanneer het minder goed gaat.</span></label>
+       <label><input type="checkbox" name="coachingBehaviors" value="Reageert regelmatig boos of geïrriteerd op spelers."><span>Reageert regelmatig boos of geïrriteerd op spelers.</span></label>
+       <label><input type="checkbox" name="coachingBehaviors" value="Is nadrukkelijk en voortdurend hoorbaar aanwezig langs het veld en schreeuwt tijdens de wedstrijd."><span>Is nadrukkelijk en voortdurend hoorbaar aanwezig langs het veld en schreeuwt tijdens de wedstrijd.</span></label>
+       <label><input type="checkbox" name="coachingBehaviors" value="Geeft geen opbouwende aanwijzingen en coacht op een negatieve manier."><span>Geeft geen opbouwende aanwijzingen en coacht op een negatieve manier.</span></label>
+      </div>
+      <footer><span id="staffCoachingCount">0 van 2 gekozen</span><button type="button" data-staff-coaching-close>Keuzes bevestigen</button></footer>
+     </section>
+    </div>
+   </div>
    <label>Houding en gedrag<select name="attitude" required><option value="">Selecteer beoordeling</option><option>Uitstekend</option><option>Goed</option><option>Voldoende</option><option>Onvoldoende</option><option>Zorgwekkend</option></select></label>
    <label>Moet de teamstaf door de TC worden aangesproken?<select name="tcFollowUp" required><option value="">Selecteer opvolging</option><option>Nee</option><option>Ja, aandachtspunt bespreken</option><option>Ja, formeel gesprek noodzakelijk</option></select></label>
   </div>
@@ -6965,10 +7000,16 @@ function addStaffAssessment(data){
 function restoreStafAssessments(){
  try{const saved=JSON.parse(localStorage.getItem(stafStorageKey)||'[]');if(Array.isArray(saved))saved.forEach(addStaffAssessment);}catch(error){console.warn('Stafbeoordelingen konden niet worden hersteld',error);}
 }
-document.querySelectorAll('#newStafForm input[name="coachingBehaviors"]').forEach(input=>input.addEventListener('change',function(){
- const checked=[...document.querySelectorAll('#newStafForm input[name="coachingBehaviors"]:checked')];
- if(checked.length>2){this.checked=false;alert('Je kunt maximaal twee gedragingen selecteren.');}
-}));
+(()=>{
+ const modal=document.getElementById('staffCoachingModal'),open=document.getElementById('staffCoachingOpen'),summary=document.getElementById('staffCoachingSummary'),count=document.getElementById('staffCoachingCount');
+ const choices=()=>[...document.querySelectorAll('#newStafForm input[name="coachingBehaviors"]')],selected=()=>choices().filter(x=>x.checked);
+ const refresh=()=>{const picked=selected();count.textContent=picked.length+' van 2 gekozen';summary.textContent=picked.length?picked.map(x=>x.value).join(' · '):'Selecteer maximaal 2 gedragingen';};
+ open.addEventListener('click',()=>{modal.hidden=false;document.body.style.overflow='hidden';});
+ modal.querySelectorAll('[data-staff-coaching-close]').forEach(el=>el.addEventListener('click',()=>{modal.hidden=true;document.body.style.overflow='';refresh();}));
+ choices().forEach(input=>input.addEventListener('change',function(){if(selected().length>2){this.checked=false;alert('Je kunt maximaal twee gedragingen selecteren.');}refresh();}));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modal.hidden){modal.hidden=true;document.body.style.overflow='';refresh();}});
+ refresh();
+})();
 document.getElementById('newStafForm').addEventListener('submit',async function(e){
  e.preventDefault();const form=this,formData=new FormData(form),data=Object.fromEntries(formData.entries());
  data.positiveCoaching=formData.getAll('coachingBehaviors').join(' | ');data.playerInteraction='';
