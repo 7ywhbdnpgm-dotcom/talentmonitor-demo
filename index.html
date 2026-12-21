@@ -11453,7 +11453,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(teamSelect){const prior=teamSelect.value,teamIds=[...new Set(active.map(r=>r.current_team_id).filter(Boolean))].sort((a,b)=>teamName(a).localeCompare(teamName(b),'nl'));teamSelect.innerHTML='<option value="">Alle teams</option>'+teamIds.map(id=>'<option value="'+esc(id)+'">'+esc(teamName(id))+'</option>').join('');teamSelect.value=teamIds.includes(prior)?prior:'';}
   const q=$('tdmArchiveSearch')?.value.trim().toLocaleLowerCase('nl-NL')||'',type=$('tdmArchiveType')?.value||'',team=$('tdmArchiveTeam')?.value||'';
   const filtered=active.filter(r=>(!q||playerName(r.player_id).toLocaleLowerCase('nl-NL').includes(q))&&(!type||r.trajectory_type===type)&&(!team||r.current_team_id===team));
-  $('tdmArchiveCount').textContent=filtered.length===1?'1 speler loopt stage':filtered.length+' spelers lopen stage';
+  const archiveCount=$('tdmArchiveCount');if(archiveCount)archiveCount.textContent=filtered.length===1?'1 speler loopt stage':filtered.length+' spelers lopen stage';
   const rows=filtered.map(r=>{
    const start=new Date(String(r.start_date).slice(0,10)+'T00:00:00'),end=stageEndDate(r),planned=start>today,from=planned?start:today,daysLeft=Math.max(0,Math.ceil((end.getTime()-from.getTime())/86400000)),weeksLeft=Math.ceil(daysLeft/7);
    const weeksLabel=weeksLeft===1?'1 week stage':weeksLeft+' weken stage';
@@ -11467,7 +11467,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function renderCompletedArchive(){
   const host=$('tdmCompletedArchiveList');if(!host)return;
   const completed=records.filter(r=>isArchiveTrajectoryRecord(r)&&archiveIsCompleted(r)).sort((a,b)=>String(b.start_date||'').localeCompare(String(a.start_date||''))||playerName(a.player_id).localeCompare(playerName(b.player_id),'nl'));
-  $('tdmCompletedArchiveCount').textContent=completed.length+' trajecten';
+  const completedCount=$('tdmCompletedArchiveCount');if(completedCount)completedCount.textContent=completed.length+' trajecten';
   host.innerHTML=completed.length?'<div class="tdm-archive-team-rows">'+completed.map(r=>{
    const start=r.start_date?new Date(String(r.start_date).slice(0,10)+'T00:00:00'):null,end=stageEndDate(r);
    const period=(start?start.toLocaleDateString('nl-NL'):'Startdatum onbekend')+(end?' t/m '+end.toLocaleDateString('nl-NL'):'');
