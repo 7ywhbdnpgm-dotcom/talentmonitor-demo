@@ -11299,8 +11299,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   return 'Status niet ingevuld';
  }
  async function markExpiredStages(rows){const terminal=/afgerond|definitief|doorgestroomd|terug naar eigen team|geannuleerd|afgesloten|evaluatie gevraagd|evaluatie ontvangen/i;const due=(rows||[]).filter(r=>isStageExpired(r)&&!terminal.test(String(r.status||''))&&r.status!==EXPIRED_STAGE_STATUS);for(const r of due){const result=await sb().from('talent_development_trajectories').update({status:EXPIRED_STAGE_STATUS,updated_at:new Date().toISOString()}).eq('id',r.id).is('closed_at',null);if(result.error)console.error('Stage verlopen, status bijwerken mislukt:',r.id,result.error);else r.status=EXPIRED_STAGE_STATUS;}return rows;}
- let players=[],teams=[],records=[],editing=null,activeType='',adminAllowNextOpen=false,preferredStageType='Stage hoger team';const season=()=>$('tdmSeason')?.value||'2026-2027';const isHeadScout=()=>document.body.dataset.authRole==='head_scout';
- const teamName=id=>teams.find(t=>t.id===id)?.name||'—',playerName=id=>players.find(p=>p.id===id)?.full_name||'Onbekende speler';
+ let players=[],stagePlayers=[],teams=[],records=[],evaluationLoadError='',editing=null,activeType='',adminAllowNextOpen=false,preferredStageType='Stage hoger team';const season=()=>$('tdmSeason')?.value||'2026-2027';const isHeadScout=()=>document.body.dataset.authRole==='head_scout';
+ const teamName=id=>teams.find(t=>t.id===id)?.name||'—',playerName=id=>players.find(p=>p.id===id)?.full_name||stagePlayers.find(p=>p.id===id)?.full_name||'Onbekende speler';
  const ageOf=name=>{const n=parseInt(String(name||'').replace(/\D/g,''),10);return !n?'':n<=12?'Onderbouw':n<=15?'Middenbouw':'Bovenbouw';};
  function msg(s,bad=false){const host=$('tdmMessage');host.textContent=s;host.style.color=bad?'#b42335':'#176b3b';const oldBack=host.querySelector('[data-tdm-back]');if(oldBack)oldBack.remove();if(bad){const back=document.createElement('button');back.type='button';back.dataset.tdmBack='true';back.className='tdm-message-back';back.textContent='Terug naar overzicht';back.addEventListener('click',()=>{setEditorOpen(false);$('tdmListTitle').scrollIntoView({behavior:'smooth',block:'start'});});host.appendChild(back);}}
  const trajectoryChoices=['Stage hoger team','BVO-traject','Meer uitdaging','Eigen team','NPP','Young potential'];
@@ -11351,10 +11351,10 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const destination=r.trajectory_type==='BVO-traject'?(r.bvo_name||'BVO-traject'):r.target_team_id?teamName(r.target_team_id):r.trajectory_type;
    return '<article class="tdm-archive-row" data-archive-id="'+esc(r.id)+'"><div class="tdm-archive-player"><strong>'+esc(playerName(r.player_id))+'</strong><small>'+esc(teamName(r.current_team_id))+'</small></div><div class="tdm-archive-cell tdm-archive-trajectory"><b>'+esc(r.trajectory_type)+'</b><small>'+esc(destination)+'</small></div><div class="tdm-archive-cell tdm-archive-period"><b>'+esc(period)+'</b><small>'+(r.duration_weeks?esc(r.duration_weeks)+' weken':'Duur niet ingevuld')+'</small></div><div class="tdm-archive-status-wrap"><span class="tdm-archive-status '+(state==='completed'?'done':state==='pending'?'wait':'')+'">'+label+'</span></div><div class="tdm-archive-action">'+(receivedEval?'<button type="button" class="tdm-archive-open" data-archive-evaluation>Open terugkoppeling ontwikkelingsstage</button>':'<button type="button" class="tdm-archive-open" disabled>'+(state==='pending'?'Evaluatie nog niet ontvangen':'Nog geen evaluatie')+'</button>')+'</div><div class="tdm-archive-report" data-archive-report hidden></div></article>';
   };
-  host.innerHTML=sortedGroups.length?sortedGroups.map(([teamId,rows])=>{
+  host.innerHTML=(evaluationLoadError?'<div style="grid-column:1/-1;margin-bottom:10px;padding:12px;border:1px solid #e8c7c7;border-radius:10px;background:#fff3f3;color:#9f2634;font-size:13px;font-weight:700">'+esc(evaluationLoadError)+'</div>':'')+(sortedGroups.length?sortedGroups.map(([teamId,rows])=>{
    const teamLabel=teamId==='__unknown__'?'Team niet bekend':teamName(teamId),uniquePlayers=new Set(rows.map(r=>r.player_id)).size;
    return '<details class="tdm-archive-team-group"><summary><span class="tdm-archive-team-name">'+esc(teamLabel)+'</span><span class="tdm-archive-team-count">'+uniquePlayers+' '+(uniquePlayers===1?'speler':'spelers')+' · '+rows.length+' '+(rows.length===1?'traject':'trajecten')+'</span><span class="tdm-archive-team-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-archive-team-rows">'+rows.slice().sort(playerSort).map(cardMarkup).join('')+'</div></details>';
-  }).join(''):'<div class="tdm-archive-empty">Geen stagegegevens gevonden voor deze selectie.</div>';
+  }).join(''):'<div class="tdm-archive-empty">Geen stagegegevens gevonden voor deze selectie.</div>');
  }
  function renderArchiveEvaluation(record,host){
   const v=record?._evaluationRequest?.evaluation;if(!v||!host)return;
@@ -11490,9 +11490,29 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const selected=await sb().from('talent_development_assessment_selection').select('assessment_id').eq('included',true);
    if(selected.error)throw selected.error;
    const assessmentIds=[...new Set((selected.data||[]).map(x=>String(x.assessment_id||'')).filter(Boolean))];
+   // Stagehistorie wordt onafhankelijk van de kandidatenlijst geladen, zodat afgeronde stages en evaluaties niet verdwijnen wanneer een speler niet meer geselecteerd staat.
+   const trajectoryResult=await sb().from('talent_development_trajectories').select('id,player_id,season,trajectory_type,status,current_team_id,target_team_id,bvo_name,start_date,duration_weeks,evaluation,closed_at,created_at,updated_at').eq('season',season()).order('start_date',{ascending:false});
+   if(trajectoryResult.error)throw trajectoryResult.error;
+   records=trajectoryResult.data||[];
+   const stagePlayerIds=[...new Set(records.map(r=>String(r.player_id||'')).filter(Boolean))];
+   const [stagePlayerResult,stageTeamResult]=await Promise.all([
+    stagePlayerIds.length?sb().from('players').select('id,full_name,position,team_id,current_team_id,season').in('id',stagePlayerIds):Promise.resolve({data:[],error:null}),
+    sb().from('teams').select('id,name')
+   ]);
+   if(stagePlayerResult.error||stageTeamResult.error)throw stagePlayerResult.error||stageTeamResult.error;
+   stagePlayers=stagePlayerResult.data||[];teams=stageTeamResult.data||[];evaluationLoadError='';
+   if(isHeadScout()&&records.length){
+    try{
+     const evaluationResult=await sb().functions.invoke('stage-evaluation',{body:{action:'list',trajectory_ids:records.map(r=>r.id)}});
+     if(evaluationResult.error)throw evaluationResult.error;
+     const requests=evaluationResult.data?.evaluations||[],byTrajectory=new Map(requests.map(item=>[String(item.trajectory_id),item]));
+     records.forEach(record=>{record._evaluationRequest=byTrajectory.get(String(record.id))||null;});
+    }catch(error){evaluationLoadError='Stage-evaluaties konden niet worden opgehaald. Vernieuw het overzicht of controleer de verbinding.';console.error('Stage-evaluaties laden mislukt:',error);}
+   }
    if(!assessmentIds.length){
-    players=[];teams=[];records=[];
+    players=[];
     count.textContent='0 spelers';
+    renderStageArchive();
     host.innerHTML='<div style="grid-column:1/-1;padding:20px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">Er zijn nog geen spelers op Ja gezet in het nieuwe spelersdossier.</div>';
     return;
    }
@@ -11512,7 +11532,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     scoutIds.length?sb().from('profiles').select('id,display_name').in('id',scoutIds):Promise.resolve({data:[],error:null})
    ]);
    if(playerResult.error||teamResult.error||profileResult.error)throw playerResult.error||teamResult.error||profileResult.error;
-   players=playerResult.data||[];teams=teamResult.data||[];records=[];
+   players=playerResult.data||[];teams=teamResult.data||stageTeamResult.data||[];
    const nameByTeam=new Map(teams.map(team=>[team.id,team.name]));
    const scoutNameById=new Map((profileResult.data||[]).map(profile=>[String(profile.id),profile.display_name||'Scout']));
    const assessmentByPlayer=new Map();
@@ -11570,6 +11590,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    };
    ['tdmFilterAge','tdmFilterTeam','tdmFilterAdvice'].forEach(id=>$(id)?.addEventListener('change',renderPlayers));
    renderPlayers();
+   renderStageArchive();
   }catch(error){
    console.error('Geselecteerde Talentmonitor-spelers laden mislukt:',error);
    count.textContent='Niet geladen';
