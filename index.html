@@ -3130,7 +3130,10 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
     <article class="pd-development-card"><div><strong>Fysiek</strong><b id="pdDevFysiekValue">—</b></div><div class="pd-development-track"><i id="pdDevFysiekBar"></i></div><small id="pdDevFysiekText">Nog geen voortgang geregistreerd</small></article>
     <article class="pd-development-card"><div><strong>Mentaliteit</strong><b id="pdDevMentaliteitValue">—</b></div><div class="pd-development-track"><i id="pdDevMentaliteitBar"></i></div><small id="pdDevMentaliteitText">Nog geen voortgang geregistreerd</small></article>
    </div>
-   <div class="pd-development-footer" id="pdDevelopmentGoals">Ontwikkelpunten en persoonlijke doelen worden uit de bestaande spelers- en trainergegevens getoond.</div>
+   <div class="pd-development-footer" style="display:grid;gap:12px">
+    <div><strong style="display:block;margin-bottom:5px;color:#173f70">Ontwikkeldoelen</strong><span id="pdDevelopmentGoals">Ontwikkelpunten worden getoond zodra ze in het scoutformulier zijn vastgelegd.</span></div>
+    <div style="border-top:1px solid #d5e1f0;padding-top:10px"><strong style="display:block;margin-bottom:5px;color:#173f70">Stageadvies</strong><span id="pdDevelopmentStageAdvice">Nog geen stageadvies ingevuld.</span></div>
+   </div>
   </div>
  </section>
  
@@ -3140,6 +3143,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
    <div class="pd-compact-info-item"><span>★ Talentstatus advies scout</span><strong id="pdInfoTalent">—</strong></div>
    <div class="pd-compact-info-item"><span>⚡ Wapens</span><strong id="pdInfoWeapons">—</strong></div>
    <div class="pd-compact-info-item"><span>◎ Ontwikkelpunten</span><strong id="pdInfoDevelopmentGoals">Nog niet ingevuld</strong></div>
+   <div class="pd-compact-info-item"><span>Stageadvies hoger team</span><strong id="pdInfoStageAdvice">Nog niet ingevuld</strong></div>
    <div class="pd-compact-info-item"><span>◎ Volgen</span><strong id="pdInfoFollow">—</strong></div>
    <div class="pd-compact-info-item"><span>Biologische ontwikkeling</span><strong id="pdInfoBio">—</strong></div>
   </div>
@@ -3334,7 +3338,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 function renderCompactPlayerInfo(p){
   // Exacte bestaande koppelingen behouden; alleen de aparte kaart Advies scout vervalt.
   const display=value=>Array.isArray(value)?value.filter(Boolean).join(' · '):String(value??'').trim();
-  const values={pdInfoTalent:p.talentStatus||p.status,pdInfoWeapons:p.weapons,pdInfoDevelopmentGoals:p.developmentGoals,pdInfoFollow:p.follow,pdInfoBio:p.bio,pdInfoNotes:p.notes};
+  const values={pdInfoTalent:p.talentStatus||p.status,pdInfoWeapons:p.weapons,pdInfoDevelopmentGoals:p.developmentGoals,pdInfoStageAdvice:p.stageHigherTeam,pdInfoFollow:p.follow,pdInfoBio:p.bio,pdInfoNotes:p.notes};
   Object.entries(values).forEach(([id,value])=>{const el=$(id);if(!el)return;const clean=display(value);el.textContent=clean&&clean!=='undefined'&&clean!=='null'?clean:'Niet ingevuld';});
  }
  async function loadPlayerDevelopmentGoals(p){
@@ -3348,13 +3352,16 @@ function renderCompactPlayerInfo(p){
     if(result.error)throw result.error;
     const raw=result.data?.scores?.development_goals;
     goals=Array.isArray(raw)?raw:[];
+    p.stageHigherTeam=String(result.data?.scores?.stage_higher_team_recommendation||'');
     p.developmentGoals=goals;
     if(p.row)p.row.dataset.developmentGoals=JSON.stringify(goals);
    }
    const goalText=goals.length?goals.join(' · '):'Geen ontwikkelpunten ingevuld';
    el.textContent=goalText;
    const dashboardGoals=$('pdDevelopmentGoals');
-   if(dashboardGoals)dashboardGoals.textContent=goals.length?'Gekozen ontwikkeldoelen: '+goalText:'Nog geen ontwikkeldoelen geselecteerd in het scoutformulier.';
+   if(dashboardGoals)dashboardGoals.textContent=goals.length?goalText:'Nog geen ontwikkeldoelen geselecteerd in het scoutformulier.';
+   const stageAdvice=$('pdDevelopmentStageAdvice');
+   if(stageAdvice)stageAdvice.textContent=p.stageHigherTeam||'Nog geen stageadvies ingevuld.';
   }catch(error){
    console.error('Ontwikkelpunten in spelersdossier laden mislukt:',error);
    el.textContent='Niet beschikbaar';
@@ -4330,6 +4337,14 @@ function renderCompactPlayerInfo(p){
   }
   </script>
 
+  <section class="stage-recommendation-question" style="margin:12px 0 18px;padding:16px;border:1px solid #d5e1f0;border-radius:16px;background:linear-gradient(135deg,#f7faff,#edf4fc)">
+   <h4 style="margin:0 0 8px;color:#173f70">Stageadvies</h4>
+   <p style="margin:0 0 12px;color:#64748b;font-size:13px">Komt deze speler in aanmerking voor een stage bij een hoger team?</p>
+   <div style="display:grid;gap:9px">
+    <label style="display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #dce6f1;border-radius:11px;background:#fff;cursor:pointer"><input type="radio" name="stage_higher_team" value="Ja – advies stage bij een hoger team" style="width:19px;height:19px;accent-color:#17477f"><span>Ja – advies stage bij een hoger team</span></label>
+    <label style="display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #dce6f1;border-radius:11px;background:#fff;cursor:pointer"><input type="radio" name="stage_higher_team" value="Nee – speler speelt op het juiste niveau" style="width:19px;height:19px;accent-color:#17477f"><span>Nee – speler speelt op het juiste niveau</span></label>
+   </div>
+  </section>
   <h4>Talentstatus en advies scout</h4>
   <p style="margin:0 0 10px;color:#64748b;font-size:13px">Kies één beoordeling die het beste bij de speler past.</p>
   <section style="margin:0 0 18px;padding:0;border:0;background:transparent">
@@ -7353,7 +7368,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  const dateObj=new Date(visitDate+'T12:00:00'),seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1,season=seasonStart+'-'+(seasonStart+1);
  const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
  const vals=keys.map(k=>Number(f.get(k))), avg=vals.reduce((a,b)=>a+b,0)/5, final=avg;
- const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice'),selectedDevelopmentGoals=f.getAll('development_goal'),headAdvice='';
+ const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice'),selectedDevelopmentGoals=f.getAll('development_goal'),stageHigherTeam=String(f.get('stage_higher_team')||''),headAdvice='';
  const status=(()=>{if(selectedAdvice.some(v=>['Top talent','Talent'].includes(v)))return 'Talent';if(selectedAdvice.some(v=>['Speler met potentie','Keeper met Potentie'].includes(v)))return 'Potentie';if(selectedAdvice.some(v=>['Stage hoger team','NPP','BVO kandidaat','Aanmelden BVO (FC Utrecht)'].includes(v)))return 'Stage';if(selectedAdvice.includes('Huidig niveau niet haalbaar')||selectedAdvice.includes('Advies lager team'))return 'Advies lager niveau';if(selectedAdvice.includes('Kan hoger niveau aan'))return 'Meer uitdaging';if(selectedAdvice.includes('Speelt op juiste niveau'))return 'Op niveau';return 'Beoordeeld';})();
  const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');
  if(!window.parkyscoutSupabase){alert('De centrale database is nog niet verbonden. Log opnieuw in en probeer het nogmaals.');return;}
@@ -7379,14 +7394,16 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
   assessmentId=typeof data==='string'?data:(data?.id||data?.assessment_id||'');
   if(!assessmentId)throw new Error('De database heeft geen beoordelings-ID teruggegeven.');
   // Bewaar aanvullende intakegegevens in het scores-JSON van dezelfde beoordeling.
-  if(bioValue||selectedDevelopmentGoals.length){
+  if(bioValue||selectedDevelopmentGoals.length||stageHigherTeam){
    const currentScores=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',assessmentId).single();
    if(currentScores.error)throw currentScores.error;
-   const mergedScores={...(currentScores.data?.scores||{}),...(bioValue?{bio:bioValue,biological_development:bioValue}:{}),development_goals:selectedDevelopmentGoals};
+   const mergedScores={...(currentScores.data?.scores||{}),...(bioValue?{bio:bioValue,biological_development:bioValue}:{}),development_goals:selectedDevelopmentGoals,stage_higher_team_recommendation:stageHigherTeam};
    const extraSave=await window.parkyscoutSupabase.from('assessments').update({scores:mergedScores}).eq('id',assessmentId).select('scores').single();
    if(extraSave.error)throw extraSave.error;
    const savedGoals=extraSave.data?.scores?.development_goals||[];
    if(JSON.stringify(savedGoals)!==JSON.stringify(selectedDevelopmentGoals))throw new Error('De ontwikkeldoelen zijn niet bevestigd in de database. De inzending is niet volledig opgeslagen.');
+   const savedStageAdvice=String(extraSave.data?.scores?.stage_higher_team_recommendation||'');
+   if(savedStageAdvice!==stageHigherTeam)throw new Error('Het stageadvies is niet bevestigd in de database. De inzending is niet volledig opgeslagen.');
    if(bioValue){
     const savedBio=String(extraSave.data?.scores?.bio||extraSave.data?.scores?.biological_development||'').trim();
     if(savedBio!==bioValue)throw new Error('Biologische ontwikkeling is niet bevestigd in de database. De inzending is niet volledig opgeslagen.');
@@ -7410,7 +7427,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||'Opslaan';}
  const row=document.createElement('tr');
  row.dataset.databaseId=assessmentId||'';
- Object.assign(row.dataset,{visitDate,season,type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',developmentGoals:selectedDevelopmentGoals.join(' · ')||'Geen ontwikkeldoelen geselecteerd',advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',nextSteps:'[]',bio:f.get('bio')||'',notes:f.get('notes')||''});
+ Object.assign(row.dataset,{visitDate,season,type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',developmentGoals:selectedDevelopmentGoals.join(' · ')||'Geen ontwikkeldoelen geselecteerd',stageHigherTeam,advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',nextSteps:'[]',bio:f.get('bio')||'',notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td>'+new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL')+'</td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].innerHTML=scoreMeterMarkup(avg,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;
  row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
