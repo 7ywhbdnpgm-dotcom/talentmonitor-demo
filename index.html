@@ -10362,6 +10362,16 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   out.addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
   userBar.appendChild(out);
   window.dispatchEvent(new CustomEvent('parkyscout:authenticated',{detail:{profile:profile,user:session.user}}));
+  // Een succesvolle login begint altijd op het startscherm. Herstel geen eerder
+  // geopende overzichts-/dossierpagina uit een achtergebleven mobiele browsersessie.
+  if(typeof window.showParkyscoutPage==='function'){
+   window.showParkyscoutPage('home');
+   try{history.replaceState(null,'','#start');}catch(_){}
+  }
+  const staleOverview=document.getElementById('newTotalOverviewPage');
+  if(staleOverview){staleOverview.hidden=true;staleOverview.style.setProperty('display','none','important');}
+  const staleDossier=document.getElementById('newOverviewDossier');
+  if(staleDossier)staleDossier.hidden=true;
  }
  const passwordLabel=document.getElementById('parkyscoutPasswordLabel');
  const passwordInput=document.getElementById('parkyscoutLoginPassword');
