@@ -11517,7 +11517,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     const ageFilter=$('tdmFilterAge')?.value||'all',teamChoice=$('tdmFilterTeam')?.value||'all',adviceChoice=$('tdmFilterAdvice')?.value||'all';
     const visible=players.filter(player=>{
      const team=nameByTeam.get(player.current_team_id||player.team_id)||'Team onbekend';
-     const age=Number((String(team).match(/^O(\\d+)/i)||[])[1]||0);
+     const age=Number((String(team).match(/^O(\d+)/i)||[])[1]||0);
      const ageGroup=age>=8&&age<=12?'onderbouw':age>=13&&age<=15?'middenbouw':age>=16&&age<=19?'bovenbouw':'overig';
      const raw=assessmentByPlayer.get(String(player.id))?.head_scout_advice;
      const adviceValues=(Array.isArray(raw)?raw:[raw]).flatMap(value=>String(value??'').split('|')).map(value=>value.trim().toLocaleLowerCase('nl-NL')).filter(Boolean);
