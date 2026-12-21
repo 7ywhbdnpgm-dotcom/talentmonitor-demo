@@ -11470,7 +11470,9 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const host=$('tdmStageArchiveList');if(!host)return;
   const today=new Date();today.setHours(0,0,0,0);
   const active=records.filter(r=>{
-   if(!isArchiveTrajectoryRecord(r)||archiveIsCompleted(r)||archiveStatus(r)!=='running'||!r.start_date)return false;
+   // Een evaluatieaanvraag beëindigt de stage niet. Houd alle niet-afgeronde trajecten
+   // zichtbaar totdat ze expliciet zijn afgesloten of als afgerond zijn gemarkeerd.
+   if(!isArchiveTrajectoryRecord(r)||archiveIsCompleted(r)||!r.start_date)return false;
    const start=new Date(String(r.start_date).slice(0,10)+'T00:00:00'),end=stageEndDate(r);
    return !Number.isNaN(start.getTime())&&end&&end>=today;
   }).sort((a,b)=>playerName(a.player_id).localeCompare(playerName(b.player_id),'nl'));
