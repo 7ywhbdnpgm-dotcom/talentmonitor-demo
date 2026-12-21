@@ -18540,13 +18540,14 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 <style id="parkyscout-new-overview-mobile-list-height-fix-v2">
 /* Herstel de flexhoogte van de lijst: de tabel krijgt alle vrije ruimte boven de vaste actiebalk. */
 #newTotalOverviewPage{
- display:flex!important;
  flex-direction:column!important;
  height:100vh!important;
  height:100dvh!important;
  min-height:0!important;
  overflow:hidden!important;
 }
+/* Alleen flex tonen wanneer showPage de pagina actief maakt; verborgen pagina's blijven verborgen. */
+#newTotalOverviewPage[style*="display: block"]{display:flex!important;}
 #newTotalOverviewPage>.nt-oldstyle-header,
 #newTotalOverviewPage>.nt-oldstyle-tools{
  flex:0 0 auto!important;
