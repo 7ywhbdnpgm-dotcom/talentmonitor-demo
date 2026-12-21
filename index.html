@@ -16086,7 +16086,7 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  const finish=document.createElement('button');finish.type='button';finish.className='ps-wizard-finish';finish.textContent='✓ Afronden';
  nav.append(prev,draft,next,finish);shell.prepend(progress);shell.append(nav);form.insertBefore(shell,form.firstChild);
  const teamField=form.querySelector('[name="team"]'),ageField=form.querySelector('#playerAgeCategory'),dateField=form.querySelector('[name="visitDate"]'),seasonField=form.querySelector('#playerSeasonDisplay');
- function syncCategory(){const team=teamField?.value||'',m=team.match(/^(?:MO|M)?O?(\\d{1,2})/i);if(!m||!ageField)return;const age=Number(m[1]);ageField.value=age<=12?'Onderbouw O8 t/m O12':age<=15?'Middenbouw O13 t/m O15':'Bovenbouw O16 t/m O19';}
+ function syncCategory(){const team=teamField?.value||'',m=team.match(/^(?:MO|M)?O?(\d{1,2})/i);if(!m||!ageField)return;const age=Number(m[1]);ageField.value=age<=12?'Onderbouw O8 t/m O12':age<=15?'Middenbouw O13 t/m O15':'Bovenbouw O16 t/m O19';}
  function syncSeason(){if(!dateField?.value||!seasonField)return;const d=new Date(dateField.value+'T12:00:00'),y=d.getMonth()>=6?d.getFullYear():d.getFullYear()-1;seasonField.value=y+'–'+(y+1);}
  teamField?.addEventListener('change',syncCategory);dateField?.addEventListener('change',syncSeason);syncCategory();syncSeason();
  const storageKey='parkyscout-player-form-draft-v1';let current=0;
