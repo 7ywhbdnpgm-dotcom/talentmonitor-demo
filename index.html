@@ -11616,10 +11616,17 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(isStageRecord({trajectory_type:type})&&otherActiveStage){msg('Deze speler volgt al een stage ('+otherActiveStage.trajectory_type+'). Open die stage om de periode te verlengen of wacht tot deze is afgerond.',true);return;}
   const closed=/afgerond|definitief naar bvo|doorgestroomd naar hoger team|terug naar eigen team/i.test(status),auth=await sb().auth.getUser();
   const payload={player_id:player,season:existingRecord?.season||season(),trajectory_type:type,status,current_team_id:currentTeamId,target_team_id:targetTeamId,bvo_name:$('tdmBvo').value.trim()||null,start_date:startDate||null,duration_weeks:$('tdmDuration').value?Number($('tdmDuration').value):null,evaluation:$('tdmEvaluation').value.trim()||null,updated_at:new Date().toISOString(),updated_by:auth.data.user?.id,closed_at:closed?new Date().toISOString():null};
-  $('tdmSave').disabled=true;
-  const result=editing?await sb().from('talent_development_trajectories').update(payload).eq('id',editing):await sb().from('talent_development_trajectories').insert({...payload,created_by:auth.data.user?.id});
-  $('tdmSave').disabled=false;
-  if(result.error){const detail=result.error.message||'';let friendly='Controleer de ingevulde gegevens en probeer het opnieuw.';if(detail.includes('trajectory_type_check'))friendly='Deze trajectsoort wordt nog niet door de database herkend. De toegestane trajectsoorten zijn inmiddels bijgewerkt. Vernieuw Parkyscout en probeer het opnieuw.';else if(detail.toLowerCase().includes('duplicate'))friendly='Deze speler heeft deze toewijzing mogelijk al. Controleer het bestaande traject.';else if(detail.toLowerCase().includes('permission')||detail.toLowerCase().includes('policy'))friendly='Je hebt onvoldoende rechten om dit traject op te slaan. Alleen de hoofdscout kan trajecten wijzigen.';$('tdmSaveErrorText').textContent=friendly+(detail?'\n\nTechnische melding: '+detail:'');$('tdmSaveErrorModal').hidden=false;document.body.style.overflow='hidden';return;}
+  const saveButton=$('tdmSave');saveButton.disabled=true;saveButton.textContent='Opslaan…';
+  let result;
+  try{
+   if(!auth.data?.user?.id)throw new Error('Je sessie is verlopen. Log opnieuw in en probeer opnieuw.');
+   result=editing
+    ?await sb().from('talent_development_trajectories').update(payload).eq('id',editing).select('id,updated_at').single()
+    :await sb().from('talent_development_trajectories').insert({...payload,created_by:auth.data.user.id}).select('id,updated_at').single();
+  }catch(error){result={error:{message:error?.message||String(error)}};}
+  saveButton.disabled=false;saveButton.textContent=isStageRecord(existingRecord||{trajectory_type:type})?'Stage opslaan / verlengen':'Wijzigingen opslaan';
+  if(result?.error){const detail=result.error.message||'';let friendly='Het opslaan is niet bevestigd. Controleer de melding hieronder.';if(detail.toLowerCase().includes('no rows')||detail.toLowerCase().includes('0 rows'))friendly='Het traject is niet bijgewerkt: de database heeft geen bestaand record teruggegeven. Vernieuw het overzicht en open het traject opnieuw.';else if(detail.includes('trajectory_type_check'))friendly='Deze trajectsoort wordt nog niet door de database herkend.';else if(detail.toLowerCase().includes('duplicate'))friendly='Deze speler heeft deze toewijzing mogelijk al. Controleer het bestaande traject.';else if(detail.toLowerCase().includes('permission')||detail.toLowerCase().includes('policy')||detail.toLowerCase().includes('row-level security'))friendly='Je hebt onvoldoende rechten om dit traject op te slaan. Controleer of je als hoofdscout bent ingelogd.';$('tdmSaveErrorText').textContent=friendly+'\n\nTechnische melding: '+detail;$('tdmSaveErrorModal').hidden=false;document.body.style.overflow='hidden';return;}
+  if(!result?.data?.id){$('tdmSaveErrorText').textContent='De database heeft geen bevestiging van de opslag teruggegeven. Er is daarom geen succesmelding getoond. Vernieuw en controleer het traject.';$('tdmSaveErrorModal').hidden=false;document.body.style.overflow='hidden';return;}
   msg('Traject succesvol opgeslagen.');await load();reset();setEditorOpen(false);if(!$('tdmEditModal').hidden)closeEditModal();
  }
  window.openParkyscoutStageForPlayer=function(playerId){
