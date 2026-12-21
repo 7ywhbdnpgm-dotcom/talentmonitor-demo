@@ -7447,7 +7447,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const devAdvice=document.getElementById('devScoutAdvice');if(devAdvice)devAdvice.textContent='Nog geen advies';
    const lower=document.querySelector('.lower');if(lower)lower.classList.remove('mobile-selected');
   }
-  document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
+  document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='newoverview')requestAnimationFrame(()=>window.renderParkyscoutNewOverview?.());if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
