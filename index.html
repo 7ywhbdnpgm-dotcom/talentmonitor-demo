@@ -11603,7 +11603,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      const normalizedAdvice=adviceLabel.toLocaleLowerCase('nl-NL');
      const isTalent=/\btalent\b/.test(normalizedAdvice)&&!normalizedAdvice.includes('potentie'),isPotential=normalizedAdvice.includes('potentie'),isLevel=normalizedAdvice.includes('op niveau');
      const tone=isTalent?{bg:'#e3f2e7',border:'#176b36',text:'#14532d',label:'Talent'}:isPotential?{bg:'#eaf5e9',border:'#3d9853',text:'#26723a',label:'Potentie'}:isLevel?{bg:'#eef7e9',border:'#8dbb69',text:'#527d36',label:'Op niveau'}:{bg:'#f3f6fa',border:'#174f86',text:'#52647d',label:adviceLabel};
-     const card=document.createElement('button');card.type='button';card.dataset.playerId=player.id;
+     const card=document.createElement('button');card.type='button';card.classList.add('tdm-player-row');card.dataset.playerId=player.id;
      card.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;padding:6px 8px;text-align:left;border:1px solid #d7e2f0;border-left:4px solid '+tone.border+';border-bottom:2px solid #c9233b;border-radius:8px;background:linear-gradient(145deg,#fff,#f7f9fc);color:#123b70;box-shadow:0 1px 4px rgba(18,59,112,.04);cursor:pointer;font:inherit;min-height:48px';
      const identity=document.createElement('span');identity.style.cssText='display:flex;flex-direction:column;gap:1px;min-width:0;flex:1';
      const name=document.createElement('strong');name.textContent=player.full_name||'Onbekende speler';name.style.cssText='font-size:13px;font-weight:850;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
@@ -15811,6 +15811,28 @@ body[data-active-page="development"] #developmentDossier #devScoreMount{width:10
 }
 </style>
 
+
+<style id="tdm-player-rows-reference-layout">
+/* Stagemonitor: herstel de herkenbare brede spelersregels uit de eerdere versie. */
+#tdmSelectedPlayersPanel #tdmSelectedPlayersList{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+#tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row{min-height:90px!important;padding:11px 14px!important;gap:10px!important;border-left-width:7px!important;border-bottom-width:4px!important;border-radius:12px!important}
+#tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:first-child{gap:3px!important}
+#tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:first-child strong{font-size:16px!important;line-height:1.2!important;white-space:normal!important}
+#tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:first-child small{font-size:12px!important;line-height:1.25!important;white-space:normal!important}
+#tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:last-child{gap:7px!important;max-width:52%!important;align-items:center!important}
+#tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:last-child strong{font-size:14px!important;padding:7px 9px!important}
+#tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:last-child small{font-size:11px!important;padding:5px 7px!important}
+#tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:last-child>span{font-size:13px!important;max-width:105px!important;line-height:1.25!important}
+@media(max-width:560px){
+ #tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row{min-height:82px!important;padding:10px 11px!important;gap:7px!important}
+ #tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:first-child strong{font-size:14px!important}
+ #tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:first-child small{font-size:10px!important}
+ #tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:last-child{gap:4px!important;max-width:53%!important;flex-wrap:wrap!important;justify-content:flex-end!important}
+ #tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:last-child strong{font-size:12px!important;padding:5px 6px!important}
+ #tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:last-child small{font-size:10px!important;padding:4px 5px!important}
+ #tdmSelectedPlayersPanel #tdmSelectedPlayersList>.tdm-player-row>span:last-child>span{font-size:11px!important;max-width:92px!important}
+}
+</style>
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
