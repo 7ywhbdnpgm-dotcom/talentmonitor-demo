@@ -8107,7 +8107,12 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      const copy=document.createElement('span');copy.style.cssText='display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:1;min-width:0';
      const title=document.createElement('span');title.textContent='▤ OPMERKINGEN / VERSLAG';title.style.cssText='font-size:clamp(14px,2vw,19px);font-weight:900;letter-spacing:.04em;color:#fff';
      const body=document.createElement('strong');body.id='ntDossierScoutNotesText';body.style.cssText='font-size:clamp(14px,2vw,19px);line-height:1.4;font-weight:750;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere';
-     copy.append(title,body);dossierNotes.append(copy);copiedOverview.appendChild(dossierNotes);
+     copy.append(title,body);
+     const notesExpand=document.createElement('span');
+     notesExpand.className='ao-notes-expand';
+     notesExpand.setAttribute('aria-hidden','true');
+     notesExpand.textContent='⌄';
+     dossierNotes.append(copy,notesExpand);copiedOverview.appendChild(dossierNotes);
     }
     if(!window.__parkyscoutReportSaveCapture){
       window.__parkyscoutReportSaveCapture=true;
@@ -15891,6 +15896,40 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-weapons-card>p.ao-choice-list span,
 #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-development-card>p.ao-choice-list span{
  padding-left:0!important;
+}
+</style>
+
+<style id="new-overview-matching-expand-controls">
+/* De twee uitklapbare tegels krijgen dezelfde herkenbare ronde pijlbediening. */
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion>summary .ao-accordion-chevron{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 42px!important;width:42px!important;height:42px!important;
+ border-radius:50%!important;background:rgba(255,255,255,.62)!important;
+ color:#082653!important;font-size:30px!important;font-weight:900!important;
+ line-height:1!important;box-sizing:border-box!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion[open]>summary .ao-accordion-chevron{
+ transform:rotate(180deg)!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview #ntDossierScoutNotes{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ gap:14px!important;text-align:left!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview #ntDossierScoutNotes>span:first-child{
+ flex:1 1 auto!important;min-width:0!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview #ntDossierScoutNotes .ao-notes-expand{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 42px!important;width:42px!important;height:42px!important;
+ border:2px solid rgba(255,255,255,.95)!important;border-radius:50%!important;
+ color:#fff!important;font-size:30px!important;font-weight:900!important;
+ line-height:1!important;box-sizing:border-box!important;
+}
+@media(max-width:540px){
+ #newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion>summary .ao-accordion-chevron,
+ #newOverviewDossier #ntDossierAssessmentOverview #ntDossierScoutNotes .ao-notes-expand{
+  flex-basis:38px!important;width:38px!important;height:38px!important;font-size:27px!important;
+ }
 }
 </style>
 </body></html>
