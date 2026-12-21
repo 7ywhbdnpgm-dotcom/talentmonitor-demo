@@ -11619,9 +11619,21 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     stagePlayerIds.length?sb().from('players').select('id,full_name,position,team_id,current_team_id,season').in('id',stagePlayerIds):Promise.resolve({data:[],error:null}),
     sb().from('teams').select('id,name')
    ]);
-   if(stagePlayerResult.error||stageTeamResult.error)throw stagePlayerResult.error||stageTeamResult.error;
-   stagePlayers=stagePlayerResult.data||[];teams=stageTeamResult.data||[];evaluationLoadError='';
-   // Toon de opgeslagen trajecten direct. Evaluatiegegevens zijn aanvullend en mogen de zichtbaarheid niet vertragen.
+   if(stageTeamResult.error)throw new Error('Teams voor het Stageoverzicht ophalen mislukt: '+stageTeamResult.error.message);
+   teams=stageTeamResult.data||[];
+   stagePlayers=stagePlayerResult.error?[]:(stagePlayerResult.data||[]);
+   if(stagePlayerResult.error&&stagePlayerIds.length){
+    // Naamfallback via beoordelingen: een beperking op de spelerslijst mag het Stageoverzicht niet blokkeren.
+    const fallback=await sb().from('assessments').select('player_id,player_name,team_name,position,season').in('player_id',stagePlayerIds).order('created_at',{ascending:false});
+    if(!fallback.error){
+     const byId=new Map();
+     (fallback.data||[]).forEach(item=>{const key=String(item.player_id);if(!byId.has(key))byId.set(key,item);});
+     stagePlayers=stagePlayerIds.map(id=>{const item=byId.get(id);if(!item)return null;const matchedTeam=teams.find(t=>String(t.name).toLocaleLowerCase('nl-NL')===String(item.team_name||'').toLocaleLowerCase('nl-NL'));return {id,full_name:item.player_name||'Onbekende speler',position:item.position||'',team_id:matchedTeam?.id||null,current_team_id:matchedTeam?.id||null,season:item.season||''};}).filter(Boolean);
+    }
+    console.warn('Spelernamen uit spelersbron niet beschikbaar; teruggevallen op beoordelingsgegevens:',stagePlayerResult.error);
+   }
+   evaluationLoadError='';
+   // Toon trajecten ook wanneer een afzonderlijke spelersbron tijdelijk niet beschikbaar is.
    render();renderStageArchive();renderCompletedArchive();
    if(isHeadScout()&&records.length){
     const evaluationIds=records.map(r=>r.id);
@@ -11721,6 +11733,10 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    console.error('Geselecteerde Talentmonitor-spelers laden mislukt:',error);
    count.textContent='Niet geladen';
    host.innerHTML='<p style="grid-column:1/-1;color:#b42335;margin:0">Spelers konden niet worden geladen: '+esc(error.message||'Controleer de verbinding en toegangsrechten.')+'</p>';
+   const archiveHost=$('tdmStageArchiveList');
+   if(archiveHost)archiveHost.innerHTML='<div class="tdm-archive-empty" style="color:#a51e32">Stageoverzicht kon niet worden geladen: '+esc(error.message||'Controleer de verbinding en toegangsrechten.')+'</div>';
+   const completedHost=$('tdmCompletedArchiveList');
+   if(completedHost)completedHost.innerHTML='<div class="tdm-archive-empty" style="color:#a51e32">Afgeronde projecten konden niet worden geladen: '+esc(error.message||'Controleer de verbinding en toegangsrechten.')+'</div>';
   }
  }
  async function save(){
