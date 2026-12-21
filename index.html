@@ -4974,7 +4974,7 @@ function renderHeadAdviceChoices(values){
  open.style.cssText='width:28px;height:28px;min-width:28px;padding:0;border:1px solid #ffffff55;border-radius:50%;background:transparent;color:#dce7f5;font-size:13px;font-weight:500;opacity:.65;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;';
 
  const overlay=document.createElement('div');overlay.className='parkyscout-head-advice-modal';
- overlay.style.cssText='position:fixed;inset:0;z-index:100600;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,40,.72);box-sizing:border-box;';
+ overlay.style.cssText='position:fixed!important;inset:0!important;z-index:2147483647!important;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,40,.78);box-sizing:border-box;isolation:isolate;';
  const dialog=document.createElement('div');dialog.style.cssText='width:min(100%,520px);max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;';
  const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;';
  const title=document.createElement('strong');title.textContent='Advies hoofdscout aanpassen';title.style.cssText='font-size:19px;color:#123b70;';
@@ -4991,7 +4991,7 @@ function renderHeadAdviceChoices(values){
  const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:8px;margin-top:16px;';
  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='min-height:42px;padding:0 15px;border:1px solid #d5deea;border-radius:10px;background:#fff;color:#123b70;font-weight:700;';
  const save=document.createElement('button');save.type='button';save.textContent='Advies opslaan';save.style.cssText='min-height:42px;padding:0 17px;border:0;border-radius:10px;background:#123b70;color:#fff;font-weight:800;';
- actions.append(cancel,save);dialog.append(top,hint,options,actions);overlay.append(dialog);document.body.append(overlay);
+ actions.append(cancel,save);dialog.append(top,hint,options,actions);overlay.append(dialog);document.documentElement.appendChild(overlay);
  const closeModal=()=>{overlay.style.display='none';};
  open.addEventListener('click',()=>{overlay.style.display='flex';});
  close.addEventListener('click',closeModal);cancel.addEventListener('click',closeModal);
