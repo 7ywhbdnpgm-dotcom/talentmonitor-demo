@@ -7928,7 +7928,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      const assessmentId=String(selectedOriginal?.dataset?.databaseId||selectedOriginal?.dataset?.id||'');
      const client=window.parkyscoutSupabase;
      if(!assessmentId||!client){alert('Geen gekoppelde databasebeoordeling gevonden. Er is niets gewijzigd.');return;}
-     const card=[...copiedOverview.querySelectorAll('.ao-info-card')].find(item=>item.querySelector('h4')?.textContent?.includes(kind==='weapons'?'Wapens':'Ontwikkeladvies'));
+     const card=[...copiedOverview.querySelectorAll('.ao-info-card')].find(item=>{const heading=(item.querySelector('h4')?.textContent||'').toLocaleLowerCase('nl-NL');return heading.includes(kind==='weapons'?'wapens':'ontwikkeladvies');});
      if(!card)return;
      const value=card.querySelector('p');
      const overlay=document.createElement('div');
@@ -8027,8 +8027,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     // Directe listeners blijven werken wanneer de inhoud van de kaarten opnieuw wordt opgebouwd.
     if(canEditPlayerQualities){
      copiedOverview.querySelectorAll('.ao-info-card').forEach(card=>{
-      const heading=card.querySelector('h4')?.textContent||'';
-      const kind=heading.includes('Wapens')?'weapons':heading.includes('Ontwikkeladvies')?'development':null;
+      const heading=(card.querySelector('h4')?.textContent||'').toLocaleLowerCase('nl-NL');
+      const kind=heading.includes('wapens')?'weapons':heading.includes('ontwikkeladvies')?'development':null;
       if(!kind||card.dataset.ntQualityEditorBound==='true')return;
       card.dataset.ntQualityEditorBound='true';
       card.style.cursor='pointer';
