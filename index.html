@@ -3139,6 +3139,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   <div class="pd-compact-info-grid">
    <div class="pd-compact-info-item"><span>★ Talentstatus advies scout</span><strong id="pdInfoTalent">—</strong></div>
    <div class="pd-compact-info-item"><span>⚡ Wapens</span><strong id="pdInfoWeapons">—</strong></div>
+   <div class="pd-compact-info-item"><span>◎ Ontwikkelpunten</span><strong id="pdInfoDevelopmentGoals">Nog niet ingevuld</strong></div>
    <div class="pd-compact-info-item"><span>◎ Volgen</span><strong id="pdInfoFollow">—</strong></div>
    <div class="pd-compact-info-item"><span>Biologische ontwikkeling</span><strong id="pdInfoBio">—</strong></div>
   </div>
@@ -3174,7 +3175,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
   if(!filtered.length){$('pdPlayers').innerHTML='<div style="padding:18px;text-align:center;color:#657891">Geen spelers gevonden voor deze filters.</div>';return;}
   filtered.forEach(p=>{const b=document.createElement('button');b.className='pd-player';const av=document.createElement('span');av.className='pd-avatar';av.textContent='♙';const name=document.createElement('span');name.style.flex='1';name.innerHTML='<strong>'+safe(p.name)+'</strong><small>'+safe([p.team,p.position].filter(Boolean).join(' · ')||'Team of positie niet ingevuld')+'</small>';const score=document.createElement('span');score.className='pd-score';score.textContent=p.score||'—';const arrow=document.createElement('span');arrow.className='pd-arrow';arrow.textContent='›';b.append(av,name,score,arrow);b.addEventListener('click',()=>openDossier(p));$('pdPlayers').append(b);});
  }
- function openDossier(p){selected=p;updateDashboard(p);updateDevelopmentPlan(p);loadPlayerTrajectory(p);loadStageDecision(p);loadTalentMonitorInclusion(p);renderCompactPlayerInfo(p);const assessmentCount=renderAssessmentComparison(p);if(assessmentCount>1){const toast=document.createElement('div');toast.className='pd-multiple-assessments-toast';toast.textContent='Deze speler heeft '+assessmentCount+' beoordelingen. Je vindt ze terug in het spelersdossier.';toast.style.cssText='position:fixed;left:50%;top:18%;transform:translate(-50%,0);z-index:100700;width:min(calc(100% - 32px),560px);padding:24px 26px;border-radius:18px;background:#103d72;color:#fff;text-align:center;font-size:clamp(18px,4.5vw,25px);font-weight:850;line-height:1.45;box-shadow:0 16px 42px #071b3570;box-sizing:border-box';document.body.appendChild(toast);window.setTimeout(()=>toast.remove(),6500);}$('pdListView').hidden=true;$('pdDossierView').hidden=false;$('pdBack').hidden=false;$('pdTitle').textContent='Spelersdossier';$('pdPlayerName').textContent=p.name;$('pdPlayerMeta').textContent=[p.team,p.position,p.season].filter(Boolean).join(' · ');$('pdPlayerScore').textContent=p.score||'—';$('pdAvatar').textContent=(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'♙').toUpperCase();$('pdAdminTile').hidden=document.body.dataset.authRole!=='head_scout';updateProgress(p);}
+ function openDossier(p){selected=p;updateDashboard(p);updateDevelopmentPlan(p);loadPlayerDevelopmentGoals(p);loadPlayerTrajectory(p);loadStageDecision(p);loadTalentMonitorInclusion(p);renderCompactPlayerInfo(p);const assessmentCount=renderAssessmentComparison(p);if(assessmentCount>1){const toast=document.createElement('div');toast.className='pd-multiple-assessments-toast';toast.textContent='Deze speler heeft '+assessmentCount+' beoordelingen. Je vindt ze terug in het spelersdossier.';toast.style.cssText='position:fixed;left:50%;top:18%;transform:translate(-50%,0);z-index:100700;width:min(calc(100% - 32px),560px);padding:24px 26px;border-radius:18px;background:#103d72;color:#fff;text-align:center;font-size:clamp(18px,4.5vw,25px);font-weight:850;line-height:1.45;box-shadow:0 16px 42px #071b3570;box-sizing:border-box';document.body.appendChild(toast);window.setTimeout(()=>toast.remove(),6500);}$('pdListView').hidden=true;$('pdDossierView').hidden=false;$('pdBack').hidden=false;$('pdTitle').textContent='Spelersdossier';$('pdPlayerName').textContent=p.name;$('pdPlayerMeta').textContent=[p.team,p.position,p.season].filter(Boolean).join(' · ');$('pdPlayerScore').textContent=p.score||'—';$('pdAvatar').textContent=(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('')||'♙').toUpperCase();$('pdAdminTile').hidden=document.body.dataset.authRole!=='head_scout';updateProgress(p);}
  function setDashboardText(id,value){const el=$(id);if(el)el.textContent=value||'—';}
  function setDashboardBar(id,value){const el=$(id);if(el){const n=parseFloat(String(value??'').replace(',','.'));el.style.width=Number.isFinite(n)?Math.max(0,Math.min(100,n/4*100))+'%':'0%';}}
  function updateDashboard(p){
@@ -3333,8 +3334,28 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
 function renderCompactPlayerInfo(p){
   // Exacte bestaande koppelingen behouden; alleen de aparte kaart Advies scout vervalt.
   const display=value=>Array.isArray(value)?value.filter(Boolean).join(' · '):String(value??'').trim();
-  const values={pdInfoTalent:p.talentStatus||p.status,pdInfoWeapons:p.weapons,pdInfoFollow:p.follow,pdInfoBio:p.bio,pdInfoNotes:p.notes};
+  const values={pdInfoTalent:p.talentStatus||p.status,pdInfoWeapons:p.weapons,pdInfoDevelopmentGoals:p.developmentGoals,pdInfoFollow:p.follow,pdInfoBio:p.bio,pdInfoNotes:p.notes};
   Object.entries(values).forEach(([id,value])=>{const el=$(id);if(!el)return;const clean=display(value);el.textContent=clean&&clean!=='undefined'&&clean!=='null'?clean:'Niet ingevuld';});
+ }
+ async function loadPlayerDevelopmentGoals(p){
+  const el=$('pdInfoDevelopmentGoals');if(!el)return;
+  el.textContent='Ontwikkelpunten laden…';
+  let goals=[];
+  try{
+   if(Array.isArray(p.developmentGoals))goals=p.developmentGoals;
+   else if(p.id&&window.parkyscoutSupabase){
+    const result=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',p.id).single();
+    if(result.error)throw result.error;
+    const raw=result.data?.scores?.development_goals;
+    goals=Array.isArray(raw)?raw:[];
+    p.developmentGoals=goals;
+    if(p.row)p.row.dataset.developmentGoals=JSON.stringify(goals);
+   }
+   el.textContent=goals.length?goals.join(' · '):'Geen ontwikkelpunten ingevuld';
+  }catch(error){
+   console.error('Ontwikkelpunten in spelersdossier laden mislukt:',error);
+   el.textContent='Niet beschikbaar';
+  }
  }
  function updateDevelopmentPlan(p){
   const keys=['techniek','tactisch','snelheid','fysiek','mentaliteit'],labels=['Techniek','Tactisch','Snelheid','Fysiek','Mentaliteit'];
