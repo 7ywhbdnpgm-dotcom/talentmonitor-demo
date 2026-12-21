@@ -4037,11 +4037,11 @@ function renderCompactPlayerInfo(p){
 <section id="youthpolicyPage" class="home-placeholder" hidden><h2>Jeugdbeleid SV Parkhout</h2><p>Hier komen de visie, het opleidingsbeleid en het selectiebeleid.</p></section>
 <section id="talentDevelopmentMonitorPage" class="talent-development-monitor" hidden>
  <div class="tdm-hero"><div><small>SV PARKHOUT</small><h2>Talenten en ontwikkelmonitor</h2><p>Nieuwe omgeving · We bouwen deze monitor stap voor stap op.</p></div></div>
- <section id="tdmFreshBuildArea" aria-label="Nieuwe Talent- en ontwikkelmonitor" style="margin:18px 0;padding:20px;background:#fff;border:1px solid #d5e0ee;border-radius:16px;min-height:110px;box-shadow:0 5px 16px rgba(18,59,112,.06)"><h3 style="margin:0;color:#123b70;font-size:18px">Nieuwe monitor</h3><p style="margin:6px 0 0;color:#64748b;font-size:13px">Deze ruimte is klaar om samen opnieuw in te richten.</p></section>
- <section id="tdmSelectedPlayersPanel" aria-label="Spelers in Ontwikkeling en Talentmonitor" style="margin:18px 0;padding:18px;background:#fff;border:1px solid #d5e0ee;border-radius:18px;box-shadow:0 8px 22px rgba(18,59,112,.07)">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
-   <div><h3 style="margin:0;color:#123b70;font-size:clamp(17px,2.4vw,22px)">Geselecteerde spelers</h3><p style="margin:4px 0 0;color:#64748b;font-size:13px">Opgenomen via ‘Ja – opnemen’ in het spelersdossier. Tik op een speler om het volledige dossier te openen.</p></div>
-   <strong id="tdmSelectedPlayersCount" style="color:#123b70;font-size:14px;white-space:nowrap">0 spelers</strong>
+
+ <section id="tdmSelectedPlayersPanel" aria-label="Geselecteerde spelers" style="margin:14px 0;padding:12px;background:#fff;border:1px solid #d5e0ee;border-radius:14px;box-shadow:0 4px 12px rgba(18,59,112,.05)">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+   <h3 style="margin:0;color:#123b70;font-size:clamp(16px,2vw,19px)">Geselecteerde spelers</h3>
+   <strong id="tdmSelectedPlayersCount" style="color:#123b70;font-size:13px;white-space:nowrap">0 spelers</strong>
   </div>
   <div class="tdm-player-filters" style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 12px">
    <input id="tdmFilterSearch" type="search" placeholder="Zoek speler of positie…" aria-label="Zoek speler of positie">
@@ -16343,6 +16343,12 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 }
 </style>
 
+<style id="tdm-player-panel-compact-style">
+#tdmSelectedPlayersPanel #tdmSelectedPlayersList{gap:6px!important}
+#tdmSelectedPlayersPanel .tdm-player-filters{margin-bottom:8px!important}
+#tdmSelectedPlayersPanel .tdm-player-filters input{min-height:34px!important;padding:6px 9px!important;font-size:12px!important}
+@media(max-width:600px){#tdmSelectedPlayersPanel{margin:10px 0!important;padding:10px!important}#tdmSelectedPlayersPanel #tdmSelectedPlayersList{grid-template-columns:1fr!important}}
+</style>
 <style id="tdm-player-list-compact-filters">
 #tdmSelectedPlayersPanel .tdm-player-filters select,#tdmSelectedPlayersPanel .tdm-player-filters input{width:100%;min-width:0;min-height:39px;padding:8px 10px;border:1px solid #cbd8e8;border-radius:9px;background:#fff;color:#173b68;font:inherit;font-size:12px;box-sizing:border-box}
 #tdmSelectedPlayersPanel .tdm-player-filters input{grid-column:1/-1}
@@ -16351,8 +16357,8 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 </style>
 <style id="tdm-selected-players-only-view">
 /* Nieuwe opbouw: alleen de titel en de geselecteerde spelers uit Totaaloverzicht Nieuw zijn zichtbaar. */
-#talentDevelopmentMonitorPage>:not(.tdm-hero):not(#tdmFreshBuildArea):not(#tdmSelectedPlayersPanel){display:none!important}
-#talentDevelopmentMonitorPage>#tdmFreshBuildArea{display:block!important}
+#talentDevelopmentMonitorPage>:not(.tdm-hero):not(#tdmSelectedPlayersPanel){display:none!important}
+
 #talentDevelopmentMonitorPage>#tdmSelectedPlayersPanel{display:block!important;margin-top:12px!important}
 #tdmSelectedPlayersPanel button:focus-visible{outline:3px solid #e0a526;outline-offset:3px}
 </style>
