@@ -3351,10 +3351,15 @@ function renderCompactPlayerInfo(p){
     p.developmentGoals=goals;
     if(p.row)p.row.dataset.developmentGoals=JSON.stringify(goals);
    }
-   el.textContent=goals.length?goals.join(' · '):'Geen ontwikkelpunten ingevuld';
+   const goalText=goals.length?goals.join(' · '):'Geen ontwikkelpunten ingevuld';
+   el.textContent=goalText;
+   const dashboardGoals=$('pdDevelopmentGoals');
+   if(dashboardGoals)dashboardGoals.textContent=goals.length?'Gekozen ontwikkeldoelen: '+goalText:'Nog geen ontwikkeldoelen geselecteerd in het scoutformulier.';
   }catch(error){
    console.error('Ontwikkelpunten in spelersdossier laden mislukt:',error);
    el.textContent='Niet beschikbaar';
+   const dashboardGoals=$('pdDevelopmentGoals');
+   if(dashboardGoals)dashboardGoals.textContent='Ontwikkeldoelen konden niet worden geladen.';
   }
  }
  function updateDevelopmentPlan(p){
