@@ -5009,7 +5009,7 @@ function renderHeadAdviceChoices(values){
 }
 
 async function updateHeadScoutAdvice(values,rowOverride=null){
- if(!rowOverride&&!['reviews','development'].includes(document.body.dataset.activePage))return false;
+ if(!rowOverride&&!['reviews','development','newoverview'].includes(document.body.dataset.activePage))return false;
  const row=rowOverride||document.querySelector('#rows tr.selected');if(!row)return false;
  const clean=[...new Set((Array.isArray(values)?values:[values]).filter(Boolean))];
  // Bewaar het hoofdscoutadvies én werk de centrale talentstatus bij als de hoofdscout die wijzigt.
