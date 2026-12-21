@@ -4043,11 +4043,14 @@ function renderCompactPlayerInfo(p){
    <h3 style="margin:0;color:#123b70;font-size:clamp(16px,2vw,19px)">Geselecteerde spelers</h3>
    <strong id="tdmSelectedPlayersCount" style="color:#123b70;font-size:13px;white-space:nowrap">0 spelers</strong>
   </div>
-  <div class="tdm-player-filters" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px">
-   <select id="tdmFilterAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select>
-   <select id="tdmFilterTeam" aria-label="Filter team"><option value="all">Alle teams</option></select>
-   <select id="tdmFilterAdvice" aria-label="Filter advies hoofdscout" style="grid-column:1/-1"><option value="all">Alle talentstatussen / adviezen</option></select>
-  </div>
+  <details id="tdmPlayerFilters" class="tdm-player-filter-drawer" style="margin:0 0 9px">
+   <summary><span>Filters</span><span class="tdm-filter-chevron" aria-hidden="true">⌄</span></summary>
+   <div class="tdm-player-filters" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 2px">
+    <select id="tdmFilterAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select>
+    <select id="tdmFilterTeam" aria-label="Filter team"><option value="all">Alle teams</option></select>
+    <select id="tdmFilterAdvice" aria-label="Filter advies hoofdscout" style="grid-column:1/-1"><option value="all">Alle talentstatussen / adviezen</option></select>
+   </div>
+  </details>
   <div id="tdmSelectedPlayersList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:7px">
    <p style="color:#64748b;margin:0">Geselecteerde spelers worden geladen…</p>
   </div>
@@ -16358,6 +16361,12 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 }
 </style>
 
+<style id="tdm-collapsible-player-filters">
+#tdmSelectedPlayersPanel .tdm-player-filter-drawer>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border:1px solid #cbd8e8;border-radius:9px;background:#f5f8fc;color:#173b68;font-size:13px;font-weight:800;cursor:pointer;min-height:36px}
+#tdmSelectedPlayersPanel .tdm-player-filter-drawer>summary::-webkit-details-marker{display:none}
+#tdmSelectedPlayersPanel .tdm-filter-chevron{font-size:20px;line-height:1;transition:transform .15s ease}
+#tdmSelectedPlayersPanel .tdm-player-filter-drawer[open] .tdm-filter-chevron{transform:rotate(180deg)}
+</style>
 <style id="tdm-player-panel-compact-style">
 #tdmSelectedPlayersPanel #tdmSelectedPlayersList{gap:6px!important}
 #tdmSelectedPlayersPanel .tdm-player-filters{margin-bottom:8px!important}
