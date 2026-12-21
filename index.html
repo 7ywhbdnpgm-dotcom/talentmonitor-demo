@@ -7854,15 +7854,46 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      actions.append(cancel,save);dialog.append(heading,hint,list,add,status,actions);overlay.appendChild(dialog);document.body.appendChild(overlay);
      const close=()=>overlay.remove();cancel.onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
      let selected=[];
+     const sourceDialog=document.getElementById(kind==='weapons'?'weaponChoicesDialog':'developmentGoalsDialog');
+     const groupedChoices=[];
+     if(sourceDialog){
+      let currentGroup='Overige keuzes';
+      [...sourceDialog.children].forEach(section=>{
+       [...section.children].forEach(child=>{
+        if(/^H[34]$/.test(child.tagName)){currentGroup=child.textContent.trim();return;}
+        const checks=[...child.querySelectorAll('input[type="checkbox"]')];
+        checks.forEach(input=>{
+         const label=input.closest('label');
+         const caption=label?.querySelector('span')?.textContent?.trim()||input.value;
+         if(input.value)groupedChoices.push({group:currentGroup,value:input.value,label:caption});
+        });
+       });
+      });
+     }
      const draw=()=>{
       list.replaceChildren();
-      selected.forEach((choice,index)=>{
-       const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #dce6f1;border-radius:10px;background:#f7faff;color:#19375e;font-size:14px;line-height:1.35';
-       const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=true;checkbox.style.cssText='width:19px;height:19px;accent-color:#123b70';
-       checkbox.addEventListener('change',()=>{if(!checkbox.checked){selected.splice(index,1);draw();}});
-       const text=document.createElement('span');text.textContent=choice;label.append(checkbox,text);list.appendChild(label);
+      const known=new Set(groupedChoices.map(item=>item.value));
+      const groups=[...new Set(groupedChoices.map(item=>item.group))];
+      groups.forEach(group=>{
+       const heading=document.createElement('h4');heading.textContent=group;heading.style.cssText='margin:10px 0 2px;color:#173f70;font-size:14px';list.appendChild(heading);
+       groupedChoices.filter(item=>item.group===group).forEach(item=>{
+        const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #dce6f1;border-radius:10px;background:#f7faff;color:#19375e;font-size:14px;line-height:1.35;cursor:pointer';
+        const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=selected.includes(item.value);checkbox.style.cssText='width:19px;height:19px;accent-color:#123b70;flex:0 0 19px';
+        checkbox.addEventListener('change',()=>{if(checkbox.checked){if(!selected.includes(item.value))selected.push(item.value);}else selected=selected.filter(value=>value!==item.value);draw();});
+        const text=document.createElement('span');text.textContent=item.label;label.append(checkbox,text);list.appendChild(label);
+       });
       });
-      if(!selected.length){const empty=document.createElement('p');empty.textContent='Geen keuzes geselecteerd.';empty.style.cssText='margin:4px 0;color:#64748b;font-size:13px';list.appendChild(empty);}
+      const customItems=selected.filter(value=>!known.has(value));
+      if(customItems.length){
+       const heading=document.createElement('h4');heading.textContent='Eigen toevoegingen';heading.style.cssText='margin:12px 0 2px;color:#173f70;font-size:14px';list.appendChild(heading);
+       customItems.forEach(item=>{
+        const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #dce6f1;border-radius:10px;background:#f7faff;color:#19375e;font-size:14px;line-height:1.35;cursor:pointer';
+        const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=true;checkbox.style.cssText='width:19px;height:19px;accent-color:#123b70';
+        checkbox.addEventListener('change',()=>{if(!checkbox.checked)selected=selected.filter(value=>value!==item);draw();});
+        const text=document.createElement('span');text.textContent=item;label.append(checkbox,text);list.appendChild(label);
+       });
+      }
+      if(!selected.length){const empty=document.createElement('p');empty.textContent='Nog geen keuzes geselecteerd.';empty.style.cssText='margin:4px 0;color:#64748b;font-size:13px';list.appendChild(empty);}
      };
      addButton.onclick=()=>{const v=custom.value.trim();if(!v)return;if(!selected.some(x=>x.toLocaleLowerCase('nl-NL')===v.toLocaleLowerCase('nl-NL')))selected.push(v);custom.value='';draw();};
      custom.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addButton.click();}});
