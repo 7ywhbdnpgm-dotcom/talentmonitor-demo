@@ -4215,10 +4215,18 @@ function renderCompactPlayerInfo(p){
  <p class="tdm-permission-note">🔒 Trajecten en statussen kunnen uitsluitend door de hoofdscout worden aangemaakt, gewijzigd en afgerond. Andere gebruikers kunnen het overzicht bekijken.</p>
 </section>
 <section id="talentDevelopmentOverviewPage" class="talent-development-monitor" hidden style="display:none" aria-label="Talenten en ontwikkelmonitor">
- <div class="tdm-hero"><div><small>SV PARKHOUT</small><h2>Talenten en ontwikkelmonitor</h2><p>Overzicht van spelers die door de hoofdscout zijn opgenomen.</p></div></div>
+ <div class="tdm-hero"><div><small>SV PARKHOUT</small><h2>Talenten en ontwikkelmonitor</h2><p>Nieuwe omgeving · We bouwen deze monitor stap voor stap op.</p></div></div>
  <section class="tdm-panel" style="margin:14px 0;background:#fff;border:1px solid #d5e0ee;border-radius:16px;overflow:hidden">
   <div class="tdm-panel-head"><h3>Geselecteerde spelers</h3><span id="tdoPlayerCount">Laden…</span></div>
-  <div id="tdoPlayerList" style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px">
+  <details id="tdoPlayerFilters" class="tdm-player-filter-drawer" style="margin:0 12px 9px">
+   <summary><span>Filters</span><span class="tdm-filter-chevron" aria-hidden="true">⌄</span></summary>
+   <div class="tdm-player-filters" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 2px">
+    <select id="tdoFilterAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select>
+    <select id="tdoFilterTeam" aria-label="Filter team"><option value="all">Alle teams</option></select>
+    <select id="tdoFilterAdvice" aria-label="Filter talentstatus / advies" style="grid-column:1/-1"><option value="all">Alle talentstatussen / adviezen</option></select>
+   </div>
+  </details>
+  <div id="tdoPlayerList" style="display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:0 12px 12px">
    <p style="grid-column:1/-1;color:#64748b;margin:0">Geselecteerde spelers worden geladen…</p>
   </div>
  </section>
@@ -7841,26 +7849,68 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  if(!db||document.body.dataset.authenticated!=='true'){count.textContent='0 spelers';host.innerHTML='<p style="grid-column:1/-1;color:#64748b;margin:0">Log in om de geselecteerde spelers te bekijken.</p>';return;}
  count.textContent='Laden…';host.innerHTML='<p style="grid-column:1/-1;color:#64748b;margin:0">Geselecteerde spelers worden geladen…</p>';
  try{
-  // Dezelfde expliciete Ja/Nee-keuze gebruiken als in het spelersdossier.
-  // Een speler komt in deze tegel zodra minimaal één actieve beoordeling op Ja staat.
+  // Alleen beoordelingen met de expliciete hoofdscout-keuze Ja komen in deze tegel.
   const selected=await db.from('talent_development_assessment_selection').select('assessment_id').eq('included',true);
   if(selected.error)throw selected.error;
   const assessmentIds=[...new Set((selected.data||[]).map(x=>String(x.assessment_id||'')).filter(Boolean))];
-  let ids=[];
-  if(assessmentIds.length){
-   const linked=await db.from('assessments').select('player_id').in('id',assessmentIds).is('archived_at',null);
-   if(linked.error)throw linked.error;
-   ids=[...new Set((linked.data||[]).map(x=>String(x.player_id||'')).filter(Boolean))];
-  }
-  if(!ids.length){count.textContent='0 spelers';host.innerHTML='<p style="grid-column:1/-1;padding:16px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px;margin:0">Er zijn nog geen spelers opgenomen in de Talenten en ontwikkelmonitor.</p>';return;}
-  const result=await db.from('players').select('id,full_name').is('archived_at',null).in('id',ids).order('full_name');
-  if(result.error)throw result.error;
-  const players=result.data||[];count.textContent=players.length+' speler'+(players.length===1?'':'s');host.replaceChildren();
-  if(!players.length){host.innerHTML='<p style="grid-column:1/-1;color:#64748b;margin:0">De geselecteerde spelers konden niet worden gevonden.</p>';return;}
-  players.forEach(player=>{
-   const row=document.createElement('div');row.style.cssText='min-width:0;padding:13px 14px;border:1px solid #d7e2f0;border-left:5px solid #174f86;border-bottom:3px solid #c9233a;border-radius:12px;background:linear-gradient(145deg,#fff,#f3f7fc);color:#123b70;font-size:14px;font-weight:850;overflow-wrap:anywhere';
-   row.textContent=player.full_name||'Onbekende speler';host.appendChild(row);
-  });
+  if(!assessmentIds.length){count.textContent='0 spelers';host.innerHTML='<div style="grid-column:1/-1;padding:13px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">Er zijn nog geen spelers op Ja gezet in het spelersdossier.</div>';return;}
+  const assessmentResult=await db.from('assessments').select('id,player_id,scores,head_scout_advice,created_at,visit_date,season,team_name,position').in('id',assessmentIds).is('archived_at',null).order('created_at',{ascending:false});
+  if(assessmentResult.error)throw assessmentResult.error;
+  const assessmentByPlayer=new Map();
+  (assessmentResult.data||[]).forEach(item=>{const key=String(item.player_id||'');if(key&&!assessmentByPlayer.has(key))assessmentByPlayer.set(key,item);});
+  const playerIds=[...assessmentByPlayer.keys()];
+  if(!playerIds.length){count.textContent='0 spelers';host.innerHTML='<div style="grid-column:1/-1;padding:13px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">De geselecteerde beoordelingen zijn niet aan een actieve speler gekoppeld.</div>';return;}
+  const [playerResult,teamResult,settingsResult]=await Promise.all([
+   db.from('players').select('id,full_name,position,team_id,current_team_id').is('archived_at',null).in('id',playerIds).order('full_name'),
+   db.from('teams').select('id,name'),
+   db.from('app_settings').select('setting_value').eq('setting_key','head_scout_advice_options').maybeSingle()
+  ]);
+  if(playerResult.error||teamResult.error)throw playerResult.error||teamResult.error;
+  const players=playerResult.data||[],teams=teamResult.data||[];
+  const nameByTeam=new Map(teams.map(team=>[String(team.id),team.name]));
+  const teamNameFor=player=>nameByTeam.get(String(player.current_team_id||player.team_id||''))||assessmentByPlayer.get(String(player.id))?.team_name||'Team onbekend';
+  const teamValues=[...new Set(players.map(teamNameFor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
+  const teamFilter=document.getElementById('tdoFilterTeam');
+  if(teamFilter){const previous=teamFilter.value;teamFilter.replaceChildren(new Option('Alle teams','all'),...teamValues.map(value=>new Option(value,value)));if(teamValues.includes(previous))teamFilter.value=previous;}
+  let adviceOptions=['Speler speelt op niveau','Speler met potentie','Keeper met Potentie','Talent','Top talent','Meer uitdaging nodig','NPP','Stage hoger team','BVO kandidaat','Advies lager niveau','Selectie kandidaat'];
+  if(!settingsResult.error&&Array.isArray(settingsResult.data?.setting_value)&&settingsResult.data.setting_value.length)adviceOptions=settingsResult.data.setting_value.map(value=>String(value).trim()).filter(Boolean);
+  const adviceFilter=document.getElementById('tdoFilterAdvice');
+  if(adviceFilter){const previous=adviceFilter.value;adviceFilter.replaceChildren(new Option('Alle talentstatussen / adviezen','all'),...adviceOptions.map(value=>new Option(value,value)));if(adviceOptions.includes(previous))adviceFilter.value=previous;}
+  const renderPlayers=()=>{
+   const ageFilter=document.getElementById('tdoFilterAge')?.value||'all',teamChoice=document.getElementById('tdoFilterTeam')?.value||'all',adviceChoice=document.getElementById('tdoFilterAdvice')?.value||'all';
+   const visible=players.filter(player=>{
+    const team=teamNameFor(player),age=Number((String(team).match(/^O(\\d+)/i)||[])[1]||0);
+    const ageGroup=age>=8&&age<=12?'onderbouw':age>=13&&age<=15?'middenbouw':age>=16&&age<=19?'bovenbouw':'overig';
+    const raw=assessmentByPlayer.get(String(player.id))?.head_scout_advice;
+    const adviceValues=(Array.isArray(raw)?raw:[raw]).flatMap(value=>String(value??'').split('|')).map(value=>value.trim().toLocaleLowerCase('nl-NL')).filter(Boolean);
+    return (ageFilter==='all'||ageGroup===ageFilter)&&(teamChoice==='all'||team===teamChoice)&&(adviceChoice==='all'||adviceValues.includes(adviceChoice.toLocaleLowerCase('nl-NL')));
+   });
+   count.textContent=visible.length+' van '+players.length+' spelers';host.replaceChildren();
+   if(!visible.length){host.innerHTML='<div style="grid-column:1/-1;padding:13px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">Geen spelers gevonden met deze filters.</div>';return;}
+   visible.forEach(player=>{
+    const assessment=assessmentByPlayer.get(String(player.id))||{},scores=assessment.scores&&typeof assessment.scores==='object'?assessment.scores:{};
+    const rawAverage=scores.average??scores.final??null,averageNumber=rawAverage===null||rawAverage===''?null:Number(String(rawAverage).replace(',','.')),averageLabel=Number.isFinite(averageNumber)?averageNumber.toFixed(2).replace('.',',')+' / 4':'— / 4';
+    const rawAdvice=assessment.head_scout_advice,adviceLabel=(Array.isArray(rawAdvice)?rawAdvice.filter(Boolean).join(' · '):String(rawAdvice??'').trim())||'Nog geen hoofdscoutadvies';
+    const normalizedAdvice=adviceLabel.toLocaleLowerCase('nl-NL');
+    const isTalent=/\\btalent\\b/.test(normalizedAdvice)&&!normalizedAdvice.includes('potentie'),isPotential=normalizedAdvice.includes('potentie'),isLevel=normalizedAdvice.includes('op niveau');
+    const tone=isTalent?{bg:'#e3f2e7',border:'#176b36',text:'#14532d',label:'Talent'}:isPotential?{bg:'#eaf5e9',border:'#3d9853',text:'#26723a',label:'Potentie'}:isLevel?{bg:'#eef7e9',border:'#8dbb69',text:'#527d36',label:'Op niveau'}:{bg:'#f3f6fa',border:'#174f86',text:'#52647d',label:adviceLabel};
+    const card=document.createElement('button');card.type='button';card.dataset.playerId=player.id;
+    card.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;padding:6px 8px;text-align:left;border:1px solid #d7e2f0;border-left:4px solid '+tone.border+';border-bottom:2px solid #c9233b;border-radius:8px;background:linear-gradient(145deg,#fff,#f7f9fc);color:#123b70;box-shadow:0 1px 4px rgba(18,59,112,.04);cursor:pointer;font:inherit;min-height:48px';
+    const identity=document.createElement('span');identity.style.cssText='display:flex;flex-direction:column;gap:1px;min-width:0;flex:1';
+    const name=document.createElement('strong');name.textContent=player.full_name||'Onbekende speler';name.style.cssText='font-size:13px;font-weight:850;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    const meta=document.createElement('small');meta.textContent=[teamNameFor(player),player.position||assessment.position||'Positie onbekend',adviceLabel].join(' · ');meta.style.cssText='font-size:10px;color:'+tone.text+';font-weight:650;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    identity.append(name,meta);
+    const right=document.createElement('span');right.style.cssText='display:flex;flex-direction:row;align-items:center;gap:5px;flex:0 0 auto;max-width:46%';
+    const score=document.createElement('strong');score.textContent=averageLabel;score.style.cssText='padding:4px 6px;border-radius:7px;background:#eaf1fa;color:#123f78;font-size:11px;font-weight:850;white-space:nowrap';
+    const badge=document.createElement('small');badge.textContent=tone.label;badge.style.cssText='padding:3px 5px;border-radius:6px;background:'+tone.bg+';color:'+tone.text+';font-size:9px;font-weight:850;white-space:nowrap';
+    const arrow=document.createElement('span');arrow.textContent='›';arrow.style.cssText='font-size:17px;font-weight:800;color:#174f86;line-height:1';
+    right.append(score,badge,arrow);card.append(identity,right);
+    card.addEventListener('click',()=>{window.showParkyscoutPage?.('newoverview');history.replaceState(null,'','#newoverview');let tries=0;const openDossier=()=>{if(window.openParkyscoutNewDossierForPlayer?.(player.id))return;if(++tries<12){requestAnimationFrame(openDossier);return;}window.alert('Voor deze speler is geen gekoppeld spelersdossier gevonden.');};requestAnimationFrame(()=>requestAnimationFrame(openDossier));});
+    host.appendChild(card);
+   });
+  };
+  ['tdoFilterAge','tdoFilterTeam','tdoFilterAdvice'].forEach(id=>document.getElementById(id)?.addEventListener('change',renderPlayers));
+  renderPlayers();
  }catch(error){count.textContent='Niet geladen';host.innerHTML='<p style="grid-column:1/-1;color:#b42335;margin:0">De geselecteerde spelers konden niet worden geladen: '+String(error?.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p>';}
 };
 window.renderParkyscoutNewOverview=function(){
