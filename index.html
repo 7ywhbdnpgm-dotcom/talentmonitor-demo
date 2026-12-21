@@ -7467,7 +7467,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   // Gebruik uitsluitend database-ID's uit de actuele, geslaagde Supabase-query als bewijs
   // dat een rij centraal is. Oude lokale browserregels kunnen een verouderd/fictief ID dragen.
   const realIds=window.parkyscoutCentralPlayerAssessmentIds||new Set();
-  const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
+  const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ').replace(/[–—]/g,'-');
   const playerKey=row=>[row.dataset.name,row.dataset.team,'Speler'].map(norm).join('|');
   const playerCentralRows=all.filter(row=>norm(row.dataset.type)==='speler'&&realIds.has(String(row.dataset.databaseId||'')));
   const centralPlayerKeys=new Set(playerCentralRows.map(playerKey));
