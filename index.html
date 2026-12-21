@@ -16880,7 +16880,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   const totalDetails=document.createElement('details');
   totalDetails.id='tdmTotalAccordion';
   totalDetails.innerHTML='<summary><span class="tdm-overview-mark" aria-hidden="true"><svg viewBox="0 0 120 150" role="img"><path d="M60 4 112 18v57c0 34-21 56-52 70C29 131 8 109 8 75V18z" fill="#fff"/><path d="M60 9 106 21v53c0 30-18 50-46 64C32 124 14 104 14 74V21z" fill="#123d72"/><path d="M18 56h84v18H18z" fill="#fff"/><path d="M24 77h18v42H24zM51 77h18v48H51zM78 77h18v42H78z" fill="#c9233a"/><text x="60" y="39" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">SV</text><text x="60" y="69" text-anchor="middle" font-size="13" font-weight="900" fill="#123d72">PARKHOUT</text><circle cx="60" cy="99" r="18" fill="#fff" stroke="#123d72" stroke-width="2"/><path d="m60 86 8 6-3 10H55l-3-10zM43 97l9-2 5 8-6 8-9-5zM77 97l-9-2-5 8 6 8 9-5z" fill="#123d72"/></svg></span><span class="tdm-acc-title-wrap"><span class="tdm-acc-title">Totaaloverzicht trajecten</span><small>Overzicht van alle lopende en afgeronde stages, trajecten en verzoeken.</small></span><span class="tdm-acc-chevron" aria-hidden="true">⌃</span></summary><div class="tdm-total-content"></div>';
-  archive.insertAdjacentElement('afterend',totalDetails);
+  hero.insertAdjacentElement('afterend',totalDetails); // Totaaloverzicht direct onder de Stagemonitor-header, boven Stageoverzicht – alle spelers.
   totalDetails.querySelector('.tdm-total-content').appendChild(total);
   const totalGrid=total.querySelector(':scope > div');
   if(totalGrid&&!document.getElementById('tdmTotalTcRequests')){
