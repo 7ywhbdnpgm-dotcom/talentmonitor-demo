@@ -8230,6 +8230,58 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      headScoutAccess.style.cssText='flex:0 0 auto;font-size:12px;font-weight:750;color:#fff;white-space:nowrap';
      headScoutSection.append(headScoutLabel,headScoutAccess);
      copiedOverview.appendChild(headScoutSection);
+
+     // Besluit tegel: behoudt dezelfde centrale koppeling als de oude kolom.
+     copiedOverview.querySelector('#ntDossierTalentMonitorInclusion')?.remove();
+     const inclusionTile=document.createElement('section');
+     inclusionTile.id='ntDossierTalentMonitorInclusion';
+     inclusionTile.style.cssText='width:calc(100% - 28px);margin:12px 14px 18px;padding:17px 18px 15px;border:1px solid #c8d8eb;border-left:6px solid #174f86;border-bottom:5px solid #c9233a;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#f0f5fc 100%);box-shadow:0 7px 18px rgba(18,59,112,.09);box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;color:#17365f';
+     const inclusionTop=document.createElement('div');
+     inclusionTop.style.cssText='display:flex;align-items:center;gap:11px;margin-bottom:12px';
+     const inclusionIcon=document.createElement('span');inclusionIcon.textContent='◎';inclusionIcon.style.cssText='display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:#123b70;color:#fff;font-size:25px;font-weight:800';
+     const inclusionHeading=document.createElement('div');inclusionHeading.style.cssText='display:flex;flex-direction:column;gap:2px;min-width:0;flex:1';
+     const inclusionTitle=document.createElement('strong');inclusionTitle.textContent='OPNEMEN IN ONTWIKKELING EN TALENTMONITOR';inclusionTitle.style.cssText='font-size:clamp(14px,2.2vw,17px);font-weight:900;line-height:1.25;color:#123b70';
+     const inclusionSubtitle=document.createElement('span');inclusionSubtitle.textContent='Bepaal of deze speler wordt opgenomen in de ontwikkel- en talentmonitor.';inclusionSubtitle.style.cssText='font-size:12px;line-height:1.4;color:#526987';
+     inclusionHeading.append(inclusionTitle,inclusionSubtitle);inclusionTop.append(inclusionIcon,inclusionHeading);
+     const inclusionSelect=document.createElement('select');inclusionSelect.id='ntDossierTalentMonitorInclusionChoice';inclusionSelect.setAttribute('aria-label','Opnemen in Ontwikkeling en Talentmonitor');
+     inclusionSelect.innerHTML='<option value="true">Ja – opnemen</option><option value="false">Nee – niet opnemen</option>';
+     inclusionSelect.style.cssText='display:block;width:100%;min-height:48px;padding:10px 13px;border:2px solid #245b9b;border-radius:11px;background:#fff;color:#10294d;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:800;box-sizing:border-box';
+     const inclusionStatus=document.createElement('p');inclusionStatus.id='ntDossierTalentMonitorInclusionStatus';inclusionStatus.setAttribute('aria-live','polite');inclusionStatus.style.cssText='margin:10px 2px 0;text-align:center;color:#63758d;font-size:12px;line-height:1.4';
+     inclusionTile.append(inclusionTop,inclusionSelect,inclusionStatus);
+     copiedOverview.appendChild(inclusionTile);
+
+     const inclusionClient=window.parkyscoutSupabase;
+     const inclusionAssessmentId=String(selectedOriginal?.dataset?.databaseId||'').trim();
+     const inclusionPlayerId=String(selectedOriginal?.dataset?.playerId||'').trim();
+     const inclusionCanEdit=document.body.dataset.authRole==='head_scout'&&document.body.dataset.authenticated==='true';
+     inclusionSelect.disabled=true;
+     (async()=>{
+      if(!inclusionClient||!inclusionAssessmentId){inclusionStatus.textContent='Geen gekoppelde databasebeoordeling gevonden.';return;}
+      try{
+       const result=await inclusionClient.from('talent_development_assessment_selection').select('included').eq('assessment_id',inclusionAssessmentId).maybeSingle();
+       if(result.error)throw result.error;
+       let included=result.data?!!result.data.included:String(selectedOriginal?.dataset?.talentMonitorIncluded||'false')==='true';
+       inclusionSelect.value=String(included);
+       inclusionStatus.textContent=included?'✓ Opgenomen in Ontwikkeling en Talentmonitor':'Niet opgenomen in de Talentmonitor';
+       inclusionSelect.disabled=!inclusionCanEdit;
+       inclusionSelect.addEventListener('change',async()=>{
+        if(!inclusionCanEdit)return;
+        const next=inclusionSelect.value==='true';inclusionSelect.disabled=true;inclusionStatus.textContent='Keuze opslaan…';
+        try{
+         const related=[...document.querySelectorAll('#rows tr[data-player-id]')].filter(row=>String(row.dataset.playerId||'')===inclusionPlayerId&&row.dataset.databaseId);
+         const ids=[...new Set([inclusionAssessmentId,...related.map(row=>row.dataset.databaseId)].filter(Boolean))];
+         const payloads=ids.map(assessment_id=>({assessment_id,included:next,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()}));
+         const saved=await inclusionClient.from('talent_development_assessment_selection').upsert(payloads,{onConflict:'assessment_id'});
+         if(saved.error)throw saved.error;
+         selectedOriginal.dataset.talentMonitorIncluded=String(next);related.forEach(row=>row.dataset.talentMonitorIncluded=String(next));
+         inclusionStatus.textContent=next?'✓ Opgenomen in Ontwikkeling en Talentmonitor':'Niet opgenomen in de Talentmonitor';
+         if(typeof applyAllFilters==='function')applyAllFilters();
+        }catch(error){
+         inclusionSelect.value=String(included);inclusionStatus.textContent='Niet opgeslagen: '+(error.message||'controleer de verbinding en rechten.');
+        }finally{inclusionSelect.disabled=!inclusionCanEdit;}
+       });
+      }catch(error){console.error('Opnemen in Talentmonitor ophalen mislukt:',error);inclusionStatus.textContent='Keuze kon niet worden opgehaald: '+(error.message||'controleer de verbinding.');}
+     })();
     }
     const followupOptions=[
      'Opnieuw scouten',
