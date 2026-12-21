@@ -2888,7 +2888,7 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
    </span>
    <span class="home-stagemonitor-arrow" aria-hidden="true">›</span>
   </button>
-  <button class="home-tile talent-development-monitor-tile" data-home-page="talentdevelopmentmonitor">
+  <button class="home-tile talent-development-monitor-tile" data-home-page="talentdevelopmentoverview">
    <span class="home-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="#164779" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24"/><path d="m32 19 9 7-3 11H26l-3-11zM8 28l15-2M41 26l15 2M26 37l-8 13M38 37l8 13M32 19v-11" stroke="#164779"/><path d="m32 19 9 7-3 11H26l-3-11z" fill="#c5223b" stroke="#c5223b"/><path d="m18 50 8-13M46 50l-8-13" stroke="#164779"/></svg></span>
    <strong>Talenten en ontwikkelmonitor</strong>
    <small>Geselecteerde spelers volgen en ontwikkelen</small>
@@ -4213,6 +4213,15 @@ function renderCompactPlayerInfo(p){
  </section>
  <details class="tdm-functional-admin" id="tdmFunctionalAdmin"><summary>⚙ Functioneel beheer</summary><div class="tdm-functional-admin-content"><p>Beheer hier de stage-toewijzingen van het geselecteerde seizoen. Vink één of meer opdrachten aan om alleen die toewijzingen te verwijderen. De spelers en hun beoordelingen blijven behouden.</p><div class="tdm-admin-list-head"><strong id="tdmAdminCount">Stageopdrachten laden…</strong><button type="button" id="tdmAdminRefresh" class="tdm-overview-button">Vernieuwen</button></div><div id="tdmAdminAssignments" class="tdm-admin-assignments"><p>Open Functioneel beheer om de toegewezen spelers te bekijken.</p></div><div class="tdm-admin-actions"><button type="button" id="tdmDeleteSelected" class="tdm-reset-button" disabled>Geselecteerde stages verwijderen</button></div><p id="tdmAdminMessage" role="status" aria-live="polite"></p></div></details>
  <p class="tdm-permission-note">🔒 Trajecten en statussen kunnen uitsluitend door de hoofdscout worden aangemaakt, gewijzigd en afgerond. Andere gebruikers kunnen het overzicht bekijken.</p>
+</section>
+<section id="talentDevelopmentOverviewPage" class="talent-development-monitor" hidden style="display:none" aria-label="Talenten en ontwikkelmonitor">
+ <div class="tdm-hero"><div><small>SV PARKHOUT</small><h2>Talenten en ontwikkelmonitor</h2><p>Overzicht van spelers die door de hoofdscout zijn opgenomen.</p></div></div>
+ <section class="tdm-panel" style="margin:14px 0;background:#fff;border:1px solid #d5e0ee;border-radius:16px;overflow:hidden">
+  <div class="tdm-panel-head"><h3>Geselecteerde spelers</h3><span id="tdoPlayerCount">Laden…</span></div>
+  <div id="tdoPlayerList" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px">
+   <p style="grid-column:1/-1;color:#64748b;margin:0">Geselecteerde spelers worden geladen…</p>
+  </div>
+ </section>
 </section>
 <section id="talentRecognitionPage" class="talent-recognition-page" hidden>
  <div class="intro talent-recognition-intro"><div><h2>Talentherkenning</h2><p>Een afzonderlijke analyse op basis van de beoordelingen uit het Totaaloverzicht.</p></div><span class="demo">● Head Scout · Analyse</span></div>
@@ -7739,8 +7748,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    ['tdmRunningModal','tdmEditModal','tdmPlayerModal','tdmSaveErrorModal','tdmNotificationsModal'].forEach(id=>{const modal=document.getElementById(id);if(modal)modal.hidden=true;});
    document.body.style.overflow='';
   }
-  if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'&&!['home','performance'].includes(page)){alert('Als selectietrainer heb je alleen toegang tot Spelersmonitor Performance.');page='performance';}
-   if(document.body.dataset.authenticated==='true'&&['tc_breedte','tc_selection'].includes(document.body.dataset.authRole)&&!['home','talentdevelopmentmonitor'].includes(page)){alert('Als TC heb je alleen toegang tot het TC-adviesoverzicht.');page='home';}
+  if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'&&!['home','performance','talentdevelopmentoverview'].includes(page)){alert('Als selectietrainer heb je alleen toegang tot Spelersmonitor Performance.');page='performance';}
+   if(document.body.dataset.authenticated==='true'&&['tc_breedte','tc_selection'].includes(document.body.dataset.authRole)&&!['home','talentdevelopmentmonitor','talentdevelopmentoverview'].includes(page)){alert('Als TC heb je alleen toegang tot het TC-adviesoverzicht.');page='home';}
   if(page==='admin'&&(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout')){alert('Beheer & Instellingen is uitsluitend toegankelijk voor de hoofdscout.');return;}
   if(page==='performance'&&!['head_scout','tc_selection','selection_trainer'].includes(document.body.dataset.authRole)){
    alert('De Spelersmonitor is alleen toegankelijk voor de Hoofdscout, TC Selectie en toegewezen trainers.');
@@ -7791,7 +7800,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
   const playerOverviewPage=document.getElementById('playerOverviewPage');if(playerOverviewPage){playerOverviewPage.hidden=page!=='playeroverview';playerOverviewPage.style.display=page==='playeroverview'?'block':'none';}const newTotalOverviewPage=document.getElementById('newTotalOverviewPage');if(newTotalOverviewPage){newTotalOverviewPage.hidden=page!=='newoverview';newTotalOverviewPage.style.display=page==='newoverview'?'block':'none';}
-  set(homeScreen,page==='home');set(homeBackBar,page!=='home');const allPlayersPage=document.getElementById('allPlayersPage');if(allPlayersPage){allPlayersPage.hidden=page!=='allplayers';allPlayersPage.style.display=page==='allplayers'?'block':'none';}const adminSettingsPage=document.getElementById('adminSettingsPage');if(adminSettingsPage){adminSettingsPage.hidden=page!=='admin';adminSettingsPage.style.display=page==='admin'?'block':'none';}const performancePage=document.getElementById('performancePage');if(performancePage){performancePage.hidden=page!=='performance';performancePage.style.display=page==='performance'?'block':'none';}const tdmPage=document.getElementById('talentDevelopmentMonitorPage');if(tdmPage)tdmPage.hidden=page!=='talentdevelopmentmonitor';set(tdmPage,page==='talentdevelopmentmonitor');set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
+  set(homeScreen,page==='home');set(homeBackBar,page!=='home');const allPlayersPage=document.getElementById('allPlayersPage');if(allPlayersPage){allPlayersPage.hidden=page!=='allplayers';allPlayersPage.style.display=page==='allplayers'?'block':'none';}const adminSettingsPage=document.getElementById('adminSettingsPage');if(adminSettingsPage){adminSettingsPage.hidden=page!=='admin';adminSettingsPage.style.display=page==='admin'?'block':'none';}const performancePage=document.getElementById('performancePage');if(performancePage){performancePage.hidden=page!=='performance';performancePage.style.display=page==='performance'?'block':'none';}const tdmPage=document.getElementById('talentDevelopmentMonitorPage');if(tdmPage)tdmPage.hidden=page!=='talentdevelopmentmonitor';set(tdmPage,page==='talentdevelopmentmonitor');const tdoPage=document.getElementById('talentDevelopmentOverviewPage');if(tdoPage){tdoPage.hidden=page!=='talentdevelopmentoverview';set(tdoPage,page==='talentdevelopmentoverview');}set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
   set(intro,page==='dashboard'||page==='reviews');
   // De filterbalk hoort bij Dashboard / Totaaloverzicht / Talentmonitor,
   // niet bij Scoutformulieren. Verberg alleen de knop op de formulierenpagina.
@@ -7824,9 +7833,29 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const destination=tile.dataset.homePage;
   showPage(destination);
   history.replaceState(null,'','#'+destination);
-  if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='newoverview')requestAnimationFrame(()=>window.renderParkyscoutNewOverview?.());
+  if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='newoverview')requestAnimationFrame(()=>window.renderParkyscoutNewOverview?.());if(destination==='talentdevelopmentoverview')requestAnimationFrame(()=>window.loadParkyscoutTalentDevelopmentOverview?.());
  }));
- window.renderParkyscoutNewOverview=function(){
+ window.loadParkyscoutTalentDevelopmentOverview=async function(){
+ const host=document.getElementById('tdoPlayerList'),count=document.getElementById('tdoPlayerCount'),db=window.parkyscoutSupabase;
+ if(!host||!count)return;
+ if(!db||document.body.dataset.authenticated!=='true'){count.textContent='0 spelers';host.innerHTML='<p style="grid-column:1/-1;color:#64748b;margin:0">Log in om de geselecteerde spelers te bekijken.</p>';return;}
+ count.textContent='Laden…';host.innerHTML='<p style="grid-column:1/-1;color:#64748b;margin:0">Geselecteerde spelers worden geladen…</p>';
+ try{
+  const selected=await db.from('talent_development_selection').select('player_id').eq('included',true);
+  if(selected.error)throw selected.error;
+  const ids=[...new Set((selected.data||[]).map(x=>String(x.player_id||'')).filter(Boolean))];
+  if(!ids.length){count.textContent='0 spelers';host.innerHTML='<p style="grid-column:1/-1;padding:16px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px;margin:0">Er zijn nog geen spelers opgenomen in de Talenten en ontwikkelmonitor.</p>';return;}
+  const result=await db.from('players').select('id,full_name').is('archived_at',null).in('id',ids).order('full_name');
+  if(result.error)throw result.error;
+  const players=result.data||[];count.textContent=players.length+' speler'+(players.length===1?'':'s');host.replaceChildren();
+  if(!players.length){host.innerHTML='<p style="grid-column:1/-1;color:#64748b;margin:0">De geselecteerde spelers konden niet worden gevonden.</p>';return;}
+  players.forEach(player=>{
+   const row=document.createElement('div');row.style.cssText='min-width:0;padding:13px 14px;border:1px solid #d7e2f0;border-left:5px solid #174f86;border-bottom:3px solid #c9233a;border-radius:12px;background:linear-gradient(145deg,#fff,#f3f7fc);color:#123b70;font-size:14px;font-weight:850;overflow-wrap:anywhere';
+   row.textContent=player.full_name||'Onbekende speler';host.appendChild(row);
+  });
+ }catch(error){count.textContent='Niet geladen';host.innerHTML='<p style="grid-column:1/-1;color:#b42335;margin:0">De geselecteerde spelers konden niet worden geladen: '+String(error?.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p>';}
+};
+window.renderParkyscoutNewOverview=function(){
   const host=document.getElementById('newOverviewTableHost');if(!host)return;
   // Toon geen onvolledige lijst zolang de centrale spelersbron nog wordt opgebouwd.
   if(document.body.dataset.authenticated==='true'&&!window.parkyscoutCentralPlayerAssessmentsLoaded){
