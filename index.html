@@ -7923,33 +7923,6 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     };
     copiedOverview.querySelectorAll('.ao-info-card:not(.ao-status-compact)').forEach(formatChoiceCard);
     const canEditPlayerQualities=document.body.dataset.authRole==='head_scout'&&document.body.dataset.authenticated==='true';
-    if(canEditPlayerQualities&&!copiedOverview.dataset.qualityClickBound){
-     copiedOverview.dataset.qualityClickBound='true';
-     copiedOverview.addEventListener('click',event=>{
-      const card=event.target?.closest?.('.ao-info-card');
-      if(!card||!copiedOverview.contains(card))return;
-      const heading=card.querySelector('h4')?.textContent||'';
-      const kind=heading.includes('Wapens')?'weapons':heading.includes('Ontwikkeladvies')?'development':null;
-      if(!kind)return;
-      event.preventDefault();event.stopPropagation();
-      openQualityChoiceEditor(kind);
-     });
-     copiedOverview.querySelectorAll('.ao-info-card').forEach(card=>{
-      const heading=card.querySelector('h4')?.textContent||'';
-      if(heading.includes('Wapens')||heading.includes('Ontwikkeladvies')){
-       card.style.cursor='pointer';card.title='Tik om keuzes aan te passen';
-       card.setAttribute('role','button');card.setAttribute('tabindex','0');
-      }
-     });
-     copiedOverview.addEventListener('keydown',event=>{
-      if(event.key!=='Enter'&&event.key!==' ')return;
-      const card=event.target?.closest?.('.ao-info-card');
-      const heading=card?.querySelector('h4')?.textContent||'';
-      const kind=heading.includes('Wapens')?'weapons':heading.includes('Ontwikkeladvies')?'development':null;
-      if(!kind)return;
-      event.preventDefault();event.stopPropagation();openQualityChoiceEditor(kind);
-     });
-    }
     const openQualityChoiceEditor=async(kind)=>{
      if(!canEditPlayerQualities)return;
      const assessmentId=String(selectedOriginal?.dataset?.databaseId||selectedOriginal?.dataset?.id||'');
@@ -8049,6 +8022,32 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
       selected=[...source];draw();
      }catch(error){console.error('Keuzes ophalen mislukt:',error);status.textContent='Keuzes konden niet worden opgehaald: '+(error.message||'controleer de verbinding');}
     };
+
+    // Koppel de bewerkingsactie rechtstreeks aan beide gekopieerde kaarten.
+    // Directe listeners blijven werken wanneer de inhoud van de kaarten opnieuw wordt opgebouwd.
+    if(canEditPlayerQualities){
+     copiedOverview.querySelectorAll('.ao-info-card').forEach(card=>{
+      const heading=card.querySelector('h4')?.textContent||'';
+      const kind=heading.includes('Wapens')?'weapons':heading.includes('Ontwikkeladvies')?'development':null;
+      if(!kind||card.dataset.ntQualityEditorBound==='true')return;
+      card.dataset.ntQualityEditorBound='true';
+      card.style.cursor='pointer';
+      card.title='Tik om keuzes aan te passen';
+      card.setAttribute('role','button');
+      card.setAttribute('tabindex','0');
+      card.addEventListener('click',event=>{
+       event.preventDefault();
+       event.stopPropagation();
+       openQualityChoiceEditor(kind);
+      });
+      card.addEventListener('keydown',event=>{
+       if(event.key!=='Enter'&&event.key!==' ')return;
+       event.preventDefault();
+       event.stopPropagation();
+       openQualityChoiceEditor(kind);
+      });
+     });
+    }
 
     // Haal ontwikkeldoelen opnieuw op uit de opgeslagen beoordeling. De nieuwe
     // dossierweergave wordt gekopieerd uit een kaart die niet altijd alle JSON-scores
