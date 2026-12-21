@@ -3346,16 +3346,15 @@ function renderCompactPlayerInfo(p){
   el.textContent='Ontwikkelpunten laden…';
   let goals=[];
   try{
-   if(Array.isArray(p.developmentGoals))goals=p.developmentGoals;
-   else if(p.id&&window.parkyscoutSupabase){
+   if(p.id&&window.parkyscoutSupabase){
     const result=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',p.id).single();
     if(result.error)throw result.error;
     const raw=result.data?.scores?.development_goals;
-    goals=Array.isArray(raw)?raw:[];
+    goals=Array.isArray(raw)?raw:(Array.isArray(p.developmentGoals)?p.developmentGoals:[]);
     p.stageHigherTeam=String(result.data?.scores?.stage_higher_team_recommendation||'');
     p.developmentGoals=goals;
     if(p.row)p.row.dataset.developmentGoals=JSON.stringify(goals);
-   }
+   }else if(Array.isArray(p.developmentGoals))goals=p.developmentGoals;
    const goalText=goals.length?goals.join(' · '):'Geen ontwikkelpunten ingevuld';
    el.textContent=goalText;
    const dashboardGoals=$('pdDevelopmentGoals');
