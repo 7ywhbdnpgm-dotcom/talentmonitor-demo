@@ -7841,7 +7841,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      if(!card)return;
      const value=card.querySelector('p');
      const overlay=document.createElement('div');
-     overlay.style.cssText='position:fixed;inset:0;z-index:100240;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,18,40,.76);box-sizing:border-box';
+     overlay.style.cssText='position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,18,40,.82);box-sizing:border-box;isolation:isolate;';
      const dialog=document.createElement('div');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.style.cssText='width:min(560px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;color:#17365f';
      const heading=document.createElement('h3');heading.textContent=kind==='weapons'?'Wapens aanpassen':'Ontwikkeladvies aanpassen';heading.style.cssText='margin:0 0 7px;color:#123b70;font-size:20px';
      const hint=document.createElement('p');hint.textContent='Selecteer of verwijder keuzes. Je kunt ook zelf een omschrijving toevoegen.';hint.style.cssText='margin:0 0 14px;color:#64748b;font-size:13px';
@@ -7854,7 +7854,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;margin-top:14px';
      const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='min-height:42px;padding:0 15px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#18385f;font-weight:700';
      const save=document.createElement('button');save.type='button';save.textContent='Opslaan';save.style.cssText='min-height:42px;padding:0 17px;border:0;border-radius:9px;background:#123b70;color:#fff;font-weight:800';
-     actions.append(cancel,save);dialog.append(heading,hint,list,add,status,actions);overlay.appendChild(dialog);document.body.appendChild(overlay);
+     actions.append(cancel,save);dialog.append(heading,hint,list,add,status,actions);overlay.appendChild(dialog);document.documentElement.appendChild(overlay);
      const close=()=>overlay.remove();cancel.onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
      let selected=[];
      const sourceDialog=document.getElementById(kind==='weapons'?'weaponChoicesDialog':'developmentGoalsDialog');
