@@ -16377,10 +16377,16 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 </style>
 
 <style id="tdm-selected-players-only-view">
-/* Nieuwe opbouw: alleen de titel en de geselecteerde spelers uit Totaaloverzicht Nieuw zijn zichtbaar. */
-#talentDevelopmentMonitorPage>:not(.tdm-hero):not(#tdmSelectedPlayersPanel){display:none!important}
-
+/* De nieuwe spelerslijst blijft bovenaan; bestaande stagefunctionaliteit blijft zichtbaar. */
 #talentDevelopmentMonitorPage>#tdmSelectedPlayersPanel{display:block!important;margin-top:12px!important}
+#talentDevelopmentMonitorPage>#tdmEditor,
+#talentDevelopmentMonitorPage>#tdmOpenPlayers,
+#talentDevelopmentMonitorPage>#tdmStageArchive,
+#talentDevelopmentMonitorPage>.tdm-tiles,
+#talentDevelopmentMonitorPage>.tdm-total,
+#talentDevelopmentMonitorPage>#tcStageAdvicePanel,
+#talentDevelopmentMonitorPage>#tcAdviceInboxOpen,
+#talentDevelopmentMonitorPage>#tdmFunctionalAdmin{display:block}
 #tdmSelectedPlayersPanel button:focus-visible{outline:3px solid #e0a526;outline-offset:3px}
 </style>
 </body></html>
