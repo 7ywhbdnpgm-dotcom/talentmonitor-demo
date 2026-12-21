@@ -11580,7 +11580,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      const score=document.createElement('strong');score.textContent=averageLabel;score.style.cssText='padding:4px 6px;border-radius:7px;background:#eaf1fa;color:#123f78;font-size:11px;font-weight:850;white-space:nowrap';
      const badge=document.createElement('small');badge.textContent=tone.label;badge.style.cssText='padding:3px 5px;border-radius:6px;background:'+tone.bg+';color:'+tone.text+';font-size:9px;font-weight:850;white-space:nowrap';
      const activeStage=records.find(r=>r.player_id===player.id&&r.season===season()&&isStageRecord(r)&&!r.closed_at);
-     const arrow=document.createElement('span');arrow.textContent=activeStage?'Stage loopt · bekijken / verlengen ›':'Stage aanmaken ›';arrow.style.cssText='font-size:11px;font-weight:850;color:#174f86;line-height:1.2;text-align:right;max-width:118px';
+     const arrow=document.createElement('span');arrow.textContent=activeStage?'Stage toegewezen · bekijken / verlengen ›':'Stage aanmaken ›';arrow.style.cssText='font-size:11px;font-weight:850;color:'+(activeStage?'#176b3a':'#174f86')+';line-height:1.2;text-align:right;max-width:118px';
+     if(activeStage){const stageMark=document.createElement('small');stageMark.textContent='STAGE TOEGEWEZEN';stageMark.style.cssText='padding:3px 6px;border-radius:6px;background:#e4f4e8;color:#176b3a;font-size:9px;font-weight:900;white-space:nowrap';right.appendChild(stageMark);}
      right.append(score,badge,arrow);card.append(identity,right);
      card.addEventListener('click',()=>{
       if(!isHeadScout()){msg('Alleen de hoofdscout kan een stage aanmaken of verlengen.',true);return;}
@@ -14903,7 +14904,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   }
   panel.hidden=false;document.body.style.overflow='hidden';
  };
- async function createRequest(){
+ async async function createRequest(){
   const stage=$('tcAdviceType').value;
   if(!['Stage hoger team','BVO-traject'].includes(stage)){const p=players.find(x=>x.id===$('tcAdvicePlayer').value);if(!p){say('Selecteer eerst een speler uit de kandidatenlijst.',true);return;}const playerPicker=$('tdmPlayer');if(playerPicker){playerPicker.value=p.id;playerPicker.dispatchEvent(new Event('change',{bubbles:true}));}$('tdmFormType').value=stage;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));panel.hidden=true;document.body.style.overflow='';$('tdmEditorToggle')?.click();say('Voor dit traject is geen TC-goedkeuring vereist. Controleer de gegevens en leg het traject vast.');return;}
   const p=players.find(x=>x.id===$('tcAdvicePlayer').value),team=currentTeam(p),selectedRecipient=$('tcAdviceRecipient').value,target=selectedRecipient==='__head_scout__'?'':selectedRecipient,roleValue=selectedRecipient==='__head_scout__'?'head_scout':$('tcAdviceRole').value,targetTeam=$('tcAdviceTargetTeam').value,desiredStartDate=$('tcAdviceDesiredStartDate').value,durationWeeks=Number($('tcAdviceDuration').value);
@@ -14911,13 +14912,16 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   if(!desiredStartDate||desiredStartDate<new Date().toISOString().slice(0,10)||!['3','4','5','6'].includes($('tcAdviceDuration').value)){say('Vul een geldige gewenste startdatum (vandaag of later) en een stageduur van 3, 4, 5 of 6 weken in.',true);return;}
   if(stage==='Stage hoger team'&&(!targetTeam||targetTeam===team)){say('Selecteer het team waarin de speler stage gaat lopen. Dit moet een ander team zijn dan het huidige team.',true);return;}
   if(roleValue==='head_scout'){
+   const button=$('tcAdviceCreate');button.disabled=true;say('Stage wordt direct toegewezen…');
+   const auth=await db().auth.getUser();
+   if(auth.error||!auth.data.user){button.disabled=false;say('Je sessie kon niet worden gecontroleerd. Log opnieuw in.',true);return;}
+   const payload={player_id:p.id,season:p.season||'2026-2027',trajectory_type:stage,status:stage==='Stage hoger team'?'Stage gepland':'Uitgenodigd voor BVO-stage',current_team_id:team,target_team_id:stage==='Stage hoger team'?targetTeam:null,bvo_name:null,start_date:desiredStartDate,duration_weeks:durationWeeks,created_by:auth.data.user.id,updated_by:auth.data.user.id,updated_at:new Date().toISOString(),closed_at:null};
+   const saved=await db().from('talent_development_trajectories').insert(payload).select('id').single();
+   button.disabled=false;
+   if(saved.error){say('Stage niet toegewezen: '+saved.error.message,true);return;}
    panel.hidden=true;document.body.style.overflow='';
-   reset();$('tdmFormType').value=stage;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));
-   $('tdmPlayer').value=p.id;$('tdmPlayer').dispatchEvent(new Event('change',{bubbles:true}));
-   if(stage==='Stage hoger team')$('tdmFormTargetTeam').value=targetTeam;
-   $('tdmStartDate').value=desiredStartDate;$('tdmDuration').value=String(durationWeeks);
-   headScoutDirectStage=true;setEditorOpen(true);$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});
-   msg('Je beoordeelt deze stage zelf als hoofdscout. Controleer de gegevens en sla de stage op.');
+   say('Stage toegewezen aan '+p.full_name+'. De stage staat nu in het Stageoverzicht.');
+   window.dispatchEvent(new CustomEvent('parkyscout:stage-record-changed',{detail:{playerId:p.id,trajectoryId:saved.data.id}}));
    return;
   }
   if(!target){say('Selecteer een TC die aan het huidige team is toegewezen, of kies Hoofdscout (zelf beoordelen).',true);return;}
@@ -14950,6 +14954,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   if(!check.data?.length){say('Stage niet gestart. Vraag eerst TC-advies aan en wacht op akkoord.',true);panel.hidden=false;document.body.style.overflow='hidden';panel.scrollIntoView({behavior:'smooth',block:'center'});return;}
   retryApprovedStage=true;$('tdmSave').click();
  },true);
+ window.addEventListener('parkyscout:stage-record-changed',()=>setTimeout(load,100));
  window.addEventListener('parkyscout:authenticated',()=>setTimeout(load,250));
  if(document.body.dataset.authenticated==='true')load();
 })();
