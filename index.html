@@ -7461,6 +7461,10 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  }));
  window.renderParkyscoutNewOverview=function(){
   const host=document.getElementById('newOverviewTableHost');if(!host)return;
+  // Toon geen onvolledige lijst zolang de centrale spelersbron nog wordt opgebouwd.
+  if(document.body.dataset.authenticated==='true'&&!window.parkyscoutCentralPlayerAssessmentsLoaded){
+   host.innerHTML='<div class="nt-empty">Spelersbeoordelingen worden geladen…</div>';return;
+  }
   const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
   if(!sourceTable){host.innerHTML='<div class="nt-empty">Het bestaande beoordelingsoverzicht is nog niet geladen.</div>';return;}
   const all=[...(sourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result'));
@@ -9734,6 +9738,10 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     submissions.prepend(sub);
    });
    if(typeof applyAllFilters==='function')applyAllFilters();
+   window.parkyscoutCentralPlayerAssessmentsLoaded=true;
+   // Als de gebruiker het nieuwe overzicht al heeft geopend, bouw het pas nu op
+   // met de volledige en geverifieerde centrale bron.
+   if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();
   }catch(error){
    console.error('Centrale spelersbeoordelingen ophalen mislukt:',error);
    const detail='Ingelogd, maar centrale spelersbeoordelingen konden niet worden geladen: '+(error.message||'Onbekende fout');
