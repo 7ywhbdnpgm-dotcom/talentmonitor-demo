@@ -3705,6 +3705,36 @@ function renderCompactPlayerInfo(p){
   #newOverviewDossier #ntDossierAssessmentOverview .ao-info{margin:0 9px;gap:7px}
   #newOverviewDossier #ntDossierAssessmentOverview .ao-info-card{padding:9px}
  }
+
+ /* Mobiel: houd de kolomkoppen vast binnen het eigen scrollgebied van de beoordelingstabel. */
+ #newTotalOverviewPage .nt-table-wrap{
+  position:relative!important;
+  display:block!important;
+  overflow-x:auto!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  isolation:isolate;
+ }
+ #newTotalOverviewPage .nt-table-wrap>.parkyscout-overview-table{
+  overflow:visible!important;
+  border-collapse:separate!important;
+  border-spacing:0!important;
+ }
+ #newTotalOverviewPage .nt-table-wrap>.parkyscout-overview-table>thead{
+  position:relative;
+  z-index:20;
+ }
+ #newTotalOverviewPage .nt-table-wrap>.parkyscout-overview-table>thead>tr>th{
+  position:-webkit-sticky!important;
+  position:sticky!important;
+  top:0!important;
+  z-index:21!important;
+  background:#103d72!important;
+  background-clip:padding-box!important;
+  color:#fff!important;
+  box-shadow:0 3px 0 #d21f39!important;
+ }
 </style>
 <style id="new-dossier-assessment-overview-style">
 /* Nieuwe professionele totaalbeoordeling: alleen presentatie, bestaande databronnen blijven leidend. */
