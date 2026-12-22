@@ -540,6 +540,15 @@ body[data-active-page="development"] .development-back-names{display:inline-flex
 #parkyscoutAuthGate button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:10px;background:#0b3470;color:#fff;font-weight:800;font-size:16px;cursor:pointer}
 #parkyscoutAuthGate button:disabled{opacity:.6;cursor:wait}
 #parkyscoutAuthMessage{min-height:22px;margin-top:12px;color:#a52828;font-weight:700;font-size:14px}
+#parkyscoutPrivacyModal{position:fixed;inset:0;z-index:1000001;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(3,18,42,.78);backdrop-filter:blur(5px);font-family:inherit}
+#parkyscoutPrivacyModal[hidden]{display:none!important}
+#parkyscoutPrivacyModal .privacy-card{width:min(560px,100%);max-height:calc(100dvh - 44px);overflow:auto;background:#fff;border-radius:20px;padding:clamp(22px,5vw,34px);box-shadow:0 24px 80px #00112f66;border-top:6px solid #c5223b}
+#parkyscoutPrivacyModal h2{margin:0 0 16px;color:#123b70;font-size:clamp(23px,5vw,29px)}
+#parkyscoutPrivacyModal p{color:#40536d;line-height:1.65;margin:0 0 13px}
+#parkyscoutPrivacyModal .privacy-footer{margin-top:18px;padding-top:14px;border-top:1px solid #e3eaf2;color:#64748b;font-size:13px;font-weight:700}
+#parkyscoutPrivacyModal button{width:100%;margin-top:22px;padding:15px;border:0;border-radius:11px;background:#123f75;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+#parkyscoutPrivacyModal button:disabled{opacity:.65;cursor:wait}
+#parkyscoutPrivacyMessage{min-height:20px;margin-top:10px;color:#a52828;font-size:13px;font-weight:700}
 #parkyscoutAuthUser{display:none;position:fixed;right:16px;top:82px;z-index:10000;background:#fff;border:1px solid #d5deeb;border-radius:10px;padding:7px 10px;color:#12396e;font-size:12px;box-shadow:0 3px 12px #102b5018}
 #parkyscoutAuthUser button{margin-left:8px;border:0;border-radius:7px;background:#e8eef7;color:#12396e;padding:5px 8px;font-weight:700;cursor:pointer}
 
@@ -2884,6 +2893,18 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
    <button id="parkyscoutResetButton" type="submit">Wachtwoord opslaan</button>
    <div id="parkyscoutResetMessage" role="status" aria-live="polite" style="min-height:22px;margin-top:12px;font-weight:700;font-size:14px"></div>
   </form>
+</div>
+<div id="parkyscoutPrivacyModal" hidden role="dialog" aria-modal="true" aria-labelledby="parkyscoutPrivacyTitle">
+ <div class="privacy-card">
+  <div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#bd2337;margin-bottom:10px">SV PARKHOUT · PARYSCOUT</div>
+  <h2 id="parkyscoutPrivacyTitle">Privacy & vertrouwelijkheid</h2>
+  <p>Binnen ParkYscout vind je vertrouwelijke informatie over jeugdspelers, zoals beoordelingen, scoutingrapporten, talentinschattingen en ontwikkelpunten.</p>
+  <p>Deze informatie is uitsluitend bestemd voor bevoegde personen binnen sv Parkhout. Het is niet toegestaan deze informatie met ouders, spelers of onbevoegde derden te delen, of screenshots en kopieën te verspreiden.</p>
+  <p>Door op OK te klikken verklaar je dat je zorgvuldig met deze informatie omgaat en de privacy van onze spelers respecteert.</p>
+  <div class="privacy-footer">Bescherm de privacy en het vertrouwen van iedere jeugdspeler.</div>
+  <button id="parkyscoutPrivacyAccept" type="button">OK – Akkoord</button>
+  <div id="parkyscoutPrivacyMessage" role="status" aria-live="polite"></div>
+ </div>
 </div>
 <header><div class="brand"><div class="brand-identity"><img class="brand-logo" alt="Parky scoutinglogo" src="data:image/jpeg;base64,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"><div><h1>SV Parkhout</h1><p>Spelers &amp; talentmonitor</p></div></div><div class="header-tools"><div id="parkyscoutAuthUser"></div><button type="button" class="header-admin-tile" id="homeAdminSettingsTile" data-home-page="admin"><span class="home-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 7h12l2 7 6 3 7-2 6 10-5 5v7l5 5-6 10-7-2-6 3-2 7H26l-2-7-6-3-7 2-6-10 5-5v-7l-5-5 6-10 7 2 6-3z"/><circle cx="32" cy="33" r="10"/><circle cx="32" cy="33" r="3" fill="#fff" stroke="none"/></svg></span><strong>Beheer</strong><small>Seizoensbeheer, spelers, teams en gebruikers</small></button><div class="season">SEIZOEN <b id="headerSeasonLabel">2026–2027</b></div><button type="button" id="layoutToggle" aria-pressed="false">📱 Telefoonweergave</button></div></div></header>
 <div id="homeBackBar" class="home-back-bar" style="display:none"><button type="button" id="backToHomeButton">← Terug naar startpagina</button></div>
@@ -10483,8 +10504,35 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   }
   resetButton.disabled=false;resetButton.textContent='Wachtwoord opslaan';
  });
+ const privacyModal=document.getElementById('parkyscoutPrivacyModal');
+ const privacyMessage=document.getElementById('parkyscoutPrivacyMessage');
+ const privacyAccept=document.getElementById('parkyscoutPrivacyAccept');
+ const privacyPolicyVersion='2026-12-22-v1';
+ let privacyPendingSession=null;
+ let authenticatedEventSentFor=null;
+ function completeAuthenticatedSession(session,profile){
+  document.body.dataset.authRole=profile.role;
+  document.body.dataset.authUserId=session.user.id;
+  document.body.dataset.authenticated='true';
+  gate.hidden=true;
+  privacyModal.hidden=true;
+  document.body.style.overflow='';
+  userBar.style.display='block';
+  userBar.textContent=(profile.display_name||session.user.email)+' · '+profile.role.replaceAll('_',' ');
+  const out=document.createElement('button');out.type='button';out.textContent='Uitloggen';
+  out.addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
+  userBar.appendChild(out);
+  if(authenticatedEventSentFor!==session.user.id){
+   authenticatedEventSentFor=session.user.id;
+   window.dispatchEvent(new CustomEvent('parkyscout:authenticated',{detail:{profile:profile,user:session.user}}));
+  }
+ }
  async function applySession(session){
-  if(!session){gate.hidden=false;userBar.style.display='none';return;}
+  if(!session){
+   privacyPendingSession=null;privacyModal.hidden=true;document.body.style.overflow='';
+   document.body.dataset.authenticated='false';delete document.body.dataset.authUserId;delete document.body.dataset.authRole;
+   gate.hidden=false;userBar.style.display='none';userBar.replaceChildren();authenticatedEventSentFor=null;return;
+  }
   const {data:profile,error}=await client.from('profiles').select('display_name,role,active').eq('id',session.user.id).maybeSingle();
   if(error){message.textContent='Profiel kon niet worden gecontroleerd: '+error.message;gate.hidden=false;return;}
   if(!profile||profile.active!==true){
@@ -10492,17 +10540,35 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    message.textContent='Je account heeft geen actief Talentmonitor-profiel. Neem contact op met de hoofdscout.';
    gate.hidden=false;return;
   }
-  document.body.dataset.authRole=profile.role;
-  document.body.dataset.authUserId=session.user.id;
-  document.body.dataset.authenticated='true';
+  const {data:ack,error:ackError}=await client.from('privacy_acknowledgements').select('id').eq('user_id',session.user.id).eq('policy_version',privacyPolicyVersion).maybeSingle();
+  if(ackError){
+   message.textContent='De privacyverklaring kon niet worden gecontroleerd. Probeer opnieuw. ('+ackError.message+')';
+   gate.hidden=false;return;
+  }
+  if(ack){
+   completeAuthenticatedSession(session,profile);
+   return;
+  }
+  privacyPendingSession={session,profile};
   gate.hidden=true;
-  userBar.style.display='block';
-  userBar.textContent=(profile.display_name||session.user.email)+' · '+profile.role.replaceAll('_',' ');
-  const out=document.createElement('button');out.type='button';out.textContent='Uitloggen';
-  out.addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
-  userBar.appendChild(out);
-  window.dispatchEvent(new CustomEvent('parkyscout:authenticated',{detail:{profile:profile,user:session.user}}));
+  privacyMessage.textContent='';
+  privacyModal.hidden=false;
+  document.body.style.overflow='hidden';
+  privacyAccept.disabled=false;
+  privacyAccept.textContent='OK – Akkoord';
  }
+ privacyAccept.addEventListener('click',async()=>{
+  if(!privacyPendingSession)return;
+  privacyAccept.disabled=true;privacyAccept.textContent='Akkoord opslaan…';privacyMessage.textContent='';
+  const {session,profile}=privacyPendingSession;
+  const {error}=await client.from('privacy_acknowledgements').insert({user_id:session.user.id,policy_version:privacyPolicyVersion});
+  if(error && error.code!=='23505'){
+   privacyMessage.textContent='Opslaan is niet gelukt. Je kunt de Talentmonitor pas openen nadat je akkoord is vastgelegd. Probeer opnieuw.';
+   privacyAccept.disabled=false;privacyAccept.textContent='Opnieuw proberen';return;
+  }
+  privacyPendingSession=null;
+  completeAuthenticatedSession(session,profile);
+ });
  const passwordLabel=document.getElementById('parkyscoutPasswordLabel');
  const passwordInput=document.getElementById('parkyscoutLoginPassword');
  const backToLoginButton=document.getElementById('parkyscoutBackToLoginButton');
