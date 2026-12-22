@@ -11867,7 +11867,10 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      const right=document.createElement('span');right.style.cssText='display:flex;flex-direction:row;align-items:center;gap:5px;flex:0 0 auto;max-width:46%';
      const score=document.createElement('strong');score.textContent=averageLabel;score.style.cssText='padding:4px 6px;border-radius:7px;background:#eaf1fa;color:#123f78;font-size:11px;font-weight:850;white-space:nowrap';
      const badge=document.createElement('small');badge.textContent=tone.label;badge.style.cssText='padding:3px 5px;border-radius:6px;background:'+tone.bg+';color:'+tone.text+';font-size:9px;font-weight:850;white-space:nowrap';
-     const activeStage=records.find(r=>r.player_id===player.id&&r.season===season()&&isStageRecord(r)&&!r.closed_at);
+     const playerHasHadStage=records.some(r=>String(r.player_id)===String(player.id)&&isStageRecord(r));
+     const activeStage=records.find(r=>String(r.player_id)===String(player.id)&&r.season===season()&&isStageRecord(r)&&!r.closed_at);
+     // De linker statusrand geeft uitsluitend de stagehistorie weer: donkergroen = stage gehad/toegewezen, rood = nog nooit een stage gehad.
+     card.style.borderLeft='6px solid '+(playerHasHadStage?'#14532d':'#c9233b');
      const arrow=document.createElement('span');arrow.textContent=activeStage?'Stage toegewezen · bekijken / verlengen ›':'Stage aanmaken ›';arrow.style.cssText='font-size:11px;font-weight:850;color:'+(activeStage?'#176b3a':'#174f86')+';line-height:1.2;text-align:right;max-width:118px';
      if(activeStage){const stageMark=document.createElement('small');stageMark.textContent='STAGE TOEGEWEZEN';stageMark.style.cssText='padding:3px 6px;border-radius:6px;background:#e4f4e8;color:#176b3a;font-size:9px;font-weight:900;white-space:nowrap';right.appendChild(stageMark);}
      right.append(score,badge,arrow);card.append(identity,right);
