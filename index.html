@@ -3337,7 +3337,11 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  function updateDashboard(p){
   const n=v=>{const x=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(x)?x:null;};
   const fmt=v=>v===null?'—':v.toFixed(2).replace('.',',');
-  const avg=n(p.score),scout=n(p.scoutAverage),trainer=n(p.trainerScore),head=n(p.headScoutScore);
+  const scout=n(p.scoutAverage??p.row?.dataset?.scoutScore);
+  const trainer=n(p.trainerScore??p.row?.dataset?.trainerScore);
+  const head=n(p.headScoutScore??p.row?.dataset?.headScoutAverage??p.row?.dataset?.headScoutScore);
+  const available=[scout,trainer,head].filter(v=>v!==null);
+  const avg=available.length?available.reduce((a,b)=>a+b,0)/available.length:n(p.score);
   setDashboardText('pdAvgScore',fmt(avg)+' / 4');setDashboardText('pdScoutScore',fmt(scout)+' / 4');setDashboardText('pdTrainerScore',fmt(trainer)+' / 4');setDashboardText('pdHeadScore',head===null?'Open':fmt(head));
   setDashboardText('pdAvgPercent',avg===null?'Nog geen gemiddelde':Math.round(avg/4*100)+'%');setDashboardText('pdScoutPercent',scout===null?'Nog niet ingevuld':Math.round(scout/4*100)+'%');setDashboardText('pdTrainerPercent',trainer===null?'Nog niet ingevuld':Math.round(trainer/4*100)+'%');setDashboardText('pdHeadAdviceStatus',p.headAdvice?'Advies beschikbaar':'Advies volgt');
   const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'],labels=['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'];
@@ -6208,9 +6212,10 @@ function showDetail(row){
        if(error)throw error;
        keys.forEach((key,index)=>targetRow.dataset[key]=String(next[index]));
        targetRow.dataset.headScoutAverage=average.toFixed(2);targetRow.dataset.headScoutScore=average.toFixed(2);
-       const combined=[targetRow.dataset.scoutScore,targetRow.dataset.trainerScore,String(average)].map(Number).filter((v,i)=>[targetRow.dataset.scoutScore,targetRow.dataset.trainerScore,String(average)][i]!==''&&Number.isFinite(v));
-       const combinedAverage=combined.length?combined.reduce((a,b)=>a+b,0)/combined.length:NaN;
+       const componentScores=[targetRow.dataset.scoutScore,targetRow.dataset.trainerScore,String(average)].map(value=>value===''||value===undefined||value===null?null:Number(value)).filter(value=>value!==null&&Number.isFinite(value));
+       const combinedAverage=componentScores.length?componentScores.reduce((a,b)=>a+b,0)/componentScores.length:NaN;
        targetRow.dataset.average=Number.isFinite(combinedAverage)?combinedAverage.toFixed(2):'';
+       if(selected&&selected.row===targetRow){selected.headScoutScore=average.toFixed(2);selected.score=targetRow.dataset.average;selected.scoutAverage=targetRow.dataset.scoutScore;selected.trainerScore=targetRow.dataset.trainerScore;updateDashboard(selected);updateProgress(selected);}
        const averageCell=targetRow.querySelector('td:nth-child(4)');if(averageCell)averageCell.innerHTML=window.scoreMeterMarkup(combinedAverage,true);
        const headCell=targetRow.querySelector('.head-scout-score-cell');if(headCell)headCell.innerHTML=window.scoreMeterMarkup(average,true);
        close();showDetail(targetRow);
@@ -6736,8 +6741,9 @@ const empty=document.getElementById('playerDetailEmpty');
     const {error}=await window.parkyscoutSupabase.from('assessments').update({scores}).eq('id',row.dataset.databaseId);
     if(error)throw error;
     row.dataset.headScoutAverage=average.toFixed(2);row.dataset.headScoutScore=average.toFixed(2);
-    const combined=[row.dataset.scoutScore,row.dataset.trainerScore,String(average)].map(Number).filter((v,i)=>[row.dataset.scoutScore,row.dataset.trainerScore,String(average)][i]!==''&&Number.isFinite(v));
-    const combinedAverage=combined.length?combined.reduce((a,b)=>a+b,0)/combined.length:NaN;
+    const componentScores=[row.dataset.scoutScore,row.dataset.trainerScore,String(average)].map(value=>value===''||value===undefined||value===null?null:Number(value)).filter(value=>value!==null&&Number.isFinite(value));
+    const combinedAverage=componentScores.length?componentScores.reduce((a,b)=>a+b,0)/componentScores.length:NaN;
+    if(selected&&selected.row===row){selected.headScoutScore=average.toFixed(2);selected.score=Number.isFinite(combinedAverage)?combinedAverage.toFixed(2):'';selected.scoutAverage=row.dataset.scoutScore;selected.trainerScore=row.dataset.trainerScore;updateDashboard(selected);updateProgress(selected);}
     row.dataset.average=Number.isFinite(combinedAverage)?combinedAverage.toFixed(2):'';
     const rowAverage=row.querySelector('td:nth-child(4)');if(rowAverage)rowAverage.innerHTML=window.scoreMeterMarkup(combinedAverage,true);
     const headCell=row.querySelector('.head-scout-score-cell');if(headCell)headCell.innerHTML=window.scoreMeterMarkup(average,true);
