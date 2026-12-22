@@ -12049,6 +12049,22 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      const name=document.createElement('strong');name.textContent=player.full_name||'Onbekende speler';name.style.cssText='font-size:13px;font-weight:850;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
      const meta=document.createElement('small');meta.textContent=[nameByTeam.get(teamId)||'Team onbekend',player.position||assessment.position||'Positie onbekend',adviceLabel].join(' · ');meta.style.cssText='font-size:10px;color:'+tone.text+';font-weight:650;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
      identity.append(name,meta);
+     // Toon toegewezen stages ook in de Talentmonitor-kaart. Gebruik dezelfde
+     // trajectregistratie als de Stagemonitor; maak geen tweede stagekoppeling.
+     const playerStages=records.filter(record=>String(record.player_id)===String(player.id)&&isStageRecord(record)&&!record.closed_at);
+     if(playerStages.length){
+      const stageInfo=document.createElement('small');
+      stageInfo.style.cssText='display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px;color:#176b3a;font-size:10px;font-weight:850;line-height:1.25';
+      playerStages.forEach(record=>{
+       const stageTag=document.createElement('span');
+       const stageType=String(record.trajectory_type||'Stage');
+       const stageStatus=String(record.status||'Toegewezen');
+       stageTag.textContent='STAGE TOEGEWEZEN · '+stageType+' · '+stageStatus;
+       stageTag.style.cssText='display:inline-block;padding:3px 6px;border-radius:6px;background:#e4f4e8;color:#176b3a;border:1px solid #b9dfc3';
+       stageInfo.appendChild(stageTag);
+      });
+      identity.appendChild(stageInfo);
+     }
      const right=document.createElement('span');right.style.cssText='display:flex;flex-direction:row;align-items:center;gap:5px;flex:0 0 auto;max-width:46%';
      const score=document.createElement('strong');score.textContent=averageLabel;score.style.cssText='padding:4px 6px;border-radius:7px;background:#eaf1fa;color:#123f78;font-size:11px;font-weight:850;white-space:nowrap';
      const badge=document.createElement('small');badge.textContent=tone.label;badge.style.cssText='padding:3px 5px;border-radius:6px;background:'+tone.bg+';color:'+tone.text+';font-size:9px;font-weight:850;white-space:nowrap';
