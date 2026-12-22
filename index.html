@@ -16539,22 +16539,54 @@ body:not([data-auth-role="head_scout"]) #newOverviewDossier #ntDossierAssessment
 </style>
 
 <style id="dossier-weapons-development-bullet-style">
-/* Wapens en ontwikkeladvies: geen gekleurde vierkante pictogrammen,
-   maar een rustige kleine bullet vóór ieder afzonderlijk advies. */
-#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-weapons-card>p.ao-choice-list span:before,
-#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-development-card>p.ao-choice-list span:before{
+/* Definitieve dossierweergave: iedere keuze een eigen regel met een gewone bullet.
+   Verwijdert expliciet alle eerdere groene/blauwe pictogramvakken en overrides. */
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-weapons-card .ao-choice-list span,
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-development-card .ao-choice-list span{
+ display:flex!important;
+ align-items:flex-start!important;
+ gap:10px!important;
+ position:relative!important;
+ margin:0!important;
+ padding:11px 4px!important;
+ color:#173b68!important;
+ font-size:15px!important;
+ font-weight:800!important;
+ line-height:1.4!important;
+ overflow-wrap:anywhere!important;
+ border-bottom:1px solid #d5e0ed!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-weapons-card .ao-choice-list span:last-child,
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-development-card .ao-choice-list span:last-child{
+ border-bottom:0!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-weapons-card .ao-choice-list span:before,
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-development-card .ao-choice-list span:before{
  content:"•"!important;
- display:inline-flex!important;align-items:center!important;justify-content:center!important;
- flex:0 0 12px!important;width:12px!important;height:auto!important;min-height:0!important;
- margin:0 2px 0 0!important;padding:0!important;
- border:0!important;border-radius:0!important;
- background:transparent!important;color:#17477d!important;
- font-size:22px!important;font-weight:950!important;line-height:1!important;
+ position:static!important;
+ inset:auto!important;
+ transform:none!important;
+ display:inline-block!important;
+ flex:0 0 9px!important;
+ width:9px!important;
+ height:auto!important;
+ min-height:0!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:none!important;
+ color:#17477d!important;
+ font-size:19px!important;
+ font-weight:950!important;
+ line-height:1.25!important;
  box-shadow:none!important;
 }
-#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-weapons-card>p.ao-choice-list span,
-#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-development-card>p.ao-choice-list span{
- gap:9px!important;
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-weapons-card>p.ao-choice-list,
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-development-card>p.ao-choice-list{
+ display:block!important;
+ margin:0!important;
+ padding:7px 16px 10px!important;
 }
 </style>
 </body></html>
