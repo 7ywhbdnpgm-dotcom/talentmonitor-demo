@@ -8005,11 +8005,47 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
 // Onafhankelijke gegevenslaag voor Totaaloverzicht nieuw.
 (function(){
  const records=window.parkyscoutNewOverviewRecords instanceof Map?window.parkyscoutNewOverviewRecords:new Map();window.parkyscoutNewOverviewRecords=records;
- const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ').replace(/[–—]/g,'-');
+ const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
  const identity=row=>{const d=row?.dataset||{},type=norm(d.type)||'speler',id=String(d.databaseId||d.teamEntryId||'').trim();return id?type+'|db|'+id:type+'|local|'+[d.name,d.team,d.visitDate,...(type==='speler'?[]:[d.scout])].map(norm).join('|');};
- window.upsertParkyscoutNewOverviewRecord=function(row){if(!row?.dataset)return;const copy=row.cloneNode(true),d=copy.dataset,type=norm(d.type)||'speler',id=String(d.databaseId||'').trim(),key=identity(copy);if(type==='speler'){const samePlayer=e=>norm(e.dataset.type)==='speler'&&norm(e.dataset.name)===norm(d.name)&&norm(e.dataset.team)===norm(d.team),central=window.parkyscoutCentralPlayerAssessmentIds||new Set();if(id&&central.has(id)){for(const [k,e] of records)if(samePlayer(e)&&!String(e.dataset.databaseId||'').trim())records.delete(k);}else if([...records.values()].some(e=>samePlayer(e)&&central.has(String(e.dataset.databaseId||''))))return;}records.set(key,copy);};
- let seeded=false;window.seedParkyscoutNewOverviewRecords=function(){if(seeded)return;seeded=true;const body=document.getElementById('rows');if(body)[...body.querySelectorAll('tr[data-type]')].forEach(row=>window.upsertParkyscoutNewOverviewRecord(row));};
-})();
+ window.upsertParkyscoutNewOverviewRecord=function(row){
+  if(!row?.dataset)return;
+  const copy=row.cloneNode(true),d=copy.dataset,type=norm(d.type)||'speler',id=String(d.databaseId||d.teamEntryId||'').trim(),key=identity(copy);
+  // Een bijgewerkte databasebeoordeling vervangt de vorige kopie, ook als naam/team gewijzigd zijn.
+  if(id){for(const [existingKey,existing] of records){const ed=existing.dataset||{};if(norm(ed.type)===type&&String(ed.databaseId||ed.teamEntryId||'').trim()===id&&existingKey!==key)records.delete(existingKey);}}
+  if(type==='speler'){
+   const samePlayer=e=>norm(e.dataset.type)==='speler'&&norm(e.dataset.name)===norm(d.name)&&norm(e.dataset.team)===norm(d.team);
+   const central=window.parkyscoutCentralPlayerAssessmentIds||new Set();
+   if(id&&central.has(id)){for(const [k,e] of records)if(samePlayer(e)&&!String(e.dataset.databaseId||'').trim())records.delete(k);}
+   else if([...records.values()].some(e=>samePlayer(e)&&central.has(String(e.dataset.databaseId||''))))return;
+  }
+  records.set(key,copy);
+ };
+ let seeded=false,observed=false;
+ window.seedParkyscoutNewOverviewRecords=function(){
+  const body=document.getElementById('rows');
+  if(!seeded){seeded=true;if(body)[...body.querySelectorAll('tr[data-type]')].forEach(row=>window.upsertParkyscoutNewOverviewRecord(row));}
+  // Houd de zelfstandige gegevenslaag synchroon met latere centrale updates.
+  // De oude tabel blijft alleen een invoerbron; de nieuwe tegel rendert uit de Map.
+  if(body&&!observed&&typeof MutationObserver!=='undefined'){
+   observed=true;
+   const observer=new MutationObserver(changes=>{
+    changes.forEach(change=>{
+     if(change.type==='attributes'){
+      const row=change.target.matches?.('tr[data-type]')?change.target:change.target.closest?.('tr[data-type]');
+      if(row)window.upsertParkyscoutNewOverviewRecord(row);
+     }else{
+      change.addedNodes.forEach(node=>{
+       if(node.nodeType!==1)return;
+       if(node.matches?.('tr[data-type]'))window.upsertParkyscoutNewOverviewRecord(node);
+       node.querySelectorAll?.('tr[data-type]').forEach(row=>window.upsertParkyscoutNewOverviewRecord(row));
+      });
+     }
+    });
+   });
+   observer.observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-database-id','data-team-entry-id','data-type','data-name','data-team','data-visit-date','data-scout','data-season','data-player-id','data-position','data-status','data-score','data-average','data-final','data-advice','data-head-advice','data-notes','data-weapons','data-follow','data-next-steps','data-bio','data-talent-monitor-included','data-development-included']});
+  }
+ };
+})(); 
 window.renderParkyscoutNewOverview=function(){
   const host=document.getElementById('newOverviewTableHost');if(!host)return;
   // Toon geen onvolledige lijst zolang de centrale spelersbron nog wordt opgebouwd.
