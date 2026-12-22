@@ -1,0 +1,40 @@
+name: Hourly recovery points
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hourly-recovery-points
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the exact main revision
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Create hourly recovery tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          stamp="$(date -u +'%Y%m%d-%H')"
+          tag="recovery-${stamp}"
+          git fetch --force origin main
+          snapshot="$(git rev-parse origin/main)"
+          if git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null 2>&1; then
+            echo "Recovery point ${tag} already exists; leaving it unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "${tag}" "${snapshot}" -m "Automatic hourly recovery point for main at ${snapshot}"
+          git push origin "refs/tags/${tag}"
+          echo "Created ${tag} at ${snapshot}"
