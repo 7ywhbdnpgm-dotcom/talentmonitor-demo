@@ -17017,10 +17017,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    card.querySelectorAll('.tdm-card-icon').forEach(icon=>icon.remove());
    quickKpis.appendChild(card);
   });
-  const running=document.createElement('article');
-  running.className='tdm-quick-kpi tdm-quick-kpi-running';
-  running.innerHTML='<span>Totaal aantal lopende stages</span><b id="tdmQuickRunningCount">0</b>';
-  quickKpis.appendChild(running);
+  // De totaalteller lopende stages staat alleen bij het Stageoverzicht – alle spelers.
   if(totalGrid&&!document.getElementById('tdmTotalTcRequests')){
    const tcCard=document.createElement('article');
    tcCard.className='tdm-tc-request-kpi';
@@ -17066,6 +17063,10 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    });
   }
 
+  // 'Afgerond' wordt uitsluitend getoond als teller in de tegel Afgeronde projecten.
+  const completedOverviewCard=totalGrid?.querySelector('#tdmTotalClosed')?.closest('article');
+  if(completedOverviewCard)completedOverviewCard.remove();
+
   const editorTitle=editor.querySelector('.tdm-panel-head h3');
   if(editorTitle)editorTitle.textContent='Nieuw traject / stage aanvragen';
   const editorToggle=document.getElementById('tdmEditorToggle');
@@ -17080,7 +17081,6 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   const duplicatePlayers=page.querySelector('#tdmOpenPlayers');
   if(duplicatePlayers)duplicatePlayers.hidden=true;
 
-  const read=id=>Number(String(document.getElementById(id)?.textContent||'0').replace(/[^0-9-]/g,''))||0;
   const sync=()=>{
    const candidateCount=document.getElementById('tdmSelectedPlayersCount')?.textContent?.trim()||'0 spelers';
    const candidateBadge=document.getElementById('tdmCandidatesCount');
@@ -17091,9 +17091,6 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    const tcReceivedCount=document.querySelectorAll('#tcAdviceList article[data-request-status="approved"],#tcAdviceList article[data-request-status="rejected"]').length;
    const tcReceivedTotal=document.getElementById('tdmTotalTcReceived');
    if(tcReceivedTotal&&tcReceivedTotal.textContent!==String(tcReceivedCount))tcReceivedTotal.textContent=String(tcReceivedCount);
-   const runningCount=['tdmCountInternal','tdmCountOwnTeam','tdmCountBvo','tdmCountChallenge','tdmCountNpp','tdmCountYoungPotential'].reduce((sum,id)=>sum+read(id),0);
-   const runningTarget=document.getElementById('tdmQuickRunningCount');
-   if(runningTarget&&runningTarget.textContent!==String(runningCount))runningTarget.textContent=String(runningCount);
   };
   sync();
   const observer=new MutationObserver(sync);
