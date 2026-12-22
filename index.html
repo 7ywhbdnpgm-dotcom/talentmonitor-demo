@@ -19038,7 +19038,7 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 </style>
 
 <!-- PARKYSCOUT_REVIEW_PLAYER_STAGE_COLORS_V1 -->
-<script id="parkyscout-review-player-stage-colors-v1">
+<script id="parkyscout-review-player-stage-colors-v2">
 (function(){
  const host=document.getElementById('rows');
  if(!host)return;
@@ -19054,11 +19054,8 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
   if(!playerIds.length)return;
   try{
    const [stageResult,assessmentResult]=await Promise.all([
-    db.from('talent_development_trajectories')
-     .select('player_id,season,trajectory_type,status,closed_at')
-     .in('player_id',playerIds),
-    db.from('assessments').select('id,player_id')
-     .in('player_id',playerIds).eq('assessment_type','player')
+    db.from('talent_development_trajectories').select('player_id,season,trajectory_type,status,closed_at').in('player_id',playerIds),
+    db.from('assessments').select('id,player_id').in('player_id',playerIds).in('assessment_type',['player','keeper'])
    ]);
    if(stageResult.error)throw stageResult.error;
    if(assessmentResult.error)throw assessmentResult.error;
@@ -19069,34 +19066,35 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
    if(selectionResult.error)throw selectionResult.error;
    if(token!==runToken||!host.isConnected||document.body.dataset.activePage!=='reviews')return;
    const selectedIds=new Set((selectionResult.data||[]).map(item=>String(item.assessment_id)));
-   const includedPlayerIds=new Set((assessmentResult.data||[])
-    .filter(item=>selectedIds.has(String(item.id)))
-    .map(item=>String(item.player_id)));
-   const activeStageKeys=new Set((stageResult.data||[])
+   const includedPlayerIds=new Set((assessmentResult.data||[]).filter(item=>selectedIds.has(String(item.id))).map(item=>String(item.player_id)));
+   const activeStagePlayerIds=new Set((stageResult.data||[])
     .filter(item=>stageTypes.has(String(item.trajectory_type||''))&&!item.closed_at)
-    .map(item=>String(item.player_id)+'|'+String(item.season||'')));
+    .map(item=>String(item.player_id)));
    rows.forEach(row=>{
-    const name=row.querySelector('.name');
-    if(!name)return;
-    name.style.removeProperty('color');
-    name.style.removeProperty('font-weight');
-    const playerId=String(row.dataset.playerId||'');
-    const season=String(row.dataset.season||'');
-    if(activeStageKeys.has(playerId+'|'+season)){
-     name.style.setProperty('color','#16834b','important');
-     name.style.setProperty('font-weight','850','important');
-    }else if(includedPlayerIds.has(playerId)){
-     name.style.setProperty('color','#75b98a','important');
-     name.style.setProperty('font-weight','800','important');
-    }
+    const firstCell=row.cells?.[0];
+    if(!firstCell)return;
+    const nameTargets=[...new Set([firstCell.querySelector('.name'),firstCell.querySelector('a'),firstCell.querySelector('[data-player-name]'),firstCell].filter(Boolean))];
+    nameTargets.forEach(name=>{
+     name.style.removeProperty('color');
+     name.style.removeProperty('font-weight');
+     const playerId=String(row.dataset.playerId||'');
+     if(activeStagePlayerIds.has(playerId)){
+      name.style.setProperty('color','#16834b','important');
+      name.style.setProperty('font-weight','850','important');
+     }else if(includedPlayerIds.has(playerId)||String(row.dataset.talentMonitorIncluded||'')==='true'){
+      name.style.setProperty('color','#75b98a','important');
+      name.style.setProperty('font-weight','800','important');
+     }
+    });
    });
   }catch(error){console.warn('Spelerskleuren in Totaaloverzicht Beoordelingen konden niet worden bijgewerkt:',error);}
  }
- function schedule(){clearTimeout(timer);timer=setTimeout(applyPlayerStageColors,180);}
+ function schedule(){clearTimeout(timer);timer=setTimeout(applyPlayerStageColors,220);}
  const observer=new MutationObserver(schedule);
- observer.observe(host,{childList:true,subtree:true});
+ observer.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['data-player-id','data-type','data-season','data-talent-monitor-included']});
  window.addEventListener('parkyscout:authenticated',schedule);
  window.addEventListener('parkyscout:stage-record-changed',schedule);
+ window.addEventListener('parkyscout:stage-candidate-changed',schedule);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
  const pageObserver=new MutationObserver(schedule);
  pageObserver.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
