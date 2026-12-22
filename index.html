@@ -7994,20 +7994,36 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     const arrow=document.createElement('span');arrow.textContent='›';arrow.style.cssText='font-size:17px;font-weight:800;color:#174f86;line-height:1';
     right.append(score,badge,arrow);card.append(identity,right);
     card.addEventListener('click',()=>{
-     // Open direct het centrale spelersdossier; stagebeslissingen horen niet in deze monitor.
-     const playerId=String(player.id||'');
-     if(!playerId)return;
-     window.parkyscoutNewDossierReturn={page:'talentdevelopmentoverview',scrollY:window.scrollY,playerId};
-     if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('newoverview');
-     history.replaceState(null,'','#newoverview');
-     let attempts=0;
-     const openDossier=async()=>{
-      if(typeof window.openParkyscoutNewDossierForPlayer==='function'&&await window.openParkyscoutNewDossierForPlayer(playerId,true))return;
-      if(++attempts<20){setTimeout(openDossier,180);return;}
-      window.parkyscoutNewDossierReturn=null;
-      window.alert('Het spelersdossier van '+(player.full_name||'deze speler')+' kon niet worden geopend. Er zijn geen gegevens gewijzigd.');
-     };
-     requestAnimationFrame(()=>requestAnimationFrame(openDossier));
+     const playerId=String(player.id||'');if(!playerId)return;
+     const overlay=document.createElement('div');overlay.setAttribute('role','presentation');
+     overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(4,18,40,.72);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+     const dialog=document.createElement('section');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','tdoPlayerActionsTitle');
+     dialog.style.cssText='width:min(440px,100%);background:#fff;border-radius:18px;padding:22px;box-shadow:0 24px 70px #0005;color:#17365f;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif';
+     const heading=document.createElement('h3');heading.id='tdoPlayerActionsTitle';heading.textContent=player.full_name||'Speler';heading.style.cssText='margin:0 0 5px;font-size:19px;font-weight:900;color:#123b70';
+     const sub=document.createElement('p');sub.textContent=teamNameFor(player)+' · '+(player.position||assessment.position||'Positie onbekend');sub.style.cssText='margin:0 0 16px;color:#64748b;font-size:13px';
+     const actions=document.createElement('div');actions.style.cssText='display:grid;grid-template-columns:1fr;gap:9px';
+     const makeButton=(label,background,color,border)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:46px;padding:11px 14px;text-align:left;border:1px solid '+border+';border-radius:10px;background:'+background+';color:'+color+';font-size:14px;font-weight:850';return b;};
+     const dossier=makeButton('▣  Dossier bekijken','#eef4fb','#173f70','#cbd9e9');
+     const stage=makeButton('✓  Aanmelden voor stage','#e8f7ed','#126b35','#a9d8b8');
+     const remove=makeButton('×  Uit talentenlijst verwijderen','#fff0f2','#b51e35','#efc2c9');
+     const status=document.createElement('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.style.cssText='min-height:16px;margin:12px 0 0;color:#526987;font-size:12px;line-height:1.4';
+     const close=()=>{overlay.remove();document.body.style.overflow='';};
+     const openDossier=()=>{close();window.parkyscoutNewDossierReturn={page:'talentdevelopmentoverview',scrollY:window.scrollY,playerId};window.showParkyscoutPage?.('newoverview');history.replaceState(null,'','#newoverview');let n=0;const open=async()=>{if(typeof window.openParkyscoutNewDossierForPlayer==='function'&&await window.openParkyscoutNewDossierForPlayer(playerId,true))return;if(++n<20){setTimeout(open,180);return;}window.parkyscoutNewDossierReturn=null;alert('Het spelersdossier kon niet worden geopend. Er zijn geen gegevens gewijzigd.');};requestAnimationFrame(()=>requestAnimationFrame(open));};
+     dossier.addEventListener('click',openDossier);
+     stage.addEventListener('click',async()=>{
+      if(document.body.dataset.authRole!=='head_scout'){status.textContent='Alleen de hoofdscout kan een speler aanmelden voor stage.';return;}
+      const db=window.parkyscoutSupabase;if(!db){status.textContent='Geen actieve databaseverbinding.';return;}
+      stage.disabled=true;remove.disabled=true;status.textContent='Speler wordt toegevoegd aan “Komt in aanmerking voor stage”…';
+      try{const auth=await db.auth.getUser();if(auth.error)throw auth.error;const saved=await db.from('talent_development_selection').upsert({player_id:playerId,included:true,updated_by:auth.data.user?.id||null,updated_at:new Date().toISOString()},{onConflict:'player_id'});if(saved.error)throw saved.error;status.textContent='✓ Speler staat nu in “Komt in aanmerking voor stage”.';window.dispatchEvent(new CustomEvent('parkyscout:stage-candidate-changed',{detail:{playerId,included:true}}));stage.textContent='✓  Aangemeld voor stage';}catch(error){status.textContent='Aanmelden mislukt: '+(error.message||'controleer de verbinding en rechten.');stage.disabled=false;remove.disabled=false;}
+     });
+     remove.addEventListener('click',async()=>{
+      if(document.body.dataset.authRole!=='head_scout'){status.textContent='Alleen de hoofdscout kan spelers uit de talentenlijst verwijderen.';return;}
+      const db=window.parkyscoutSupabase;if(!db){status.textContent='Geen actieve databaseverbinding.';return;}
+      stage.disabled=true;remove.disabled=true;status.textContent='Speler wordt uit de talentenlijst verwijderd…';
+      try{const ids=[...new Set((await db.from('talent_development_assessment_selection').select('assessment_id').eq('included',true)).data?.map(x=>String(x.assessment_id||''))||[])];const own=ids.filter(id=>String(assessmentByPlayer.get(playerId)?.id||'')===id);if(!own.length)throw new Error('De selectie van deze speler kon niet eenduidig worden gevonden.');const changed=await db.from('talent_development_assessment_selection').update({included:false}).in('assessment_id',own);if(changed.error)throw changed.error;close();await window.loadParkyscoutTalentDevelopmentOverview?.();}catch(error){status.textContent='Verwijderen mislukt: '+(error.message||'controleer de verbinding en rechten.');stage.disabled=false;remove.disabled=false;}
+     });
+     const footer=document.createElement('div');footer.style.cssText='display:flex;justify-content:flex-end;margin-top:12px';const closeButton=makeButton('Sluiten','#eef2f7','#17365f','#d5dfeb');closeButton.style.textAlign='center';closeButton.addEventListener('click',close);footer.appendChild(closeButton);
+     actions.append(dossier,stage,remove);dialog.append(heading,sub,actions,status,footer);overlay.appendChild(dialog);overlay.addEventListener('click',e=>{if(e.target===overlay)close();});document.body.appendChild(overlay);document.body.style.overflow='hidden';dossier.focus();
     });
     host.appendChild(card);
    });
@@ -8240,109 +8256,7 @@ window.renderParkyscoutNewOverview=function(){
     // cloneNode neemt geen eventlisteners mee. Koppel daarom de twee knoppen pas NA het kopiëren.
     const copiedOverview=document.getElementById('ntDossierAssessmentOverview');
     if(!copiedOverview)return;
-    // Neem de bestaande Stagebeslissing Hoofdscout-tegel één-op-één over.
-    // Alleen de tegel en de databankbediening worden gekopieerd; geen navigatieknop.
-    const sourceStageTile=document.getElementById('stageDecisionControl');
-    // De oorspronkelijke tegel blijft in het oude dossier verborgen; alleen de kopie
-    // wordt in Totaaloverzicht nieuw getoond. Forceer dit ook tegen bestaande CSS-regels.
-    if(sourceStageTile){
-     sourceStageTile.hidden=true;
-     sourceStageTile.style.setProperty('display','none','important');
-    }
-    // De stagebeslissing wordt één keer toegevoegd aan de gekopieerde beoordeling.
-    // Daarna wordt hij direct onder de rode hoofdscout-besluitvorming geplaatst.
-    if(sourceStageTile&&!copiedOverview.querySelector('#ntStageDecisionControl')){
-     const stageTile=sourceStageTile.cloneNode(true);
-     stageTile.id='ntStageDecisionControl';
-     // De bron-tegel wordt in Totaaloverzicht nieuw bewust verborgen.
-     // cloneNode neemt die inline display:none!important mee; verwijder die
-     // gekopieerde verbergstijl zodat ook latere synchronisaties zichtbaar blijven.
-     stageTile.hidden=false;
-     stageTile.removeAttribute('hidden');
-     stageTile.style.removeProperty('display');
-     const stageYes=stageTile.querySelector('#stageDecisionYes');
-     const stageNo=stageTile.querySelector('#stageDecisionNo');
-     const stageStatus=stageTile.querySelector('#stageDecisionStatus');
-     if(stageYes)stageYes.id='ntStageDecisionYes';
-     if(stageNo)stageNo.id='ntStageDecisionNo';
-     if(stageStatus)stageStatus.id='ntStageDecisionStatus';
-     copiedOverview.appendChild(stageTile);
-     const yes=stageTile.querySelector('#ntStageDecisionYes');
-     const no=stageTile.querySelector('#ntStageDecisionNo');
-     const status=stageTile.querySelector('#ntStageDecisionStatus');
-     const canManage=document.body.dataset.authRole==='head_scout'&&document.body.dataset.authenticated==='true';
-     const client=window.parkyscoutSupabase;
-     const sourceRow=selectedOriginal;
-     const rowData=sourceRow?.dataset||{};
-     const requestKey=[rowData.databaseId||'',rowData.name||'',rowData.team||'',rowData.season||''].join('|');
-     stageTile.dataset.requestKey=requestKey;
-     let stagePlayerId=String(rowData.playerId||'');
-     const paintStageDecision=included=>{
-      if(stageTile.dataset.requestKey!==requestKey)return;
-      stageTile.dataset.included=included?'true':'false';
-      status.textContent=included?'✓ Deze speler staat op de kandidatenlijst ‘Spelers in aanmerking voor stage’.':'Deze speler is niet geselecteerd voor een stage.';
-      yes.style.opacity=included?'1':'.78';no.style.opacity=included?'.78':'1';
-      yes.style.boxShadow=included?'0 0 0 3px rgba(255,255,255,.25)':'none';
-      no.style.boxShadow=included?'none':'0 0 0 3px rgba(255,255,255,.25)';
-      yes.disabled=no.disabled=!canManage||!stagePlayerId;
-     };
-     const loadStageDecision=async()=>{
-      yes.disabled=no.disabled=true;
-      yes.style.opacity=no.style.opacity='.58';
-      if(!client||document.body.dataset.authenticated!=='true'){
-       status.textContent='Geen actieve databaseverbinding.';return;
-      }
-      try{
-       if(!stagePlayerId){
-        const teams=await client.from('teams').select('id').eq('name',String(rowData.team||'').trim()).eq('season',String(rowData.season||'')).eq('active',true).limit(2);
-        if(teams.error)throw teams.error;
-        if((teams.data||[]).length!==1){
-         status.textContent=(teams.data||[]).length?'Meerdere teams met deze naam gevonden; koppeling niet automatisch gemaakt.':'Team niet gevonden voor deze speler.';
-         return;
-        }
-        const players=await client.from('players').select('id').eq('full_name',String(rowData.name||'').trim()).eq('team_id',teams.data[0].id).eq('season',String(rowData.season||'')).eq('active',true).is('archived_at',null).limit(2);
-        if(players.error)throw players.error;
-        if((players.data||[]).length!==1){
-         status.textContent=(players.data||[]).length?'Meerdere spelers met deze naam gevonden; koppeling niet automatisch gemaakt.':'Geen actief spelersrecord gevonden.';
-         return;
-        }
-        stagePlayerId=String(players.data[0].id);
-       }
-       stageTile.dataset.playerId=stagePlayerId;
-       status.textContent='Stagebeslissing wordt opgehaald…';
-       const result=await client.from('talent_development_selection').select('included').eq('player_id',stagePlayerId).maybeSingle();
-       if(result.error)throw result.error;
-       paintStageDecision(result.data?!!result.data.included:false);
-      }catch(error){
-       status.textContent='Ophalen mislukt: '+(error.message||'controleer de verbinding en rechten.');
-       console.error('Stagebeslissing Totaaloverzicht nieuw:',error);
-      }
-     };
-     const saveStageDecision=async included=>{
-      if(!canManage||!stagePlayerId||!client)return;
-      yes.disabled=no.disabled=true;status.textContent='Stagebeslissing wordt opgeslagen…';
-      try{
-       const auth=await client.auth.getUser();if(auth.error)throw auth.error;
-       const saved=await client.from('talent_development_selection').upsert({player_id:stagePlayerId,included,updated_by:auth.data.user?.id||null,updated_at:new Date().toISOString()},{onConflict:'player_id'});
-       if(saved.error)throw saved.error;
-       if(stageTile.dataset.requestKey!==requestKey)return;
-       paintStageDecision(included);
-       if(sourceRow?.dataset)sourceRow.dataset.developmentIncluded=String(included);
-       document.querySelectorAll('#rows tr[data-player-id]').forEach(loadedRow=>{
-        if(String(loadedRow.dataset.playerId||'')===stagePlayerId)loadedRow.dataset.developmentIncluded=String(included);
-       });
-       status.textContent=included?'✓ Speler toegevoegd aan ‘Spelers in aanmerking voor stage’.':'Speler verwijderd uit de kandidatenlijst. Bestaande trajecten blijven behouden.';
-       window.dispatchEvent(new CustomEvent('parkyscout:stage-candidate-changed',{detail:{playerId:stagePlayerId,included}}));
-      }catch(error){
-       status.textContent='Niet opgeslagen: '+(error.message||'controleer de verbinding en rechten.');
-       console.error('Stagebeslissing Totaaloverzicht nieuw opslaan:',error);
-       yes.disabled=no.disabled=!canManage;
-      }
-     };
-     yes.onclick=()=>saveStageDecision(true);
-     no.onclick=()=>saveStageDecision(false);
-     loadStageDecision();
-    }
+    // De stagebeslissing wordt vanuit de Talentenmonitor-pop-up bediend; niet meer vanuit het dossier.
     // De samenvatting staat nu in de summary van het inklapbare menu.
     // Maak geen tweede los statuspaneel; alle vijf detailvelden blijven binnen de accordion.
     // iOS Safari: expliciete toggle voorkomt dat een gekopieerde <details>-summary niet reageert.
