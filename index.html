@@ -17017,6 +17017,14 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    card.querySelectorAll('.tdm-card-icon').forEach(icon=>icon.remove());
    quickKpis.appendChild(card);
   });
+  // Toon de drie bijbehorende trajectcategorieën compact binnen de tegel Stage hoger team.
+  const higherTeamCard=quickKpis.querySelector('#tdmTotalInternal')?.closest('article');
+  if(higherTeamCard&&!higherTeamCard.querySelector('.tdm-higher-team-breakdown')){
+   const breakdown=document.createElement('div');
+   breakdown.className='tdm-higher-team-breakdown';
+   breakdown.innerHTML='<span>Meer uitdaging <b id="tdmHigherChallenge">0</b></span><span>NPP <b id="tdmHigherNpp">0</b></span><span>Young potential <b id="tdmHigherYoungPotential">0</b></span>';
+   higherTeamCard.appendChild(breakdown);
+  }
   // De totaalteller lopende stages staat alleen bij het Stageoverzicht – alle spelers.
   if(totalGrid&&!document.getElementById('tdmTotalTcRequests')){
    const tcCard=document.createElement('article');
@@ -17085,6 +17093,10 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    const candidateCount=document.getElementById('tdmSelectedPlayersCount')?.textContent?.trim()||'0 spelers';
    const candidateBadge=document.getElementById('tdmCandidatesCount');
    if(candidateBadge)candidateBadge.textContent=candidateCount;
+   const copyCount=(sourceId,targetId)=>{const source=document.getElementById(sourceId),target=document.getElementById(targetId);if(source&&target&&target.textContent!==source.textContent.trim())target.textContent=source.textContent.trim();};
+   copyCount('tdmTotalChallenge','tdmHigherChallenge');
+   copyCount('tdmTotalNpp','tdmHigherNpp');
+   copyCount('tdmTotalYoungPotential','tdmHigherYoungPotential');
    const tcCount=document.querySelectorAll('#tcAdviceList article[data-request-status="pending"]').length;
    const tcTotal=document.getElementById('tdmTotalTcRequests');
    if(tcTotal&&tcTotal.textContent!==String(tcCount))tcTotal.textContent=String(tcCount);
@@ -18566,4 +18578,12 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  }
  #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>span{font-size:10px!important}
 }
+</style>
+
+<style id="parkyscout-stagemonitor-higher-team-breakdown-v1">
+#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi:has(.tdm-higher-team-breakdown){height:132px!important;min-height:132px!important;justify-content:space-between!important;}
+#talentDevelopmentMonitorPage .tdm-higher-team-breakdown{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;width:100%!important;margin-top:2px!important;}
+#talentDevelopmentMonitorPage .tdm-higher-team-breakdown>span{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;padding:4px 2px!important;border-radius:6px!important;background:rgba(255,255,255,.16)!important;color:#fff!important;font-size:clamp(8px,2.1vw,10px)!important;font-weight:700!important;line-height:1.12!important;text-align:center!important;overflow-wrap:anywhere!important;}
+#talentDevelopmentMonitorPage .tdm-higher-team-breakdown b{display:block!important;color:#fff!important;font-size:13px!important;font-weight:900!important;font-variant-numeric:tabular-nums!important;}
+@media(max-width:390px){#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi:has(.tdm-higher-team-breakdown){height:132px!important;min-height:132px!important;}}
 </style>
