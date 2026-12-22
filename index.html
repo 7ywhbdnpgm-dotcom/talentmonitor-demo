@@ -2777,6 +2777,15 @@ body[data-active-page="development"] .player-detail-host #developmentDossier{dis
  #playerCard:not([hidden]) .pc-trajectory-status{padding:12px!important}
 }
 </style>
+<style id="hide-legacy-playercard-in-talent-stage-monitors">
+/* Talentmonitor en Stagemonitor gebruiken het samengestelde dossier in #newOverviewDossier.
+   Verberg de oude volledige #playerCard die showDetail() daarnaast als bron rendert.
+   De bron blijft in de DOM beschikbaar voor het kopiëren van actuele scores en gegevens. */
+body[data-active-page="talentdevelopmentmonitor"] #playerCard,
+body[data-active-page="talentdevelopmentoverview"] #playerCard{
+ display:none!important;
+}
+</style>
 <style id="compact-player-dossier-trajectory">
 /* Compacte Trajectstatus in het Totaaloverzicht – spelersdossier */
 #playerCard:not([hidden]) .pc-trajectory-status{
@@ -8725,6 +8734,21 @@ window.renderParkyscoutNewOverview=function(){
       psClone.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
       psClone.style.cssText+=';display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:8px!important;box-sizing:border-box!important';
       psMount.appendChild(psClone);
+      // De PS Card wordt gekopieerd met cloneNode; herstel daarom de inklapbediening
+      // op de gekopieerde kaart (eventlisteners worden niet door cloneNode meegenomen).
+      const copiedPSToggle=psClone.querySelector('.pscard-toggle');
+      const copiedPSContent=psClone.querySelector('.pscard-content');
+      if(copiedPSToggle&&copiedPSContent&&!copiedPSToggle.dataset.bound){
+       copiedPSToggle.dataset.bound='true';
+       copiedPSToggle.setAttribute('aria-expanded','false');
+       copiedPSToggle.removeAttribute('aria-controls');
+       copiedPSToggle.addEventListener('click',()=>{
+        const expanded=copiedPSToggle.getAttribute('aria-expanded')==='true';
+        copiedPSToggle.setAttribute('aria-expanded',String(!expanded));
+        copiedPSContent.hidden=expanded;
+        copiedPSToggle.textContent=expanded?'＋ Toon PS-kaart':'− Verberg PS-kaart';
+       });
+      }
       headScoutSection.insertAdjacentElement('afterend',psMount);
       if(window.ntDossierPSCardObserver)window.ntDossierPSCardObserver.disconnect();
       window.ntDossierPSCardObserver=new MutationObserver(()=>{
