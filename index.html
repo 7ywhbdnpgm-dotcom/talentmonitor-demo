@@ -7970,7 +7970,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     const badge=document.createElement('small');badge.textContent=tone.label;badge.style.cssText='padding:3px 5px;border-radius:6px;background:'+tone.bg+';color:'+tone.text+';font-size:9px;font-weight:850;white-space:nowrap';
     const arrow=document.createElement('span');arrow.textContent='›';arrow.style.cssText='font-size:17px;font-weight:800;color:#174f86;line-height:1';
     right.append(score,badge,arrow);card.append(identity,right);
-    card.addEventListener('click',()=>{window.showParkyscoutPage?.('newoverview');history.replaceState(null,'','#newoverview');let tries=0;const openDossier=()=>{if(window.openParkyscoutNewDossierForPlayer?.(player.id,true))return;if(++tries<12){requestAnimationFrame(openDossier);return;}window.alert('Voor deze speler is geen gekoppeld spelersdossier gevonden.');};requestAnimationFrame(()=>requestAnimationFrame(openDossier));});
+    card.addEventListener('click',()=>{window.showParkyscoutPage?.('newoverview');history.replaceState(null,'','#newoverview');let tries=0;const openDossier=async()=>{if(await window.openParkyscoutNewDossierForPlayer?.(player.id,true))return;if(++tries<12){setTimeout(openDossier,180);return;}window.alert('Voor deze speler is geen gekoppeld spelersdossier gevonden.');};requestAnimationFrame(()=>requestAnimationFrame(openDossier));});
     host.appendChild(card);
    });
   };
@@ -8056,7 +8056,6 @@ window.renderParkyscoutNewOverview=function(){
     const db=window.parkyscoutSupabase;
     const playerRows=visibleRows.filter(row=>['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))&&row.dataset.playerId);
     const playerIds=[...new Set(playerRows.map(row=>String(row.dataset.playerId)))];
-    const assessmentIds=[...new Set(playerRows.map(row=>String(row.dataset.databaseId||'')).filter(Boolean))];
     if(!db||!playerRows.length)return;
     const [stageResult,playerAssessmentResult]=await Promise.all([
      db.from('talent_development_trajectories')
@@ -8826,7 +8825,14 @@ window.renderParkyscoutNewOverview=function(){
    document.getElementById('newOverviewSelectFooter').hidden=true;
    document.getElementById('newOverviewFloatingBack').hidden=true;
   };
-  window.openParkyscoutNewDossierForPlayer=function(playerId,allowNotIncluded=false){
+  window.openParkyscoutNewDossierForPlayer=async function(playerId,allowNotIncluded=false){
+   // Wacht eerst op de centrale beoordelingen. De lijst mag niet worden doorzocht
+   // zolang de bron nog de melding 'worden geladen' toont.
+   if(document.body.dataset.authenticated==='true'&&!window.parkyscoutCentralPlayerAssessmentsLoaded){
+    if(typeof window.refreshCentralPlayerAssessments!=='function')return false;
+    const loaded=await window.refreshCentralPlayerAssessments();
+    if(!loaded)return false;
+   }
    // Zoek de speler in de centrale Totaaloverzicht-nieuw lijst. Vanuit een stage is
    // opname in de talentmonitorselectie geen voorwaarde om het dossier te openen.
    const ageFilter=document.getElementById('newOverviewAge'),typeFilter=document.getElementById('newOverviewType'),teamFilter=document.getElementById('newOverviewTeam'),searchFilter=document.getElementById('newOverviewSearch');
@@ -12110,9 +12116,9 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('newoverview');
    history.replaceState(null,'','#newoverview');
    let attempts=0;
-   const openCentralDossier=()=>{
-    if(typeof window.openParkyscoutNewDossierForPlayer==='function'&&window.openParkyscoutNewDossierForPlayer(pid,true))return;
-    if(++attempts<20){requestAnimationFrame(openCentralDossier);return;}
+   const openCentralDossier=async()=>{
+    if(typeof window.openParkyscoutNewDossierForPlayer==='function'&&await window.openParkyscoutNewDossierForPlayer(pid,true))return;
+    if(++attempts<20){setTimeout(openCentralDossier,180);return;}
     window.parkyscoutNewDossierReturn=null;
     alert('Het spelersdossier van '+pname+' kon niet worden gevonden in Totaaloverzicht nieuw. Er zijn geen gegevens gewijzigd.');
    };
