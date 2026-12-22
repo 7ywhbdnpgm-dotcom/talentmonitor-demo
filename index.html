@@ -2898,6 +2898,13 @@ body[data-active-page="talentdevelopmentoverview"] #playerCard{
 .home-screen>.home-tile-grid:not(.home-tile-grid-three)>.talent-development-monitor-tile{order:3!important;grid-column:auto!important;}
 .home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile{order:4!important;grid-column:1/-1!important;}
 </style>
+<style id="parkyscout-scoutingsmonitor-pinch-zoom-fix">
+/* Laat iOS Safari zelf pinch-zoom en scroll beheren in de Scoutingmonitor. */
+#newTotalOverviewPage .nt-table-wrap,
+#newTotalOverviewPage .parkyscout-overview-scroll{
+ touch-action:auto!important;
+}
+</style>
 </head>
 <body>
 
@@ -7950,13 +7957,9 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const page=document.getElementById('newTotalOverviewPage');
   const wrap=page?.querySelector('.nt-table-wrap');
   if(!page||!wrap||document.body.dataset.activePage!=='newoverview')return;
-  // iOS Safari kan de native scrolllaag verliezen wanneer een display:none-pagina
-  // opnieuw zichtbaar wordt. Herbouw de scrolllaag pas nadat de flex-layout actief is.
-  wrap.style.webkitOverflowScrolling='auto';
-  void page.offsetHeight;
-  void wrap.offsetHeight;
-  wrap.style.webkitOverflowScrolling='touch';
-  wrap.style.overflowY='scroll';
+  // Gebruik de normale Safari-scrollcontainer; geen handmatige herbouw van de iOS-scrolllaag.
+  wrap.style.removeProperty('-webkit-overflow-scrolling');
+  wrap.style.overflowY='auto';
  }
  window.activateParkyscoutNewOverviewScroll=activateParkyscoutNewOverviewScroll;
  function showPage(page){
@@ -17773,14 +17776,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
  #tdmStageArchive .tdm-archive-actions{gap:5px!important;margin-top:8px!important;padding-top:8px!important}
 }
 </style>
-<style id="parkyscout-scoutingsmonitor-pinch-zoom-fix">
-/* Laat iOS native pinch-to-zoom toe in de spelerslijst; behoud horizontaal en verticaal scrollen. */
-#newTotalOverviewPage .nt-table-wrap,
-#newTotalOverviewPage .parkyscout-overview-scroll{
- touch-action:pan-x pan-y pinch-zoom!important;
- -webkit-overflow-scrolling:touch!important;
-}
-</style>
+
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
