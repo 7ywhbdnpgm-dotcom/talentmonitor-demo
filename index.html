@@ -8638,6 +8638,31 @@ window.renderParkyscoutNewOverview=function(){
      headScoutSection.append(headScoutLabel,headScoutAccess);
      copiedOverview.appendChild(headScoutSection);
 
+     // Toon ook de bestaande PS CARD direct onder de rode hoofdscout-balk.
+     // De kaart wordt telkens opnieuw gekopieerd vanuit de actuele spelerskaart,
+     // zodat naam, team, positie, vijf deelscores, gemiddelde en talentstatus
+     // automatisch bij de geselecteerde speler blijven horen.
+     copiedOverview.querySelector('#ntDossierPSCardMount')?.remove();
+     const sourcePSCard=document.querySelector('#playerCard .pc-shield-column');
+     if(sourcePSCard){
+      const psMount=document.createElement('section');
+      psMount.id='ntDossierPSCardMount';
+      psMount.style.cssText='width:calc(100% - 28px);max-width:560px;margin:10px auto 14px;padding:8px;border:1px solid #d6e1ef;border-radius:16px;background:#071a36;box-sizing:border-box;grid-column:1/-1';
+      const psClone=sourcePSCard.cloneNode(true);
+      psClone.removeAttribute('id');
+      psClone.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+      psClone.style.cssText+=';display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:8px!important;box-sizing:border-box!important';
+      psMount.appendChild(psClone);
+      headScoutSection.insertAdjacentElement('afterend',psMount);
+      if(window.ntDossierPSCardObserver)window.ntDossierPSCardObserver.disconnect();
+      window.ntDossierPSCardObserver=new MutationObserver(()=>{
+       if(document.body.dataset.activePage==='newoverview'&&document.getElementById('newOverviewDossier')?.hidden===false){
+        requestAnimationFrame(()=>window.parkyscoutSyncCopiedDossierTiles?.());
+       }
+      });
+      window.ntDossierPSCardObserver.observe(sourcePSCard,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['style','src']});
+     }
+
      // Kopieer de volledige bestaande tegel 'Samenvatting spelersdossier' direct
      // onder de rode hoofdscout-balk. De knop laat de originele handler de bestaande
      // samenvatting, WhatsApp-verzending en PDF-functionaliteit uitvoeren.
@@ -8663,7 +8688,8 @@ window.renderParkyscoutNewOverview=function(){
         else alert('De oorspronkelijke samenvatting is nog niet beschikbaar. Open het spelersdossier opnieuw.');
        });
       }
-      headScoutSection.insertAdjacentElement('afterend',summaryTile);
+      const psMount=copiedOverview.querySelector('#ntDossierPSCardMount');
+      (psMount||headScoutSection).insertAdjacentElement('afterend',summaryTile);
      }
 
      // Zet Stagebeslissing direct onder de samenvattingstegel en vóór
