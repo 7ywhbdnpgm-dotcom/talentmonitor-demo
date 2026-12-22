@@ -3639,6 +3639,29 @@ function renderCompactPlayerInfo(p){
  #newTotalOverviewPage .parkyscout-overview-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #dce5f0;border-radius:12px}
  #newTotalOverviewPage .parkyscout-overview-table th{position:sticky;top:0;z-index:2;padding:16px 13px;background:#103d72;color:#fff;text-align:left;font-size:14px;font-weight:900;white-space:nowrap;border-bottom:4px solid #d21f39}
  #newTotalOverviewPage .parkyscout-overview-table td{padding:14px 13px;border-bottom:1px solid #e2e9f2;color:#182b45;font-size:15px;vertical-align:middle;white-space:nowrap}
+
+ /* Houd Onderwerp / spelersnaam zichtbaar bij horizontaal scrollen. */
+ #newTotalOverviewPage .parkyscout-overview-table th:first-child,
+ #newTotalOverviewPage .parkyscout-overview-table td:first-child{
+  position:sticky;
+  left:0;
+  min-width:220px;
+  width:220px;
+  max-width:280px;
+  background-clip:padding-box;
+  box-shadow:3px 0 7px rgba(16,43,82,.10);
+ }
+ #newTotalOverviewPage .parkyscout-overview-table th:first-child{
+  z-index:5;
+  background:#103d72;
+ }
+ #newTotalOverviewPage .parkyscout-overview-table td:first-child{
+  z-index:1;
+  background:#fff;
+ }
+ #newTotalOverviewPage .parkyscout-overview-table tbody tr:nth-child(even) td:first-child{
+  background:#fbfcfe;
+ }
  #newTotalOverviewPage .parkyscout-overview-table tbody tr{cursor:default}
  #newTotalOverviewPage .parkyscout-overview-table .name{color:#1456a0;font-weight:850}
  #newTotalOverviewPage .nt-empty{padding:26px;text-align:center;color:#657891}
