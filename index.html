@@ -17016,7 +17016,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   quickKpis.setAttribute('aria-label','Kerncijfers stages');
   hero.insertAdjacentElement('afterend',quickKpis);
 
-  const totalDetails=document.createElement('details');
+  const totalDetails=document.createElement('div');
   totalDetails.id='tdmTotalAccordion';
   // Geen aparte balk of inklapknop meer: de vier overige indicatoren blijven direct zichtbaar.
   totalDetails.innerHTML='<div class="tdm-total-content"></div>';
@@ -18832,5 +18832,13 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  border-radius:0!important;
  background:transparent!important;
  box-shadow:none!important;
+}
+</style>
+
+<style id="parkyscout-hide-stage-overview-detail-kpis-v1">
+/* Verberg de volledige detailsectie en de vier losse TC-/evaluatietellers.
+   De onderliggende bronwaarden blijven in de DOM voor de zes hoofdindicatoren. */
+#talentDevelopmentMonitorPage #tdmTotalAccordion{
+ display:none!important;
 }
 </style>
