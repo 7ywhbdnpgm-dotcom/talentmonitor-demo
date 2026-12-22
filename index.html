@@ -17140,6 +17140,20 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   // Stageoverzicht en totaaloverzicht blijven direct onder de Stagemonitor-header.
   if(admin)totalDetails.insertAdjacentElement('afterend',admin);
 
+  // Definitieve volgorde van de Stagemonitor-tegels:
+  // 1. zes indicatoren, 2. nieuw traject/stage aanvragen,
+  // 3. stageoverzicht alle spelers, 4. afgeronde projecten,
+  // 5. spelers in aanmerking, 6. functioneel beheer als laatste.
+  const completedArchive=page.querySelector('#tdmCompletedArchive');
+  const permissionNote=page.querySelector('.tdm-permission-note');
+  if(quickKpis&&editor)quickKpis.insertAdjacentElement('afterend',editor);
+  if(editor&&archive)editor.insertAdjacentElement('afterend',archive);
+  if(archive&&completedArchive)archive.insertAdjacentElement('afterend',completedArchive);
+  if(completedArchive&&candidateDetails)completedArchive.insertAdjacentElement('afterend',candidateDetails);
+  if(candidateDetails&&permissionNote)candidateDetails.insertAdjacentElement('afterend',permissionNote);
+  if(permissionNote&&admin)permissionNote.insertAdjacentElement('afterend',admin);
+  else if(candidateDetails&&admin)candidateDetails.insertAdjacentElement('afterend',admin);
+
   const oldTiles=page.querySelector('.tdm-tiles');
   if(oldTiles)oldTiles.hidden=true;
   const quick=page.querySelector('#tdmQuickStageOptions');
