@@ -16536,6 +16536,26 @@ body[data-active-page="development"] #developmentDossier #devScoreMount{width:10
  display:none!important;
 }
 </style>
+
+<style id="dossier-weapons-development-bullet-style">
+/* Wapens en ontwikkeladvies: geen gekleurde vierkante pictogrammen,
+   maar een rustige kleine bullet vóór ieder afzonderlijk advies. */
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-weapons-card>p.ao-choice-list span:before,
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-development-card>p.ao-choice-list span:before{
+ content:"•"!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 12px!important;width:12px!important;height:auto!important;min-height:0!important;
+ margin:0 2px 0 0!important;padding:0!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;color:#17477d!important;
+ font-size:22px!important;font-weight:950!important;line-height:1!important;
+ box-shadow:none!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-weapons-card>p.ao-choice-list span,
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-development-card>p.ao-choice-list span{
+ gap:9px!important;
+}
+</style>
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
