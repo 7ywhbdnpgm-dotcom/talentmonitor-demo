@@ -7993,7 +7993,37 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     const badge=document.createElement('small');badge.textContent=tone.label;badge.style.cssText='padding:3px 5px;border-radius:6px;background:'+tone.bg+';color:'+tone.text+';font-size:9px;font-weight:850;white-space:nowrap';
     const arrow=document.createElement('span');arrow.textContent='›';arrow.style.cssText='font-size:17px;font-weight:800;color:#174f86;line-height:1';
     right.append(score,badge,arrow);card.append(identity,right);
-    card.addEventListener('click',()=>{window.parkyscoutNewDossierReturn={page:document.body.dataset.activePage==='talentdevelopmentmonitor'?'talentdevelopmentmonitor':'talentdevelopmentoverview',scrollY:window.scrollY,playerId:String(player.id)};window.showParkyscoutPage?.('newoverview');history.replaceState(null,'','#newoverview');let tries=0;const openDossier=async()=>{if(await window.openParkyscoutNewDossierForPlayer?.(player.id,true))return;if(++tries<12){setTimeout(openDossier,180);return;}window.parkyscoutNewDossierReturn=null;window.alert('Voor deze speler is geen gekoppeld spelersdossier gevonden.');};requestAnimationFrame(()=>requestAnimationFrame(openDossier));});
+    card.addEventListener('click',()=>{
+     // Vanuit deze monitor eerst dezelfde korte stagebevestiging tonen; het dossier blijft gesloten.
+     if(document.body.dataset.authRole!=='head_scout'){window.alert('Alleen de hoofdscout kan een speler aan een stage toevoegen.');return;}
+     const overlay=document.createElement('div');overlay.setAttribute('role','presentation');
+     overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(4,18,40,.72);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+     const dialog=document.createElement('section');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','tdoStageConfirmTitle');
+     dialog.style.cssText='width:min(420px,100%);background:#fff;border-radius:18px;padding:22px;box-shadow:0 24px 70px #0005;color:#17365f;box-sizing:border-box';
+     const heading=document.createElement('h3');heading.id='tdoStageConfirmTitle';heading.textContent='Speler toevoegen aan stage?';heading.style.cssText='margin:0 0 8px;font-size:19px;font-weight:900;color:#123b70';
+     const detail=document.createElement('p');detail.textContent=player.full_name+' · '+teamNameFor(player)+'\nWil je deze speler toevoegen aan een stage?';detail.style.cssText='white-space:pre-line;margin:0 0 20px;line-height:1.5;color:#526987;font-size:14px';
+     const actions=document.createElement('div');actions.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+     const no=document.createElement('button');no.type='button';no.textContent='Nee';no.style.cssText='padding:12px;border:1px solid #d5dfeb;border-radius:10px;background:#eef2f7;color:#17365f;font-weight:850;font-size:14px';
+     const yes=document.createElement('button');yes.type='button';yes.textContent='Ja, stage toevoegen';yes.style.cssText='padding:12px;border:0;border-radius:10px;background:#c9233b;color:#fff;font-weight:850;font-size:14px';
+     const close=()=>{overlay.remove();document.body.style.overflow='';};
+     no.addEventListener('click',close);overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+     yes.addEventListener('click',async()=>{
+      yes.disabled=true;yes.textContent='Stage openen…';no.disabled=true;
+      close();
+      window.parkyscoutNewDossierReturn={page:'talentdevelopmentoverview',scrollY:window.scrollY,playerId:String(player.id)};
+      window.showParkyscoutPage?.('talentdevelopmentmonitor');history.replaceState(null,'','#talentdevelopmentmonitor');
+      if(typeof window.loadParkyscoutStageMonitor==='function')await window.loadParkyscoutStageMonitor();
+      let attempts=0;
+      const openStage=()=>{
+       if(typeof window.openParkyscoutStageForPlayer==='function'&&window.openParkyscoutStageForPlayer(player.id))return;
+       if(++attempts<20){setTimeout(openStage,180);return;}
+       window.parkyscoutNewDossierReturn=null;
+       window.alert('De bestaande stagekeuze kon voor deze speler niet worden geopend. Er zijn geen gegevens gewijzigd.');
+      };
+      requestAnimationFrame(()=>requestAnimationFrame(openStage));
+     });
+     actions.append(no,yes);dialog.append(heading,detail,actions);overlay.appendChild(dialog);document.body.appendChild(overlay);document.body.style.overflow='hidden';yes.focus();
+    });
     host.appendChild(card);
    });
   };
