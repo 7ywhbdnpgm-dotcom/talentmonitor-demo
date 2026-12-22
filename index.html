@@ -19337,3 +19337,31 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  window.parkyscoutRefreshReviewPlayerStageColors=applyPlayerStageColors;
 })();
 </script>
+
+<style id="dossier-choice-bullets-absolute-final">
+/* Definitieve cascade-override na alle bestaande dossierstijlen. */
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-list-compact>p.ao-choice-list{
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ margin:0!important;padding:5px 17px 8px!important;background:#fff!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-list-compact>p.ao-choice-list>span{
+ display:flex!important;align-items:flex-start!important;gap:9px!important;
+ position:static!important;min-height:0!important;width:auto!important;
+ margin:0!important;padding:10px 0!important;box-sizing:border-box!important;
+ border-bottom:1px solid #cbd7e5!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+ color:#173b68!important;font-size:clamp(13px,3.4vw,16px)!important;
+ font-weight:800!important;line-height:1.4!important;overflow-wrap:anywhere!important;
+}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-list-compact>p.ao-choice-list>span:last-child{border-bottom:0!important}
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-weapons-card>p.ao-choice-list>span:before,
+#newOverviewDossier #ntDossierAssessmentOverview .ao-player-development-accordion .ao-development-card>p.ao-choice-list>span:before{
+ content:"•"!important;position:static!important;inset:auto!important;left:auto!important;top:auto!important;
+ transform:none!important;display:inline-block!important;flex:0 0 9px!important;
+ width:9px!important;height:auto!important;min-height:0!important;
+ margin:0!important;padding:0!important;box-sizing:border-box!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ color:#17477d!important;font-size:19px!important;font-weight:950!important;
+ line-height:1.4!important;box-shadow:none!important;
+}
+</style>
