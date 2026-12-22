@@ -4208,7 +4208,7 @@ function renderCompactPlayerInfo(p){
  <button type="button" id="tdmOpenPlayers" class="tdm-eligible-cta"><span class="tdm-eligible-icon">♙</span><span class="tdm-eligible-copy"><strong>Spelers in aanmerking</strong><small>Overzicht van alle spelers voor ontwikkeling en stage</small></span><span class="tdm-eligible-arrow">›</span></button>
  <section class="tdm-stage-archive" id="tdmStageArchive">
   <button type="button" class="tdm-stage-archive-toggle" id="tdmStageArchiveToggle" aria-expanded="false" aria-controls="tdmStageArchiveBody">
-   <span class="tdm-stage-archive-icon">♟</span><span class="tdm-stage-archive-heading"><strong>Stageoverzicht – alle spelers</strong><small>Overzicht van spelers die een stage hebben gelopen of momenteel volgen.</small></span><span class="tdm-stage-archive-chevron" id="tdmStageArchiveChevron">⌄</span>
+   <span class="tdm-stage-archive-icon">♟</span><span class="tdm-stage-archive-heading"><strong>Stageoverzicht – alle spelers</strong><small>Overzicht van spelers die een stage hebben gelopen of momenteel volgen.</small></span><span class="tdm-archive-count-badge" id="tdmStageArchiveCount" aria-live="polite">0</span><span class="tdm-stage-archive-chevron" id="tdmStageArchiveChevron">⌄</span>
   </button>
   <div class="tdm-stage-archive-body" id="tdmStageArchiveBody" hidden>
    <button type="button" id="tdmArchiveFiltersToggle" class="tdm-filter-toggle" aria-expanded="false" aria-controls="tdmArchiveFiltersPanel" style="width:100%;margin:12px 0 8px"><span>Zoeken en filters</span><small id="tdmArchiveFilterSummary">Alle spelers</small><b id="tdmArchiveFilterChevron">＋</b></button>
@@ -4227,7 +4227,7 @@ function renderCompactPlayerInfo(p){
  </section>
  <section class="tdm-stage-archive" id="tdmCompletedArchive">
   <button type="button" class="tdm-stage-archive-toggle" id="tdmCompletedArchiveToggle" aria-expanded="false" aria-controls="tdmCompletedArchiveBody">
-   <span class="tdm-stage-archive-icon">✓</span><span class="tdm-stage-archive-heading"><strong>Afgeronde projecten</strong><small>Overzicht van spelers met een afgeronde stage of ontwikkeling.</small></span><span class="tdm-stage-archive-chevron" id="tdmCompletedArchiveChevron">⌄</span>
+   <span class="tdm-stage-archive-icon">✓</span><span class="tdm-stage-archive-heading"><strong>Afgeronde projecten</strong><small>Overzicht van spelers met een afgeronde stage of ontwikkeling.</small></span><span class="tdm-archive-count-badge tdm-archive-count-completed" id="tdmCompletedArchiveBadge" aria-live="polite">0</span><span class="tdm-stage-archive-chevron" id="tdmCompletedArchiveChevron">⌄</span>
   </button>
   <div class="tdm-stage-archive-body" id="tdmCompletedArchiveBody" hidden>
    <div class="tdm-stage-archive-list-head"><strong>Afgeronde trajecten</strong><span id="tdmCompletedArchiveCount">0 trajecten</span></div>
@@ -11567,6 +11567,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   }).sort((a,b)=>playerName(a.player_id).localeCompare(playerName(b.player_id),'nl'));
   const teamSelect=$('tdmArchiveTeam');
   if(teamSelect){const prior=teamSelect.value,teamIds=[...new Set(active.map(r=>r.current_team_id).filter(Boolean))].sort((a,b)=>teamName(a).localeCompare(teamName(b),'nl'));teamSelect.innerHTML='<option value="">Alle teams</option>'+teamIds.map(id=>'<option value="'+esc(id)+'">'+esc(teamName(id))+'</option>').join('');teamSelect.value=teamIds.includes(prior)?prior:'';}
+  const stageCountBadge=$('tdmStageArchiveCount');if(stageCountBadge)stageCountBadge.textContent=String(active.length);
   const q=$('tdmArchiveSearch')?.value.trim().toLocaleLowerCase('nl-NL')||'',type=$('tdmArchiveType')?.value||'',team=$('tdmArchiveTeam')?.value||'';
   const filtered=active.filter(r=>(!q||playerName(r.player_id).toLocaleLowerCase('nl-NL').includes(q))&&(!type||r.trajectory_type===type)&&(!team||r.current_team_id===team));
   const rows=filtered.map(r=>{
@@ -11584,6 +11585,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const host=$('tdmCompletedArchiveList');if(!host)return;
   const completed=records.filter(r=>isArchiveTrajectoryRecord(r)&&archiveIsCompleted(r)).sort((a,b)=>String(b.start_date||'').localeCompare(String(a.start_date||''))||playerName(a.player_id).localeCompare(playerName(b.player_id),'nl'));
   const completedCount=$('tdmCompletedArchiveCount');if(completedCount)completedCount.textContent=completed.length+' trajecten';
+  const completedBadge=$('tdmCompletedArchiveBadge');if(completedBadge)completedBadge.textContent=String(completed.length);
   host.innerHTML=completed.length?'<div class="tdm-archive-team-rows">'+completed.map(r=>{
    const start=r.start_date?new Date(String(r.start_date).slice(0,10)+'T00:00:00'):null,end=stageEndDate(r);
    const period=(start?start.toLocaleDateString('nl-NL'):'Startdatum onbekend')+(end?' t/m '+end.toLocaleDateString('nl-NL'):'');
@@ -18519,4 +18521,18 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 
 <style id="parkyscout-hide-hidden-tc-inbox-v1">/* Respecteer de rolgestuurde hidden-status van de TC-inboxknop. */
 #talentDevelopmentMonitorPage #tcAdviceInboxOpen[hidden]{display:none!important}
+</style>
+
+<style id="parkyscout-stagemonitor-tile-count-badges-v1">
+/* Compacte totaaltellers in de twee bestaande overzichtstegels; geen extra indicatorrijen. */
+#talentDevelopmentMonitorPage .tdm-stage-archive-toggle{display:flex!important;align-items:center!important;gap:12px!important}
+#talentDevelopmentMonitorPage .tdm-stage-archive-heading{flex:1 1 auto!important;min-width:0!important}
+#talentDevelopmentMonitorPage .tdm-archive-count-badge{flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:36px!important;height:32px!important;padding:0 10px!important;border-radius:18px!important;background:#fff!important;color:#123b70!important;font-size:14px!important;font-weight:900!important;font-variant-numeric:tabular-nums!important;box-shadow:0 2px 6px rgba(0,0,0,.10)!important}
+#talentDevelopmentMonitorPage .tdm-archive-count-completed{background:#e8f6ee!important;color:#14794d!important}
+#talentDevelopmentMonitorPage .tdm-stage-archive-chevron{flex:0 0 34px!important}
+@media(max-width:600px){
+ #talentDevelopmentMonitorPage .tdm-stage-archive-toggle{gap:8px!important;padding:12px 11px!important}
+ #talentDevelopmentMonitorPage .tdm-archive-count-badge{min-width:30px!important;height:28px!important;padding:0 8px!important;font-size:12px!important}
+ #talentDevelopmentMonitorPage .tdm-stage-archive-chevron{flex-basis:28px!important}
+}
 </style>
