@@ -18998,3 +18998,71 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  display:none!important;
 }
 </style>
+
+<!-- PARKYSCOUT_REVIEW_PLAYER_STAGE_COLORS_V1 -->
+<script id="parkyscout-review-player-stage-colors-v1">
+(function(){
+ const host=document.getElementById('rows');
+ if(!host)return;
+ let runToken=0,timer=null;
+ const stageTypes=new Set(['Stage hoger team','BVO-traject','Eigen team']);
+ async function applyPlayerStageColors(){
+  const token=++runToken;
+  if(document.body.dataset.activePage!=='reviews'||document.body.dataset.authenticated!=='true')return;
+  const db=window.parkyscoutSupabase;
+  if(!db)return;
+  const rows=[...host.querySelectorAll('tr[data-player-id]')].filter(row=>['Speler','Keeper'].includes(String(row.dataset.type||'')));
+  const playerIds=[...new Set(rows.map(row=>String(row.dataset.playerId||'')).filter(Boolean))];
+  if(!playerIds.length)return;
+  try{
+   const [stageResult,assessmentResult]=await Promise.all([
+    db.from('talent_development_trajectories')
+     .select('player_id,season,trajectory_type,status,closed_at')
+     .in('player_id',playerIds),
+    db.from('assessments').select('id,player_id')
+     .in('player_id',playerIds).eq('assessment_type','player')
+   ]);
+   if(stageResult.error)throw stageResult.error;
+   if(assessmentResult.error)throw assessmentResult.error;
+   const assessmentIds=[...new Set((assessmentResult.data||[]).map(item=>String(item.id)))];
+   const selectionResult=assessmentIds.length
+    ?await db.from('talent_development_assessment_selection').select('assessment_id').eq('included',true).in('assessment_id',assessmentIds)
+    :{data:[],error:null};
+   if(selectionResult.error)throw selectionResult.error;
+   if(token!==runToken||!host.isConnected||document.body.dataset.activePage!=='reviews')return;
+   const selectedIds=new Set((selectionResult.data||[]).map(item=>String(item.assessment_id)));
+   const includedPlayerIds=new Set((assessmentResult.data||[])
+    .filter(item=>selectedIds.has(String(item.id)))
+    .map(item=>String(item.player_id)));
+   const activeStageKeys=new Set((stageResult.data||[])
+    .filter(item=>stageTypes.has(String(item.trajectory_type||''))&&!item.closed_at)
+    .map(item=>String(item.player_id)+'|'+String(item.season||'')));
+   rows.forEach(row=>{
+    const name=row.querySelector('.name');
+    if(!name)return;
+    name.style.removeProperty('color');
+    name.style.removeProperty('font-weight');
+    const playerId=String(row.dataset.playerId||'');
+    const season=String(row.dataset.season||'');
+    if(activeStageKeys.has(playerId+'|'+season)){
+     name.style.setProperty('color','#16834b','important');
+     name.style.setProperty('font-weight','850','important');
+    }else if(includedPlayerIds.has(playerId)){
+     name.style.setProperty('color','#75b98a','important');
+     name.style.setProperty('font-weight','800','important');
+    }
+   });
+  }catch(error){console.warn('Spelerskleuren in Totaaloverzicht Beoordelingen konden niet worden bijgewerkt:',error);}
+ }
+ function schedule(){clearTimeout(timer);timer=setTimeout(applyPlayerStageColors,180);}
+ const observer=new MutationObserver(schedule);
+ observer.observe(host,{childList:true,subtree:true});
+ window.addEventListener('parkyscout:authenticated',schedule);
+ window.addEventListener('parkyscout:stage-record-changed',schedule);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
+ const pageObserver=new MutationObserver(schedule);
+ pageObserver.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
+ schedule();
+ window.parkyscoutRefreshReviewPlayerStageColors=applyPlayerStageColors;
+})();
+</script>
