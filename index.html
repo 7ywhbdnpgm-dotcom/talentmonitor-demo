@@ -11751,11 +11751,18 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   }
   host.innerHTML='<p style="color:#64748b;margin:0">Geselecteerde spelers worden geladen…</p>';
   try{
-   // De kandidatenlijst gebruikt uitsluitend de expliciete Hoofdscout-keuze 'Naar stage: JA'.
-   // Dit is een spelerkeuze (player_id), los van de Talentmonitor-opname per beoordeling.
-   const selected=await sb().from('talent_development_selection').select('player_id').eq('included',true);
+   // De stagekandidaten komen uit exact dezelfde bron als de Talent- en ontwikkelmonitor:
+   // beoordelingen die in Totaaloverzicht nieuw door de hoofdscout op 'Opgenomen' zijn gezet.
+   // Een aparte stagekeuze mag geen spelers buiten de Talentmonitor toelaten.
+   const selected=await sb().from('talent_development_assessment_selection').select('assessment_id').eq('included',true);
    if(selected.error)throw selected.error;
-   const playerIds=[...new Set((selected.data||[]).map(x=>String(x.player_id||'')).filter(Boolean))];
+   const selectedAssessmentIds=[...new Set((selected.data||[]).map(x=>String(x.assessment_id||'')).filter(Boolean))];
+   let playerIds=[];
+   if(selectedAssessmentIds.length){
+    const selectedAssessments=await sb().from('assessments').select('player_id').in('id',selectedAssessmentIds).is('archived_at',null);
+    if(selectedAssessments.error)throw selectedAssessments.error;
+    playerIds=[...new Set((selectedAssessments.data||[]).map(x=>String(x.player_id||'')).filter(Boolean))];
+   }
    // Stagehistorie wordt onafhankelijk van de kandidatenlijst geladen, zodat afgeronde stages en evaluaties niet verdwijnen wanneer een speler niet meer geselecteerd staat.
    const trajectoryResult=await sb().from('talent_development_trajectories').select('id,player_id,season,trajectory_type,status,current_team_id,target_team_id,bvo_name,start_date,duration_weeks,evaluation,closed_at,created_at,updated_at').eq('season',season()).order('start_date',{ascending:false});
    if(trajectoryResult.error)throw trajectoryResult.error;
