@@ -6235,7 +6235,24 @@ function showDetail(row){
        const componentScores=[targetRow.dataset.scoutScore,targetRow.dataset.trainerScore,String(average)].map(value=>value===''||value===undefined||value===null?null:Number(value)).filter(value=>value!==null&&Number.isFinite(value));
        const combinedAverage=componentScores.length?componentScores.reduce((a,b)=>a+b,0)/componentScores.length:NaN;
        targetRow.dataset.average=Number.isFinite(combinedAverage)?combinedAverage.toFixed(2):'';
-       if(selected&&selected.row===targetRow){selected.headScoutScore=average.toFixed(2);selected.score=targetRow.dataset.average;selected.scoutAverage=targetRow.dataset.scoutScore;selected.trainerScore=targetRow.dataset.trainerScore;updateDashboard(selected);updateProgress(selected);}
+       // Deze editor wordt ook vanuit de gekopieerde dossierweergave geopend.
+       // Gebruik daarom altijd de actuele beoordelingsregel als bron; de oude
+       // variabele 'selected' bestaat niet in deze editor-scope.
+       const dashboardPlayer={
+        row:targetRow,
+        headScoutScore:average.toFixed(2),
+        score:targetRow.dataset.average,
+        scoutAverage:targetRow.dataset.scoutScore,
+        trainerScore:targetRow.dataset.trainerScore,
+        tactisch:targetRow.dataset.tactisch,
+        techniek:targetRow.dataset.techniek,
+        snelheid:targetRow.dataset.snelheid,
+        fysiek:targetRow.dataset.fysiek,
+        mentaliteit:targetRow.dataset.mentaliteit,
+        scout:targetRow.dataset.scout,
+        headAdvice:targetRow.dataset.headAdvice
+       };
+       updateDashboard(dashboardPlayer);updateProgress(dashboardPlayer);
        const averageCell=targetRow.querySelector('td:nth-child(4)');if(averageCell)averageCell.innerHTML=window.scoreMeterMarkup(combinedAverage,true);
        const headCell=targetRow.querySelector('.head-scout-score-cell');if(headCell)headCell.innerHTML=window.scoreMeterMarkup(average,true);
        close();showDetail(targetRow);
