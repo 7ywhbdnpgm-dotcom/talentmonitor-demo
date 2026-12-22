@@ -7993,7 +7993,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     const badge=document.createElement('small');badge.textContent=tone.label;badge.style.cssText='padding:3px 5px;border-radius:6px;background:'+tone.bg+';color:'+tone.text+';font-size:9px;font-weight:850;white-space:nowrap';
     const arrow=document.createElement('span');arrow.textContent='›';arrow.style.cssText='font-size:17px;font-weight:800;color:#174f86;line-height:1';
     right.append(score,badge,arrow);card.append(identity,right);
-    card.addEventListener('click',()=>{window.showParkyscoutPage?.('newoverview');history.replaceState(null,'','#newoverview');let tries=0;const openDossier=async()=>{if(await window.openParkyscoutNewDossierForPlayer?.(player.id,true))return;if(++tries<12){setTimeout(openDossier,180);return;}window.alert('Voor deze speler is geen gekoppeld spelersdossier gevonden.');};requestAnimationFrame(()=>requestAnimationFrame(openDossier));});
+    card.addEventListener('click',()=>{window.parkyscoutNewDossierReturn={page:document.body.dataset.activePage==='talentdevelopmentmonitor'?'talentdevelopmentmonitor':'talentdevelopmentoverview',scrollY:window.scrollY,playerId:String(player.id)};window.showParkyscoutPage?.('newoverview');history.replaceState(null,'','#newoverview');let tries=0;const openDossier=async()=>{if(await window.openParkyscoutNewDossierForPlayer?.(player.id,true))return;if(++tries<12){setTimeout(openDossier,180);return;}window.parkyscoutNewDossierReturn=null;window.alert('Voor deze speler is geen gekoppeld spelersdossier gevonden.');};requestAnimationFrame(()=>requestAnimationFrame(openDossier));});
     host.appendChild(card);
    });
   };
@@ -8938,17 +8938,21 @@ window.renderParkyscoutNewOverview=function(){
   document.getElementById('newOverviewDossier').hidden=true;
   document.getElementById('newOverviewSelectFooter').hidden=false;
   document.getElementById('newOverviewFloatingBack').hidden=false;
-  if(window.parkyscoutNewDossierReturn?.page==='talentdevelopmentmonitor'){
+  if(['talentdevelopmentmonitor','talentdevelopmentoverview'].includes(window.parkyscoutNewDossierReturn?.page)){
    const origin=window.parkyscoutNewDossierReturn;window.parkyscoutNewDossierReturn=null;
    document.getElementById('newTotalOverviewPage').hidden=true;
    document.getElementById('newTotalOverviewPage').style.display='none';
-   window.showParkyscoutPage?.('talentdevelopmentmonitor');
-   history.replaceState(null,'','#talentdevelopmentmonitor');
+   window.showParkyscoutPage?.(origin.page);
+   history.replaceState(null,'','#'+origin.page);
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    const archive=document.getElementById('tdmStageArchive');
-    if(origin.archiveOpen){const body=document.getElementById('tdmStageArchiveBody'),toggle=document.getElementById('tdmStageArchiveToggle');if(body&&toggle){body.hidden=false;toggle.setAttribute('aria-expanded','true');document.getElementById('tdmStageArchiveChevron').textContent='⌃';}}
-    if(typeof window.loadParkyscoutStageMonitor==='function')window.loadParkyscoutStageMonitor();
-    archive?.scrollIntoView({behavior:'smooth',block:'start'});
+    if(origin.page==='talentdevelopmentmonitor'){
+     const archive=document.getElementById('tdmStageArchive');
+     if(origin.archiveOpen){const body=document.getElementById('tdmStageArchiveBody'),toggle=document.getElementById('tdmStageArchiveToggle');if(body&&toggle){body.hidden=false;toggle.setAttribute('aria-expanded','true');document.getElementById('tdmStageArchiveChevron').textContent='⌃';}}
+     if(typeof window.loadParkyscoutStageMonitor==='function')window.loadParkyscoutStageMonitor();
+     archive?.scrollIntoView({behavior:'smooth',block:'start'});
+    }else{
+     window.scrollTo({top:Number(origin.scrollY)||0,behavior:'auto'});
+    }
    }));
    return;
   }
