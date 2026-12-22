@@ -5798,14 +5798,34 @@ function showDetail(row){
      if(error)throw error;
      if(!record)throw new Error('De opgeslagen beoordeling is niet gevonden.');
      const scores=record.scores&&typeof record.scores==='object'?record.scores:{};
-     const [trajectoryResult,planResult]=await Promise.all([
-      window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,current_team_id,target_team_id,bvo_name,start_date,duration_weeks,closed_at').eq('player_id',d.playerId).order('start_date',{ascending:false}),
-      window.parkyscoutSupabase.from('development_plans').select('id,season,status,created_at,archived_at').eq('player_id',d.playerId).order('created_at',{ascending:false})
+     const dossierPlayerId=String(d.playerId||record.player_id||'').trim();
+     if(!dossierPlayerId)throw new Error('Het spelers-ID ontbreekt; ontwikkelgegevens kunnen niet veilig aan deze speler worden gekoppeld.');
+     const [trajectoryResult,planResult,performanceResult]=await Promise.all([
+      window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,current_team_id,target_team_id,bvo_name,start_date,duration_weeks,closed_at').eq('player_id',dossierPlayerId).order('start_date',{ascending:false}),
+      window.parkyscoutSupabase.from('development_plans').select('id,season,status,created_at,archived_at').eq('player_id',dossierPlayerId).order('created_at',{ascending:false}),
+      window.parkyscoutSupabase.from('trainer_performance_assessments').select('season,development_points,updated_at,created_at').eq('player_id',dossierPlayerId).order('updated_at',{ascending:false}).limit(8)
      ]);
-     if(trajectoryResult.error)throw trajectoryResult.error;if(planResult.error)throw planResult.error;
+     if(trajectoryResult.error)throw trajectoryResult.error;if(planResult.error)throw planResult.error;if(performanceResult.error)throw performanceResult.error;
      const trajectories=trajectoryResult.data||[],plans=planResult.data||[];
      let developmentPoints=[];
      if(plans.length){const pointResult=await window.parkyscoutSupabase.from('development_points').select('id,plan_id,category,point_text,created_at').in('plan_id',plans.map(p=>p.id)).order('created_at',{ascending:true});if(pointResult.error)throw pointResult.error;developmentPoints=pointResult.data||[];}
+     // Neem ook de ontwikkelpunten mee die rechtstreeks bij de trainerbeoordeling
+     // in het spelersdossier zijn opgeslagen (de bron voor de Talentmonitor-kaarten).
+     const performanceRows=performanceResult.data||[];
+     const performanceForSeason=performanceRows.find(row=>!record.season||String(row.season||'')===String(record.season))||performanceRows[0];
+     const performancePoints=performanceForSeason?.development_points;
+     if(performancePoints&&typeof performancePoints==='object'){
+      Object.entries(performancePoints).forEach(([category,labels])=>{
+       const values=Array.isArray(labels)?labels:(labels?[labels]:[]);
+       values.forEach(label=>{
+        const pointText=String(label||'').trim();
+        if(pointText)developmentPoints.push({id:'performance-'+category+'-'+pointText,plan_id:null,category,point_text:pointText,created_at:performanceForSeason.updated_at||performanceForSeason.created_at||''});
+       });
+      });
+     }
+     const uniqueDevelopmentPoints=new Map();
+     developmentPoints.forEach(point=>{const key=String(point.category||'')+'|'+String(point.point_text||'').trim().toLocaleLowerCase('nl-NL');if(point.point_text&&!uniqueDevelopmentPoints.has(key))uniqueDevelopmentPoints.set(key,point);});
+     developmentPoints=[...uniqueDevelopmentPoints.values()];
      const teamIds=[...new Set(trajectories.flatMap(t=>[t.current_team_id,t.target_team_id]).filter(Boolean))];
      let teamNames={};if(teamIds.length){const teamResult=await window.parkyscoutSupabase.from('teams').select('id,name').in('id',teamIds);if(teamResult.error)throw teamResult.error;teamNames=Object.fromEntries((teamResult.data||[]).map(t=>[String(t.id),t.name]));}
      // Herken alle trajecttypen uit het formulier Nieuw traject, niet alleen Stage hoger team en BVO.
@@ -5823,7 +5843,9 @@ function showDetail(row){
      const scoreFields=[['Tactisch',scores.tactisch],['Techniek',scores.techniek],['Snelheid',scores.snelheid],['Fysiek',scores.fysiek],['Mentaliteit',scores.mentaliteit],['Gemiddelde',scores.average],['Score scout',scores.final]].filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=='');
      const modal=document.createElement('div');
      modal.id='fullPlayerAssessmentModal';
-     modal.style.cssText='position:fixed;inset:0;z-index:100200;background:rgba(4,18,40,.78);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';
+     // Render buiten de app-pagina's om: iOS Safari kan fixed overlays binnen
+     // een getransformeerde/verborgen paginacontainer pas na terugnavigatie tonen.
+     modal.style.cssText='position:fixed!important;inset:0!important;z-index:2147483000!important;background:rgba(4,18,40,.78)!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;align-items:center!important;justify-content:center!important;padding:12px!important;box-sizing:border-box!important;transform:none!important;';
      const dialog=document.createElement('div');
      dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Volledig ingevuld beoordelingsformulier');
      dialog.style.cssText='width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 80px #0006;color:#17365f;padding:18px;box-sizing:border-box';
@@ -5894,7 +5916,9 @@ function showDetail(row){
      dialog.appendChild(pdfButton);
      modal.appendChild(dialog);modal.addEventListener('click',event=>{if(event.target===modal)modal.remove();});
      document.addEventListener('keydown',function closeFullForm(event){if(event.key==='Escape'&&modal.isConnected){modal.remove();document.removeEventListener('keydown',closeFullForm);}});
-     document.body.appendChild(modal);
+     // Plaats de dialoog rechtstreeks onder <html>, niet in een pagina-wrapper.
+     document.documentElement.appendChild(modal);
+     requestAnimationFrame(()=>{if(modal.isConnected){modal.style.setProperty('display','flex','important');modal.style.setProperty('visibility','visible','important');modal.style.setProperty('opacity','1','important');}});
     }catch(error){console.error('Volledig beoordelingsformulier ophalen mislukt:',error);alert('Het formulier kon niet worden opgehaald. '+(error.message||'Controleer de databaseverbinding en rechten.'));}
     finally{fullFormButton.disabled=false;fullFormButton.textContent='Bekijk samenvatting spelersdossier';}
    });
