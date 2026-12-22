@@ -16609,6 +16609,82 @@ body:not([data-auth-role="head_scout"]) #newOverviewDossier #ntDossierAssessment
  padding:7px 16px 10px!important;
 }
 </style>
+
+<style id="parkyscout-stage-archive-compact-cards-v1">
+/* sv Parkhout — compacte, professionele spelerskaarten in Stageoverzicht.
+   Alleen de lopende/actuele kaarten in #tdmStageArchive; data en acties blijven intact. */
+#tdmStageArchive .tdm-archive-stage-card{
+  padding:11px 12px!important;
+  margin:7px 0!important;
+  border:1px solid #d6e0ec!important;
+  border-left:4px solid #174b7f!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  box-shadow:0 2px 8px rgba(13,43,78,.055)!important;
+}
+#tdmStageArchive .tdm-archive-main{
+  grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr) minmax(125px,.85fr)!important;
+  gap:8px 12px!important;
+}
+#tdmStageArchive .tdm-archive-player strong{
+  font-size:15px!important;line-height:1.2!important;color:#102f55!important;
+}
+#tdmStageArchive .tdm-archive-player small,
+#tdmStageArchive .tdm-archive-cell small{
+  margin-top:2px!important;font-size:11px!important;line-height:1.3!important;
+}
+#tdmStageArchive .tdm-archive-trajectory b,
+#tdmStageArchive .tdm-archive-period b{
+  font-size:12px!important;line-height:1.25!important;
+}
+#tdmStageArchive .tdm-archive-period{text-align:right!important}
+#tdmStageArchive .tdm-archive-development{
+  grid-template-columns:1fr!important;gap:5px!important;margin-top:8px!important;
+}
+#tdmStageArchive .tdm-archive-development>div{
+  padding:7px 9px!important;border:1px solid #e1e8f1!important;
+  border-radius:8px!important;background:#f7f9fc!important;
+}
+#tdmStageArchive .tdm-archive-development strong{
+  display:block!important;margin:0 0 2px!important;
+  color:#526780!important;font-size:10px!important;line-height:1.2!important;
+  letter-spacing:.25px!important;
+}
+#tdmStageArchive .tdm-archive-development span{
+  display:block!important;color:#243f60!important;
+  font-size:12px!important;line-height:1.35!important;
+}
+#tdmStageArchive .tdm-archive-development button{display:none!important}
+#tdmStageArchive .tdm-archive-actions{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:7px!important;margin-top:8px!important;padding-top:8px!important;
+}
+#tdmStageArchive .tdm-archive-actions button{
+  min-height:38px!important;padding:7px 6px!important;
+  border-radius:8px!important;font-size:11px!important;
+}
+#tdmStageArchive .tdm-stage-evaluation-status{margin-top:4px!important}
+@media(max-width:640px){
+  #tdmStageArchive .tdm-stage-archive-body{padding:10px!important}
+  #tdmStageArchive .tdm-archive-stage-card{padding:10px!important}
+  #tdmStageArchive .tdm-archive-main{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    gap:6px 9px!important;
+  }
+  #tdmStageArchive .tdm-archive-player{grid-column:1/-1!important}
+  #tdmStageArchive .tdm-archive-trajectory{grid-column:1!important;grid-row:2!important}
+  #tdmStageArchive .tdm-archive-period{
+    grid-column:2!important;grid-row:2!important;text-align:right!important;
+  }
+  #tdmStageArchive .tdm-archive-development{gap:5px!important;margin-top:7px!important}
+  #tdmStageArchive .tdm-archive-development>div{padding:7px 8px!important}
+  #tdmStageArchive .tdm-archive-actions{gap:5px!important;margin-top:7px!important;padding-top:7px!important}
+  #tdmStageArchive .tdm-archive-actions button{
+    min-height:37px!important;padding:7px 3px!important;font-size:10.5px!important;
+  }
+}
+</style>
+
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
