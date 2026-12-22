@@ -5901,6 +5901,20 @@ function showDetail(row){
        });
       });
      }
+     // Neem ook de geselecteerde ontwikkeladviezen uit het oorspronkelijke scoutformulier mee.
+     // Dit is dezelfde bron die de dossierkolom ONTWIKKELADVIES voedt: assessments.scores.development_goals.
+     const normalizeGoalList=value=>{
+      if(Array.isArray(value))return value;
+      if(value&&typeof value==='object')return Object.values(value).flatMap(v=>Array.isArray(v)?v:(v?[v]:[]));
+      if(typeof value==='string')return value.split(/\s*[·•\n]\s*/).map(x=>x.trim()).filter(Boolean);
+      return [];
+     };
+     const assessmentGoals=normalizeGoalList(scores.development_goals);
+     const dossierGoals=assessmentGoals.length?assessmentGoals:normalizeGoalList(d.developmentGoals);
+     dossierGoals.forEach((goal,index)=>{
+      const pointText=String(goal||'').trim();
+      if(pointText)developmentPoints.push({id:'assessment-goal-'+index,plan_id:null,category:'Ontwikkeladvies',point_text:pointText,created_at:record.updated_at||record.created_at||''});
+     });
      const uniqueDevelopmentPoints=new Map();
      developmentPoints.forEach(point=>{const key=String(point.category||'')+'|'+String(point.point_text||'').trim().toLocaleLowerCase('nl-NL');if(point.point_text&&!uniqueDevelopmentPoints.has(key))uniqueDevelopmentPoints.set(key,point);});
      developmentPoints=[...uniqueDevelopmentPoints.values()];
