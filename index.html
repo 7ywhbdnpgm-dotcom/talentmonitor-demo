@@ -17018,7 +17018,9 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 
   const totalDetails=document.createElement('details');
   totalDetails.id='tdmTotalAccordion';
-  totalDetails.innerHTML='<summary><span class="tdm-acc-title-wrap"><span class="tdm-acc-title">Overige indicatoren</span><small>TC-verzoeken en evaluaties.</small></span><span class="tdm-acc-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-total-content"></div>';
+  // Geen aparte balk of inklapknop meer: de vier overige indicatoren blijven direct zichtbaar.
+  totalDetails.innerHTML='<div class="tdm-total-content"></div>';
+  totalDetails.open=true;
   quickKpis.insertAdjacentElement('afterend',totalDetails);
   totalDetails.querySelector('.tdm-total-content').appendChild(total);
   const totalGrid=total.querySelector(':scope > div');
@@ -18807,5 +18809,28 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  #talentDevelopmentMonitorPage #tdmOtherIndicatorsGrid{gap:6px!important;grid-auto-rows:64px!important}
  #talentDevelopmentMonitorPage #tdmOtherIndicatorsGrid>article{height:64px!important;min-height:64px!important;max-height:64px!important;padding:5px!important}
  #talentDevelopmentMonitorPage #tdmOtherIndicatorsGrid>article>span:not(.tdm-card-icon){font-size:10px!important}
+}
+</style>
+
+<style id="parkyscout-remove-overige-indicatoren-header-v1">
+/* Verwijder uitsluitend de kopbalk; behoud de vier indicatoren en hun live tellingen. */
+#talentDevelopmentMonitorPage #tdmTotalAccordion{
+ display:block!important;
+ margin:0 0 14px!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#talentDevelopmentMonitorPage #tdmTotalAccordion>summary{display:none!important}
+#talentDevelopmentMonitorPage #tdmTotalAccordion .tdm-total-content{
+ display:block!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
 }
 </style>
