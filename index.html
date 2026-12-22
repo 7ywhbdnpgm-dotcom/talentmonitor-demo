@@ -17146,7 +17146,9 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   // 5. spelers in aanmerking, 6. functioneel beheer als laatste.
   const completedArchive=page.querySelector('#tdmCompletedArchive');
   const permissionNote=page.querySelector('.tdm-permission-note');
-  if(quickKpis&&editor)quickKpis.insertAdjacentElement('afterend',editor);
+  const stageIndicatorRow=page.querySelector('#tdmHigherTeamBreakdown');
+  if(stageIndicatorRow&&editor)stageIndicatorRow.insertAdjacentElement('afterend',editor);
+  else if(quickKpis&&editor)quickKpis.insertAdjacentElement('afterend',editor);
   if(editor&&archive)editor.insertAdjacentElement('afterend',archive);
   if(archive&&completedArchive)archive.insertAdjacentElement('afterend',completedArchive);
   if(completedArchive&&candidateDetails)completedArchive.insertAdjacentElement('afterend',candidateDetails);
