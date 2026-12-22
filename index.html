@@ -8066,16 +8066,19 @@ window.renderParkyscoutNewOverview=function(){
     const activeStageKeys=new Set((stageResult.data||[])
      .filter(record=>stageTypes.has(String(record.trajectory_type||''))&&!record.closed_at)
      .map(record=>String(record.player_id)+'|'+String(record.season||'')));
+    const legend=document.createElement('div');
+    legend.className='nt-stage-legend';
+    legend.textContent='STAGESTATUS  ·  Groene spelersnaam = stage toegewezen';
+    legend.style.cssText='box-sizing:border-box;width:100%;padding:9px 13px;margin:0 0 8px;background:#123f78;color:#fff;border-radius:8px;font-size:12px;font-weight:800;letter-spacing:.1px';
+    host.insertBefore(legend,table);
     playerRows.forEach(row=>{
      const cell=row.cells?.[0];if(!cell)return;
      cell.querySelectorAll('.nt-stage-assigned-badge').forEach(badge=>badge.remove());
      const rowSeason=String(row.dataset.season||'');
+     const nameLink=cell.querySelector('a');
+     if(nameLink){nameLink.style.removeProperty('color');nameLink.style.removeProperty('font-weight');}
      if(!activeStageKeys.has(String(row.dataset.playerId)+'|'+rowSeason))return;
-     const badge=document.createElement('span');
-     badge.className='nt-stage-assigned-badge';
-     badge.textContent='STAGE TOEGEWEZEN';
-     badge.style.cssText='display:inline-block;vertical-align:middle;margin:3px 0 3px 8px;padding:3px 7px;border-radius:6px;background:#e4f4e8;color:#14532d;font-size:10px;font-weight:900;line-height:1.2;white-space:nowrap';
-     cell.appendChild(badge);
+     if(nameLink){nameLink.style.setProperty('color','#16834b','important');nameLink.style.setProperty('font-weight','850','important');}
     });
    }catch(error){console.warn('Stage-indicator in Totaaloverzicht nieuw kon niet worden geladen:',error);}
   })();
