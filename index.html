@@ -16525,11 +16525,12 @@ body[data-active-page="development"] #developmentDossier #devScoreMount{width:10
 
 
 <style id="compact-talent-stage-dossier-final-boundary">
-/* In het vanuit Talentmonitor/Stagemonitor geopende dossier is Vervolgstappen
-   bewust het laatste onderdeel. Verberg uitsluitend de extra hoofdscout-/PS-
-   en samenvattingspanelen in deze gekopieerde compacte dossierweergave. */
-#newOverviewDossier #ntDossierAssessmentOverview #ntDossierHeadScoutSection,
-#newOverviewDossier #ntDossierAssessmentOverview #ntDossierPSCardMount,
+/* In het compacte dossier blijft Vervolgstappen de laatste gewone dossierregel.
+   De rode hoofdscoutsectie en de direct daaronder geplaatste PS-kaart blijven
+   uitsluitend zichtbaar voor de ingelogde hoofdscout. Voor andere rollen blijven
+   deze hoofdscoutonderdelen afgeschermd. */
+body:not([data-auth-role="head_scout"]) #newOverviewDossier #ntDossierAssessmentOverview #ntDossierHeadScoutSection,
+body:not([data-auth-role="head_scout"]) #newOverviewDossier #ntDossierAssessmentOverview #ntDossierPSCardMount,
 #newOverviewDossier #ntDossierAssessmentOverview #ntDossierPlayerSummaryTile,
 #newOverviewDossier #ntDossierAssessmentOverview #ntStageDecisionControl,
 #newOverviewDossier #ntDossierAssessmentOverview #ntDossierTalentMonitorInclusion{
