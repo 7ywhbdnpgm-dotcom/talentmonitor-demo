@@ -3402,6 +3402,11 @@ body[data-active-page="talentdevelopmentoverview"] #playerCard{
   const badge=$('pdTalentBadge');badge.textContent=label;badge.className='pd-talent-badge '+cls;$('pdTalentProgress').style.width=width+'%';
  }
 
+ // Deel deze dossierverversers expliciet met de hoofdscout-score-editor,
+ // die buiten deze IIFE draait. Zo kan opslaan niet stranden op een lokale functienaam.
+ window.parkyscoutUpdateDashboard=updateDashboard;
+ window.parkyscoutUpdateProgress=updateProgress;
+
 
  function setDecisionState(id,text){const el=$(id);if(el)el.textContent=text;}
  async function resolvePlayerId(p){
@@ -6302,7 +6307,7 @@ function showDetail(row){
         scout:targetRow.dataset.scout,
         headAdvice:targetRow.dataset.headAdvice
        };
-       updateDashboard(dashboardPlayer);updateProgress(dashboardPlayer);
+       window.parkyscoutUpdateDashboard?.(dashboardPlayer);window.parkyscoutUpdateProgress?.(dashboardPlayer);
        const averageCell=targetRow.querySelector('td:nth-child(4)');if(averageCell)averageCell.innerHTML=window.scoreMeterMarkup(combinedAverage,true);
        const headCell=targetRow.querySelector('.head-scout-score-cell');if(headCell)headCell.innerHTML=window.scoreMeterMarkup(average,true);
        close();showDetail(targetRow);
