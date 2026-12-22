@@ -8048,6 +8048,36 @@ window.renderParkyscoutNewOverview=function(){
   });
   document.getElementById('newOverviewCount').textContent=visibleRows.filter(r=>!r.hidden).length+' beoordelingen';
   host.replaceChildren(table);
+  // Toon bij spelers in Totaaloverzicht nieuw automatisch of er in het huidige seizoen
+  // een actieve stage is toegewezen. De indicator wordt uitsluitend uit de stagebron gelezen.
+  const stageBadgeToken=(window.__ntStageBadgeToken||0)+1;window.__ntStageBadgeToken=stageBadgeToken;
+  (async()=>{
+   try{
+    const db=window.parkyscoutSupabase;
+    const playerRows=visibleRows.filter(row=>['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))&&row.dataset.playerId);
+    const playerIds=[...new Set(playerRows.map(row=>String(row.dataset.playerId)))];
+    if(!db||!playerIds.length)return;
+    const stageResult=await db.from('talent_development_trajectories')
+     .select('player_id,season,trajectory_type,closed_at')
+     .in('player_id',playerIds);
+    if(stageResult.error)throw stageResult.error;
+    if(window.__ntStageBadgeToken!==stageBadgeToken||!host.isConnected||!host.contains(table))return;
+    const stageTypes=new Set(['Stage hoger team','BVO-traject','Eigen team']);
+    const activeStagePlayers=new Set((stageResult.data||[])
+     .filter(record=>stageTypes.has(String(record.trajectory_type||''))&&!record.closed_at)
+     .map(record=>String(record.player_id)));
+    playerRows.forEach(row=>{
+     const cell=row.cells?.[0];if(!cell)return;
+     cell.querySelectorAll('.nt-stage-assigned-badge').forEach(badge=>badge.remove());
+     if(!activeStagePlayers.has(String(row.dataset.playerId)))return;
+     const badge=document.createElement('span');
+     badge.className='nt-stage-assigned-badge';
+     badge.textContent='STAGE TOEGEWEZEN';
+     badge.style.cssText='display:inline-block;vertical-align:middle;margin:3px 0 3px 8px;padding:3px 7px;border-radius:6px;background:#e4f4e8;color:#14532d;font-size:10px;font-weight:900;line-height:1.2;white-space:nowrap';
+     cell.appendChild(badge);
+    });
+   }catch(error){console.warn('Stage-indicator in Totaaloverzicht nieuw kon niet worden geladen:',error);}
+  })();
   const label=document.getElementById('newOverviewSelectedLabel'),button=document.getElementById('newOverviewOpenDossier');
   let selectedOriginal=null;
   button.disabled=true;label.textContent='Selecteer een speler of beoordeling';
