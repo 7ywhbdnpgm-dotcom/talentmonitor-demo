@@ -8637,10 +8637,42 @@ window.renderParkyscoutNewOverview=function(){
      headScoutAccess.style.cssText='flex:0 0 auto;font-size:12px;font-weight:750;color:#fff;white-space:nowrap';
      headScoutSection.append(headScoutLabel,headScoutAccess);
      copiedOverview.appendChild(headScoutSection);
-     // Zet Stagebeslissing direct onder de rode tegel 'Hoofdscout – Besluitvorming',
-     // vóór de tegel 'Opnemen in Ontwikkeling en Talentmonitor'.
+
+     // Kopieer de volledige bestaande tegel 'Samenvatting spelersdossier' direct
+     // onder de rode hoofdscout-balk. De knop laat de originele handler de bestaande
+     // samenvatting, WhatsApp-verzending en PDF-functionaliteit uitvoeren.
+     copiedOverview.querySelector('#ntDossierPlayerSummaryTile')?.remove();
+     const sourceSummaryTile=document.querySelector('#assessmentOverview .ao-scout-form-section');
+     const sourceSummaryButton=sourceSummaryTile?.querySelector('button');
+     if(sourceSummaryTile&&sourceSummaryButton){
+      const summaryTile=sourceSummaryTile.cloneNode(true);
+      summaryTile.id='ntDossierPlayerSummaryTile';
+      summaryTile.style.gridColumn='1 / -1';
+      summaryTile.style.width='calc(100% - 28px)';
+      summaryTile.style.maxWidth='none';
+      summaryTile.style.margin='9px 14px 12px';
+      summaryTile.style.boxSizing='border-box';
+      const summaryButton=summaryTile.querySelector('button');
+      if(summaryButton){
+       summaryButton.id='ntDossierPlayerSummaryButton';
+       summaryButton.addEventListener('click',event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        const currentSource=document.querySelector('#assessmentOverview .ao-scout-form-section button');
+        if(currentSource&&!currentSource.disabled)currentSource.click();
+        else alert('De oorspronkelijke samenvatting is nog niet beschikbaar. Open het spelersdossier opnieuw.');
+       });
+      }
+      headScoutSection.insertAdjacentElement('afterend',summaryTile);
+     }
+
+     // Zet Stagebeslissing direct onder de samenvattingstegel en vóór
+     // de tegel 'Opnemen in Ontwikkeling en Talentmonitor'.
      const stageDecisionTile=copiedOverview.querySelector('#ntStageDecisionControl');
-     if(stageDecisionTile)headScoutSection.insertAdjacentElement('afterend',stageDecisionTile);
+     if(stageDecisionTile){
+      const summaryTile=copiedOverview.querySelector('#ntDossierPlayerSummaryTile');
+      (summaryTile||headScoutSection).insertAdjacentElement('afterend',stageDecisionTile);
+     }
 
      // Besluit tegel: behoudt dezelfde centrale koppeling als de oude kolom.
      copiedOverview.querySelector('#ntDossierTalentMonitorInclusion')?.remove();
