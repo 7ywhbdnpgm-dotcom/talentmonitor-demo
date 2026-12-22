@@ -6559,17 +6559,14 @@ const empty=document.getElementById('playerDetailEmpty');
      }
     }
     if(!trajectoryPlayerId){box.hidden=true;return;}
-    const [plansResult,trajectoriesResult,teamsResult,selectionResult]=await Promise.all([
+    const [plansResult,trajectoriesResult,teamsResult]=await Promise.all([
      window.parkyscoutSupabase.from('development_plans').select('id,season,status,created_at,archived_at').eq('player_id',trajectoryPlayerId).eq('status','active').is('archived_at',null).order('created_at',{ascending:false}),
      window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,bvo_name,target_team_id,current_team_id,start_date,duration_weeks,evaluation,closed_at').eq('player_id',trajectoryPlayerId).order('start_date',{ascending:false}),
-     window.parkyscoutSupabase.from('teams').select('id,name'),
-     window.parkyscoutSupabase.from('talent_development_selection').select('included').eq('player_id',trajectoryPlayerId).maybeSingle()
+     window.parkyscoutSupabase.from('teams').select('id,name')
     ]);
     if(plansResult.error)throw plansResult.error;
     if(trajectoriesResult.error)throw trajectoriesResult.error;
     if(teamsResult.error)throw teamsResult.error;
-    if(selectionResult.error)throw selectionResult.error;
-    const selectedForStage=selectionResult.data?.included===true;
     let trajectoryRows=trajectoriesResult.data||[];
     // Sommige oudere spelerbeoordelingen bevatten geen gekoppeld players.id.
     // Koppel dan uitsluitend op exacte spelernaam + huidig team + seizoen.
@@ -6577,8 +6574,16 @@ const empty=document.getElementById('playerDetailEmpty');
     const teamNames=new Map((teamsResult.data||[]).map(team=>[String(team.id),team.name]));
     const today=new Date(new Date().toDateString());
     const endDate=t=>{if(!t.start_date||!Number(t.duration_weeks))return null;const end=new Date(String(t.start_date).slice(0,10)+'T00:00:00');if(Number.isNaN(end.getTime()))return null;end.setDate(end.getDate()+Number(t.duration_weeks)*7);return end;};
-    const activeStatuses=['afgerond','afgesloten','gesloten','geannuleerd','cancelled','completed'];
-    const trajectories=trajectoryRows.filter(t=>!activeStatuses.includes(String(t.status||'').trim().toLowerCase()));
+    const closedStatusPattern=/afgerond|afgesloten|geannuleerd|cancelled|completed|evaluatie ontvangen|definitief|doorgestroomd/i;
+    // Toon Trajectstatus alleen bij een daadwerkelijk toegewezen, nog open stage.
+    // 'Eigen team' telt mee wanneer het traject expliciet als stage is gepland/gestart.
+    const isStageTrajectory=t=>{
+     const type=String(t.trajectory_type||'').trim();
+     const status=String(t.status||'').trim();
+     return ['Stage hoger team','BVO-traject'].includes(type)||(type==='Eigen team'&&/stage/i.test(status));
+    };
+    const trajectories=trajectoryRows.filter(t=>isStageTrajectory(t)&&!t.closed_at&&!closedStatusPattern.test(String(t.status||'')));
+    if(!trajectories.length){box.hidden=true;return;}
     const plans=plansResult.data||[];
     let pointsByPlan=new Map();
     if(plans.length){
@@ -6627,29 +6632,23 @@ const empty=document.getElementById('playerDetailEmpty');
     // De trajectgegevens blijven uit dezelfde bestaande tabellen komen.
     // Alleen de presentatie wordt gelijkgetrokken met de nieuwe dashboardtegel.
     const badge=document.getElementById('pcTrajectoryBadge');
-    const activeRecord=trajectories.find(t=>!t.closed_at)||trajectories[0]||null;
-    const hasTrajectory=trajectories.length>0;
-    if(!hasTrajectory&&!selectedForStage){box.hidden=true;return;}
-    const stageDone=hasTrajectory;
-    const evaluationDone=trajectories.some(t=>/evaluatie ontvangen|stage afgerond|afgerond|definitief|doorgestroomd/i.test(String(t.status||'')));
-    const statusText=activeRecord?String(activeRecord.status||'Actief'):'Geen actief traject';
-    const titleText=activeRecord
-      ? (String(activeRecord.trajectory_type||'Ontwikkelingstraject')+' · '+statusText)
-      : 'Stage nog niet toegewezen';
+    const activeRecord=trajectories[0]||null;
+    const stageDone=true;
+    const evaluationDone=false;
+    const statusText=String(activeRecord.status||'Actief');
+    const titleText=String(activeRecord.trajectory_type||'Stage')+' · '+statusText;
     const summaryParts=trajectories.map(t=>{
       const type=String(t.trajectory_type||'Traject');
       const destination=type==='Stage hoger team'?(teamNames.get(String(t.target_team_id))||'Hoger team'):type==='BVO-traject'?(t.bvo_name||'BVO'):t.target_team_id?(teamNames.get(String(t.target_team_id))||''):'';
       const bits=[type,t.status||'Status niet ingevuld',t.start_date?'Start '+date(t.start_date):'',t.duration_weeks?t.duration_weeks+' weken':'',destination?'Bestemming '+destination:''].filter(Boolean);
       return bits.join(' · ');
     });
-    const bodyText=hasTrajectory
-      ? summaryParts.join(' | ')
-      : 'Deze speler is geselecteerd, maar er is nog geen stage- of ontwikkelingstraject opgeslagen.';
+    const bodyText=summaryParts.join(' | ');
     badge.textContent=activeRecord?(activeRecord.closed_at||evaluationDone?'Afgerond':'Actief'):'Geen actief traject';
     badge.className='pc-trajectory-badge'+(activeRecord?(activeRecord.closed_at||evaluationDone?' is-complete':' is-active'):'');
     const phaseMarkup=['Selectie','Beoordeling','Stage','Evaluatie'].map((label,i)=>{
       const done=i<2|| (i===2&&stageDone)||(i===3&&evaluationDone);
-      const current=!done&&((i===2&&selectedForStage)||i===3&&stageDone);
+      const current=!done&&(i===3&&stageDone);
       return '<span class="pc-trajectory-step'+(done?' done':current?' current':'')+'">'+label+'</span>';
     }).join('');
     items.innerHTML='<div class="pc-trajectory-message"><strong>'+escStatus(titleText)+'</strong><p>'+escStatus(bodyText)+'</p></div><div class="pc-trajectory-steps">'+phaseMarkup+'</div>';
