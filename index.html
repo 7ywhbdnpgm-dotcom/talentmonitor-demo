@@ -8010,9 +8010,9 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      yes.addEventListener('click',async()=>{
       yes.disabled=true;yes.textContent='Stage openen…';no.disabled=true;
       close();
-      window.parkyscoutNewDossierReturn={page:'talentdevelopmentoverview',scrollY:window.scrollY,playerId:String(player.id)};
-      window.showParkyscoutPage?.('talentdevelopmentmonitor');history.replaceState(null,'','#talentdevelopmentmonitor');
-      if(typeof window.loadParkyscoutStageMonitor==='function')await window.loadParkyscoutStageMonitor();
+      const stageMonitorTile=document.querySelector('[data-home-page="talentdevelopmentmonitor"]');
+      if(stageMonitorTile)stageMonitorTile.click();
+      else{window.showParkyscoutPage?.('talentdevelopmentmonitor');history.replaceState(null,'','#talentdevelopmentmonitor');}
       let attempts=0;
       const openStage=()=>{
        if(typeof window.openParkyscoutStageForPlayer==='function'&&window.openParkyscoutStageForPlayer(player.id))return;
