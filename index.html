@@ -3539,7 +3539,7 @@ function renderCompactPlayerInfo(p){
 </section>
 <section id="newTotalOverviewPage" class="new-total-overview-page" hidden style="display:none" aria-label="Totaaloverzicht Nieuw">
  <style>
- #newTotalOverviewPage{position:fixed;inset:0;z-index:100510;display:flex;flex-direction:column;min-height:0;height:100dvh;padding:0;color:#102d52;background:#f3f6fb;overflow:hidden;box-sizing:border-box}
+ #newTotalOverviewPage{position:fixed;inset:0;z-index:100510;display:flex;flex-direction:column;min-height:0;height:auto;padding:0;color:#102d52;background:#f3f6fb;overflow:hidden;box-sizing:border-box}
  #newTotalOverviewPage *{box-sizing:border-box}
  #newTotalOverviewPage .nt-oldstyle-header{display:flex;align-items:center;gap:14px;padding:14px 18px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #d21f39;color:#fff;flex:0 0 auto}
  #newTotalOverviewPage .nt-oldstyle-header img{width:64px;height:64px;object-fit:contain;border-radius:8px}
@@ -3557,8 +3557,8 @@ function renderCompactPlayerInfo(p){
  #newTotalOverviewPage .parkyscout-overview-table tbody tr{cursor:default}
  #newTotalOverviewPage .parkyscout-overview-table .name{color:#1456a0;font-weight:850}
  #newTotalOverviewPage .nt-empty{padding:26px;text-align:center;color:#657891}
- #newTotalOverviewPage .nt-select-footer{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce5f0;box-shadow:0 -5px 18px rgba(16,43,82,.12)}
- #newTotalOverviewPage .nt-table-wrap{padding-bottom:150px}
+ #newTotalOverviewPage .nt-select-footer{position:relative;left:auto;right:auto;bottom:auto;z-index:5;display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;gap:9px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce5f0;box-shadow:0 -5px 18px rgba(16,43,82,.12)}
+ #newTotalOverviewPage .nt-table-wrap{padding-bottom:8px}
  #newTotalOverviewPage .nt-floating-back{position:absolute;right:28px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:6;border:0;border-radius:48px;padding:16px 27px;background:#123f78;color:#fff;font-size:19px;font-weight:900;box-shadow:0 8px 26px #0b2d5540;cursor:pointer}
  #newTotalOverviewPage .nt-new-dossier{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;min-height:0;background:#f3f6fb;overflow:auto}
  #newTotalOverviewPage .nt-new-dossier[hidden]{display:none!important}
@@ -7814,7 +7814,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   }
 
   const set=(el,on,display)=>{if(el)el.style.display=on?(display||''):'none';};
-  const playerOverviewPage=document.getElementById('playerOverviewPage');if(playerOverviewPage){playerOverviewPage.hidden=page!=='playeroverview';playerOverviewPage.style.display=page==='playeroverview'?'block':'none';}const newTotalOverviewPage=document.getElementById('newTotalOverviewPage');if(newTotalOverviewPage){newTotalOverviewPage.hidden=page!=='newoverview';newTotalOverviewPage.style.display=page==='newoverview'?'block':'none';}
+  const playerOverviewPage=document.getElementById('playerOverviewPage');if(playerOverviewPage){playerOverviewPage.hidden=page!=='playeroverview';playerOverviewPage.style.display=page==='playeroverview'?'block':'none';}const newTotalOverviewPage=document.getElementById('newTotalOverviewPage');if(newTotalOverviewPage){newTotalOverviewPage.hidden=page!=='newoverview';newTotalOverviewPage.style.display=page==='newoverview'?'flex':'none';}
   set(homeScreen,page==='home');set(homeBackBar,page!=='home');const allPlayersPage=document.getElementById('allPlayersPage');if(allPlayersPage){allPlayersPage.hidden=page!=='allplayers';allPlayersPage.style.display=page==='allplayers'?'block':'none';}const adminSettingsPage=document.getElementById('adminSettingsPage');if(adminSettingsPage){adminSettingsPage.hidden=page!=='admin';adminSettingsPage.style.display=page==='admin'?'block':'none';}const performancePage=document.getElementById('performancePage');if(performancePage){performancePage.hidden=page!=='performance';performancePage.style.display=page==='performance'?'block':'none';}const tdmPage=document.getElementById('talentDevelopmentMonitorPage');if(tdmPage)tdmPage.hidden=page!=='talentdevelopmentmonitor';set(tdmPage,page==='talentdevelopmentmonitor');const tdoPage=document.getElementById('talentDevelopmentOverviewPage');if(tdoPage){tdoPage.hidden=page!=='talentdevelopmentoverview';set(tdoPage,page==='talentdevelopmentoverview');}set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
   set(intro,page==='dashboard'||page==='reviews');
   // De filterbalk hoort bij Dashboard / Totaaloverzicht / Talentmonitor,
