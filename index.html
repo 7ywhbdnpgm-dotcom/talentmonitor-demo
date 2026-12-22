@@ -11738,11 +11738,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   }
   host.innerHTML='<p style="color:#64748b;margin:0">Geselecteerde spelers worden geladen…</p>';
   try{
-   // De bron is uitsluitend de Ja/Nee-keuze in het nieuwe spelersdossier.
-   // Stagebeslissing (talent_development_selection) wordt hier nadrukkelijk niet gebruikt.
-   const selected=await sb().from('talent_development_assessment_selection').select('assessment_id').eq('included',true);
+   // De kandidatenlijst gebruikt uitsluitend de expliciete Hoofdscout-keuze 'Naar stage: JA'.
+   // Dit is een spelerkeuze (player_id), los van de Talentmonitor-opname per beoordeling.
+   const selected=await sb().from('talent_development_selection').select('player_id').eq('included',true);
    if(selected.error)throw selected.error;
-   const assessmentIds=[...new Set((selected.data||[]).map(x=>String(x.assessment_id||'')).filter(Boolean))];
+   const playerIds=[...new Set((selected.data||[]).map(x=>String(x.player_id||'')).filter(Boolean))];
    // Stagehistorie wordt onafhankelijk van de kandidatenlijst geladen, zodat afgeronde stages en evaluaties niet verdwijnen wanneer een speler niet meer geselecteerd staat.
    const trajectoryResult=await sb().from('talent_development_trajectories').select('id,player_id,season,trajectory_type,status,current_team_id,target_team_id,bvo_name,start_date,duration_weeks,evaluation,closed_at,created_at,updated_at').eq('season',season()).order('start_date',{ascending:false});
    if(trajectoryResult.error)throw trajectoryResult.error;
@@ -11783,24 +11783,19 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      evaluationLoadError='';renderStageArchive();
     }).catch(error=>{evaluationLoadError='Stage-evaluaties konden niet worden opgehaald. Vernieuw het overzicht of controleer de verbinding.';console.error('Stage-evaluaties laden mislukt:',error);renderStageArchive();});
    }
-   if(!assessmentIds.length){
+   if(!playerIds.length){
     players=[];
     count.textContent='0 spelers';
     renderStageArchive();
-    host.innerHTML='<div style="grid-column:1/-1;padding:20px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">Er zijn nog geen spelers op Ja gezet in het nieuwe spelersdossier.</div>';
+    host.innerHTML='<div style="grid-column:1/-1;padding:20px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">Er zijn nog geen spelers met de keuze Naar stage: JA.</div>';
     return;
    }
-   const assessmentResult=await sb().from('assessments').select('id,player_id,scores,head_scout_advice,created_at,visit_date,season,scout_id,team_name,position').in('id',assessmentIds).is('archived_at',null).order('created_at',{ascending:false});
+   const assessmentResult=await sb().from('assessments').select('id,player_id,scores,head_scout_advice,created_at,visit_date,season,scout_id,team_name,position').in('player_id',playerIds).is('archived_at',null).order('created_at',{ascending:false});
    if(assessmentResult.error)throw assessmentResult.error;
    const latestAssessmentByPlayer=new Map();
    (assessmentResult.data||[]).forEach(item=>{const key=String(item.player_id||'');if(key&&!latestAssessmentByPlayer.has(key))latestAssessmentByPlayer.set(key,item);});
-   const playerIds=[...new Set((assessmentResult.data||[]).map(x=>String(x.player_id||'')).filter(Boolean))];
-   if(!playerIds.length){
-    // Houd de al onafhankelijk geladen stagehistorie intact, ook als er geen kandidatenbeoordelingen zijn.
-    players=[];teams=stageTeamResult.data||[];count.textContent='0 spelers';
-    renderStageArchive();
-    host.innerHTML='<div style="grid-column:1/-1;padding:20px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">De geselecteerde beoordelingen zijn niet aan een actieve speler gekoppeld.</div>';return;
-   }
+   // Houd alle expliciet geselecteerde spelers in de lijst, ook als een beoordeling ontbreekt.
+   // De spelersbron is leidend; beoordelingen leveren alleen aanvullende score- en adviesinformatie.
    const scoutIds=[...new Set((assessmentResult.data||[]).map(x=>x.scout_id).filter(Boolean))];
    const [playerResult,teamResult,profileResult]=await Promise.all([
     sb().from('players').select('id,full_name,position,team_id,current_team_id,season').is('archived_at',null).in('id',playerIds).order('full_name'),
