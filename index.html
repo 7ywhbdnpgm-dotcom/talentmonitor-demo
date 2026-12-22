@@ -3554,7 +3554,7 @@ function renderCompactPlayerInfo(p){
 </section>
 <section id="newTotalOverviewPage" class="new-total-overview-page" hidden style="display:none" aria-label="Totaaloverzicht Nieuw">
  <style>
- #newTotalOverviewPage{position:fixed;inset:0;z-index:100510;display:flex;flex-direction:column;min-height:0;height:100dvh;max-height:100dvh;padding:0;color:#102d52;background:#f3f6fb;overflow:hidden;box-sizing:border-box}
+ #newTotalOverviewPage{position:fixed;inset:0;z-index:100510;display:flex;flex-direction:column;min-height:0;height:auto;max-height:none;padding:0;color:#102d52;background:#f3f6fb;overflow:hidden;box-sizing:border-box}
  #newTotalOverviewPage *{box-sizing:border-box}
  #newTotalOverviewPage .nt-oldstyle-header{display:flex;align-items:center;gap:14px;padding:14px 18px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #d21f39;color:#fff;flex:0 0 auto}
  #newTotalOverviewPage .nt-oldstyle-header img{width:64px;height:64px;object-fit:contain;border-radius:8px}
@@ -3565,7 +3565,7 @@ function renderCompactPlayerInfo(p){
  #newTotalOverviewPage .nt-oldstyle-tools>span{grid-column:1/-1;color:#17375f;font-size:14px;font-weight:850;white-space:nowrap}
  #newTotalOverviewPage .nt-oldstyle-tools input,#newTotalOverviewPage .nt-oldstyle-tools select{box-sizing:border-box;width:100%;min-width:0;min-height:54px;padding:12px 14px;border:2px solid #d0dbe9;border-radius:14px;background:#f8fafc;color:#10294d;font-size:16px;font-weight:700}
  #newTotalOverviewPage .nt-oldstyle-tools input{font-weight:500}
- #newTotalOverviewPage .nt-table-wrap{display:block;flex:1 1 auto;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px;background:#f3f6fb}
+ #newTotalOverviewPage .nt-table-wrap{display:block;flex:1 1 0%;height:0;min-height:0;max-height:none;overflow-x:auto;overflow-y:scroll;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:12px;background:#f3f6fb}
  #newTotalOverviewPage .parkyscout-overview-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #dce5f0;border-radius:12px}
  #newTotalOverviewPage .parkyscout-overview-table th{position:sticky;top:0;z-index:2;padding:16px 13px;background:#103d72;color:#fff;text-align:left;font-size:14px;font-weight:900;white-space:nowrap;border-bottom:4px solid #d21f39}
  #newTotalOverviewPage .parkyscout-overview-table td{padding:14px 13px;border-bottom:1px solid #e2e9f2;color:#182b45;font-size:15px;vertical-align:middle;white-space:nowrap}
@@ -7801,6 +7801,19 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  function read(){const x={};ids.forEach(id=>{const el=document.getElementById(id);if(el)x[id]=el.value;});return x;}
  const defaults={type:'Alle',ageCategory:'Alle',team:'Alle',scout:'Alle',period:'2026-2027',globalSearch:''}; saved.dashboard={...defaults}; saved.reviews={...defaults}; saved.development={...defaults};
  function write(x){if(!x)return;ids.forEach(id=>{const el=document.getElementById(id);if(el&&x[id]!==undefined)el.value=x[id];});const age=document.getElementById('ageCategory')?.value||'Alle',team=document.getElementById('team');if(team)Array.from(team.options).forEach((o,i)=>o.hidden=i!==0&&age!=='Alle'&&!o.value.startsWith(age+'-'));}
+ function activateParkyscoutNewOverviewScroll(){
+  const page=document.getElementById('newTotalOverviewPage');
+  const wrap=page?.querySelector('.nt-table-wrap');
+  if(!page||!wrap||document.body.dataset.activePage!=='newoverview')return;
+  // iOS Safari kan de native scrolllaag verliezen wanneer een display:none-pagina
+  // opnieuw zichtbaar wordt. Herbouw de scrolllaag pas nadat de flex-layout actief is.
+  wrap.style.webkitOverflowScrolling='auto';
+  void page.offsetHeight;
+  void wrap.offsetHeight;
+  wrap.style.webkitOverflowScrolling='touch';
+  wrap.style.overflowY='scroll';
+ }
+ window.activateParkyscoutNewOverviewScroll=activateParkyscoutNewOverviewScroll;
  function showPage(page){
   // Sluit Stage & Ontwikkeling-schermen volledig voordat naar een andere pagina wordt gegaan.
   if(page!=='talentdevelopmentmonitor'&&document.body.dataset.activePage==='talentdevelopmentmonitor'){
@@ -7883,7 +7896,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const devAdvice=document.getElementById('devScoutAdvice');if(devAdvice)devAdvice.textContent='Nog geen advies';
    const lower=document.querySelector('.lower');if(lower)lower.classList.remove('mobile-selected');
   }
-  document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='newoverview')requestAnimationFrame(async()=>{if(typeof window.refreshCentralPlayerAssessments==='function')await window.refreshCentralPlayerAssessments();window.renderParkyscoutNewOverview?.();});if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
+  document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='newoverview')requestAnimationFrame(async()=>{if(typeof window.refreshCentralPlayerAssessments==='function')await window.refreshCentralPlayerAssessments();window.renderParkyscoutNewOverview?.();requestAnimationFrame(()=>activateParkyscoutNewOverviewScroll());});if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
@@ -7893,7 +7906,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const destination=tile.dataset.homePage;
   showPage(destination);
   history.replaceState(null,'','#'+destination);
-  if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='newoverview')requestAnimationFrame(()=>window.renderParkyscoutNewOverview?.());if(destination==='talentdevelopmentoverview')requestAnimationFrame(()=>window.loadParkyscoutTalentDevelopmentOverview?.());
+  if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='talentdevelopmentoverview')requestAnimationFrame(()=>window.loadParkyscoutTalentDevelopmentOverview?.());
  }));
  window.loadParkyscoutTalentDevelopmentOverview=async function(){
  const host=document.getElementById('tdoPlayerList'),count=document.getElementById('tdoPlayerCount'),db=window.parkyscoutSupabase;
