@@ -8048,20 +8048,21 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     const name=document.createElement('strong');name.textContent=player.full_name||'Onbekende speler';name.style.cssText='font-size:13px;font-weight:850;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
     const meta=document.createElement('small');meta.textContent=[teamNameFor(player),player.position||assessment.position||'Positie onbekend',adviceLabel].join(' · ');meta.style.cssText='font-size:10px;color:'+tone.text+';font-weight:650;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
     identity.append(name,meta);
-    // Toon de bestaande stagekoppeling uitsluitend als informatieve melding bij de spelernaam.
+    // Toon dezelfde bestaande stagekoppeling compact naast de score en talentstatus.
     // De Stagemonitor blijft ongewijzigd; er wordt geen nieuwe stage of registratie aangemaakt.
     const assignedStages=activeStagesByPlayer.get(String(player.id))||[];
-    if(assignedStages.length){
-     const stageBadge=document.createElement('small');
-     stageBadge.textContent='STAGE TOEGEWEZEN';
-     stageBadge.style.cssText='display:inline-flex;align-self:flex-start;margin-top:3px;padding:3px 7px;border:1px solid #b9dfc3;border-radius:7px;background:#e4f4e8;color:#176b3a;font-size:10px;font-weight:900;line-height:1.2';
-     identity.appendChild(stageBadge);
+    const stageBadge=assignedStages.length?document.createElement('small'):null;
+    if(stageBadge){
+     stageBadge.textContent='Stage';
+     stageBadge.title='Stage toegewezen';
+     stageBadge.setAttribute('aria-label','Stage toegewezen');
+     stageBadge.style.cssText='display:inline-flex;align-items:center;padding:3px 5px;border:1px solid #b9dfc3;border-radius:6px;background:#e4f4e8;color:#176b3a;font-size:9px;font-weight:900;line-height:1.1;white-space:nowrap';
     }
-    const right=document.createElement('span');right.style.cssText='display:flex;flex-direction:row;align-items:center;gap:5px;flex:0 0 auto;max-width:46%';
+    const right=document.createElement('span');right.style.cssText='display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:4px;flex:0 0 auto;max-width:49%';
     const score=document.createElement('strong');score.textContent=averageLabel;score.style.cssText='padding:4px 6px;border-radius:7px;background:#eaf1fa;color:#123f78;font-size:11px;font-weight:850;white-space:nowrap';
     const badge=document.createElement('small');badge.textContent=tone.label;badge.style.cssText='padding:3px 5px;border-radius:6px;background:'+tone.bg+';color:'+tone.text+';font-size:9px;font-weight:850;white-space:nowrap';
     const arrow=document.createElement('span');arrow.textContent='›';arrow.style.cssText='font-size:17px;font-weight:800;color:#174f86;line-height:1';
-    right.append(score,badge,arrow);card.append(identity,right);
+    right.append(score,badge);if(stageBadge)right.appendChild(stageBadge);right.append(arrow);card.append(identity,right);
     card.addEventListener('click',()=>{
      const playerId=String(player.id||'');if(!playerId)return;
      const overlay=document.createElement('div');overlay.setAttribute('role','presentation');
