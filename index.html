@@ -7387,7 +7387,7 @@ function addStaffAssessment(data){
  };
  const tbody=document.getElementById('rows');
  const existing=[...tbody.querySelectorAll('tr[data-type="Staf"]')].find(sameRecord);
- if(existing)applyCanonical(existing);else tbody.prepend(createStaffDashboardRow(data));
+ if(existing){applyCanonical(existing);window.upsertParkyscoutNewOverviewRecord?.(existing);}else{const row=createStaffDashboardRow(data);applyCanonical(row);window.upsertParkyscoutNewOverviewRecord?.(row);tbody.prepend(row);}
  const submissions=document.getElementById('submissionRows');
  const existingSubmission=[...submissions.querySelectorAll('tr[data-type="Staf"]')].find(sameRecord);
  if(existingSubmission){
@@ -7499,7 +7499,7 @@ document.getElementById('newKeeperForm').addEventListener('submit',async functio
   Object.assign(row.dataset,{databaseId:record.id,visitDate,createdAt:new Date().toISOString(),season,type:'Keeper',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout,name,position:'Keeper',...scores,average:average.toFixed(2),final,status,headAdvice:'',weapons:weapons.join(' · ')||'Geen wapens geselecteerd',advice:advice.join(' · ')||'Geen advies geselecteerd',follow,bio,notes});
   row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
   row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[2].textContent=new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL');row.children[3].innerHTML=scoreMeterMarkup(average,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
-  const tbody=document.getElementById('rows');tbody.prepend(row);row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));
+  const tbody=document.getElementById('rows');window.upsertParkyscoutNewOverviewRecord?.(row);tbody.prepend(row);row.querySelector('.name').setAttribute('role','button');row.querySelector('.name').setAttribute('tabindex','0');row.addEventListener('click',()=>showDetail(row));
   persistKeeperAssessment(row);addKeeperSubmissionRow(row.dataset);
   row.hidden=false;row.style.display='';document.querySelectorAll('#rows tr').forEach(r=>r.classList.remove('selected'));form.reset();closeKeeperForm();showDetail(row);
   document.getElementById('count').textContent=tbody.querySelectorAll('tr:not(.empty-result)').length+' beoordelingen';document.getElementById('playerCard').scrollIntoView({behavior:'smooth',block:'start'});
@@ -8002,22 +8002,22 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   renderPlayers();
  }catch(error){count.textContent='Niet geladen';host.innerHTML='<p style="grid-column:1/-1;color:#b42335;margin:0">De geselecteerde spelers konden niet worden geladen: '+String(error?.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p>';}
 };
+// Onafhankelijke gegevenslaag voor Totaaloverzicht nieuw.
+(function(){
+ const records=window.parkyscoutNewOverviewRecords instanceof Map?window.parkyscoutNewOverviewRecords:new Map();window.parkyscoutNewOverviewRecords=records;
+ const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
+ const identity=row=>{const d=row?.dataset||{},type=norm(d.type)||'speler',id=String(d.databaseId||d.teamEntryId||'').trim();return id?type+'|db|'+id:type+'|local|'+[d.name,d.team,d.visitDate,...(type==='speler'?[]:[d.scout])].map(norm).join('|');};
+ window.upsertParkyscoutNewOverviewRecord=function(row){if(!row?.dataset)return;const copy=row.cloneNode(true),d=copy.dataset,type=norm(d.type)||'speler',id=String(d.databaseId||'').trim(),key=identity(copy);if(type==='speler'){const samePlayer=e=>norm(e.dataset.type)==='speler'&&norm(e.dataset.name)===norm(d.name)&&norm(e.dataset.team)===norm(d.team),central=window.parkyscoutCentralPlayerAssessmentIds||new Set();if(id&&central.has(id)){for(const [k,e] of records)if(samePlayer(e)&&!String(e.dataset.databaseId||'').trim())records.delete(k);}else if([...records.values()].some(e=>samePlayer(e)&&central.has(String(e.dataset.databaseId||''))))return;}records.set(key,copy);};
+ window.seedParkyscoutNewOverviewRecords=function(){const body=document.getElementById('rows');if(body)[...body.querySelectorAll('tr[data-type]')].forEach(row=>window.upsertParkyscoutNewOverviewRecord(row));};
+})();
 window.renderParkyscoutNewOverview=function(){
   const host=document.getElementById('newOverviewTableHost');if(!host)return;
   // Toon geen onvolledige lijst zolang de centrale spelersbron nog wordt opgebouwd.
   if(document.body.dataset.authenticated==='true'&&!window.parkyscoutCentralPlayerAssessmentsLoaded){
    host.innerHTML='<div class="nt-empty">Spelersbeoordelingen worden geladen…</div>';return;
   }
-  const liveSourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
-  // Bewaar een sessiecache van de laatst bekende volledige bron. Het oude overzicht
-  // kan tijdens paginawissels tijdelijk leeg/in opbouw zijn; dat mag de nieuwe lijst
-  // nooit overschrijven met een lege tabel.
-  if(liveSourceTable)window.parkyscoutNewOverviewTableTemplate=liveSourceTable.cloneNode(true);
-  const sourceTable=liveSourceTable||window.parkyscoutNewOverviewTableTemplate;
-  if(!sourceTable){host.innerHTML='<div class="nt-empty">Het bestaande beoordelingsoverzicht is nog niet geladen.</div>';return;}
-  const liveRows=liveSourceTable?[...(liveSourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result')):[];
-  const cachedRows=Array.isArray(window.parkyscoutNewOverviewRowsCache)?window.parkyscoutNewOverviewRowsCache:[];
-  const all=(liveRows.length?liveRows:cachedRows).map(row=>row.cloneNode(true));
+  window.seedParkyscoutNewOverviewRecords?.();
+  const all=[...(window.parkyscoutNewOverviewRecords?.values?.()||[])].map(row=>row.cloneNode(true));
   // Gebruik uitsluitend database-ID's uit de actuele, geslaagde Supabase-query als bewijs
   // dat een rij centraal is. Oude lokale browserregels kunnen een verouderd/fictief ID dragen.
   const realIds=window.parkyscoutCentralPlayerAssessmentIds||new Set();
@@ -8056,10 +8056,10 @@ window.renderParkyscoutNewOverview=function(){
   const teamSelect=document.getElementById('newOverviewTeam'),oldTeam=teamSelect.value;
   const teams=[...new Set(sourceRows.map(r=>String(r.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
   if(teamSelect.options.length!==teams.length+1){teamSelect.replaceChildren(new Option('Alle teams','all'),...teams.map(v=>new Option(v,v)));if(teams.includes(oldTeam))teamSelect.value=oldTeam;}
-  const table=sourceTable.cloneNode(true);table.className='parkyscout-overview-table';
-  const body=table.tBodies[0];body.replaceChildren(...sourceRows.map(r=>r.cloneNode(true)));
-  const head=table.tHead?.rows?.[0]||table.querySelector('tr');
-  const dev=table.querySelector('th[data-development-column]');if(dev){dev.textContent='Ontwikkeling gestart';dev.classList.add('parkyscout-development-header');}
+  const table=document.createElement('table');table.className='parkyscout-overview-table';
+  const thead=document.createElement('thead'),headRow=document.createElement('tr');
+  ['Onderwerp','Team','Datum','Gemiddelde','Score scout','Score trainer','Score hoofdscout','Advies (scout / hoofdscout)','Status','Ontwikkeling gestart'].forEach((label,index)=>{const th=document.createElement('th');th.textContent=label;if(index===9){th.dataset.developmentColumn='true';th.classList.add('parkyscout-development-header');}headRow.appendChild(th);});
+  thead.appendChild(headRow);table.appendChild(thead);const body=document.createElement('tbody');body.replaceChildren(...sourceRows.map(r=>r.cloneNode(true)));table.appendChild(body);const head=headRow;
   const dateIndex=head?[...head.cells].findIndex(c=>c.textContent.trim().toLocaleLowerCase('nl')==='datum'):-1;
   if(dateIndex>=0&&dateIndex<head.cells.length-1)[...table.rows].forEach(row=>{const cell=row.cells[dateIndex];if(cell)row.appendChild(cell);});
   const visibleRows=[...body.rows];
@@ -9436,6 +9436,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
    const values=[item.team+' Teambeoordeling',item.team,dateLabel(item.visitDate),teamScore?teamScore.toFixed(1).replace('.',',')+' / 4':'—',teamScoreText,item.assessment,'Team beoordeeld'];
    values.forEach((value,index)=>{const td=document.createElement('td');if(index===0){const name=document.createElement('span');name.className='name';name.textContent=value;td.appendChild(name);}else td.textContent=value;row.appendChild(td);});
    if(item.overallScore){const score=document.createElement('span');score.className='team-overall-badge '+scoreClass;score.textContent=Number(item.overallScore)+' - '+(item.overallLabel||({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[Number(item.overallScore)]));row.children[5].appendChild(document.createTextNode(' · '));row.children[5].appendChild(score);}
+   window.upsertParkyscoutNewOverviewRecord?.(row);
    reviewBody.prepend(row);
   }
  }
@@ -10958,6 +10959,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     row.querySelector('.name').setAttribute('tabindex','0');
     row.addEventListener('click',()=>showDetail(row));
     row.querySelector('.name').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();showDetail(row);});
+    window.upsertParkyscoutNewOverviewRecord?.(row);
     tbody.appendChild(row);
     const sub=document.createElement('tr');
     const formId='DB-'+record.id.slice(0,8).toUpperCase();
@@ -11036,8 +11038,8 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
   const tbody=document.getElementById('rows');if(!tbody)return;
   const old=[...tbody.querySelectorAll('tr[data-type="Keeper"]')].find(x=>x.dataset.databaseId===data.databaseId||
    (x.dataset.name===data.name&&x.dataset.team===data.team&&x.dataset.visitDate===data.visitDate&&x.dataset.scout===data.scout));
-  if(old){Object.assign(old.dataset,data);return;}
-  const row=window.createKeeperDashboardRow(data);tbody.prepend(row);window.addKeeperSubmissionRow(data);
+  if(old){Object.assign(old.dataset,data);window.upsertParkyscoutNewOverviewRecord?.(old);return;}
+  const row=window.createKeeperDashboardRow(data);window.upsertParkyscoutNewOverviewRecord?.(row);tbody.prepend(row);window.addKeeperSubmissionRow(data);
  }
  async function migrateLocalKeepers(client){
   let saved=[];try{saved=JSON.parse(localStorage.getItem(window.keeperStorageKey)||'[]');}catch(e){return;}
