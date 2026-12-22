@@ -54,6 +54,11 @@ body[data-active-page="reviews"] .lower .tablewrap.review-list-collapsed{display
 .pc-report{grid-column:1/-1;background:#edf3ff;border-radius:12px;padding:14px;color:#19375e}.pc-report h4,.pc-report p{margin:0}.pc-report h4{font-size:13px;text-transform:uppercase;color:#0b3470;margin-bottom:7px}.pc-report p{font-size:13px;line-height:1.55}
 .pc-next{grid-column:span 2;background:#e8fff5}.pc-next h4{color:#08744b}
 .pc-ps-note{font-size:10px;color:#c8d8ed;margin-top:8px}
+.pscard-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 14px;padding:13px 16px;border:1px solid #5476a8;border-radius:12px;background:#10294d;color:#fff;font-size:14px;font-weight:850;cursor:pointer;touch-action:manipulation}
+.pscard-toggle:focus-visible{outline:3px solid #f4c63d;outline-offset:3px}
+.pscard-content[hidden]{display:none!important}
+.pscard-content{width:100%;min-width:0}
+
 @media(max-width:850px){.pc-top{grid-template-columns:1fr 1fr}.pc-block:nth-child(2){border-right:0}.pc-block:nth-child(3){grid-column:1/-1;border-top:1px solid #ffffff25}.pc-bottom{grid-template-columns:1fr 1fr}}
 @media(max-width:540px){.pc-top{grid-template-columns:1fr}.pc-block{border-right:0;border-bottom:1px solid #ffffff25}.pc-block:nth-child(3){grid-column:auto}.pc-bottom{grid-template-columns:1fr 1fr;padding:10px}.pc-report{grid-column:1/-1}.pc-next{grid-column:1/-1}.pc-shield{max-width:210px}}
 
@@ -4758,6 +4763,8 @@ function renderCompactPlayerInfo(p){
     </div>
     <div class="pc-block pc-shield-column">
       <div class="pc-kicker">PS CARD · individuele score</div>
+      <button type="button" class="pscard-toggle" id="psCardToggle" aria-expanded="false" aria-controls="psCardContent">＋ Toon PS-kaart</button>
+      <div id="psCardContent" class="pscard-content" hidden>
       <div class="pscard-art">
         <div class="pscard-inner">
           <div class="pscard-heading">PS CARD</div>
@@ -4783,6 +4790,7 @@ function renderCompactPlayerInfo(p){
             <div class="pscard-footer">━ SV PARKHOUT ━</div>
           </div>
         </div>
+      </div>
       </div>
       
     </div>
@@ -4946,6 +4954,18 @@ var scoreMeterMarkup = window.scoreMeterMarkup = function(value,compact=false){
 
 const playerDetailHost=document.querySelector('.player-detail-host');
 const playerCardElement=document.getElementById('playerCard');
+// PS Card op mobiel standaard ingeklapt; alle bestaande kaartinhoud en scores blijven intact.
+const psCardToggle=document.getElementById('psCardToggle');
+const psCardContent=document.getElementById('psCardContent');
+if(psCardToggle&&psCardContent&&!psCardToggle.dataset.bound){
+ psCardToggle.dataset.bound='true';
+ psCardToggle.addEventListener('click',()=>{
+  const expanded=psCardToggle.getAttribute('aria-expanded')==='true';
+  psCardToggle.setAttribute('aria-expanded',String(!expanded));
+  psCardContent.hidden=expanded;
+  psCardToggle.textContent=expanded?'＋ Toon PS-kaart':'− Verberg PS-kaart';
+ });
+}
 const playerDetailPlaceholder=document.createComment('player detail original position');
 const playerCardPlaceholder=document.createComment('player card original position');
 if(playerDetailHost) playerDetailHost.parentNode.insertBefore(playerDetailPlaceholder,playerDetailHost);
