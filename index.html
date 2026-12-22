@@ -8063,13 +8063,14 @@ window.renderParkyscoutNewOverview=function(){
     if(stageResult.error)throw stageResult.error;
     if(window.__ntStageBadgeToken!==stageBadgeToken||!host.isConnected||!host.contains(table))return;
     const stageTypes=new Set(['Stage hoger team','BVO-traject','Eigen team']);
-    const activeStagePlayers=new Set((stageResult.data||[])
+    const activeStageKeys=new Set((stageResult.data||[])
      .filter(record=>stageTypes.has(String(record.trajectory_type||''))&&!record.closed_at)
-     .map(record=>String(record.player_id)));
+     .map(record=>String(record.player_id)+'|'+String(record.season||'')));
     playerRows.forEach(row=>{
      const cell=row.cells?.[0];if(!cell)return;
      cell.querySelectorAll('.nt-stage-assigned-badge').forEach(badge=>badge.remove());
-     if(!activeStagePlayers.has(String(row.dataset.playerId)))return;
+     const rowSeason=String(row.dataset.season||'');
+     if(!activeStageKeys.has(String(row.dataset.playerId)+'|'+rowSeason))return;
      const badge=document.createElement('span');
      badge.className='nt-stage-assigned-badge';
      badge.textContent='STAGE TOEGEWEZEN';
