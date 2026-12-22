@@ -8000,13 +8000,21 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   (assessmentResult.data||[]).forEach(item=>{const key=String(item.player_id||'');if(key&&!assessmentByPlayer.has(key))assessmentByPlayer.set(key,item);});
   const playerIds=[...assessmentByPlayer.keys()];
   if(!playerIds.length){count.textContent='0 spelers';host.innerHTML='<div style="grid-column:1/-1;padding:13px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">De geselecteerde beoordelingen zijn niet aan een actieve speler gekoppeld.</div>';return;}
-  const [playerResult,teamResult,settingsResult]=await Promise.all([
+  const selectedSeason=document.getElementById('period')?.value||'2026-2027';
+  const [playerResult,teamResult,settingsResult,stageResult]=await Promise.all([
    db.from('players').select('id,full_name,position,team_id,current_team_id').is('archived_at',null).in('id',playerIds).order('full_name'),
    db.from('teams').select('id,name'),
-   db.from('app_settings').select('setting_value').eq('setting_key','head_scout_advice_options').maybeSingle()
+   db.from('app_settings').select('setting_value').eq('setting_key','head_scout_advice_options').maybeSingle(),
+   db.from('talent_development_trajectories').select('player_id,trajectory_type,status,closed_at,season').eq('season',selectedSeason).is('closed_at',null).in('player_id',playerIds)
   ]);
-  if(playerResult.error||teamResult.error)throw playerResult.error||teamResult.error;
+  if(playerResult.error||teamResult.error||stageResult.error)throw playerResult.error||teamResult.error||stageResult.error;
   const players=playerResult.data||[],teams=teamResult.data||[];
+  const activeStagesByPlayer=new Map();
+  (stageResult.data||[]).filter(record=>['Stage hoger team','BVO-traject','Eigen team'].includes(String(record.trajectory_type||''))).forEach(record=>{
+   const key=String(record.player_id||'');if(!key)return;
+   if(!activeStagesByPlayer.has(key))activeStagesByPlayer.set(key,[]);
+   activeStagesByPlayer.get(key).push(record);
+  });
   const nameByTeam=new Map(teams.map(team=>[String(team.id),team.name]));
   const teamNameFor=player=>nameByTeam.get(String(player.current_team_id||player.team_id||''))||assessmentByPlayer.get(String(player.id))?.team_name||'Team onbekend';
   const teamValues=[...new Set(players.map(teamNameFor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
@@ -8040,6 +8048,15 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     const name=document.createElement('strong');name.textContent=player.full_name||'Onbekende speler';name.style.cssText='font-size:13px;font-weight:850;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
     const meta=document.createElement('small');meta.textContent=[teamNameFor(player),player.position||assessment.position||'Positie onbekend',adviceLabel].join(' · ');meta.style.cssText='font-size:10px;color:'+tone.text+';font-weight:650;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
     identity.append(name,meta);
+    // Toon de bestaande stagekoppeling uitsluitend als informatieve melding bij de spelernaam.
+    // De Stagemonitor blijft ongewijzigd; er wordt geen nieuwe stage of registratie aangemaakt.
+    const assignedStages=activeStagesByPlayer.get(String(player.id))||[];
+    if(assignedStages.length){
+     const stageBadge=document.createElement('small');
+     stageBadge.textContent='STAGE TOEGEWEZEN';
+     stageBadge.style.cssText='display:inline-flex;align-self:flex-start;margin-top:3px;padding:3px 7px;border:1px solid #b9dfc3;border-radius:7px;background:#e4f4e8;color:#176b3a;font-size:10px;font-weight:900;line-height:1.2';
+     identity.appendChild(stageBadge);
+    }
     const right=document.createElement('span');right.style.cssText='display:flex;flex-direction:row;align-items:center;gap:5px;flex:0 0 auto;max-width:46%';
     const score=document.createElement('strong');score.textContent=averageLabel;score.style.cssText='padding:4px 6px;border-radius:7px;background:#eaf1fa;color:#123f78;font-size:11px;font-weight:850;white-space:nowrap';
     const badge=document.createElement('small');badge.textContent=tone.label;badge.style.cssText='padding:3px 5px;border-radius:6px;background:'+tone.bg+';color:'+tone.text+';font-size:9px;font-weight:850;white-space:nowrap';
