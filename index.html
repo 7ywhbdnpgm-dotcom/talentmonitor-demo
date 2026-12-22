@@ -4271,7 +4271,7 @@ function renderCompactPlayerInfo(p){
   <div class="tdm-form-grid">
    <label>Speler<div class="tdm-player-picker"><select id="tdmPlayer" class="tdm-native-player" aria-hidden="true" tabindex="-1"><option value="">Selecteer speler</option></select><button type="button" id="tdmPlayerPickerOpen" class="tdm-player-picker-trigger"><span id="tdmPlayerPickerValue">Selecteer speler</span><span aria-hidden="true">⌄</span></button></div></label><label class="tdm-trajectory-choice-field">Traject<select id="tdmFormType" class="tdm-native-trajectory" aria-hidden="true" tabindex="-1"><option>Stage hoger team</option><option>BVO-traject</option><option>Meer uitdaging</option><option>Eigen team</option><option>NPP</option><option>Young potential</option></select><div id="tdmTrajectoryChoices" class="tdm-trajectory-choices" role="group" aria-label="Kies traject"></div></label>
    <label>Huidig team<input id="tdmCurrentTeam" readonly placeholder="Wordt automatisch ingevuld"></label><label>Stageteam / bestemming<select id="tdmFormTargetTeam"><option value="">Niet van toepassing</option></select></label>
-   <label>BVO-naam<input id="tdmBvo" placeholder="Naam BVO (bij BVO-traject)"></label><label>Status<select id="tdmFormStatus"></select></label>
+   <label>BVO-naam<input id="tdmBvo" type="text" autocomplete="organization" placeholder="Bijv. FC Utrecht" aria-label="Naam van de BVO-club"></label><label>Status<select id="tdmFormStatus"></select></label>
    <label>Startdatum<input id="tdmStartDate" type="date"></label><label>Duur (weken)<select id="tdmDuration"><option value="">Niet ingevuld</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option><option>24</option></select></label>
    <label class="tdm-full">Terugkoppeling / evaluatie<textarea id="tdmEvaluation" rows="3" placeholder="Vul na afloop van de stage de terugkoppeling, beoordeling en vervolgafspraken in"></textarea></label>
   </div><div class="tdm-actions"><button type="button" class="tdm-secondary" id="tdmNew">Nieuw traject</button><button type="button" class="tdm-primary" id="tdmSave">Traject opslaan</button></div><p id="tdmMessage" role="status" aria-live="polite"></p>
@@ -12160,7 +12160,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
        const stageTag=document.createElement('span');
        const stageType=String(record.trajectory_type||'Stage');
        const stageStatus=String(record.status||'Toegewezen');
-       stageTag.textContent='STAGE TOEGEWEZEN · '+stageType+' · '+stageStatus;
+       stageTag.textContent='STAGE TOEGEWEZEN · '+stageType+' · '+stageStatus+(stageType==='BVO-traject'&&String(record.bvo_name||'').trim()?' · '+String(record.bvo_name).trim():'');
        stageTag.style.cssText='display:inline-block;padding:3px 6px;border-radius:6px;background:#e4f4e8;color:#176b3a;border:1px solid #b9dfc3';
        stageInfo.appendChild(stageTag);
       });
@@ -12179,7 +12179,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      card.addEventListener('click',()=>{
       if(!isHeadScout()){msg('Alleen de hoofdscout kan een stage aanmaken of verlengen.',true);return;}
       if(activeStage){openEditModal(activeStage.id);return;}
-      if(['Stage hoger team','BVO-traject'].includes(preferredStageType)&&typeof window.openTcStageInvite==='function'){window.openTcStageInvite(player.id,preferredStageType);return;}
+      if(preferredStageType==='Stage hoger team'&&typeof window.openTcStageInvite==='function'){window.openTcStageInvite(player.id,preferredStageType);return;}
       reset();$('tdmFormType').value=preferredStageType;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));$('tdmPlayer').value=player.id;$('tdmPlayer').dispatchEvent(new Event('change',{bubbles:true}));setEditorOpen(true);$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});msg('Nieuwe stage voor '+player.full_name+'. Kies de stagevorm, het stageteam en de periode.');
      });
      host.appendChild(card);
