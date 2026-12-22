@@ -8046,16 +8046,13 @@ window.renderParkyscoutNewOverview=function(){
   if(document.body.dataset.authenticated==='true'&&!window.parkyscoutCentralPlayerAssessmentsLoaded){
    host.innerHTML='<div class="nt-empty">Spelersbeoordelingen worden geladen…</div>';return;
   }
-  const liveSourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
-  // Bewaar een sessiecache van de laatst bekende volledige bron. Het oude overzicht
-  // kan tijdens paginawissels tijdelijk leeg/in opbouw zijn; dat mag de nieuwe lijst
-  // nooit overschrijven met een lege tabel.
-  if(liveSourceTable)window.parkyscoutNewOverviewTableTemplate=liveSourceTable.cloneNode(true);
-  const sourceTable=liveSourceTable||window.parkyscoutNewOverviewTableTemplate;
-  if(!sourceTable){host.innerHTML='<div class="nt-empty">Het bestaande beoordelingsoverzicht is nog niet geladen.</div>';return;}
-  const liveRows=liveSourceTable?[...(liveSourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result')):[];
+  // Zelfstandige gegevensinvoer: lees beoordelingsregels uit de centrale rijbron,
+  // niet uit de visuele tabel van de oude tegel Totaaloverzicht Beoordelingen.
+  const sourceBody=document.getElementById('rows');
+  const liveRows=sourceBody?[...sourceBody.rows].filter(row=>!row.classList.contains('empty-result')):[];
   const cachedRows=Array.isArray(window.parkyscoutNewOverviewRowsCache)?window.parkyscoutNewOverviewRowsCache:[];
   const all=(liveRows.length?liveRows:cachedRows).map(row=>row.cloneNode(true));
+  if(!liveRows.length&&!cachedRows.length){host.innerHTML='<div class="nt-empty">De centrale beoordelingsgegevens zijn nog niet geladen.</div>';return;}
   // Gebruik uitsluitend database-ID's uit de actuele, geslaagde Supabase-query als bewijs
   // dat een rij centraal is. Oude lokale browserregels kunnen een verouderd/fictief ID dragen.
   const realIds=window.parkyscoutCentralPlayerAssessmentIds||new Set();
@@ -8094,7 +8091,13 @@ window.renderParkyscoutNewOverview=function(){
   const teamSelect=document.getElementById('newOverviewTeam'),oldTeam=teamSelect.value;
   const teams=[...new Set(sourceRows.map(r=>String(r.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
   if(teamSelect.options.length!==teams.length+1){teamSelect.replaceChildren(new Option('Alle teams','all'),...teams.map(v=>new Option(v,v)));if(teams.includes(oldTeam))teamSelect.value=oldTeam;}
-  const table=sourceTable.cloneNode(true);table.className='parkyscout-overview-table';
+  // Eigen tabelstructuur voor Totaaloverzicht nieuw; geen kopie van de oude tegel.
+  const table=document.createElement('table');table.className='parkyscout-overview-table';
+  const thead=document.createElement('thead'),headerRow=document.createElement('tr');
+  ['Onderwerp','Team','Datum','Gemiddelde','Score scout','Score trainer','Score hoofdscout','Advies (scout / hoofdscout)','Status','Ontwikkeling gestart'].forEach((label,index)=>{
+   const th=document.createElement('th');th.textContent=label;if(index===9)th.dataset.developmentColumn='true';headerRow.appendChild(th);
+  });
+  thead.appendChild(headerRow);table.append(thead,document.createElement('tbody'));
   const body=table.tBodies[0];body.replaceChildren(...sourceRows.map(r=>r.cloneNode(true)));
   const head=table.tHead?.rows?.[0]||table.querySelector('tr');
   const dev=table.querySelector('th[data-development-column]');if(dev){dev.textContent='Ontwikkeling gestart';dev.classList.add('parkyscout-development-header');}
