@@ -8005,7 +8005,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
 // Onafhankelijke gegevenslaag voor Totaaloverzicht nieuw.
 (function(){
  const records=window.parkyscoutNewOverviewRecords instanceof Map?window.parkyscoutNewOverviewRecords:new Map();window.parkyscoutNewOverviewRecords=records;
- const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
+ const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ').replace(/[–—]/g,'-');
  const identity=row=>{const d=row?.dataset||{},type=norm(d.type)||'speler',id=String(d.databaseId||d.teamEntryId||'').trim();return id?type+'|db|'+id:type+'|local|'+[d.name,d.team,d.visitDate,...(type==='speler'?[]:[d.scout])].map(norm).join('|');};
  window.upsertParkyscoutNewOverviewRecord=function(row){if(!row?.dataset)return;const copy=row.cloneNode(true),d=copy.dataset,type=norm(d.type)||'speler',id=String(d.databaseId||'').trim(),key=identity(copy);if(type==='speler'){const samePlayer=e=>norm(e.dataset.type)==='speler'&&norm(e.dataset.name)===norm(d.name)&&norm(e.dataset.team)===norm(d.team),central=window.parkyscoutCentralPlayerAssessmentIds||new Set();if(id&&central.has(id)){for(const [k,e] of records)if(samePlayer(e)&&!String(e.dataset.databaseId||'').trim())records.delete(k);}else if([...records.values()].some(e=>samePlayer(e)&&central.has(String(e.dataset.databaseId||''))))return;}records.set(key,copy);};
  let seeded=false;window.seedParkyscoutNewOverviewRecords=function(){if(seeded)return;seeded=true;const body=document.getElementById('rows');if(body)[...body.querySelectorAll('tr[data-type]')].forEach(row=>window.upsertParkyscoutNewOverviewRecord(row));};
