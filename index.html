@@ -8202,9 +8202,7 @@ window.renderParkyscoutNewOverview=function(){
       mount.replaceChildren(clone);
       // Herstel de acties die cloneNode niet meeneemt. Deze bediening werkt
       // uitsluitend binnen het dossier van Totaaloverzicht nieuw.
-      if(!mount.dataset.ntActionsBound){
-       mount.dataset.ntActionsBound='true';
-       mount.addEventListener('click',async event=>{
+      mount.onclick=async event=>{
         const memberLink=event.target.closest('.team-member-link');
         if(memberLink){
          const member=sourceRows.find(candidate=>{
@@ -8257,8 +8255,7 @@ window.renderParkyscoutNewOverview=function(){
           resolveButton.textContent='✓ Besproken en opgelost';
          }
         }
-       });
-      }
+       };
      }else{
       const esc=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const fields=[['Naam',d.name],['Team',d.team],['Datum',d.visitDate],['Scout',d.scout],['Beoordeling',d.status],['Houding en gedrag',d.attitude],['Omgang met spelers',d.positiveCoaching||d.playerInteraction],['Opvolging door TC',d.tcFollowUp],['Opmerkingen',d.notes]].filter(x=>String(x[1]||'').trim());
