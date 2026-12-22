@@ -1593,6 +1593,26 @@ body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight .de
 body[data-active-page="development"] .dev-key-highlights .dev-plan-highlight #devPlanSummary{
  font-size:14px!important;line-height:1.45!important;font-weight:700!important
 }
+
+/* Compact spelersdetail vanuit Talentmonitor en Stagemonitor.
+   Het volledige dossier blijft uitsluitend zichtbaar in Totaaloverzicht Beoordelingen. */
+body[data-active-page="development"] #pcReportTile,
+body[data-active-page="development"] #pcNextTile,
+body[data-active-page="development"] .ao-scout-notes,
+body[data-active-page="development"] #ntDossierScoutNotes,
+body[data-active-page="development"] #ntDossierFollowups,
+body[data-active-page="talentdevelopmentmonitor"] #pcReportTile,
+body[data-active-page="talentdevelopmentmonitor"] #pcNextTile,
+body[data-active-page="talentdevelopmentmonitor"] .ao-scout-notes,
+body[data-active-page="talentdevelopmentmonitor"] #ntDossierScoutNotes,
+body[data-active-page="talentdevelopmentmonitor"] #ntDossierFollowups,
+body[data-active-page="talentdevelopmentoverview"] #pcReportTile,
+body[data-active-page="talentdevelopmentoverview"] #pcNextTile,
+body[data-active-page="talentdevelopmentoverview"] .ao-scout-notes,
+body[data-active-page="talentdevelopmentoverview"] #ntDossierScoutNotes,
+body[data-active-page="talentdevelopmentoverview"] #ntDossierFollowups{
+ display:none!important;
+}
 </style>
 <style id="tdm-running-modal-style">
 .tdm-total h3{flex-wrap:wrap}
