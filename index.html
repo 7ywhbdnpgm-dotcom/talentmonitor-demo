@@ -6312,8 +6312,17 @@ function showDetail(row){
        window.parkyscoutUpdateDashboard?.(dashboardPlayer);window.parkyscoutUpdateProgress?.(dashboardPlayer);
        const averageCell=targetRow.querySelector('td:nth-child(4)');if(averageCell)averageCell.innerHTML=window.scoreMeterMarkup(combinedAverage,true);
        const headCell=targetRow.querySelector('.head-scout-score-cell');if(headCell)headCell.innerHTML=window.scoreMeterMarkup(average,true);
-       close();showDetail(targetRow);
-       if(document.body.dataset.activePage==='newoverview')window.parkyscoutSyncCopiedDossierTiles?.();
+       close();
+       // Herbouw eerst de oorspronkelijke dossierweergave en synchroniseer daarna
+       // de gekopieerde tegel in Totaaloverzicht nieuw, nadat de browser de nieuwe
+       // broninhoud heeft verwerkt. Zo blijft de actieve spelerskaart direct actueel.
+       window.__ntActiveAssessmentRow=targetRow;
+       showDetail(targetRow);
+       if(document.body.dataset.activePage==='newoverview'){
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+         window.parkyscoutSyncCopiedDossierTiles?.();
+        }));
+       }
        const authMessage=document.getElementById('parkyscoutAuthMessage');if(authMessage)authMessage.textContent='De vijf indicatoren en het gemiddelde zijn centraal bijgewerkt.';
       }catch(error){console.error('Indicatoren aanpassen mislukt:',error);status.textContent=persisted?'✓ Scores zijn opgeslagen. Het dossier kon niet volledig worden bijgewerkt; vernieuw het overzicht.':'Niet opgeslagen: '+(error.message||'controleer de toegang en probeer opnieuw.');save.disabled=false;save.textContent='Scores opslaan';}
      });
