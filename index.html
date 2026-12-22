@@ -11567,7 +11567,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   }).sort((a,b)=>playerName(a.player_id).localeCompare(playerName(b.player_id),'nl'));
   const teamSelect=$('tdmArchiveTeam');
   if(teamSelect){const prior=teamSelect.value,teamIds=[...new Set(active.map(r=>r.current_team_id).filter(Boolean))].sort((a,b)=>teamName(a).localeCompare(teamName(b),'nl'));teamSelect.innerHTML='<option value="">Alle teams</option>'+teamIds.map(id=>'<option value="'+esc(id)+'">'+esc(teamName(id))+'</option>').join('');teamSelect.value=teamIds.includes(prior)?prior:'';}
-  const stageCountBadge=$('tdmStageArchiveCount');if(stageCountBadge)stageCountBadge.textContent=String(active.length);
+  const stageCountBadge=$('tdmStageArchiveCount');if(stageCountBadge)stageCountBadge.textContent=String(new Set(active.map(r=>String(r.player_id))).size);
   const q=$('tdmArchiveSearch')?.value.trim().toLocaleLowerCase('nl-NL')||'',type=$('tdmArchiveType')?.value||'',team=$('tdmArchiveTeam')?.value||'';
   const filtered=active.filter(r=>(!q||playerName(r.player_id).toLocaleLowerCase('nl-NL').includes(q))&&(!type||r.trajectory_type===type)&&(!team||r.current_team_id===team));
   const rows=filtered.map(r=>{
