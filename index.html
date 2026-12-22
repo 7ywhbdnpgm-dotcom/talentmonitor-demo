@@ -7970,7 +7970,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     const badge=document.createElement('small');badge.textContent=tone.label;badge.style.cssText='padding:3px 5px;border-radius:6px;background:'+tone.bg+';color:'+tone.text+';font-size:9px;font-weight:850;white-space:nowrap';
     const arrow=document.createElement('span');arrow.textContent='›';arrow.style.cssText='font-size:17px;font-weight:800;color:#174f86;line-height:1';
     right.append(score,badge,arrow);card.append(identity,right);
-    card.addEventListener('click',()=>{window.showParkyscoutPage?.('newoverview');history.replaceState(null,'','#newoverview');let tries=0;const openDossier=()=>{if(window.openParkyscoutNewDossierForPlayer?.(player.id))return;if(++tries<12){requestAnimationFrame(openDossier);return;}window.alert('Voor deze speler is geen gekoppeld spelersdossier gevonden.');};requestAnimationFrame(()=>requestAnimationFrame(openDossier));});
+    card.addEventListener('click',()=>{window.showParkyscoutPage?.('newoverview');history.replaceState(null,'','#newoverview');let tries=0;const openDossier=()=>{if(window.openParkyscoutNewDossierForPlayer?.(player.id,true))return;if(++tries<12){requestAnimationFrame(openDossier);return;}window.alert('Voor deze speler is geen gekoppeld spelersdossier gevonden.');};requestAnimationFrame(()=>requestAnimationFrame(openDossier));});
     host.appendChild(card);
    });
   };
@@ -8058,22 +8058,30 @@ window.renderParkyscoutNewOverview=function(){
     const playerIds=[...new Set(playerRows.map(row=>String(row.dataset.playerId)))];
     const assessmentIds=[...new Set(playerRows.map(row=>String(row.dataset.databaseId||'')).filter(Boolean))];
     if(!db||!playerRows.length)return;
-    const [stageResult,selectionResult]=await Promise.all([
+    const [stageResult,playerAssessmentResult]=await Promise.all([
      db.from('talent_development_trajectories')
       .select('player_id,season,trajectory_type,closed_at')
       .in('player_id',playerIds),
-     assessmentIds.length
-      ?db.from('talent_development_assessment_selection').select('assessment_id').eq('included',true).in('assessment_id',assessmentIds)
-      :Promise.resolve({data:[],error:null})
+     db.from('assessments').select('id,player_id').in('player_id',playerIds)
     ]);
     if(stageResult.error)throw stageResult.error;
+    if(playerAssessmentResult.error)throw playerAssessmentResult.error;
+    // Talentmonitor-opname is spelerbreed: controleer alle beoordelingen van deze speler,
+    // niet alleen de beoordeling die toevallig als rij in dit overzicht zichtbaar is.
+    const allPlayerAssessmentIds=[...new Set((playerAssessmentResult.data||[]).map(record=>String(record.id)))];
+    const selectionResult=allPlayerAssessmentIds.length
+     ?await db.from('talent_development_assessment_selection').select('assessment_id').eq('included',true).in('assessment_id',allPlayerAssessmentIds)
+     :{data:[],error:null};
     if(selectionResult.error)throw selectionResult.error;
     if(window.__ntStageBadgeToken!==stageBadgeToken||!host.isConnected||!host.contains(table))return;
     const stageTypes=new Set(['Stage hoger team','BVO-traject','Eigen team']);
     const activeStageKeys=new Set((stageResult.data||[])
      .filter(record=>stageTypes.has(String(record.trajectory_type||''))&&!record.closed_at)
      .map(record=>String(record.player_id)+'|'+String(record.season||'')));
-    const talentMonitorAssessmentIds=new Set((selectionResult.data||[]).map(record=>String(record.assessment_id)));
+    const selectedAssessmentIds=new Set((selectionResult.data||[]).map(record=>String(record.assessment_id)));
+    const talentMonitorPlayerIds=new Set((playerAssessmentResult.data||[])
+     .filter(record=>selectedAssessmentIds.has(String(record.id)))
+     .map(record=>String(record.player_id)));
     const legend=document.createElement('div');
     legend.className='nt-stage-legend';
     legend.innerHTML='<span style="display:block;font-weight:900;margin-bottom:4px">TALENT- EN STAGESTATUS</span><span style="display:block"><span style="color:#75b98a;font-weight:900">Lichtgroene naam</span> · opgenomen in Talentmonitor</span><span style="display:block"><span style="color:#16834b;font-weight:900">Donkergroene naam</span> · actieve stage toegewezen</span>';
@@ -8086,7 +8094,7 @@ window.renderParkyscoutNewOverview=function(){
      if(!nameLink)return;
      nameLink.style.removeProperty('color');nameLink.style.removeProperty('font-weight');
      const hasActiveStage=activeStageKeys.has(String(row.dataset.playerId)+'|'+rowSeason);
-     const includedInTalentMonitor=talentMonitorAssessmentIds.has(String(row.dataset.databaseId||''))||String(row.dataset.talentMonitorIncluded||'')==='true';
+     const includedInTalentMonitor=talentMonitorPlayerIds.has(String(row.dataset.playerId||''))||String(row.dataset.talentMonitorIncluded||'')==='true';
      if(hasActiveStage){
       nameLink.style.setProperty('color','#16834b','important');
       nameLink.style.setProperty('font-weight','850','important');
