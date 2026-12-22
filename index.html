@@ -7089,7 +7089,18 @@ function applyAllFilters(){
   return ageA-ageB||teamA.localeCompare(teamB,'nl',{numeric:true,sensitivity:'base'})||
    String(a.dataset.name||'').localeCompare(String(b.dataset.name||''),'nl',{numeric:true,sensitivity:'base'});
  };
- playerRows.sort(sortByAgeAndTeam).forEach(row=>document.getElementById('rows').appendChild(row));
+ playerRows.sort(sortByAgeAndTeam);
+ const rowsHost=document.getElementById('rows');
+ // Verplaats spelerregels alleen wanneer de natuurlijke sortering echt is gewijzigd.
+ // Eén DocumentFragment voorkomt tientallen/honderden afzonderlijke DOM-verplaatsingen
+ // bij iedere seizoens- of filterwisseling.
+ const currentPlayerRows=[...rowsHost.querySelectorAll('tr:not(.empty-result)')];
+ const orderChanged=playerRows.some((row,index)=>currentPlayerRows[index]!==row);
+ if(orderChanged){
+  const orderedRows=document.createDocumentFragment();
+  playerRows.forEach(row=>orderedRows.appendChild(row));
+  rowsHost.appendChild(orderedRows);
+ }
  let playerEmpty=document.querySelector('#rows .empty-result');
  if(!playerCount){if(!playerEmpty){playerEmpty=document.createElement('tr');playerEmpty.className='empty-result';playerEmpty.innerHTML='<td colspan="6" style="text-align:center;padding:22px;color:#718096"></td>';document.getElementById('rows').appendChild(playerEmpty);}playerEmpty.hidden=false;playerEmpty.style.display='';playerEmpty.querySelector('td').textContent='Geen spelersbeoordelingen gevonden met deze filters.';}else if(playerEmpty){playerEmpty.hidden=true;playerEmpty.style.display='none';}
  const isStaffView=type==='Staf';document.body.classList.toggle('staff-filter-view',isStaffView);
