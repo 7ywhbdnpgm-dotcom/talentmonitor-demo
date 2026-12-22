@@ -17041,20 +17041,21 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    higherTeamBreakdown.innerHTML='<article><span>Meer uitdaging</span><b id="tdmHigherChallenge">0</b></article><article><span>NPP</span><b id="tdmHigherNpp">0</b></article><article><span>Young potential</span><b id="tdmHigherYoungPotential">0</b></article>';
    quickKpis.insertAdjacentElement('afterend',higherTeamBreakdown);
   }
-  // Forceer de grijze vulling en rood-wit-blauwe omlijsting rechtstreeks op alle zes bestaande indicatoren.
+  // Alle zes indicatoren: iets donkerder grijs, rood links/rechts en blauw boven/onder.
   const applyStageIndicatorAppearance=()=>{
-   const borderColors=['#c9233a','#ffffff','#194f85'];
-   const grey='#e5e7eb';
+   const grey='#d6d9df';
+   const red='#c9233a';
+   const blue='#194f85';
    const mainCards=Array.from(quickKpis.querySelectorAll(':scope > .tdm-quick-kpi'));
    const subCards=Array.from(higherTeamBreakdown.querySelectorAll(':scope > article'));
-   [...mainCards,...subCards].forEach((card,index)=>{
-    const border=borderColors[index%3];
+   [...mainCards,...subCards].forEach(card=>{
     card.style.setProperty('background',grey,'important');
     card.style.setProperty('background-color',grey,'important');
     card.style.setProperty('background-image','none','important');
-    card.style.setProperty('border','2px solid '+border,'important');
-    card.style.setProperty('border-left','2px solid '+border,'important');
-    card.style.setProperty('border-top','2px solid '+border,'important');
+    card.style.setProperty('border-top','2px solid '+blue,'important');
+    card.style.setProperty('border-bottom','2px solid '+blue,'important');
+    card.style.setProperty('border-left','2px solid '+red,'important');
+    card.style.setProperty('border-right','2px solid '+red,'important');
     card.style.setProperty('box-sizing','border-box','important');
     card.style.setProperty('height','76px','important');
     card.style.setProperty('min-height','76px','important');
