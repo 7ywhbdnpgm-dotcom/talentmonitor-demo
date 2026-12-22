@@ -17762,6 +17762,14 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
  #tdmStageArchive .tdm-archive-actions{gap:5px!important;margin-top:8px!important;padding-top:8px!important}
 }
 </style>
+<style id="parkyscout-scoutingsmonitor-pinch-zoom-fix">
+/* Laat iOS native pinch-to-zoom toe in de spelerslijst; behoud horizontaal en verticaal scrollen. */
+#newTotalOverviewPage .nt-table-wrap,
+#newTotalOverviewPage .parkyscout-overview-scroll{
+ touch-action:pan-x pan-y pinch-zoom!important;
+ -webkit-overflow-scrolling:touch!important;
+}
+</style>
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
