@@ -6278,6 +6278,7 @@ function showDetail(row){
       const valid=all.filter((value,index)=>index<next.length||value>0);
       const average=valid.reduce((sum,value)=>sum+value,0)/valid.length;
       save.disabled=true;save.textContent='Opslaan…';status.textContent='Scores worden centraal opgeslagen…';
+      let persisted=false;
       try{
        const {data:record,error:readError}=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',targetRow.dataset.databaseId).single();
        if(readError)throw readError;
@@ -6285,6 +6286,7 @@ function showDetail(row){
        keys.forEach((key,index)=>headScoutScores[key]=next[index]);scores.head_scout_scores=headScoutScores;scores.head_scout_average=Number(average.toFixed(2));
        const {error}=await window.parkyscoutSupabase.from('assessments').update({scores}).eq('id',targetRow.dataset.databaseId);
        if(error)throw error;
+       persisted=true;
        keys.forEach((key,index)=>targetRow.dataset[key]=String(next[index]));
        targetRow.dataset.headScoutAverage=average.toFixed(2);targetRow.dataset.headScoutScore=average.toFixed(2);
        const componentScores=[targetRow.dataset.scoutScore,targetRow.dataset.trainerScore,String(average)].map(value=>value===''||value===undefined||value===null?null:Number(value)).filter(value=>value!==null&&Number.isFinite(value));
@@ -6313,7 +6315,7 @@ function showDetail(row){
        close();showDetail(targetRow);
        if(document.body.dataset.activePage==='newoverview')window.parkyscoutSyncCopiedDossierTiles?.();
        const authMessage=document.getElementById('parkyscoutAuthMessage');if(authMessage)authMessage.textContent='De vijf indicatoren en het gemiddelde zijn centraal bijgewerkt.';
-      }catch(error){console.error('Indicatoren aanpassen mislukt:',error);status.textContent='Niet opgeslagen: '+(error.message||'controleer de toegang en probeer opnieuw.');save.disabled=false;save.textContent='Scores opslaan';}
+      }catch(error){console.error('Indicatoren aanpassen mislukt:',error);status.textContent=persisted?'✓ Scores zijn opgeslagen. Het dossier kon niet volledig worden bijgewerkt; vernieuw het overzicht.':'Niet opgeslagen: '+(error.message||'controleer de toegang en probeer opnieuw.');save.disabled=false;save.textContent='Scores opslaan';}
      });
      actions.append(cancel,save);dialog.append(heading,intro,fields,averagePreview,status,actions);overlay.appendChild(dialog);document.body.appendChild(overlay);document.addEventListener('keydown',escapeClose);cancel.focus();
     };
