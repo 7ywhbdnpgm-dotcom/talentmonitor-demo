@@ -8005,7 +8005,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
 // Onafhankelijke gegevenslaag voor Totaaloverzicht nieuw.
 (function(){
  const records=window.parkyscoutNewOverviewRecords instanceof Map?window.parkyscoutNewOverviewRecords:new Map();window.parkyscoutNewOverviewRecords=records;
- const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ').replace(/[–—]/g,'-');
+ const norm=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ').replace(/[–—]/g,'-');
  const identity=row=>{const d=row?.dataset||{},type=norm(d.type)||'speler',id=String(d.databaseId||d.teamEntryId||'').trim();return id?type+'|db|'+id:type+'|local|'+[d.name,d.team,d.visitDate,...(type==='speler'?[]:[d.scout])].map(norm).join('|');};
  window.upsertParkyscoutNewOverviewRecord=function(row){
   if(!row?.dataset)return;
