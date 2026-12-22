@@ -8051,7 +8051,7 @@ window.renderParkyscoutNewOverview=function(){
   });
   // Werk de cache alleen bij als de live bron daadwerkelijk rijen bevat.
   // Een tijdelijke lege DOM-bron wist dus nooit de laatst bekende spelers.
-  if(liveRows.length)window.parkyscoutNewOverviewRowsCache=sourceRows.map(row=>row.cloneNode(true));
+  if(sourceRows.length)window.parkyscoutNewOverviewRowsCache=sourceRows.map(row=>row.cloneNode(true));
   const age=document.getElementById('newOverviewAge')?.value||'all',type=document.getElementById('newOverviewType')?.value||'all',team=document.getElementById('newOverviewTeam')?.value||'all',q=(document.getElementById('newOverviewSearch')?.value||'').trim().toLocaleLowerCase('nl');
   const teamSelect=document.getElementById('newOverviewTeam'),oldTeam=teamSelect.value;
   const teams=[...new Set(sourceRows.map(r=>String(r.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
