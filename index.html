@@ -18533,3 +18533,37 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
  #talentDevelopmentMonitorPage .tdm-stage-archive-chevron{flex-basis:28px!important}
 }
 </style>
+
+
+<style id="parkyscout-stagemonitor-compact-three-kpis-v1">
+/* Drie compacte, bijna vierkante hoofdindicatoren naast elkaar op mobiel. */
+#talentDevelopmentMonitorPage #tdmQuickKpis{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:9px!important;
+ margin:14px 0 16px!important;
+}
+#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi{
+ min-width:0!important;min-height:94px!important;height:100px!important;
+ padding:9px 6px!important;border-radius:13px!important;
+ align-items:center!important;justify-content:center!important;
+ gap:7px!important;text-align:center!important;
+}
+#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>span{
+ width:100%!important;text-align:center!important;
+ font-size:clamp(10px,2.9vw,12px)!important;
+ line-height:1.2!important;overflow-wrap:anywhere!important;
+}
+#talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>b{
+ align-self:center!important;min-width:32px!important;
+ min-height:32px!important;height:32px!important;
+ padding:0 7px!important;border-radius:9px!important;font-size:21px!important;
+}
+@media(max-width:390px){
+ #talentDevelopmentMonitorPage #tdmQuickKpis{gap:7px!important}
+ #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi{
+  height:92px!important;min-height:92px!important;padding:7px 4px!important;
+ }
+ #talentDevelopmentMonitorPage #tdmQuickKpis>.tdm-quick-kpi>span{font-size:10px!important}
+}
+</style>
