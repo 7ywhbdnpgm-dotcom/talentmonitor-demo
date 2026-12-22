@@ -4220,7 +4220,7 @@ function renderCompactPlayerInfo(p){
   <button type="button" class="tdm-quick-stage" data-tdm-stage-preset="Meer uitdaging" aria-pressed="false"><strong>Meer uitdaging eigen team</strong><small>Extra uitdaging in eigen team</small></button>
  </section>
  <style id="tdm-quick-stage-options-style">#tdmQuickStageOptions .tdm-quick-stage{min-width:0;display:grid;gap:5px;align-content:center;text-align:left;padding:13px 14px;border:1px solid #d5e0ed;border-radius:12px;background:#fff;color:#123b70;box-shadow:0 3px 10px #0b2b5b0d;cursor:pointer}#tdmQuickStageOptions .tdm-quick-stage strong{font-size:13px;line-height:1.2}#tdmQuickStageOptions .tdm-quick-stage small{font-size:11px;line-height:1.3;color:#64748b}#tdmQuickStageOptions .tdm-quick-stage.selected{background:#eaf2ff;border:2px solid #1455a3;box-shadow:0 0 0 2px #1455a322}#tdmQuickStageOptions .tdm-quick-stage[data-tdm-stage-preset="BVO-traject"].selected{background:#fff0f1;border-color:#c5223b;box-shadow:0 0 0 2px #c5223b22}@media(max-width:600px){#tdmQuickStageOptions{grid-template-columns:1fr!important;gap:7px!important}#tdmQuickStageOptions .tdm-quick-stage{padding:10px 12px}}</style>
- <button type="button" id="tdmOpenPlayers" class="tdm-eligible-cta"><span class="tdm-eligible-icon">♙</span><span class="tdm-eligible-copy"><strong>Spelers in aanmerking</strong><small>Overzicht van alle spelers voor ontwikkeling en stage</small></span><span class="tdm-eligible-arrow">›</span></button>
+ <button type="button" id="tdmOpenPlayers" class="tdm-eligible-cta"><span class="tdm-eligible-icon">♙</span><span class="tdm-eligible-copy"><strong>Spelers in aanmerking voor stage</strong><small>Overzicht van spelers die geselecteerd zijn voor een stage.</small></span><span class="tdm-eligible-arrow">›</span></button>
  <section class="tdm-stage-archive" id="tdmStageArchive">
   <button type="button" class="tdm-stage-archive-toggle" id="tdmStageArchiveToggle" aria-expanded="false" aria-controls="tdmStageArchiveBody">
    <span class="tdm-stage-archive-icon">♟</span><span class="tdm-stage-archive-heading"><strong>Stageoverzicht – alle spelers</strong><small>Overzicht van spelers die een stage hebben gelopen of momenteel volgen.</small></span><span class="tdm-archive-count-badge" id="tdmStageArchiveCount" aria-live="polite">0</span><span class="tdm-stage-archive-chevron" id="tdmStageArchiveChevron">⌄</span>
@@ -17006,7 +17006,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 
   const candidateDetails=document.createElement('details');
   candidateDetails.id='tdmCandidatesAccordion';
-  candidateDetails.innerHTML='<summary><span class="tdm-acc-title">Spelers in aanmerking</span><span class="tdm-acc-count" id="tdmCandidatesCount">0 spelers</span><span class="tdm-acc-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-candidates-content"></div>';
+  candidateDetails.innerHTML='<summary><span class="tdm-acc-title">Spelers in aanmerking voor stage</span><span class="tdm-acc-count" id="tdmCandidatesCount">0 spelers</span><span class="tdm-acc-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-candidates-content"></div>';
   hero.insertAdjacentElement('afterend',archive);
   archive.insertAdjacentElement('afterend',candidateDetails);
   candidateDetails.querySelector('.tdm-candidates-content').appendChild(candidates);
@@ -17131,7 +17131,8 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 
   // 'Afgerond' wordt uitsluitend getoond als teller in de tegel Afgeronde projecten.
   const completedOverviewCard=totalGrid?.querySelector('#tdmTotalClosed')?.closest('article');
-  if(completedOverviewCard)completedOverviewCard.remove();
+  // Laat de verborgen bron-teller bestaan: de laad-/synchronisatieroutine schrijft hier nog de afgeronde aantallen naartoe.
+  if(completedOverviewCard)completedOverviewCard.style.setProperty('display','none','important');
 
   const editorTitle=editor.querySelector('.tdm-panel-head h3');
   if(editorTitle)editorTitle.textContent='Nieuw traject / stage aanvragen';
