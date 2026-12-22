@@ -8048,39 +8048,54 @@ window.renderParkyscoutNewOverview=function(){
   });
   document.getElementById('newOverviewCount').textContent=visibleRows.filter(r=>!r.hidden).length+' beoordelingen';
   host.replaceChildren(table);
-  // Toon bij spelers in Totaaloverzicht nieuw automatisch of er in het huidige seizoen
-  // een actieve stage is toegewezen. De indicator wordt uitsluitend uit de stagebron gelezen.
+  // Toon twee afzonderlijke statussen in Totaaloverzicht nieuw:
+  // donkergroen = actieve stage; lichtgroen = opgenomen in de Talentmonitor.
   const stageBadgeToken=(window.__ntStageBadgeToken||0)+1;window.__ntStageBadgeToken=stageBadgeToken;
   (async()=>{
    try{
     const db=window.parkyscoutSupabase;
     const playerRows=visibleRows.filter(row=>['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))&&row.dataset.playerId);
     const playerIds=[...new Set(playerRows.map(row=>String(row.dataset.playerId)))];
-    if(!db||!playerIds.length)return;
-    const stageResult=await db.from('talent_development_trajectories')
-     .select('player_id,season,trajectory_type,closed_at')
-     .in('player_id',playerIds);
+    const assessmentIds=[...new Set(playerRows.map(row=>String(row.dataset.databaseId||'')).filter(Boolean))];
+    if(!db||!playerRows.length)return;
+    const [stageResult,selectionResult]=await Promise.all([
+     db.from('talent_development_trajectories')
+      .select('player_id,season,trajectory_type,closed_at')
+      .in('player_id',playerIds),
+     assessmentIds.length
+      ?db.from('talent_development_assessment_selection').select('assessment_id').eq('included',true).in('assessment_id',assessmentIds)
+      :Promise.resolve({data:[],error:null})
+    ]);
     if(stageResult.error)throw stageResult.error;
+    if(selectionResult.error)throw selectionResult.error;
     if(window.__ntStageBadgeToken!==stageBadgeToken||!host.isConnected||!host.contains(table))return;
     const stageTypes=new Set(['Stage hoger team','BVO-traject','Eigen team']);
     const activeStageKeys=new Set((stageResult.data||[])
      .filter(record=>stageTypes.has(String(record.trajectory_type||''))&&!record.closed_at)
      .map(record=>String(record.player_id)+'|'+String(record.season||'')));
+    const talentMonitorAssessmentIds=new Set((selectionResult.data||[]).map(record=>String(record.assessment_id)));
     const legend=document.createElement('div');
     legend.className='nt-stage-legend';
-    legend.textContent='STAGESTATUS  ·  Groene spelersnaam = stage toegewezen';
-    legend.style.cssText='box-sizing:border-box;width:100%;padding:9px 13px;margin:0 0 8px;background:#123f78;color:#fff;border-radius:8px;font-size:12px;font-weight:800;letter-spacing:.1px';
+    legend.innerHTML='<span style="display:block;font-weight:900;margin-bottom:4px">TALENT- EN STAGESTATUS</span><span style="display:block"><span style="color:#75b98a;font-weight:900">Lichtgroene naam</span> · opgenomen in Talentmonitor</span><span style="display:block"><span style="color:#16834b;font-weight:900">Donkergroene naam</span> · actieve stage toegewezen</span>';
+    legend.style.cssText='box-sizing:border-box;width:100%;padding:9px 13px;margin:0 0 8px;background:#123f78;color:#fff;border-radius:8px;font-size:12px;font-weight:750;line-height:1.55';
     host.insertBefore(legend,table);
     playerRows.forEach(row=>{
      const cell=row.cells?.[0];if(!cell)return;
-     cell.querySelectorAll('.nt-stage-assigned-badge').forEach(badge=>badge.remove());
      const rowSeason=String(row.dataset.season||'');
      const nameLink=cell.querySelector('a');
-     if(nameLink){nameLink.style.removeProperty('color');nameLink.style.removeProperty('font-weight');}
-     if(!activeStageKeys.has(String(row.dataset.playerId)+'|'+rowSeason))return;
-     if(nameLink){nameLink.style.setProperty('color','#16834b','important');nameLink.style.setProperty('font-weight','850','important');}
+     if(!nameLink)return;
+     nameLink.style.removeProperty('color');nameLink.style.removeProperty('font-weight');
+     const hasActiveStage=activeStageKeys.has(String(row.dataset.playerId)+'|'+rowSeason);
+     const includedInTalentMonitor=talentMonitorAssessmentIds.has(String(row.dataset.databaseId||''))||String(row.dataset.talentMonitorIncluded||'')==='true';
+     if(hasActiveStage){
+      nameLink.style.setProperty('color','#16834b','important');
+      nameLink.style.setProperty('font-weight','850','important');
+     }else if(includedInTalentMonitor){
+      nameLink.style.setProperty('color','#75b98a','important');
+      nameLink.style.setProperty('font-weight','800','important');
+     }
     });
-   }catch(error){console.warn('Stage-indicator in Totaaloverzicht nieuw kon niet worden geladen:',error);}
+   }catch(error){console.warn('Talent- en stagekleur in Totaaloverzicht nieuw kon niet worden geladen:',error);}
   })();
   const label=document.getElementById('newOverviewSelectedLabel'),button=document.getElementById('newOverviewOpenDossier');
   let selectedOriginal=null;
