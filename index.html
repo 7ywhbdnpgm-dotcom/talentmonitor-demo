@@ -9040,12 +9040,78 @@ window.renderParkyscoutNewOverview=function(){
     window.ntDossierTrajectoryObserver=new MutationObserver(syncCopiedTiles);
     window.ntDossierTrajectoryObserver.observe(trajectorySource,{childList:true,subtree:true,attributes:true,characterData:true});
    }
-   document.getElementById('ntDossierPlayerName').textContent=d.name||'Spelersdossier';
+   const dossierPlayerTitle=document.getElementById('ntDossierPlayerName');
+   dossierPlayerTitle.textContent=d.name||'Spelersdossier';
+   dossierPlayerTitle.setAttribute('role','button');
+   dossierPlayerTitle.setAttribute('tabindex','0');
+   dossierPlayerTitle.setAttribute('aria-label','Talentmonitor-keuze voor '+(d.name||'deze speler'));
+   dossierPlayerTitle.style.cursor=document.body.dataset.authRole==='head_scout'?'pointer':'default';
+   dossierPlayerTitle.style.textDecoration=document.body.dataset.authRole==='head_scout'?'underline dotted':'none';
+   dossierPlayerTitle.onclick=()=>openNtTalentMonitorTransfer(d);
+   dossierPlayerTitle.onkeydown=event=>{if((event.key==='Enter'||event.key===' ')&&document.body.dataset.authRole==='head_scout'){event.preventDefault();openNtTalentMonitorTransfer(d);}};
    document.getElementById('ntDossierPlayerMeta').textContent=[d.team||'Team onbekend',d.position||'Positie onbekend','Seizoen '+(d.season||'2026-2027')].join(' · ');
    document.getElementById('newOverviewDossier').hidden=false;
    document.getElementById('newOverviewSelectFooter').hidden=true;
    document.getElementById('newOverviewFloatingBack').hidden=true;
   };
+  function openNtTalentMonitorTransfer(d){
+   if(document.body.dataset.authRole!=='head_scout')return;
+   const playerId=String(d?.playerId||'');
+   const assessmentId=String(d?.databaseId||'');
+   const name=String(d?.name||'deze speler');
+   if(!assessmentId){
+    alert('Deze speler heeft geen gekoppelde beoordeling. Overzetten naar de Talentmonitor is daardoor niet mogelijk.');
+    return;
+   }
+   let modal=document.getElementById('ntTalentMonitorTransferModal');
+   if(!modal){
+    modal=document.createElement('div');
+    modal.id='ntTalentMonitorTransferModal';
+    modal.hidden=true;
+    modal.setAttribute('role','dialog');
+    modal.setAttribute('aria-modal','true');
+    modal.setAttribute('aria-labelledby','ntTalentMonitorTransferTitle');
+    modal.style.cssText='position:fixed;inset:0;z-index:100900;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,20,42,.68);box-sizing:border-box';
+    modal.innerHTML='<section style="width:min(100%,440px);padding:24px;border-radius:20px;background:#fff;box-shadow:0 20px 60px #061a3580;color:#173b68;font-family:inherit"><div style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:#60758f">SV PARKHOUT · TALENTMONITOR</div><h3 id="ntTalentMonitorTransferTitle" style="margin:10px 0 8px;font-size:21px">Speler overzetten naar talentenmonitor</h3><p id="ntTalentMonitorTransferQuestion" style="margin:0 0 10px;font-size:15px;line-height:1.5"></p><p style="margin:0 0 20px;color:#60758f;font-size:13px;line-height:1.45">Het bestaande spelersdossier en de beoordelingen blijven behouden. Alleen de opname in de talentmonitor wordt aangepast.</p><div id="ntTalentMonitorTransferStatus" aria-live="polite" style="min-height:20px;margin-bottom:12px;font-size:13px;font-weight:700"></div><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" data-nt-transfer-no style="padding:12px 18px;border:1px solid #c8d5e5;border-radius:12px;background:#fff;color:#173b68;font-weight:800">Nee</button><button type="button" data-nt-transfer-yes style="padding:12px 18px;border:0;border-radius:12px;background:#174477;color:#fff;font-weight:800">Ja, overzetten</button></div></section>';
+    document.body.appendChild(modal);
+   }
+   const question=modal.querySelector('#ntTalentMonitorTransferQuestion');
+   const status=modal.querySelector('#ntTalentMonitorTransferStatus');
+   const yes=modal.querySelector('[data-nt-transfer-yes]');
+   const no=modal.querySelector('[data-nt-transfer-no]');
+   question.textContent='Wil je '+name+' toevoegen aan de talentenmonitor?';
+   status.textContent='';
+   yes.disabled=no.disabled=false;
+   yes.textContent='Ja, overzetten';
+   modal.hidden=false;modal.style.display='flex';document.body.style.overflow='hidden';
+   const close=()=>{modal.hidden=true;modal.style.display='none';document.body.style.overflow='';};
+   no.onclick=close;
+   modal.onclick=event=>{if(event.target===modal)close();};
+   const save=async()=>{
+    yes.disabled=no.disabled=true;status.textContent='Keuze wordt opgeslagen…';
+    try{
+     const rows=playerId?[...document.querySelectorAll('#rows tr[data-player-id]')].filter(row=>String(row.dataset.playerId||'')===playerId&&row.dataset.databaseId):[];
+     const assessmentIds=[...new Set([assessmentId,...rows.map(row=>String(row.dataset.databaseId||''))].filter(Boolean))];
+     const payloads=assessmentIds.map(id=>({assessment_id:id,included:true,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()}));
+     const {error}=await window.parkyscoutSupabase.from('talent_development_assessment_selection').upsert(payloads,{onConflict:'assessment_id'});
+     if(error)throw error;
+     rows.forEach(row=>row.dataset.talentMonitorIncluded='true');
+     const selected=document.querySelector('#rows tr[data-database-id="'+CSS.escape(assessmentId)+'"]');
+     if(selected)selected.dataset.talentMonitorIncluded='true';
+     d.talentMonitorIncluded='true';
+     status.textContent='✓ '+name+' is toegevoegd aan de talentenmonitor.';
+     if(typeof applyAllFilters==='function')applyAllFilters();
+     window.dispatchEvent(new CustomEvent('parkyscout:talent-monitor-selection-changed',{detail:{playerId,assessmentIds,included:true}}));
+     window.setTimeout(close,900);
+    }catch(error){
+     console.error('Speler overzetten naar talentenmonitor mislukt:',error);
+     status.textContent='Niet opgeslagen: '+(error.message||'Controleer de verbinding en rechten.');
+     yes.disabled=no.disabled=false;
+    }
+   };
+   yes.onclick=save;
+   yes.focus();
+  }
   window.openParkyscoutNewDossierForPlayer=async function(playerId,allowNotIncluded=false){
    // Wacht eerst op de centrale beoordelingen. De lijst mag niet worden doorzocht
    // zolang de bron nog de melding 'worden geladen' toont.
