@@ -8273,7 +8273,7 @@ window.renderParkyscoutNewOverview=function(){
    const th=document.createElement('th');th.textContent=label;if(index===9)th.dataset.developmentColumn='true';headerRow.appendChild(th);
   });
   thead.appendChild(headerRow);table.append(thead,document.createElement('tbody'));
-  const body=table.tBodies[0];body.replaceChildren(...scopedRows.map(r=>r.cloneNode(true)));
+  const body=table.tBodies[0];body.replaceChildren(...scopedRows.map(r=>{const clone=r.cloneNode(true);clone.__ntSourceRow=r;return clone;}));
   const head=table.tHead?.rows?.[0]||table.querySelector('tr');
   const dev=table.querySelector('th[data-development-column]');if(dev){dev.textContent='Ontwikkeling gestart';dev.classList.add('parkyscout-development-header');}
   const dateIndex=head?[...head.cells].findIndex(c=>c.textContent.trim().toLocaleLowerCase('nl')==='datum'):-1;
@@ -8390,7 +8390,7 @@ window.renderParkyscoutNewOverview=function(){
    row.addEventListener('click',()=>{
     if(row.hidden)return;
     host.querySelectorAll('tbody tr.nt-selected').forEach(item=>item.classList.remove('nt-selected'));
-    row.classList.add('nt-selected');selectedOriginal=sourceRows[index]||null;window.__ntActiveAssessmentRow=selectedOriginal;
+    row.classList.add('nt-selected');selectedOriginal=row.__ntSourceRow||sourceRows[index]||null;window.__ntActiveAssessmentRow=selectedOriginal;
     const d=selectedOriginal?.dataset||row.dataset;
     label.textContent=(d.name||'Beoordeling')+' · '+(d.team||'')+' · '+(d.type||'Speler');
     button.textContent=d.type==='Staf'?'Open stafbeoordeling':d.type==='Team'?'Open teamverslag':'Open spelersdossier';
