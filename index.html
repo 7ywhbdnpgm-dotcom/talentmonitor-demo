@@ -17834,13 +17834,13 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   if(totalGrid&&!document.getElementById('tdmTotalTcRequests')){
    const tcCard=document.createElement('article');
    tcCard.className='tdm-tc-request-kpi';
-   tcCard.innerHTML='<b id="tdmTotalTcRequests">0</b><span>TC-verzoeken</span>';
+   tcCard.innerHTML='<b id="tdmTotalTcRequests">0</b><span>Uitnodiging gestuurd</span>';
    tcCard.dataset.tdmOverview='tc';
    const evalCard=totalGrid.querySelector('#tdmTotalEvalPending')?.closest('article');
    totalGrid.insertBefore(tcCard,evalCard||null);
    const tcReceivedCard=document.createElement('article');
    tcReceivedCard.className='tdm-tc-request-kpi tdm-tc-received-kpi';
-   tcReceivedCard.innerHTML='<b id="tdmTotalTcReceived">0</b><span>TC-verzoeken ontvangen</span>';
+   tcReceivedCard.innerHTML='<b id="tdmTotalTcReceived">0</b><span>Uitnodiging ontvangen</span>';
    tcReceivedCard.dataset.tdmOverview='tc-received';
    totalGrid.insertBefore(tcReceivedCard,evalCard||null);
    const divider=document.createElement('div');
@@ -17942,6 +17942,57 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    const tcReceivedTotal=document.getElementById('tdmTotalTcReceived');
    if(tcReceivedTotal&&tcReceivedTotal.textContent!==String(tcReceivedCount))tcReceivedTotal.textContent=String(tcReceivedCount);
   };
+  // Maak de twee TC-indicatoren tot volwaardige pop-uptegels.
+  const tcModalId='tdmTcInvitationsModal';
+  const openTcInvitationModal=(kind)=>{
+   let modal=document.getElementById(tcModalId);
+   if(!modal){
+    modal=document.createElement('div');modal.id=tcModalId;
+    modal.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,25,48,.72)';
+    const shell=document.createElement('section');shell.style.cssText='width:min(720px,100%);max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;border:1px solid #d5e0ee;border-radius:18px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.25)';
+    const header=document.createElement('header');header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 19px;background:#0b2b5b;border-bottom:5px solid #c9233a;color:#fff';
+    const title=document.createElement('h3');title.id='tdmTcInvitationsModalTitle';title.style.cssText='margin:0;font-size:19px;font-weight:900;color:#fff';
+    const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Sluiten');close.style.cssText='width:38px;height:38px;border:1px solid #ffffff80;border-radius:10px;background:#ffffff18;color:#fff;font-size:26px;cursor:pointer';
+    close.addEventListener('click',()=>modal.remove());header.append(title,close);
+    const content=document.createElement('div');content.id='tdmTcInvitationsModalContent';content.style.cssText='padding:14px;overflow:auto;overscroll-behavior:contain;display:grid;gap:9px';
+    const footer=document.createElement('footer');footer.style.cssText='padding:12px 16px;border-top:1px solid #e2e8f0;text-align:right';
+    const done=document.createElement('button');done.type='button';done.textContent='Sluiten';done.style.cssText='padding:10px 16px;border:0;border-radius:10px;background:#174779;color:#fff;font-weight:850';done.addEventListener('click',()=>modal.remove());footer.append(done);
+    shell.append(header,content,footer);modal.append(shell);
+    modal.addEventListener('click',event=>{if(event.target===modal)modal.remove();});
+    document.addEventListener('keydown',function closeOnEscape(event){if(event.key==='Escape'&&document.getElementById(tcModalId)){document.getElementById(tcModalId)?.remove();document.removeEventListener('keydown',closeOnEscape);}});
+    document.body.append(modal);
+   }
+   const modal=document.getElementById(tcModalId),title=modal.querySelector('#tdmTcInvitationsModalTitle'),content=modal.querySelector('#tdmTcInvitationsModalContent');
+   const sent=kind==='sent';
+   title.textContent=sent?'Uitnodigingen gestuurd':'Uitnodigingen ontvangen';
+   content.replaceChildren();
+   const sourceCards=Array.from(document.querySelectorAll('#tcAdviceList article[data-request-status]'));
+   const rows=sourceCards.filter(card=>sent?card.dataset.requestStatus==='pending':['approved','rejected'].includes(card.dataset.requestStatus));
+   if(!rows.length){
+    const empty=document.createElement('p');empty.textContent=sent?'Er staan momenteel geen uitnodigingen open bij de TC.':'Er zijn nog geen TC-reacties ontvangen.';empty.style.cssText='margin:0;padding:16px;border:1px dashed #cbd5e1;border-radius:12px;color:#64748b;text-align:center';content.append(empty);
+   }else{
+    rows.forEach(card=>{
+     const copy=card.cloneNode(true);
+     copy.style.cssText='padding:12px;border:1px solid #d5e0ee;border-left:5px solid '+(sent?'#174779':card.dataset.requestStatus==='approved'?'#187346':'#c9233a')+';border-radius:12px;background:#f8fafc';
+     content.append(copy);
+    });
+   }
+   modal.style.display='flex';
+  };
+  page.addEventListener('click',event=>{
+   const tile=event.target.closest('[data-tdm-overview="tdmTotalTcRequests"],[data-tdm-overview="tdmTotalTcReceived"]');
+   if(!tile)return;
+   event.preventDefault();
+   openTcInvitationModal(tile.dataset.tdmOverview==='tdmTotalTcRequests'?'sent':'received');
+  });
+  ['tdmTotalTcRequests','tdmTotalTcReceived'].forEach(id=>{
+   const card=totalGrid?.querySelector('#'+id)?.closest('article');
+   if(card){card.style.cursor='pointer';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-haspopup','dialog');}
+  });
+  page.addEventListener('keydown',event=>{
+   const tile=event.target.closest?.('[data-tdm-overview="tdmTotalTcRequests"],[data-tdm-overview="tdmTotalTcReceived"]');
+   if(tile&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openTcInvitationModal(tile.dataset.tdmOverview==='tdmTotalTcRequests'?'sent':'received');}
+  });
   sync();
   const observer=new MutationObserver(sync);
   ['tdmSelectedPlayersCount','tdmCountInternal','tdmCountBvo','tdmCountChallenge','tdmCountOwnTeam','tdmCountNpp','tdmCountYoungPotential','tdmCountClosed','tdmTotalEvalPending','tdmTotalEvalReceived','tcAdviceList'].forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true});});
