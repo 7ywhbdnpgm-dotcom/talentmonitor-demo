@@ -5955,7 +5955,7 @@ function showDetail(row){
      const planSeasonFor=p=>plans.find(plan=>plan.id===p.plan_id)?.season||'';
      // Gebruik exact dezelfde zichtbare scores als in het spelersoverzicht bovenaan.
      // Zo gaan de cijfers achter de komma niet verloren in samenvatting, WhatsApp of PDF.
-     const readDisplayedScore=(id,fallback)=>{const raw=String(document.getElementById(id)?.textContent||'').trim();const match=raw.match(/-?\\d+(?:[.,]\\d+)?/);if(match){const parsed=Number(match[0].replace(',','.'));if(Number.isFinite(parsed))return parsed;}return fallback;};
+     const readDisplayedScore=(id,fallback)=>{const raw=String(document.getElementById(id)?.textContent||'').trim();const match=raw.match(/-?\d+(?:[.,]\d+)?/);if(match){const parsed=Number(match[0].replace(',','.'));if(Number.isFinite(parsed))return parsed;}return fallback;};
      const formatReportScore=(value,decimals=1)=>{const parsed=Number(String(value??'').replace(',','.'));return Number.isFinite(parsed)?parsed.toFixed(decimals).replace('.',','):'—';};
      const scoreFields=[
       ['Tactisch',readDisplayedScore('metricTactisch',scores.tactisch)],
