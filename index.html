@@ -17892,9 +17892,12 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
     // De vier statusindicatoren blijven bovenaan zichtbaar; de oude totaaltegel verdwijnt uit de weergave.
     while(otherIndicators.firstElementChild)quickKpis.appendChild(otherIndicators.firstElementChild);
    }
-   total.style.setProperty('display','none','important');
-   totalDetails.style.setProperty('display','none','important');
   }
+  // Verberg de oude totaalweergave altijd, ook wanneer de TC-indicatoren al eerder zijn aangemaakt.
+  total.hidden=true;
+  totalDetails.hidden=true;
+  total.style.setProperty('display','none','important');
+  totalDetails.style.setProperty('display','none','important');
 
   // 'Afgerond' wordt uitsluitend getoond als teller in de tegel Afgeronde projecten.
   const completedOverviewCard=totalGrid?.querySelector('#tdmTotalClosed')?.closest('article');
@@ -19876,3 +19879,5 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
  if(document.body.dataset.authenticated==='true')refreshTcScope();
 })();
 </script>
+
+<style id="parkyscout-hide-legacy-stage-total-final">#talentDevelopmentMonitorPage #tdmTotalAccordion,#talentDevelopmentMonitorPage .tdm-total{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;max-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important}</style>
