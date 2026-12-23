@@ -17814,6 +17814,11 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 }
 </style>
 
+
+<style id="hide-performance-home-tile-from-scouts">
+/* Spelersmonitor Performance is uitsluitend bedoeld voor Hoofdscout, TC Selectie en selectietrainers. Scouts zien deze tegel niet op het startscherm. */
+body[data-auth-role="scout"] #homePerformanceArea{display:none!important}
+</style>
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
