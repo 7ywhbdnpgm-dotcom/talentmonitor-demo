@@ -18001,6 +18001,11 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    }
    modal.style.display='flex';
   };
+  statusGrid.addEventListener('click',event=>{
+   const tile=event.target.closest('article[data-status="sent"],article[data-status="received"]');
+   if(!tile)return;
+   openTcInvitationModal(tile.dataset.status==='sent'?'sent':'received');
+  });
   page.addEventListener('click',event=>{
    const tile=event.target.closest('[data-tdm-overview="tdmTotalTcRequests"],[data-tdm-overview="tdmTotalTcReceived"]');
    if(!tile)return;
