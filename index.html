@@ -9713,12 +9713,17 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
   const submitButton=form.querySelector('button[type="submit"]');
   if(submitButton){submitButton.disabled=true;submitButton.textContent='Centraal opslaan…';}
   try{
+   const seasonValue=(()=>{const d=new Date(item.visitDate+'T12:00:00'),y=d.getFullYear(),m=d.getMonth()+1,start=m>=7?y:y-1;return start+'-'+(start+1);})();
+   const teamLookup=await window.parkyscoutSupabase.from('teams').select('id').eq('name',item.team).eq('season',seasonValue).maybeSingle();
+   if(teamLookup.error)throw teamLookup.error;
+   if(!teamLookup.data?.id)throw new Error('Het team kon niet eenduidig aan het seizoen worden gekoppeld. De beoordeling is niet opgeslagen.');
    const {data,error}=await window.parkyscoutSupabase.from('team_assessments').insert({
+    team_id:teamLookup.data.id,
     team_name:item.team,
     scout_id:document.body.dataset.authUserId,
     scout_name:item.scout,
     visit_date:item.visitDate,
-    season:(()=>{const d=new Date(item.visitDate+'T12:00:00'),y=d.getFullYear(),m=d.getMonth()+1,start=m>=7?y:y-1;return start+'-'+(start+1);})(),
+    season:seasonValue,
     assessment_type:item.assessment,
     football_quality:item.footballQuality,
     team_balance:item.teamBalance,
