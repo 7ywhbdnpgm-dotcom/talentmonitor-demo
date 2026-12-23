@@ -17933,6 +17933,14 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   if(editor&&archive)editor.insertAdjacentElement('afterend',archive);
   if(archive&&completedArchive)archive.insertAdjacentElement('afterend',completedArchive);
   if(completedArchive&&candidateDetails)completedArchive.insertAdjacentElement('afterend',candidateDetails);
+  // Zorg dat de kandidatenlijst zichtbaar blijft en op de afgesproken plek staat.
+  if(candidateDetails){
+   candidateDetails.hidden=false;
+   candidateDetails.style.setProperty('display','block','important');
+   candidateDetails.style.setProperty('visibility','visible','important');
+   candidateDetails.style.setProperty('opacity','1','important');
+   if(completedArchive&&candidateDetails.previousElementSibling!==completedArchive)completedArchive.insertAdjacentElement('afterend',candidateDetails);
+  }
   if(candidateDetails&&permissionNote)candidateDetails.insertAdjacentElement('afterend',permissionNote);
   if(permissionNote&&admin)permissionNote.insertAdjacentElement('afterend',admin);
   else if(candidateDetails&&admin)candidateDetails.insertAdjacentElement('afterend',admin);
@@ -19907,4 +19915,10 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 #talentDevelopmentMonitorPage #tdmStatusIndicatorsGrid>article{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;flex-direction:column!important;min-width:0!important;min-height:76px!important;padding:9px 7px!important;box-sizing:border-box!important;border:2px solid #c9233a!important;border-top-color:#194f85!important;border-bottom-color:#194f85!important;border-radius:13px!important;background:#d6d9df!important;color:#173b68!important;text-align:center!important}
 #talentDevelopmentMonitorPage #tdmStatusIndicatorsGrid>article>b{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;border-radius:50%!important;background:#fff!important;color:#173b68!important;font-size:19px!important;font-weight:900!important}
 #talentDevelopmentMonitorPage #tdmStatusIndicatorsGrid>article>span{display:block!important;color:#173b68!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important}
+</style>
+
+<style id="tdm-candidates-accordion-visible-fix">
+#talentDevelopmentMonitorPage>#tdmCandidatesAccordion{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:12px 0!important}
+#talentDevelopmentMonitorPage>#tdmCandidatesAccordion>summary{display:flex!important}
+#talentDevelopmentMonitorPage>#tdmCandidatesAccordion:not([hidden]){content-visibility:visible!important}
 </style>
