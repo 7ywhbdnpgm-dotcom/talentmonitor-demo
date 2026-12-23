@@ -15923,7 +15923,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
 
 
 <style id="parkyscout-tc-approval-restricted-view">
-body[data-auth-role="tc_breedte"] .home-tile:not(.home-stagemonitor-tile):not(.tc-assessment-tile),
+body[data-auth-role="tc_breedte"] .home-tile:not(.home-stagemonitor-tile):not([data-home-page="newoverview"]),
 body[data-auth-role="tc_selection"] .home-tile:not(.home-stagemonitor-tile){display:none!important}
 body[data-auth-role="tc_breedte"] #mainNav,
 body[data-auth-role="tc_selection"] #mainNav,
@@ -19835,7 +19835,7 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 body[data-auth-role="tc_breedte"] #homePerformanceArea,
 body[data-auth-role="tc_breedte"] #homeAdminSettingsTile,
 body[data-auth-role="tc_breedte"] #tdmFunctionalAdmin{display:none!important}
-body[data-auth-role="tc_breedte"] .home-tile.tc-assessment-tile{display:flex!important}
+body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{display:flex!important}
 </style>
 <script id="parkyscout-tc-breedte-assigned-team-scope-v1">
 (function(){
@@ -19855,5 +19855,19 @@ body[data-auth-role="tc_breedte"] .home-tile.tc-assessment-tile{display:flex!imp
   window.parkyscoutTcAllowedTeamNames=new Set((teams.data||[]).map(team=>String(team.name||'')));
   return true;
  };
+ // Gebruik het bestaande Scoutingsmonitor-overzicht en laad eerst de teamafbakening
+ // van de ingelogde TC. Geen extra tegel of aparte beoordelingslijst aanmaken.
+ const refreshTcScope=async()=>{
+  if(document.body.dataset.authRole!=='tc_breedte')return;
+  const ok=await window.loadParkyscoutTcAssignedTeams();
+  if(!ok){
+   console.warn('TC-teamtoewijzing kon niet worden geladen; het beoordelingsoverzicht blijft afgeschermd.');
+   return;
+  }
+  if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();
+ };
+ window.addEventListener('parkyscout:authenticated',()=>refreshTcScope());
+ window.addEventListener('pageshow',()=>{if(document.body.dataset.authenticated==='true')refreshTcScope();});
+ if(document.body.dataset.authenticated==='true')refreshTcScope();
 })();
 </script>
