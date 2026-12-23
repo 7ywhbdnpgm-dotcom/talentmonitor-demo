@@ -6334,15 +6334,20 @@ function showDetail(row){
        const averageCell=targetRow.querySelector('td:nth-child(4)');if(averageCell)averageCell.innerHTML=window.scoreMeterMarkup(combinedAverage,true);
        const headCell=targetRow.querySelector('.head-scout-score-cell');if(headCell)headCell.innerHTML=window.scoreMeterMarkup(average,true);
        close();
-       // Herbouw eerst de oorspronkelijke dossierweergave en synchroniseer daarna
-       // de gekopieerde tegel in Totaaloverzicht nieuw, nadat de browser de nieuwe
-       // broninhoud heeft verwerkt. Zo blijft de actieve spelerskaart direct actueel.
-       window.__ntActiveAssessmentRow=targetRow;
-       showDetail(targetRow);
-       if(document.body.dataset.activePage==='newoverview'){
-        requestAnimationFrame(()=>requestAnimationFrame(()=>{
-         window.parkyscoutSyncCopiedDossierTiles?.();
-        }));
+       // In Totaaloverzicht nieuw moet de centrale lijst opnieuw uit Supabase worden
+       // opgebouwd. Alleen de oude DOM-rij bijwerken laat de gekopieerde dossierkaart
+       // soms met de vorige hoofdscoutscore (of een lege score) staan.
+       const savedPlayerId=String(targetRow.dataset.playerId||'');
+       if(document.body.dataset.activePage==='newoverview'&&savedPlayerId&&typeof window.refreshCentralPlayerAssessments==='function'){
+        const refreshed=await window.refreshCentralPlayerAssessments();
+        if(!refreshed)throw new Error('De scores zijn opgeslagen, maar het vernieuwde dossier kon niet uit de database worden geladen. Open het dossier opnieuw.');
+        window.renderParkyscoutNewOverview?.();
+        const reopened=await window.openParkyscoutNewDossierForPlayer?.(savedPlayerId,true);
+        if(!reopened)throw new Error('De scores zijn opgeslagen, maar het spelersdossier kon niet automatisch opnieuw worden geopend. Open de speler opnieuw vanuit het overzicht.');
+       }else{
+        window.__ntActiveAssessmentRow=targetRow;
+        showDetail(targetRow);
+        window.parkyscoutSyncCopiedDossierTiles?.();
        }
        const authMessage=document.getElementById('parkyscoutAuthMessage');if(authMessage)authMessage.textContent='De vijf indicatoren en het gemiddelde zijn centraal bijgewerkt.';
       }catch(error){console.error('Indicatoren aanpassen mislukt:',error);status.textContent=persisted?'✓ Scores zijn opgeslagen. Het dossier kon niet volledig worden bijgewerkt; vernieuw het overzicht.':'Niet opgeslagen: '+(error.message||'controleer de toegang en probeer opnieuw.');save.disabled=false;save.textContent='Scores opslaan';}
