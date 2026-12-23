@@ -17764,14 +17764,24 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   const archive=document.getElementById('tdmStageArchive');
   const total=page.querySelector('.tdm-total');
   const admin=document.getElementById('tdmFunctionalAdmin');
-  if(!hero||!candidates||!editor||!archive||!total)return;
+  if(!hero||!candidates)return;
 
-  const candidateDetails=document.createElement('details');
-  candidateDetails.id='tdmCandidatesAccordion';
-  candidateDetails.innerHTML='<summary><span class="tdm-acc-title">Spelers in aanmerking voor stage</span><span class="tdm-acc-count" id="tdmCandidatesCount">0 spelers</span><span class="tdm-acc-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-candidates-content"></div>';
-  hero.insertAdjacentElement('afterend',archive);
-  archive.insertAdjacentElement('afterend',candidateDetails);
-  candidateDetails.querySelector('.tdm-candidates-content').appendChild(candidates);
+  // De kandidatenlijst staat altijd in de inklapbare tegel; dit mag niet afhangen
+  // van de aanwezigheid van de overige (optionele) stage-overzichtsonderdelen.
+  let candidateDetails=document.getElementById('tdmCandidatesAccordion');
+  if(!candidateDetails){
+   candidateDetails=document.createElement('details');
+   candidateDetails.id='tdmCandidatesAccordion';
+   candidateDetails.innerHTML='<summary><span class="tdm-acc-title">Spelers in aanmerking voor stage</span><span class="tdm-acc-count" id="tdmCandidatesCount">0 spelers</span><span class="tdm-acc-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-candidates-content"></div>';
+  }
+  const candidateContent=candidateDetails.querySelector('.tdm-candidates-content');
+  if(candidateContent&&candidates.parentElement!==candidateContent)candidateContent.appendChild(candidates);
+  if(archive&&candidateDetails.parentElement!==page){
+   archive.insertAdjacentElement('afterend',candidateDetails);
+  }else if(archive&&candidateDetails.previousElementSibling!==archive){
+   archive.insertAdjacentElement('afterend',candidateDetails);
+  }
+  if(!editor||!archive||!total)return;
 
   const quickKpis=document.createElement('section');
   quickKpis.id='tdmQuickKpis';
