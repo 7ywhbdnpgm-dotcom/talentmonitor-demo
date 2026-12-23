@@ -1438,6 +1438,10 @@ body[data-active-page="development"] .development-dossier .quality-label{gap:0!i
 #assessmentOverview .ao-header{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:19px 20px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #c9233a;color:#fff}
 #assessmentOverview .ao-header h3{margin:0;color:#fff;font-size:clamp(20px,3vw,27px);font-weight:900;letter-spacing:-.02em}
 #assessmentOverview .ao-header p{margin:3px 0 0;color:#dce8f8;font-size:13px}
+#assessmentOverview .ao-header-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0;text-align:right}
+#assessmentOverview .ao-header-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;color:#dce8f8;font-size:10px;font-weight:650;line-height:1.35}
+#assessmentOverview .ao-header-meta span{display:block;max-width:100%;overflow-wrap:anywhere}
+#assessmentOverview .ao-header-right p{margin:0;color:#dce8f8;font-size:13px;line-height:1.35}
 #assessmentOverview .ao-meta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:14px 14px 16px;padding:12px 4px;background:#eef3fa;border:1px solid #dce5f0;border-radius:14px}
 #assessmentOverview .ao-meta-item{min-width:0;padding:4px 11px;border-right:1px solid #cbd8e8}
 #assessmentOverview .ao-meta-item:last-child{border:0}
@@ -1637,7 +1641,7 @@ body[data-active-page="talentdevelopmentoverview"] #ntDossierFollowups{
 .tdm-edit-modal-content #tdmEditor{margin:0!important;box-shadow:none!important}
 .tdm-edit-modal-content #tdmEditor .tdm-panel-head{border-radius:13px 13px 0 0}
 .tdm-edit-modal-content #tdmEditorBody{display:block!important}
-@media(max-width:600px){.tdm-edit-modal{padding:7px;align-items:center}.tdm-edit-modal-card{max-height:94dvh;border-radius:16px}.tdm-edit-modal-head{padding:12px 14px}.tdm-edit-modal-content{padding:8px}.tdm-edit-modal-content #tdmEditor .tdm-form-grid{grid-template-columns:1fr!important}.tdm-edit-modal-content #tdmEditor .tdm-form-grid>.tdm-full{grid-column:1!important}.tdm-edit-modal-content #tdmEditor .tdm-actions{position:sticky;bottom:0;background:#fff;padding:9px 0;z-index:2}}
+@media(max-width:600px){#assessmentOverview .ao-header{align-items:flex-start;flex-direction:column;gap:8px}#assessmentOverview .ao-header-right{align-items:flex-start;width:100%;gap:5px;text-align:left}#assessmentOverview .ao-header-meta{align-items:flex-start}#assessmentOverview .ao-header-right p{text-align:left}.tdm-edit-modal{padding:7px;align-items:center}.tdm-edit-modal-card{max-height:94dvh;border-radius:16px}.tdm-edit-modal-head{padding:12px 14px}.tdm-edit-modal-content{padding:8px}.tdm-edit-modal-content #tdmEditor .tdm-form-grid{grid-template-columns:1fr!important}.tdm-edit-modal-content #tdmEditor .tdm-form-grid>.tdm-full{grid-column:1!important}.tdm-edit-modal-content #tdmEditor .tdm-actions{position:sticky;bottom:0;background:#fff;padding:9px 0;z-index:2}}
 .tdm-modal-content{overflow:auto;padding:14px;overscroll-behavior:contain}.tdm-modal-group{margin-bottom:14px}.tdm-modal-group h4{margin:0 0 8px;padding:0 2px;color:#102f5c;font-size:13px;display:flex;justify-content:space-between}.tdm-modal-group h4 span{color:#718096;font-weight:600}
 .tdm-modal-item{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 12px 12px 15px;margin:7px 0;background:#fff;border:1px solid #dce5f0;border-left:5px solid #c9233a;border-radius:12px}
 .tdm-modal-item[data-id]{cursor:pointer}.tdm-modal-item[data-id]:active{background:#edf4fd}
@@ -5849,7 +5853,7 @@ function showDetail(row){
     const score=assessmentNumber(value);
     return '<div class="ao-comparison"><b>'+label+'</b><strong>'+(score===null?'—':fmt(score))+' / 4,0</strong><em>'+(score===null?'—':percent(score)+'%')+'</em><div class="ao-mini-track"><i style="width:'+(score===null?0:percent(score))+'%"></i></div></div>';
    };
-   overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div>'+aggregateSummary+
+   overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><div class="ao-header-right"><div class="ao-header-meta"><span>Datum: '+safe(dateValue)+'</span><span>Scout: '+safe(d.scout||row.dataset.scout||row.dataset.scoutName||'Niet geregistreerd')+'</span></div><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div></div>'+aggregateSummary+
 
     '<div class="ao-scores">'+metricCards+'</div>'+
     '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons">'+
