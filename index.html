@@ -7798,7 +7798,9 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
    p_season:season,
    p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final,
     scout_original:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:Number(avg.toFixed(2))},
-    follow:String(f.get('follow')||''),bio:bioValue,biological_development:bioValue,assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling')},
+    follow:String(f.get('follow')||''),bio:bioValue,biological_development:bioValue,
+    development_goals:selectedDevelopmentGoals,stage_higher_team_recommendation:stageHigherTeam,
+    assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling')},
    p_weapons:selectedWeapons,
    p_scout_advice:selectedAdvice,
    p_head_scout_advice:[],
@@ -7808,22 +7810,6 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
   if(error)throw error;
   assessmentId=typeof data==='string'?data:(data?.id||data?.assessment_id||'');
   if(!assessmentId)throw new Error('De database heeft geen beoordelings-ID teruggegeven.');
-  // Bewaar aanvullende intakegegevens in het scores-JSON van dezelfde beoordeling.
-  if(bioValue||selectedDevelopmentGoals.length||stageHigherTeam){
-   const currentScores=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',assessmentId).single();
-   if(currentScores.error)throw currentScores.error;
-   const mergedScores={...(currentScores.data?.scores||{}),...(bioValue?{bio:bioValue,biological_development:bioValue}:{}),development_goals:selectedDevelopmentGoals,stage_higher_team_recommendation:stageHigherTeam};
-   const extraSave=await window.parkyscoutSupabase.from('assessments').update({scores:mergedScores}).eq('id',assessmentId).select('scores').single();
-   if(extraSave.error)throw extraSave.error;
-   const savedGoals=extraSave.data?.scores?.development_goals||[];
-   if(JSON.stringify(savedGoals)!==JSON.stringify(selectedDevelopmentGoals))throw new Error('De ontwikkeldoelen zijn niet bevestigd in de database. De inzending is niet volledig opgeslagen.');
-   const savedStageAdvice=String(extraSave.data?.scores?.stage_higher_team_recommendation||'');
-   if(savedStageAdvice!==stageHigherTeam)throw new Error('Het stageadvies is niet bevestigd in de database. De inzending is niet volledig opgeslagen.');
-   if(bioValue){
-    const savedBio=String(extraSave.data?.scores?.bio||extraSave.data?.scores?.biological_development||'').trim();
-    if(savedBio!==bioValue)throw new Error('Biologische ontwikkeling is niet bevestigd in de database. De inzending is niet volledig opgeslagen.');
-   }
-  }
   // Haal de echte spelerkoppeling op uit de opgeslagen centrale beoordeling.
   const linked=await window.parkyscoutSupabase.from('assessments').select('player_id,season').eq('id',assessmentId).single();
   if(linked.error)throw linked.error;
