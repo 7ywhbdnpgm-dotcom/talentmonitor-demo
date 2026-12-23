@@ -2905,6 +2905,98 @@ body[data-active-page="talentdevelopmentoverview"] #playerCard{
  touch-action:auto!important;
 }
 </style>
+
+<style id="parkhout-home-visual-refresh">
+/* Parkhout startscherm – HTML/CSS verfijning; bestaande navigatie en functies blijven intact */
+:root{--navy:#082653;--blue:#164779;--red:#c5223b;--gold:#f2c94c;--bg:#f3f6fb;--ink:#10294d;--muted:#667991;--line:#d8e2ef}
+header{background:linear-gradient(115deg,#061a36 0%,#0b3470 58%,#164779 100%);border-bottom:5px solid var(--red);padding-top:15px;padding-bottom:15px}
+.brand{align-items:center;gap:16px}
+.brand-identity{display:flex;align-items:center;gap:14px;min-width:0}
+.brand-logo{width:62px;height:62px;object-fit:contain;border-radius:14px;background:#071e55;box-shadow:0 4px 14px #0003}
+.brand h1{font-size:clamp(21px,3vw,28px);font-weight:850;letter-spacing:.1px}
+.brand p{font-size:14px;color:#dce8f8}
+.header-tools .season{border:1px solid #9db5d4;border-radius:999px;background:#ffffff12;padding:9px 14px;color:#fff;font-weight:700}
+#parkyscoutAuthUser{border:1px solid #dce5f0;border-radius:12px}
+#homeAdminSettingsTile{border-radius:12px!important;background:var(--red)!important;box-shadow:0 4px 12px #061a3630}
+.home-screen{margin:18px 0 24px;padding:18px;border:1px solid #dce5f0;border-radius:22px;background:linear-gradient(180deg,#fff 0%,#f8faff 100%);box-shadow:0 10px 30px #092b5510}
+.home-welcome{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 18px;padding:24px 25px;border:0;border-bottom:5px solid var(--red);border-radius:18px;background:linear-gradient(115deg,#061a36 0%,#0b2f60 62%,#164779 100%);box-shadow:0 9px 22px #08265325;color:#fff}
+.home-welcome:after{content:"";position:absolute;right:-44px;bottom:-105px;width:250px;height:250px;border:2px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff06;pointer-events:none}
+.home-welcome>div:first-child,.home-welcome-actions{position:relative;z-index:1}
+.home-welcome>div:first-child{max-width:690px}
+.home-welcome>div>small{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800;color:#b9d1ed}
+.home-welcome h2{margin:7px 0 5px;color:#fff;font-size:clamp(22px,3.8vw,31px);line-height:1.16;font-weight:850}
+.home-welcome p{margin:0;color:#dce8f8;font-size:14px;letter-spacing:.15px}
+.home-welcome-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.home-season{padding:10px 14px;border:1px solid #8da9cc;border-radius:999px;background:#ffffff10;color:#fff;font-size:12px;font-weight:800}
+.home-refresh-button{border:1px solid #9db8d8;border-radius:11px;background:#214a79;color:#fff;padding:10px 14px;font-size:13px;box-shadow:0 3px 8px #0002}
+.home-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.home-tile{position:relative;display:grid;grid-template-columns:58px minmax(0,1fr) 36px;grid-template-rows:auto auto;align-items:center;column-gap:13px;row-gap:4px;min-height:132px;padding:19px 17px 19px 19px;border:1px solid #d7e2ef;border-left:5px solid var(--blue);border-radius:17px;background:#fff;color:var(--navy);box-shadow:0 5px 16px #0b2d5910;text-align:left;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.home-tile:nth-child(2n){border-left-color:var(--red)}
+.home-tile:hover{transform:translateY(-2px);box-shadow:0 10px 22px #0b2d5918}
+.home-tile>span:first-child{grid-column:1;grid-row:1/3;display:grid;place-items:center;width:56px;height:56px;border-radius:15px;background:#edf3fa;color:var(--blue);font-size:27px}
+.home-tile>span:first-child svg{width:36px;height:36px}
+.home-tile strong{grid-column:2;grid-row:1;align-self:end;color:#0b2d59;font-size:17px;line-height:1.25;font-weight:850}
+.home-tile small{grid-column:2;grid-row:2;align-self:start;margin:1px 0 0;color:#687b94;font-size:12px;line-height:1.4}
+.home-tile:after{content:"›";grid-column:3;grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#082653;color:#fff;font-size:28px;line-height:1;font-weight:500}
+.home-tile-red{background:#fff;border-color:#d7e2ef;border-left:5px solid var(--red)}
+.home-tile-red strong{color:#0b2d59}
+.home-tile-grid .home-tile:nth-child(2){border-top:1px solid #d7e2ef!important}
+.home-stagemonitor-tile{grid-column:1/-1;grid-template-columns:66px minmax(0,1fr) 38px;grid-template-rows:auto auto;min-height:120px;margin-top:1px;padding:19px 20px;border:1px solid #d7e2ef;border-top:5px solid var(--red);border-left:5px solid var(--blue);background:#fff}
+.home-stagemonitor-tile .home-stagemonitor-icon{grid-column:1;grid-row:1/3;width:60px;height:60px;border-radius:50%;background:#edf3fa;display:grid;place-items:center}
+.home-stagemonitor-tile .home-stagemonitor-icon svg{width:48px;height:48px}
+.home-stagemonitor-copy{grid-column:2;grid-row:1;display:block}
+.home-stagemonitor-copy strong{font-size:19px}
+.home-stagemonitor-copy small{font-size:12px}
+.home-stagemonitor-actions{grid-column:2;grid-row:2;display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.home-stagemonitor-actions span{padding:6px 10px;border-radius:999px;background:#edf3fa;color:#173c68;font-size:11px;font-weight:750}
+.home-stagemonitor-arrow{grid-column:3;grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#082653;color:#fff;font-size:28px}
+.home-stagemonitor-tile:after{display:none}
+.home-performance-area{position:relative;overflow:hidden;margin:17px 0 4px;padding:17px 19px;border:1px solid #d7e2ef;border-left:5px solid var(--red);border-top:1px solid #d7e2ef;border-radius:17px;background:linear-gradient(110deg,#edf3fa,#fff);box-shadow:0 5px 16px #0b2d5910}
+.home-performance-heading small{color:var(--red);font-size:10px;letter-spacing:1.2px}
+.home-performance-heading h3{margin:4px 0;color:#0b2d59;font-size:18px}
+.home-performance-heading p{margin:0 0 10px;color:#657991;font-size:12px}
+.home-performance-tile{min-height:58px;display:flex;flex-direction:row;align-items:center;gap:10px;padding:12px 15px;border:0;border-radius:11px;background:var(--navy);color:#fff}
+.home-performance-tile:after{content:"›";margin-left:auto;font-size:25px}
+.home-performance-tile>span:first-child{font-size:21px}
+.home-performance-tile strong{color:#fff;font-size:14px}
+.home-performance-tile small{display:none}
+.home-admin-note{border-color:#d7e2ef;background:#f7f9fc}
+@media(max-width:650px){
+ header{padding:12px 14px;border-bottom-width:4px}
+ .brand{align-items:flex-start;gap:10px}
+ .brand-logo{width:54px;height:54px;border-radius:12px}
+ .brand-identity{gap:10px}
+ .brand h1{font-size:21px;line-height:1.15}
+ .brand p{font-size:12px;margin-top:3px}
+ .header-tools{width:100%;justify-content:space-between}
+ #parkyscoutAuthUser{max-width:68%;white-space:normal!important}
+ .home-screen{margin:12px 0 20px;padding:12px;border-radius:18px}
+ .home-welcome{flex-direction:column;align-items:flex-start;gap:13px;padding:18px 17px;margin-bottom:14px;border-radius:15px}
+ .home-welcome h2{font-size:23px;max-width:360px}
+ .home-welcome p{font-size:13px}
+ .home-welcome-actions{width:100%;justify-content:space-between}
+ .home-tile-grid{gap:10px}
+ .home-tile{grid-template-columns:44px minmax(0,1fr) 28px;column-gap:8px;min-height:122px;padding:13px 10px 13px 12px;border-radius:14px}
+ .home-tile>span:first-child{width:42px;height:42px;border-radius:12px}
+ .home-tile>span:first-child svg{width:30px;height:30px}
+ .home-tile strong{font-size:14px;line-height:1.22;overflow-wrap:anywhere}
+ .home-tile small{font-size:11px;line-height:1.35}
+ .home-tile:after{width:27px;height:27px;font-size:23px}
+ .home-stagemonitor-tile{grid-template-columns:48px minmax(0,1fr) 28px;min-height:112px;padding:13px 11px;margin-top:2px}
+ .home-stagemonitor-tile .home-stagemonitor-icon{width:44px;height:44px}
+ .home-stagemonitor-tile .home-stagemonitor-icon svg{width:36px;height:36px}
+ .home-stagemonitor-copy strong{font-size:16px}
+ .home-stagemonitor-copy small{font-size:11px}
+ .home-stagemonitor-actions{gap:5px;margin-top:6px}
+ .home-stagemonitor-actions span{padding:5px 7px;font-size:9px}
+ .home-stagemonitor-arrow{width:27px;height:27px;font-size:23px}
+ .home-performance-area{margin-top:13px;padding:14px;border-radius:14px}
+ .home-performance-heading h3{font-size:16px}
+ .home-performance-tile{min-height:50px;padding:10px 12px}
+ .home-performance-tile strong{font-size:12px}
+}
+</style>
+
 </head>
 <body>
 
