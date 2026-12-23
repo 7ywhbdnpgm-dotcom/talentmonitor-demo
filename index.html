@@ -3781,9 +3781,13 @@ function renderCompactPlayerInfo(p){
  #newOverviewDossier #ntDossierAssessmentOverview .ao-header{padding:16px 18px}
  @media(max-width:680px){
   #newOverviewDossier #ntDossierTrajectoryMount .pc-trajectory-head{flex-direction:row;align-items:center}
-  #newOverviewDossier #ntDossierAssessmentOverview .ao-header{padding:13px 15px}
-  #newOverviewDossier #ntDossierAssessmentOverview .ao-header h3{font-size:19px}
-  #newOverviewDossier #ntDossierAssessmentOverview .ao-header p{font-size:12px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-header{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:10px;min-height:132px;padding:14px 15px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-header h3{font-size:clamp(16px,4vw,19px);line-height:1.15}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-header p{font-size:11px;line-height:1.35;margin-top:7px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-header-meta{gap:12px;padding-left:10px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-header-meta-item{gap:6px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-header-meta-item svg{width:19px;height:19px;flex-basis:19px}
+  #newOverviewDossier #ntDossierAssessmentOverview .ao-header-meta-item strong{font-size:11px;line-height:1.3}
   #newOverviewDossier #ntDossierAssessmentOverview .ao-scores{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 9px 10px}
   #newOverviewDossier #ntDossierAssessmentOverview .ao-score{padding:9px 8px;border-left-width:4px}
   #newOverviewDossier #ntDossierAssessmentOverview .ao-score-name{font-size:11px}
@@ -3829,9 +3833,14 @@ function renderCompactPlayerInfo(p){
 <style id="new-dossier-assessment-overview-style">
 /* Nieuwe professionele totaalbeoordeling: alleen presentatie, bestaande databronnen blijven leidend. */
 #ntDossierAssessmentOverview{margin:0 0 14px;padding:0 0 14px;border:1px solid #d6e0ed;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 10px 28px rgba(8,38,83,.09);color:#10294d}
-#ntDossierAssessmentOverview .ao-header{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:19px 20px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #c9233a;color:#fff}
+#ntDossierAssessmentOverview .ao-header{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:18px;width:100%;min-height:150px;box-sizing:border-box;padding:22px 24px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #c9233a;color:#fff}
+#ntDossierAssessmentOverview .ao-header-copy{min-width:0}
 #ntDossierAssessmentOverview .ao-header h3{margin:0;color:#fff;font-size:clamp(20px,3vw,27px);font-weight:900;letter-spacing:-.02em}
-#ntDossierAssessmentOverview .ao-header p{margin:3px 0 0;color:#dce8f8;font-size:13px}
+#ntDossierAssessmentOverview .ao-header p{margin:9px 0 0;color:#dce8f8;font-size:13px;line-height:1.45}
+#ntDossierAssessmentOverview .ao-header-meta{display:grid;gap:15px;min-width:0;padding:5px 0 5px 20px;border-left:2px solid rgba(255,255,255,.8)}
+#ntDossierAssessmentOverview .ao-header-meta-item{display:flex;align-items:center;gap:10px;min-width:0;color:#fff}
+#ntDossierAssessmentOverview .ao-header-meta-item svg{width:24px;height:24px;flex:0 0 24px;color:#fff}
+#ntDossierAssessmentOverview .ao-header-meta-item strong{min-width:0;color:#fff;font-size:clamp(12px,1.55vw,16px);font-weight:850;line-height:1.35;overflow-wrap:anywhere}
 #ntDossierAssessmentOverview .ao-meta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:14px 14px 16px;padding:12px 4px;background:#eef3fa;border:1px solid #dce5f0;border-radius:14px}
 #ntDossierAssessmentOverview .ao-meta-item{min-width:0;padding:4px 11px;border-right:1px solid #cbd8e8}
 #ntDossierAssessmentOverview .ao-meta-item:last-child{border:0}
@@ -5849,7 +5858,7 @@ function showDetail(row){
     const score=assessmentNumber(value);
     return '<div class="ao-comparison"><b>'+label+'</b><strong>'+(score===null?'—':fmt(score))+' / 4,0</strong><em>'+(score===null?'—':percent(score)+'%')+'</em><div class="ao-mini-track"><i style="width:'+(score===null?0:percent(score))+'%"></i></div></div>';
    };
-   overview.innerHTML='<div class="ao-header"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div>'+aggregateSummary+
+   overview.innerHTML='<div class="ao-header"><div class="ao-header-copy"><h3>Totaaloverzicht Beoordeling</h3><p>Spelerbeoordeling · Ontwikkeling · Advies</p></div><div class="ao-header-meta" aria-label="Gegevens beoordeling"><div class="ao-header-meta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>'+safe(latestAssessment.dataset.scout||'Scout')+'</strong></div><div class="ao-header-meta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 3v4M8 3v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><strong>'+safe(latestDate)+'</strong></div></div></div>'+aggregateSummary+
 
     '<div class="ao-scores">'+metricCards+'</div>'+
     '<div class="ao-summary"><div class="ao-total"><small>Gemiddelde totaalscore</small><strong>'+fmtAverage(average)+'</strong><span>van 4,0 · '+percent(average)+'%</span></div><div class="ao-comparisons">'+
