@@ -17919,6 +17919,35 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   if(permissionNote&&admin)permissionNote.insertAdjacentElement('afterend',admin);
   else if(candidateDetails&&admin)candidateDetails.insertAdjacentElement('afterend',admin);
 
+  // Bescherm de vaste Stagemonitor-onderdelen tegen onbedoeld verwijderen/verplaatsen
+  // door latere UI-renderacties. Bewaar de bestaande DOM-elementen en herstel ze
+  // op hun oorspronkelijke plek; inhoud, data en eventhandlers blijven behouden.
+  const protectedStageTiles=[
+   quickKpis,higherTeamBreakdown,editor,archive,completedArchive,
+   candidateDetails,permissionNote,admin
+  ].filter(Boolean);
+  const stageTileAnchors=protectedStageTiles.map(element=>({
+   element,parent:element.parentNode,next:element.nextSibling
+  }));
+  let restoringStageTiles=false;
+  const restoreStageTiles=()=>{
+   if(restoringStageTiles)return;
+   restoringStageTiles=true;
+   try{
+    stageTileAnchors.forEach(({element,parent,next})=>{
+     if(!parent||!page.contains(parent))return;
+     if(element.parentNode!==parent){
+      const anchor=next&&next.parentNode===parent?next:null;
+      parent.insertBefore(element,anchor);
+     }
+    });
+   }finally{restoringStageTiles=false;}
+  };
+  const stageTileGuard=new MutationObserver(()=>{
+   if(!restoringStageTiles)restoreStageTiles();
+  });
+  stageTileGuard.observe(page,{childList:true,subtree:true});
+
   const oldTiles=page.querySelector('.tdm-tiles');
   if(oldTiles)oldTiles.hidden=true;
   const quick=page.querySelector('#tdmQuickStageOptions');
