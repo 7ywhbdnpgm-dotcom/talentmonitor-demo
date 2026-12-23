@@ -17888,7 +17888,12 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
     const card=totalGrid.querySelector('#'+id)?.closest('article');
     if(card)card.style.setProperty('display','none','important');
    });
-   if(otherIndicators.children.length===4)totalGrid.appendChild(otherIndicators);
+   if(otherIndicators.children.length===4){
+    // De vier statusindicatoren blijven bovenaan zichtbaar; de oude totaaltegel verdwijnt uit de weergave.
+    while(otherIndicators.firstElementChild)quickKpis.appendChild(otherIndicators.firstElementChild);
+   }
+   total.style.setProperty('display','none','important');
+   totalDetails.style.setProperty('display','none','important');
   }
 
   // 'Afgerond' wordt uitsluitend getoond als teller in de tegel Afgeronde projecten.
