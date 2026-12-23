@@ -11721,6 +11721,39 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const accordionList=document.getElementById('devAccordionList');
    if(accordionList&&inclusion.parentElement!==accordionList.parentElement)accordionList.insertAdjacentElement('afterend',inclusion);
    inclusion.hidden=false;inclusion.style.setProperty('display','block','important');
+   // Herstel de expliciete JA/NEE-knoppen om een speler vanuit het spelersdossier
+   // aan Ontwikkeling en Talentmonitor toe te voegen of eruit te halen.
+   const choice=inclusion.querySelector('#developmentInclusionChoice');
+   if(choice){
+    choice.style.display='none';
+    let actions=inclusion.querySelector('#developmentInclusionActions');
+    if(!actions){
+     actions=document.createElement('div');actions.id='developmentInclusionActions';
+     actions.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 8px';
+     actions.innerHTML='<button type="button" data-inclusion="true" style="min-height:46px;border:0;border-radius:10px;background:#168044;color:#fff;font-weight:900;padding:10px">✓ Ja – opnemen</button><button type="button" data-inclusion="false" style="min-height:46px;border:0;border-radius:10px;background:#b42335;color:#fff;font-weight:900;padding:10px">× Nee – niet opnemen</button>';
+     choice.insertAdjacentElement('beforebegin',actions);
+    }
+    const sync=()=>{
+     actions.querySelectorAll('button').forEach(button=>{
+      const active=button.dataset.inclusion===choice.value;
+      button.style.outline=active?'3px solid #d5e7f7':'none';
+      button.style.outlineOffset='2px';
+      button.setAttribute('aria-pressed',String(active));
+      button.disabled=choice.disabled;
+      button.style.opacity=choice.disabled?'.58':'1';
+     });
+    };
+    actions.querySelectorAll('button').forEach(button=>{
+     button.onclick=()=>{
+      if(choice.disabled)return;
+      choice.value=button.dataset.inclusion;
+      choice.dispatchEvent(new Event('change',{bubbles:true}));
+      sync();
+     };
+    });
+    choice.addEventListener('change',sync);
+    sync();
+   }
   }
   // Hoofdscoutadvies is niet langer zichtbaar in het spelersdossier.
   const points=document.getElementById('devPointsGrid')?.closest('.dev-section');
