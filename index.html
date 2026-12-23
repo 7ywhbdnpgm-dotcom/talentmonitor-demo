@@ -17830,22 +17830,23 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   };
   applyStageIndicatorAppearance();
   // De totaalteller lopende stages staat alleen bij het Stageoverzicht – alle spelers.
-  if(totalGrid&&!document.getElementById('tdmTotalTcRequests')){
-   const tcCard=document.createElement('article');
-   tcCard.className='tdm-tc-request-kpi';
-   tcCard.innerHTML='<b id="tdmTotalTcRequests">0</b><span>Uitnodiging gestuurd</span>';
-   tcCard.dataset.tdmOverview='tc';
-   const evalCard=totalGrid.querySelector('#tdmTotalEvalPending')?.closest('article');
-   totalGrid.insertBefore(tcCard,evalCard||null);
-   const tcReceivedCard=document.createElement('article');
-   tcReceivedCard.className='tdm-tc-request-kpi tdm-tc-received-kpi';
-   tcReceivedCard.innerHTML='<b id="tdmTotalTcReceived">0</b><span>Uitnodiging ontvangen</span>';
-   tcReceivedCard.dataset.tdmOverview='tc-received';
-   totalGrid.insertBefore(tcReceivedCard,evalCard||null);
-   const divider=document.createElement('div');
-   divider.className='tdm-evaluation-divider';
-   divider.setAttribute('aria-hidden','true');
-   totalGrid.insertBefore(divider,evalCard||null);
+  if(totalGrid){
+   if(!document.getElementById('tdmTotalTcRequests')){
+    const tcCard=document.createElement('article');
+    tcCard.className='tdm-tc-request-kpi';
+    tcCard.innerHTML='<b id="tdmTotalTcRequests">0</b><span>Uitnodiging gestuurd</span>';
+    tcCard.dataset.tdmOverview='tc';
+    const evalCard=totalGrid.querySelector('#tdmTotalEvalPending')?.closest('article');
+    totalGrid.insertBefore(tcCard,evalCard||null);
+   }
+   if(!document.getElementById('tdmTotalTcReceived')){
+    const tcReceivedCard=document.createElement('article');
+    tcReceivedCard.className='tdm-tc-request-kpi tdm-tc-received-kpi';
+    tcReceivedCard.innerHTML='<b id="tdmTotalTcReceived">0</b><span>Uitnodiging ontvangen</span>';
+    tcReceivedCard.dataset.tdmOverview='tc-received';
+    const evalCard=totalGrid.querySelector('#tdmTotalEvalPending')?.closest('article');
+    totalGrid.insertBefore(tcReceivedCard,evalCard||null);
+   }
    const iconSvg={
     tdmTotalInternal:'<circle cx="20" cy="20" r="8"/><circle cx="44" cy="20" r="8"/><path d="M4 54c0-11 7-18 16-18s16 7 16 18M28 54c0-11 7-18 16-18s16 7 16 18"/>',
     tdmTotalBvo:'<path d="m7 25 12-12 11 8-8 12-8-3zM57 25 45 13l-11 8 8 12 8-3zM20 33l12 15c3 3 8-1 5-5l-7-9 13 13c4 4 9-1 5-5L37 29M44 21l-7-7"/>',
