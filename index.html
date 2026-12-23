@@ -17805,6 +17805,11 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 /* Spelersmonitor Performance is uitsluitend bedoeld voor Hoofdscout, TC Selectie en selectietrainers. Scouts zien deze tegel niet op het startscherm. */
 body[data-auth-role="scout"] #homePerformanceArea{display:none!important}
 </style>
+
+<style id="hide-headscout-trajectory-editor-from-scouts">
+/* De rode beheerkaart 'Nieuw traject toevoegen' is uitsluitend voor de hoofdscout. Scouts zien deze kaart niet; stageoverzichten en spelers in aanmerking blijven zichtbaar. */
+body[data-auth-role="scout"] #tdmEditor{display:none!important}
+</style>
 </body></html>
 
 <style id="selection-monitor-tile-parkhout-border">
