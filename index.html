@@ -12344,6 +12344,27 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const scoutNameById=new Map((profileResult.data||[]).map(profile=>[String(profile.id),profile.display_name||'Scout']));
    const assessmentByPlayer=new Map();
    (assessmentResult.data||[]).forEach(item=>{const key=String(item.player_id||'');if(key&&!assessmentByPlayer.has(key))assessmentByPlayer.set(key,item);});
+   // Haal TC-besluiten op zodat de hoofdscout direct op de spelerskaart ziet of
+   // de uitnodiging is geaccepteerd, door wie en wanneer.
+   const tcApprovalByPlayer=new Map();
+   if(isHeadScout()&&playerIds.length){
+    const approvalResult=await sb().from('stage_advice_requests')
+     .select('id,player_id,season,stage_type,status,target_team_id,decided_by,decided_at,decision_note,created_at')
+     .in('player_id',playerIds).eq('season',season()).eq('stage_type','Stage hoger team')
+     .order('created_at',{ascending:false});
+    if(approvalResult.error)throw new Error('TC-besluiten konden niet worden opgehaald: '+approvalResult.error.message);
+    const approvals=approvalResult.data||[];
+    const deciderIds=[...new Set(approvals.filter(item=>item.status==='approved'&&item.decided_by).map(item=>String(item.decided_by)))];
+    const deciderResult=deciderIds.length?await sb().from('profiles').select('id,display_name').in('id',deciderIds):{data:[],error:null};
+    if(deciderResult.error)throw new Error('Namen van TC-beslissers konden niet worden opgehaald: '+deciderResult.error.message);
+    const deciderNames=new Map((deciderResult.data||[]).map(item=>[String(item.id),item.display_name||'TC Breedte']));
+    approvals.forEach(item=>{
+     const key=String(item.player_id||'');
+     if(key&&!tcApprovalByPlayer.has(key)){
+      tcApprovalByPlayer.set(key,{...item,decided_by_name:deciderNames.get(String(item.decided_by||''))||'TC Breedte'});
+     }
+    });
+   }
    const teamValues=[...new Set(players.map(player=>nameByTeam.get(player.current_team_id||player.team_id)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
    const teamFilter=$('tdmFilterTeam');
    if(teamFilter){const previous=teamFilter.value;teamFilter.replaceChildren(new Option('Alle teams','all'),...teamValues.map(value=>new Option(value,value)));if(teamValues.includes(previous))teamFilter.value=previous;}
@@ -12380,6 +12401,14 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
      const name=document.createElement('strong');name.textContent=player.full_name||'Onbekende speler';name.style.cssText='font-size:13px;font-weight:850;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
      const meta=document.createElement('small');meta.textContent=[nameByTeam.get(teamId)||'Team onbekend',player.position||assessment.position||'Positie onbekend',adviceLabel].join(' · ');meta.style.cssText='font-size:10px;color:'+tone.text+';font-weight:650;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
      identity.append(name,meta);
+     const tcApproval=tcApprovalByPlayer.get(String(player.id));
+     if(tcApproval&&tcApproval.status==='approved'){
+      const approvalInfo=document.createElement('small');
+      const approvedAt=tcApproval.decided_at?new Date(tcApproval.decided_at).toLocaleString('nl-NL',{dateStyle:'medium',timeStyle:'short'}):'datum niet geregistreerd';
+      approvalInfo.textContent='✓ TC-AKKOORD ONTVANGEN · '+teamName(tcApproval.target_team_id)+' · '+tcApproval.decided_by_name+' · '+approvedAt;
+      approvalInfo.style.cssText='display:block;margin-top:3px;padding:4px 7px;border-radius:7px;background:#e4f4e8;border:1px solid #b9dfc3;color:#176b3a;font-size:10px;font-weight:900;line-height:1.3;white-space:normal';
+      identity.appendChild(approvalInfo);
+     }
      // Toon toegewezen stages ook in de Talentmonitor-kaart. Gebruik dezelfde
      // trajectregistratie als de Stagemonitor; maak geen tweede stagekoppeling.
      const playerStages=records.filter(record=>String(record.player_id)===String(player.id)&&isStageRecord(record)&&!record.closed_at);
