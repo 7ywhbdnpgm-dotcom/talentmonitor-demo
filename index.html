@@ -2969,6 +2969,7 @@ body[data-active-page="talentdevelopmentoverview"] #playerCard{
    </span>
    <span class="home-stagemonitor-arrow" aria-hidden="true">›</span>
   </button>
+  <button class="home-tile tc-assessment-tile" data-home-page="newoverview" style="border-top:5px solid #164779"><span class="home-tile-icon" aria-hidden="true">▤</span><strong>Spelers- en teambeoordelingen</strong><small>Beoordelingen en scores van de toegewezen breedteteams bekijken</small></button>
   <button class="home-tile talent-development-monitor-tile" data-home-page="talentdevelopmentoverview">
    <span class="home-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="#164779" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24"/><path d="m32 19 9 7-3 11H26l-3-11zM8 28l15-2M41 26l15 2M26 37l-8 13M38 37l8 13M32 19v-11" stroke="#164779"/><path d="m32 19 9 7-3 11H26l-3-11z" fill="#c5223b" stroke="#c5223b"/><path d="m18 50 8-13M46 50l-8-13" stroke="#164779"/></svg></span>
    <strong>Talenten en ontwikkelmonitor</strong>
@@ -15923,7 +15924,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
 
 
 <style id="parkyscout-tc-approval-restricted-view">
-body[data-auth-role="tc_breedte"] .home-tile:not(.home-stagemonitor-tile):not([data-home-page="newoverview"]),
+body[data-auth-role="tc_breedte"] .home-tile:not(.home-stagemonitor-tile):not(.tc-assessment-tile),
 body[data-auth-role="tc_selection"] .home-tile:not(.home-stagemonitor-tile){display:none!important}
 body[data-auth-role="tc_breedte"] #mainNav,
 body[data-auth-role="tc_selection"] #mainNav,
@@ -17764,24 +17765,14 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   const archive=document.getElementById('tdmStageArchive');
   const total=page.querySelector('.tdm-total');
   const admin=document.getElementById('tdmFunctionalAdmin');
-  if(!hero||!candidates)return;
+  if(!hero||!candidates||!editor||!archive||!total)return;
 
-  // De kandidatenlijst staat altijd in de inklapbare tegel; dit mag niet afhangen
-  // van de aanwezigheid van de overige (optionele) stage-overzichtsonderdelen.
-  let candidateDetails=document.getElementById('tdmCandidatesAccordion');
-  if(!candidateDetails){
-   candidateDetails=document.createElement('details');
-   candidateDetails.id='tdmCandidatesAccordion';
-   candidateDetails.innerHTML='<summary><span class="tdm-acc-title">Spelers in aanmerking voor stage</span><span class="tdm-acc-count" id="tdmCandidatesCount">0 spelers</span><span class="tdm-acc-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-candidates-content"></div>';
-  }
-  const candidateContent=candidateDetails.querySelector('.tdm-candidates-content');
-  if(candidateContent&&candidates.parentElement!==candidateContent)candidateContent.appendChild(candidates);
-  if(archive&&candidateDetails.parentElement!==page){
-   archive.insertAdjacentElement('afterend',candidateDetails);
-  }else if(archive&&candidateDetails.previousElementSibling!==archive){
-   archive.insertAdjacentElement('afterend',candidateDetails);
-  }
-  if(!editor||!archive||!total)return;
+  const candidateDetails=document.createElement('details');
+  candidateDetails.id='tdmCandidatesAccordion';
+  candidateDetails.innerHTML='<summary><span class="tdm-acc-title">Spelers in aanmerking voor stage</span><span class="tdm-acc-count" id="tdmCandidatesCount">0 spelers</span><span class="tdm-acc-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-candidates-content"></div>';
+  hero.insertAdjacentElement('afterend',archive);
+  archive.insertAdjacentElement('afterend',candidateDetails);
+  candidateDetails.querySelector('.tdm-candidates-content').appendChild(candidates);
 
   const quickKpis=document.createElement('section');
   quickKpis.id='tdmQuickKpis';
@@ -17839,33 +17830,23 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    });
   };
   applyStageIndicatorAppearance();
-  // Vier afzonderlijke statusindicatoren: eigen zichtbare UI, losgekoppeld van de verborgen totaaltegel.
-  let statusGrid=document.getElementById('tdmStatusIndicatorsGrid');
-  if(!statusGrid){
-   statusGrid=document.createElement('section');
-   statusGrid.id='tdmStatusIndicatorsGrid';
-   statusGrid.setAttribute('aria-label','Uitnodigingen en evaluaties');
-   statusGrid.innerHTML='<article data-status="sent"><b id="tdmStatusInvitationsSent">0</b><span>Uitnodiging gestuurd</span></article><article data-status="received"><b id="tdmStatusInvitationsReceived">0</b><span>Uitnodiging ontvangen</span></article><article data-status="eval-pending"><b id="tdmStatusEvalPending">0</b><span>Evaluatie gevraagd</span></article><article data-status="eval-received"><b id="tdmStatusEvalReceived">0</b><span>Evaluatie ontvangen</span></article>';
-   higherTeamBreakdown.insertAdjacentElement('afterend',statusGrid);
-  }
   // De totaalteller lopende stages staat alleen bij het Stageoverzicht – alle spelers.
-  if(totalGrid){
-   if(!document.getElementById('tdmTotalTcRequests')){
-    const tcCard=document.createElement('article');
-    tcCard.className='tdm-tc-request-kpi';
-    tcCard.innerHTML='<b id="tdmTotalTcRequests">0</b><span>Uitnodiging gestuurd</span>';
-    tcCard.dataset.tdmOverview='tc';
-    const evalCard=totalGrid.querySelector('#tdmTotalEvalPending')?.closest('article');
-    totalGrid.insertBefore(tcCard,evalCard||null);
-   }
-   if(!document.getElementById('tdmTotalTcReceived')){
-    const tcReceivedCard=document.createElement('article');
-    tcReceivedCard.className='tdm-tc-request-kpi tdm-tc-received-kpi';
-    tcReceivedCard.innerHTML='<b id="tdmTotalTcReceived">0</b><span>Uitnodiging ontvangen</span>';
-    tcReceivedCard.dataset.tdmOverview='tc-received';
-    const evalCard=totalGrid.querySelector('#tdmTotalEvalPending')?.closest('article');
-    totalGrid.insertBefore(tcReceivedCard,evalCard||null);
-   }
+  if(totalGrid&&!document.getElementById('tdmTotalTcRequests')){
+   const tcCard=document.createElement('article');
+   tcCard.className='tdm-tc-request-kpi';
+   tcCard.innerHTML='<b id="tdmTotalTcRequests">0</b><span>TC-verzoeken</span>';
+   tcCard.dataset.tdmOverview='tc';
+   const evalCard=totalGrid.querySelector('#tdmTotalEvalPending')?.closest('article');
+   totalGrid.insertBefore(tcCard,evalCard||null);
+   const tcReceivedCard=document.createElement('article');
+   tcReceivedCard.className='tdm-tc-request-kpi tdm-tc-received-kpi';
+   tcReceivedCard.innerHTML='<b id="tdmTotalTcReceived">0</b><span>TC-verzoeken ontvangen</span>';
+   tcReceivedCard.dataset.tdmOverview='tc-received';
+   totalGrid.insertBefore(tcReceivedCard,evalCard||null);
+   const divider=document.createElement('div');
+   divider.className='tdm-evaluation-divider';
+   divider.setAttribute('aria-hidden','true');
+   totalGrid.insertBefore(divider,evalCard||null);
    const iconSvg={
     tdmTotalInternal:'<circle cx="20" cy="20" r="8"/><circle cx="44" cy="20" r="8"/><path d="M4 54c0-11 7-18 16-18s16 7 16 18M28 54c0-11 7-18 16-18s16 7 16 18"/>',
     tdmTotalBvo:'<path d="m7 25 12-12 11 8-8 12-8-3zM57 25 45 13l-11 8 8 12 8-3zM20 33l12 15c3 3 8-1 5-5l-7-9 13 13c4 4 9-1 5-5L37 29M44 21l-7-7"/>',
@@ -17908,16 +17889,8 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
     const card=totalGrid.querySelector('#'+id)?.closest('article');
     if(card)card.style.setProperty('display','none','important');
    });
-   if(otherIndicators.children.length===4){
-    // De vier statusindicatoren blijven bovenaan zichtbaar; de oude totaaltegel verdwijnt uit de weergave.
-    while(otherIndicators.firstElementChild)quickKpis.appendChild(otherIndicators.firstElementChild);
-   }
+   if(otherIndicators.children.length===4)totalGrid.appendChild(otherIndicators);
   }
-  // Verberg de oude totaalweergave altijd, ook wanneer de TC-indicatoren al eerder zijn aangemaakt.
-  total.hidden=true;
-  totalDetails.hidden=true;
-  total.style.setProperty('display','none','important');
-  totalDetails.style.setProperty('display','none','important');
 
   // 'Afgerond' wordt uitsluitend getoond als teller in de tegel Afgeronde projecten.
   const completedOverviewCard=totalGrid?.querySelector('#tdmTotalClosed')?.closest('article');
@@ -17943,14 +17916,6 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   if(editor&&archive)editor.insertAdjacentElement('afterend',archive);
   if(archive&&completedArchive)archive.insertAdjacentElement('afterend',completedArchive);
   if(completedArchive&&candidateDetails)completedArchive.insertAdjacentElement('afterend',candidateDetails);
-  // Zorg dat de kandidatenlijst zichtbaar blijft en op de afgesproken plek staat.
-  if(candidateDetails){
-   candidateDetails.hidden=false;
-   candidateDetails.style.setProperty('display','block','important');
-   candidateDetails.style.setProperty('visibility','visible','important');
-   candidateDetails.style.setProperty('opacity','1','important');
-   if(completedArchive&&candidateDetails.previousElementSibling!==completedArchive)completedArchive.insertAdjacentElement('afterend',candidateDetails);
-  }
   if(candidateDetails&&permissionNote)candidateDetails.insertAdjacentElement('afterend',permissionNote);
   if(permissionNote&&admin)permissionNote.insertAdjacentElement('afterend',admin);
   else if(candidateDetails&&admin)candidateDetails.insertAdjacentElement('afterend',admin);
@@ -17976,68 +17941,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
    const tcReceivedCount=document.querySelectorAll('#tcAdviceList article[data-request-status="approved"],#tcAdviceList article[data-request-status="rejected"]').length;
    const tcReceivedTotal=document.getElementById('tdmTotalTcReceived');
    if(tcReceivedTotal&&tcReceivedTotal.textContent!==String(tcReceivedCount))tcReceivedTotal.textContent=String(tcReceivedCount);
-   const setStatus=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=String(value);};
-   setStatus('tdmStatusInvitationsSent',tcCount);
-   setStatus('tdmStatusInvitationsReceived',tcReceivedCount);
-   setStatus('tdmStatusEvalPending',document.getElementById('tdmTotalEvalPending')?.textContent?.trim()||0);
-   setStatus('tdmStatusEvalReceived',document.getElementById('tdmTotalEvalReceived')?.textContent?.trim()||0);
   };
-  // Maak de twee TC-indicatoren tot volwaardige pop-uptegels.
-  const tcModalId='tdmTcInvitationsModal';
-  const openTcInvitationModal=(kind)=>{
-   let modal=document.getElementById(tcModalId);
-   if(!modal){
-    modal=document.createElement('div');modal.id=tcModalId;
-    modal.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,25,48,.72)';
-    const shell=document.createElement('section');shell.style.cssText='width:min(720px,100%);max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;border:1px solid #d5e0ee;border-radius:18px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.25)';
-    const header=document.createElement('header');header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 19px;background:#0b2b5b;border-bottom:5px solid #c9233a;color:#fff';
-    const title=document.createElement('h3');title.id='tdmTcInvitationsModalTitle';title.style.cssText='margin:0;font-size:19px;font-weight:900;color:#fff';
-    const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Sluiten');close.style.cssText='width:38px;height:38px;border:1px solid #ffffff80;border-radius:10px;background:#ffffff18;color:#fff;font-size:26px;cursor:pointer';
-    close.addEventListener('click',()=>modal.remove());header.append(title,close);
-    const content=document.createElement('div');content.id='tdmTcInvitationsModalContent';content.style.cssText='padding:14px;overflow:auto;overscroll-behavior:contain;display:grid;gap:9px';
-    const footer=document.createElement('footer');footer.style.cssText='padding:12px 16px;border-top:1px solid #e2e8f0;text-align:right';
-    const done=document.createElement('button');done.type='button';done.textContent='Sluiten';done.style.cssText='padding:10px 16px;border:0;border-radius:10px;background:#174779;color:#fff;font-weight:850';done.addEventListener('click',()=>modal.remove());footer.append(done);
-    shell.append(header,content,footer);modal.append(shell);
-    modal.addEventListener('click',event=>{if(event.target===modal)modal.remove();});
-    document.addEventListener('keydown',function closeOnEscape(event){if(event.key==='Escape'&&document.getElementById(tcModalId)){document.getElementById(tcModalId)?.remove();document.removeEventListener('keydown',closeOnEscape);}});
-    document.body.append(modal);
-   }
-   const modal=document.getElementById(tcModalId),title=modal.querySelector('#tdmTcInvitationsModalTitle'),content=modal.querySelector('#tdmTcInvitationsModalContent');
-   const sent=kind==='sent';
-   title.textContent=sent?'Uitnodigingen gestuurd':'Uitnodigingen ontvangen';
-   content.replaceChildren();
-   const sourceCards=Array.from(document.querySelectorAll('#tcAdviceList article[data-request-status]'));
-   const rows=sourceCards.filter(card=>sent?card.dataset.requestStatus==='pending':['approved','rejected'].includes(card.dataset.requestStatus));
-   if(!rows.length){
-    const empty=document.createElement('p');empty.textContent=sent?'Er staan momenteel geen uitnodigingen open bij de TC.':'Er zijn nog geen TC-reacties ontvangen.';empty.style.cssText='margin:0;padding:16px;border:1px dashed #cbd5e1;border-radius:12px;color:#64748b;text-align:center';content.append(empty);
-   }else{
-    rows.forEach(card=>{
-     const copy=card.cloneNode(true);
-     copy.style.cssText='padding:12px;border:1px solid #d5e0ee;border-left:5px solid '+(sent?'#174779':card.dataset.requestStatus==='approved'?'#187346':'#c9233a')+';border-radius:12px;background:#f8fafc';
-     content.append(copy);
-    });
-   }
-   modal.style.display='flex';
-  };
-  statusGrid.addEventListener('click',event=>{
-   const tile=event.target.closest('article[data-status="sent"],article[data-status="received"]');
-   if(!tile)return;
-   openTcInvitationModal(tile.dataset.status==='sent'?'sent':'received');
-  });
-  page.addEventListener('click',event=>{
-   const tile=event.target.closest('[data-tdm-overview="tdmTotalTcRequests"],[data-tdm-overview="tdmTotalTcReceived"]');
-   if(!tile)return;
-   event.preventDefault();
-   openTcInvitationModal(tile.dataset.tdmOverview==='tdmTotalTcRequests'?'sent':'received');
-  });
-  ['tdmTotalTcRequests','tdmTotalTcReceived'].forEach(id=>{
-   const card=totalGrid?.querySelector('#'+id)?.closest('article');
-   if(card){card.style.cursor='pointer';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-haspopup','dialog');}
-  });
-  page.addEventListener('keydown',event=>{
-   const tile=event.target.closest?.('[data-tdm-overview="tdmTotalTcRequests"],[data-tdm-overview="tdmTotalTcReceived"]');
-   if(tile&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openTcInvitationModal(tile.dataset.tdmOverview==='tdmTotalTcRequests'?'sent':'received');}
-  });
   sync();
   const observer=new MutationObserver(sync);
   ['tdmSelectedPlayersCount','tdmCountInternal','tdmCountBvo','tdmCountChallenge','tdmCountOwnTeam','tdmCountNpp','tdmCountYoungPotential','tdmCountClosed','tdmTotalEvalPending','tdmTotalEvalReceived','tcAdviceList'].forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true});});
@@ -19881,7 +19785,7 @@ body[data-auth-role="selection_trainer"] #performancePage .performance-list-sect
 body[data-auth-role="tc_breedte"] #homePerformanceArea,
 body[data-auth-role="tc_breedte"] #homeAdminSettingsTile,
 body[data-auth-role="tc_breedte"] #tdmFunctionalAdmin{display:none!important}
-body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{display:flex!important}
+body[data-auth-role="tc_breedte"] .home-tile.tc-assessment-tile{display:flex!important}
 </style>
 <script id="parkyscout-tc-breedte-assigned-team-scope-v1">
 (function(){
@@ -19901,34 +19805,5 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
   window.parkyscoutTcAllowedTeamNames=new Set((teams.data||[]).map(team=>String(team.name||'')));
   return true;
  };
- // Gebruik het bestaande Scoutingsmonitor-overzicht en laad eerst de teamafbakening
- // van de ingelogde TC. Geen extra tegel of aparte beoordelingslijst aanmaken.
- const refreshTcScope=async()=>{
-  if(document.body.dataset.authRole!=='tc_breedte')return;
-  const ok=await window.loadParkyscoutTcAssignedTeams();
-  if(!ok){
-   console.warn('TC-teamtoewijzing kon niet worden geladen; het beoordelingsoverzicht blijft afgeschermd.');
-   return;
-  }
-  if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();
- };
- window.addEventListener('parkyscout:authenticated',()=>refreshTcScope());
- window.addEventListener('pageshow',()=>{if(document.body.dataset.authenticated==='true')refreshTcScope();});
- if(document.body.dataset.authenticated==='true')refreshTcScope();
 })();
 </script>
-
-<style id="parkyscout-hide-legacy-stage-total-final">#talentDevelopmentMonitorPage #tdmTotalAccordion,#talentDevelopmentMonitorPage .tdm-total{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;max-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important}</style>
-
-<style id="tdm-status-indicators-independent">
-#talentDevelopmentMonitorPage #tdmStatusIndicatorsGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:12px 0 16px!important;width:100%!important}
-#talentDevelopmentMonitorPage #tdmStatusIndicatorsGrid>article{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;flex-direction:column!important;min-width:0!important;min-height:76px!important;padding:9px 7px!important;box-sizing:border-box!important;border:2px solid #c9233a!important;border-top-color:#194f85!important;border-bottom-color:#194f85!important;border-radius:13px!important;background:#d6d9df!important;color:#173b68!important;text-align:center!important}
-#talentDevelopmentMonitorPage #tdmStatusIndicatorsGrid>article>b{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;border-radius:50%!important;background:#fff!important;color:#173b68!important;font-size:19px!important;font-weight:900!important}
-#talentDevelopmentMonitorPage #tdmStatusIndicatorsGrid>article>span{display:block!important;color:#173b68!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important}
-</style>
-
-<style id="tdm-candidates-accordion-visible-fix">
-#talentDevelopmentMonitorPage>#tdmCandidatesAccordion{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:12px 0!important}
-#talentDevelopmentMonitorPage>#tdmCandidatesAccordion>summary{display:flex!important}
-#talentDevelopmentMonitorPage>#tdmCandidatesAccordion:not([hidden]){content-visibility:visible!important}
-</style>
