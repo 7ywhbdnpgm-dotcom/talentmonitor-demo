@@ -8999,13 +8999,18 @@ window.renderParkyscoutNewOverview=function(){
 
     const copiedAdvice=copiedOverview.querySelector('.ao-advice-trigger');
     if(copiedAdvice){
-     copiedAdvice.addEventListener('click',()=>{
-      // Open exact dezelfde bestaande advieseditor als in de beoordelingstegel.
-      window.__ntActiveAssessmentRow=selectedOriginal;
-      const sourceEditor=document.querySelector('#pcHeadAdviceChoices .head-advice-edit');
-      if(sourceEditor&&!sourceEditor.disabled)sourceEditor.click();
-      else alert('De bestaande advieskeuzes zijn niet beschikbaar. Open het spelersdossier opnieuw.');
-     });
+     const canOpenHeadScoutAdvice=document.body.dataset.authRole==='head_scout'&&document.body.dataset.authenticated==='true';
+     if(!canOpenHeadScoutAdvice){
+      // Coaches, trainers en scouts krijgen geen klikbare hoofdscoutactie en geen foutmelding.
+      // De advieswaarde blijft als gewone dossierinformatie zichtbaar waar die wordt getoond.
+      copiedAdvice.remove();
+     }else{
+      copiedAdvice.addEventListener('click',()=>{
+       window.__ntActiveAssessmentRow=selectedOriginal;
+       const sourceEditor=document.querySelector('#pcHeadAdviceChoices .head-advice-edit');
+       if(sourceEditor&&!sourceEditor.disabled)sourceEditor.click();
+      });
+     }
     }
     window.parkyscoutSyncCopiedDossierTiles=syncCopiedTiles;
    };
