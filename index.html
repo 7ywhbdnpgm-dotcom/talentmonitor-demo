@@ -8483,6 +8483,9 @@ window.renderParkyscoutNewOverview=function(){
      .filter(record=>stageTypes.has(String(record.trajectory_type||''))&&!record.closed_at)
      .map(record=>String(record.player_id)));
     const selectedAssessmentIds=new Set((selectionResult.data||[]).map(record=>String(record.assessment_id)));
+    const talentMonitorPlayerIds=new Set((playerAssessmentResult.data||[])
+     .filter(record=>selectedAssessmentIds.has(String(record.id)))
+     .map(record=>String(record.player_id)));
     playerRows.forEach(row=>{
      const stageBadge=row.querySelector('.nt-compact-player-stage');
      if(stageBadge&&activeStagePlayerIds.has(String(row.dataset.playerId||'')))stageBadge.hidden=false;
@@ -8495,9 +8498,6 @@ window.renderParkyscoutNewOverview=function(){
       }
      }
     });
-    const talentMonitorPlayerIds=new Set((playerAssessmentResult.data||[])
-     .filter(record=>selectedAssessmentIds.has(String(record.id)))
-     .map(record=>String(record.player_id)));
     const legend=document.createElement('div');
     legend.className='nt-stage-legend';
     legend.innerHTML='<span style="display:block;font-weight:900;margin-bottom:4px">TALENT- EN STAGESTATUS</span><span style="display:block"><span style="color:#75b98a;font-weight:900">Lichtgroene naam</span> · opgenomen in Talentmonitor</span><span style="display:block"><span style="color:#16834b;font-weight:900">Donkergroene naam</span> · actieve stage toegewezen</span>';
