@@ -8550,10 +8550,12 @@ window.renderParkyscoutNewOverview=function(){
   (async()=>{
    try{
     const db=window.parkyscoutSupabase;
-    const playerRows=visibleRows.filter(row=>['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))&&row.dataset.playerId);
-    // Verwijder bestaande stagebadges direct bij het tekenen van de lijst. Zo blijven
-    // oude labels nooit staan als de databasequery vertraagd is of een fout teruggeeft.
-    playerRows.forEach(row=>{
+    const allPlayerRows=visibleRows.filter(row=>['Speler','Keeper'].includes(String(row.dataset.type||'Speler')));
+    // Ook oude/importeerregels zonder player_id moeten eerst volledig van eventuele
+    // achtergebleven Stage-labels worden ontdaan. Alleen gekoppelde spelers mogen
+    // daarna opnieuw een badge krijgen vanuit de actuele Stagemonitor-registratie.
+    const playerRows=allPlayerRows.filter(row=>String(row.dataset.playerId||'').trim());
+    allPlayerRows.forEach(row=>{
      const badge=row.querySelector('.nt-main-player-stage');
      if(badge){badge.hidden=true;badge.style.setProperty('display','none','important');badge.textContent='Stage';badge.removeAttribute('title');}
     });
@@ -8578,7 +8580,7 @@ window.renderParkyscoutNewOverview=function(){
     const stageTypes=new Set(['Stage hoger team','BVO-traject','Eigen team']);
     // Eerst alle eventuele oude/stale labels wissen. Alleen het actuele Stagemonitor-register
     // bepaalt daarna welke spelers een stagebadge krijgen.
-    playerRows.forEach(row=>{
+    allPlayerRows.forEach(row=>{
      const badge=row.querySelector('.nt-main-player-stage');
      if(badge){badge.hidden=true;badge.style.setProperty('display','none','important');badge.textContent='Stage';badge.removeAttribute('title');}
     });
