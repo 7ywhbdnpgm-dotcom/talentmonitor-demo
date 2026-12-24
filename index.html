@@ -8558,7 +8558,7 @@ window.renderParkyscoutNewOverview=function(){
     // bepaalt daarna welke spelers een stagebadge krijgen.
     playerRows.forEach(row=>{
      const badge=row.querySelector('.nt-main-player-stage');
-     if(badge){badge.hidden=true;badge.textContent='Stage';badge.removeAttribute('title');}
+     if(badge){badge.hidden=true;badge.style.setProperty('display','none','important');badge.textContent='Stage';badge.removeAttribute('title');}
     });
     const activeSeason=String(document.getElementById('period')?.value||'2026-2027');
     const terminalStageStatus=/afgerond|definitief|doorgestroomd|terug naar eigen team|geannuleerd|afgesloten|evaluatie gevraagd|evaluatie ontvangen/i;
@@ -8587,8 +8587,10 @@ window.renderParkyscoutNewOverview=function(){
        stageBadge.textContent=stageParts.join(' · ');
        stageBadge.title=[String(latestStage.status||'Actief'),latestStage.start_date?'Start: '+latestStage.start_date:'',latestStage.duration_weeks?'Duur: '+latestStage.duration_weeks+' weken':''].filter(Boolean).join(' | ');
        stageBadge.hidden=false;
+       stageBadge.style.removeProperty('display');
       }else{
        stageBadge.hidden=true;
+       stageBadge.style.setProperty('display','none','important');
        stageBadge.textContent='Stage';
        stageBadge.removeAttribute('title');
       }
