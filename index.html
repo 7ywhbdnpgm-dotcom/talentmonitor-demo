@@ -7149,6 +7149,17 @@ if(playerRowsHost){
   }
  });
 }
+function parkyscoutAssessmentCategory(row){
+ const d=row?.dataset||{};
+ const raw=[d.type,d.assessmentType,d.assessment_type,d.sourceTable].filter(Boolean).join(' ').toLocaleLowerCase('nl-NL');
+ const chip=String(row?.querySelector?.('.type-chip')?.textContent||'').toLocaleLowerCase('nl-NL');
+ const value=raw+' '+chip;
+ if(/staff_assessments|staf|teamstaf/.test(value))return 'Staf';
+ if(/team_assessments|teambeoordeling|(^|\\s)team(\\s|$)/.test(value))return 'Team';
+ if(/keeper/.test(value))return 'Keeper';
+ if(/assessments|spelerbeoordeling|(^|\\s)speler(\\s|$)/.test(value))return 'Speler';
+ return String(d.type||'').trim();
+}
 function applyAllFilters(){
  // Behoud het werkelijk opgeslagen seizoen. Een filterverversing mag nooit seizoenen of datums verzinnen.
  document.querySelectorAll('#submissionRows tr:not(.empty-result)').forEach(r=>{
@@ -7183,7 +7194,7 @@ function applyAllFilters(){
  const historyNameSet=new Set(searchedNames);
  const normTeam=value=>String(value||'').toUpperCase().replace(/\s+/g,'').replace(/[–—]/g,'-');
  const matches=(r)=> (document.body.dataset.activePage!=='development' || String(r.dataset.talentMonitorIncluded||'false')==='true') &&
-   (type==='Alle'||r.dataset.type===type) &&
+   (type==='Alle'||parkyscoutAssessmentCategory(r)===type) &&
    (age==='Alle'||teamMatchesAgeGroup(r.dataset.team,age)) &&
    (document.getElementById('teamAge').value==='Alle'||teamAgeNumber(r.dataset.team)===Number(document.getElementById('teamAge').value.slice(1))) &&
    (team==='Alle'||normTeam(r.dataset.team)===normTeam(team)) &&
@@ -8543,7 +8554,7 @@ window.renderParkyscoutNewOverview=function(){
    const d=row.dataset;const rowType=String(d.type||''),rowTeam=String(d.team||'');
    const ageText=String(d.team||'')+' '+String(d.name||'');const m=ageText.match(/O\s*(\d{1,2})/i);const n=m?Number(m[1]):null;
    const ageMatch=age==='all'||(n!==null&&((age==='onderbouw'&&n>=8&&n<=12)||(age==='middenbouw'&&n>=13&&n<=15)||(age==='bovenbouw'&&n>=16&&n<=19)));
-   row.hidden=!(ageMatch&&(type==='all'||rowType===type)&&(team==='all'||rowTeam===team)&&(!q||row.textContent.toLocaleLowerCase('nl').includes(q)));
+   const category=parkyscoutAssessmentCategory(row);\n   row.hidden=!(ageMatch&&(type==='all'||category===type)&&(team==='all'||rowTeam===team)&&(!q||row.textContent.toLocaleLowerCase('nl').includes(q)));
    row.classList.remove('selected');
   });
   const tcVisibleRows=visibleRows.filter(row=>!row.hidden);
