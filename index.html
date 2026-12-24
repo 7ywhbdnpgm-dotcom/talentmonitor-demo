@@ -8378,6 +8378,37 @@ window.renderParkyscoutNewOverview=function(){
    `;
    document.head.appendChild(style);
   }
+  if(!document.getElementById('nt-main-compact-dimensions')){
+   const compactDimensions=document.createElement('style');compactDimensions.id='nt-main-compact-dimensions';
+   compactDimensions.textContent=`
+    /* Rustiger, smaller en lager voor alle beoordelingstypen in het hoofdbestand. */
+    #newOverviewTableHost .parkyscout-overview-table.nt-main-compact{width:96%;max-width:1180px;margin-left:auto;margin-right:auto;border-spacing:0 7px}
+    #newOverviewTableHost .nt-main-compact tbody tr.nt-main-player{width:96%;margin-left:auto;margin-right:auto;margin-bottom:7px;border-radius:18px;border-left-width:8px;border-bottom-width:5px}
+    #newOverviewTableHost .nt-main-player-card{min-height:76px;padding:9px 13px 8px 12px;gap:9px}
+    #newOverviewTableHost .nt-main-player-name{font-size:clamp(18px,2.5vw,25px)}
+    #newOverviewTableHost .nt-main-player-meta{font-size:clamp(13px,1.8vw,18px)}
+    #newOverviewTableHost .nt-main-player-right{gap:6px;max-width:50%}
+    #newOverviewTableHost .nt-main-player-average{padding:7px 9px;border-radius:14px;font-size:clamp(15px,2vw,21px)}
+    #newOverviewTableHost .nt-main-player-advice{padding:7px 9px;border-radius:13px;font-size:clamp(12px,1.6vw,17px)}
+    #newOverviewTableHost .nt-main-player-stage{padding:5px 7px;font-size:clamp(10px,1.3vw,14px);max-width:125px}
+    #newOverviewTableHost .nt-main-player-chevron{font-size:27px}
+    #newOverviewTableHost .nt-main-compact.nt-has-nonplayers tbody tr:not(.nt-main-player){font-size:13px;line-height:1.2}
+    #newOverviewTableHost .nt-main-compact.nt-has-nonplayers tbody tr:not(.nt-main-player) td{padding:6px 8px!important;line-height:1.2}
+    #newOverviewTableHost .nt-main-compact.nt-has-nonplayers tbody tr:not(.nt-main-player) td:first-child{font-weight:750}
+    @media(max-width:560px){
+     #newOverviewTableHost .parkyscout-overview-table.nt-main-compact{width:98%;border-spacing:0 6px}
+     #newOverviewTableHost .nt-main-compact tbody tr.nt-main-player{width:98%}
+     #newOverviewTableHost .nt-main-player-card{min-height:66px;padding:7px 7px 6px 8px;gap:5px}
+     #newOverviewTableHost .nt-main-player-name{font-size:18px}
+     #newOverviewTableHost .nt-main-player-meta{font-size:12px}
+     #newOverviewTableHost .nt-main-player-right{gap:4px;max-width:55%}
+     #newOverviewTableHost .nt-main-player-average,#newOverviewTableHost .nt-main-player-advice,#newOverviewTableHost .nt-main-player-stage{padding:5px 6px}
+     #newOverviewTableHost .nt-main-player-chevron{font-size:23px}
+     #newOverviewTableHost .nt-main-compact.nt-has-nonplayers tbody tr:not(.nt-main-player) td{padding:5px 6px!important;font-size:12px}
+    }
+   `;
+   document.head.appendChild(compactDimensions);
+  }
   table.classList.add('nt-main-compact');
   visibleRows.forEach(row=>{
    if(!['Speler','Keeper'].includes(String(row.dataset.type||'')))return;
