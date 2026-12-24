@@ -8427,7 +8427,7 @@ window.renderParkyscoutNewOverview=function(){
     #newOverviewTableHost .nt-main-compact tbody tr.nt-main-player td:first-child{display:block!important}
     #newOverviewTableHost .nt-main-player-card{height:78px;min-height:78px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:9px 12px 8px 12px}
     #newOverviewTableHost .nt-main-player-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
-    #newOverviewTableHost .nt-main-player-name{font-size:clamp(20px,3vw,29px);font-weight:900;line-height:1.08;color:#173f70;overflow-wrap:anywhere}
+    #newOverviewTableHost .nt-main-player-name{font-size:clamp(20px,3vw,29px);font-weight:900;line-height:1.08;color:#111827;overflow-wrap:anywhere}
     #newOverviewTableHost .nt-main-player-meta{font-size:clamp(14px,2.1vw,21px);font-weight:800;line-height:1.2;color:#34764b;overflow-wrap:anywhere}
     #newOverviewTableHost .nt-main-player-right{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:52%}
     #newOverviewTableHost .nt-main-player-average{padding:10px 12px;border-radius:18px;background:#e8f0fa;color:#173f70;font-size:clamp(16px,2.4vw,25px);font-weight:900;white-space:nowrap}
@@ -8521,14 +8521,14 @@ window.renderParkyscoutNewOverview=function(){
    const team=clean(d.team),position=clean(d.position);
    const headAdvice=clean(d.headAdvice);
    const dateLabel=clean(d.visitDate)?new Date(clean(d.visitDate)+'T12:00:00').toLocaleDateString('nl-NL'):'';
-   // In het compacte totaaloverzicht staat het team bij ieder type beoordeling voorop.
-   // De tweede regel bevat daarna de specifieke beoordeling: datum, speler of staflid.
-   const displayTitle=team||name;
+   // Toon bij spelers en staf eerst de persoonsnaam groot en daaronder het team groen.
+   // Bij een teambeoordeling staat het beoordelingstype boven en het team eronder.
+   const displayTitle=rowType==='Team'?'Teambeoordeling':name;
    const description=rowType==='Team'
-    ?['Teambeoordeling',dateLabel].filter(Boolean).join(' · ')
+    ?[team,dateLabel].filter(Boolean).join(' · ')
     :rowType==='Staf'
-     ?[name,dateLabel].filter(Boolean).join(' · ')
-     :[name,position].filter(Boolean).join(' · ');
+     ?[team,dateLabel].filter(Boolean).join(' · ')
+     :[team,position].filter(Boolean).join(' · ');
    const card=document.createElement('div');card.className='nt-main-player-card';
    const info=document.createElement('div');info.className='nt-main-player-info';
    const playerName=document.createElement('strong');playerName.className='nt-main-player-name';playerName.textContent=displayTitle;
