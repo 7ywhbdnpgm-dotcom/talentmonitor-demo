@@ -7151,14 +7151,21 @@ if(playerRowsHost){
 }
 function parkyscoutAssessmentCategory(row){
  const d=row?.dataset||{};
- const raw=[d.type,d.assessmentType,d.assessment_type,d.sourceTable].filter(Boolean).join(' ').toLocaleLowerCase('nl-NL');
- const chip=String(row?.querySelector?.('.type-chip')?.textContent||'').toLocaleLowerCase('nl-NL');
- const value=raw+' '+chip;
- if(/staff_assessments|staf|teamstaf/.test(value))return 'Staf';
- if(/team_assessments|teambeoordeling/.test(value)||value.split(/\s+/).includes('team'))return 'Team';
- if(/keeper/.test(value))return 'Keeper';
- if(/assessments|spelerbeoordeling/.test(value)||value.split(/\s+/).includes('speler'))return 'Speler';
- return String(d.type||'').trim();
+ // De centrale rijbron zet dataset.type expliciet op Team, Staf, Speler of Keeper.
+ // Dit is leidend: zoektekst, formuliernaam of andere metadata mogen het type
+ // nooit overschrijven (anders lekken spelers in het filter Teambeoordeling).
+ const canonical=String(d.type||'').trim();
+ if(['Team','Staf','Speler','Keeper'].includes(canonical))return canonical;
+ // Alleen voor oudere rijen zonder canoniek type een beperkte fallback gebruiken.
+ const source=String(d.sourceTable||'').trim().toLocaleLowerCase('nl-NL');
+ if(source==='team_assessments')return 'Team';
+ if(source==='staff_assessments')return 'Staf';
+ if(source==='assessments'){
+  const assessment=String(d.assessmentType||d.assessment_type||'').trim().toLocaleLowerCase('nl-NL');
+  if(assessment==='keeper')return 'Keeper';
+  if(assessment==='player')return 'Speler';
+ }
+ return '';
 }
 function applyAllFilters(){
  // Behoud het werkelijk opgeslagen seizoen. Een filterverversing mag nooit seizoenen of datums verzinnen.
