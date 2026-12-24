@@ -8527,7 +8527,7 @@ window.renderParkyscoutNewOverview=function(){
    const description=rowType==='Team'
     ?[team,dateLabel].filter(Boolean).join(' · ')
     :rowType==='Staf'
-     ?[team,dateLabel].filter(Boolean).join(' · ')
+     ?[team,'Teamstafbeoordeling',dateLabel].filter(Boolean).join(' · ')
      :[team,position].filter(Boolean).join(' · ');
    const card=document.createElement('div');card.className='nt-main-player-card';
    const info=document.createElement('div');info.className='nt-main-player-info';
