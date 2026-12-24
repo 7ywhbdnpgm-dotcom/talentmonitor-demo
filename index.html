@@ -8583,13 +8583,23 @@ window.renderParkyscoutNewOverview=function(){
      if(badge){badge.hidden=true;badge.style.setProperty('display','none','important');badge.textContent='Stage';badge.removeAttribute('title');}
     });
     const activeSeason=String(document.getElementById('period')?.value||'2026-2027');
-    const terminalStageStatus=/afgerond|definitief|doorgestroomd|terug naar eigen team|geannuleerd|afgesloten|evaluatie gevraagd|evaluatie ontvangen/i;
-    const playerStageRecords=(stageResult.data||[]).filter(record=>
-     stageTypes.has(String(record.trajectory_type||'')) &&
-     String(record.season||'')===activeSeason &&
-     !record.closed_at &&
-     !terminalStageStatus.test(String(record.status||''))
-    );
+    // Gebruik exact dezelfde definitie als het actieve Stageoverzicht in de
+    // Talent- en Ontwikkelmonitor: een traject telt alleen mee als het een
+    // startdatum heeft, nog niet is afgesloten en de einddatum vandaag of later is.
+    // Daarmee verdwijnen oude, verlopen, geannuleerde en alleen historische records.
+    const today=new Date();today.setHours(0,0,0,0);
+    const completedStageStatus=/afgerond|definitief naar bvo|doorgestroomd|terug naar de club|terug naar eigen team|geannuleerd|afgesloten/i;
+    const playerStageRecords=(stageResult.data||[]).filter(record=>{
+     if(!stageTypes.has(String(record.trajectory_type||'')) ||
+        String(record.season||'')!==activeSeason ||
+        !record.start_date || record.closed_at ||
+        completedStageStatus.test(String(record.status||'')))return false;
+     const start=new Date(String(record.start_date).slice(0,10)+'T00:00:00');
+     const duration=Number(record.duration_weeks||0);
+     if(Number.isNaN(start.getTime())||!duration)return false;
+     const end=new Date(start);end.setDate(end.getDate()+duration*7);
+     return end>=today;
+    });
     const activeStagePlayerIds=new Set(playerStageRecords.map(record=>String(record.player_id)));
     const selectedAssessmentIds=new Set((selectionResult.data||[]).map(record=>String(record.assessment_id)));
     const talentMonitorPlayerIds=new Set((playerAssessmentResult.data||[])
