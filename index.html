@@ -19939,8 +19939,8 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 </style>
 
 
-<style id="parkyscout-scoutingsmonitor-choice-popup-v2">
-/* Alleen Scoutingsmonitor: de bestaande lijst blijft zichtbaar; de keuzepop-up opent bij selectie. */
+<style id="parkyscout-scoutingsmonitor-choice-popup-v3">
+/* Alleen Scoutingsmonitor: bestaande beoordelingsregels blijven het overzicht; bij klikken verschijnt de pop-up uit de Talentmonitor. */
 #newTotalOverviewPage #newOverviewSelectFooter{display:none!important}
 #newTotalOverviewPage #newOverviewTableHost tbody tr{cursor:pointer!important}
 #parkyscoutScoutingsChoiceOverlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(7,29,59,.78);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
@@ -19949,7 +19949,7 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 #parkyscoutScoutingsChoiceDialog .psc-choice-meta{margin:5px 0 20px;color:#64748b;font-size:14px;line-height:1.4}
 #parkyscoutScoutingsChoiceDialog .psc-choice-prompt{margin:0 0 10px;color:#718096;font-size:11px;font-weight:850;letter-spacing:1px}
 #parkyscoutScoutingsChoiceDialog .psc-choice-list{display:grid;gap:9px}
-#parkyscoutScoutingsChoiceDialog .psc-choice-item{display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:10px 12px;border:1px solid #d8e3f0;border-radius:16px;background:#fff;text-align:left;color:#173f70;font:inherit;cursor:pointer}
+#parkyscoutScoutingsChoiceDialog .psc-choice-item{display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:10px 12px;border:1px solid #d8e3f0;border-radius:16px;background:#fff;text-align:left;color:#173f70;font:inherit;cursor:pointer;box-sizing:border-box}
 #parkyscoutScoutingsChoiceDialog .psc-choice-icon{display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:#eaf1fa;color:#173f70;font-size:21px;font-weight:900}
 #parkyscoutScoutingsChoiceDialog .psc-choice-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
 #parkyscoutScoutingsChoiceDialog .psc-choice-copy strong{font-size:15px;font-weight:850;line-height:1.25}
@@ -19957,99 +19957,106 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 #parkyscoutScoutingsChoiceDialog .psc-choice-arrow{color:#94a3b8;font-size:24px;line-height:1}
 #parkyscoutScoutingsChoiceDialog .psc-green{border-color:#d4eadb;color:#21834b}
 #parkyscoutScoutingsChoiceDialog .psc-green .psc-choice-icon{background:#e8f5ec;color:#21834b}
-#parkyscoutScoutingsChoiceDialog .psc-gold{border-color:#eadfb9;color:#8b6817}
-#parkyscoutScoutingsChoiceDialog .psc-gold .psc-choice-icon{background:#fbf4df;color:#8b6817}
+#parkyscoutScoutingsChoiceDialog .psc-red{border-color:#f1d5da;color:#bd3348}
+#parkyscoutScoutingsChoiceDialog .psc-red .psc-choice-icon{background:#fff0f2;color:#bd3348}
 #parkyscoutScoutingsChoiceDialog .psc-choice-footer{display:flex;justify-content:flex-end;margin-top:14px}
 #parkyscoutScoutingsChoiceDialog .psc-choice-close{min-height:44px;padding:9px 19px;border:1px solid #d5dfeb;border-radius:12px;background:#f3f6fa;color:#17365f;font-size:14px;font-weight:850;cursor:pointer}
+#parkyscoutScoutingsChoiceDialog .psc-choice-status{min-height:16px;margin:10px 0 0;color:#526987;font-size:12px;line-height:1.4}
 @media(max-width:520px){#parkyscoutScoutingsChoiceDialog{padding:18px;border-radius:20px}#parkyscoutScoutingsChoiceDialog h3{font-size:21px}#parkyscoutScoutingsChoiceDialog .psc-choice-item{min-height:66px;padding:9px 10px}}
 </style>
-<script id="parkyscout-scoutingsmonitor-choice-popup-v2">
+<script id="parkyscout-scoutingsmonitor-choice-popup-v3">
 (function(){
- if(window.__parkyscoutScoutingsChoicePopupV2)return;
- window.__parkyscoutScoutingsChoicePopupV2=true;
+ if(window.__parkyscoutScoutingsChoicePopupV3)return;
+ window.__parkyscoutScoutingsChoicePopupV3=true;
  const page=()=>document.getElementById('newTotalOverviewPage');
  const clean=value=>String(value??'').trim();
  const close=()=>{document.getElementById('parkyscoutScoutingsChoiceOverlay')?.remove();document.body.style.overflow='';};
- const scrollToAny=(selectors,attempt=0)=>{
-  const target=selectors.map(s=>document.querySelector(s)).find(Boolean);
-  if(target){target.scrollIntoView({behavior:'smooth',block:'start'});return;}
-  if(attempt<10)setTimeout(()=>scrollToAny(selectors,attempt+1),180);
- };
- const openOverviewDossier=()=>{
-  const button=document.getElementById('newOverviewOpenDossier');
-  if(button&&!button.disabled){button.click();return true;}
-  return false;
- };
- const openDevelopment=(row,d,where)=>{
-  const playerId=clean(d.playerId||row.dataset.playerId);
-  if(!playerId){alert('Voor deze speler is geen gekoppeld spelers-ID gevonden. Er zijn geen gegevens gewijzigd.');return;}
-  close();
-  if(typeof window.openPlayerDevelopment!=='function'){alert('De bestaande ontwikkelweergave is op dit moment niet beschikbaar.');return;}
-  window.openPlayerDevelopment(playerId,clean(d.name),clean(d.team),clean(d.season)||'2026-2027');
-  if(where==='development')scrollToAny(['#developmentDossier','#selectedPlayerMetrics']);
-  if(where==='ps')scrollToAny(['#devPsCardMount','#psCardContent','#playerCard .pc-shield-column','#playerCard']);
-  if(where==='history')scrollToAny(['#playerHistory']);
- };
- const openChoice=(row,choice)=>{
-  const source=row.__ntSourceRow||row;
-  const d=source.dataset||row.dataset||{};
-  if(choice==='development'||choice==='ps'||choice==='history'){openDevelopment(row,d,choice);return;}
-  close();
-  if(!openOverviewDossier()){alert('De bestaande dossierweergave kon niet worden geopend. Probeer de speler of beoordeling opnieuw te selecteren.');return;}
-  if(choice==='summary')scrollToAny(['#ntDossierAssessmentOverview','#ntDossierAssessmentMount']);
-  if(choice==='followup')scrollToAny(['#ntDossierAssessmentMount [data-follow-up]','#ntDossierAssessmentMount .pc-next','#ntDossierAssessmentMount']);
-  if(choice==='assessment')scrollToAny(['#ntDossierAssessmentMount']);
- };
+ const waitFor=async(fn,tries=20)=>{for(let i=0;i<tries;i++){if(await fn())return true;await new Promise(resolve=>setTimeout(resolve,180));}return false;};
  function showMenu(row){
   const source=row.__ntSourceRow||row,d=source.dataset||row.dataset||{};
-  const type=clean(d.type||'Speler');
+  const type=clean(d.type||'Speler'),playerId=clean(d.playerId||row.dataset.playerId);
   if(!['Speler','Keeper','Team','Staf'].includes(type))return;
   close();
   const overlay=document.createElement('div');overlay.id='parkyscoutScoutingsChoiceOverlay';
   const dialog=document.createElement('section');dialog.id='parkyscoutScoutingsChoiceDialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','pscChoiceTitle');
-  const title=document.createElement('h3');title.id='pscChoiceTitle';title.textContent=clean(d.name)||(type==='Team'?'Teambeoordeling':'Stafbeoordeling');
-  const meta=document.createElement('p');meta.className='psc-choice-meta';
-  meta.textContent=(clean(d.team)||'')+(clean(d.position)?' · '+clean(d.position):'')+(clean(d.visitDate)?' · '+clean(d.visitDate):'');
-  const prompt=document.createElement('p');prompt.className='psc-choice-prompt';prompt.textContent='WAT WIL JE BEKIJKEN?';
+  const title=document.createElement('h3');title.id='pscChoiceTitle';title.textContent=clean(d.name)||(type==='Team'?'Teambeoordeling':type==='Staf'?'Stafbeoordeling':'Spelersdossier');
+  const meta=document.createElement('p');meta.className='psc-choice-meta';meta.textContent=[clean(d.team),clean(d.position),clean(d.visitDate)].filter(Boolean).join(' · ');
+  const prompt=document.createElement('p');prompt.className='psc-choice-prompt';prompt.textContent='WAT WIL JE DOEN?';
   const list=document.createElement('div');list.className='psc-choice-list';
-  const entries=['Team','Staf'].includes(type)
-   ?[{icon:'▣',title:'Beoordeling',desc:'Bekijk de beoordeling en observaties',choice:'assessment'},{icon:'↗',title:'Vervolgstappen',desc:'Bekijk afspraken en opvolging',choice:'followup',tone:'psc-green'}]
-   :[{icon:'▣',title:'Spelersdossier',desc:'Bekijk beoordelingen en dossierinformatie',choice:'dossier'},{icon:'↗',title:'Ontwikkeling',desc:'Bekijk ontwikkelplan en voortgang',choice:'development',tone:'psc-green'},{icon:'▤',title:'Samenvatting spelersdossier',desc:'Bekijk de beknopte dossiersamenvatting',choice:'summary'},{icon:'◈',title:'PS-kaart',desc:'Bekijk persoonlijke PS-scores en talentstatus',choice:'ps',tone:'psc-gold'},{icon:'⌁',title:'Ontwikkeling door de jaren heen',desc:'Bekijk de historische ontwikkeling per seizoen',choice:'history'}];
-  entries.forEach(entry=>{
-   const button=document.createElement('button');button.type='button';button.className='psc-choice-item '+(entry.tone||'');
-   const icon=document.createElement('span');icon.className='psc-choice-icon';icon.textContent=entry.icon;
+  const status=document.createElement('p');status.className='psc-choice-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+  const makeChoice=(icon,label,description,tone,action)=>{
+   const button=document.createElement('button');button.type='button';button.className='psc-choice-item '+(tone||'');
+   const glyph=document.createElement('span');glyph.className='psc-choice-icon';glyph.textContent=icon;
    const copy=document.createElement('span');copy.className='psc-choice-copy';
-   const strong=document.createElement('strong');strong.textContent=entry.title;
-   const small=document.createElement('small');small.textContent=entry.desc;
+   const strong=document.createElement('strong');strong.textContent=label;
+   const small=document.createElement('small');small.textContent=description;
    const arrow=document.createElement('span');arrow.className='psc-choice-arrow';arrow.textContent='›';
-   copy.append(strong,small);button.append(icon,copy,arrow);
-   button.addEventListener('click',()=>openChoice(row,entry.choice));list.appendChild(button);
-  });
+   copy.append(strong,small);button.append(glyph,copy,arrow);button.addEventListener('click',action);list.appendChild(button);return button;
+  };
+  const openDossier=async()=>{
+   if(!playerId){status.textContent='Geen gekoppeld spelers-ID gevonden. Er zijn geen gegevens gewijzigd.';return;}
+   close();
+   window.parkyscoutNewDossierReturn={page:'newoverview',scrollY:window.scrollY,playerId};
+   window.showParkyscoutPage?.('newoverview');history.replaceState(null,'','#newoverview');
+   const opened=await waitFor(()=>typeof window.openParkyscoutNewDossierForPlayer==='function'&&window.openParkyscoutNewDossierForPlayer(playerId,true));
+   if(!opened){window.parkyscoutNewDossierReturn=null;alert('Het spelersdossier kon niet worden geopend. Er zijn geen gegevens gewijzigd.');}
+  };
+  const enrollStage=async(button,removeButton)=>{
+   if(document.body.dataset.authRole!=='head_scout'){status.textContent='Alleen de hoofdscout kan een speler aanmelden voor stage.';return;}
+   const db=window.parkyscoutSupabase;if(!db){status.textContent='Geen actieve databaseverbinding.';return;}
+   if(!playerId){status.textContent='Geen gekoppeld spelers-ID gevonden.';return;}
+   button.disabled=true;removeButton.disabled=true;status.textContent='Speler wordt toegevoegd aan “Komt in aanmerking voor stage”…';
+   try{
+    const auth=await db.auth.getUser();if(auth.error)throw auth.error;
+    const saved=await db.from('talent_development_selection').upsert({player_id:playerId,included:true,updated_by:auth.data.user?.id||null,updated_at:new Date().toISOString()},{onConflict:'player_id'});
+    if(saved.error)throw saved.error;
+    status.textContent='✓ Speler staat nu in “Komt in aanmerking voor stage”.';
+    button.querySelector('.psc-choice-copy strong').textContent='✓ Aangemeld voor stage';
+    window.dispatchEvent(new CustomEvent('parkyscout:stage-candidate-changed',{detail:{playerId,included:true}}));
+   }catch(error){status.textContent='Aanmelden mislukt: '+(error.message||'controleer de verbinding en rechten.');button.disabled=false;removeButton.disabled=false;}
+  };
+  const removeFromTalentList=async(button,stageButton)=>{
+   if(document.body.dataset.authRole!=='head_scout'){status.textContent='Alleen de hoofdscout kan spelers uit de talentenlijst verwijderen.';return;}
+   const db=window.parkyscoutSupabase;if(!db){status.textContent='Geen actieve databaseverbinding.';return;}
+   if(!playerId){status.textContent='Geen gekoppeld spelers-ID gevonden.';return;}
+   button.disabled=true;stageButton.disabled=true;status.textContent='Speler wordt uit de talentenlijst verwijderd…';
+   try{
+    const assessments=await db.from('assessments').select('id').eq('player_id',playerId);
+    if(assessments.error)throw assessments.error;
+    const ids=(assessments.data||[]).map(item=>String(item.id||'')).filter(Boolean);
+    if(!ids.length)throw new Error('Er zijn geen gekoppelde beoordelingen gevonden.');
+    const changed=await db.from('talent_development_assessment_selection').update({included:false}).in('assessment_id',ids);
+    if(changed.error)throw changed.error;
+    close();window.loadParkyscoutTalentDevelopmentOverview?.();
+   }catch(error){status.textContent='Verwijderen mislukt: '+(error.message||'controleer de verbinding en rechten.');button.disabled=false;stageButton.disabled=false;}
+  };
+  let stageButton=null,removeButton=null;
+  if(type==='Team'||type==='Staf'){
+   makeChoice('▣','Beoordeling','Bekijk de beoordeling en observaties','',()=>{close();const opener=document.getElementById('newOverviewOpenDossier');if(opener&&!opener.disabled)opener.click();});
+   makeChoice('↗','Vervolgstappen','Bekijk afspraken en opvolging','psc-green',()=>{close();const opener=document.getElementById('newOverviewOpenDossier');if(opener&&!opener.disabled)opener.click();setTimeout(()=>document.querySelector('#ntDossierAssessmentMount .pc-next')?.scrollIntoView({behavior:'smooth',block:'start'}),250);});
+  }else{
+   makeChoice('▣','Dossier bekijken','Bekijk beoordelingen en ontwikkeling','',openDossier);
+   stageButton=makeChoice('+','Aanmelden voor stage','Plaats speler op de stagelijst','psc-green',()=>enrollStage(stageButton,removeButton));
+   removeButton=makeChoice('×','Uit talentenlijst verwijderen','Speler wordt verwijderd uit talentenlijst','psc-red',()=>removeFromTalentList(removeButton,stageButton));
+  }
+  const separator=document.createElement('div');separator.style.cssText='height:1px;background:#edf1f5;margin:12px 0 2px';
   const footer=document.createElement('div');footer.className='psc-choice-footer';
   const closeButton=document.createElement('button');closeButton.type='button';closeButton.className='psc-choice-close';closeButton.textContent='Sluiten';closeButton.addEventListener('click',close);footer.appendChild(closeButton);
-  dialog.append(title,meta,prompt,list,footer);overlay.appendChild(dialog);
+  dialog.append(title,meta,prompt,list,separator,status,footer);overlay.appendChild(dialog);
   overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
   document.body.appendChild(overlay);document.body.style.overflow='hidden';closeButton.focus({preventScroll:true});
  }
- // De Scoutingsmonitor heet intern newoverview. De selector volgt de werkelijk gerenderde tabel,
- // inclusief de inklapbare teamgroepen voor TC Breedte.
  document.addEventListener('click',event=>{
   const current=page();
   if(!current||current.hidden||document.body.dataset.activePage!=='newoverview')return;
   const row=event.target.closest('#newOverviewTableHost tbody tr');
   if(!row||row.hidden||row.classList.contains('empty-result'))return;
-  // De originele tabelrij-handler selecteert eerst de gekoppelde databasebeoordeling.
-  // Pas daarna tonen we het keuzescherm; er wordt geen selectie- of databasewaarde aangepast.
-  setTimeout(()=>{if(row.isConnected&&page()&&!page().hidden&&document.body.dataset.activePage==='newoverview')showMenu(row);},40);
+  setTimeout(()=>{if(row.isConnected&&page()&&!page().hidden&&document.body.dataset.activePage==='newoverview')showMenu(row);},60);
  });
  document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&document.getElementById('parkyscoutScoutingsChoiceOverlay')){close();return;}
   const overlay=document.getElementById('parkyscoutScoutingsChoiceOverlay');
-  if(overlay&&event.key==='Tab'){
-   const buttons=[...overlay.querySelectorAll('button:not(:disabled)')];if(!buttons.length)return;
-   if(event.shiftKey&&document.activeElement===buttons[0]){event.preventDefault();buttons.at(-1).focus();}
-   else if(!event.shiftKey&&document.activeElement===buttons.at(-1)){event.preventDefault();buttons[0].focus();}
-  }
+  if(overlay&&event.key==='Tab'){const buttons=[...overlay.querySelectorAll('button:not(:disabled)')];if(!buttons.length)return;if(event.shiftKey&&document.activeElement===buttons[0]){event.preventDefault();buttons.at(-1).focus();}else if(!event.shiftKey&&document.activeElement===buttons.at(-1)){event.preventDefault();buttons[0].focus();}}
  });
 })();
 </script>
