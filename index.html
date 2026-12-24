@@ -4750,7 +4750,7 @@ function renderCompactPlayerInfo(p){
 <section class="entry-panel" id="keeperEntry" hidden>
 <div class="entry-head"><div><h3>Keeperbeoordeling</h3><p>Beoordeel de algemene voetbalkwaliteiten en de specifieke kwaliteiten van de keeper.</p></div><button type="button" class="close-entry" onclick="closeKeeperForm()">Sluiten</button></div>
 <form id="newKeeperForm"><div class="entry-grid">
-<label>Naam keeper<input name="name" required placeholder="Naam keeper"></label>
+<label>Naam keeper<select name="keeperChoice" id="keeperNameChoice" required disabled><option value="">Selecteer eerst een team</option></select><input name="name" id="manualKeeperName" placeholder="Vul de naam van de keeper in" hidden></label>
 <label>Datum scouting<input type="date" name="visitDate" required></label>
 <label>Team<select name="team" required><option value="">Selecteer team</option><option>O19-1</option><option>O19-2</option><option>O19-3</option><option>O19-4</option><option>O17-1</option><option>O17-2</option><option>O17-3</option><option>O17-4</option><option>O16-1</option><option>O16-2</option><option>O16-3</option><option>O16-4</option><option>O15-1</option><option>O15-2</option><option>O15-3</option><option>O15-4</option><option>O15-5</option><option>O15-6</option><option>O14-1</option><option>O14-2</option><option>O14-3</option><option>O14-4</option><option>O14-5</option><option>O14-6</option><option>O13-1</option><option>O13-2</option><option>O13-3</option><option>O13-4</option><option>O12-1</option><option>O12-2</option><option>O12-3</option><option>O12-4</option><option>O12-5</option><option>O12-6</option><option>O12-7</option><option>O11-1</option><option>O11-2</option><option>O11-3</option><option>O11-4</option><option>O11-5</option><option>O11-6</option><option>O11-7</option><option>O10-1</option><option>O10-2</option><option>O10-3</option><option>O10-4</option><option>O10-5</option><option>O10-6</option><option>O10-7</option><option>O10-8</option><option>O10-9</option><option>O9-1</option><option>O9-2</option><option>O9-3</option><option>O9-4</option><option>O9-5</option><option>O9-6</option><option>O9-7</option><option>O9-8</option><option>M20-1</option><option>M20-2</option><option>M17-1</option><option>M17-2</option><option>M15-1</option><option>M15-2</option><option>M13-1</option><option>M13-2</option><option>M12-1</option><option>M12-2</option><option>M11-1</option></select></label>
 <label>Scout<select name="scout" class="scout-directory-select" required><option value="">Scouts laden…</option></select></label></div>
@@ -11917,6 +11917,31 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   }
  }
  team.addEventListener('change',updatePlayers);
+ choice.addEventListener('change',syncName);
+ form.addEventListener('reset',()=>{setTimeout(()=>{choice.innerHTML='<option value="">Selecteer eerst een team</option>';choice.disabled=true;manual.hidden=true;manual.style.display='none';manual.required=false;},0);});
+ form.addEventListener('submit',()=>{if(choice.value!=='__manual__')manual.value=choice.value||'';});
+})();
+</script>
+<script id="keeper-roster-choice">
+(function setupKeeperRoster(){
+ const form=document.getElementById('newKeeperForm'); if(!form)return;
+ const team=form.querySelector('select[name="team"]');
+ const choice=form.querySelector('#keeperNameChoice');
+ const manual=form.querySelector('#manualKeeperName');
+ if(!team||!choice||!manual||typeof parkhoutPlayerRoster==='undefined')return;
+ function updateKeepers(){
+  const names=parkhoutPlayerRoster[team.value]||[];
+  choice.innerHTML='<option value="">Selecteer keeper</option>'+names.map(n=>'<option value="'+n.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'">'+n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('')+'<option value="__manual__">Naam handmatig invoeren</option>';
+  choice.disabled=!team.value; choice.value=''; manual.value=''; manual.hidden=true; manual.required=false; manual.style.display='none';
+ }
+ function syncName(){
+  if(choice.value==='__manual__'){
+   manual.hidden=false;manual.style.display='block';manual.required=true;manual.value='';manual.focus();
+  } else {
+   manual.hidden=true;manual.style.display='none';manual.required=false;manual.value=choice.value||'';
+  }
+ }
+ team.addEventListener('change',updateKeepers);
  choice.addEventListener('change',syncName);
  form.addEventListener('reset',()=>{setTimeout(()=>{choice.innerHTML='<option value="">Selecteer eerst een team</option>';choice.disabled=true;manual.hidden=true;manual.style.display='none';manual.required=false;},0);});
  form.addEventListener('submit',()=>{if(choice.value!=='__manual__')manual.value=choice.value||'';});
