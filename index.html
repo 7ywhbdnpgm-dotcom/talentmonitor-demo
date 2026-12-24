@@ -8371,7 +8371,7 @@ window.renderParkyscoutNewOverview=function(){
     #newOverviewTableHost .nt-main-player-right{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:52%}
     #newOverviewTableHost .nt-main-player-average{padding:10px 12px;border-radius:18px;background:#e8f0fa;color:#173f70;font-size:clamp(16px,2.4vw,25px);font-weight:900;white-space:nowrap}
     #newOverviewTableHost .nt-main-player-advice{padding:9px 11px;border-radius:16px;background:#e8f4e9;color:#34764b;font-size:clamp(13px,1.9vw,20px);font-weight:900;white-space:nowrap}
-    #newOverviewTableHost .nt-main-player-stage{padding:7px 9px;border:2px solid #b8ddc6;border-radius:14px;background:#e6f4eb;color:#216b43;font-size:clamp(12px,1.8vw,18px);font-weight:900;white-space:nowrap}
+    #newOverviewTableHost .nt-main-player-stage{padding:7px 9px;border:2px solid #b8ddc6;border-radius:14px;background:#e6f4eb;color:#216b43;font-size:clamp(11px,1.5vw,16px);font-weight:900;white-space:normal;overflow-wrap:anywhere;line-height:1.15;max-width:150px;text-align:center}
     #newOverviewTableHost .nt-main-player-chevron{font-size:32px;font-weight:900;line-height:1;color:#174b82}
     #newOverviewTableHost .nt-main-player.nt-selected{outline:3px solid #174b82;outline-offset:1px}
     @media(max-width:560px){#newOverviewTableHost .nt-main-player-card{min-height:76px;padding:10px 8px;gap:6px}#newOverviewTableHost .nt-main-player-right{gap:5px;max-width:54%}#newOverviewTableHost .nt-main-player-average,#newOverviewTableHost .nt-main-player-advice,#newOverviewTableHost .nt-main-player-stage{padding:6px 7px}#newOverviewTableHost .nt-main-player-chevron{font-size:25px}}
@@ -8493,11 +8493,11 @@ window.renderParkyscoutNewOverview=function(){
       const latestStage=[...playerStages].sort((a,b)=>String(b.start_date||'').localeCompare(String(a.start_date||'')))[0];
       const stageType=String(latestStage.trajectory_type||'Stage');
       const stageStatus=String(latestStage.status||(latestStage.closed_at?'Afgerond':'Toegewezen'));
-      const stageParts=['Stage',stageType,stageStatus];
+      const shortStageType=stageType==='BVO-traject'?'BVO':stageType==='Stage hoger team'?'Hoger team':stageType==='Eigen team'?'Eigen team':stageType;
+      const stageParts=[latestStage.closed_at?'Stage gehad':'Stage',shortStageType];
       if(stageType==='BVO-traject'&&String(latestStage.bvo_name||'').trim())stageParts.push(String(latestStage.bvo_name).trim());
-      if(latestStage.target_team_id)stageParts.push('Teamstage');
       stageBadge.textContent=stageParts.join(' · ');
-      stageBadge.title=[latestStage.start_date?'Start: '+latestStage.start_date:'',latestStage.duration_weeks?'Duur: '+latestStage.duration_weeks+' weken':'',latestStage.closed_at?'Afgerond: '+latestStage.closed_at:''].filter(Boolean).join(' | ');
+      stageBadge.title=[stageStatus,latestStage.start_date?'Start: '+latestStage.start_date:'',latestStage.duration_weeks?'Duur: '+latestStage.duration_weeks+' weken':'',latestStage.closed_at?'Afgerond: '+latestStage.closed_at:''].filter(Boolean).join(' | ');
       stageBadge.hidden=false;
      }
      const right=row.querySelector('.nt-main-player-right');
