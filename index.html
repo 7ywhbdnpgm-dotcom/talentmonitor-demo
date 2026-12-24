@@ -8570,9 +8570,9 @@ window.renderParkyscoutNewOverview=function(){
     row.classList.add('nt-selected');selectedOriginal=row.__ntSourceRow||sourceRows[index]||null;window.__ntActiveAssessmentRow=selectedOriginal;
     const d=selectedOriginal?.dataset||row.dataset;
     label.textContent=(d.name||'Beoordeling')+' · '+(d.team||'')+' · '+(d.type||'Speler');
-    button.textContent=d.type==='Staf'?'Open stafbeoordeling':d.type==='Team'?'Open teamverslag':'Open spelersdossier';
+    button.textContent=d.type==='Staf'?'Open stafdossier':d.type==='Team'?'Open teamdossier':'Open spelersdossier';
     button.disabled=!selectedOriginal;
-    if(['Speler','Keeper'].includes(String(d.type||'Speler'))){
+    if(['Speler','Keeper','Team','Staf'].includes(String(d.type||'Speler'))){
      let popup=document.getElementById('nt-main-player-choice');
      if(!popup){
       popup=document.createElement('div');popup.id='nt-main-player-choice';
@@ -8580,15 +8580,17 @@ window.renderParkyscoutNewOverview=function(){
       const panel=document.createElement('div');panel.style.cssText='width:min(360px,100%);padding:22px;border-radius:18px;background:#fff;box-shadow:0 18px 55px rgba(0,0,0,.24);color:#173f70';
       const heading=document.createElement('h3');heading.id='nt-main-player-choice-title';heading.style.cssText='margin:0 0 7px;font-size:20px;font-weight:900';
       const sub=document.createElement('p');sub.id='nt-main-player-choice-meta';sub.style.cssText='margin:0 0 18px;color:#627187;font-size:14px';
-      const open=document.createElement('button');open.type='button';open.textContent='Spelersdossier bekijken';open.style.cssText='width:100%;padding:13px;border:0;border-radius:11px;background:#174b82;color:#fff;font-weight:850;font-size:15px;cursor:pointer';
+      const open=document.createElement('button');open.type='button';open.textContent='Dossier bekijken';open.style.cssText='width:100%;padding:13px;border:0;border-radius:11px;background:#174b82;color:#fff;font-weight:850;font-size:15px;cursor:pointer';
       const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='width:100%;margin-top:9px;padding:11px;border:1px solid #d5deea;border-radius:11px;background:#fff;color:#173f70;font-weight:800;cursor:pointer';
       open.addEventListener('click',()=>{popup.style.display='none';button.click();});
       close.addEventListener('click',()=>popup.style.display='none');
       popup.addEventListener('click',event=>{if(event.target===popup)popup.style.display='none';});
       panel.append(heading,sub,open,close);popup.appendChild(panel);document.body.appendChild(popup);
      }
-     popup.querySelector('#nt-main-player-choice-title').textContent=d.name||'Speler';
-     popup.querySelector('#nt-main-player-choice-meta').textContent=[d.team,d.position].filter(Boolean).join(' · ');
+     const dossierLabel=d.type==='Team'?'Teamdossier bekijken':d.type==='Staf'?'Stafdossier bekijken':'Spelersdossier bekijken';
+     popup.querySelector('#nt-main-player-choice-title').textContent=d.name||(d.type==='Team'?'Teambeoordeling':d.type==='Staf'?'Stafbeoordeling':'Speler');
+     popup.querySelector('#nt-main-player-choice-meta').textContent=[d.type==='Team'?'Teambeoordeling':d.type==='Staf'?'Stafbeoordeling':'Spelerbeoordeling',d.team,d.position,d.visitDate].filter(Boolean).join(' · ');
+     popup.querySelector('button').textContent=dossierLabel;
      popup.style.display='flex';
     }
    });
