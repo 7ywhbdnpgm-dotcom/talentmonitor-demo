@@ -9247,7 +9247,9 @@ window.renderParkyscoutNewOverview=function(){
     ['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))
    );
    if(!target)return false;
-   target.click();
+   // Interne dossiernavigatie mag de keuzepop-up niet opnieuw openen.
+   window.__pscSkipNextRowPopup=true;
+   try{target.click();}finally{window.__pscSkipNextRowPopup=false;}
    const openButton=document.getElementById('newOverviewOpenDossier');
    if(!openButton||openButton.disabled)return false;
    openButton.click();
@@ -20032,8 +20034,15 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
   };
   let stageButton=null,removeButton=null;
   if(type==='Team'||type==='Staf'){
-   makeChoice('▣','Beoordeling','Bekijk de beoordeling en observaties','',()=>{close();const opener=document.getElementById('newOverviewOpenDossier');if(opener&&!opener.disabled)opener.click();});
-   makeChoice('↗','Vervolgstappen','Bekijk afspraken en opvolging','psc-green',()=>{close();const opener=document.getElementById('newOverviewOpenDossier');if(opener&&!opener.disabled)opener.click();setTimeout(()=>document.querySelector('#ntDossierAssessmentMount .pc-next')?.scrollIntoView({behavior:'smooth',block:'start'}),250);});
+   const openSelectedTeamStaff=()=>{
+    // Selecteer via de bestaande rijlogica en open daarna de bestaande detailweergave.
+    window.__pscSkipNextRowPopup=true;
+    try{row.click();}finally{window.__pscSkipNextRowPopup=false;}
+    const opener=document.getElementById('newOverviewOpenDossier');
+    if(opener&&!opener.disabled)opener.click();
+   };
+   makeChoice('▣','Beoordeling','Bekijk de beoordeling en observaties','',()=>{close();openSelectedTeamStaff();});
+   makeChoice('↗','Vervolgstappen','Bekijk afspraken en opvolging','psc-green',()=>{close();openSelectedTeamStaff();setTimeout(()=>document.querySelector('#ntDossierAssessmentMount .pc-next')?.scrollIntoView({behavior:'smooth',block:'start'}),250);});
   }else{
    makeChoice('▣','Dossier bekijken','Bekijk beoordelingen en ontwikkeling','',openDossier);
    stageButton=makeChoice('+','Aanmelden voor stage','Plaats speler op de stagelijst','psc-green',()=>enrollStage(stageButton,removeButton));
@@ -20046,13 +20055,19 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
   overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
   document.body.appendChild(overlay);document.body.style.overflow='hidden';closeButton.focus({preventScroll:true});
  }
+ // Vang de tik op de beoordelingsregel in de capture-fase af, vóór de bestaande
+ // rijselectie. Daardoor verschijnt direct de afgesproken keuzepop-up en niet de oude footer.
  document.addEventListener('click',event=>{
+  if(window.__pscSkipNextRowPopup)return;
   const current=page();
   if(!current||current.hidden||document.body.dataset.activePage!=='newoverview')return;
-  const row=event.target.closest('#newOverviewTableHost tbody tr');
+  const row=event.target instanceof Element?event.target.closest('#newOverviewTableHost tbody tr'):null;
   if(!row||row.hidden||row.classList.contains('empty-result'))return;
-  setTimeout(()=>{if(row.isConnected&&page()&&!page().hidden&&document.body.dataset.activePage==='newoverview')showMenu(row);},60);
- });
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  showMenu(row);
+ },true);
  document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&document.getElementById('parkyscoutScoutingsChoiceOverlay')){close();return;}
   const overlay=document.getElementById('parkyscoutScoutingsChoiceOverlay');
