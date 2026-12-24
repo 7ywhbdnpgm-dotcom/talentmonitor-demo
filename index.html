@@ -12471,11 +12471,19 @@ function persistKeeperAssessment(row){
  try{const saved=JSON.parse(localStorage.getItem(keeperStorageKey)||'[]');const data={...row.dataset};const key=x=>[x.name,x.team,x.visitDate,x.scout].join('|');const index=saved.findIndex(x=>key(x)===key(data));if(index>=0)saved[index]=data;else saved.push(data);localStorage.setItem(keeperStorageKey,JSON.stringify(saved));}catch(error){console.warn('Keeperbeoordeling kon niet lokaal worden opgeslagen',error);}
 }
 function restoreKeeperAssessments(){
- try{const saved=JSON.parse(localStorage.getItem(keeperStorageKey)||'[]');const tbody=document.getElementById('rows');if(!tbody||!Array.isArray(saved))return;saved.forEach(data=>{
-  const exists=[...tbody.querySelectorAll('tr[data-type="Keeper"]')].some(row=>row.dataset.name===data.name&&row.dataset.team===data.team&&row.dataset.visitDate===data.visitDate&&row.dataset.scout===data.scout);
-  if(!exists)tbody.appendChild(createKeeperDashboardRow(data));
-  addKeeperSubmissionRow(data);
- });}catch(error){console.warn('Eerder opgeslagen keeperbeoordelingen konden niet worden geladen',error);}
+ try{
+  const saved=JSON.parse(localStorage.getItem(keeperStorageKey)||'[]');
+  const tbody=document.getElementById('rows');
+  if(!tbody||!Array.isArray(saved))return;
+  // Deze drie oude testbeoordelingen zijn los lokaal opgeslagen en moeten niet opnieuw in de overzichten verschijnen.
+  const removedLegacyKeepers=new Set(['aaron kuipers|o13-1','theo verbrugge|o16-2','yvo huizs|o17-3']);
+  const visible=saved.filter(data=>!removedLegacyKeepers.has(String(data.name||'').trim().toLowerCase()+'|'+String(data.team||'').trim().toLowerCase()));
+  visible.forEach(data=>{
+   const exists=[...tbody.querySelectorAll('tr[data-type="Keeper"]')].some(row=>row.dataset.name===data.name&&row.dataset.team===data.team&&row.dataset.visitDate===data.visitDate&&row.dataset.scout===data.scout);
+   if(!exists)tbody.appendChild(createKeeperDashboardRow(data));
+   addKeeperSubmissionRow(data);
+  });
+ }catch(error){console.warn('Eerder opgeslagen keeperbeoordelingen konden niet worden geladen',error);}
 }
 document.getElementById('newKeeperForm').addEventListener('submit',async function(e){
  e.preventDefault();
