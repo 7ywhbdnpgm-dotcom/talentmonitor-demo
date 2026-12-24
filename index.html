@@ -2905,6 +2905,36 @@ body[data-active-page="talentdevelopmentoverview"] #playerCard{
  touch-action:auto!important;
 }
 </style>
+
+<style id="parkhout-development-filter-bar-reference">
+/* Zoek-/filterbediening in de Talent- en ontwikkelmonitor: vormgeving volgens het aangeleverde voorbeeld. */
+body[data-active-page="talentdevelopmentmonitor"] .tdm-filter-toggle,
+body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle{
+ box-sizing:border-box!important;width:100%!important;min-height:74px!important;
+ display:flex!important;align-items:center!important;gap:14px!important;
+ padding:17px 22px!important;border:2px solid #d6deea!important;border-radius:22px!important;
+ background:#f4f6fa!important;color:#17365f!important;text-align:left!important;
+ box-shadow:none!important;font:inherit!important;cursor:pointer!important;
+}
+body[data-active-page="talentdevelopmentmonitor"] .tdm-filter-toggle>span,
+body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>span{
+ color:#17365f!important;font-size:clamp(17px,4vw,21px)!important;font-weight:900!important;line-height:1.2!important;
+}
+body[data-active-page="talentdevelopmentmonitor"] .tdm-filter-toggle>small,
+body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>small{
+ margin-left:auto!important;color:#65748b!important;font-size:clamp(13px,3.2vw,17px)!important;font-weight:850!important;white-space:nowrap!important;
+}
+body[data-active-page="talentdevelopmentmonitor"] .tdm-filter-toggle>b,
+body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
+ flex:0 0 auto!important;display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
+ margin-left:2px!important;border:0!important;border-radius:50%!important;background:transparent!important;
+ color:#c9233a!important;font-size:36px!important;font-weight:900!important;line-height:1!important;
+}
+@media(max-width:520px){
+ body[data-active-page="talentdevelopmentmonitor"] .tdm-filter-toggle,
+ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle{min-height:66px!important;padding:14px 16px!important;border-radius:18px!important;gap:9px!important}
+}
+</style>
 </head>
 <body>
 
@@ -4335,7 +4365,7 @@ function renderCompactPlayerInfo(p){
   </div>
  </section>
  <section class="tdm-panel tdm-legacy-list" hidden><div class="tdm-panel-head"><h3 id="tdmListTitle">Spelers in aanmerking</h3><div class="tdm-list-actions"><span id="tdmRecordCount">0 trajecten</span></div></div>
-  <div class="tdm-filter-toggle-row"><button type="button" id="tdmFilterToggle" class="tdm-filter-toggle" aria-expanded="false" aria-controls="tdmFilters"><span>Filters</span><small id="tdmFilterSummary">Filters tonen</small><b id="tdmFilterChevron">＋</b></button></div>
+  <div class="tdm-filter-toggle-row"><button type="button" id="tdmFilterToggle" class="tdm-filter-toggle" aria-expanded="false" aria-controls="tdmFilters"><span>Zoeken en filters</span><small id="tdmFilterSummary">Alle spelers</small><b id="tdmFilterChevron">＋</b></button></div>
   <div class="tdm-filters" id="tdmFilters" hidden>
    <label>Leeftijdscategorie<select id="tdmAge"><option value="">Alle leeftijden</option><option>Onderbouw</option><option>Middenbouw</option><option>Bovenbouw</option></select></label>
    <label>Huidig team<select id="tdmTeam"><option value="">Alle teams</option></select></label>
