@@ -8521,12 +8521,14 @@ window.renderParkyscoutNewOverview=function(){
    const team=clean(d.team),position=clean(d.position);
    const headAdvice=clean(d.headAdvice);
    const dateLabel=clean(d.visitDate)?new Date(clean(d.visitDate)+'T12:00:00').toLocaleDateString('nl-NL'):'';
-   const displayTitle=rowType==='Team'?'Teambeoordeling':rowType==='Staf'?'Teamstafbeoordeling':name;
+   // In het compacte totaaloverzicht staat het team bij ieder type beoordeling voorop.
+   // De tweede regel bevat daarna de specifieke beoordeling: datum, speler of staflid.
+   const displayTitle=team||name;
    const description=rowType==='Team'
-    ?[team,dateLabel].filter(Boolean).join(' · ')
+    ?['Teambeoordeling',dateLabel].filter(Boolean).join(' · ')
     :rowType==='Staf'
-     ?[name,team,dateLabel].filter(Boolean).join(' · ')
-     :[team,position].filter(Boolean).join(' · ');
+     ?[name,dateLabel].filter(Boolean).join(' · ')
+     :[name,position].filter(Boolean).join(' · ');
    const card=document.createElement('div');card.className='nt-main-player-card';
    const info=document.createElement('div');info.className='nt-main-player-info';
    const playerName=document.createElement('strong');playerName.className='nt-main-player-name';playerName.textContent=displayTitle;
