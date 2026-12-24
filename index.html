@@ -8565,6 +8565,9 @@ window.renderParkyscoutNewOverview=function(){
    const ageMatch=age==='all'||(n!==null&&((age==='onderbouw'&&n>=8&&n<=12)||(age==='middenbouw'&&n>=13&&n<=15)||(age==='bovenbouw'&&n>=16&&n<=19)));
    const category=parkyscoutAssessmentCategory(row);
    row.hidden=!(ageMatch&&(type==='all'||category===type)&&(team==='all'||rowTeam===team)&&(!q||row.textContent.toLocaleLowerCase('nl').includes(q)));
+   // Compacte mobiele kaarten hebben display:block; die CSS-regel kan het
+   // browsergedrag van [hidden] overrulen. Zet display daarom expliciet mee.
+   row.style.display=row.hidden?'none':'';
    row.classList.remove('selected');
   });
   const tcVisibleRows=visibleRows.filter(row=>!row.hidden);
