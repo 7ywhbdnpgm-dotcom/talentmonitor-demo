@@ -7155,9 +7155,9 @@ function parkyscoutAssessmentCategory(row){
  const chip=String(row?.querySelector?.('.type-chip')?.textContent||'').toLocaleLowerCase('nl-NL');
  const value=raw+' '+chip;
  if(/staff_assessments|staf|teamstaf/.test(value))return 'Staf';
- if(/team_assessments|teambeoordeling|(^|\\s)team(\\s|$)/.test(value))return 'Team';
+ if(/team_assessments|teambeoordeling/.test(value)||value.split(/\s+/).includes('team'))return 'Team';
  if(/keeper/.test(value))return 'Keeper';
- if(/assessments|spelerbeoordeling|(^|\\s)speler(\\s|$)/.test(value))return 'Speler';
+ if(/assessments|spelerbeoordeling/.test(value)||value.split(/\s+/).includes('speler'))return 'Speler';
  return String(d.type||'').trim();
 }
 function applyAllFilters(){
