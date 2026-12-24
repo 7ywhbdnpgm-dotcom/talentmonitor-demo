@@ -8355,6 +8355,32 @@ window.renderParkyscoutNewOverview=function(){
   const isTcBreedte=document.body.dataset.authRole==='tc_breedte';
    const allowedTcTeams=window.parkyscoutTcAllowedTeamNames instanceof Set?window.parkyscoutTcAllowedTeamNames:new Set();
    const scopedRows=isTcBreedte?sourceRows.filter(row=>allowedTcTeams.has(String(row.dataset.team||''))):sourceRows;
+  // Totaaloverzicht: oplopend op leeftijdscategorie en teamnummer.
+  // Binnen ieder team eerst Team, dan Staf, daarna spelers/keepers op hoogste gemiddelde.
+  const teamParts=value=>{
+   const match=String(value||'').trim().match(/O\s*(\d{1,2})\s*[-–—]\s*(\d+)/i);
+   return match?{age:Number(match[1]),number:Number(match[2]),valid:true}:{age:99,number:999,valid:false};
+  };
+  const assessmentPriority=row=>({Team:0,Staf:1,Speler:2,Keeper:2}[String(row.dataset.type||'')]??3);
+  const assessmentScore=row=>{
+   const raw=String(row.dataset.average||row.dataset.scoutAverage||row.dataset.overallScore||'').replace(',','.');
+   const value=Number.parseFloat(raw);
+   return Number.isFinite(value)?value:-1;
+  };
+  scopedRows.sort((a,b)=>{
+   const ta=teamParts(a.dataset.team),tb=teamParts(b.dataset.team);
+   if(ta.age!==tb.age)return ta.age-tb.age;
+   if(ta.number!==tb.number)return ta.number-tb.number;
+   const pa=assessmentPriority(a),pb=assessmentPriority(b);
+   if(pa!==pb)return pa-pb;
+   if(pa===2){
+    const scoreDiff=assessmentScore(b)-assessmentScore(a);
+    if(scoreDiff!==0)return scoreDiff;
+   }
+   const dateA=String(a.dataset.visitDate||''),dateB=String(b.dataset.visitDate||'');
+   if(dateA!==dateB)return dateB.localeCompare(dateA);
+   return String(a.dataset.name||'').localeCompare(String(b.dataset.name||''),'nl');
+  });
    const age=document.getElementById('newOverviewAge')?.value||'all',type=document.getElementById('newOverviewType')?.value||'all',team=document.getElementById('newOverviewTeam')?.value||'all',q=(document.getElementById('newOverviewSearch')?.value||'').trim().toLocaleLowerCase('nl');
   const teamSelect=document.getElementById('newOverviewTeam'),oldTeam=teamSelect.value;
   const teams=[...new Set(scopedRows.map(r=>String(r.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
