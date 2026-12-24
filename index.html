@@ -8553,13 +8553,15 @@ window.renderParkyscoutNewOverview=function(){
     if(selectionResult.error)throw selectionResult.error;
     if(window.__ntStageBadgeToken!==stageBadgeToken||!host.isConnected||(!isTcBreedte&&!host.contains(table)))return;
     const stageTypes=new Set(['Stage hoger team','BVO-traject','Eigen team']);
-    // De stagekleur is spelerbreed: een actieve toegewezen stage moet zichtbaar zijn
-    // bij iedere beoordeling van die speler, ook als de beoordelingsregel een andere
-    // seizoenswaarde of een lege season-dataset heeft.
-    const playerStageRecords=(stageResult.data||[]).filter(record=>stageTypes.has(String(record.trajectory_type||'')));
-    const activeStagePlayerIds=new Set(playerStageRecords
-     .filter(record=>!record.closed_at)
-     .map(record=>String(record.player_id)));
+    // Alleen niet-afgesloten trajecten uit het actieve seizoen gelden als stage.
+    // Historische/afgeronde registraties mogen nooit het label "Stage" activeren.
+    const activeSeason=String(document.getElementById('period')?.value||'2026-2027');
+    const playerStageRecords=(stageResult.data||[]).filter(record=>
+     stageTypes.has(String(record.trajectory_type||'')) &&
+     String(record.season||'')===activeSeason &&
+     !record.closed_at
+    );
+    const activeStagePlayerIds=new Set(playerStageRecords.map(record=>String(record.player_id)));
     const selectedAssessmentIds=new Set((selectionResult.data||[]).map(record=>String(record.assessment_id)));
     const talentMonitorPlayerIds=new Set((playerAssessmentResult.data||[])
      .filter(record=>selectedAssessmentIds.has(String(record.id)))
@@ -8568,19 +8570,24 @@ window.renderParkyscoutNewOverview=function(){
      const playerId=String(row.dataset.playerId||'');
      const stageBadge=row.querySelector('.nt-main-player-stage');
      const playerStages=playerStageRecords.filter(record=>String(record.player_id)===playerId);
-     if(stageBadge&&playerStages.length){
-      const latestStage=[...playerStages].sort((a,b)=>String(b.start_date||'').localeCompare(String(a.start_date||'')))[0];
-      const stageType=String(latestStage.trajectory_type||'Stage');
-      const stageStatus=String(latestStage.status||(latestStage.closed_at?'Afgerond':'Toegewezen'));
-      const shortStageType=stageType==='BVO-traject'?'BVO':stageType==='Stage hoger team'?'Hoger team':stageType==='Eigen team'?'Eigen team':stageType;
-      const stageParts=[latestStage.closed_at?'Stage gehad':'Stage',shortStageType];
-      if(stageType==='BVO-traject'&&String(latestStage.bvo_name||'').trim())stageParts.push(String(latestStage.bvo_name).trim());
-      stageBadge.textContent=stageParts.join(' · ');
-      stageBadge.title=[stageStatus,latestStage.start_date?'Start: '+latestStage.start_date:'',latestStage.duration_weeks?'Duur: '+latestStage.duration_weeks+' weken':'',latestStage.closed_at?'Afgerond: '+latestStage.closed_at:''].filter(Boolean).join(' | ');
-      stageBadge.hidden=false;
+     if(stageBadge){
+      if(playerStages.length){
+       const latestStage=[...playerStages].sort((a,b)=>String(b.start_date||'').localeCompare(String(a.start_date||'')))[0];
+       const stageType=String(latestStage.trajectory_type||'Stage');
+       const shortStageType=stageType==='BVO-traject'?'BVO':stageType==='Stage hoger team'?'Hoger team':stageType==='Eigen team'?'Eigen team':stageType;
+       const stageParts=['Stage',shortStageType];
+       if(stageType==='BVO-traject'&&String(latestStage.bvo_name||'').trim())stageParts.push(String(latestStage.bvo_name).trim());
+       stageBadge.textContent=stageParts.join(' · ');
+       stageBadge.title=[String(latestStage.status||'Actief'),latestStage.start_date?'Start: '+latestStage.start_date:'',latestStage.duration_weeks?'Duur: '+latestStage.duration_weeks+' weken':''].filter(Boolean).join(' | ');
+       stageBadge.hidden=false;
+      }else{
+       stageBadge.hidden=true;
+       stageBadge.textContent='Stage';
+       stageBadge.removeAttribute('title');
+      }
      }
      const right=row.querySelector('.nt-main-player-right');
-     if(right&&talentMonitorPlayerIds.has(playerId)&&!playerStages.length&&!right.querySelector('.nt-main-player-monitor')){
+     if(right&&talentMonitorPlayerIds.has(playerId)&&!activeStagePlayerIds.has(playerId)&&!right.querySelector('.nt-main-player-monitor')){
       const monitor=document.createElement('span');monitor.className='nt-main-player-stage nt-main-player-monitor';monitor.textContent='Talentmonitor';
       right.insertBefore(monitor,stageBadge||right.lastElementChild);
      }
@@ -18330,6 +18337,42 @@ body[data-auth-role="scout"] #homePerformanceArea{display:none!important}
 <style id="hide-headscout-trajectory-editor-from-scouts">
 /* De rode beheerkaart 'Nieuw traject toevoegen' is uitsluitend voor de hoofdscout. Scouts zien deze kaart niet; stageoverzichten en spelers in aanmerking blijven zichtbaar. */
 body[data-auth-role="scout"] #tdmEditor{display:none!important}
+</style>
+
+
+<style id="parkyscout-review-overview-mobile-compact-v1">
+/* Totaaloverzicht Beoordelingen: compacte Parkhout-spelerskaarten, zonder smalle tabelkolommen op mobiel. */
+@media(max-width:600px){
+ body[data-active-page="reviews"] #newOverviewTableHost,
+ #newOverviewTableHost.parkyscout-overview-scroll{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
+ #newOverviewTableHost .parkyscout-overview-table.nt-main-compact{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;table-layout:fixed!important;border:0!important;border-spacing:0 7px!important}
+ #newOverviewTableHost .nt-main-compact thead{display:none!important}
+ #newOverviewTableHost .nt-main-compact tbody{display:block!important;width:100%!important;min-width:0!important}
+ #newOverviewTableHost .nt-main-compact tbody tr.nt-main-player{display:block!important;width:calc(100% - 14px)!important;max-width:calc(100% - 14px)!important;min-width:0!important;margin:0 auto 7px!important;border:1px solid #d7e2ef!important;border-left:5px solid transparent!important;border-bottom:4px solid #c9233b!important;border-radius:14px!important;box-sizing:border-box!important;overflow:hidden!important}
+ #newOverviewTableHost .nt-main-compact tbody tr.nt-main-player td{display:none!important}
+ #newOverviewTableHost .nt-main-compact tbody tr.nt-main-player td:first-child{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:0!important}
+ #newOverviewTableHost .nt-main-player-card{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;width:100%!important;height:auto!important;min-height:72px!important;box-sizing:border-box!important;padding:8px 8px 8px 9px!important}
+ #newOverviewTableHost .nt-main-player-info{display:flex!important;flex:1 1 45%!important;flex-direction:column!important;gap:3px!important;width:auto!important;max-width:48%!important;min-width:0!important}
+ #newOverviewTableHost .nt-main-player-name{display:block!important;max-width:100%!important;font-size:16px!important;line-height:1.12!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important}
+ #newOverviewTableHost .nt-main-player-meta{display:block!important;max-width:100%!important;font-size:11px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important}
+ #newOverviewTableHost .nt-main-player-right{display:flex!important;flex:0 1 55%!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;width:auto!important;max-width:55%!important;min-width:0!important}
+ #newOverviewTableHost .nt-main-player-average{flex:0 0 auto!important;padding:6px 7px!important;border-radius:11px!important;font-size:13px!important;line-height:1.1!important}
+ #newOverviewTableHost .nt-main-player-advice{flex:0 1 auto!important;max-width:100%!important;padding:6px 7px!important;border-radius:10px!important;font-size:11px!important;line-height:1.1!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ #newOverviewTableHost .nt-main-player-stage{flex:0 1 auto!important;max-width:100%!important;min-width:0!important;padding:5px 6px!important;border-radius:9px!important;font-size:10px!important;line-height:1.1!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ #newOverviewTableHost .nt-main-player-chevron{flex:0 0 auto!important;margin-left:auto!important;font-size:22px!important;line-height:1!important}
+ /* Team- en stafbeoordelingen blijven volledig zichtbaar, maar worden op mobiel ook leesbare kaarten. */
+ #newOverviewTableHost .nt-main-compact.nt-has-nonplayers tbody tr:not(.nt-main-player){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;width:calc(100% - 14px)!important;max-width:calc(100% - 14px)!important;margin:0 auto 8px!important;padding:7px!important;border:1px solid #d7e2ef!important;border-left:5px solid #174b82!important;border-bottom:4px solid #c9233b!important;border-radius:12px!important;background:#fff!important;box-sizing:border-box!important}
+ #newOverviewTableHost .nt-main-compact.nt-has-nonplayers tbody tr:not(.nt-main-player) td{display:block!important;min-width:0!important;padding:6px 7px!important;border:0!important;border-bottom:1px solid #edf1f6!important;font-size:11px!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ #newOverviewTableHost .nt-main-compact.nt-has-nonplayers tbody tr:not(.nt-main-player) td:first-child{grid-column:1/-1!important;font-size:13px!important;font-weight:850!important;color:#173b68!important}
+}
+@media(max-width:380px){
+ #newOverviewTableHost .nt-main-player-card{gap:5px!important;padding:7px!important}
+ #newOverviewTableHost .nt-main-player-info{max-width:46%!important}
+ #newOverviewTableHost .nt-main-player-right{max-width:54%!important;gap:3px!important}
+ #newOverviewTableHost .nt-main-player-name{font-size:15px!important}
+ #newOverviewTableHost .nt-main-player-meta{font-size:10px!important}
+ #newOverviewTableHost .nt-main-player-average{font-size:12px!important;padding:5px!important}
+}
 </style>
 </body></html>
 
