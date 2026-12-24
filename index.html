@@ -8410,6 +8410,37 @@ window.renderParkyscoutNewOverview=function(){
     }
    `;
    document.head.appendChild(compactDimensions);
+
+  if(!document.getElementById('nt-main-mobile-readable-layout')){
+   const mobileReadable=document.createElement('style');mobileReadable.id='nt-main-mobile-readable-layout';
+   mobileReadable.textContent=`
+    /* Mobiele kaart: informatie krijgt ruimte in twee logische regels, zonder horizontale afsnijding. */
+    @media(max-width:560px){
+     #newOverviewTableHost{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+     #newOverviewTableHost .parkyscout-overview-table.nt-main-compact{width:100%;max-width:100%;table-layout:fixed;border-spacing:0 7px}
+     #newOverviewTableHost .nt-main-compact tbody tr.nt-main-player{display:block;width:calc(100% - 12px);max-width:calc(100% - 12px);box-sizing:border-box;margin:0 auto 7px;min-width:0}
+     #newOverviewTableHost .nt-main-compact tbody tr.nt-main-player td:first-child{width:100%;max-width:100%;min-width:0}
+     #newOverviewTableHost .nt-main-player-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-items:center;justify-content:stretch;gap:7px;width:100%;height:auto;min-height:0;box-sizing:border-box;padding:9px 10px 9px 11px}
+     #newOverviewTableHost .nt-main-player-info{display:flex;flex:initial;width:100%;max-width:100%;min-width:0;gap:3px}
+     #newOverviewTableHost .nt-main-player-name{display:block;max-width:100%;font-size:17px;line-height:1.12;white-space:normal;overflow-wrap:anywhere}
+     #newOverviewTableHost .nt-main-player-meta{display:block;max-width:100%;font-size:12px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+     #newOverviewTableHost .nt-main-player-right{display:flex;flex:initial;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:5px;width:100%;max-width:100%;min-width:0}
+     #newOverviewTableHost .nt-main-player-average{flex:0 0 auto;padding:6px 8px;font-size:14px;line-height:1.15;white-space:nowrap}
+     #newOverviewTableHost .nt-main-player-advice{flex:0 1 auto;max-width:100%;padding:6px 8px;font-size:12px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+     #newOverviewTableHost .nt-main-player-stage{flex:0 1 auto;max-width:100%;min-width:0;padding:5px 7px;font-size:11px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+     #newOverviewTableHost .nt-main-player-chevron{flex:0 0 auto;margin-left:auto;font-size:23px;line-height:1}
+    }
+    @media(max-width:360px){
+     #newOverviewTableHost .nt-main-player-card{padding:8px;gap:6px}
+     #newOverviewTableHost .nt-main-player-name{font-size:16px}
+     #newOverviewTableHost .nt-main-player-meta{font-size:11px}
+     #newOverviewTableHost .nt-main-player-average{font-size:13px}
+     #newOverviewTableHost .nt-main-player-advice{font-size:11px}
+    }
+   `;
+   document.head.appendChild(mobileReadable);
+  }
+
   }
   table.classList.add('nt-main-compact');
   visibleRows.forEach(row=>{
