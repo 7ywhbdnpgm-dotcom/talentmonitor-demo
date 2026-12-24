@@ -650,7 +650,7 @@ body[data-active-page="dashboard"] .kpi-drill-item strong{color:#0b3470!importan
 .dev-primary-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px;align-items:stretch}
 .dev-score-mount,.dev-radar-mount{min-width:0;padding:13px;border:1px solid #dce5f0;border-radius:15px;background:#fff}
 .dev-score-mount #selectedPlayerMetrics{display:grid!important;grid-template-columns:1fr!important;gap:8px!important;margin:0!important;padding:0!important}
-.dev-score-mount .quality-score{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;gap:6px;padding:7px 3px!important;margin:0!important;border-bottom:1px solid #e8edf4}
+.dev-score-mount .quality-score{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;align-items:center;gap:6px;padding:7px 3px!important;margin:0!important;border-bottom:1px solid #e8edf4}
 .dev-score-mount .quality-score i{grid-column:1/-1}
 .dev-score-mount .quality-label{font-size:14px!important}
 .dev-score-mount .quality-icon-svg{width:26px!important;height:26px!important;flex-basis:26px!important}
@@ -17125,7 +17125,7 @@ body:not([data-auth-role="head_scout"]) #newOverviewDossier #ntDossierAssessment
  body[data-active-page="reviews"] #rows tr[data-type="Speler"],
  body[data-active-page="reviews"] #rows tr[data-type="Keeper"]{
   display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
-  grid-template-rows:auto auto!important;grid-template-areas:"name score" "meta score"!important;
+  grid-template-rows:auto auto!important;grid-template-areas:"name score status" "meta score stage"!important;
   align-items:center!important;column-gap:9px!important;row-gap:2px!important;
   min-width:0!important;width:100%!important;min-height:74px!important;
   margin:0 0 10px!important;padding:10px 12px!important;
@@ -17167,7 +17167,7 @@ body:not([data-auth-role="head_scout"]) #newOverviewDossier #ntDossierAssessment
  body[data-active-page="reviews"] #rows tr[data-type="Speler"] td:nth-child(4) .score-meter-compact .score-meter-track,
  body[data-active-page="reviews"] #rows tr[data-type="Keeper"] td:nth-child(4) .score-meter-compact .score-meter-track{display:none!important}
  body[data-active-page="reviews"] #rows tr[data-type="Speler"] td:has(.pill),
- body[data-active-page="reviews"] #rows tr[data-type="Keeper"] td:has(.pill){display:block!important;grid-area:meta!important;justify-self:start!important;margin-top:3px!important}
+ body[data-active-page="reviews"] #rows tr[data-type="Keeper"] td:has(.pill){display:block!important;grid-area:status!important;justify-self:start!important;margin-top:0!important}
  body[data-active-page="reviews"] #rows tr[data-type="Speler"] .pill,
  body[data-active-page="reviews"] #rows tr[data-type="Keeper"] .pill{
   display:inline-flex!important;align-items:center!important;justify-content:center!important;max-width:100%!important;
@@ -17178,6 +17178,50 @@ body:not([data-auth-role="head_scout"]) #newOverviewDossier #ntDossierAssessment
  body[data-active-page="reviews"] #rows tr[data-type="Keeper"]:hover{background:#fff!important}
 }
 </style>
+
+
+@media(max-width:650px){
+ body[data-active-page="reviews"] #rows tr[data-type="Speler"][data-active-stage="true"]::after,
+ body[data-active-page="reviews"] #rows tr[data-type="Keeper"][data-active-stage="true"]::after{
+  content:"Stage"!important;display:inline-flex!important;grid-area:stage!important;justify-self:end!important;
+  align-self:start!important;padding:4px 9px!important;border:1px solid #b8ddc5!important;border-radius:14px!important;
+  background:#e7f4eb!important;color:#236c43!important;font-size:11px!important;font-weight:850!important;line-height:1.1!important
+ }
+ body[data-active-page="reviews"] #rows tr[data-type="Speler"]:not([data-active-stage="true"])::after,
+ body[data-active-page="reviews"] #rows tr[data-type="Keeper"]:not([data-active-stage="true"])::after{
+  content:""!important;display:block!important;grid-area:stage!important
+ }
+}
+
+<script id="parkyscout-review-compact-stage-labels">
+(function(){
+ const host=document.getElementById('rows');if(!host)return;
+ const types=new Set(['Stage hoger team','BVO-traject','Eigen team']);let timer=null,token=0;
+ async function refresh(){
+  const current=++token;
+  if(document.body.dataset.activePage!=='reviews'||document.body.dataset.authenticated!=='true')return;
+  const rows=[...host.querySelectorAll('tr[data-player-id]')].filter(r=>['Speler','Keeper'].includes(String(r.dataset.type||'')));
+  const ids=[...new Set(rows.map(r=>String(r.dataset.playerId||'')).filter(Boolean))];
+  if(!ids.length)return;
+  const db=window.parkyscoutSupabase;if(!db)return;
+  try{
+   const result=await db.from('talent_development_trajectories').select('player_id,trajectory_type,closed_at').in('player_id',ids);
+   if(result.error)throw result.error;
+   if(current!==token||document.body.dataset.activePage!=='reviews')return;
+   const active=new Set((result.data||[]).filter(x=>types.has(String(x.trajectory_type||''))&&!x.closed_at).map(x=>String(x.player_id)));
+   rows.forEach(row=>row.dataset.activeStage=active.has(String(row.dataset.playerId||''))?'true':'false');
+  }catch(error){console.warn('Stage-labels in compacte beoordelingskaarten konden niet worden bijgewerkt:',error);}
+ }
+ function schedule(){clearTimeout(timer);timer=setTimeout(refresh,180);}
+ const observer=new MutationObserver(schedule);
+ observer.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['data-player-id','data-type']});
+ const pageObserver=new MutationObserver(schedule);
+ pageObserver.observe(document.body,{attributes:true,attributeFilter:['data-active-page','data-authenticated']});
+ window.addEventListener('parkyscout:stage-record-changed',schedule);
+ window.addEventListener('parkyscout:authenticated',schedule);
+ schedule();
+})();
+</script>
 
 </body></html>
 
