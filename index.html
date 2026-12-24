@@ -4535,7 +4535,7 @@ function renderCompactPlayerInfo(p){
   </div>
   <div class="team-assessment-fields staf-assessment-fields">
    <h4>HOUDING, GEDRAG EN COACHING – SV PARKHOUT</h4>
-   <label>Algemene beoordeling teamstaf<select name="overallAssessment" required><option value="">Selecteer beoordeling</option><option>Uitstekend</option><option>Goed</option><option>Voldoende</option><option>Matig</option><option>Onvoldoende</option></select></label>
+   <label class="staff-overall-assessment-field"><strong>ALGEMENE BEOORDELING TEAMSTAF</strong><select name="overallAssessment" id="staffOverallAssessment" required aria-label="Algemene beoordeling teamstaf"><option value="">Selecteer beoordeling</option><option value="Uitstekend">Uitstekend</option><option value="Goed">Goed</option><option value="Voldoende">Voldoende</option><option value="Matig">Matig</option><option value="Onvoldoende">Onvoldoende</option></select><small>Kies één beoordeling op basis van wat je tijdens de wedstrijd hebt waargenomen.</small></label>
    <p class="team-assessment-intro">Beoordeel wat je tijdens de wedstrijd daadwerkelijk hebt waargenomen.</p>
    <div class="staff-coaching-choices">
     <label for="staffCoachingOpen">Omgang met spelers</label>
@@ -4563,7 +4563,7 @@ function renderCompactPlayerInfo(p){
   </div>
   <label class="wide-label">Opmerkingen / onderbouwing<textarea name="notes" rows="4" placeholder="Beschrijf concreet wat je hebt waargenomen en geef voorbeelden."></textarea></label>
   <div class="entry-actions"><button type="submit">Stafbeoordeling opslaan</button></div>
-  <p class="entry-note">Invoer wordt op dit apparaat in de browser opgeslagen. Voor centrale opslag en delen met andere gebruikers is nog een databasekoppeling nodig.</p>
+  <p class="entry-note">De stafbeoordeling wordt centraal opgeslagen en is zichtbaar voor bevoegde gebruikers volgens de ingestelde gebruikersrechten.</p>
  </form>
 </section>
 <section class="panel team-monitor" id="teamMonitor">
@@ -8452,14 +8452,15 @@ window.renderParkyscoutNewOverview=function(){
    const team=clean(d.team),position=clean(d.position);
    const headAdvice=clean(d.headAdvice);
    const dateLabel=clean(d.visitDate)?new Date(clean(d.visitDate)+'T12:00:00').toLocaleDateString('nl-NL'):'';
+   const displayTitle=rowType==='Team'?'Teambeoordeling':rowType==='Staf'?'Teamstafbeoordeling':name;
    const description=rowType==='Team'
-    ?[team||name,dateLabel].filter(Boolean).join(' · ')
+    ?[team,dateLabel].filter(Boolean).join(' · ')
     :rowType==='Staf'
-     ?[team,dateLabel].filter(Boolean).join(' · ')
+     ?[name,team,dateLabel].filter(Boolean).join(' · ')
      :[team,position].filter(Boolean).join(' · ');
    const card=document.createElement('div');card.className='nt-main-player-card';
    const info=document.createElement('div');info.className='nt-main-player-info';
-   const playerName=document.createElement('strong');playerName.className='nt-main-player-name';playerName.textContent=name;
+   const playerName=document.createElement('strong');playerName.className='nt-main-player-name';playerName.textContent=displayTitle;
    const meta=document.createElement('span');meta.className='nt-main-player-meta';meta.textContent=description;
    info.append(playerName,meta);
    const right=document.createElement('div');right.className='nt-main-player-right';
@@ -8553,13 +8554,19 @@ window.renderParkyscoutNewOverview=function(){
     if(selectionResult.error)throw selectionResult.error;
     if(window.__ntStageBadgeToken!==stageBadgeToken||!host.isConnected||(!isTcBreedte&&!host.contains(table)))return;
     const stageTypes=new Set(['Stage hoger team','BVO-traject','Eigen team']);
-    // Alleen niet-afgesloten trajecten uit het actieve seizoen gelden als stage.
-    // Historische/afgeronde registraties mogen nooit het label "Stage" activeren.
+    // Eerst alle eventuele oude/stale labels wissen. Alleen het actuele Stagemonitor-register
+    // bepaalt daarna welke spelers een stagebadge krijgen.
+    playerRows.forEach(row=>{
+     const badge=row.querySelector('.nt-main-player-stage');
+     if(badge){badge.hidden=true;badge.textContent='Stage';badge.removeAttribute('title');}
+    });
     const activeSeason=String(document.getElementById('period')?.value||'2026-2027');
+    const terminalStageStatus=/afgerond|definitief|doorgestroomd|terug naar eigen team|geannuleerd|afgesloten|evaluatie gevraagd|evaluatie ontvangen/i;
     const playerStageRecords=(stageResult.data||[]).filter(record=>
      stageTypes.has(String(record.trajectory_type||'')) &&
      String(record.season||'')===activeSeason &&
-     !record.closed_at
+     !record.closed_at &&
+     !terminalStageStatus.test(String(record.status||''))
     );
     const activeStagePlayerIds=new Set(playerStageRecords.map(record=>String(record.player_id)));
     const selectedAssessmentIds=new Set((selectionResult.data||[]).map(record=>String(record.assessment_id)));
@@ -18372,6 +18379,18 @@ body[data-auth-role="scout"] #tdmEditor{display:none!important}
  #newOverviewTableHost .nt-main-player-name{font-size:15px!important}
  #newOverviewTableHost .nt-main-player-meta{font-size:10px!important}
  #newOverviewTableHost .nt-main-player-average{font-size:12px!important;padding:5px!important}
+}
+</style>
+
+<style id="parkyscout-staff-assessment-labels-v1">
+/* Formulier en compacte beoordelingskaarten: type beoordeling blijft direct herkenbaar. */
+#stafEntry .staff-overall-assessment-field{display:flex;flex-direction:column;gap:8px}
+#stafEntry .staff-overall-assessment-field>strong{display:block;color:#17365f;font-size:15px;font-weight:900;letter-spacing:.015em}
+#stafEntry .staff-overall-assessment-field>select{width:100%;min-height:54px}
+#stafEntry .staff-overall-assessment-field>small{color:#60718b;font-size:13px;line-height:1.45}
+@media(max-width:600px){
+ #newOverviewTableHost .nt-main-player-name{font-size:clamp(15px,4.2vw,18px)!important;line-height:1.15!important}
+ #newOverviewTableHost .nt-main-player-meta{font-size:clamp(11px,3vw,13px)!important;line-height:1.25!important}
 }
 </style>
 </body></html>
