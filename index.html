@@ -8375,6 +8375,11 @@ window.renderParkyscoutNewOverview=function(){
     #newOverviewTableHost .nt-main-player-advice{padding:9px 11px;border-radius:16px;background:#e8f4e9;color:#34764b;font-size:clamp(13px,1.9vw,20px);font-weight:900;white-space:nowrap}
     #newOverviewTableHost .nt-main-player-stage{display:inline-block;box-sizing:border-box;max-width:112px;min-width:0;padding:6px 8px;border:2px solid #b8ddc6;border-radius:12px;background:#e6f4eb;color:#216b43;font-size:clamp(10px,1.25vw,14px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;text-align:center;flex:0 1 auto}
     #newOverviewTableHost .nt-main-player-chevron{font-size:32px;font-weight:900;line-height:1;color:#174b82}
+    #newOverviewTableHost .nt-main-staff-card .nt-main-player-info{flex:1 1 58%;min-width:0}
+    #newOverviewTableHost .nt-main-staff-card .nt-main-player-name{font-size:clamp(13px,1.8vw,18px);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.12}
+    #newOverviewTableHost .nt-main-staff-card .nt-main-player-right{flex:0 1 42%;max-width:42%;gap:5px}
+    #newOverviewTableHost .nt-main-staff-grade{white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.1}
+
     #newOverviewTableHost .nt-main-player.nt-selected{outline:3px solid #174b82;outline-offset:1px}
     @media(max-width:560px){#newOverviewTableHost .nt-main-player-card{height:68px;min-height:68px;padding:6px 6px 6px 8px;gap:4px}#newOverviewTableHost .nt-main-player-info{flex:1 1 42%;min-width:0}#newOverviewTableHost .nt-main-player-right{gap:4px;max-width:58%;flex:0 1 58%}#newOverviewTableHost .nt-main-player-name{font-size:16px;line-height:1.05}#newOverviewTableHost .nt-main-player-meta{font-size:11px;line-height:1.1}#newOverviewTableHost .nt-main-player-average,#newOverviewTableHost .nt-main-player-advice,#newOverviewTableHost .nt-main-player-stage{padding:5px 5px;font-size:10px}#newOverviewTableHost .nt-main-player-stage{max-width:82px}#newOverviewTableHost .nt-main-player-chevron{font-size:22px}}
    `;
@@ -8429,6 +8434,11 @@ window.renderParkyscoutNewOverview=function(){
      #newOverviewTableHost .nt-main-player-advice{flex:0 1 auto;max-width:100%;padding:6px 8px;font-size:12px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
      #newOverviewTableHost .nt-main-player-stage{flex:0 1 auto;max-width:100%;min-width:0;padding:5px 7px;font-size:11px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
      #newOverviewTableHost .nt-main-player-chevron{flex:0 0 auto;margin-left:auto;font-size:23px;line-height:1}
+     #newOverviewTableHost .nt-main-staff-card .nt-main-player-name{font-size:14px;white-space:normal;overflow:visible;text-overflow:clip}
+     #newOverviewTableHost .nt-main-staff-card .nt-main-player-info{flex:1 1 58%;min-width:0}
+     #newOverviewTableHost .nt-main-staff-card .nt-main-player-right{flex:0 1 42%;max-width:42%;gap:4px}
+     #newOverviewTableHost .nt-main-staff-grade{font-size:11px;padding:5px 6px;white-space:normal}
+
     }
     @media(max-width:360px){
      #newOverviewTableHost .nt-main-player-card{padding:8px;gap:6px}
@@ -8470,6 +8480,12 @@ window.renderParkyscoutNewOverview=function(){
     const teamLabel=clean(d.overallLabel)||({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[teamScore]||'Niet ingevuld');
     overall.textContent=teamScore?teamLabel: 'Niet beoordeeld';overall.title='Algehele beoordeling team';right.appendChild(overall);
    }else if(rowType==='Staf'){
+    card.classList.add('nt-main-staff-card');
+    const overallAssessment=clean(d.overallAssessment);
+    if(overallAssessment){
+     const grade=document.createElement('span');grade.className='nt-main-player-average nt-main-staff-grade';
+     grade.textContent=overallAssessment;grade.title='Algehele beoordeling teamstaf';right.appendChild(grade);
+    }
     const danger=clean(d.status).toLocaleLowerCase('nl-NL')==='negatief'&&clean(d.followUpStatus)!=='Resolved';
     if(danger){const badge=document.createElement('span');badge.className='nt-main-player-advice';badge.textContent='GEVAAR';badge.style.background='#fde8e8';badge.style.color='#b42332';badge.title='Negatieve stafbeoordeling die nog opvolging vraagt';right.appendChild(badge);}
    }else{
@@ -8535,6 +8551,12 @@ window.renderParkyscoutNewOverview=function(){
    try{
     const db=window.parkyscoutSupabase;
     const playerRows=visibleRows.filter(row=>['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))&&row.dataset.playerId);
+    // Verwijder bestaande stagebadges direct bij het tekenen van de lijst. Zo blijven
+    // oude labels nooit staan als de databasequery vertraagd is of een fout teruggeeft.
+    playerRows.forEach(row=>{
+     const badge=row.querySelector('.nt-main-player-stage');
+     if(badge){badge.hidden=true;badge.style.setProperty('display','none','important');badge.textContent='Stage';badge.removeAttribute('title');}
+    });
     const playerIds=[...new Set(playerRows.map(row=>String(row.dataset.playerId)))];
     if(!db||!playerRows.length)return;
     const [stageResult,playerAssessmentResult]=await Promise.all([
@@ -8619,7 +8641,17 @@ window.renderParkyscoutNewOverview=function(){
      const card=row.querySelector('.nt-main-player-card');
      if(card){card.style.setProperty('border-left-color',color,'important');}
     });
-   }catch(error){console.warn('Talent- en stagekleur in Totaaloverzicht nieuw kon niet worden geladen:',error);}
+   }catch(error){
+    // Bij een mislukte of onvolledige bronquery nooit oude stagebadges laten zien.
+    visibleRows.filter(row=>['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))).forEach(row=>{
+     const badge=row.querySelector('.nt-main-player-stage');
+     if(badge){badge.hidden=true;badge.style.setProperty('display','none','important');badge.textContent='Stage';badge.removeAttribute('title');}
+     row.querySelectorAll('.nt-main-player-monitor').forEach(el=>el.remove());
+     row.style.setProperty('border-left-color','transparent','important');
+     const card=row.querySelector('.nt-main-player-card');if(card)card.style.setProperty('border-left-color','transparent','important');
+    });
+    console.warn('Talent- en stagekleur in Totaaloverzicht nieuw kon niet worden geladen:',error);
+   }
   })();
   const label=document.getElementById('newOverviewSelectedLabel'),button=document.getElementById('newOverviewOpenDossier');
   let selectedOriginal=null;
