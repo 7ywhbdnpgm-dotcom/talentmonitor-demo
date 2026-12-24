@@ -2982,7 +2982,7 @@ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
  background:#fff!important;box-shadow:0 3px 12px rgba(15,43,76,.055)!important;
 }
 </style>
-</head>
+\n<style id="staff-overall-grade-colors">.staff-overall-grade{display:inline-flex!important;align-items:center;padding:5px 10px;border-radius:999px;font-weight:850!important}.staff-grade-excellent{background:#14532d!important;color:#fff!important}.staff-grade-good{background:#d9f0df!important;color:#176b3a!important}.staff-grade-moderate{background:#ffedd5!important;color:#b45309!important}.staff-grade-poor{background:#fee2e2!important;color:#b91c1c!important}</style>\n</head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -4535,6 +4535,7 @@ function renderCompactPlayerInfo(p){
   </div>
   <div class="team-assessment-fields staf-assessment-fields">
    <h4>HOUDING, GEDRAG EN COACHING – SV PARKHOUT</h4>
+   <label>Algemene beoordeling teamstaf<select name="overallAssessment" required><option value="">Selecteer beoordeling</option><option>Uitstekend</option><option>Goed</option><option>Voldoende</option><option>Matig</option><option>Onvoldoende</option></select></label>
    <p class="team-assessment-intro">Beoordeel wat je tijdens de wedstrijd daadwerkelijk hebt waargenomen.</p>
    <div class="staff-coaching-choices">
     <label for="staffCoachingOpen">Omgang met spelers</label>
@@ -4979,7 +4980,7 @@ function renderCompactPlayerInfo(p){
  const detail=document.getElementById('submissionDetail');
  if(!body||!button||!detail)return;
  const escapeHtml=value=>String(value===null||value===undefined||value===''?'—':Array.isArray(value)?value.join(' · '):typeof value==='object'?JSON.stringify(value,null,2):value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
- const labels={player_name:'Naam speler',team_name:'Team',position:'Positie',visit_date:'Datum scouting',season:'Seizoen',scout_name:'Scout',assessment_type:'Soort beoordeling',scores:'Scores',weapons:'Wapens / sterke punten',scout_advice:'Advies scout',head_scout_advice:'Advies hoofdscout',talent_status:'Talentstatus',notes:'Opmerkingen / verslag',football_quality:'Voetbalkwaliteit',team_balance:'Team in balans',game_intelligence:'Spelinzicht',notable_player:'Opvallende speler',overall_score:'Eindscore',staff_name:'Naam staflid',attitude:'Houding',positive_coaching:'Positief coachen',player_interaction:'Omgang met spelers',tc_follow_up:'Vervolg TC',follow_up_status:'Opvolgstatus'};
+ const labels={player_name:'Naam speler',team_name:'Team',position:'Positie',visit_date:'Datum scouting',season:'Seizoen',scout_name:'Scout',assessment_type:'Soort beoordeling',scores:'Scores',weapons:'Wapens / sterke punten',scout_advice:'Advies scout',head_scout_advice:'Advies hoofdscout',talent_status:'Talentstatus',notes:'Opmerkingen / verslag',football_quality:'Voetbalkwaliteit',team_balance:'Team in balans',game_intelligence:'Spelinzicht',notable_player:'Opvallende speler',overall_score:'Eindscore',staff_name:'Naam staflid',attitude:'Houding',overall_assessment:'Algemene beoordeling teamstaf',positive_coaching:'Positief coachen',player_interaction:'Omgang met spelers',tc_follow_up:'Vervolg TC',follow_up_status:'Opvolgstatus'};
  const niceLabel=key=>labels[key]||key.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
  const showModal=(row,record)=>{
   const old=document.getElementById('incomingSubmissionSummaryModal');if(old)old.remove();
@@ -5616,7 +5617,8 @@ function showDetail(row){
   const d=row.dataset;
   const esc=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const field=(label,value)=>String(value||'').trim()?'<div class="staff-detail-item"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>':'';
-  const fields=[field('Omgang met spelers',d.positiveCoaching||d.playerInteraction),field('Houding en gedrag',d.attitude),field('Opvolging door TC',d.tcFollowUp)].filter(Boolean).join('');
+  const overall=String(d.overallAssessment||'').trim();const overallClass=overall==='Uitstekend'?'staff-grade-excellent':overall==='Goed'||overall==='Voldoende'?'staff-grade-good':overall==='Matig'?'staff-grade-moderate':overall==='Onvoldoende'?'staff-grade-poor':'';
+  const fields=[field('Omgang met spelers',d.positiveCoaching||d.playerInteraction),field('Houding en gedrag',d.attitude),overall?'<div class="staff-detail-item"><span>Algemene beoordeling teamstaf</span><strong class="staff-overall-grade '+overallClass+'">'+esc(overall)+'</strong></div>':'',field('Opvolging door TC',d.tcFollowUp)].filter(Boolean).join('');
   const notes=String(d.notes||'').trim();
   const status=String(d.status||'').trim();
   const followUpResolved=String(d.followUpStatus||'Open')==='Resolved';
@@ -7600,7 +7602,7 @@ function scoreMeterMarkup(value,compact=false){
 function createStaffDashboardRow(data){
  const status=data.status||classifyStaffAssessment(data),date=data.visitDate||'';
  const row=document.createElement('tr');
- Object.assign(row.dataset,{databaseId:data.databaseId||'',followUpStatus:data.followUpStatus||'Open',type:'Staf',visitDate:date,createdAt:data.createdAt||date,season:data.season||'2026-2027',team:data.team||'',age:String(data.team||'').split('-')[0],scout:data.scout||'',name:data.staffName||'Teamstaf',status,headAdvice:status,attitude:data.attitude||'',positiveCoaching:data.positiveCoaching||'',playerInteraction:data.playerInteraction||'',tcFollowUp:data.tcFollowUp||'',notes:data.notes||'',search:[data.staffName,data.team,data.scout,'staf',status].join(' ').toLowerCase()});
+ Object.assign(row.dataset,{databaseId:data.databaseId||'',followUpStatus:data.followUpStatus||'Open',type:'Staf',visitDate:date,createdAt:data.createdAt||date,season:data.season||'2026-2027',team:data.team||'',age:String(data.team||'').split('-')[0],scout:data.scout||'',name:data.staffName||'Teamstaf',status,headAdvice:status,attitude:data.attitude||'',overallAssessment:data.overallAssessment||'',positiveCoaching:data.positiveCoaching||'',playerInteraction:data.playerInteraction||'',tcFollowUp:data.tcFollowUp||'',notes:data.notes||'',search:[data.staffName,data.team,data.scout,'staf',status].join(' ').toLowerCase()});
  const dateText=date?new Date(date+'T12:00:00').toLocaleDateString('nl-NL'):'—';
  row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td>—</td><td><span class="score-main">—</span></td><td class="head-advice-cell"></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=(data.staffName||'Teamstaf')+' · Stafbeoordeling';row.cells[1].textContent=data.team||'—';row.cells[2].textContent=dateText;row.cells[5].innerHTML='<span class="staff-status-label '+(status==='Negatief'?'staff-negative staff-negative-pulse':'staff-positive')+'">'+status+'</span>';
@@ -7627,7 +7629,7 @@ function addStaffAssessment(data){
   if(data.databaseId)row.dataset.databaseId=data.databaseId;
   row.dataset.followUpStatus=data.followUpStatus||'Open';
   row.dataset.status=data.status;row.dataset.headAdvice=data.status;
-  ['attitude','positiveCoaching','playerInteraction','tcFollowUp','notes','season'].forEach(k=>{if(data[k]!==undefined)row.dataset[k]=data[k]||'';});
+  ['attitude','overallAssessment','positiveCoaching','playerInteraction','tcFollowUp','notes','season'].forEach(k=>{if(data[k]!==undefined)row.dataset[k]=data[k]||'';});
   row.dataset.search=[data.staffName,data.team,data.scout,'staf',data.status].join(' ').toLowerCase();
   const label=row.querySelector('.staff-status-label');if(label){label.textContent=data.status;label.className='staff-status-label '+(data.status==='Negatief'?'staff-negative staff-negative-pulse':'staff-positive');}
   const pill=row.querySelector('.pill');if(pill){pill.textContent=data.status;pill.className='pill '+(data.status==='Negatief'?'staff-negative staff-negative-pulse':'staff-positive');}
@@ -7671,7 +7673,7 @@ document.getElementById('newStafForm').addEventListener('submit',async function(
   const {data:record,error}=await window.parkyscoutSupabase.from('staff_assessments').insert({
    team_name:data.team,staff_name:data.staffName,
    scout_id:document.body.dataset.authUserId,scout_name:data.scout,
-   visit_date:data.visitDate,season:data.season,attitude:data.attitude||null,
+   visit_date:data.visitDate,season:data.season,attitude:data.attitude||null,overall_assessment:data.overallAssessment||null,
    positive_coaching:data.positiveCoaching||null,player_interaction:null,
    tc_follow_up:data.tcFollowUp||null,notes:data.notes||null
   }).select('id').single();
@@ -11252,7 +11254,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   try{
    const client=window.parkyscoutSupabase;
    const {data:records,error}=await client.from('staff_assessments')
-    .select('id,team_name,staff_name,scout_id,scout_name,visit_date,season,attitude,positive_coaching,player_interaction,tc_follow_up,notes,follow_up_status,created_at')
+    .select('id,team_name,staff_name,scout_id,scout_name,visit_date,season,attitude,overall_assessment,positive_coaching,player_interaction,tc_follow_up,notes,follow_up_status,created_at')
     .order('created_at',{ascending:false});
    if(error)throw error;
    const ids=[...new Set((records||[]).map(r=>r.scout_id).filter(Boolean))];
@@ -11261,7 +11263,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    (records||[]).forEach(r=>{
     const data={databaseId:r.id,formId:'ST-'+r.id.slice(0,8).toUpperCase(),team:r.team_name,staffName:r.staff_name,
      scout:r.scout_name||names[r.scout_id]||'Scout',visitDate:r.visit_date,createdAt:r.created_at||r.visit_date,season:r.season,
-     attitude:r.attitude||'',positiveCoaching:r.positive_coaching||'',playerInteraction:r.player_interaction||'',
+     attitude:r.attitude||'',overallAssessment:r.overall_assessment||'',positiveCoaching:r.positive_coaching||'',playerInteraction:r.player_interaction||'',
      tcFollowUp:r.tc_follow_up||'',notes:r.notes||'',followUpStatus:r.follow_up_status||'Open'};
     data.status=data.followUpStatus==='Resolved'?'Besproken en opgelost':classifyStaffAssessment(data);
     addStaffAssessment(data);
