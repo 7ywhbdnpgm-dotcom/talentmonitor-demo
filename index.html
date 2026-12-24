@@ -2982,6 +2982,19 @@ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
  background:#fff!important;box-shadow:0 3px 12px rgba(15,43,76,.055)!important;
 }
 </style>
+
+<style id="parkhout-running-players-accordion">
+#tdmStageArchiveList{display:grid!important;gap:12px!important}
+#tdmStageArchiveList>.tdm-running-players-group{border:1.5px solid #d5dfec!important;border-left:6px solid #164779!important;border-bottom:4px solid #c5223b!important;border-radius:18px!important;background:#fff!important;overflow:hidden!important;box-shadow:0 5px 16px rgba(16,45,82,.06)!important}
+#tdmStageArchiveList>.tdm-running-players-group>summary{display:flex!important;align-items:center!important;gap:12px!important;min-height:68px!important;padding:14px 16px!important;list-style:none!important;cursor:pointer!important;background:linear-gradient(100deg,#f3f6fb,#fff)!important}
+#tdmStageArchiveList>.tdm-running-players-group>summary::-webkit-details-marker{display:none!important}
+#tdmStageArchiveList .tdm-running-players-title{font-size:17px!important;font-weight:900!important;color:#123963!important}
+#tdmStageArchiveList .tdm-running-players-count{margin-left:auto!important;display:grid!important;place-items:center!important;min-width:38px!important;height:38px!important;padding:0 10px!important;border-radius:999px!important;background:#164779!important;color:#fff!important;font-size:16px!important;font-weight:900!important}
+#tdmStageArchiveList .tdm-running-players-chevron{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;border-radius:10px!important;background:#eaf1f9!important;color:#164779!important;font-size:22px!important;font-weight:900!important;transition:transform .18s ease!important}
+#tdmStageArchiveList .tdm-running-players-group[open]>summary .tdm-running-players-chevron{transform:rotate(180deg)!important}
+#tdmStageArchiveList .tdm-running-players-body{display:grid!important;gap:12px!important;padding:12px!important;border-top:1px solid #e4eaf2!important;background:#fbfcfe!important}
+@media(max-width:520px){#tdmStageArchiveList>.tdm-running-players-group>summary{min-height:60px!important;padding:11px 12px!important}#tdmStageArchiveList .tdm-running-players-title{font-size:15px!important}#tdmStageArchiveList .tdm-running-players-count{min-width:34px!important;height:34px!important}}
+</style>
 </head>
 <body>
 
@@ -12206,10 +12219,13 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    grouped.get(label).push({record,index});
   });
   const groupedHtml=[...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0],'nl',{numeric:true})).map(([label,items])=>{
-   const count=items.length,word=count===1?'beoordeling':'beoordelingen';
+   const count=new Set(items.map(item=>String(item.record.player_id))).size,word=count===1?'speler':'spelers';
    return '<details class="tdm-archive-team-group"><summary><span class="tdm-archive-team-name">'+esc(label)+'</span><span class="tdm-archive-team-count">'+count+' '+word+'</span><span class="tdm-archive-team-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-archive-team-group-body">'+items.map(item=>rowsForArchive[item.index]).join('')+'</div></details>';
   }).join('');
-  host.innerHTML=filtered.length?groupedHtml:'<div class="tdm-archive-empty">Er lopen momenteel geen stages binnen deze selectie.</div>';
+  const totalPlayers=new Set(filtered.map(record=>String(record.player_id))).size;
+  host.innerHTML=filtered.length
+   ?'<details class="tdm-running-players-group"><summary><span class="tdm-running-players-title">Spelers die stage lopen</span><span class="tdm-running-players-count">'+totalPlayers+'</span><span class="tdm-running-players-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-running-players-body">'+groupedHtml+'</div></details>'
+   :'<div class="tdm-archive-empty">Er lopen momenteel geen stages binnen deze selectie.</div>';
  }
  function renderCompletedArchive(){
   const host=$('tdmCompletedArchiveList');if(!host)return;
