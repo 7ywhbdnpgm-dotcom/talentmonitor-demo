@@ -8411,26 +8411,31 @@ window.renderParkyscoutNewOverview=function(){
   }
   table.classList.add('nt-main-compact');
   visibleRows.forEach(row=>{
-   if(!['Speler','Keeper'].includes(String(row.dataset.type||'')))return;
+   const d=row.dataset;const rowType=String(d.type||'');
+   if(!['Speler','Keeper','Team','Staf'].includes(rowType))return;
    const cell=row.cells?.[0];if(!cell||cell.querySelector('.nt-main-player-card'))return;
-   const d=row.dataset;
    const clean=value=>String(value??'').trim();
-   const name=clean(d.name)||'Naam onbekend';
+   const name=clean(d.name)||clean(d.team)||'Beoordeling';
    const team=clean(d.team),position=clean(d.position);
-   const average=clean(d.average||d.scoutAverage);
-   const advice=clean(d.headAdvice||d.status||d.talentStatus||d.talentLabel);
-   const description=[team,position,clean(d.advice)||(/potentie/i.test(advice)?'Speler met potentie':/talent/i.test(advice)?'Talent':advice)].filter(Boolean).join(' · ');
+   const average=clean(d.average||d.scoutAverage||d.overallScore);
+   const advice=clean(d.headAdvice||d.status||d.talentStatus||d.talentLabel||d.assessment);
+   const description=rowType==='Team'
+    ?[team||name,clean(d.visitDate),'Teambeoordeling'].filter(Boolean).join(' · ')
+    :rowType==='Staf'
+     ?[team,clean(d.visitDate),'Stafbeoordeling'].filter(Boolean).join(' · ')
+     :[team,position,clean(d.advice)||(/potentie/i.test(advice)?'Speler met potentie':/talent/i.test(advice)?'Talent':advice)].filter(Boolean).join(' · ');
    const card=document.createElement('div');card.className='nt-main-player-card';
    const info=document.createElement('div');info.className='nt-main-player-info';
    const playerName=document.createElement('strong');playerName.className='nt-main-player-name';playerName.textContent=name;
    const meta=document.createElement('span');meta.className='nt-main-player-meta';meta.textContent=description;
    info.append(playerName,meta);
    const right=document.createElement('div');right.className='nt-main-player-right';
-   const score=document.createElement('span');score.className='nt-main-player-average';score.textContent=(average?average.replace('.',','):'—')+' / 4';
-   const badge=document.createElement('span');badge.className='nt-main-player-advice';badge.textContent=advice||'Beoordeeld';
-   const stage=document.createElement('span');stage.className='nt-main-player-stage';stage.textContent='Stage';stage.hidden=true;
+   if(average){const score=document.createElement('span');score.className='nt-main-player-average';score.textContent=(average.replace('.',','))+' / 4';right.appendChild(score);}
+   const badge=document.createElement('span');badge.className='nt-main-player-advice';badge.textContent=rowType==='Team'?'Team beoordeeld':rowType==='Staf'?'Staf beoordeeld':advice||'Beoordeeld';
+   right.appendChild(badge);
+   if(['Speler','Keeper'].includes(rowType)){const stage=document.createElement('span');stage.className='nt-main-player-stage';stage.textContent='Stage';stage.hidden=true;right.appendChild(stage);}
    const chevron=document.createElement('span');chevron.className='nt-main-player-chevron';chevron.textContent='›';
-   right.append(score,badge,stage,chevron);card.append(info,right);cell.replaceChildren(card);
+   right.appendChild(chevron);card.append(info,right);cell.replaceChildren(card);
    row.classList.add('nt-main-player');
   });
   visibleRows.forEach(row=>{
@@ -8573,7 +8578,7 @@ window.renderParkyscoutNewOverview=function(){
     label.textContent=(d.name||'Beoordeling')+' · '+(d.team||'')+' · '+(d.type||'Speler');
     button.textContent=d.type==='Staf'?'Open stafdossier':d.type==='Team'?'Open teamdossier':'Open spelersdossier';
     button.disabled=!selectedOriginal;
-    if(!['Speler','Keeper'].includes(String(d.type||'Speler')))return;
+    if(!['Speler','Keeper','Team','Staf'].includes(String(d.type||'Speler')))return;
     let popup=document.getElementById('nt-main-player-choice');
     if(!popup){
      popup=document.createElement('div');popup.id='nt-main-player-choice';
@@ -8588,12 +8593,17 @@ window.renderParkyscoutNewOverview=function(){
      panel.append(heading,sub,actions,close);popup.appendChild(panel);document.body.appendChild(popup);
     }
     const actions=popup.querySelector('#nt-main-player-choice-actions');actions.replaceChildren();
-    const options=[
-     ['Open spelersdossier','Bekijk de volledige beoordeling en vaste spelersgegevens','dossier'],
-     ['Talentontwikkeling','Bekijk het ontwikkeltraject en de bijbehorende gegevens','talent'],
-     ['Samenvatting spelersdossier','Bekijk de beknopte samenvatting van de beoordeling','summary'],
-     ['Ontwikkeling door de jaren heen','Bekijk de ontwikkeling per seizoen','history']
-    ];
+    const selectedType=String(d.type||'Speler');
+    const options=selectedType==='Team'
+     ?[['Open teambeoordeling','Bekijk de volledige bestaande teambeoordeling','dossier']]
+     :selectedType==='Staf'
+      ?[['Open stafbeoordeling','Bekijk de volledige bestaande stafbeoordeling','dossier']]
+      :[
+       ['Open spelersdossier','Bekijk de volledige beoordeling en vaste spelersgegevens','dossier'],
+       ['Talentontwikkeling','Bekijk het ontwikkeltraject en de bijbehorende gegevens','talent'],
+       ['Samenvatting spelersdossier','Bekijk de beknopte samenvatting van de beoordeling','summary'],
+       ['Ontwikkeling door de jaren heen','Bekijk de ontwikkeling per seizoen','history']
+      ];
     options.forEach(([title,description,action])=>{
      const choice=document.createElement('button');choice.type='button';choice.style.cssText='display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;padding:13px 15px;border:1px solid #d8e3f0;border-radius:12px;background:#f7faff;color:#173f70;text-align:left;cursor:pointer';
      const strong=document.createElement('strong');strong.textContent=title;strong.style.cssText='font-size:15px;font-weight:850';
@@ -8618,7 +8628,7 @@ window.renderParkyscoutNewOverview=function(){
      });
      actions.appendChild(choice);
     });
-    popup.querySelector('#nt-main-player-choice-title').textContent=d.name||'Speler';
+    popup.querySelector('#nt-main-player-choice-title').textContent=d.name||d.team||(d.type==='Team'?'Teambeoordeling':d.type==='Staf'?'Stafbeoordeling':'Speler');
     popup.querySelector('#nt-main-player-choice-meta').textContent=[d.team,d.position,d.visitDate].filter(Boolean).join(' · ');
     popup.style.display='flex';
    });
