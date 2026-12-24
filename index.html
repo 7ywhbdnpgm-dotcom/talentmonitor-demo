@@ -8417,23 +8417,33 @@ window.renderParkyscoutNewOverview=function(){
    const clean=value=>String(value??'').trim();
    const name=clean(d.name)||clean(d.team)||'Beoordeling';
    const team=clean(d.team),position=clean(d.position);
-   const average=clean(d.average||d.scoutAverage||d.overallScore);
-   const advice=clean(d.headAdvice||d.status||d.talentStatus||d.talentLabel||d.assessment);
+   const headAdvice=clean(d.headAdvice);
+   const dateLabel=clean(d.visitDate)?new Date(clean(d.visitDate)+'T12:00:00').toLocaleDateString('nl-NL'):'';
    const description=rowType==='Team'
-    ?[team||name,clean(d.visitDate),'Teambeoordeling'].filter(Boolean).join(' · ')
+    ?[team||name,dateLabel].filter(Boolean).join(' · ')
     :rowType==='Staf'
-     ?[team,clean(d.visitDate),'Stafbeoordeling'].filter(Boolean).join(' · ')
-     :[team,position,clean(d.advice)||(/potentie/i.test(advice)?'Speler met potentie':/talent/i.test(advice)?'Talent':advice)].filter(Boolean).join(' · ');
+     ?[team,dateLabel].filter(Boolean).join(' · ')
+     :[team,position].filter(Boolean).join(' · ');
    const card=document.createElement('div');card.className='nt-main-player-card';
    const info=document.createElement('div');info.className='nt-main-player-info';
    const playerName=document.createElement('strong');playerName.className='nt-main-player-name';playerName.textContent=name;
    const meta=document.createElement('span');meta.className='nt-main-player-meta';meta.textContent=description;
    info.append(playerName,meta);
    const right=document.createElement('div');right.className='nt-main-player-right';
-   if(average){const score=document.createElement('span');score.className='nt-main-player-average';score.textContent=(average.replace('.',','))+' / 4';right.appendChild(score);}
-   const badge=document.createElement('span');badge.className='nt-main-player-advice';badge.textContent=rowType==='Team'?'Team beoordeeld':rowType==='Staf'?'Staf beoordeeld':advice||'Beoordeeld';
-   right.appendChild(badge);
-   if(['Speler','Keeper'].includes(rowType)){const stage=document.createElement('span');stage.className='nt-main-player-stage';stage.textContent='Stage';stage.hidden=true;right.appendChild(stage);}
+   if(rowType==='Team'){
+    const overall=document.createElement('span');overall.className='nt-main-player-average';
+    const teamScore=clean(d.overallScore);
+    const teamLabel=clean(d.overallLabel)||({4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'}[teamScore]||'Niet ingevuld');
+    overall.textContent=teamScore?teamLabel: 'Niet beoordeeld';overall.title='Algehele beoordeling team';right.appendChild(overall);
+   }else if(rowType==='Staf'){
+    const danger=clean(d.status).toLocaleLowerCase('nl-NL')==='negatief'&&clean(d.followUpStatus)!=='Resolved';
+    if(danger){const badge=document.createElement('span');badge.className='nt-main-player-advice';badge.textContent='GEVAAR';badge.style.background='#fde8e8';badge.style.color='#b42332';badge.title='Negatieve stafbeoordeling die nog opvolging vraagt';right.appendChild(badge);}
+   }else{
+    const average=clean(d.average||d.scoutAverage);
+    if(average){const score=document.createElement('span');score.className='nt-main-player-average';score.textContent=average.replace('.',',')+' / 4';right.appendChild(score);}
+    if(headAdvice){const badge=document.createElement('span');badge.className='nt-main-player-advice';badge.textContent=headAdvice;right.appendChild(badge);}
+    const stage=document.createElement('span');stage.className='nt-main-player-stage';stage.textContent='Stage';stage.hidden=true;right.appendChild(stage);
+   }
    const chevron=document.createElement('span');chevron.className='nt-main-player-chevron';chevron.textContent='›';
    right.appendChild(chevron);card.append(info,right);cell.replaceChildren(card);
    row.classList.add('nt-main-player');
@@ -8555,12 +8565,19 @@ window.renderParkyscoutNewOverview=function(){
      const playerId=String(row.dataset.playerId||'');
      const hasActiveStage=activeStagePlayerIds.has(playerId);
      const includedInTalentMonitor=talentMonitorPlayerIds.has(playerId)||String(row.dataset.talentMonitorIncluded||'')==='true';
+     const cardRow=row;
      if(hasActiveStage){
       nameLink.style.setProperty('color','#16834b','important');
       nameLink.style.setProperty('font-weight','850','important');
+      cardRow.style.setProperty('border-left-color','#16834b','important');
+      cardRow.style.setProperty('border-left-width','10px','important');
      }else if(includedInTalentMonitor){
       nameLink.style.setProperty('color','#75b98a','important');
       nameLink.style.setProperty('font-weight','800','important');
+      cardRow.style.setProperty('border-left-color','#75b98a','important');
+      cardRow.style.setProperty('border-left-width','10px','important');
+     }else{
+      cardRow.style.setProperty('border-left-color','#3b985e','important');
      }
     });
    }catch(error){console.warn('Talent- en stagekleur in Totaaloverzicht nieuw kon niet worden geladen:',error);}
