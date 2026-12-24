@@ -8554,7 +8554,8 @@ window.renderParkyscoutNewOverview=function(){
    const d=row.dataset;const rowType=String(d.type||''),rowTeam=String(d.team||'');
    const ageText=String(d.team||'')+' '+String(d.name||'');const m=ageText.match(/O\s*(\d{1,2})/i);const n=m?Number(m[1]):null;
    const ageMatch=age==='all'||(n!==null&&((age==='onderbouw'&&n>=8&&n<=12)||(age==='middenbouw'&&n>=13&&n<=15)||(age==='bovenbouw'&&n>=16&&n<=19)));
-   const category=parkyscoutAssessmentCategory(row);\n   row.hidden=!(ageMatch&&(type==='all'||category===type)&&(team==='all'||rowTeam===team)&&(!q||row.textContent.toLocaleLowerCase('nl').includes(q)));
+   const category=parkyscoutAssessmentCategory(row);
+   row.hidden=!(ageMatch&&(type==='all'||category===type)&&(team==='all'||rowTeam===team)&&(!q||row.textContent.toLocaleLowerCase('nl').includes(q)));
    row.classList.remove('selected');
   });
   const tcVisibleRows=visibleRows.filter(row=>!row.hidden);
