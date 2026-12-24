@@ -8459,7 +8459,7 @@ window.renderParkyscoutNewOverview=function(){
     if(!db||!playerRows.length)return;
     const [stageResult,playerAssessmentResult]=await Promise.all([
      db.from('talent_development_trajectories')
-      .select('player_id,season,trajectory_type,closed_at')
+      .select('id,player_id,season,trajectory_type,status,bvo_name,start_date,duration_weeks,target_team_id,closed_at')
       .in('player_id',playerIds),
      db.from('assessments').select('id,player_id').in('player_id',playerIds)
     ]);
@@ -8477,8 +8477,9 @@ window.renderParkyscoutNewOverview=function(){
     // De stagekleur is spelerbreed: een actieve toegewezen stage moet zichtbaar zijn
     // bij iedere beoordeling van die speler, ook als de beoordelingsregel een andere
     // seizoenswaarde of een lege season-dataset heeft.
-    const activeStagePlayerIds=new Set((stageResult.data||[])
-     .filter(record=>stageTypes.has(String(record.trajectory_type||''))&&!record.closed_at)
+    const playerStageRecords=(stageResult.data||[]).filter(record=>stageTypes.has(String(record.trajectory_type||'')));
+    const activeStagePlayerIds=new Set(playerStageRecords
+     .filter(record=>!record.closed_at)
      .map(record=>String(record.player_id)));
     const selectedAssessmentIds=new Set((selectionResult.data||[]).map(record=>String(record.assessment_id)));
     const talentMonitorPlayerIds=new Set((playerAssessmentResult.data||[])
@@ -8487,9 +8488,20 @@ window.renderParkyscoutNewOverview=function(){
     playerRows.forEach(row=>{
      const playerId=String(row.dataset.playerId||'');
      const stageBadge=row.querySelector('.nt-main-player-stage');
-     if(stageBadge&&activeStagePlayerIds.has(playerId))stageBadge.hidden=false;
+     const playerStages=playerStageRecords.filter(record=>String(record.player_id)===playerId);
+     if(stageBadge&&playerStages.length){
+      const latestStage=[...playerStages].sort((a,b)=>String(b.start_date||'').localeCompare(String(a.start_date||'')))[0];
+      const stageType=String(latestStage.trajectory_type||'Stage');
+      const stageStatus=String(latestStage.status||(latestStage.closed_at?'Afgerond':'Toegewezen'));
+      const stageParts=['Stage',stageType,stageStatus];
+      if(stageType==='BVO-traject'&&String(latestStage.bvo_name||'').trim())stageParts.push(String(latestStage.bvo_name).trim());
+      if(latestStage.target_team_id)stageParts.push('Teamstage');
+      stageBadge.textContent=stageParts.join(' · ');
+      stageBadge.title=[latestStage.start_date?'Start: '+latestStage.start_date:'',latestStage.duration_weeks?'Duur: '+latestStage.duration_weeks+' weken':'',latestStage.closed_at?'Afgerond: '+latestStage.closed_at:''].filter(Boolean).join(' | ');
+      stageBadge.hidden=false;
+     }
      const right=row.querySelector('.nt-main-player-right');
-     if(right&&talentMonitorPlayerIds.has(playerId)&&!activeStagePlayerIds.has(playerId)&&!right.querySelector('.nt-main-player-monitor')){
+     if(right&&talentMonitorPlayerIds.has(playerId)&&!playerStages.length&&!right.querySelector('.nt-main-player-monitor')){
       const monitor=document.createElement('span');monitor.className='nt-main-player-stage nt-main-player-monitor';monitor.textContent='Talentmonitor';
       right.insertBefore(monitor,stageBadge||right.lastElementChild);
      }
