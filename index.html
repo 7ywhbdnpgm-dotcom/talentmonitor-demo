@@ -8188,7 +8188,15 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const devAdvice=document.getElementById('devScoutAdvice');if(devAdvice)devAdvice.textContent='Nog geen advies';
    const lower=document.querySelector('.lower');if(lower)lower.classList.remove('mobile-selected');
   }
-  document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='newoverview')requestAnimationFrame(async()=>{if(document.body.dataset.authRole==='tc_breedte'&&typeof window.loadParkyscoutTcAssignedTeams==='function')await window.loadParkyscoutTcAssignedTeams();if(typeof window.refreshCentralPlayerAssessments==='function')await window.refreshCentralPlayerAssessments();window.renderParkyscoutNewOverview?.();requestAnimationFrame(()=>activateParkyscoutNewOverviewScroll());});if(page==='development')enforceTalentDevelopmentFilter();if(page!=='reviews')window.scrollTo({top:0,behavior:'auto'});
+  document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='newoverview')requestAnimationFrame(async()=>{
+   window.__ntOverviewRefreshInProgress=true;
+   try{
+    if(document.body.dataset.authRole==='tc_breedte'&&typeof window.loadParkyscoutTcAssignedTeams==='function')await window.loadParkyscoutTcAssignedTeams();
+    if(typeof window.refreshCentralPlayerAssessments==='function')await window.refreshCentralPlayerAssessments();
+   }finally{window.__ntOverviewRefreshInProgress=false;}
+   window.renderParkyscoutNewOverview?.();
+   requestAnimationFrame(()=>activateParkyscoutNewOverviewScroll());
+  });if(page==='development')enforceTalentDevelopmentFilter();if(page!=='reviews')window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
@@ -9631,7 +9639,16 @@ window.renderParkyscoutNewOverview=function(){
  };
  document.getElementById('ntDossierBack')?.addEventListener('click',returnToNewOverview);
  document.getElementById('newOverviewFloatingBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
- const overviewSourceRows=document.getElementById('rows');if(overviewSourceRows)new MutationObserver(()=>{if(document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();}).observe(overviewSourceRows,{childList:true,subtree:true,attributes:true,attributeFilter:['data-name','data-type','data-team','data-season','data-average','data-status']});
+ const overviewSourceRows=document.getElementById('rows');
+ let overviewRenderQueued=false;
+ if(overviewSourceRows)new MutationObserver(()=>{
+  if(document.body.dataset.activePage!=='newoverview'||window.__ntOverviewRefreshInProgress||overviewRenderQueued)return;
+  overviewRenderQueued=true;
+  requestAnimationFrame(()=>{
+   overviewRenderQueued=false;
+   if(document.body.dataset.activePage==='newoverview'&&!window.__ntOverviewRefreshInProgress)window.renderParkyscoutNewOverview?.();
+  });
+ }).observe(overviewSourceRows,{childList:true,subtree:true,attributes:true,attributeFilter:['data-name','data-type','data-team','data-season','data-average','data-status']});
  const adminTile=document.getElementById('homeAdminSettingsTile');
  const syncAdminTile=()=>{const allowed=document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';if(adminTile){adminTile.hidden=!allowed;adminTile.style.display=allowed?'':'none';}};
  window.addEventListener('parkyscout:authenticated',syncAdminTile);syncAdminTile();
