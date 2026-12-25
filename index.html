@@ -8417,14 +8417,28 @@ window.renderParkyscoutNewOverview=function(){
   const teamSelect=document.getElementById('newOverviewTeam'),oldTeam=teamSelect.value;
   const teams=[...new Set(scopedRows.map(r=>String(r.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
   if(teamSelect.options.length!==teams.length+1){teamSelect.replaceChildren(new Option('Alle teams','all'),...teams.map(v=>new Option(v,v)));if(teams.includes(oldTeam))teamSelect.value=oldTeam;}
+  // Filter de gegevensbron vóórdat de tabel wordt opgebouwd.
+  // Zo komen niet-passende kaarten helemaal niet in de DOM terecht; CSS kan ze dus
+  // ook niet per ongeluk opnieuw zichtbaar maken.
+  const filteredRows=scopedRows.filter(row=>{
+   const rowTeam=String(row.dataset.team||'').trim();
+   const ageText=rowTeam+' '+String(row.dataset.name||'');
+   const ageMatchText=ageText.match(/O\s*(\d{1,2})/i);
+   const ageNumber=ageMatchText?Number(ageMatchText[1]):null;
+   const ageMatch=age==='all'||(ageNumber!==null&&((age==='onderbouw'&&ageNumber>=8&&ageNumber<=12)||(age==='middenbouw'&&ageNumber>=13&&ageNumber<=15)||(age==='bovenbouw'&&ageNumber>=16&&ageNumber<=19)));
+   const category=parkyscoutAssessmentCategory(row);
+   const typeMatch=type==='all'||category===type;
+   const teamMatch=team==='all'||norm(rowTeam)===norm(team);
+   const searchMatch=!q||[row.dataset.name,row.dataset.team,row.dataset.type,row.textContent].join(' ').toLocaleLowerCase('nl').includes(q);
+   return ageMatch&&typeMatch&&teamMatch&&searchMatch;
+  });
   // Eigen tabelstructuur voor Totaaloverzicht nieuw; geen kopie van de oude tegel.
-  const table=document.createElement('table');table.className='parkyscout-overview-table';
   const thead=document.createElement('thead'),headerRow=document.createElement('tr');
   ['Onderwerp','Team','Datum','Gemiddelde','Score scout','Score trainer','Score hoofdscout','Advies (scout / hoofdscout)','Status','Ontwikkeling gestart'].forEach((label,index)=>{
    const th=document.createElement('th');th.textContent=label;if(index===9)th.dataset.developmentColumn='true';headerRow.appendChild(th);
   });
   thead.appendChild(headerRow);table.append(thead,document.createElement('tbody'));
-  const body=table.tBodies[0];body.replaceChildren(...scopedRows.map(r=>{const clone=r.cloneNode(true);clone.__ntSourceRow=r;return clone;}));
+  const body=table.tBodies[0];body.replaceChildren(...filteredRows.map(r=>{const clone=r.cloneNode(true);clone.__ntSourceRow=r;return clone;}));
   const head=table.tHead?.rows?.[0]||table.querySelector('tr');
   const dev=table.querySelector('th[data-development-column]');if(dev){dev.textContent='Ontwikkeling gestart';dev.classList.add('parkyscout-development-header');}
   const dateIndex=head?[...head.cells].findIndex(c=>c.textContent.trim().toLocaleLowerCase('nl')==='datum'):-1;
@@ -8574,14 +8588,8 @@ window.renderParkyscoutNewOverview=function(){
    row.classList.add('nt-main-player');
   });
   visibleRows.forEach(row=>{
-   const d=row.dataset;const rowType=String(d.type||''),rowTeam=String(d.team||'');
-   const ageText=String(d.team||'')+' '+String(d.name||'');const m=ageText.match(/O\s*(\d{1,2})/i);const n=m?Number(m[1]):null;
-   const ageMatch=age==='all'||(n!==null&&((age==='onderbouw'&&n>=8&&n<=12)||(age==='middenbouw'&&n>=13&&n<=15)||(age==='bovenbouw'&&n>=16&&n<=19)));
-   const category=parkyscoutAssessmentCategory(row);
-   row.hidden=!(ageMatch&&(type==='all'||category===type)&&(team==='all'||rowTeam===team)&&(!q||row.textContent.toLocaleLowerCase('nl').includes(q)));
-   // Compacte mobiele kaarten hebben display:block; die CSS-regel kan het
-   // browsergedrag van [hidden] overrulen. Zet display daarom expliciet mee.
-   row.style.display=row.hidden?'none':'';
+   // Alle rijen zijn hierboven al op brondata gefilterd en zijn dus zichtbaar.
+   row.hidden=false;row.removeAttribute('hidden');row.style.removeProperty('display');
    row.classList.remove('selected');
   });
   const tcVisibleRows=visibleRows.filter(row=>!row.hidden);
