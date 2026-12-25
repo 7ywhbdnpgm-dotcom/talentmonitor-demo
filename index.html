@@ -9,7 +9,7 @@ header{background:linear-gradient(110deg,var(--navy),var(--blue));color:white;pa
 main{max-width:1200px;margin:auto;padding:22px 18px 85px}.intro{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.intro h2{margin:0;color:var(--navy);font-size:24px}.intro p{margin:4px 0;color:var(--muted)}.demo{background:#e5f5ec;color:#16734d;border-radius:20px;padding:7px 10px;font-size:11px;font-weight:bold}
 .filters,.kpis,.modules{display:grid;gap:12px}.filters{grid-template-columns:repeat(5,1fr);background:white;padding:14px;border:1px solid var(--line);border-radius:16px;margin-bottom:17px}
 label{display:block;color:var(--muted);font-size:11px;font-weight:bold;text-transform:uppercase;margin-bottom:5px}select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink)}
-.kpis{grid-template-columns:repeat(4,1fr);margin-bottom:23px}.card,.module,.panel,.detail{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 6px 22px #0d2a520c}
+.kpis{grid-template-columns:repeat(4,1fr);margin-bottom:23px}.kpi-assessment-card{position:relative;min-width:0;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}.kpi-assessment-card:active{transform:scale(.99)}.kpi-assessment-card>small{display:block;color:#202b3d;font-size:15px;font-weight:850}.kpi-card-chevron{float:right;color:#94a3b8;font-size:24px;line-height:15px}.kpi-grade-bar{display:flex;gap:4px;height:8px;margin:9px 0 8px;overflow:hidden}.kpi-grade-bar span{display:block;min-width:0;border-radius:20px}.kpi-grade-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px;min-height:25px}.kpi-grade-chip{display:inline-flex;align-items:center;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:850;white-space:nowrap}.kpi-grade-excellent{background:#e8f7ee;color:#16834a;border:1px solid #b6ebca}.kpi-grade-good{background:#e9f8ef;color:#16834a;border:1px solid #b6ebca}.kpi-grade-sufficient{background:#fff5d9;color:#a65a08;border:1px solid #f5dc8c}.kpi-grade-moderate{background:#fff0df;color:#a65a08;border:1px solid #f4c38b}.kpi-grade-poor{background:#fff0f1;color:#c9233b;border:1px solid #ffc5cb}.kpi-staff-number-row{display:flex;align-items:center;justify-content:space-between;gap:7px}.kpi-danger-badge{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:22px;background:#fff0f1;border:1px solid #ffc5cb;color:#c9233b;font-size:11px;font-weight:850;white-space:nowrap}.kpi-assessment-modal{position:fixed;inset:0;z-index:100300;background:rgba(7,22,45,.68);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}.kpi-assessment-dialog{width:min(620px,100%);max-height:min(88vh,820px);overflow:auto;background:#fff;border-radius:20px;padding:19px;box-shadow:0 24px 70px #0004;color:#172b49;box-sizing:border-box}.kpi-assessment-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.kpi-assessment-head h3{margin:2px 0 4px;color:#123b70;font-size:21px}.kpi-assessment-head p{margin:0;color:#64748b;font-size:13px}.kpi-assessment-close{border:0;border-radius:50%;width:40px;height:40px;background:#edf3fa;color:#123b70;font-size:25px;flex:0 0 auto}.kpi-assessment-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.kpi-assessment-tabs button{border:1px solid #d8e1ed;border-radius:20px;background:#f7f9fc;color:#526987;padding:8px 11px;font-size:12px;font-weight:800}.kpi-assessment-tabs button.active{background:#123b70;border-color:#123b70;color:#fff}.kpi-assessment-summary{padding:10px 12px;border-radius:11px;background:#edf3fa;color:#123b70;font-size:13px;font-weight:800;margin-bottom:9px}.kpi-assessment-list{display:grid;gap:7px}.kpi-assessment-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #e1e8f0;border-radius:12px;background:#fff}.kpi-assessment-row strong{display:block;color:#17365f;font-size:14px}.kpi-assessment-row small{display:block;color:#64748b;font-size:11px;margin-top:3px}.kpi-assessment-row .kpi-grade-chip{flex:0 0 auto}.kpi-assessment-empty{padding:20px;text-align:center;color:#64748b;font-size:13px}@media(max-width:540px){.kpi-assessment-card{padding:13px}.kpi-assessment-card>small{font-size:13px}.kpi-grade-chip{font-size:10px;padding:4px 6px}.kpi-danger-badge{font-size:10px;padding:4px 7px}.kpi-assessment-dialog{padding:15px;border-radius:17px}}.card,.module,.panel,.detail{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 6px 22px #0d2a520c}
 .card{padding:16px}.card small{color:var(--muted);font-weight:600}.num{font-size:34px;font-weight:800;color:var(--navy);margin-top:5px}.sub{font-size:11px;color:var(--muted)}
 h3{color:var(--navy)}.sect{display:flex;justify-content:space-between;align-items:center;margin:24px 0 11px}.sect h3{margin:0;font-size:18px}.sect span{color:var(--muted);font-size:12px}
 .modules{grid-template-columns:repeat(4,1fr)}.module{padding:15px;display:flex;align-items:center;gap:11px}.ico{width:42px;height:42px;border-radius:12px;background:#edf4fd;display:grid;place-items:center;font-size:22px}.module h4{margin:0;color:var(--navy)}.module p{margin:3px 0 0;color:var(--muted);font-size:12px}.module button{margin-left:auto;background:var(--navy);color:white;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:12px}
@@ -4473,7 +4473,7 @@ function renderCompactPlayerInfo(p){
 <div><label>Advies hoofdscout</label><select id="headAdviceFilter" onchange="applyAllFilters()"><option value="Alle">Alle adviezen</option><option>Speler met potentie</option><option>Keeper met Potentie</option><option>Talent</option><option>Meer uitdaging nodig</option><option>NPP</option><option>Stage hoger team</option><option>BVO kandidaat</option><option>Top talent</option><option>Speelt op niveau</option><option>Advies lager niveau</option><option>Selectie kandidaat</option></select></div><div><label>Zoeken</label><input id="globalSearch" type="search" oninput="applyAllFilters()" placeholder="Speler, formulier of scout" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></div>
 </section>
 <section class="kpis" id="dashboardKpis">
- <div class="card kpi-click" role="button" tabindex="0" data-kpi="teamsAssessed"><small>Teams beoordeeld</small><div class="num" id="kpiTeamsAssessed">0</div><div class="sub">Unieke teams met teambeoordeling</div></div>
+ <div class="card kpi-click kpi-assessment-card" role="button" tabindex="0" data-kpi="teamsAssessed" aria-label="Open verdeling teambeoordelingen"><small>Teams beoordeeld <span class="kpi-card-chevron">›</span></small><div class="num" id="kpiTeamsAssessed">0</div><div class="kpi-grade-bar" id="kpiTeamGradeBar" aria-label="Verdeling teambeoordelingen"></div><div class="kpi-grade-chips" id="kpiTeamGradeChips"></div><div class="sub">Unieke teams met teambeoordeling</div></div>
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="players"><small>Spelers beoordeeld</small><div class="num" id="kpiPlayersCount">0</div><div class="sub">Unieke spelers met beoordeling</div></div>
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="potential"><small>Potentie</small><div class="num" id="kpiPotentialCount">0</div><div class="sub">Kenmerk Potentie</div></div>
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="talent"><small>Talent</small><div class="num" id="kpiTalentCount">0</div><div class="sub">Kenmerk Talent</div></div>
@@ -4495,7 +4495,7 @@ function renderCompactPlayerInfo(p){
   </div>
   <div class="sub">Klik voor afgeronde stages</div>
  </div>
- <div class="card kpi-click" role="button" tabindex="0" data-kpi="staff"><small>Stafbeoordelingen</small><div class="num" id="kpiStaffCount">0</div><div class="sub">Ingevulde stafbeoordelingen</div></div>
+ <div class="card kpi-click kpi-assessment-card" role="button" tabindex="0" data-kpi="staff" aria-label="Open verdeling stafbeoordelingen"><small>Stafbeoordelingen <span class="kpi-card-chevron">›</span></small><div class="kpi-staff-number-row"><div class="num" id="kpiStaffCount">0</div><span class="kpi-danger-badge" id="kpiStaffDangerBadge" hidden>⚠ 0 gevaar</span></div><div class="sub">Ingevulde stafbeoordelingen</div></div>
  <div class="card kpi-click" role="button" tabindex="0" data-kpi="npp"><small>NPP-programma</small><div class="num" id="kpiNppCount">0</div><div class="sub">Spelers met kenmerk NPP</div></div>
  </section>
  <section class="panel dashboard-progress" id="dashboardProgress"><div class="panelhead"><div><h3>Voortgang teambeoordelingen</h3><small id="dashboardProgressText">0 van 70 teams beoordeeld</small></div><strong id="dashboardProgressPercent">0%</strong></div><div class="dashboard-progress-track"><span id="dashboardProgressBar"></span></div></section>
@@ -7533,6 +7533,7 @@ function updateTalentKpiCounts(){
  renderTalent('dashTopTalentList',talentRows.slice(0,5));
  renderTalent('dashAllTalentList',talentRows);
  const talentToggle=document.getElementById('toggleAllTalent');if(talentToggle){talentToggle.textContent='Bekijk alle spelers boven 85 ('+talentRows.length+')';}
+ updateDashboardAssessmentTiles(visible);
 
 }
 function initDashboardTeamStatusModal(){
@@ -7544,7 +7545,62 @@ function initDashboardTeamStatusModal(){
  open?.addEventListener('click',()=>{previousOverflow=document.body.style.overflow;modal.hidden=false;document.body.style.overflow='hidden';setTab('assessed');close?.focus();});close?.addEventListener('click',closeModal);done?.addEventListener('click',closeModal);assessedTab?.addEventListener('click',()=>setTab('assessed'));pendingTab?.addEventListener('click',()=>setTab('unassessed'));search?.addEventListener('input',render);modal.addEventListener('click',event=>{if(event.target===modal)closeModal();});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modal.hidden)closeModal();});
 }
 document.addEventListener('DOMContentLoaded',initDashboardTeamStatusModal);if(document.readyState!=='loading')initDashboardTeamStatusModal();
+function dashboardGradeClass(label){
+ const key=String(label||'').toLowerCase();
+ if(key==='uitstekend')return 'kpi-grade-excellent';
+ if(key==='goed')return 'kpi-grade-good';
+ if(key==='voldoende')return 'kpi-grade-sufficient';
+ if(key==='matig')return 'kpi-grade-moderate';
+ if(key==='onvoldoende')return 'kpi-grade-poor';
+ return '';
+}
+function updateDashboardAssessmentTiles(visibleRows){
+ const teamLabels={4:'Uitstekend',3:'Goed',2:'Voldoende',1:'Onvoldoende'};
+ const latestTeams=new Map();
+ visibleRows.filter(r=>r.dataset.type==='Team'&&r.dataset.team).forEach(row=>{
+  const team=row.dataset.team,raw=row.dataset.visitDate||row.dataset.createdAt||'',date=new Date(raw.length===10?raw+'T12:00:00':raw),prior=latestTeams.get(team);
+  if(!prior||(!isNaN(date)&&(!prior.date||date>prior.date)))latestTeams.set(team,{row,date:isNaN(date)?null:date});
+ });
+ const teamRows=[...latestTeams.values()].map(x=>x.row);
+ const teamCounts={'Uitstekend':0,'Goed':0,'Voldoende':0,'Onvoldoende':0};
+ teamRows.forEach(row=>{const label=teamLabels[Number(row.dataset.overallScore)]||row.dataset.overallLabel;if(label&&teamCounts[label]!==undefined)teamCounts[label]++;});
+ const total=teamRows.length,bar=document.getElementById('kpiTeamGradeBar'),chips=document.getElementById('kpiTeamGradeChips');
+ if(bar){bar.replaceChildren();Object.entries(teamCounts).forEach(([label,count])=>{if(!count||!total)return;const segment=document.createElement('span');segment.style.width=(count/total*100)+'%';segment.style.background=({'Uitstekend':'#16834a','Goed':'#22a45b','Voldoende':'#f0a51b','Onvoldoende':'#c9233b'})[label];segment.title=label+': '+count;bar.appendChild(segment);});}
+ if(chips){chips.replaceChildren();const short={'Uitstekend':'Uitst.','Goed':'Goed','Voldoende':'Vold.','Onvoldoende':'Onv.'};Object.entries(teamCounts).forEach(([label,count])=>{if(!count)return;const chip=document.createElement('span');chip.className='kpi-grade-chip '+dashboardGradeClass(label);chip.textContent=short[label]+' '+count;chips.appendChild(chip);});}
+ const staffRows=visibleRows.filter(r=>r.dataset.type==='Staf');
+ const dangerRows=staffRows.filter(r=>r.dataset.status==='Negatief'&&r.dataset.followUpStatus!=='Resolved');
+ const danger=document.getElementById('kpiStaffDangerBadge');if(danger){danger.hidden=!dangerRows.length;danger.textContent='⚠ '+dangerRows.length+' gevaar';}
+ window.dashboardAssessmentSummaryData={teams:teamRows.map(row=>({row,label:teamLabels[Number(row.dataset.overallScore)]||row.dataset.overallLabel||'Niet ingevuld',name:row.dataset.team||'Team',team:row.dataset.team||'',date:row.dataset.visitDate||'',scout:row.dataset.scout||''})),staff:staffRows.map(row=>({row,label:row.dataset.overallAssessment||'Niet ingevuld',name:row.dataset.name||'Teamstaf',team:row.dataset.team||'',date:row.dataset.visitDate||'',scout:row.dataset.scout||'',danger:row.dataset.status==='Negatief'&&row.dataset.followUpStatus!=='Resolved'}))};
+}
+function openDashboardAssessmentSummary(kind){
+ const data=window.dashboardAssessmentSummaryData||{teams:[],staff:[]},isTeam=kind==='teamsAssessed',records=isTeam?data.teams:data.staff;
+ const title=isTeam?'Teambeoordelingen':'Stafbeoordelingen';
+ const categories=isTeam?['Alle','Uitstekend','Goed','Voldoende','Onvoldoende']:['Alle','Uitstekend','Goed','Voldoende','Matig','Onvoldoende','Gevaar'];
+ const overlay=document.createElement('div');overlay.className='kpi-assessment-modal';
+ const dialog=document.createElement('section');dialog.className='kpi-assessment-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',title);
+ const head=document.createElement('header');head.className='kpi-assessment-head';
+ const intro=document.createElement('div');const eyebrow=document.createElement('small');eyebrow.textContent='SV PARKHOUT · DASHBOARD';eyebrow.style.cssText='color:#73839a;font-weight:850;letter-spacing:.08em;font-size:10px';
+ const h=document.createElement('h3');h.textContent=title;const desc=document.createElement('p');desc.textContent=isTeam?'Verdeling op basis van de meest recente beoordeling per team.':'Algemene beoordeling per staflid, met negatieve beoordelingen apart gemarkeerd.';intro.append(eyebrow,h,desc);
+ const close=document.createElement('button');close.type='button';close.className='kpi-assessment-close';close.textContent='×';close.setAttribute('aria-label','Sluiten');head.append(intro,close);
+ const tabs=document.createElement('div');tabs.className='kpi-assessment-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Filter op beoordeling');
+ const summary=document.createElement('div');summary.className='kpi-assessment-summary';
+ const list=document.createElement('div');list.className='kpi-assessment-list';
+ let active='Alle';
+ const closeModal=()=>{overlay.remove();document.body.style.overflow='';document.removeEventListener('keydown',onKey);};
+ const onKey=event=>{if(event.key==='Escape')closeModal();};
+ const render=()=>{
+  tabs.replaceChildren();categories.forEach(category=>{const count=category==='Alle'?records.length:category==='Gevaar'?records.filter(x=>x.danger).length:records.filter(x=>x.label===category).length;const button=document.createElement('button');button.type='button';button.textContent=category+' '+count;button.classList.toggle('active',active===category);button.setAttribute('aria-pressed',String(active===category));button.addEventListener('click',()=>{active=category;render();});tabs.appendChild(button);});
+  const filtered=records.filter(x=>active==='Alle'||(active==='Gevaar'?x.danger:x.label===active));
+  summary.textContent=filtered.length+' '+(isTeam?'teams':'stafbeoordelingen')+' · '+(active==='Alle'?'alle beoordelingen':active);
+  list.replaceChildren();
+  if(!filtered.length){const empty=document.createElement('div');empty.className='kpi-assessment-empty';empty.textContent='Geen beoordelingen in deze categorie binnen de huidige dashboardfilters.';list.appendChild(empty);return;}
+  filtered.forEach(item=>{const row=document.createElement('div');row.className='kpi-assessment-row';const copy=document.createElement('div');const name=document.createElement('strong');name.textContent=item.name;const meta=document.createElement('small');meta.textContent=[item.team,item.scout,item.date?new Date(item.date+'T12:00:00').toLocaleDateString('nl-NL'): ''].filter(Boolean).join(' · ');copy.append(name,meta);row.appendChild(copy);const badge=document.createElement('span');badge.className='kpi-grade-chip '+(item.danger?'kpi-grade-poor':dashboardGradeClass(item.label));badge.textContent=item.danger?'Gevaar':item.label;row.appendChild(badge);if(item.row){row.tabIndex=0;row.setAttribute('role','button');row.addEventListener('click',()=>{closeModal();showDetail(item.row);});row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();closeModal();showDetail(item.row);}});}list.appendChild(row);});
+ };
+ close.addEventListener('click',closeModal);overlay.addEventListener('click',event=>{if(event.target===overlay)closeModal();});
+ dialog.append(head,tabs,summary,list);overlay.appendChild(dialog);document.body.appendChild(overlay);document.body.style.overflow='hidden';document.addEventListener('keydown',onKey);render();close.focus();
+}
 function openKpiList(kind){
+ if(kind==='teamsAssessed'||kind==='staff'){openDashboardAssessmentSummary(kind);return;}
  const box=document.getElementById('kpiDrilldown'),title=document.getElementById('kpiDrillTitle'),list=document.getElementById('kpiDrillList');
  if(!box||!title||!list)return;
  const fullScreen=['talent','potential','staff','npp','players','teamsAssessed'].includes(kind);
