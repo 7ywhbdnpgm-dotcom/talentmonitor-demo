@@ -5208,11 +5208,12 @@ function returnFromDevelopmentDossier(){
      if(!overlay)return;
      const search=overlay.querySelector('.parkyscout-overview-search');
      const filters=overlay.querySelectorAll('select');
-     const age=filters[0],type=filters[1],team=filters[2];
+     const age=filters[0],type=filters[1],team=filters[2],talent=filters[3];
      if(search&&saved.search!==search.value){search.value=saved.search;search.dispatchEvent(new Event('input',{bubbles:true}));}
      if(age&&saved.age){age.value=saved.age;age.dispatchEvent(new Event('change',{bubbles:true}));}
      if(type&&saved.type){type.value=saved.type;type.dispatchEvent(new Event('change',{bubbles:true}));}
      if(team&&saved.team){team.value=saved.team;team.dispatchEvent(new Event('change',{bubbles:true}));}
+     if(talent&&saved.talentStatus){talent.value=saved.talentStatus;talent.dispatchEvent(new Event('change',{bubbles:true}));}
      const scroller=overlay.querySelector('.parkyscout-overview-scroll');
      if(scroller)scroller.scrollTop=saved.scrollTop||0;
     }));
