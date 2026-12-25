@@ -6148,6 +6148,9 @@ function showDetail(row){
    fullFormButton.textContent='Bekijk samenvatting spelersdossier';
    fullFormButton.style.cssText='display:block;width:100%;margin:0;padding:14px 16px;border:0;border-radius:12px;background:#1455a3;color:#fff;font-size:15px;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(20,85,163,.18)';
    scoutFormSection.append(scoutFormHeading,scoutFormNote,fullFormButton);
+   // Keep the summary action available to the player-selection popup without showing a separate dossier tile.
+   fullFormButton.style.display='none';
+   document.body.appendChild(fullFormButton);
    const fiveTileGroup=document.getElementById('pcOverviewFive');
    if(fiveTileGroup){
     // Zet de drie aanvullende beoordelingstegels direct bij de twee bestaande samenvattingstegels.
@@ -8912,9 +8915,14 @@ window.renderParkyscoutNewOverview=function(){
        const reveal=()=>{
         const dossier=document.getElementById('newOverviewDossier');
         if(!dossier||dossier.hidden){if(++attempts<18){setTimeout(reveal,120);return;}return;}
+        if(action==='summary'){
+         // Open the existing summary modal from the hidden dossier action button.
+         // It must run after the selected player's dossier has rendered its scores and metadata.
+         const summaryButton=document.getElementById('openFullPlayerAssessment');
+         if(summaryButton){summaryButton.click();return;}
+        }
         let target=null;
         if(action==='talent')target=document.getElementById('ntDossierTrajectoryMount');
-        if(action==='summary')target=document.querySelector('#ntDossierAssessmentOverview .ao-summary, #ntDossierAssessmentOverview .ao-header, #ntDossierAssessmentMount');
         if(action==='history')target=document.getElementById('playerHistory');
         if(target){if(action==='history')target.hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});}
        };
