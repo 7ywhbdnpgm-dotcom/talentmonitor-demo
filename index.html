@@ -6341,6 +6341,8 @@ function showDetail(row){
     const openIndicatorEditor=()=>{
      if(document.body.dataset.authRole!=='head_scout')return;
      const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
+     // Gebruik in de nieuwe dossierweergave dezelfde actuele database-rij voor het laden én opslaan.
+     const editorRow=document.body.dataset.activePage==='newoverview'?(window.__ntActiveAssessmentRow||row):row;
      const labels=['Tactisch','Techniek','Snelheid','Fysiek','Mentaliteit'];
      const overlay=document.createElement('div');
      overlay.style.cssText='position:fixed;inset:0;z-index:100600;background:rgba(5,20,45,.76);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
@@ -6359,7 +6361,7 @@ function showDetail(row){
       const name=document.createElement('span');name.textContent=labels[index];
       const value=document.createElement('strong');value.style.cssText='font-size:17px;font-variant-numeric:tabular-nums';
       const bandLabel=document.createElement('span');bandLabel.style.cssText='grid-column:1/-1;justify-self:start;margin-top:-3px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:850';
-      const input=document.createElement('input');input.type='range';input.className='ps-headscout-score-range';input.min='1';input.max='4';input.step='.1';input.value=String(Math.max(1,Math.min(4,Number(row.dataset[key])||1)));input.style.cssText='grid-column:1/-1;display:block;width:100%;height:34px;margin:0;padding:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer';
+      const input=document.createElement('input');input.type='range';input.className='ps-headscout-score-range';input.min='1';input.max='4';input.step='.1';input.value=String(Math.max(1,Math.min(4,Number(editorRow.dataset[key])||1)));input.style.cssText='grid-column:1/-1;display:block;width:100%;height:34px;margin:0;padding:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer';
       const updateValue=()=>{const score=Number(input.value),band=scoreBand(score);value.textContent=score.toFixed(1).replace('.',',')+' / 4';value.style.color=band.color;bandLabel.textContent=band.label;bandLabel.style.color=band.color;bandLabel.style.background=band.soft;input.style.setProperty('--score-thumb',band.color);input.style.accentColor=band.color;};
       input.addEventListener('input',()=>{updateValue();refreshPreview();});updateValue();wrap.append(name,value,bandLabel,input);fields.appendChild(wrap);controls.push(input);valueLabels.push(bandLabel);
      });
@@ -6367,7 +6369,7 @@ function showDetail(row){
      const previewLabel=document.createElement('span');previewLabel.textContent='Nieuw gemiddelde';
      const previewValue=document.createElement('strong');previewValue.style.cssText='font-size:23px;font-variant-numeric:tabular-nums';
      const previewBand=document.createElement('span');previewBand.style.cssText='padding:5px 10px;border-radius:999px;font-size:13px;font-weight:850';
-     const refreshPreview=()=>{const vals=controls.map(input=>Number(input.value));const extras=row.dataset.type==='Keeper'?['positioning','handling','reflexes','oneOnOne','distribution'].map(key=>Number(row.dataset[key])||0):[];const all=extras.length?vals.concat(extras):vals;const valid=all.filter((v,i)=>i<vals.length||v>0);const avg=valid.reduce((sum,v)=>sum+v,0)/(valid.length||1);const band=scoreBand(avg);previewValue.textContent=avg.toFixed(2).replace('.',',')+' / 4';previewValue.style.color=band.color;previewBand.textContent=band.label;previewBand.style.color=band.color;previewBand.style.background=band.soft;averagePreview.style.background=band.soft;};
+     const refreshPreview=()=>{const vals=controls.map(input=>Number(input.value));const extras=editorRow.dataset.type==='Keeper'?['positioning','handling','reflexes','oneOnOne','distribution'].map(key=>Number(editorRow.dataset[key])||0):[];const all=extras.length?vals.concat(extras):vals;const valid=all.filter((v,i)=>i<vals.length||v>0);const avg=valid.reduce((sum,v)=>sum+v,0)/(valid.length||1);const band=scoreBand(avg);previewValue.textContent=avg.toFixed(2).replace('.',',')+' / 4';previewValue.style.color=band.color;previewBand.textContent=band.label;previewBand.style.color=band.color;previewBand.style.background=band.soft;averagePreview.style.background=band.soft;};
      refreshPreview();averagePreview.append(previewLabel,previewValue,previewBand);
      const status=document.createElement('p');status.setAttribute('aria-live','polite');status.style.cssText='min-height:18px;margin:12px 0 0;color:#b45309;font-size:13px';
      const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:18px';
@@ -6377,7 +6379,7 @@ function showDetail(row){
      const escapeClose=event=>{if(event.key==='Escape')close();};
      cancel.addEventListener('click',close);overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
      save.addEventListener('click',async()=>{
-      const targetRow=document.body.dataset.activePage==='newoverview'?(window.__ntActiveAssessmentRow||row):row;
+      const targetRow=editorRow;
       if(document.body.dataset.authRole!=='head_scout'){status.textContent='Alleen de Head Scout kan indicatoren aanpassen.';return;}
       if(!targetRow.dataset.databaseId||!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'){status.textContent='Geen actieve databaseverbinding. Log opnieuw in; er is niets gewijzigd.';return;}
       const next=controls.map(input=>Number(Number(input.value).toFixed(1)));
@@ -6393,8 +6395,12 @@ function showDetail(row){
        if(readError)throw readError;
        const scores={...(record?.scores||{})},headScoutScores={...(record?.scores?.head_scout_scores||{})};
        keys.forEach((key,index)=>headScoutScores[key]=next[index]);scores.head_scout_scores=headScoutScores;scores.head_scout_average=Number(average.toFixed(2));
-       const {error}=await window.parkyscoutSupabase.from('assessments').update({scores}).eq('id',targetRow.dataset.databaseId);
-       if(error)throw error;
+       const {data:verifiedRecord,error:updateError}=await window.parkyscoutSupabase.from('assessments').update({scores}).eq('id',targetRow.dataset.databaseId).select('scores').single();
+       if(updateError)throw updateError;
+       const verifiedScores=verifiedRecord?.scores?.head_scout_scores||{};
+       const verifiedAverage=Number(verifiedRecord?.scores?.head_scout_average);
+       const matches=keys.every((key,index)=>Number(verifiedScores[key])===next[index])&&Number.isFinite(verifiedAverage)&&Math.abs(verifiedAverage-average)<0.011;
+       if(!matches)throw new Error('Controle na database mislukt: de opgeslagen hoofdscoutscores komen niet overeen met de ingevoerde waarden.');
        persisted=true;
        keys.forEach((key,index)=>targetRow.dataset[key]=String(next[index]));
        targetRow.dataset.headScoutAverage=average.toFixed(2);targetRow.dataset.headScoutScore=average.toFixed(2);
