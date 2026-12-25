@@ -3717,7 +3717,7 @@ function renderCompactPlayerInfo(p){
  #newTotalOverviewPage .nt-oldstyle-tools>span{grid-column:1/-1;color:#17375f;font-size:14px;font-weight:850;white-space:nowrap}
  #newTotalOverviewPage .nt-oldstyle-tools input,#newTotalOverviewPage .nt-oldstyle-tools select{box-sizing:border-box;width:100%;min-width:0;min-height:54px;padding:12px 14px;border:2px solid #d0dbe9;border-radius:14px;background:#f8fafc;color:#10294d;font-size:16px;font-weight:700}
  #newTotalOverviewPage .nt-oldstyle-tools input{font-weight:500}
- #newTotalOverviewPage .nt-table-wrap{display:block;flex:1 1 0%;height:0;min-height:0;max-height:none;overflow-x:auto;overflow-y:scroll;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:12px;background:#f3f6fb}
+ #newTotalOverviewPage .nt-table-wrap{display:block;flex:1 1 0%;height:0;min-height:0;max-height:none;overflow-x:auto;overflow-y:scroll;overscroll-behavior-y:contain;touch-action:auto;-webkit-overflow-scrolling:touch;padding:12px;background:#f3f6fb}
  #newTotalOverviewPage .parkyscout-overview-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #dce5f0;border-radius:12px}
  #newTotalOverviewPage .parkyscout-overview-table th{position:sticky;top:0;z-index:2;padding:16px 13px;background:#103d72;color:#fff;text-align:left;font-size:14px;font-weight:900;white-space:nowrap;border-bottom:4px solid #d21f39}
  #newTotalOverviewPage .parkyscout-overview-table td{padding:14px 13px;border-bottom:1px solid #e2e9f2;color:#182b45;font-size:15px;vertical-align:middle;white-space:nowrap}
@@ -3767,7 +3767,7 @@ function renderCompactPlayerInfo(p){
   #newTotalOverviewPage .nt-back{display:none!important}
   #newTotalOverviewPage .nt-oldstyle-tools{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px;padding:9px 10px}
   #newTotalOverviewPage .nt-oldstyle-tools>span{grid-column:1/-1;font-size:12px}
-  #newTotalOverviewPage .nt-oldstyle-tools input,#newTotalOverviewPage .nt-oldstyle-tools select{min-height:44px;padding:10px 8px;font-size:12px}
+  #newTotalOverviewPage .nt-oldstyle-tools input,#newTotalOverviewPage .nt-oldstyle-tools select{min-height:44px;padding:10px 8px;font-size:16px!important}
   #newTotalOverviewPage .nt-table-wrap{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;padding:8px;background:#f3f6fb}
   #newTotalOverviewPage .parkyscout-overview-table th{padding:13px 10px;font-size:13px}
   #newTotalOverviewPage .parkyscout-overview-table td{padding:13px 10px;font-size:14px}
@@ -8329,6 +8329,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
 };
 window.renderParkyscoutNewOverview=function(){
   const host=document.getElementById('newOverviewTableHost');if(!host)return;
+  // Bewaar de positie van de echte mobiele scrollcontainer tijdens opnieuw filteren.
+  const previousScrollTop=host.scrollTop,previousScrollLeft=host.scrollLeft;
   // Toon geen onvolledige lijst zolang de centrale spelersbron nog wordt opgebouwd.
   if(document.body.dataset.authenticated==='true'&&!window.parkyscoutCentralPlayerAssessmentsLoaded){
    host.innerHTML='<div class="nt-empty">Spelersbeoordelingen worden geladen…</div>';return;
@@ -8577,6 +8579,12 @@ window.renderParkyscoutNewOverview=function(){
   const tcVisibleRows=visibleRows.filter(row=>!row.hidden);
   if(tcVisibleRows.some(row=>!['Speler','Keeper'].includes(String(row.dataset.type||''))))table.classList.add('nt-has-nonplayers');
   document.getElementById('newOverviewCount').textContent=tcVisibleRows.length+' beoordelingen';
+  // Reserveer de statusbalk vóór de asynchrone databasecontrole. Zo schuift de lijst
+  // niet meer omlaag zodra de stagegegevens binnenkomen.
+  const legend=document.createElement('div');
+  legend.className='nt-stage-legend';
+  legend.innerHTML='<span style="display:block;font-weight:900;margin-bottom:4px">TALENT- EN STAGESTATUS</span><span style="display:block"><span style="color:#75b98a;font-weight:900">Lichtgroene naam</span> · opgenomen in Talentmonitor</span><span style="display:block"><span style="color:#16834b;font-weight:900">Donkergroene naam</span> · actieve stage toegewezen</span>';
+  legend.style.cssText='box-sizing:border-box;width:100%;padding:9px 13px;margin:0 0 8px;background:#123f78;color:#fff;border-radius:8px;font-size:12px;font-weight:750;line-height:1.55';
   if(isTcBreedte){
    // TC Breedte ziet uitsluitend inklapbare teamgroepen met daadwerkelijk aanwezige beoordelingen.
    const byTeam=new Map();
@@ -8609,10 +8617,17 @@ window.renderParkyscoutNewOverview=function(){
     teamTable.appendChild(teamBody);content.appendChild(teamTable);details.append(summary,content);accordionHost.appendChild(details);
    });
    if(!byTeam.size)accordionHost.innerHTML='<div class="nt-empty">Er zijn momenteel geen spelers-, team- of stafbeoordelingen voor de toegewezen teams.</div>';
-   host.replaceChildren(accordionHost);
+   host.replaceChildren(legend,accordionHost);
   }else{
-   host.replaceChildren(table);
+   host.replaceChildren(legend,table);
   }
+  // Herstel dezelfde scrollpositie nadat de lijst opnieuw is opgebouwd.
+  requestAnimationFrame(()=>{
+   if(host.isConnected){
+    host.scrollTop=Math.min(previousScrollTop,Math.max(0,host.scrollHeight-host.clientHeight));
+    host.scrollLeft=previousScrollLeft;
+   }
+  });
   // Toon twee afzonderlijke statussen in Totaaloverzicht nieuw:
   // donkergroen = actieve stage; lichtgroen = opgenomen in de Talentmonitor.
   const stageBadgeToken=(window.__ntStageBadgeToken||0)+1;window.__ntStageBadgeToken=stageBadgeToken;
@@ -8704,11 +8719,7 @@ window.renderParkyscoutNewOverview=function(){
       right.insertBefore(monitor,stageBadge||right.lastElementChild);
      }
     });
-    const legend=document.createElement('div');
-    legend.className='nt-stage-legend';
-    legend.innerHTML='<span style="display:block;font-weight:900;margin-bottom:4px">TALENT- EN STAGESTATUS</span><span style="display:block"><span style="color:#75b98a;font-weight:900">Lichtgroene naam</span> · opgenomen in Talentmonitor</span><span style="display:block"><span style="color:#16834b;font-weight:900">Donkergroene naam</span> · actieve stage toegewezen</span>';
-    legend.style.cssText='box-sizing:border-box;width:100%;padding:9px 13px;margin:0 0 8px;background:#123f78;color:#fff;border-radius:8px;font-size:12px;font-weight:750;line-height:1.55';
-    if(isTcBreedte)host.prepend(legend);else host.insertBefore(legend,table);
+    // De legenda staat al op zijn vaste plek; alleen de spelersstatussen worden bijgewerkt.
     playerRows.forEach(row=>{
      const playerId=String(row.dataset.playerId||'');
      const hasActiveStage=activeStagePlayerIds.has(playerId);
