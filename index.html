@@ -8188,7 +8188,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const devAdvice=document.getElementById('devScoutAdvice');if(devAdvice)devAdvice.textContent='Nog geen advies';
    const lower=document.querySelector('.lower');if(lower)lower.classList.remove('mobile-selected');
   }
-  document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='newoverview')requestAnimationFrame(async()=>{if(document.body.dataset.authRole==='tc_breedte'&&typeof window.loadParkyscoutTcAssignedTeams==='function')await window.loadParkyscoutTcAssignedTeams();if(typeof window.refreshCentralPlayerAssessments==='function')await window.refreshCentralPlayerAssessments();window.renderParkyscoutNewOverview?.();requestAnimationFrame(()=>activateParkyscoutNewOverviewScroll());});if(page==='development')enforceTalentDevelopmentFilter();window.scrollTo({top:0,behavior:'auto'});
+  document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='newoverview')requestAnimationFrame(async()=>{if(document.body.dataset.authRole==='tc_breedte'&&typeof window.loadParkyscoutTcAssignedTeams==='function')await window.loadParkyscoutTcAssignedTeams();if(typeof window.refreshCentralPlayerAssessments==='function')await window.refreshCentralPlayerAssessments();window.renderParkyscoutNewOverview?.();requestAnimationFrame(()=>activateParkyscoutNewOverviewScroll());});if(page==='development')enforceTalentDevelopmentFilter();if(page!=='reviews')window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
@@ -9636,7 +9636,8 @@ window.renderParkyscoutNewOverview=function(){
  const closeParkyscoutOverview=(returnToStart=true,preserveDossier=false)=>{
   if(parkyscoutOverviewModal){parkyscoutOverviewModal.remove();parkyscoutOverviewModal=null;}
   parkyscoutOverviewSelected=null;
-  document.body.style.overflow='';
+  // Herstel geen body-overflowwaarde: de beoordelingsmodal vergrendelt de pagina niet
+  // meer via body-styling, zodat Safari de viewport niet opnieuw hoeft op te bouwen.
   // Verwijder de oude tussenknop en wis de laatst geopende speler.
   document.getElementById('parkyscout-modal-return-names')?.remove();
   if(!preserveDossier&&typeof closeAssessmentDossier==='function')closeAssessmentDossier();
@@ -9801,7 +9802,9 @@ window.renderParkyscoutNewOverview=function(){
   openButton.addEventListener('click',openSelectedOverviewRow);
   footer.append(selectedLabel,openButton);
   shell.append(header,tools,scroller,footer);overlay.appendChild(shell);document.body.appendChild(overlay);
-  parkyscoutOverviewModal=overlay;document.body.style.overflow='hidden';
+  parkyscoutOverviewModal=overlay;
+  // De overlay vult het scherm en vangt aanrakingen zelf af. Body overflow wijzigen
+  // veroorzaakt op iOS Safari een viewport-herberekening en zichtbare sprong.
   if(reviewToggle){reviewToggle.textContent='Overzicht geopend';reviewToggle.setAttribute('aria-expanded','true');}
   const rows=[...table.tBodies[0].rows];
   const normalizeFilterValue=value=>String(value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('nl-NL');
@@ -9824,9 +9827,12 @@ window.renderParkyscoutNewOverview=function(){
     const searchMatch=!q||normalizeFilterValue(row.textContent).includes(q);
     const match=inCategory&&typeMatch&&teamMatch&&talentMatch&&searchMatch;
     row.hidden=!match;
-    if(match){row.style.removeProperty('display');visible++;}
-    else{row.style.setProperty('display','none','important');}
+    if(match){row.hidden=false;row.removeAttribute('hidden');row.style.removeProperty('display');visible++;}
+    else{row.hidden=true;row.setAttribute('hidden','');row.style.setProperty('display','none','important');}
    });
+   // Verwijder niet-passende regels daadwerkelijk uit de tabelbody.
+   // Dit voorkomt dat mobiele tabel-CSS of een Safari-herlayout ze toch laat zien.
+   if(modalBody)modalBody.replaceChildren(...rows.filter(row=>!row.hidden));
    count.textContent=visible+(visible===1?' beoordeling':' beoordelingen');
   };
   const saveOverviewFilters=()=>{
@@ -14715,7 +14721,7 @@ body[data-active-page="development"] .dev-plan-points-toggle>.dev-points-accordi
 .parkyscout-overview-open-player{padding:11px 16px;border:0;border-radius:10px;background:#c9233a;color:#fff;font-size:14px;font-weight:850;white-space:nowrap;cursor:pointer}
 .parkyscout-overview-open-player:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:650px){
- #parkyscout-full-overview-modal{height:100dvh;min-height:100dvh}
+ #parkyscout-full-overview-modal{height:auto;min-height:0}
  .parkyscout-overview-header{gap:9px;padding:10px 11px}
  .parkyscout-overview-brand{flex-basis:48px;height:48px;font-size:10px;border-radius:10px}
  .parkyscout-overview-heading h2{font-size:17px}
