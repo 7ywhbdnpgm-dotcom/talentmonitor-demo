@@ -6437,9 +6437,26 @@ function showDetail(row){
        // herladen/renderen en openParkyscoutNewDossierForPlayer() opnieuw aanroepen
        // veroorzaakte dat de gebruiker na opslaan terug in een pop-up terechtkwam.
        close();
+       // Werk iedere zichtbare representatie van exact dezelfde databasebeoordeling bij.
+       // Het nieuwe dossier gebruikt een gekopieerde tegel; die moet ná de bronweergave
+       // opnieuw worden opgebouwd zodat de hoofdscoutscore direct zichtbaar is.
+       const savedAssessmentId=String(targetRow.dataset.databaseId||'');
+       document.querySelectorAll('#rows tr[data-database-id]').forEach(loadedRow=>{
+        if(String(loadedRow.dataset.databaseId||'')!==savedAssessmentId)return;
+        keys.forEach((key,index)=>loadedRow.dataset[key]=String(next[index]));
+        loadedRow.dataset.headScoutAverage=average.toFixed(2);
+        loadedRow.dataset.headScoutScore=average.toFixed(2);
+        loadedRow.dataset.average=Number.isFinite(combinedAverage)?combinedAverage.toFixed(2):'';
+       });
        window.__ntActiveAssessmentRow=targetRow;
+       window.currentHeadScoutDecisionRow=targetRow;
        showDetail(targetRow);
        window.parkyscoutSyncCopiedDossierTiles?.();
+       requestAnimationFrame(()=>{
+        if(document.body.dataset.activePage==='newoverview'&&document.getElementById('newOverviewDossier')?.hidden===false){
+         window.parkyscoutSyncCopiedDossierTiles?.();
+        }
+       });
        const authMessage=document.getElementById('parkyscoutAuthMessage');if(authMessage)authMessage.textContent='De vijf indicatoren en het gemiddelde zijn centraal bijgewerkt.';
       }catch(error){console.error('Indicatoren aanpassen mislukt:',error);status.textContent=persisted?'✓ Scores zijn opgeslagen. Het dossier kon niet volledig worden bijgewerkt; vernieuw het overzicht.':'Niet opgeslagen: '+(error.message||'controleer de toegang en probeer opnieuw.');save.disabled=false;save.textContent='Scores opslaan';}
      });
