@@ -6324,7 +6324,8 @@ function showDetail(row){
    scoutMetaTile.innerHTML=scoutMetaMarkup;
    scoutMetaTile.addEventListener('toggle',()=>{const toggle=scoutMetaTile.querySelector('.ao-scout-toggle');if(toggle)toggle.textContent=scoutMetaTile.open?'−':'＋';});
    overview.appendChild(scoutMetaTile);
-   overview.appendChild(scoutFormSection);
+   // De samenvatting blijft bereikbaar via de bestaande spelers-pop-up,
+   // maar wordt niet langer als losse tegel in het spelersdossier geplaatst.
    // Leg de volgorde expliciet vast: opmerkingen, scoutgegevens en daarna de samenvatting.
    if(reportTile&&reportTile.parentElement===overview){
     overview.insertBefore(scoutMetaTile,scoutFormSection);
