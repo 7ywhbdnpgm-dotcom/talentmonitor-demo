@@ -8433,6 +8433,7 @@ window.renderParkyscoutNewOverview=function(){
    return ageMatch&&typeMatch&&teamMatch&&searchMatch;
   });
   // Eigen tabelstructuur voor Totaaloverzicht nieuw; geen kopie van de oude tegel.
+  const table=document.createElement('table');table.className='parkyscout-overview-table';
   const thead=document.createElement('thead'),headerRow=document.createElement('tr');
   ['Onderwerp','Team','Datum','Gemiddelde','Score scout','Score trainer','Score hoofdscout','Advies (scout / hoofdscout)','Status','Ontwikkeling gestart'].forEach((label,index)=>{
    const th=document.createElement('th');th.textContent=label;if(index===9)th.dataset.developmentColumn='true';headerRow.appendChild(th);
