@@ -5897,7 +5897,8 @@ function showDetail(row){
    const meanOf=values=>{const nums=values.map(assessmentNumber).filter(v=>v!==null);return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:null;};
    const dateSortValue=x=>String(x.dataset.visitDate||x.dataset.createdAt||'');
    relatedAssessments.sort((a,b)=>dateSortValue(a).localeCompare(dateSortValue(b))||String(a.dataset.createdAt||'').localeCompare(String(b.dataset.createdAt||'')));
-   const latestAssessment=relatedAssessments[relatedAssessments.length-1]||row;
+   // Het geopende dossier is leidend: bij meerdere beoordelingen mag de laatst gedateerde rij niet de actieve rij overschrijven.
+   const latestAssessment=relatedAssessments.includes(row)?row:(relatedAssessments[relatedAssessments.length-1]||row);
    // Scout is één beoordelaarsgroep: neem het gemiddelde van de oorspronkelijke
    // scoutformulieren, niet het gemiddelde van de al gecombineerde scores.
    const scoutMetricKey=key=>'scout'+key.charAt(0).toUpperCase()+key.slice(1);
