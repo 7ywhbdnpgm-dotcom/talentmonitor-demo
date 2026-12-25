@@ -8128,11 +8128,13 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const reviewToggle=document.getElementById('toggleReviewList');
   const reviewSection=document.querySelector('.lower');
   if(reviewTable&&page==='reviews'){
-   // Herstel bij het openen van Totaaloverzicht altijd de volledige namenlijst.
-   // Oude mobiele dossier-/modalstatus mag na verversen of terugnavigeren niet blijven hangen.
-   document.getElementById('parkyscout-full-overview-modal')?.remove();
-   document.getElementById('parkyscout-modal-return-names')?.remove();
-   document.body.style.overflow='';
+   // Bij een tweede activering van dezelfde pagina het bestaande overzicht niet afbreken.
+   // Dit voorkomt dat de iPhone eerst de onderliggende lijst toont en daarna opnieuw de modal opbouwt.
+   if(current!=='reviews'){
+    document.getElementById('parkyscout-full-overview-modal')?.remove();
+    document.getElementById('parkyscout-modal-return-names')?.remove();
+    document.body.style.overflow='';
+   }
    reviewTable.classList.remove('review-list-collapsed');
    reviewTable.hidden=false;
    reviewTable.style.removeProperty('display');
@@ -8189,13 +8191,13 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
  }
  window.showParkyscoutPage=showPage;
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
- nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));});
+ nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')window.openParkyscoutOverview?.();});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  document.querySelectorAll('[data-home-page]').forEach(tile=>tile.addEventListener('click',()=>{
   const destination=tile.dataset.homePage;
   showPage(destination);
   history.replaceState(null,'','#'+destination);
-  if(destination==='reviews')requestAnimationFrame(()=>requestAnimationFrame(()=>window.openParkyscoutOverview?.()));if(destination==='talentdevelopmentoverview')requestAnimationFrame(()=>window.loadParkyscoutTalentDevelopmentOverview?.());
+  if(destination==='reviews')window.openParkyscoutOverview?.();if(destination==='talentdevelopmentoverview')requestAnimationFrame(()=>window.loadParkyscoutTalentDevelopmentOverview?.());
  }));
  window.loadParkyscoutTalentDevelopmentOverview=async function(){
  const host=document.getElementById('tdoPlayerList'),count=document.getElementById('tdoPlayerCount'),db=window.parkyscoutSupabase;
@@ -9657,13 +9659,13 @@ window.renderParkyscoutNewOverview=function(){
   back.hidden=false;
  };
  const openParkyscoutOverview=()=>{
-  // Verwijder ook een eventueel verweesd venster voordat een nieuwe lijst wordt opgebouwd.
-  document.getElementById('parkyscout-full-overview-modal')?.remove();
+  // Een bestaande lijst nooit opnieuw opbouwen: behoud filters, selectie en scrollpositie.
+  const existing=document.getElementById('parkyscout-full-overview-modal');
+  if(existing){parkyscoutOverviewModal=existing;return;}
   parkyscoutOverviewModal=null;
   document.getElementById('parkyscout-modal-return-names')?.remove();
   const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
   if(!sourceTable)return;
-  closeParkyscoutOverview(false);
   const allSourceRows=[...(sourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result'));
   // Centrale databasebeoordelingen kunnen naast een oudere lokale weergaveregel staan.
   // Toon in dat geval alleen de centrale regel; laat afzonderlijke databasebeoordelingen intact.
@@ -9708,6 +9710,12 @@ window.renderParkyscoutNewOverview=function(){
   talentFilter.innerHTML='<option value="all">Alle talentstatussen</option><option>Speler met potentie</option><option>Keeper met potentie</option><option>Talent</option><option>Speler speelt op niveau</option><option>Selectie kandidaat</option><option>BVO kandidaat</option><option>NPP</option><option>Young Potential</option>';
   const teamOptions=[...new Set(sourceRows.map(row=>String(row.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));teamFilter.innerHTML='<option value="all">Alle teams</option>'+teamOptions.map(team=>'<option value="'+team.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+team.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</option>').join('');
   const search=document.createElement('input');search.type='search';search.className='parkyscout-overview-search';search.placeholder='Zoek speler, team of beoordeling…';search.setAttribute('aria-label','Zoek speler, team of beoordeling');search.setAttribute('autocomplete','off');
+  const savedOverviewFilters=window.parkyscoutOverviewFilterState||{};
+  if(savedOverviewFilters.age)ageFilter.value=savedOverviewFilters.age;
+  if(savedOverviewFilters.type)typeFilter.value=savedOverviewFilters.type;
+  if(savedOverviewFilters.team&&teamOptions.includes(savedOverviewFilters.team))teamFilter.value=savedOverviewFilters.team;
+  if(savedOverviewFilters.talentStatus)talentFilter.value=savedOverviewFilters.talentStatus;
+  if(typeof savedOverviewFilters.search==='string')search.value=savedOverviewFilters.search;
   tools.append(count,ageFilter,typeFilter,teamFilter,talentFilter,search);
   const scroller=document.createElement('div');scroller.className='parkyscout-overview-scroll';scroller.tabIndex=0;scroller.setAttribute('aria-label','Beoordelingstabel. Horizontaal en verticaal scrollen.');
   const table=sourceTable.cloneNode(true);table.className='parkyscout-overview-table';
@@ -9801,17 +9809,16 @@ window.renderParkyscoutNewOverview=function(){
    const category=ageFilter.value;
    const selectedType=typeFilter.value,selectedTeam=normalizeFilterValue(teamFilter.value),selectedTalent=normalizeFilterValue(talentFilter.value);
    let visible=0;
-   rows.forEach((row,index)=>{
-    const source=sourceRows[index];
-    const rowType=String(source?.dataset.type||'');
-    const rowTeam=String(source?.dataset.team||'');
-    const ageMatch=(String(source?.dataset.age||'')+' '+rowTeam+' '+row.textContent).match(/O\s*(\d{1,2})/i);
+   rows.forEach(row=>{
+    const rowType=String(row.dataset.type||'');
+    const rowTeam=String(row.dataset.team||'');
+    const ageMatch=(String(row.dataset.age||'')+' '+rowTeam).match(/O\s*(\d{1,2})/i);
     const age=ageMatch?Number(ageMatch[1]):null;
     const inCategory=category==='all'||
      (age!==null&&((category==='onderbouw'&&age>=8&&age<=12)||(category==='middenbouw'&&age>=13&&age<=15)||(category==='bovenbouw'&&age>=16&&age<=19)));
     const typeMatch=selectedType==='all'||normalizeFilterValue(rowType)===normalizeFilterValue(selectedType);
     const teamMatch=selectedTeam==='all'||normalizeFilterValue(rowTeam)===selectedTeam;
-    const adviceValues=String(source?.dataset.headAdvice||'').split('|').map(normalizeFilterValue).filter(Boolean);
+    const adviceValues=String(row.dataset.headAdvice||'').split(/\s*\|\s*/).map(normalizeFilterValue).filter(Boolean);
     const talentMatch=selectedTalent==='all'||adviceValues.includes(selectedTalent);
     const searchMatch=!q||normalizeFilterValue(row.textContent).includes(q);
     const match=inCategory&&typeMatch&&teamMatch&&talentMatch&&searchMatch;
@@ -9821,8 +9828,15 @@ window.renderParkyscoutNewOverview=function(){
    });
    count.textContent=visible+(visible===1?' beoordeling':' beoordelingen');
   };
-  search.addEventListener('input',applyOverviewFilters);
-  ageFilter.addEventListener('change',applyOverviewFilters);typeFilter.addEventListener('change',applyOverviewFilters);teamFilter.addEventListener('change',applyOverviewFilters);talentFilter.addEventListener('change',applyOverviewFilters);
+  const saveOverviewFilters=()=>{
+   window.parkyscoutOverviewFilterState={
+    search:search.value,age:ageFilter.value,type:typeFilter.value,team:teamFilter.value,talentStatus:talentFilter.value
+   };
+   applyOverviewFilters();
+  };
+  search.addEventListener('input',saveOverviewFilters);
+  ageFilter.addEventListener('change',saveOverviewFilters);typeFilter.addEventListener('change',saveOverviewFilters);teamFilter.addEventListener('change',saveOverviewFilters);talentFilter.addEventListener('change',saveOverviewFilters);
+  applyOverviewFilters();
   // Koppel iedere gekloonde regel rechtstreeks aan de oorspronkelijke beoordelingsregel.
   // Een tik op de regel opent direct het dossier; de knop onderaan blijft ook beschikbaar.
   const selectOverviewRow=row=>{
