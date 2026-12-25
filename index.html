@@ -8117,6 +8117,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    alert('De Spelersmonitor is alleen toegankelijk voor de Hoofdscout, TC Selectie en toegewezen trainers.');
    return;
   }
+  const previousPage=current;
   saved[current]=read(); if(saved[page])write(saved[page]); if(typeof updateSeasonLabels==='function')updateSeasonLabels(); current=page;
   // Teambeoordelingen mogen uitsluitend vanuit Scoutformulieren worden ingevuld.
   const teamEntryPanel=document.getElementById('teamEntry');
@@ -8130,7 +8131,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   if(reviewTable&&page==='reviews'){
    // Bij een tweede activering van dezelfde pagina het bestaande overzicht niet afbreken.
    // Dit voorkomt dat de iPhone eerst de onderliggende lijst toont en daarna opnieuw de modal opbouwt.
-   if(current!=='reviews'){
+   if(previousPage!=='reviews'){
     document.getElementById('parkyscout-full-overview-modal')?.remove();
     document.getElementById('parkyscout-modal-return-names')?.remove();
     document.body.style.overflow='';
