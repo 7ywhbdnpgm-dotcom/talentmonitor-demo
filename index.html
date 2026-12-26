@@ -2990,7 +2990,7 @@ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
  display:none!important;
 }
 </style>
-</head>
+<style id="pd-keeper-qualities-tile-v1">#playerOverviewPage .pd-keeper-qualities-tile{font:inherit;text-align:left;cursor:pointer;background:linear-gradient(145deg,#fff,#f2f6fc);color:#18385f;border:1px solid #d5dfec;box-shadow:0 3px 12px #0826530b;min-width:0;width:100%;display:flex;flex-direction:column;justify-content:center;gap:7px}#playerOverviewPage .pd-keeper-qualities-tile strong{font-size:clamp(12px,1.3vw,17px);font-weight:850;color:#174778}#playerOverviewPage .pd-keeper-qualities-tile .pd-score-track i{background:#174778}#playerOverviewPage .pd-keeper-modal{position:fixed;inset:0;z-index:100000;background:#071b35a8;display:flex;align-items:center;justify-content:center;padding:18px}#playerOverviewPage .pd-keeper-modal[hidden],#playerOverviewPage .pd-keeper-qualities-tile[hidden]{display:none!important}#playerOverviewPage .pd-keeper-modal-card{background:#fff;border-radius:22px;padding:20px;width:min(560px,100%);max-height:85vh;overflow:auto;box-shadow:0 20px 60px #061a3650}#playerOverviewPage .pd-keeper-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}#playerOverviewPage .pd-keeper-modal-head h3{margin:0;color:#174778;font-size:20px}#playerOverviewPage .pd-keeper-modal-head button{border:0;border-radius:50%;width:42px;height:42px;background:#edf3fa;color:#174778;font-size:27px}#playerOverviewPage .pd-keeper-modal-card>p{color:#64748b;font-size:14px}#playerOverviewPage .pd-keeper-quality-row{padding:13px 0;border-bottom:1px solid #e3eaf3}#playerOverviewPage .pd-keeper-quality-row>div{display:flex;justify-content:space-between;gap:10px;font-weight:750;color:#18385f}#playerOverviewPage .pd-keeper-quality-row .pd-score-track{margin-top:9px}@media(max-width:600px){#playerOverviewPage .pd-keeper-modal-card{padding:17px;border-radius:18px}#playerOverviewPage .pd-keeper-modal-head h3{font-size:17px}}</style></head>
 <body>
 
 <div id="parkyscoutAuthGate">
@@ -3344,7 +3344,9 @@ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
    <article class="pd-score-card"><small>Snelheid</small><strong id="pdScoreSnelheid">— / 4</strong><div class="pd-score-track"><i id="pdBarSnelheid"></i></div></article>
    <article class="pd-score-card"><small>Fysiek</small><strong id="pdScoreFysiek">— / 4</strong><div class="pd-score-track"><i id="pdBarFysiek"></i></div></article>
    <article class="pd-score-card"><small>Mentaliteit</small><strong id="pdScoreMentaliteit">— / 4</strong><div class="pd-score-track"><i id="pdBarMentaliteit"></i></div></article>
+   <button type="button" class="pd-score-card pd-keeper-qualities-tile" id="pdKeeperQualitiesTile" hidden aria-haspopup="dialog"><small>Keeperkwaliteiten</small><strong>5 onderdelen</strong><div class="pd-score-track"><i style="width:100%"></i></div></button>
   </div>
+  <div id="pdKeeperQualitiesModal" class="pd-keeper-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pdKeeperQualitiesTitle"><div class="pd-keeper-modal-card"><div class="pd-keeper-modal-head"><h3 id="pdKeeperQualitiesTitle">Specifieke keeperkwaliteiten</h3><button type="button" id="pdKeeperQualitiesClose" aria-label="Sluiten">×</button></div><p>De vijf specifieke beoordelingen van deze keeper.</p><div id="pdKeeperQualitiesRows"></div></div></div>
   <div class="pd-score-summary"><div class="pd-score-total"><small>Gemiddelde</small><strong id="pdScoreAverage">—</strong><small>van 4,0</small><span id="pdScoreAveragePct">—</span></div><div class="pd-score-compare"><div><span>Score scout</span><b id="pdCompareScout">— / 4</b></div><div><span>Score trainer</span><b id="pdCompareTrainer">— / 4</b></div><div><span>Score hoofdscout</span><b id="pdCompareHead">Nog niet ingevuld</b></div></div></div>
   <div class="pd-progress-panel" id="pdProgressPanel">
    <div class="pd-progress-card"><div class="pd-progress-head"><span>Beoordelingsvoortgang</span><strong id="pdAssessmentProgressText">0%</strong></div><div class="pd-progress-track"><div class="pd-progress-fill" id="pdAssessmentProgress"></div></div></div>
@@ -3461,6 +3463,14 @@ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
  function setDashboardText(id,value){const el=$(id);if(el)el.textContent=value||'—';}
  function setDashboardBar(id,value){const el=$(id);if(el){const n=parseFloat(String(value??'').replace(',','.'));el.style.width=Number.isFinite(n)?Math.max(0,Math.min(100,n/4*100))+'%':'0%';}}
  function updateDashboard(p){
+  const keeperTile=$('pdKeeperQualitiesTile'),keeperModal=$('pdKeeperQualitiesModal');
+  const isKeeper=/keeper/i.test(String(p.position||p.type||''))||String(p.row?.dataset?.type||'').toLowerCase()==='keeper';
+  if(keeperTile)keeperTile.hidden=!isKeeper;
+  if(isKeeper&&$('pdKeeperQualitiesRows')){
+   const qualities=[['Positiespel','positioning'],['Vangen en balcontrole','handling'],['Reflexen en reactiesnelheid','reflexes'],['1-tegen-1 situaties','oneOnOne'],['Uittrappen en voortzetting','distribution']];
+   $('pdKeeperQualitiesRows').innerHTML=qualities.map(([label,key])=>{const value=n(p[key]??p.row?.dataset?.[key]);const shown=value===null?'—':value.toFixed(1).replace('.',',')+' / 4';const width=value===null?0:Math.max(0,Math.min(100,value/4*100));return '<div class="pd-keeper-quality-row"><div><span>'+label+'</span><b>'+shown+'</b></div><div class="pd-score-track"><i style="width:'+width+'%;background:#174778"></i></div></div>';}).join('');
+  }
+
   const n=v=>{const x=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(x)?x:null;};
   const fmt=v=>v===null?'—':v.toFixed(2).replace('.',',');
   const scout=n(p.scoutAverage??p.row?.dataset?.scoutScore);
@@ -3477,6 +3487,10 @@ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
   setDashboardText('pdReviewScout',p.scout||'Beschikbaar');setDashboardText('pdReviewTrainer',trainer===null?'Nog niet ingevuld':'Beschikbaar');setDashboardText('pdReviewHead',head===null?'In afwachting':'Ingevuld');setDashboardText('pdReviewAdvice',p.headAdvice||'Nog niet definitief');
   setDashboardText('pdReviewState',p.headAdvice?'Beoordeeld':'In behandeling');
  }
+
+ const keeperTileButton=$('pdKeeperQualitiesTile'),keeperModalDialog=$('pdKeeperQualitiesModal'),keeperCloseButton=$('pdKeeperQualitiesClose');
+ if(keeperTileButton&&keeperModalDialog&&!keeperTileButton.dataset.bound){keeperTileButton.dataset.bound='1';keeperTileButton.addEventListener('click',()=>{keeperModalDialog.hidden=false;document.body.style.overflow='hidden';});}
+ if(keeperCloseButton&&keeperModalDialog&&!keeperCloseButton.dataset.bound){keeperCloseButton.dataset.bound='1';keeperCloseButton.addEventListener('click',()=>{keeperModalDialog.hidden=true;document.body.style.overflow='';});keeperModalDialog.addEventListener('click',event=>{if(event.target===keeperModalDialog){keeperModalDialog.hidden=true;document.body.style.overflow='';}});}
  function updateProgress(p){
   const vals=[p.tactisch,p.techniek,p.snelheid,p.fysiek,p.mentaliteit].map(v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)&&n>0?n:null;});
   const filled=vals.filter(v=>v!==null).length,progress=Math.round(filled/5*100);
