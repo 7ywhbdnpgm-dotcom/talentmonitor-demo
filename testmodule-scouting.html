@@ -149,7 +149,12 @@ function render(){
   const all=groups.flatMap(g=>g.playerList.map(p=>({...p,teamName:g.name,age:g.age}))).filter(p=>(!f.age||ageGroup(p.age)===f.age)&&(!f.type||f.type==='player'&&p.latest.assessment_type==='player'||f.type==='keeper'&&p.latest.assessment_type==='keeper')&&playerMatches(p,f.q));
   count=all.length;html=all.length?all.map(p=>playerCard({...p,latest:{...p.latest,team_name:p.teamName}})).join(''):'<div class="noresults"><b>Geen gesignaleerde spelers gevonden</b>Pas je zoekterm of filters aan.</div>';$('listTitle').textContent='Gesignaleerde spelers';$('resultCount').textContent=count+' spelers';
  }else{
-  const rows=groups.filter(g=>(!f.age||ageGroup(g.age)===f.age)&&(!f.q||[g.name,...g.teamReviews.flatMap(r=>[r.scout_name,r.notes]),...g.staffReviews.flatMap(r=>[r.staff_name,r.scout_name,r.notes])].join(' ').toLowerCase().includes(f.q))).flatMap(g=>[...(!f.type||f.type==='team'?g.teamReviews.map(r=>({html:teamReviewCard(r),name:g.name,kind:'Team'}):[]),...(!f.type||f.type==='staff'?g.staffReviews.map(r=>({html:staffReviewCard(r),name:g.name,kind:'Staf'}):[])]));
+  const rows=groups
+   .filter(g=>(!f.age||ageGroup(g.age)===f.age)&&(!f.q||[g.name,...g.teamReviews.flatMap(r=>[r.scout_name,r.notes]),...g.staffReviews.flatMap(r=>[r.staff_name,r.scout_name,r.notes])].join(' ').toLowerCase().includes(f.q)))
+   .flatMap(g=>[
+    ...((!f.type||f.type==='team')?g.teamReviews.map(r=>({html:teamReviewCard(r),name:g.name,kind:'Team'})):[]),
+    ...((!f.type||f.type==='staff')?g.staffReviews.map(r=>({html:staffReviewCard(r),name:g.name,kind:'Staf'})):[])
+   ]);
   count=rows.length;html=rows.length?rows.map(r=>'<div class="group"><div class="grouphead"><span class="teamtag">'+esc(r.name)+'</span><span class="groupname">'+esc(r.kind)+'</span></div><div class="groupbody" style="display:block">'+r.html+'</div></div>').join(''):'<div class="noresults"><b>Geen team- of stafbeoordelingen gevonden</b>Pas je zoekterm of filters aan.</div>';$('listTitle').textContent='Team- en stafbeoordelingen';$('resultCount').textContent=count+' beoordelingen';
  }
  $('list').innerHTML=html||'<div class="noresults"><b>Geen beoordelingen gevonden</b>Er zijn geen signaleringen binnen deze selectie.</div>';
