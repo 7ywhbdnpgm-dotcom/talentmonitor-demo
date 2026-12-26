@@ -8502,11 +8502,24 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   }
   document.body.dataset.activePage=page;if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='newoverview')requestAnimationFrame(async()=>{
    window.__ntOverviewRefreshInProgress=true;
+   let overviewLoaded=false;
    try{
     if(document.body.dataset.authRole==='tc_breedte'&&typeof window.loadParkyscoutTcAssignedTeams==='function')await window.loadParkyscoutTcAssignedTeams();
-    if(typeof window.refreshCentralPlayerAssessments==='function')await window.refreshCentralPlayerAssessments();
-   }finally{window.__ntOverviewRefreshInProgress=false;}
+    // Wacht kort op de Supabase-client/sessie; op mobiel kan die later klaar zijn dan de pagina.
+    for(let attempt=0;attempt<25;attempt++){
+     if(window.parkyscoutSupabase&&document.body.dataset.authenticated==='true')break;
+     await new Promise(resolve=>setTimeout(resolve,200));
+    }
+    if(typeof window.refreshCentralPlayerAssessments==='function')overviewLoaded=await window.refreshCentralPlayerAssessments();
+   }catch(error){console.error('Totaaloverzicht automatisch laden mislukt:',error);}
+   finally{window.__ntOverviewRefreshInProgress=false;}
    window.renderParkyscoutNewOverview?.();
+   if(!overviewLoaded){
+    const count=document.getElementById('newOverviewCount');
+    const host=document.getElementById('newOverviewTableHost');
+    if(count)count.textContent='Gegevens niet geladen';
+    if(host)host.innerHTML='<div class="nt-empty">De beoordelingen konden niet automatisch worden opgehaald. Tik op <strong>Verversen</strong> om opnieuw te proberen.</div>';
+   }
    requestAnimationFrame(()=>activateParkyscoutNewOverviewScroll());
   });if(page==='development')enforceTalentDevelopmentFilter();if(page!=='reviews')window.scrollTo({top:0,behavior:'auto'});
  }
