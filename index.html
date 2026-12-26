@@ -20507,4 +20507,95 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
   }
 }
 </style>
+
+<script id="parkyscout-keeper-form-popups-and-previous-warning-v1">
+(function(){
+ const form=document.getElementById('newKeeperForm');if(!form||form.dataset.keeperUxV1==='true')return;
+ form.dataset.keeperUxV1='true';
+ const team=form.querySelector('select[name="team"]');
+ const date=form.querySelector('input[name="visitDate"]');
+ const seasonFor=()=>{const v=date?.value||new Date().toISOString().slice(0,10),d=new Date(v+'T12:00:00'),y=d.getFullYear(),m=d.getMonth()+1,start=m>=7?y:y-1;return start+'-'+(start+1);};
+ function showPreviousKeepers(){
+  const old=document.getElementById('previousKeepersModal');if(old)old.remove();
+  if(!team?.value)return;
+  const overlay=document.createElement('div');overlay.id='previousKeepersModal';overlay.className='previous-standouts-overlay';
+  const dialog=document.createElement('div');dialog.className='previous-standouts-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
+  const head=document.createElement('div');head.className='previous-standouts-head';
+  const title=document.createElement('h3');title.textContent='Eerder beoordeelde keepers';
+  const close=document.createElement('button');close.type='button';close.className='previous-standouts-close';close.textContent='Sluiten';close.addEventListener('click',()=>overlay.remove());
+  head.append(title,close);dialog.append(head);
+  const intro=document.createElement('p');intro.className='previous-standouts-intro';intro.textContent='Team: '+team.value+' · Seizoen: '+seasonFor();dialog.append(intro);
+  const content=document.createElement('div');content.className='previous-standouts-empty';content.textContent='Eerdere keeperbeoordelingen worden opgehaald…';dialog.append(content);
+  overlay.append(dialog);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});document.body.append(overlay);
+  (async()=>{
+   try{
+    if(!window.parkyscoutSupabase)throw new Error('De centrale database is niet verbonden. Log opnieuw in.');
+    const {data,error}=await window.parkyscoutSupabase.from('assessments')
+     .select('id,player_name,position,visit_date,scout_advice,talent_status')
+     .eq('team_name',team.value).eq('season',seasonFor()).eq('assessment_type','keeper')
+     .is('archived_at',null).order('created_at',{ascending:false});
+    if(error)throw error;
+    if(!overlay.isConnected)return;
+    content.replaceChildren();content.className=data?.length?'previous-standouts-list':'previous-standouts-empty';
+    if(!data?.length){content.textContent='Voor dit team zijn in seizoen '+seasonFor()+' nog geen keeperbeoordelingen gevonden.';return;}
+    data.forEach(item=>{
+     const row=document.createElement('div');row.className='previous-standouts-item';
+     const name=document.createElement('strong');name.textContent=item.player_name||'Naam keeper ontbreekt';
+     const meta=document.createElement('span');meta.textContent=seasonFor()+' · '+(item.position||'Keeper')+' · '+(item.visit_date?new Date(item.visit_date+'T12:00:00').toLocaleDateString('nl-NL'):'Datum onbekend');
+     const advice=document.createElement('small');const a=Array.isArray(item.scout_advice)?item.scout_advice.join(' · '):(item.scout_advice||'');
+     advice.textContent=[item.talent_status,a].filter(Boolean).join(' · ')||'Keeper beoordeeld';
+     row.append(name,meta,advice);content.append(row);
+    });
+   }catch(err){if(overlay.isConnected)content.textContent='Eerdere keeperbeoordelingen konden niet worden opgehaald: '+(err.message||'controleer de verbinding.');}
+  })();
+ }
+ team?.addEventListener('change',showPreviousKeepers);
+ date?.addEventListener('change',()=>{if(team?.value)showPreviousKeepers();});
+
+ function popupFor(name,titleText,summaryText,allCheckboxes,multiple){
+  const grid=Array.from(allCheckboxes||[]);if(!grid.length)return;
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='keeper-choice-trigger';
+  trigger.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0 16px;padding:14px 16px;border:1px solid #cbd9e9;border-radius:12px;background:#f1f5fb;color:#173b68;text-align:left;font-weight:800;font-size:15px;cursor:pointer;box-sizing:border-box;';
+  const label=document.createElement('span');label.textContent=name;
+  const summary=document.createElement('small');summary.style.cssText='display:block;margin-top:5px;color:#64748b;font-size:12px;font-weight:600;';
+  const arrow=document.createElement('span');arrow.textContent='Kiezen  ›';arrow.style.cssText='white-space:nowrap;color:#17477f;font-weight:850;';
+  const update=()=>{const chosen=grid.filter(x=>x.checked).map(x=>x.value);summary.textContent=chosen.length?chosen.join(' · '):summaryText;};
+  trigger.append(label,arrow);label.appendChild(summary);
+  const oldHeading=grid[0].closest('.choice-grid')?.previousElementSibling;
+  if(oldHeading?.tagName==='H4')oldHeading.hidden=true;
+  const originalGrid=grid[0].closest('.choice-grid');if(!originalGrid)return;
+  originalGrid.hidden=true;originalGrid.style.display='none';
+  originalGrid.parentNode.insertBefore(trigger,originalGrid);
+  grid.forEach(x=>x.addEventListener('change',update));update();
+  trigger.addEventListener('click',()=>{
+   const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,20,42,.72);box-sizing:border-box;';
+   const dialog=document.createElement('div');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
+   dialog.style.cssText='width:min(100%,560px);max-height:86vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;color:#17365f;';
+   const head=document.createElement('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;';
+   const h=document.createElement('h3');h.textContent=titleText;h.style.cssText='margin:0;color:#123b70;font-size:19px;';
+   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Sluiten');x.style.cssText='width:38px;height:38px;border:0;border-radius:50%;background:#edf2f8;color:#123b70;font-size:18px;';
+   head.append(h,x);const hint=document.createElement('p');hint.textContent=multiple?'Meerdere keuzes mogelijk. Selecteer de juiste opties en sla ze op.':'Selecteer de juiste optie(s) en sla ze op.';hint.style.cssText='margin:0 0 14px;color:#64748b;font-size:13px;';
+   const list=document.createElement('div');list.style.cssText='display:grid;gap:8px;';
+   const copies=[];
+   grid.forEach(original=>{
+    const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:11px;padding:12px;background:#f1f5fb;border-radius:10px;color:#19375e;font-size:14px;line-height:1.35;cursor:pointer;';
+    const input=document.createElement('input');input.type=original.type;input.name='popup-'+name;input.value=original.value;input.checked=original.checked;input.style.cssText='width:20px;height:20px;flex:0 0 20px;accent-color:#123b70;';
+    const text=document.createElement('span');text.textContent=original.closest('label')?.querySelector('span')?.textContent||original.value;
+    input.addEventListener('change',()=>{if(!multiple&&input.checked)copies.forEach(other=>{if(other!==input)other.checked=false;});grid.forEach((source,index)=>source.checked=copies[index].checked);});
+    copies.push(input);row.append(input,text);list.append(row);
+   });
+   const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;margin-top:16px;';
+   const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='min-height:42px;padding:0 15px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#18385f;font-weight:700;';
+   const save=document.createElement('button');save.type='button';save.textContent='Keuzes opslaan';save.style.cssText='min-height:42px;padding:0 17px;border:0;border-radius:9px;background:#123b70;color:#fff;font-weight:800;';
+   const close=()=>overlay.remove();x.addEventListener('click',close);cancel.addEventListener('click',close);save.addEventListener('click',()=>{grid.forEach((source,index)=>{source.checked=copies[index].checked;source.dispatchEvent(new Event('change',{bubbles:true}));});update();close();});
+   actions.append(cancel,save);dialog.append(head,hint,list,actions);overlay.append(dialog);overlay.addEventListener('click',e=>{if(e.target===overlay)close();});document.body.append(overlay);
+  });
+  form.addEventListener('reset',()=>setTimeout(update,0));
+ }
+ const weaponGrid=Array.from(form.querySelectorAll('.choice-grid')).find(g=>g.querySelector('input[name="weapon"]'));
+ const adviceGrid=Array.from(form.querySelectorAll('.choice-grid')).find(g=>g.querySelector('input[name="advice"]'));
+ if(weaponGrid)popupFor('Wapens invullen','Wapens / sterke punten keeper','Nog geen wapens geselecteerd',weaponGrid.querySelectorAll('input[name="weapon"]'),true);
+ if(adviceGrid)popupFor('Talentstatus invullen','Talentstatus en advies','Nog geen talentstatus of advies gekozen',adviceGrid.querySelectorAll('input[name="advice"]'),true);
+})();
+</script>
 </body></html>
