@@ -4003,28 +4003,35 @@ function renderCompactPlayerInfo(p){
 @media(max-width:380px){#ntDossierAssessmentOverview .ao-score-head{align-items:flex-start;flex-direction:column;gap:2px}#ntDossierAssessmentOverview .ao-score-percent{text-align:left}}
 </style>
  <div class="nt-oldstyle-header"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parkyscout"><div><h2>Totaaloverzicht Beoordelingen</h2><p>Overzicht van beoordelingen, scores en ontwikkeling</p></div><button type="button" class="nt-back" id="newOverviewBack">← Startpagina</button></div>
- <div class="nt-oldstyle-tools nt-compact-filter" id="ntCompactFilter">
- <div class="nt-filter-count"><span id="newOverviewCount">Gegevens laden…</span><button type="button" id="ntFilterReset">Wis filters</button></div>
- <div class="nt-filter-group nt-status-filters" aria-label="Statusfilters">
-  <button type="button" data-filter-group="status" data-filter-value="potential">Spelers met potentie</button>
-  <button type="button" data-filter-group="status" data-filter-value="talent">Talent</button>
-  <button type="button" data-filter-group="status" data-filter-value="teams">Teams beoordeeld</button>
-  <button type="button" data-filter-group="status" data-filter-value="bvo">BVO-stage</button>
+ <div class="nt-overview-kpis" id="ntOverviewKpis">
+  <div class="nt-kpi-card nt-kpi-navy"><strong id="ntKpiPlayers">—</strong><span>Gesignaleerde spelers</span></div>
+  <div class="nt-kpi-card nt-kpi-green"><strong id="ntKpiTeams">—</strong><span>Teams bezocht</span></div>
+  <div class="nt-kpi-card nt-kpi-red"><strong id="ntKpiTalent">—</strong><span>Talentstatus</span></div>
+  <div class="nt-kpi-card nt-kpi-green"><strong id="ntKpiPotential">—</strong><span>Spelers met potentie</span></div>
  </div>
- <div class="nt-filter-group nt-age-filters" aria-label="Leeftijdscategorie">
-  <button type="button" data-filter-group="age" data-filter-value="onderbouw">Onderbouw</button>
-  <button type="button" data-filter-group="age" data-filter-value="middenbouw">Middenbouw</button>
-  <button type="button" data-filter-group="age" data-filter-value="bovenbouw">Bovenbouw</button>
+ <div class="nt-filter-launch-row">
+  <span id="newOverviewCount">Selecteer filters om beoordelingen te bekijken</span>
+  <button type="button" class="nt-filter-launch" id="ntFilterLaunch" aria-expanded="false" aria-controls="ntCompactFilter">☷ Filters <b>＋</b></button>
  </div>
- <div class="nt-filter-group nt-type-filters" aria-label="Beoordelingstype">
-  <button type="button" data-filter-group="type" data-filter-value="Speler">Speler</button>
-  <button type="button" data-filter-group="type" data-filter-value="Keeper">Keeper</button>
-  <button type="button" data-filter-group="type" data-filter-value="Team,Staf">Team &amp; staf</button>
+ <div class="nt-oldstyle-tools nt-compact-filter" id="ntCompactFilter" hidden>
+  <div class="nt-filter-count"><span>Filter beoordelingen</span><button type="button" id="ntFilterReset">Wis filters</button></div>
+  <div class="nt-filter-group nt-status-filters" aria-label="Statusfilters">
+   <button type="button" data-filter-group="status" data-filter-value="potential">Spelers met potentie</button>
+   <button type="button" data-filter-group="status" data-filter-value="talent">Talent</button>
+   <button type="button" data-filter-group="status" data-filter-value="teams">Teams beoordeeld</button>
+   <button type="button" data-filter-group="status" data-filter-value="bvo">BVO-stage</button>
+  </div>
+  <div class="nt-filter-group nt-age-filters" aria-label="Leeftijdscategorie">
+   <button type="button" data-filter-group="age" data-filter-value="onderbouw">Onderbouw</button>
+   <button type="button" data-filter-group="age" data-filter-value="middenbouw">Middenbouw</button>
+   <button type="button" data-filter-group="age" data-filter-value="bovenbouw">Bovenbouw</button>
+  </div>
+  <div class="nt-filter-group nt-type-filters" aria-label="Beoordelingstype">
+   <button type="button" data-filter-group="type" data-filter-value="Speler">Speler</button>
+   <button type="button" data-filter-group="type" data-filter-value="Keeper">Keeper</button>
+   <button type="button" data-filter-group="type" data-filter-value="Team,Staf">Team &amp; staf</button>
+  </div>
  </div>
- <select id="newOverviewAge" hidden><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw</option><option value="middenbouw">Middenbouw</option><option value="bovenbouw">Bovenbouw</option></select>
- <select id="newOverviewType" hidden><option value="all">Alle beoordelingen</option><option value="Team">Team</option><option value="Staf">Staf</option><option value="Speler">Speler</option><option value="Keeper">Keeper</option></select>
- <select id="newOverviewTeam" hidden><option value="all">Alle teams</option></select><input id="newOverviewSearch" type="search" hidden>
-</div>
  <div class="nt-table-wrap parkyscout-overview-scroll" id="newOverviewTableHost"><div class="nt-empty">Beoordelingen laden…</div></div>
  <div class="nt-select-footer" id="newOverviewSelectFooter">
   <div class="nt-select-label" id="newOverviewSelectedLabel">Selecteer een speler of beoordeling</div>
@@ -8521,18 +8528,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   renderPlayers();
  }catch(error){count.textContent='Niet geladen';host.innerHTML='<p style="grid-column:1/-1;color:#b42335;margin:0">De geselecteerde spelers konden niet worden geladen: '+String(error?.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p>';}
 };
-if(!document.getElementById('nt-compact-filter-style')){const compactStyle=document.createElement('style');compactStyle.id='nt-compact-filter-style';compactStyle.textContent=`
-#ntCompactFilter{display:block!important;padding:10px 12px 12px!important;margin:0!important;background:#f3f6fb;border:0}
-#ntCompactFilter .nt-filter-count{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;color:#234365;font-weight:850;font-size:14px}
-#ntCompactFilter .nt-filter-count button{border:1px solid #d5deea;background:#fff;color:#174879;border-radius:12px;padding:6px 10px;font-weight:750;font-size:12px}
-#ntCompactFilter .nt-filter-group{display:grid;gap:7px;margin:0 0 8px}
-#ntCompactFilter .nt-status-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
-#ntCompactFilter .nt-age-filters,#ntCompactFilter .nt-type-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
-#ntCompactFilter .nt-filter-group button{min-width:0;min-height:42px;padding:8px 6px;border:1.5px solid #d6dfeb;border-radius:12px;background:#fff;color:#17395d;font-weight:800;font-size:clamp(11px,2.8vw,14px);line-height:1.12;box-shadow:0 1px 2px #17395d0d}
-#ntCompactFilter .nt-filter-group button.is-active{background:#174879;border-color:#174879;color:#fff;box-shadow:0 2px 5px #17487930}
-#ntCompactFilter .nt-type-filters{margin-bottom:0}
-@media(min-width:700px){#ntCompactFilter{padding:12px 18px!important}#ntCompactFilter .nt-filter-group button{font-size:14px}}
-`;document.head.appendChild(compactStyle);}
+if(!document.getElementById('nt-compact-filter-style')){const compactStyle=document.createElement('style');compactStyle.id='nt-compact-filter-style';compactStyle.textContent="\n#newTotalOverviewPage .nt-overview-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:12px 12px 8px;background:#f3f6fb;flex:0 0 auto}\n#newTotalOverviewPage .nt-kpi-card{height:104px;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:10px 9px 11px;background:#fff;border:1.5px solid #d5deea;border-bottom:6px solid #174879;border-radius:17px;color:#17395d;box-shadow:0 1px 3px #17395d0d}\n#newTotalOverviewPage .nt-kpi-card strong{font-size:clamp(20px,4.6vw,29px);line-height:1;font-weight:900;color:#142f52}\n#newTotalOverviewPage .nt-kpi-card span{font-size:clamp(10px,2.7vw,14px);line-height:1.15;font-weight:800;overflow-wrap:anywhere}\n#newTotalOverviewPage .nt-kpi-green{border-bottom-color:#16834b}\n#newTotalOverviewPage .nt-kpi-red{border-bottom-color:#c9233b}\n#newTotalOverviewPage .nt-filter-launch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 12px 10px;background:#f3f6fb;flex:0 0 auto;color:#234365;font-size:13px;font-weight:850}\n#newTotalOverviewPage .nt-filter-launch{display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 14px;border:1.5px solid #d5deea;border-radius:13px;background:#fff;color:#174879;font-weight:850;font-size:15px}\n#newTotalOverviewPage .nt-filter-launch[aria-expanded=true]{background:#174879;border-color:#174879;color:#fff}\n#ntCompactFilter[hidden]{display:none!important}\n#newTotalOverviewPage #ntCompactFilter{display:block!important;padding:10px 12px 12px!important;margin:0!important;background:#f3f6fb;border:0;border-bottom:1px solid #dce5f0;flex:0 0 auto}\n#newTotalOverviewPage #ntCompactFilter .nt-filter-count{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;color:#234365;font-weight:850;font-size:14px}\n#newTotalOverviewPage #ntCompactFilter .nt-filter-count button{border:1px solid #d5deea;background:#fff;color:#174879;border-radius:12px;padding:6px 10px;font-weight:750;font-size:12px}\n#newTotalOverviewPage #ntCompactFilter .nt-filter-group{display:grid;gap:7px;margin:0 0 8px}\n#newTotalOverviewPage #ntCompactFilter .nt-status-filters{grid-template-columns:repeat(2,minmax(0,1fr))}\n#newTotalOverviewPage #ntCompactFilter .nt-age-filters,#newTotalOverviewPage #ntCompactFilter .nt-type-filters{grid-template-columns:repeat(3,minmax(0,1fr))}\n#newTotalOverviewPage #ntCompactFilter .nt-filter-group button{min-width:0;min-height:40px;padding:7px 5px;border:1.5px solid #d6dfeb;border-radius:11px;background:#fff;color:#17395d;font-weight:800;font-size:clamp(10px,2.7vw,13px);line-height:1.12}\n#newTotalOverviewPage #ntCompactFilter .nt-filter-group button.is-active{background:#174879;border-color:#174879;color:#fff;box-shadow:0 2px 5px #17487930}\n#newTotalOverviewPage #ntCompactFilter .nt-type-filters{margin-bottom:0}\n@media(min-width:700px){#newTotalOverviewPage .nt-overview-kpis{padding:14px 18px 10px;gap:10px}#newTotalOverviewPage .nt-kpi-card{height:118px;padding:12px}#newTotalOverviewPage .nt-kpi-card span{font-size:14px}}\n";document.head.appendChild(compactStyle);}
 window.renderParkyscoutNewOverview=function(){
   const host=document.getElementById('newOverviewTableHost');if(!host)return;
   // Bewaar de positie van de echte mobiele scrollcontainer tijdens opnieuw filteren.
@@ -8613,11 +8609,12 @@ window.renderParkyscoutNewOverview=function(){
   });
    const filterState=window.parkyscoutCompactFilters||(window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()});
   const ages=filterState.age,types=filterState.type,statuses=filterState.status;
+  const hasAnyFilter=ages.size>0||types.size>0||statuses.size>0;
   
   // Filter de gegevensbron vóórdat de tabel wordt opgebouwd.
   // Zo komen niet-passende kaarten helemaal niet in de DOM terecht; CSS kan ze dus
   // ook niet per ongeluk opnieuw zichtbaar maken.
-  const filteredRows=scopedRows.filter(row=>{
+  const filteredRows=hasAnyFilter?scopedRows.filter(row=>{
    const rowTeam=String(row.dataset.team||'').trim();
    const ageText=rowTeam+' '+String(row.dataset.name||'');
    const ageMatchText=ageText.match(/O\s*(\d{1,2})/i);
@@ -8631,7 +8628,7 @@ window.renderParkyscoutNewOverview=function(){
    const isBvo=typeof classifyAdvice==='function'?classifyAdvice(row,'bvoStage'):false;
    const statusMatch=!statuses.size||((statuses.has('potential')&&isPotential)||(statuses.has('talent')&&isTalent)||(statuses.has('teams')&&category==='Team')||(statuses.has('bvo')&&isBvo));
    return ageMatch&&typeMatch&&statusMatch;
-  });
+  }):[];
   // Eigen tabelstructuur voor Totaaloverzicht nieuw; geen kopie van de oude tegel.
   const table=document.createElement('table');table.className='parkyscout-overview-table';
   const thead=document.createElement('thead'),headerRow=document.createElement('tr');
@@ -8795,7 +8792,15 @@ window.renderParkyscoutNewOverview=function(){
   });
   const tcVisibleRows=visibleRows.filter(row=>!row.hidden);
   if(tcVisibleRows.some(row=>!['Speler','Keeper'].includes(String(row.dataset.type||''))))table.classList.add('nt-has-nonplayers');
-  document.getElementById('newOverviewCount').textContent=tcVisibleRows.length+' beoordelingen';
+  document.getElementById('newOverviewCount').textContent=hasAnyFilter?tcVisibleRows.length+' beoordelingen':'Selecteer filters om beoordelingen te bekijken';
+  const uniq=(rows,key)=>new Set(rows.map(r=>String(r.dataset[key]||'').trim()).filter(Boolean)).size;
+  const playerRows=scopedRows.filter(r=>['Speler','Keeper'].includes(String(r.dataset.type||'')));
+  const talentRows=playerRows.filter(r=>typeof classifyAdvice==='function'?classifyAdvice(r,'talent'):String(r.dataset.status||'').toLocaleLowerCase('nl-NL').includes('talent'));
+  const potentialRows=playerRows.filter(r=>typeof hasExactStandoutAdvice==='function'?hasExactStandoutAdvice(r):String(r.dataset.headAdvice||'').toLocaleLowerCase('nl-NL').includes('potentie'));
+  document.getElementById('ntKpiPlayers').textContent=uniq(playerRows,'playerId')||playerRows.length;
+  document.getElementById('ntKpiTeams').textContent=uniq(scopedRows,'team');
+  document.getElementById('ntKpiTalent').textContent=uniq(talentRows,'playerId')||talentRows.length;
+  document.getElementById('ntKpiPotential').textContent=uniq(potentialRows,'playerId')||potentialRows.length;
   // Reserveer de statusbalk vóór de asynchrone databasecontrole. Zo schuift de lijst
   // niet meer omlaag zodra de stagegegevens binnenkomen.
   const legend=document.createElement('div');
@@ -9803,6 +9808,7 @@ window.renderParkyscoutNewOverview=function(){
    const ageFilter=document.getElementById('newOverviewAge'),typeFilter=document.getElementById('newOverviewType'),teamFilter=document.getElementById('newOverviewTeam'),searchFilter=document.getElementById('newOverviewSearch');
    if(ageFilter)ageFilter.value='all';if(typeFilter)typeFilter.value='all';if(teamFilter)teamFilter.value='all';if(searchFilter)searchFilter.value='';
    window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()};
+   const filterPanel=document.getElementById('ntCompactFilter');if(filterPanel)filterPanel.hidden=true;const filterLaunch=document.getElementById('ntFilterLaunch');if(filterLaunch){filterLaunch.setAttribute('aria-expanded','false');filterLaunch.querySelector('b').textContent='＋';}
    document.querySelectorAll('#ntCompactFilter button[data-filter-group]').forEach(button=>{button.classList.remove('is-active');button.setAttribute('aria-pressed','false');});
    window.renderParkyscoutNewOverview?.();
    const target=[...(document.querySelectorAll('#newOverviewTableHost tbody tr'))].find(row=>
@@ -9819,6 +9825,15 @@ window.renderParkyscoutNewOverview=function(){
   };
  };
  const compactFilter=document.getElementById('ntCompactFilter');
+ const filterLaunch=document.getElementById('ntFilterLaunch');
+ if(filterLaunch&&!filterLaunch.dataset.bound){
+  filterLaunch.dataset.bound='true';
+  filterLaunch.addEventListener('click',()=>{
+   const opening=compactFilter.hidden;compactFilter.hidden=!opening;
+   filterLaunch.setAttribute('aria-expanded',String(opening));
+   filterLaunch.querySelector('b').textContent=opening?'−':'＋';
+  });
+ }
  if(compactFilter&&!compactFilter.dataset.bound){
   compactFilter.dataset.bound='true';
   compactFilter.addEventListener('click',event=>{
