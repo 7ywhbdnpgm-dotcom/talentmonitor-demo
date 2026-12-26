@@ -9858,13 +9858,25 @@ window.renderParkyscoutNewOverview=function(){
      else{const seasonMatches=matches.filter(row=>wantedSeason&&String(row.dataset.season||'')===wantedSeason);if(seasonMatches.length===1)target=seasonMatches[0];}
     }
    }
-   window.parkyscoutDossierLookupRequest=null;
-   window.renderParkyscoutNewOverview?.();
-   if(!target)return false;
+   if(!target){
+    window.parkyscoutDossierLookupRequest=null;
+    window.renderParkyscoutNewOverview?.();
+    return false;
+   }
+   // Geen tweede render tussen selecteren en openen: de dossierknop gebruikt
+   // de selectedOriginal-variabele van precies deze render.
    target.click();
+   const choicePopup=document.getElementById('nt-main-player-choice');
+   if(choicePopup)choicePopup.style.display='none';
    const openButton=document.getElementById('newOverviewOpenDossier');
-   if(!openButton||openButton.disabled)return false;
-   openButton.click();return true;
+   if(!openButton||openButton.disabled){
+    window.parkyscoutDossierLookupRequest=null;
+    window.renderParkyscoutNewOverview?.();
+    return false;
+   }
+   openButton.click();
+   window.parkyscoutDossierLookupRequest=null;
+   return true;
   };
  };
  const filterRoot=document.getElementById('newTotalOverviewPage');
