@@ -11833,7 +11833,32 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
    const submissions=document.getElementById('submissionRows');
    if(!tbody||!submissions)return;
    (records||[]).forEach(record=>{
-    if(tbody.querySelector('tr[data-database-id="'+record.id+'"]'))return;
+    const existingAssessmentRow=tbody.querySelector('tr[data-database-id="'+record.id+'"]');
+    if(existingAssessmentRow){
+     // Een beoordeling kan al lokaal in de tabel staan voordat de centrale laadronde
+     // de aparte Performance-trainerscore heeft opgehaald. Sla zo'n rij niet blind over:
+     // hydrateer de trainerscore uit de eigen Performance-tabel, zonder scores in
+     // assessments.scores te wijzigen of de scout-/hoofdscoutscore te overschrijven.
+     const existingTrainerScore=trainerScoresByPlayerSeason[String(record.player_id||'')+'|'+String(record.season||'')];
+     if(Number.isFinite(existingTrainerScore)){
+      existingAssessmentRow.dataset.trainerScore=existingTrainerScore.toFixed(2);
+      const trainerCell=existingAssessmentRow.querySelector('.trainer-score-cell')||existingAssessmentRow.cells?.[5];
+      if(trainerCell)trainerCell.innerHTML=window.scoreMeterMarkup(existingTrainerScore,true);
+      const parseStoredScore=value=>value!==undefined&&value!==null&&String(value).trim()!==''&&Number.isFinite(Number(value))?Number(value):null;
+      const components=[
+       parseStoredScore(existingAssessmentRow.dataset.scoutScore||existingAssessmentRow.dataset.scoutAverage),
+       existingTrainerScore,
+       parseStoredScore(existingAssessmentRow.dataset.headScoutScore||existingAssessmentRow.dataset.headScoutAverage)
+      ].filter(value=>value!==null);
+      if(components.length){
+       const combined=components.reduce((sum,value)=>sum+value,0)/components.length;
+       existingAssessmentRow.dataset.average=combined.toFixed(2);
+       const averageCell=existingAssessmentRow.querySelector('td:nth-child(4)');
+       if(averageCell)averageCell.innerHTML=window.scoreMeterMarkup(combined,true);
+      }
+     }
+     return;
+    }
     const scores=typeof record.scores==='string'?(()=>{try{return JSON.parse(record.scores)||{};}catch(_){return {};}})():(record.scores||{});
     const name=record.player_name||'Onbekende speler';
     const team=record.team_name||'';
