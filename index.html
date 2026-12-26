@@ -9832,33 +9832,47 @@ window.renderParkyscoutNewOverview=function(){
    yes.onclick=save;
    yes.focus();
   }
-  window.openParkyscoutNewDossierForPlayer=async function(playerId,allowNotIncluded=false){
-   // Wacht eerst op de centrale beoordelingen. De lijst mag niet worden doorzocht
-   // zolang de bron nog de melding 'worden geladen' toont.
+  window.openParkyscoutNewDossierForPlayer=async function(playerId,allowNotIncluded=false,identity={}){
    if(document.body.dataset.authenticated==='true'&&!window.parkyscoutCentralPlayerAssessmentsLoaded){
     if(typeof window.refreshCentralPlayerAssessments!=='function')return false;
-    const loaded=await window.refreshCentralPlayerAssessments();
-    if(!loaded)return false;
+    const loaded=await window.refreshCentralPlayerAssessments();if(!loaded)return false;
    }
-   // Zoek de speler in de centrale Totaaloverzicht-nieuw lijst. Vanuit een stage is
-   // opname in de talentmonitorselectie geen voorwaarde om het dossier te openen.
+   const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ').replace(/[–—]/g,'-');
+   const wantedName=normalize(identity.name),wantedTeam=normalize(identity.team),wantedSeason=String(identity.season||'');
+   const isPlayer=row=>['Speler','Keeper'].includes(String(row.dataset.type||'Speler'));
+   const eligible=row=>isPlayer(row)&&(allowNotIncluded||String(row.dataset.talentMonitorIncluded||'false')==='true');
    const ageFilter=document.getElementById('newOverviewAge'),typeFilter=document.getElementById('newOverviewType'),teamFilter=document.getElementById('newOverviewTeam'),searchFilter=document.getElementById('newOverviewSearch');
    if(ageFilter)ageFilter.value='all';if(typeFilter)typeFilter.value='all';if(teamFilter)teamFilter.value='all';if(searchFilter)searchFilter.value='';
    window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()};
-   const filterPanel=document.getElementById('ntCompactFilter');if(filterPanel)filterPanel.hidden=true;const filterLaunch=document.getElementById('ntFilterLaunch');if(filterLaunch){filterLaunch.setAttribute('aria-expanded','false');filterLaunch.querySelector('b').textContent='＋';}
+   const filterPanel=document.getElementById('ntCompactFilter');if(filterPanel)filterPanel.hidden=true;
+   const filterLaunch=document.getElementById('ntFilterLaunch');if(filterLaunch){filterLaunch.setAttribute('aria-expanded','false');const plus=filterLaunch.querySelector('b');if(plus)plus.textContent='＋';}
    document.querySelectorAll('#newTotalOverviewPage button[data-filter-group]').forEach(button=>{button.classList.remove('is-active');button.setAttribute('aria-pressed','false');});
    window.renderParkyscoutNewOverview?.();
-   const target=[...(document.querySelectorAll('#newOverviewTableHost tbody tr'))].find(row=>
-    String(row.dataset.playerId||'')===String(playerId)&&
-    (allowNotIncluded||String(row.dataset.talentMonitorIncluded||'false')==='true')&&
-    ['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))
-   );
+   const overviewRows=()=>[...document.querySelectorAll('#newOverviewTableHost tbody tr')].filter(eligible);
+   let target=playerId?overviewRows().find(row=>String(row.dataset.playerId||'')===String(playerId)):null;
+   if(!target&&wantedName){
+    const centralRows=[...document.querySelectorAll('#rows tr[data-name]')].filter(row=>
+     isPlayer(row)&&normalize(row.dataset.name)===wantedName&&
+     (!wantedTeam||normalize(row.dataset.team)===wantedTeam)&&
+     (!wantedSeason||String(row.dataset.season||'')===wantedSeason));
+    const candidates=overviewRows();let matched=[];
+    const ids=new Set(centralRows.map(row=>String(row.dataset.databaseId||'')).filter(Boolean));
+    if(ids.size)matched=candidates.filter(row=>ids.has(String(row.dataset.databaseId||'')));
+    if(!matched.length)matched=candidates.filter(row=>normalize(row.dataset.name)===wantedName&&
+     (!wantedTeam||normalize(row.dataset.team)===wantedTeam)&&
+     (!wantedSeason||String(row.dataset.season||'')===wantedSeason));
+    if(matched.length===1)target=matched[0];
+    else if(matched.length>1){
+     const byTeam=matched.filter(row=>wantedTeam&&normalize(row.dataset.team)===wantedTeam);
+     if(byTeam.length===1)target=byTeam[0];
+     else{const bySeason=matched.filter(row=>wantedSeason&&String(row.dataset.season||'')===wantedSeason);if(bySeason.length===1)target=bySeason[0];}
+    }
+   }
    if(!target)return false;
    target.click();
    const openButton=document.getElementById('newOverviewOpenDossier');
    if(!openButton||openButton.disabled)return false;
-   openButton.click();
-   return true;
+   openButton.click();return true;
   };
  };
  const filterRoot=document.getElementById('newTotalOverviewPage');
