@@ -2982,7 +2982,15 @@ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
  background:#fff!important;box-shadow:0 3px 12px rgba(15,43,76,.055)!important;
 }
 </style>
-\n<style id="staff-overall-grade-colors">.staff-overall-grade{display:inline-flex!important;align-items:center;padding:5px 10px;border-radius:999px;font-weight:850!important}.staff-grade-excellent{background:#14532d!important;color:#fff!important}.staff-grade-good{background:#d9f0df!important;color:#176b3a!important}.staff-grade-moderate{background:#ffedd5!important;color:#b45309!important}.staff-grade-poor{background:#fee2e2!important;color:#b91c1c!important}</style>\n</head>
+\n<style id="staff-overall-grade-colors">.staff-overall-grade{display:inline-flex!important;align-items:center;padding:5px 10px;border-radius:999px;font-weight:850!important}.staff-grade-excellent{background:#14532d!important;color:#fff!important}.staff-grade-good{background:#d9f0df!important;color:#176b3a!important}.staff-grade-moderate{background:#ffedd5!important;color:#b45309!important}.staff-grade-poor{background:#fee2e2!important;color:#b91c1c!important}</style>\n<style id="parkyscout-new-overview-hide-bottom-open-button-v1">
+/* Verberg alleen de vaste selectie-/openbalk onderaan Totaaloverzicht Beoordelingen.
+   De knop blijft in de DOM omdat de bestaande pop-upkeuze 'Open spelersdossier'
+   deze knop programmatisch aanroept; zo blijft de bestaande dossierroute intact. */
+#newTotalOverviewPage #newOverviewSelectFooter{
+ display:none!important;
+}
+</style>
+</head>
 <body>
 
 <div id="parkyscoutAuthGate">
