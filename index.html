@@ -20563,6 +20563,13 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
  function popupFor(name,titleText,summaryText,checkboxName,maxChoices){
   const grid=Array.from(form.querySelectorAll('.choice-grid')).find(g=>g.querySelector('input[name="'+checkboxName+'"]'));
   if(!grid)return;
+  let customWeapon=null;
+  if(checkboxName==='weapon'&&!grid.querySelector('[data-keeper-custom-weapon]')){
+   const customLabel=document.createElement('label');customLabel.hidden=true;
+   customWeapon=document.createElement('input');customWeapon.type='checkbox';customWeapon.name='weapon';customWeapon.dataset.keeperCustomWeapon='true';customWeapon.value='';
+   const customText=document.createElement('span');customText.textContent='Eigen wapen';
+   customLabel.append(customWeapon,customText);grid.appendChild(customLabel);
+  }else if(checkboxName==='weapon'){customWeapon=grid.querySelector('[data-keeper-custom-weapon]');}
   const originals=Array.from(grid.querySelectorAll('input[name="'+checkboxName+'"]'));
   if(!originals.length)return;
   const trigger=document.createElement('button');trigger.type='button';trigger.className='keeper-choice-trigger';
@@ -20592,18 +20599,35 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
    const rows=[];
    const refresh=()=>{const n=staged.filter(Boolean).length;count.textContent=maxChoices?n+' van '+maxChoices+' geselecteerd':n+' geselecteerd';rows.forEach((r,i)=>{r.style.background=staged[i]?'#e8f5ec':'#f3f6fa';r.style.borderColor=staged[i]?'#29945b':'#e1e7ef';r.querySelector('input').checked=staged[i];});};
    originals.forEach((original,index)=>{
+    if(original.dataset.keeperCustomWeapon==='true')return;
     const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:11px;min-height:48px;padding:10px 12px;border:1px solid #e1e7ef;border-radius:11px;background:#f3f6fa;color:#19375e;font-size:14px;line-height:1.35;cursor:pointer;box-sizing:border-box;';
     const input=document.createElement('input');input.type='checkbox';input.checked=staged[index];input.style.cssText='width:20px;height:20px;flex:0 0 20px;accent-color:#238653;';
     const textLabel=document.createElement('span');textLabel.textContent=original.closest('label')?.querySelector('span')?.textContent||original.value;
     input.addEventListener('change',()=>{if(input.checked&&maxChoices&&staged.filter(Boolean).length>=maxChoices){input.checked=false;return;}staged[index]=input.checked;refresh();});
     row.append(input,textLabel);rows.push(row);list.append(row);
    });
+   let customWeaponText=null;
+   if(customWeapon){
+    const customBox=document.createElement('div');customBox.style.cssText='margin-top:12px;padding:12px;border:1px solid #cbd9e9;border-radius:12px;background:#f8fbff;';
+    const customCaption=document.createElement('div');customCaption.textContent='Eigen wapen toevoegen';customCaption.style.cssText='margin-bottom:7px;font-size:13px;font-weight:800;color:#173b68;';
+    customWeaponText=document.createElement('input');customWeaponText.type='text';customWeaponText.maxLength=100;customWeaponText.placeholder='Vul zelf een sterk punt in…';customWeaponText.value=customWeapon.value||'';customWeaponText.style.cssText='width:100%;min-height:44px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;box-sizing:border-box;font:inherit;color:#17365f;background:#fff;';
+    customWeaponText.addEventListener('input',()=>{const has=!!customWeaponText.value.trim();if(has&&!staged[originals.indexOf(customWeapon)]&&maxChoices&&staged.filter(Boolean).length>=maxChoices){customWeaponText.value=customWeapon.value||'';return;}staged[originals.indexOf(customWeapon)]=has;refresh();});
+    customBox.append(customCaption,customWeaponText);list.append(customBox);
+   }
    const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;margin-top:15px;position:sticky;bottom:-18px;padding:12px 0 2px;background:#fff;';
    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='min-height:43px;padding:0 15px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#18385f;font-weight:700;';
    const save=document.createElement('button');save.type='button';save.textContent='Keuzes opslaan';save.style.cssText='min-height:43px;padding:0 17px;border:0;border-radius:10px;background:#123b70;color:#fff;font-weight:800;';
    const close=()=>overlay.remove();
    x.addEventListener('click',close);cancel.addEventListener('click',close);
-   save.addEventListener('click',()=>{originals.forEach((source,index)=>{source.checked=staged[index];source.dispatchEvent(new Event('change',{bubbles:true}));});update();close();});
+   save.addEventListener('click',()=>{
+    if(customWeapon&&customWeaponText){
+     const value=customWeaponText.value.trim();
+     if(value){customWeapon.value=value;customWeapon.checked=true;}
+     else{customWeapon.checked=false;customWeapon.value='';}
+    }
+    originals.forEach((source,index)=>{source.checked=staged[index];source.dispatchEvent(new Event('change',{bubbles:true}));});
+    update();close();
+   });
    actions.append(cancel,save);dialog.append(head,intro,list,actions);overlay.append(dialog);
    overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
    const escape=e=>{if(e.key==='Escape'&&overlay.isConnected){close();document.removeEventListener('keydown',escape);}};
