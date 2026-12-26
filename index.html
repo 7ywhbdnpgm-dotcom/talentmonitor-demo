@@ -3463,9 +3463,12 @@ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
  function updateDashboard(p){
   const n=v=>{const x=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(x)?x:null;};
   const fmt=v=>v===null?'—':v.toFixed(2).replace('.',',');
-  const scout=n(p.scoutAverage??p.row?.dataset?.scoutScore);
-  const trainer=n(p.trainerScore??p.row?.dataset?.trainerScore);
-  const head=n(p.headScoutScore??p.row?.dataset?.headScoutAverage??p.row?.dataset?.headScoutScore);
+  // Lege strings zijn geen score: probeer dan de volgende betrouwbare bron.
+  // Dit voorkomt dat de dossierkaart '—' toont terwijl de score wel in de beoordelingsregel staat.
+  const firstValid=(...values)=>{for(const value of values){const parsed=n(value);if(parsed!==null)return parsed;}return null;};
+  const scout=firstValid(p.scoutAverage,p.row?.dataset?.scoutAverage,p.row?.dataset?.scoutScore,p.row?.dataset?.final);
+  const trainer=firstValid(p.trainerScore,p.row?.dataset?.trainerScore);
+  const head=firstValid(p.headScoutScore,p.row?.dataset?.headScoutAverage,p.row?.dataset?.headScoutScore);
   const available=[scout,trainer,head].filter(v=>v!==null);
   const avg=available.length?available.reduce((a,b)=>a+b,0)/available.length:n(p.score);
   setDashboardText('pdAvgScore',fmt(avg)+' / 4');setDashboardText('pdScoutScore',fmt(scout)+' / 4');setDashboardText('pdTrainerScore',fmt(trainer)+' / 4');setDashboardText('pdHeadScore',head===null?'Open':fmt(head));
