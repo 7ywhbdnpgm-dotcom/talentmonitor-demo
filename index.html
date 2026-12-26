@@ -20577,7 +20577,7 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
   const label=document.createElement('span');label.textContent=name;
   const summary=document.createElement('small');summary.style.cssText='display:block;margin-top:5px;color:#64748b;font-size:12px;font-weight:600;line-height:1.4;';
   const arrow=document.createElement('span');arrow.textContent='OPENEN  ›';arrow.style.cssText='white-space:nowrap;color:#17477f;font-size:11px;font-weight:850;';
-  const update=()=>{const chosen=originals.filter(x=>x.checked).map(x=>x.value);summary.textContent=chosen.length?chosen.join(' · '):summaryText;};
+  const update=()=>{const chosen=originals.filter(x=>x.checked).map(x=>x.value.trim()).filter(Boolean);const filled=chosen.length>0;trigger.style.background=filled?'#e9f6ed':'#fff4e5';trigger.style.borderColor=filled?'#279454':'#e69a27';label.style.color=filled?'#176b3a':'#9a5a08';summary.style.color=filled?'#267747':'#a66a18';arrow.style.color=filled?'#176b3a':'#a66a18';summary.textContent=filled?'INGEVULD · '+chosen.join(' · '):'NOG NIET INGEVULD';trigger.setAttribute('aria-label',name+(filled?', ingevuld':', nog niet ingevuld'));};
   trigger.append(label,arrow);label.appendChild(summary);
   const oldHeading=grid.previousElementSibling;if(oldHeading?.tagName==='H4')oldHeading.hidden=true;
   grid.hidden=true;grid.style.display='none';grid.parentNode.insertBefore(trigger,grid);update();
