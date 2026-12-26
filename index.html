@@ -4653,7 +4653,7 @@ function renderCompactPlayerInfo(p){
 <div class="player-score-control" data-score-key="mentaliteit"><div class="player-score-top"><strong>Mentaliteit</strong><output for="player-score-mentaliteit">2,5 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Mentaliteit verlagen">−</button><input id="player-score-mentaliteit" name="mentaliteit" type="range" min="1" max="4" step="0.1" value="2.5" required aria-label="Mentaliteit score"><button type="button" class="player-score-plus" aria-label="Mentaliteit verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
 </div>
   
-  <section class="weapon-picker-tile" style="margin:12px 0 18px;padding:16px;border:1px solid #d5e1f0;border-radius:16px;background:linear-gradient(135deg,#f7faff,#edf4fc)">
+  <section class="weapon-picker-tile player-completion-tile" id="playerWeaponsTile" style="margin:12px 0 18px;padding:16px;border:1px solid #e6a23c;border-radius:16px;background:#fff4e5;transition:background .2s,border-color .2s">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
    <div><h4 style="margin:0;color:#173f70">Wapens / voetbalkwaliteiten</h4><p style="margin:5px 0 0;color:#64748b;font-size:13px">Kies maximaal drie opvallende kwaliteiten.</p></div>
    <button type="button" onclick="document.getElementById('weaponChoicesDialog').showModal()" style="border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;cursor:pointer">Kwaliteiten kiezen</button>
@@ -4741,7 +4741,7 @@ function renderCompactPlayerInfo(p){
   </section>
   <h4>Talentstatus en advies scout</h4>
   <p style="margin:0 0 10px;color:#64748b;font-size:13px">Kies één beoordeling die het beste bij de speler past.</p>
-  <section style="margin:0 0 18px;padding:0;border:0;background:transparent">
+  <section class="player-completion-tile" id="playerAdviceTile" style="margin:0 0 18px;padding:14px;border:1px solid #e6a23c;border-radius:14px;background:#fff4e5;transition:background .2s,border-color .2s">
    <button type="button" onclick="document.getElementById('adviceChoicesDialog').showModal()" style="display:inline-flex;align-items:center;width:auto;max-width:100%;border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;text-align:left;cursor:pointer">Talentstatus / advies kiezen</button>
    <div id="adviceSelectedSummary" style="margin-top:10px;color:#29496f;font-size:13px">Nog geen beoordeling gekozen</div>
   </section>
@@ -4753,6 +4753,35 @@ function renderCompactPlayerInfo(p){
    </div>
    <div style="display:flex;justify-content:flex-end;margin-top:18px"><button type="button" onclick="document.getElementById('adviceChoicesDialog').close()" style="border:0;border-radius:11px;background:#17477f;color:white;padding:12px 20px;font-weight:800">Keuze bevestigen</button></div>
   </dialog>
+  <script id="player-form-completion-status-v1">
+  (function(){
+   const form=document.getElementById('newPlayerForm');if(!form||form.dataset.completionStatusBound)return;form.dataset.completionStatusBound='1';
+   const weaponsTile=document.getElementById('playerWeaponsTile'),adviceTile=document.getElementById('playerAdviceTile');
+   const weaponsSummary=document.getElementById('weaponSelectedSummary'),adviceSummary=document.getElementById('adviceSelectedSummary');
+   function paint(tile,summary,filled){
+    if(!tile||!summary)return;
+    tile.style.background=filled?'#e8f5ec':'#fff4e5';
+    tile.style.borderColor=filled?'#279454':'#e6a23c';
+    summary.style.color=filled?'#267747':'#a66a18';
+    summary.style.fontWeight='750';
+    const current=summary.dataset.choiceText||summary.textContent.trim();
+    if(filled){summary.dataset.choiceText=current;summary.textContent='INGEVULD · '+current;}
+    else{summary.dataset.choiceText='';summary.textContent=summary.id==='weaponSelectedSummary'?'NOG NIET INGEVULD':'NOG NIET INGEVULD';}
+   }
+   function sync(){
+    const selected=[...form.querySelectorAll('#weaponChoicesDialog input[name="weapon"]:checked')].map(x=>x.value);
+    const advice=form.querySelector('input[name="advice"]:checked');
+    if(weaponsSummary){weaponsSummary.textContent=selected.length?selected.join(' · '):'NOG NIET INGEVULD';weaponsSummary.dataset.choiceText=selected.join(' · ');}
+    if(adviceSummary){const text=advice?.parentElement?.querySelector('span')?.textContent?.trim()||'';adviceSummary.textContent=text||'NOG NIET INGEVULD';adviceSummary.dataset.choiceText=text;}
+    paint(weaponsTile,weaponsSummary,selected.length>0);
+    paint(adviceTile,adviceSummary,!!advice);
+   }
+   form.querySelectorAll('#weaponChoicesDialog input[name="weapon"],#adviceChoicesDialog input[name="advice"]').forEach(x=>x.addEventListener('change',sync));
+   const weaponDialog=document.getElementById('weaponChoicesDialog'),adviceDialog=document.getElementById('adviceChoicesDialog');
+   [weaponDialog,adviceDialog].forEach(d=>d?.addEventListener('close',sync));
+   sync();
+  })();
+  </script>
   <div class="entry-grid">
    <label>Speler blijven volgen<select name="follow"><option value="">Selecteer</option><option>Ja</option><option>Nee</option><option>Ja door andere scout</option></select></label>
    <label>Biologische ontwikkeling<select name="bio"><option value="">Selecteer</option><option>Vroegrijp</option><option>Normaal</option><option>Laatrijp</option></select></label>
