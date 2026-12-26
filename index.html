@@ -6501,7 +6501,7 @@ function showDetail(row){
        // Zoek dan de oorspronkelijke centrale rij op basis van het unieke assessment-ID.
        const canonicalRow=[...document.querySelectorAll('#rows tr[data-database-id]')].find(item=>String(item.dataset.databaseId||'')===String(targetRow.dataset.databaseId||''));
        const expectedPlayerId=String(targetRow.dataset.playerId||canonicalRow?.dataset.playerId||'').trim();
-       const normIdentity=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
+       const normIdentity=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
        const sameName=normIdentity(targetRow.dataset.name)===normIdentity(record?.player_name);
        const sameTeam=normIdentity(targetRow.dataset.team)===normIdentity(record?.team_name);
        // Een aanwezig speler-ID blijft altijd leidend. Alleen bij een ontbrekend ID
