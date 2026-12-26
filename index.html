@@ -4011,7 +4011,6 @@ function renderCompactPlayerInfo(p){
  </div>
  <div class="nt-filter-launch-row">
   <span id="newOverviewCount">Selecteer filters om beoordelingen te bekijken</span>
-  <button type="button" class="nt-filter-launch" id="ntFilterLaunch" aria-expanded="false" aria-controls="ntCompactFilter">☷ Extra filters <b>＋</b></button>
  </div>
  <div class="nt-primary-filter-grid" aria-label="Hoofdfilters beoordelingen">
   <div class="nt-filter-group nt-age-filters" aria-label="Leeftijdscategorie">
@@ -4023,15 +4022,6 @@ function renderCompactPlayerInfo(p){
    <button type="button" data-filter-group="type" data-filter-value="Speler">Spelers</button>
    <button type="button" data-filter-group="type" data-filter-value="Keeper">Keeper</button>
    <button type="button" data-filter-group="type" data-filter-value="Team,Staf">Team &amp; staf</button>
-  </div>
- </div>
- <div class="nt-oldstyle-tools nt-compact-filter" id="ntCompactFilter" hidden>
-  <div class="nt-filter-count"><span>Extra filters</span><button type="button" id="ntFilterReset">Wis filters</button></div>
-  <div class="nt-filter-group nt-status-filters" aria-label="Statusfilters">
-   <button type="button" data-filter-group="status" data-filter-value="potential">Spelers met potentie</button>
-   <button type="button" data-filter-group="status" data-filter-value="talent">Talent</button>
-   <button type="button" data-filter-group="status" data-filter-value="teams">Teams beoordeeld</button>
-   <button type="button" data-filter-group="status" data-filter-value="bvo">BVO-stage</button>
   </div>
  </div>
  <div class="nt-table-wrap parkyscout-overview-scroll" id="newOverviewTableHost"><div class="nt-empty">Beoordelingen laden…</div></div>
@@ -9827,16 +9817,6 @@ window.renderParkyscoutNewOverview=function(){
    return true;
   };
  };
- const compactFilter=document.getElementById('ntCompactFilter');
- const filterLaunch=document.getElementById('ntFilterLaunch');
- if(filterLaunch&&!filterLaunch.dataset.bound){
-  filterLaunch.dataset.bound='true';
-  filterLaunch.addEventListener('click',()=>{
-   const opening=compactFilter.hidden;compactFilter.hidden=!opening;
-   filterLaunch.setAttribute('aria-expanded',String(opening));
-   filterLaunch.querySelector('b').textContent=opening?'−':'＋';
-  });
- }
  const filterRoot=document.getElementById('newTotalOverviewPage');
  if(filterRoot&&!filterRoot.dataset.bound){
   filterRoot.dataset.bound='true';
@@ -20800,4 +20780,10 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
  #parkyscout-full-overview-modal .parkyscout-overview-search{grid-column:1/-1;width:100%;min-width:0;font-size:16px!important;padding:10px 11px}
  #parkyscout-full-overview-modal .parkyscout-overview-age-filter{width:100%;min-width:0;max-width:none;padding:10px 5px;font-size:14px!important}
 }
+</style>
+
+<style id="parkyscout-remove-broken-extra-filter">
+#newTotalOverviewPage .nt-filter-launch-row{justify-content:flex-start!important}
+#newTotalOverviewPage #ntCompactFilter,
+#newTotalOverviewPage #ntFilterLaunch{display:none!important}
 </style>
