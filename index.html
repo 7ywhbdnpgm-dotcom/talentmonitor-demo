@@ -8906,7 +8906,7 @@ window.renderParkyscoutNewOverview=function(){
    details.addEventListener('toggle',()=>{chevron.textContent=details.open?'⌃':'⌄';});
    const content=document.createElement('div');content.className='nt-team-content';
    const label=document.createElement('div');label.className='nt-team-content-label';
-   label.textContent=playerCount?'Gesignaleerde spelers':hasTeamAssessment&&!hasTeamScore?'Scoutingbezoek':hasTeamAssessment?'Teambeoordeling':hasStaffAssessment?'Teamstafbeoordeling':'Beoordelingen';
+   label.textContent=playerCount&&!hasTeamAssessment&&!hasStaffAssessment?'Gesignaleerde spelers':hasTeamAssessment&&!hasTeamScore&&!playerCount?'Scoutingbezoek':hasTeamAssessment&&!playerCount?'Teambeoordeling':hasStaffAssessment&&!playerCount?'Teamstafbeoordeling':'Beoordelingen binnen team';
    const teamTable=document.createElement('table');
    teamTable.className='parkyscout-overview-table nt-main-compact'+(rowsForTeam.some(row=>!['Speler','Keeper'].includes(String(row.dataset.type||'')))?' nt-has-nonplayers':'');
    const teamBody=document.createElement('tbody');
