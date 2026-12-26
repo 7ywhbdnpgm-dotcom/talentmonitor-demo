@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103d70">
+<title>sv parkhout | Scouting & Beoordelingen — beveiligde test</title>
+<style>
+:root{--navy:#123f70;--navy-dark:#0c3159;--red:#c92343;--green:#16864b;--green-pale:#e9f5ed;--ink:#17263a;--muted:#66768b;--line:#d8e1eb;--bg:#f2f5f9;--pale:#eaf1f8}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(112deg,var(--navy-dark),var(--navy));color:#fff;padding:19px 16px 17px;border-bottom:7px solid var(--red)}
+.head{max-width:880px;margin:auto;display:flex;align-items:center;gap:13px}.crest{width:58px;height:58px;border:2px solid #fff;border-radius:15px;display:grid;place-items:center;font-size:23px;font-weight:900;flex:none;box-shadow:inset 0 0 0 3px #ffffff20}.eyebrow{font-size:10px;letter-spacing:1.35px;font-weight:850;opacity:.86}.head h1{font-size:21px;line-height:1.15;margin:5px 0}.head p{margin:0;color:#d9e7f5;font-size:13px}
+main{max-width:880px;margin:0 auto;padding:15px 13px 42px}.notice{display:flex;gap:9px;align-items:flex-start;background:#fff5d9;color:#75500b;border:1px solid #efd99b;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.45;margin-bottom:12px}.notice b{display:block;margin-bottom:2px}.notice .dot{width:9px;height:9px;border-radius:50%;background:#d59a21;margin-top:3px;flex:none}
+.auth{max-width:430px;margin:24px auto;background:#fff;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 6px 24px #18395b10}.auth h2{margin:0 0 6px;color:var(--navy);font-size:21px}.auth p{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 16px}.auth label{display:block;font-size:12px;font-weight:800;color:var(--navy);margin:12px 0 5px}.auth input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px}.primary{width:100%;border:0;background:var(--navy);color:#fff;border-radius:10px;padding:13px;font-weight:850;margin-top:15px;font-size:14px}.primary:disabled{opacity:.55}.authmsg{font-size:12px;color:#a52828;line-height:1.45;margin-top:10px;min-height:17px}
+.userbar{display:none;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0}.userbar small{display:block;color:var(--muted);font-size:10px}.userbar strong{font-size:13px;color:var(--navy)}.logout{border:1px solid var(--line);background:#f5f7fa;color:var(--navy);padding:8px 11px;border-radius:9px;font-weight:800;font-size:12px}
+#app{display:none}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;box-shadow:0 2px 8px #18395b09;min-width:0}.kpi strong{display:block;font-size:25px;line-height:1.1;color:var(--navy);font-weight:850}.kpi span{display:block;margin-top:5px;font-size:11px;line-height:1.25;color:var(--muted);font-weight:650}
+.controls{background:#fff;border:1px solid var(--line);border-radius:15px;padding:11px;margin:13px 0 15px;box-shadow:0 2px 8px #18395b07}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.tab{border:1px solid var(--line);background:#f4f7fa;color:var(--navy);padding:11px 5px;border-radius:10px;font-weight:800;font-size:13px;min-height:42px}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}.filters{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}.filters input,.filters select{width:100%;min-width:0;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:13px;min-height:43px}
+.sectiontop{display:flex;justify-content:space-between;align-items:center;margin:15px 2px 8px;gap:10px}.sectiontop h2{font-size:17px;margin:0}.sectiontop span{font-size:12px;color:var(--muted);white-space:nowrap}
+.group{background:#fff;border:1px solid var(--line);border-radius:15px;margin:9px 0;overflow:hidden;box-shadow:0 2px 8px #18395b08}.grouphead{width:100%;border:0;background:#fff;display:flex;align-items:center;gap:9px;padding:14px 13px;text-align:left;color:var(--ink);cursor:pointer}.teamtag{background:var(--pale);color:var(--navy);font-size:11px;font-weight:900;padding:6px 8px;border-radius:8px;white-space:nowrap}.groupname{font-size:15px;font-weight:850;flex:1;min-width:0}.count{font-size:10px;color:#236c45;background:var(--green-pale);border:1px solid #c8e5d2;border-radius:20px;padding:5px 8px;font-weight:850;white-space:nowrap}.count.none{color:#697789;background:#f1f3f6;border-color:#e0e5eb}.chev{color:var(--navy);font-size:20px;line-height:1;transition:transform .18s}.group.open .chev{transform:rotate(180deg)}.subline{padding:0 14px 12px;color:var(--muted);font-size:11px}.groupbody{border-top:1px solid var(--line);padding:10px 12px 12px;display:none}.group.open .groupbody{display:block}
+.kind{margin:4px 0 12px}.kind:last-child{margin-bottom:0}.kindtitle{font-size:10px;letter-spacing:.7px;font-weight:900;color:var(--navy);display:flex;align-items:center;justify-content:space-between;margin:5px 2px 6px}.kindtitle small{font-size:10px;color:var(--muted);letter-spacing:0;font-weight:650}.entry{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #e3e9f0;border-radius:11px;margin:6px 0;background:#fbfcfe;min-width:0}.entrymain{min-width:0;flex:1}.entryname{font-weight:800;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.entrymeta{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}.scoregrid{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.score{font-weight:850;color:var(--navy);background:#eaf1f9;padding:6px 7px;border-radius:9px;font-size:10px;white-space:nowrap}.score b{font-size:11px}.score.trainer{background:#e9f5ed;color:#176b42}.score.headscore{background:#fff3d4;color:#8a5a00}.pill{font-size:10px;font-weight:800;border-radius:20px;padding:5px 7px;background:var(--green-pale);color:#207347;white-space:nowrap}.pill.blue{background:#eaf1f9;color:var(--navy)}.empty{padding:13px;color:var(--muted);font-size:12px;line-height:1.45;background:#f7f9fb;border-radius:10px}.history{font-size:11px;color:var(--muted);padding:7px 10px 9px;border-top:1px solid #e8edf3;margin-top:8px}.history summary{cursor:pointer;color:var(--navy);font-weight:800}.historyrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #edf1f5}.noresults{background:#fff;border:1px dashed #cbd6e2;border-radius:13px;padding:23px 15px;text-align:center;color:var(--muted);font-size:13px}.noresults b{display:block;color:var(--ink);margin-bottom:5px}.statusline{font-size:11px;color:var(--muted);padding:8px 3px;line-height:1.45}.errorline{background:#fff0f1;color:#9c2534;border:1px solid #f3c7cc;border-radius:10px;padding:10px;font-size:12px;line-height:1.45;margin:10px 0}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.head h1{font-size:18px}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.grouphead{padding:12px 10px;gap:7px}.groupname{font-size:14px}.count{font-size:9px;padding:5px 6px}.entry{gap:6px;padding:9px;flex-wrap:wrap}.entrymain{flex-basis:100%}.scoregrid{justify-content:flex-start}.score{font-size:10px}.pill{font-size:9px}.sectiontop h2{font-size:16px}}
+@media(max-width:360px){.groupname{font-size:13px}.count{max-width:94px;white-space:normal;text-align:center}.teamtag{font-size:10px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="crest" aria-hidden="true">P</div><div><div class="eyebrow">SV PARKHOUT · BEVEILIGDE TESTOMGEVING</div><h1>Scouting & Beoordelingen</h1><p>Seizoen 2026-2027 · alleen-lezen testmodule</p></div></div></header>
+<main>
+<div class="notice"><span class="dot"></span><div><b>Afzonderlijke testmodule · alleen lezen</b>Deze pagina haalt gegevens op uit de bestaande Talentmonitor nadat je bent ingelogd. De module kan geen beoordelingen of spelersgegevens opslaan, wijzigen of verwijderen. Je bestaande rol- en datatoegang blijven gelden.</div></div>
+<section class="auth" id="authCard">
+<h2>Inloggen Talentmonitor</h2><p>Log in met hetzelfde e-mailadres en wachtwoord als in de sv Parkhout Talentmonitor. Dit is een aparte sessie voor deze testpagina.</p>
+<form id="loginForm"><label for="email">E-mailadres</label><input id="email" type="email" autocomplete="username" required><label for="password">Wachtwoord</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" id="loginButton" type="submit">Veilig inloggen</button></form>
+<div class="authmsg" id="authMessage" role="status"></div>
+</section>
+<div class="userbar" id="userbar"><div><small>INGELOGD ALS</small><strong id="userLabel"></strong></div><button class="logout" id="logoutButton" type="button">Uitloggen</button></div>
+<section id="app">
+<div class="kpis" aria-label="Samenvatting">
+<div class="kpi"><strong id="kPlayers">0</strong><span>Unieke gesignaleerde spelers</span></div>
+<div class="kpi"><strong id="kTeams">0</strong><span>Teams met beoordelingen</span></div>
+<div class="kpi"><strong id="kTeamReviews">0</strong><span>Teambeoordelingen</span></div>
+<div class="kpi"><strong id="kStaff">0</strong><span>Stafbeoordelingen</span></div>
+</div>
+<section class="controls" aria-label="Weergave en filters">
+<div class="tabs" role="tablist"><button class="tab active" data-tab="teams" role="tab" aria-selected="true">Teams</button><button class="tab" data-tab="players" role="tab" aria-selected="false">Spelers</button><button class="tab" data-tab="other" role="tab" aria-selected="false">Team & staf</button></div>
+<div class="filters"><input id="search" type="search" placeholder="Zoek speler, team of scout…" aria-label="Zoek speler, team of scout"><select id="season" aria-label="Seizoen"><option value="">Alle seizoenen</option></select><select id="teamFilter" aria-label="Team"><option value="">Alle teams</option></select><select id="scoutFilter" aria-label="Scout"><option value="">Alle scouts</option></select><select id="age" aria-label="Leeftijdscategorie"><option value="">Alle leeftijdscategorieën</option><option value="Onderbouw">Onderbouw O8 t/m O12</option><option value="Middenbouw">Middenbouw O13 t/m O15</option><option value="Bovenbouw">Bovenbouw O16 t/m O19</option></select><select id="type" aria-label="Beoordelingstype"><option value="">Alle beoordelingstypen</option><option value="player">Spelersbeoordeling</option><option value="keeper">Keepersbeoordeling</option><option value="team">Teambeoordeling</option><option value="staff">Stafbeoordeling</option></select></div>
+</section>
+<div class="sectiontop"><h2 id="listTitle">Teams met beoordelingen</h2><span id="resultCount">0 teams</span></div>
+<div id="list" aria-live="polite"></div><div id="loadErrors"></div>
+<div class="statusline" id="dataStatus">Er zijn nog geen gegevens geladen.</div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+'use strict';
+const SUPABASE_URL='https://ssvkcsuvgipiwuttfavl.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_RLuE8soe6tOXO1O97nO5Fw_8ACwmIuf';
+const $=id=>document.getElementById(id);
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,storage:window.sessionStorage,storageKey:'parkhout-scouting-preview-auth',autoRefreshToken:true,detectSessionInUrl:false}});
+let currentUser=null,profile=null,activeTab='teams',dataset={teams:[],players:[],teamReviews:[],staffReviews:[],trainerScores:[],scoutNames:{}},loading=false;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ageGroup=v=>{const s=String(v||'').toLowerCase();if(s.includes('onderbouw'))return 'Onderbouw';if(s.includes('middenbouw'))return 'Middenbouw';if(s.includes('bovenbouw'))return 'Bovenbouw';return '';};
+const numTeam=t=>{const m=String(t||'').match(/^O(\d+)-(\d+)/i);return m?[+m[1],+m[2]]:[99,99];};
+const teamCompare=(a,b)=>{const x=numTeam(a.name),y=numTeam(b.name);return x[0]-y[0]||x[1]-y[1]||String(a.name).localeCompare(String(b.name),'nl');};
+const formatScore=v=>{if(v===null||v===undefined||v===''||!Number.isFinite(Number(v)))return '—';return Number(v).toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:2})+' / 4';};
+const dateText=v=>{if(!v)return 'Datum onbekend';const d=new Date(v+'T00:00:00');return Number.isNaN(d.getTime())?String(v):new Intl.DateTimeFormat('nl-NL',{day:'2-digit',month:'2-digit',year:'numeric'}).format(d);};
+const teamKey=(id,name)=>id?String(id):'name:'+String(name||'').trim().toLowerCase();
+const playerKey=r=>r.player_id?'id:'+r.player_id:'name:'+String(r.player_name||'').trim().toLowerCase()+'|'+teamKey(r.team_id,r.team_name);
+const newest=(a,b)=>String(b.updated_at||b.created_at||b.visit_date||'').localeCompare(String(a.updated_at||a.created_at||a.visit_date||''));
+function scoreValue(a,key){return a&&a.scores&&Object.prototype.hasOwnProperty.call(a.scores,key)?a.scores[key]:null;}
+function normalizeTeamMap(teams){const map=new Map();teams.forEach(t=>{map.set('id:'+t.id,t);map.set('name:'+String(t.name||'').trim().toLowerCase(),t);});return map;}
+async function handleSession(session){
+ if(!session){resetView();return;}
+ if(loading&&currentUser?.id===session.user.id)return;
+ currentUser=session.user;loading=true;$('authCard').style.display='none';$('userbar').style.display='flex';$('app').style.display='block';$('dataStatus').textContent='Toegang controleren…';$('loadErrors').innerHTML='';
+ try{
+  const {data:p,error}=await client.from('profiles').select('display_name,role,active').eq('id',session.user.id).maybeSingle();
+  if(error)throw error;
+  if(!p||!p.active||!p.role)throw new Error('Dit account heeft geen actief Parkhout-profiel. Neem contact op met de hoofdscout.');
+  profile=p;$('userLabel').textContent=(p.display_name||'Gebruiker')+' · '+p.role.replaceAll('_',' ');
+  await loadData();
+ }catch(e){$('dataStatus').textContent='Toegang niet bevestigd.';$('loadErrors').innerHTML='<div class="errorline">'+esc(e.message||'Inloggen niet gelukt.')+'</div>';$('app').style.display='none';$('userbar').style.display='none';$('authCard').style.display='block';$('authMessage').textContent=e.message||'Toegang niet bevestigd.';await client.auth.signOut();}
+ finally{loading=false;}
+}
+function resetView(){currentUser=null;profile=null;dataset={teams:[],players:[],teamReviews:[],staffReviews:[],trainerScores:[],scoutNames:{}};$('authCard').style.display='block';$('userbar').style.display='none';$('app').style.display='none';$('authMessage').textContent='';$('password').value='';}
+async function loadData(){
+ $('dataStatus').textContent='Beoordelingen veilig ophalen…';$('loadErrors').innerHTML='';
+ const seasonRows=async(table,columns,extra=()=>{})=>{let q=client.from(table).select(columns);extra(q);return await q;};
+ const jobs=[
+  seasonRows('teams','id,name,age_category,season,active',q=>q.eq('active',true)),
+  seasonRows('assessments','id,player_id,team_id,assessment_type,scout_id,visit_date,season,scores,talent_status,player_name,team_name,position,created_at,archived_at',q=>q.in('assessment_type',['player','keeper']).is('archived_at',null).order('created_at',{ascending:false})),
+  seasonRows('team_assessments','id,team_id,team_name,scout_id,scout_name,visit_date,season,assessment_type,football_quality,team_balance,game_intelligence,notable_player,overall_score,notes,created_at',q=>q.order('created_at',{ascending:false})),
+  seasonRows('staff_assessments','id,team_name,staff_name,scout_id,scout_name,visit_date,season,attitude,overall_assessment,positive_coaching,player_interaction,tc_follow_up,notes,follow_up_status,created_at',q=>q.order('created_at',{ascending:false})),
+  seasonRows('trainer_performance_assessments','id,player_id,team_id,trainer_id,season,total_score,updated_at,created_at,archived_at',q=>q.is('archived_at',null).order('updated_at',{ascending:false}))
+ ];
+ const names=['teams','assessments','teambeoordelingen','stafbeoordelingen','trainerscores'];
+ const results=await Promise.all(jobs.map(p=>p.catch(error=>({data:null,error}))));
+ const errors=[];
+ results.forEach((r,i)=>{if(r.error)errors.push(names[i]+': '+r.error.message);});
+ dataset.teams=results[0].data||[];dataset.players=results[1].data||[];dataset.teamReviews=results[2].data||[];dataset.staffReviews=results[3].data||[];dataset.trainerScores=results[4].data||[];
+ const scoutIds=[...new Set([...dataset.players.map(x=>x.scout_id),...dataset.teamReviews.map(x=>x.scout_id),...dataset.staffReviews.map(x=>x.scout_id)].filter(Boolean))];
+ if(scoutIds.length){const scoutResult=await client.from('profiles').select('id,display_name').in('id',scoutIds);if(!scoutResult.error)(scoutResult.data||[]).forEach(x=>dataset.scoutNames[String(x.id)]=x.display_name||'');}
+ if(errors.length)$('loadErrors').innerHTML='<div class="errorline">Niet alle onderdelen konden worden opgehaald:<br>'+errors.map(esc).join('<br>')+'</div>';
+ fillFilters();updateKpis();render();
+ $('dataStatus').textContent='Alleen-lezen verbinding · seizoen 2026-2027 · '+dataset.players.length+' spelers-/keepersbeoordelingen, '+dataset.teamReviews.length+' teambeoordelingen en '+dataset.staffReviews.length+' stafbeoordelingen opgehaald. Je rol en database-toegangsrechten bepalen welke gegevens zichtbaar zijn.';
+}
+function fillFilters(){
+ const seasons=[...new Set([...dataset.teams,...dataset.players,...dataset.teamReviews,...dataset.staffReviews].map(x=>x.season).filter(Boolean))].sort().reverse();
+ const seasonSelect=$('season'),previousSeason=seasonSelect.value;seasonSelect.innerHTML='<option value="">Alle seizoenen</option>'+seasons.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');seasonSelect.value=previousSeason&&seasons.includes(previousSeason)?previousSeason:(seasons.includes('2026-2027')?'2026-2027':(seasons[0]||''));
+ const selected=seasonSelect.value;
+ const teams=[...new Set([...dataset.players,...dataset.teamReviews,...dataset.staffReviews].filter(x=>!selected||x.season===selected).map(x=>x.team_name).filter(Boolean))].sort((a,b)=>{const x=numTeam(a),y=numTeam(b);return x[0]-y[0]||x[1]-y[1]||a.localeCompare(b,'nl');});
+ const teamSelect=$('teamFilter'),oldTeam=teamSelect.value;teamSelect.innerHTML='<option value="">Alle teams</option>'+teams.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');teamSelect.value=teams.includes(oldTeam)?oldTeam:'';
+ const scouts=[...new Set([...dataset.players.map(scoutName),...dataset.teamReviews.map(scoutName),...dataset.staffReviews.map(scoutName)].filter(x=>x&&x!=='Scout'))].sort((a,b)=>a.localeCompare(b,'nl'));
+ const scoutSelect=$('scoutFilter'),oldScout=scoutSelect.value;scoutSelect.innerHTML='<option value="">Alle scouts</option>'+scouts.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');scoutSelect.value=scouts.includes(oldScout)?oldScout:'';
+}
+function updateKpis(){
+ const season=$('season').value;
+ const players=dataset.players.filter(x=>!season||x.season===season),teams=dataset.teams.filter(x=>!season||x.season===season);
+ $('kPlayers').textContent=new Set(players.map(playerKey)).size;$('kTeams').textContent=new Set([...players.map(x=>teamKey(x.team_id,x.team_name)),...dataset.teamReviews.filter(x=>!season||x.season===season).map(x=>teamKey(x.team_id,x.team_name)),...dataset.staffReviews.filter(x=>!season||x.season===season).map(x=>teamKey(null,x.team_name))]).size;
+ $('kTeamReviews').textContent=dataset.teamReviews.filter(x=>!season||x.season===season).length;$('kStaff').textContent=dataset.staffReviews.filter(x=>!season||x.season===season).length;
+}
+function buildGroups(f){
+ const inSeason=r=>!f.season||r.season===f.season;
+ const byScout=r=>!f.scout||scoutName(r)===f.scout;
+ const teamMap=normalizeTeamMap(dataset.teams.filter(t=>inSeason(t))),groups=new Map();
+ function ensure(id,name){const key=teamKey(id,name);if(!groups.has(key)){const t=teamMap.get('id:'+String(id||''))||teamMap.get('name:'+String(name||'').trim().toLowerCase());groups.set(key,{key,id:id||t?.id||null,name:name||t?.name||'Team onbekend',age:t?.age_category||'',players:new Map(),teamReviews:[],staffReviews:[]});}return groups.get(key);}
+ dataset.players.filter(r=>inSeason(r)&&byScout(r)).forEach(r=>{const g=ensure(r.team_id,r.team_name);const key=playerKey(r);if(!g.players.has(key))g.players.set(key,[]);g.players.get(key).push(r);});
+ dataset.teamReviews.filter(r=>inSeason(r)&&byScout(r)).forEach(r=>ensure(r.team_id,r.team_name).teamReviews.push(r));
+ dataset.staffReviews.filter(r=>inSeason(r)&&byScout(r)).forEach(r=>ensure(null,r.team_name).staffReviews.push(r));
+ const trainers=new Map();dataset.trainerScores.filter(inSeason).forEach(r=>{const k=String(r.player_id)+'|'+String(r.season);if(!trainers.has(k))trainers.set(k,r);});
+ return [...groups.values()].map(g=>{g.playerList=[...g.players.values()].map(history=>{history.sort(newest);const latest=history[0];return {key:playerKey(latest),history,latest,trainer:trainers.get(String(latest.player_id)+'|'+String(latest.season))||null};}).sort((a,b)=>{const av=Number(scoreValue(a.latest,'average'));const bv=Number(scoreValue(b.latest,'average'));return (Number.isFinite(bv)?bv:-1)-(Number.isFinite(av)?av:-1)||String(a.latest.player_name||'').localeCompare(String(b.latest.player_name||''),'nl');});g.teamReviews.sort(newest);g.staffReviews.sort(newest);return g;}).sort(teamCompare);
+}
+function getFilters(){return {q:$('search').value.trim().toLowerCase(),age:$('age').value,type:$('type').value,season:$('season').value,team:$('teamFilter').value,scout:$('scoutFilter').value};}
+function playerMatches(p,q){return !q||[p.latest.player_name,p.latest.position,p.latest.team_name,p.latest.talent_status,scoutName(p.latest)].join(' ').toLowerCase().includes(q);}
+function teamMatches(g,f){return (!f.age||ageGroup(g.age)===f.age)&&(!f.team||g.name===f.team)&&(!f.q||[g.name,g.age,...g.playerList.flatMap(p=>p.history.flatMap(a=>[a.player_name,a.position,a.talent_status,scoutName(a)])),...g.teamReviews.flatMap(a=>[a.scout_name,a.notes,a.assessment_type]),...g.staffReviews.flatMap(a=>[a.staff_name,a.scout_name,a.notes])].join(' ').toLowerCase().includes(f.q));}
+function playerCard(p){
+ const a=p.latest,scout=scoreValue(a,'average'),head=scoreValue(a,'head_scout_average'),trainer=p.trainer?.total_score;
+ const labels=[['Scout',scout,''],['Trainer',trainer,'trainer'],['Hoofdscout',head,'headscore']];
+ const status=a.talent_status||'';
+ const history=p.history.length>1?'<details class="history"><summary>'+p.history.length+' beoordelingen · bekijk historie</summary>'+p.history.map(h=>'<div class="historyrow"><span>'+esc(dateText(h.visit_date))+' · '+esc(h.assessment_type==='keeper'?'Keeper':'Speler')+'</span><b>Scout '+formatScore(scoreValue(h,'average'))+' · Hoofdscout '+formatScore(scoreValue(h,'head_scout_average'))+'</b></div>').join('')+'</details>':'';
+ return '<div class="entry"><div class="entrymain"><div class="entryname">'+esc(a.player_name||'Naam ontbreekt')+'</div><div class="entrymeta">'+esc(a.team_name||'Team onbekend')+' · '+esc(a.position||'Positie onbekend')+' · '+esc(a.assessment_type==='keeper'?'Keeper':'Speler')+' · '+esc(dateText(a.visit_date))+' · '+esc(scoutName(a))+'</div></div><div class="scoregrid">'+labels.map(x=>'<span class="score '+x[2]+'">'+x[0]+' <b>'+formatScore(x[1])+'</b></span>').join('')+(status?'<span class="pill">'+esc(status)+'</span>':'')+'</div>'+history+'</div>';
+}
+function teamReviewCard(r){return '<div class="entry"><div class="entrymain"><div class="entryname">Teambeoordeling</div><div class="entrymeta">'+esc(r.assessment_type||'Team')+' · '+esc(dateText(r.visit_date))+' · '+esc(r.scout_name||'Scout onbekend')+'</div>'+(r.football_quality?'<div class="entrymeta">Voetbalkwaliteit: '+esc(r.football_quality)+'</div>':'')+(r.notes?'<div class="entrymeta">'+esc(r.notes)+'</div>':'')+'</div><span class="score">'+(r.overall_score?esc(r.overall_score)+' / 4':'Ingevuld')+'</span></div>';}
+function staffReviewCard(r){return '<div class="entry"><div class="entrymain"><div class="entryname">'+esc(r.staff_name||'Teamstaf')+'</div><div class="entrymeta">Stafbeoordeling · '+esc(dateText(r.visit_date))+' · '+esc(r.scout_name||'Scout onbekend')+'</div>'+(r.overall_assessment?'<div class="entrymeta">Algemene beoordeling: '+esc(r.overall_assessment)+'</div>':'')+'</div><span class="pill blue">'+esc(r.follow_up_status==='Resolved'?'Afgerond':'Staf')+'</span></div>';}
+function render(){
+ const f=getFilters(),groups=buildGroups(f);let html='',count=0;
+ if(activeTab==='teams'){
+  const selected=groups.filter(g=>teamMatches(g,f)&&(!f.type||(f.type==='player'&&g.playerList.some(p=>p.latest.assessment_type==='player'))||(f.type==='keeper'&&g.playerList.some(p=>p.latest.assessment_type==='keeper'))||(f.type==='team'&&g.teamReviews.length)||(f.type==='staff'&&g.staffReviews.length)));
+  count=selected.length;
+  selected.forEach((g,i)=>{
+   const players=g.playerList.filter(p=>(!f.type||f.type==='player'&&p.latest.assessment_type==='player'||f.type==='keeper'&&p.latest.assessment_type==='keeper')&&playerMatches(p,f.q));
+   const teams=!f.type||f.type==='team'?g.teamReviews:[];
+   const staff=!f.type||f.type==='staff'?g.staffReviews:[];
+   const total=players.length+teams.length+staff.length;
+   html+='<section class="group" id="group-'+i+'"><button class="grouphead" type="button" aria-expanded="false"><span class="teamtag">'+esc(g.name)+'</span><span class="groupname">'+players.length+' '+(players.length===1?'gesignaleerde speler':'gesignaleerde spelers')+'</span><span class="count '+(total?'':'none')+'">'+total+' beoordelingen</span><span class="chev">⌄</span></button><div class="subline">'+esc(g.age||'Leeftijdscategorie onbekend')+' · '+(g.playerList.length+g.teamReviews.length+g.staffReviews.length)+' registraties</div><div class="groupbody">';
+   if(teams.length)html+='<div class="kind"><div class="kindtitle">TEAMbeoordelingen <small>'+teams.length+'</small></div>'+teams.map(teamReviewCard).join('')+'</div>';
+   if(staff.length)html+='<div class="kind"><div class="kindtitle">STAFbeoordelingen <small>'+staff.length+'</small></div>'+staff.map(staffReviewCard).join('')+'</div>';
+   if(players.length)html+='<div class="kind"><div class="kindtitle">GESIGNALEERDE SPELERS <small>'+players.length+'</small></div>'+players.map(playerCard).join('')+'</div>';
+   if(!total)html+='<div class="empty">Geen registraties binnen deze selectie.</div>';
+   html+='</div></section>';
+  });
+  $('listTitle').textContent='Teams met beoordelingen';$('resultCount').textContent=count+' teams';
+ }else if(activeTab==='players'){
+  const all=groups.flatMap(g=>g.playerList.map(p=>({...p,teamName:g.name,age:g.age}))).filter(p=>(!f.age||ageGroup(p.age)===f.age)&&(!f.team||p.teamName===f.team)&&(!f.type||f.type==='player'&&p.latest.assessment_type==='player'||f.type==='keeper'&&p.latest.assessment_type==='keeper')&&playerMatches(p,f.q));
+  count=all.length;html=all.length?all.map(p=>playerCard({...p,latest:{...p.latest,team_name:p.teamName}})).join(''):'<div class="noresults"><b>Geen gesignaleerde spelers gevonden</b>Pas je zoekterm of filters aan.</div>';$('listTitle').textContent='Gesignaleerde spelers';$('resultCount').textContent=count+' spelers';
+ }else{
+  const rows=groups
+   .filter(g=>(!f.age||ageGroup(g.age)===f.age)&&(!f.team||g.name===f.team)&&(!f.q||[g.name,...g.teamReviews.flatMap(r=>[r.scout_name,r.notes]),...g.staffReviews.flatMap(r=>[r.staff_name,r.scout_name,r.notes])].join(' ').toLowerCase().includes(f.q)))
+   .flatMap(g=>[
+    ...((!f.type||f.type==='team')?g.teamReviews.map(r=>({html:teamReviewCard(r),name:g.name,kind:'Team'})):[]),
+    ...((!f.type||f.type==='staff')?g.staffReviews.map(r=>({html:staffReviewCard(r),name:g.name,kind:'Staf'})):[])
+   ]);
+  count=rows.length;html=rows.length?rows.map(r=>'<div class="group"><div class="grouphead"><span class="teamtag">'+esc(r.name)+'</span><span class="groupname">'+esc(r.kind)+'</span></div><div class="groupbody" style="display:block">'+r.html+'</div></div>').join(''):'<div class="noresults"><b>Geen team- of stafbeoordelingen gevonden</b>Pas je zoekterm of filters aan.</div>';$('listTitle').textContent='Team- en stafbeoordelingen';$('resultCount').textContent=count+' beoordelingen';
+ }
+ $('list').innerHTML=html||'<div class="noresults"><b>Geen beoordelingen gevonden</b>Er zijn geen signaleringen binnen deze selectie.</div>';
+ document.querySelectorAll('.grouphead[aria-expanded]').forEach(button=>button.addEventListener('click',()=>{const group=button.closest('.group');group.classList.toggle('open');button.setAttribute('aria-expanded',group.classList.contains('open')?'true':'false');}));
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('loginButton');button.disabled=true;button.textContent='Bezig met inloggen…';$('authMessage').textContent='';try{const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;}catch(error){$('authMessage').textContent='Inloggen mislukt. Controleer je e-mailadres en wachtwoord.';}finally{button.disabled=false;button.textContent='Veilig inloggen';}});
+$('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();});
+document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>{activeTab=button.dataset.tab;document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('active',x===button);x.setAttribute('aria-selected',x===button?'true':'false');});render();}));
+['search','age','type','teamFilter','scoutFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+$('season').addEventListener('change',()=>{fillFilters();updateKpis();render();});
+client.auth.onAuthStateChange((event,session)=>{if(event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='SIGNED_OUT')setTimeout(()=>handleSession(session),0);});
+})();
+</script>
+</body>
+</html>
