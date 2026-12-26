@@ -8799,8 +8799,7 @@ window.renderParkyscoutNewOverview=function(){
   const playerRows=scopedRows.filter(r=>['Speler','Keeper'].includes(String(r.dataset.type||'')));
   const talentRows=playerRows.filter(r=>typeof classifyAdvice==='function'?classifyAdvice(r,'talent'):String(r.dataset.status||'').toLocaleLowerCase('nl-NL').includes('talent'));
   const potentialRows=playerRows.filter(r=>typeof hasExactStandoutAdvice==='function'?hasExactStandoutAdvice(r):String(r.dataset.headAdvice||'').toLocaleLowerCase('nl-NL').includes('potentie'));
-  document.getElementById('ntKpiPlayers').textContent=uniq(playerRows,'playerId')||playerRows.length;
-  document.getElementById('ntKpiTeams').textContent=uniq(scopedRows,'team');
+  document.getElementById('ntKpiTeams').textContent=uniq(scopedRows.filter(r=>String(r.dataset.type||'')==='Team'),'team');
   document.getElementById('ntKpiTalent').textContent=uniq(talentRows,'playerId')||talentRows.length;
   document.getElementById('ntKpiPotential').textContent=uniq(potentialRows,'playerId')||potentialRows.length;
   // Reserveer de statusbalk vóór de asynchrone databasecontrole. Zo schuift de lijst
