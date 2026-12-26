@@ -8521,7 +8521,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   renderPlayers();
  }catch(error){count.textContent='Niet geladen';host.innerHTML='<p style="grid-column:1/-1;color:#b42335;margin:0">De geselecteerde spelers konden niet worden geladen: '+String(error?.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p>';}
 };
-<style id="nt-compact-filter-style">
+if(!document.getElementById('nt-compact-filter-style')){const compactStyle=document.createElement('style');compactStyle.id='nt-compact-filter-style';compactStyle.textContent=`
 #ntCompactFilter{display:block!important;padding:10px 12px 12px!important;margin:0!important;background:#f3f6fb;border:0}
 #ntCompactFilter .nt-filter-count{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;color:#234365;font-weight:850;font-size:14px}
 #ntCompactFilter .nt-filter-count button{border:1px solid #d5deea;background:#fff;color:#174879;border-radius:12px;padding:6px 10px;font-weight:750;font-size:12px}
@@ -8532,7 +8532,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
 #ntCompactFilter .nt-filter-group button.is-active{background:#174879;border-color:#174879;color:#fff;box-shadow:0 2px 5px #17487930}
 #ntCompactFilter .nt-type-filters{margin-bottom:0}
 @media(min-width:700px){#ntCompactFilter{padding:12px 18px!important}#ntCompactFilter .nt-filter-group button{font-size:14px}}
-</style>
+`;document.head.appendChild(compactStyle);}
 window.renderParkyscoutNewOverview=function(){
   const host=document.getElementById('newOverviewTableHost');if(!host)return;
   // Bewaar de positie van de echte mobiele scrollcontainer tijdens opnieuw filteren.
