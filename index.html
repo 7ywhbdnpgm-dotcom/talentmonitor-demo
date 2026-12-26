@@ -4009,6 +4009,19 @@ function renderCompactPlayerInfo(p){
   <div class="nt-kpi-card nt-kpi-red"><strong id="ntKpiTeams">—</strong><span>Teams beoordeeld</span></div>
   <div class="nt-kpi-card nt-kpi-green"><strong id="ntKpiBvoStage">—</strong><span>BVO-stage</span></div>
  </div>
+ <div class="nt-search-team-row" aria-label="Zoeken en team selecteren">
+  <label class="nt-name-search">
+   <span aria-hidden="true">⌕</span>
+   <input type="search" id="ntOverviewNameSearch" placeholder="Zoek speler, team of scout..." autocomplete="off">
+  </label>
+  <label class="nt-team-select">
+   <span class="nt-team-select-icon" aria-hidden="true">♟</span>
+   <select id="ntOverviewTeamSelect" aria-label="Selecteer team">
+    <option value="">Alle teams</option>
+   </select>
+   <span class="nt-team-select-chevron" aria-hidden="true">⌄</span>
+  </label>
+ </div>
  <div class="nt-filter-launch-row">
   <span id="newOverviewCount">Selecteer filters om beoordelingen te bekijken</span>
  </div>
@@ -8600,7 +8613,19 @@ window.renderParkyscoutNewOverview=function(){
   });
    const filterState=window.parkyscoutCompactFilters||(window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()});
   const ages=filterState.age,types=filterState.type,statuses=filterState.status;
-  const hasAnyFilter=ages.size>0||types.size>0||statuses.size>0;
+  const searchValue=String(window.parkyscoutOverviewSearch||'').trim().toLocaleLowerCase('nl-NL');
+  const selectedTeam=String(window.parkyscoutOverviewSelectedTeam||'').trim();
+  const teamSelect=document.getElementById('ntOverviewTeamSelect');
+  if(teamSelect){
+   const teamNames=[...new Set(scopedRows.map(row=>String(row.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>{
+    const pa=teamParts(a),pb=teamParts(b);return pa.age-pb.age||pa.number-pb.number||a.localeCompare(b,'nl');
+   });
+   const options=['<option value="">Alle teams</option>',...teamNames.map(name=>'<option value="'+name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</option>')];
+   teamSelect.innerHTML=options.join('');
+   teamSelect.value=teamNames.includes(selectedTeam)?selectedTeam:'';
+   if(teamSelect.value!==selectedTeam)window.parkyscoutOverviewSelectedTeam='';
+  }
+  const hasAnyFilter=ages.size>0||types.size>0||statuses.size>0||!!searchValue||!!selectedTeam;
   
   // Filter de gegevensbron vóórdat de tabel wordt opgebouwd.
   // Zo komen niet-passende kaarten helemaal niet in de DOM terecht; CSS kan ze dus
@@ -8618,7 +8643,10 @@ window.renderParkyscoutNewOverview=function(){
    const isTalent=typeof classifyAdvice==='function'?classifyAdvice(row,'talent'):String(row.dataset.status||'').toLocaleLowerCase('nl-NL').includes('talent');
    const isBvo=typeof classifyAdvice==='function'?classifyAdvice(row,'bvoStage'):false;
    const statusMatch=!statuses.size||((statuses.has('potential')&&isPotential)||(statuses.has('talent')&&isTalent)||(statuses.has('teams')&&category==='Team')||(statuses.has('bvo')&&isBvo));
-   return ageMatch&&typeMatch&&statusMatch;
+   const teamMatch=!selectedTeam||rowTeam===selectedTeam;
+   const searchable=[row.dataset.name,row.dataset.team,row.dataset.scout,row.textContent].join(' ').toLocaleLowerCase('nl-NL');
+   const searchMatch=!searchValue||searchable.includes(searchValue);
+   return ageMatch&&typeMatch&&statusMatch&&teamMatch&&searchMatch;
   }):[];
   // Eigen tabelstructuur voor Totaaloverzicht nieuw; geen kopie van de oude tegel.
   const table=document.createElement('table');table.className='parkyscout-overview-table';
@@ -9820,6 +9848,18 @@ window.renderParkyscoutNewOverview=function(){
  const filterRoot=document.getElementById('newTotalOverviewPage');
  if(filterRoot&&!filterRoot.dataset.bound){
   filterRoot.dataset.bound='true';
+  filterRoot.addEventListener('input',event=>{
+   if(event.target.id!=='ntOverviewNameSearch')return;
+   window.parkyscoutOverviewSearch=event.target.value||'';
+   window.renderParkyscoutNewOverview?.();
+   const input=document.getElementById('ntOverviewNameSearch');
+   if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length);}
+  });
+  filterRoot.addEventListener('change',event=>{
+   if(event.target.id!=='ntOverviewTeamSelect')return;
+   window.parkyscoutOverviewSelectedTeam=event.target.value||'';
+   window.renderParkyscoutNewOverview?.();
+  });
   filterRoot.addEventListener('click',event=>{
    const button=event.target.closest('button[data-filter-group]');if(!button)return;
    const group=button.dataset.filterGroup,value=button.dataset.filterValue;
@@ -20805,4 +20845,17 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
  margin-right:7px;
  font-weight:900;
 }
+</style>
+
+<style id="parkyscout-name-team-filter-row-v1">
+#newTotalOverviewPage .nt-search-team-row{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:8px;align-items:stretch;padding:7px 12px 9px;background:#f3f6fb;flex:0 0 auto}
+#newTotalOverviewPage .nt-name-search,#newTotalOverviewPage .nt-team-select{height:48px;min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:9px;padding:0 12px;border:1.5px solid #d5deea;border-radius:14px;background:#fff;color:#174879;box-shadow:0 1px 3px #17395d0d}
+#newTotalOverviewPage .nt-name-search>span{font-size:25px;line-height:1;font-weight:700}
+#newTotalOverviewPage .nt-name-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#17395d;font:700 14px/1.2 inherit}
+#newTotalOverviewPage .nt-name-search input::placeholder{color:#9aa5b5;opacity:1}
+#newTotalOverviewPage .nt-team-select{position:relative;gap:6px;padding:0 9px}
+#newTotalOverviewPage .nt-team-select-icon{font-size:19px;flex:0 0 auto}
+#newTotalOverviewPage .nt-team-select select{appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:100%;padding:0 13px 0 0;border:0;outline:0;background:transparent;color:#17395d;font-size:14px;font-weight:850}
+#newTotalOverviewPage .nt-team-select-chevron{position:absolute;right:9px;pointer-events:none;color:#174879;font-size:17px;font-weight:900}
+@media(min-width:700px){#newTotalOverviewPage .nt-search-team-row{grid-template-columns:minmax(0,1fr) 190px;gap:10px;padding:9px 16px 11px}#newTotalOverviewPage .nt-name-search,#newTotalOverviewPage .nt-team-select{height:54px}#newTotalOverviewPage .nt-name-search input,#newTotalOverviewPage .nt-team-select select{font-size:16px}}
 </style>
