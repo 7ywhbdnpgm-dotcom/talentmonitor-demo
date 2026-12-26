@@ -3721,6 +3721,18 @@ function renderCompactPlayerInfo(p){
 })();
 </script>
 </section>
+<style id="nt-dossier-exclusive-view-v1">
+/* Als een dossier openstaat, blijft uitsluitend het dossier zichtbaar.
+   De teamlijst, KPI's, tabs, zoekbalk, filters en selectiebalk verdwijnen volledig. */
+#newTotalOverviewPage.nt-dossier-open{overflow-y:auto!important;overflow-x:hidden!important}
+#newTotalOverviewPage.nt-dossier-open>:not(#newOverviewDossier){display:none!important}
+#newTotalOverviewPage.nt-dossier-open>#newOverviewDossier{
+ position:relative!important;inset:auto!important;display:block!important;
+ width:100%!important;max-width:100%!important;min-height:100vh!important;
+ max-height:none!important;overflow:visible!important;margin:0!important;
+}
+#newTotalOverviewPage.nt-dossier-open .nt-dossier-content{overflow:visible!important;max-height:none!important}
+</style>
 <section id="newTotalOverviewPage" class="new-total-overview-page" hidden style="display:none" aria-label="Totaaloverzicht Nieuw">
  <style>
  #newTotalOverviewPage{position:fixed;inset:0;z-index:100510;display:flex;flex-direction:column;min-height:0;height:auto;max-height:none;padding:0;color:#102d52;background:#f3f6fb;overflow:hidden;box-sizing:border-box}
@@ -4148,7 +4160,7 @@ function renderCompactPlayerInfo(p){
   <button type="button" class="nt-overview-tab" data-overview-view="players" aria-pressed="false"><span class="nt-tab-icon" aria-hidden="true">♙</span><span>Spelers</span></button>
   <button type="button" class="nt-overview-tab" data-overview-view="staff" aria-pressed="false"><span class="nt-tab-icon" aria-hidden="true">▤</span><span>Team &amp; staf</span></button>
  </nav>
- <div class="nt-overview-controls"><div class="nt-overview-count-row"><div class="nt-overview-count" id="newOverviewCount">Gegevens laden…</div><button type="button" class="nt-overview-refresh" id="newOverviewRefresh" aria-label="Beoordelingen opnieuw laden">↻ Verversen</button></div><div class="nt-search-filter-row"><label class="nt-search-box"><span aria-hidden="true">⌕</span><input id="newOverviewSearch" type="search" placeholder="Zoek speler, team of scout…" aria-label="Zoek speler, team of scout"></label><details class="nt-filter-disclosure"><summary><span aria-hidden="true">☷</span> Filters <span class="nt-filter-chevron" aria-hidden="true">⌄</span></summary><div class="nt-oldstyle-tools"><select id="newOverviewAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select><select id="newOverviewType" aria-label="Filter beoordelingstype"><option value="all">Alle beoordelingen</option><option value="Team">Teambeoordeling</option><option value="Speler">Spelerbeoordeling</option><option value="Keeper">Keeperbeoordeling</option><option value="Staf">Stafbeoordeling</option></select><select id="newOverviewTeam" aria-label="Filter team"><option value="all">Alle teams</option></select></div></details></div></div>
+ <div class="nt-overview-controls"><div class="nt-overview-count-row"><div class="nt-overview-count" id="newOverviewCount">Gegevens laden…</div><button type="button" class="nt-overview-refresh" id="newOverviewRefresh" aria-label="Beoordelingen opnieuw laden">↻ Verversen</button></div><div class="nt-search-filter-row"><label class="nt-search-box"><span aria-hidden="true">⌕</span><input id="newOverviewSearch" type="search" placeholder="Zoek speler, team of scout…" aria-label="Zoek speler, team of scout"></label><details class="nt-filter-disclosure"><summary><span aria-hidden="true">☷</span> Filters <span class="nt-filter-chevron" aria-hidden="true">⌄</span></summary><div class="nt-oldstyle-tools"><select id="newOverviewAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select><select id="newOverviewType" aria-label="Filter beoordelingstype"><option value="all">Alle typen</option><option value="Speler">Speler</option><option value="Keeper">Keeper</option><option value="Team">Team</option><option value="Staf">Teamstaf</option></select><select id="newOverviewTeam" aria-label="Filter team"><option value="all">Alle teams</option></select></div></details></div></div>
  <div class="nt-table-wrap parkyscout-overview-scroll" id="newOverviewTableHost"><div class="nt-empty">Beoordelingen laden…</div></div>
  <div class="nt-select-footer" id="newOverviewSelectFooter">
   <div class="nt-select-label" id="newOverviewSelectedLabel">Selecteer een speler of beoordeling</div>
@@ -8975,7 +8987,7 @@ window.renderParkyscoutNewOverview=function(){
    if(!rowsForTeam.length)return;
    const details=document.createElement('details');
    details.className='nt-team-accordion';
-   details.open=teamIndex===0;
+   details.open=false;
    const summary=document.createElement('summary');
    const ball=document.createElement('span');ball.className='nt-team-ball';ball.textContent='⚽';
    const title=document.createElement('strong');title.className='nt-team-title';title.textContent=teamName;
@@ -9228,6 +9240,7 @@ window.renderParkyscoutNewOverview=function(){
       const fields=[['Naam',d.name],['Team',d.team],['Datum',d.visitDate],['Scout',d.scout],['Beoordeling',d.status],['Houding en gedrag',d.attitude],['Omgang met spelers',d.positiveCoaching||d.playerInteraction],['Opvolging door TC',d.tcFollowUp],['Opmerkingen',d.notes]].filter(x=>String(x[1]||'').trim());
       mount.innerHTML='<section class="staff-detail-panel"><h3>'+(d.type==='Team'?'Teamverslag':'Stafbeoordeling')+'</h3>'+fields.map(x=>'<div class="staff-detail-item"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('')+'</section>';
      }
+     document.getElementById('newTotalOverviewPage')?.classList.add('nt-dossier-open');
      dossier.hidden=false;dossier.style.display='block';
      if(footer)footer.hidden=true;if(floatingBack)floatingBack.hidden=true;
      dossier.scrollIntoView({behavior:'smooth',block:'start'});
@@ -9899,6 +9912,7 @@ window.renderParkyscoutNewOverview=function(){
    dossierPlayerTitle.onclick=()=>openNtTalentMonitorTransfer(d);
    dossierPlayerTitle.onkeydown=event=>{if((event.key==='Enter'||event.key===' ')&&document.body.dataset.authRole==='head_scout'){event.preventDefault();openNtTalentMonitorTransfer(d);}};
    document.getElementById('ntDossierPlayerMeta').textContent=[d.team||'Team onbekend',d.position||'Positie onbekend','Seizoen '+(d.season||'2026-2027')].join(' · ');
+   document.getElementById('newTotalOverviewPage')?.classList.add('nt-dossier-open');
    document.getElementById('newOverviewDossier').hidden=false;
    document.getElementById('newOverviewSelectFooter').hidden=true;
    document.getElementById('newOverviewFloatingBack').hidden=true;
@@ -9988,6 +10002,8 @@ window.renderParkyscoutNewOverview=function(){
   };
  };
  ['newOverviewSearch','newOverviewAge','newOverviewType','newOverviewTeam'].forEach(id=>document.getElementById(id)?.addEventListener(id==='newOverviewSearch'?'input':'change',()=>window.renderParkyscoutNewOverview?.()));
+ // Sluit het filterpaneel direct nadat een filterkeuze is gemaakt.
+ ['newOverviewAge','newOverviewType','newOverviewTeam'].forEach(id=>document.getElementById(id)?.addEventListener('change',()=>document.querySelector('#newTotalOverviewPage .nt-filter-disclosure')?.removeAttribute('open')));
  const overviewRefreshButton=document.getElementById('newOverviewRefresh');
  overviewRefreshButton?.addEventListener('click',async()=>{
   const count=document.getElementById('newOverviewCount'),host=document.getElementById('newOverviewTableHost');
@@ -10015,6 +10031,7 @@ window.renderParkyscoutNewOverview=function(){
  });
  document.getElementById('newOverviewBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  const returnToNewOverview=()=>{
+  document.getElementById('newTotalOverviewPage')?.classList.remove('nt-dossier-open');
   document.getElementById('newOverviewDossier').hidden=true;
   document.getElementById('newOverviewSelectFooter').hidden=false;
   document.getElementById('newOverviewFloatingBack').hidden=false;
