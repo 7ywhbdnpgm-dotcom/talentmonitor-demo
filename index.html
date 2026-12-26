@@ -20560,48 +20560,59 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
  team?.addEventListener('change',showPreviousKeepers);
  date?.addEventListener('change',()=>{if(team?.value)showPreviousKeepers();});
 
- function popupFor(name,titleText,summaryText,allCheckboxes,multiple){
-  const grid=Array.from(allCheckboxes||[]);if(!grid.length)return;
+ function popupFor(name,titleText,summaryText,checkboxName,maxChoices){
+  const grid=Array.from(form.querySelectorAll('.choice-grid')).find(g=>g.querySelector('input[name="'+checkboxName+'"]'));
+  if(!grid)return;
+  const originals=Array.from(grid.querySelectorAll('input[name="'+checkboxName+'"]'));
+  if(!originals.length)return;
   const trigger=document.createElement('button');trigger.type='button';trigger.className='keeper-choice-trigger';
-  trigger.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0 16px;padding:14px 16px;border:1px solid #cbd9e9;border-radius:12px;background:#f1f5fb;color:#173b68;text-align:left;font-weight:800;font-size:15px;cursor:pointer;box-sizing:border-box;';
+  trigger.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0 14px;padding:14px 16px;border:1px solid #cbd9e9;border-radius:13px;background:#f3f7fc;color:#173b68;text-align:left;font-weight:800;font-size:15px;cursor:pointer;box-sizing:border-box;';
   const label=document.createElement('span');label.textContent=name;
-  const summary=document.createElement('small');summary.style.cssText='display:block;margin-top:5px;color:#64748b;font-size:12px;font-weight:600;';
-  const arrow=document.createElement('span');arrow.textContent='Kiezen  ›';arrow.style.cssText='white-space:nowrap;color:#17477f;font-weight:850;';
-  const update=()=>{const chosen=grid.filter(x=>x.checked).map(x=>x.value);summary.textContent=chosen.length?chosen.join(' · '):summaryText;};
+  const summary=document.createElement('small');summary.style.cssText='display:block;margin-top:5px;color:#64748b;font-size:12px;font-weight:600;line-height:1.4;';
+  const arrow=document.createElement('span');arrow.textContent='OPENEN  ›';arrow.style.cssText='white-space:nowrap;color:#17477f;font-size:11px;font-weight:850;';
+  const update=()=>{const chosen=originals.filter(x=>x.checked).map(x=>x.value);summary.textContent=chosen.length?chosen.join(' · '):summaryText;};
   trigger.append(label,arrow);label.appendChild(summary);
-  const oldHeading=grid[0].closest('.choice-grid')?.previousElementSibling;
-  if(oldHeading?.tagName==='H4')oldHeading.hidden=true;
-  const originalGrid=grid[0].closest('.choice-grid');if(!originalGrid)return;
-  originalGrid.hidden=true;originalGrid.style.display='none';
-  originalGrid.parentNode.insertBefore(trigger,originalGrid);
-  grid.forEach(x=>x.addEventListener('change',update));update();
+  const oldHeading=grid.previousElementSibling;if(oldHeading?.tagName==='H4')oldHeading.hidden=true;
+  grid.hidden=true;grid.style.display='none';grid.parentNode.insertBefore(trigger,grid);update();
+  originals.forEach(x=>x.addEventListener('change',update));
   trigger.addEventListener('click',()=>{
-   const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,20,42,.72);box-sizing:border-box;';
-   const dialog=document.createElement('div');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
-   dialog.style.cssText='width:min(100%,560px);max-height:86vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005;box-sizing:border-box;color:#17365f;';
+   let staged=originals.map(x=>x.checked);
+   const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(5,20,42,.72);box-sizing:border-box;';
+   const dialog=document.createElement('div');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.style.cssText='width:min(100%,480px);max-height:88vh;overflow:auto;background:#fff;border-radius:19px;padding:18px;box-shadow:0 20px 70px #0005;box-sizing:border-box;color:#17365f;';
    const head=document.createElement('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;';
-   const h=document.createElement('h3');h.textContent=titleText;h.style.cssText='margin:0;color:#123b70;font-size:19px;';
-   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Sluiten');x.style.cssText='width:38px;height:38px;border:0;border-radius:50%;background:#edf2f8;color:#123b70;font-size:18px;';
-   head.append(h,x);const hint=document.createElement('p');hint.textContent=multiple?'Meerdere keuzes mogelijk. Selecteer de juiste opties en sla ze op.':'Selecteer de juiste optie(s) en sla ze op.';hint.style.cssText='margin:0 0 14px;color:#64748b;font-size:13px;';
-   const list=document.createElement('div');list.style.cssText='display:grid;gap:8px;';
-   const copies=[];
-   grid.forEach(original=>{
-    const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:11px;padding:12px;background:#f1f5fb;border-radius:10px;color:#19375e;font-size:14px;line-height:1.35;cursor:pointer;';
-    const input=document.createElement('input');input.type=original.type;input.name='popup-'+name;input.value=original.value;input.checked=original.checked;input.style.cssText='width:20px;height:20px;flex:0 0 20px;accent-color:#123b70;';
-    const text=document.createElement('span');text.textContent=original.closest('label')?.querySelector('span')?.textContent||original.value;
-    input.addEventListener('change',()=>{if(!multiple&&input.checked)copies.forEach(other=>{if(other!==input)other.checked=false;});grid.forEach((source,index)=>source.checked=copies[index].checked);});
-    copies.push(input);row.append(input,text);list.append(row);
+   const h=document.createElement('h3');h.textContent=titleText;h.style.cssText='margin:0;color:#123b70;font-size:19px;line-height:1.25;';
+   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Sluiten');x.style.cssText='width:38px;height:38px;flex:0 0 38px;border:0;border-radius:50%;background:#edf2f8;color:#123b70;font-size:18px;';
+   head.append(h,x);
+   const intro=document.createElement('div');intro.style.cssText='margin:0 0 13px;padding:11px 12px;border-radius:11px;background:#123b70;color:#fff;';
+   const instruction=document.createElement('div');instruction.textContent=maxChoices?'Kies maximaal '+maxChoices+' sterke punten.':'Selecteer alle adviezen die van toepassing zijn.';
+   instruction.style.cssText='font-size:13px;font-weight:650;';
+   const count=document.createElement('div');count.style.cssText='margin-top:5px;color:#dbeafe;font-size:12px;';
+   intro.append(instruction,count);
+   const list=document.createElement('div');list.style.cssText='display:grid;grid-template-columns:1fr;gap:7px;';
+   const rows=[];
+   const refresh=()=>{const n=staged.filter(Boolean).length;count.textContent=maxChoices?n+' van '+maxChoices+' geselecteerd':n+' geselecteerd';rows.forEach((r,i)=>{r.style.background=staged[i]?'#e8f5ec':'#f3f6fa';r.style.borderColor=staged[i]?'#29945b':'#e1e7ef';r.querySelector('input').checked=staged[i];});};
+   originals.forEach((original,index)=>{
+    const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:11px;min-height:48px;padding:10px 12px;border:1px solid #e1e7ef;border-radius:11px;background:#f3f6fa;color:#19375e;font-size:14px;line-height:1.35;cursor:pointer;box-sizing:border-box;';
+    const input=document.createElement('input');input.type='checkbox';input.checked=staged[index];input.style.cssText='width:20px;height:20px;flex:0 0 20px;accent-color:#238653;';
+    const textLabel=document.createElement('span');textLabel.textContent=original.closest('label')?.querySelector('span')?.textContent||original.value;
+    input.addEventListener('change',()=>{if(input.checked&&maxChoices&&staged.filter(Boolean).length>=maxChoices){input.checked=false;return;}staged[index]=input.checked;refresh();});
+    row.append(input,textLabel);rows.push(row);list.append(row);
    });
-   const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;margin-top:16px;';
-   const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='min-height:42px;padding:0 15px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#18385f;font-weight:700;';
-   const save=document.createElement('button');save.type='button';save.textContent='Keuzes opslaan';save.style.cssText='min-height:42px;padding:0 17px;border:0;border-radius:9px;background:#123b70;color:#fff;font-weight:800;';
-   const close=()=>overlay.remove();x.addEventListener('click',close);cancel.addEventListener('click',close);save.addEventListener('click',()=>{grid.forEach((source,index)=>{source.checked=copies[index].checked;source.dispatchEvent(new Event('change',{bubbles:true}));});update();close();});
-   actions.append(cancel,save);dialog.append(head,hint,list,actions);overlay.append(dialog);overlay.addEventListener('click',e=>{if(e.target===overlay)close();});document.body.append(overlay);
+   const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;margin-top:15px;position:sticky;bottom:-18px;padding:12px 0 2px;background:#fff;';
+   const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='min-height:43px;padding:0 15px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#18385f;font-weight:700;';
+   const save=document.createElement('button');save.type='button';save.textContent='Keuzes opslaan';save.style.cssText='min-height:43px;padding:0 17px;border:0;border-radius:10px;background:#123b70;color:#fff;font-weight:800;';
+   const close=()=>overlay.remove();
+   x.addEventListener('click',close);cancel.addEventListener('click',close);
+   save.addEventListener('click',()=>{originals.forEach((source,index)=>{source.checked=staged[index];source.dispatchEvent(new Event('change',{bubbles:true}));});update();close();});
+   actions.append(cancel,save);dialog.append(head,intro,list,actions);overlay.append(dialog);
+   overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+   const escape=e=>{if(e.key==='Escape'&&overlay.isConnected){close();document.removeEventListener('keydown',escape);}};
+   document.addEventListener('keydown',escape);document.body.append(overlay);refresh();
   });
   form.addEventListener('reset',()=>setTimeout(update,0));
  }
- const weaponGrid=Array.from(form.querySelectorAll('.choice-grid')).find(g=>g.querySelector('input[name="weapon"]'));
-
+ popupFor('Wapens invullen','Wapens / sterke punten keeper','Nog geen wapens geselecteerd','weapon',4);
+ popupFor('Talentstatus en advies invullen','Talentstatus en advies','Nog geen talentstatus of advies gekozen','advice',null);
 })();
 </script>
 </body></html>
