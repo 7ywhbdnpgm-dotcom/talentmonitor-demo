@@ -6497,8 +6497,19 @@ function showDetail(row){
       try{
        const {data:record,error:readError}=await window.parkyscoutSupabase.from('assessments').select('id,player_id,player_name,team_name,scores').eq('id',targetRow.dataset.databaseId).single();
        if(readError)throw readError;
-       const expectedPlayerId=String(targetRow.dataset.playerId||'').trim();
-       if(!expectedPlayerId||String(record?.player_id||'')!==expectedPlayerId){throw new Error('Veiligheidscontrole: deze beoordelingsregel hoort niet bij de speler die in het dossier geopend is. Er is niets opgeslagen.');}
+       // De dossierweergave kan een gekopieerde rij gebruiken waarin playerId ontbreekt.
+       // Zoek dan de oorspronkelijke centrale rij op basis van het unieke assessment-ID.
+       const canonicalRow=[...document.querySelectorAll('#rows tr[data-database-id]')].find(item=>String(item.dataset.databaseId||'')===String(targetRow.dataset.databaseId||''));
+       const expectedPlayerId=String(targetRow.dataset.playerId||canonicalRow?.dataset.playerId||'').trim();
+       const normIdentity=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
+       const sameName=normIdentity(targetRow.dataset.name)===normIdentity(record?.player_name);
+       const sameTeam=normIdentity(targetRow.dataset.team)===normIdentity(record?.team_name);
+       // Een aanwezig speler-ID blijft altijd leidend. Alleen bij een ontbrekend ID
+       // mag de combinatie naam + team als fallback dienen; nooit alleen een naam.
+       const identityMatches=expectedPlayerId
+        ? String(record?.player_id||'')===expectedPlayerId
+        : Boolean(targetRow.dataset.name&&targetRow.dataset.team&&sameName&&sameTeam);
+       if(!identityMatches){throw new Error('Veiligheidscontrole: deze beoordelingsregel hoort niet bij de speler die in het dossier geopend is. Er is niets opgeslagen.');}
        const scores={...(record?.scores||{})},headScoutScores={...(record?.scores?.head_scout_scores||{})};
        keys.forEach((key,index)=>headScoutScores[key]=next[index]);scores.head_scout_scores=headScoutScores;scores.head_scout_average=Number(average.toFixed(2));
        const {data:verifiedRecord,error:updateError}=await window.parkyscoutSupabase.from('assessments').update({scores}).eq('id',targetRow.dataset.databaseId).select('scores').single();
