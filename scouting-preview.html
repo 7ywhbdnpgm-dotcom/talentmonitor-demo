@@ -54,7 +54,7 @@ main{max-width:880px;margin:0 auto;padding:15px 13px 42px}.notice{display:flex;g
 const SUPABASE_URL='https://ssvkcsuvgipiwuttfavl.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_RLuE8soe6tOXO1O97nO5Fw_8ACwmIuf';
 const $=id=>document.getElementById(id);
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,storage:window.sessionStorage,storageKey:'parkhout-scouting-preview-auth',autoRefreshToken:true,detectSessionInUrl:false}});
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,storage:window.localStorage,storageKey:'parkhout-scouting-preview-auth',autoRefreshToken:true,detectSessionInUrl:false}});
 let currentUser=null,profile=null,activeTab='teams',dataset={teams:[],players:[],teamReviews:[],staffReviews:[],trainerScores:[],scoutNames:{}},loading=false;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ageGroup=v=>{const s=String(v||'').toLowerCase();if(s.includes('onderbouw'))return 'Onderbouw';if(s.includes('middenbouw'))return 'Middenbouw';if(s.includes('bovenbouw'))return 'Bovenbouw';return '';};
@@ -77,7 +77,7 @@ async function handleSession(session){
   if(!p||!p.active||!p.role)throw new Error('Dit account heeft geen actief Parkhout-profiel. Neem contact op met de hoofdscout.');
   profile=p;$('userLabel').textContent=(p.display_name||'Gebruiker')+' · '+p.role.replaceAll('_',' ');
   await loadData();
- }catch(e){$('dataStatus').textContent='Toegang niet bevestigd.';$('loadErrors').innerHTML='<div class="errorline">'+esc(e.message||'Inloggen niet gelukt.')+'</div>';$('app').style.display='none';$('userbar').style.display='none';$('authCard').style.display='block';$('authMessage').textContent=e.message||'Toegang niet bevestigd.';await client.auth.signOut();}
+ }catch(e){$('dataStatus').textContent='Ingelogd, maar gegevens konden niet volledig worden geladen.';$('loadErrors').innerHTML='<div class="errorline"><strong>Je aanmelding is gelukt.</strong><br>De gegevenscontrole gaf deze melding: '+esc(e.message||'Onbekende fout')+'. Je wordt niet automatisch uitgelogd. Probeer de pagina te vernieuwen of stuur deze melding naar de hoofdscout.</div>';$('app').style.display='block';$('userbar').style.display='flex';$('authCard').style.display='none';}
  finally{loading=false;}
 }
 function resetView(){currentUser=null;profile=null;dataset={teams:[],players:[],teamReviews:[],staffReviews:[],trainerScores:[],scoutNames:{}};$('authCard').style.display='block';$('userbar').style.display='none';$('app').style.display='none';$('authMessage').textContent='';$('password').value='';}
