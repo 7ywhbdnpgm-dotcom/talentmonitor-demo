@@ -4146,9 +4146,26 @@ function renderCompactPlayerInfo(p){
  #newTotalOverviewPage .nt-overview-tab{gap:3px;font-size:11px;}
  #newTotalOverviewPage .nt-tab-icon{font-size:14px!important;}
 }
+ /* Definitieve lichte Parkhout-teamkaarten: wit in plaats van blauwe vulkleur. */
+ #newTotalOverviewPage .nt-team-accordion{background:#fff!important;background-image:none!important;border:1px solid #d7e0eb!important;border-left:4px solid #174779!important;border-bottom:3px solid #c9233b!important;border-radius:12px!important;box-shadow:0 2px 7px rgba(16,43,82,.045)!important;overflow:hidden!important}
+ #newTotalOverviewPage .nt-team-accordion>summary{background:#fff!important;background-color:#fff!important;background-image:none!important;color:#17365d!important;border:0!important;box-shadow:none!important;min-height:48px!important;padding:7px 10px!important}
+ #newTotalOverviewPage .nt-team-accordion>summary::before,#newTotalOverviewPage .nt-team-accordion>summary::after{background:none!important;box-shadow:none!important}
+ #newTotalOverviewPage .nt-team-ball{filter:grayscale(1)!important;opacity:.72!important;font-size:18px!important}
+ #newTotalOverviewPage .nt-team-title{color:#17365d!important;font-size:16px!important;font-weight:900!important}
+ #newTotalOverviewPage .nt-team-divider{background:#d7e0eb!important;height:25px!important;width:1px!important}
+ #newTotalOverviewPage .nt-team-chevron{color:#174779!important}
+ #newTotalOverviewPage .nt-team-badge{background:#edf6ef!important;color:#236342!important;border:1px solid #d2e8d8!important}
+ #newTotalOverviewPage .nt-team-badge.secondary{background:#f2f5f9!important;color:#52657d!important;border:1px solid #dce4ed!important}
+ #newTotalOverviewPage .nt-team-content{background:#f8fafc!important;border-top:1px solid #e5ebf2!important}
+ #newTotalOverviewPage .nt-team-content-label{color:#174779!important}
+ #newTotalOverviewPage .nt-stage-legend{background:#fff!important;color:#17365d!important;border:1px solid #dce4ed!important;border-left:4px solid #c9233b!important;box-shadow:none!important}
+ #newTotalOverviewPage .nt-header-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}
+ #newTotalOverviewPage .nt-overview-logout{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 9px;border:1px solid #e0b7bf;border-radius:9px;background:#fff;color:#a51f35;font-size:12px;font-weight:850;white-space:nowrap;cursor:pointer}
+ #newTotalOverviewPage .nt-overview-logout:disabled{opacity:.6}
+ @media(max-width:650px){#newTotalOverviewPage .nt-team-accordion>summary{min-height:46px!important;padding:6px 9px!important;gap:7px!important}#newTotalOverviewPage .nt-team-title{font-size:15px!important}#newTotalOverviewPage .nt-team-ball{font-size:17px!important}#newTotalOverviewPage .nt-header-actions{gap:5px}#newTotalOverviewPage .nt-overview-logout{font-size:11px;padding:6px 7px}#newTotalOverviewPage .nt-back{padding:6px 8px;font-size:11px}}
 </style>
 
- <div class="nt-oldstyle-header"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parkyscout"><div class="nt-header-copy"><span>SV PARKHOUT</span><h2>Scouting &amp; Beoordelingen</h2><p>Seizoen 2026–2027</p></div><button type="button" class="nt-back" id="newOverviewBack">← Terug</button></div>
+ <div class="nt-oldstyle-header"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parkyscout"><div class="nt-header-copy"><span>SV PARKHOUT</span><h2>Scouting &amp; Beoordelingen</h2><p>Seizoen 2026–2027</p></div><div class="nt-header-actions"><button type="button" class="nt-overview-logout" id="newOverviewLogout">Uitloggen</button><button type="button" class="nt-back" id="newOverviewBack">← Terug</button></div></div>
  <section class="nt-overview-kpis" aria-label="Scouting in cijfers">
   <div class="nt-overview-kpi" style="--kpi-accent:#123f78"><span class="nt-overview-kpi-icon" aria-hidden="true">👥</span><strong class="nt-overview-kpi-value" id="ntKpiSignaled">—</strong><span class="nt-overview-kpi-label">Gesignaleerde spelers</span></div>
   <div class="nt-overview-kpi" style="--kpi-accent:#16834b"><span class="nt-overview-kpi-icon" aria-hidden="true">⚽</span><strong class="nt-overview-kpi-value" id="ntKpiTeams">—</strong><span class="nt-overview-kpi-label">Teams bezocht</span></div>
@@ -8967,7 +8984,7 @@ window.renderParkyscoutNewOverview=function(){
   const legend=document.createElement('div');
   legend.className='nt-stage-legend';
   legend.innerHTML='<span style="display:block;font-weight:900;margin-bottom:4px">TALENT- EN STAGESTATUS</span><span style="display:block"><span style="color:#75b98a;font-weight:900">Lichtgroene naam</span> · opgenomen in Talentmonitor</span><span style="display:block"><span style="color:#16834b;font-weight:900">Donkergroene naam</span> · actieve stage toegewezen</span>';
-  legend.style.cssText='box-sizing:border-box;width:100%;padding:9px 13px;margin:0 0 8px;background:#123f78;color:#fff;border-radius:8px;font-size:12px;font-weight:750;line-height:1.55';
+  legend.style.cssText='box-sizing:border-box;width:100%;padding:9px 13px;margin:0 0 8px;background:#fff;color:#17365d;border:1px solid #dce4ed;border-left:4px solid #c9233b;border-radius:10px;font-size:12px;font-weight:750;line-height:1.55';
   // Teamgroepen tonen uitsluitend teams waarvoor binnen de huidige filters een beoordeling of bezoek bestaat.
   const byTeam=new Map();
   tcVisibleRows.forEach(row=>{
@@ -11688,6 +11705,16 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   const out=document.createElement('button');out.type='button';out.textContent='Uitloggen';
   out.addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
   userBar.appendChild(out);
+  const overviewLogout=document.getElementById('newOverviewLogout');
+  if(overviewLogout&&!overviewLogout.dataset.bound){
+   overviewLogout.dataset.bound='1';
+   overviewLogout.addEventListener('click',async()=>{
+    overviewLogout.disabled=true;overviewLogout.textContent='Uitloggen…';
+    const {error}=await client.auth.signOut();
+    if(error){overviewLogout.disabled=false;overviewLogout.textContent='Uitloggen';message.textContent='Uitloggen is niet gelukt: '+error.message;return;}
+    location.reload();
+   });
+  }
   if(authenticatedEventSentFor!==session.user.id){
    authenticatedEventSentFor=session.user.id;
    window.dispatchEvent(new CustomEvent('parkyscout:authenticated',{detail:{profile:profile,user:session.user}}));
@@ -21071,88 +21098,3 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 </style>
 
 </body></html>
-
-
-<style id="parkyscout-premium-white-teamcards-v3">
-/* Premium lichte teamlijst: wit als basis, Parkhout-blauw voor tekst, rood als clubaccent. */
-#newOverviewTableHost .nt-team-accordion{
-  display:block!important;
-  background:#fff!important;
-  background-image:none!important;
-  border:1px solid #d8e1eb!important;
-  border-left:4px solid #174779!important;
-  border-bottom:3px solid #c9233b!important;
-  border-radius:13px!important;
-  box-shadow:0 2px 7px rgba(18,48,83,.045)!important;
-  overflow:hidden!important;
-}
-#newOverviewTableHost .nt-team-accordion>summary{
-  display:flex!important;
-  align-items:center!important;
-  min-height:48px!important;
-  padding:8px 11px!important;
-  gap:9px!important;
-  color:#17365d!important;
-  background:#fff!important;
-  background-color:#fff!important;
-  background-image:none!important;
-  border:0!important;
-  border-left:0!important;
-  box-shadow:none!important;
-}
-#newOverviewTableHost .nt-team-accordion>summary::before,
-#newOverviewTableHost .nt-team-accordion>summary::after{
-  background:none!important;
-  box-shadow:none!important;
-}
-#newOverviewTableHost .nt-team-ball{
-  font-size:18px!important;
-  filter:grayscale(1)!important;
-  opacity:.75!important;
-}
-#newOverviewTableHost .nt-team-title{
-  color:#17365d!important;
-  font-size:16px!important;
-  font-weight:900!important;
-}
-#newOverviewTableHost .nt-team-divider{
-  background:#d8e1eb!important;
-  height:26px!important;
-}
-#newOverviewTableHost .nt-team-chevron{
-  color:#174779!important;
-  font-weight:900!important;
-}
-#newOverviewTableHost .nt-team-badge{
-  background:#edf6ef!important;
-  color:#236342!important;
-  border:1px solid #d2e8d8!important;
-  font-size:11px!important;
-  font-weight:800!important;
-}
-#newOverviewTableHost .nt-team-badge.secondary{
-  background:#f2f5f9!important;
-  color:#52657d!important;
-  border:1px solid #dce4ed!important;
-}
-#newOverviewTableHost .nt-team-content{
-  background:#f8fafc!important;
-  border-top:1px solid #e5ebf2!important;
-}
-#newOverviewTableHost .nt-team-content-label{
-  color:#174779!important;
-}
-#newOverviewTableHost .nt-stage-legend{
-  background:#fff!important;
-  color:#17365d!important;
-  border:1px solid #dce4ed!important;
-  border-left:4px solid #c9233b!important;
-  box-shadow:none!important;
-}
-#newOverviewTableHost .nt-stage-legend>span:first-child{color:#17365d!important}
-@media(max-width:560px){
-  #newOverviewTableHost .nt-team-accordion>summary{min-height:46px!important;padding:7px 9px!important;gap:7px!important}
-  #newOverviewTableHost .nt-team-title{font-size:15px!important}
-  #newOverviewTableHost .nt-team-ball{font-size:17px!important}
-}
-</style>
