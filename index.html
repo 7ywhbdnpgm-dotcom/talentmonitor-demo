@@ -5312,12 +5312,11 @@ function returnFromDevelopmentDossier(){
      if(!overlay)return;
      const search=overlay.querySelector('.parkyscout-overview-search');
      const filters=overlay.querySelectorAll('select');
-     const age=filters[0],type=filters[1],team=filters[2],talent=filters[3];
+     const type=filters[0],team=filters[1],quality=filters[2];
      if(search&&saved.search!==search.value){search.value=saved.search;search.dispatchEvent(new Event('input',{bubbles:true}));}
-     if(age&&saved.age){age.value=saved.age;age.dispatchEvent(new Event('change',{bubbles:true}));}
      if(type&&saved.type){type.value=saved.type;type.dispatchEvent(new Event('change',{bubbles:true}));}
      if(team&&saved.team){team.value=saved.team;team.dispatchEvent(new Event('change',{bubbles:true}));}
-     if(talent&&saved.talentStatus){talent.value=saved.talentStatus;talent.dispatchEvent(new Event('change',{bubbles:true}));}
+     if(quality&&saved.quality){quality.value=saved.quality;quality.dispatchEvent(new Event('change',{bubbles:true}));}
      const scroller=overlay.querySelector('.parkyscout-overview-scroll');
      if(scroller)scroller.scrollTop=saved.scrollTop||0;
     }));
@@ -10038,10 +10037,9 @@ window.renderParkyscoutNewOverview=function(){
    const overviewFilters=overviewOverlay?.querySelectorAll('select');
    window.parkyscoutOverviewReturnState={
     search:overviewOverlay?.querySelector('.parkyscout-overview-search')?.value||'',
-    age:overviewFilters?.[0]?.value||'all',
-    type:overviewFilters?.[1]?.value||'all',
-    team:overviewFilters?.[2]?.value||'all',
-    talentStatus:overviewFilters?.[3]?.value||'all',
+    type:overviewFilters?.[0]?.value||'all',
+    team:overviewFilters?.[1]?.value||'all',
+    quality:overviewFilters?.[2]?.value||'all',
     scrollTop:overviewScroller?.scrollTop||0
    };
    closeParkyscoutOverview(false,true);
@@ -20789,4 +20787,17 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 #newTotalOverviewPage .nt-primary-filter-grid .nt-filter-group button{min-width:0;min-height:42px;padding:6px 3px;border:1.5px solid #d6dfeb;border-radius:11px;background:#fff;color:#17395d;font-weight:850;font-size:clamp(10px,2.7vw,13px);line-height:1.12;overflow-wrap:anywhere}
 #newTotalOverviewPage .nt-primary-filter-grid .nt-filter-group button.is-active{background:#174879;border-color:#174879;color:#fff;box-shadow:0 2px 5px #17487930}
 @media(max-width:360px){#newTotalOverviewPage .nt-primary-filter-grid{gap:5px;padding-left:9px;padding-right:9px}#newTotalOverviewPage .nt-primary-filter-grid .nt-filter-group{gap:4px}#newTotalOverviewPage .nt-primary-filter-grid .nt-filter-group button{font-size:10px;padding-left:2px;padding-right:2px}}
+</style>
+
+<style id="parkyscout-assessment-overview-toolbar-v2">
+#parkyscout-full-overview-modal .parkyscout-overview-tools{display:grid;grid-template-columns:auto minmax(190px,1fr) repeat(3,minmax(130px,190px));align-items:center;gap:10px}
+#parkyscout-full-overview-modal .parkyscout-overview-count{white-space:nowrap}
+#parkyscout-full-overview-modal .parkyscout-overview-search{width:100%;min-width:0}
+#parkyscout-full-overview-modal .parkyscout-overview-age-filter{width:100%;min-width:0;max-width:none;flex:none}
+@media(max-width:650px){
+ #parkyscout-full-overview-modal .parkyscout-overview-tools{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;padding:9px 10px!important}
+ #parkyscout-full-overview-modal .parkyscout-overview-count{grid-column:1/-1}
+ #parkyscout-full-overview-modal .parkyscout-overview-search{grid-column:1/-1;width:100%;min-width:0;font-size:16px!important;padding:10px 11px}
+ #parkyscout-full-overview-modal .parkyscout-overview-age-filter{width:100%;min-width:0;max-width:none;padding:10px 5px;font-size:14px!important}
+}
 </style>
