@@ -4689,7 +4689,7 @@ function renderCompactPlayerInfo(p){
  }
  </script>
   
-  <section class="development-goals-picker" style="margin:12px 0 18px;padding:16px;border:1px solid #d5e1f0;border-radius:16px;background:linear-gradient(135deg,#f7faff,#edf4fc)">
+  <section class="development-goals-picker player-completion-tile" id="playerDevelopmentGoalsTile" style="margin:12px 0 18px;padding:16px;border:1px solid #e6a23c;border-radius:16px;background:#fff4e5;transition:background .2s,border-color .2s">
    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
     <div><h4 style="margin:0;color:#173f70">Ontwikkeldoelen</h4><p style="margin:5px 0 0;color:#64748b;font-size:13px">Kies maximaal drie ontwikkeldoelen voor deze speler.</p></div>
     <button type="button" onclick="document.getElementById('developmentGoalsDialog').showModal()" style="border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;cursor:pointer">Ontwikkeldoelen kiezen</button>
@@ -4731,14 +4731,22 @@ function renderCompactPlayerInfo(p){
   }
   </script>
 
-  <section class="stage-recommendation-question" style="margin:12px 0 18px;padding:16px;border:1px solid #d5e1f0;border-radius:16px;background:linear-gradient(135deg,#f7faff,#edf4fc)">
-   <h4 style="margin:0 0 8px;color:#173f70">Stageadvies</h4>
-   <p style="margin:0 0 12px;color:#64748b;font-size:13px">Komt deze speler in aanmerking voor een stage bij een hoger team?</p>
-   <div style="display:grid;gap:9px">
-    <label style="display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #dce6f1;border-radius:11px;background:#fff;cursor:pointer"><input type="radio" name="stage_higher_team" value="Ja – advies stage bij een hoger team" style="width:19px;height:19px;accent-color:#17477f"><span>Ja – advies stage bij een hoger team</span></label>
-    <label style="display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #dce6f1;border-radius:11px;background:#fff;cursor:pointer"><input type="radio" name="stage_higher_team" value="Nee – speler speelt op het juiste niveau" style="width:19px;height:19px;accent-color:#17477f"><span>Nee – speler speelt op het juiste niveau</span></label>
+  <section class="player-completion-tile" id="playerDevelopmentAdviceTile" style="margin:12px 0 18px;padding:16px;border:1px solid #e6a23c;border-radius:16px;background:#fff4e5;transition:background .2s,border-color .2s">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div><h4 style="margin:0;color:#173f70">Advies ontwikkeling</h4><p style="margin:5px 0 0;color:#64748b;font-size:13px">Kies het ontwikkeladvies voor deze speler.</p></div>
+    <button type="button" onclick="document.getElementById('developmentAdviceDialog').showModal()" style="border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;cursor:pointer">Advies kiezen</button>
    </div>
+   <div id="developmentAdviceSummary" style="margin-top:12px;color:#a66a18;font-size:13px;font-weight:750">NOG NIET INGEVULD</div>
   </section>
+  <dialog id="developmentAdviceDialog" style="width:min(500px,calc(100% - 28px));max-height:82vh;overflow:auto;border:0;border-radius:18px;padding:20px;box-shadow:0 24px 80px #10294d55;color:#18385f">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h3 style="margin:0;color:#173f70;font-size:20px">Advies ontwikkeling</h3><button type="button" onclick="document.getElementById('developmentAdviceDialog').close()" aria-label="Sluiten" style="width:38px;height:38px;border:0;border-radius:50%;background:#edf3fa;color:#173f70;font-size:20px">×</button></div>
+   <p style="margin:12px 0;color:#64748b">Selecteer één advies.</p>
+   <div style="display:grid;gap:9px">
+    <label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;cursor:pointer"><input type="radio" name="development_advice" value="Stage hoger team" style="width:20px;height:20px;accent-color:#17477f"><span>Stage hoger team</span></label><label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;cursor:pointer"><input type="radio" name="development_advice" value="Ontwikkeling eigen team" style="width:20px;height:20px;accent-color:#17477f"><span>Ontwikkeling eigen team</span></label><label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;cursor:pointer"><input type="radio" name="development_advice" value="Advies lager niveau" style="width:20px;height:20px;accent-color:#17477f"><span>Advies lager niveau</span></label><label style="display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;cursor:pointer"><input type="radio" name="development_advice" value="N.V.T." style="width:20px;height:20px;accent-color:#17477f"><span>N.V.T.</span></label>
+   </div>
+   <label style="display:block;margin-top:14px;font-weight:700">Eigen advies <span style="font-weight:400;color:#64748b">(maximaal 25 tekens)</span><input id="developmentAdviceCustom" name="development_advice_custom" type="text" maxlength="25" placeholder="Vul eigen advies in" style="display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit"></label>
+   <div style="display:flex;justify-content:flex-end;margin-top:18px"><button type="button" onclick="document.getElementById('developmentAdviceDialog').close()" style="border:0;border-radius:11px;background:#17477f;color:white;padding:12px 20px;font-weight:800">Keuze bevestigen</button></div>
+  </dialog>
   <h4>Talentstatus en advies scout</h4>
   <p style="margin:0 0 10px;color:#64748b;font-size:13px">Kies één beoordeling die het beste bij de speler past.</p>
   <section class="player-completion-tile" id="playerAdviceTile" style="margin:0 0 18px;padding:14px;border:1px solid #e6a23c;border-radius:14px;background:#fff4e5;transition:background .2s,border-color .2s">
@@ -4756,8 +4764,8 @@ function renderCompactPlayerInfo(p){
   <script id="player-form-completion-status-v1">
   (function(){
    const form=document.getElementById('newPlayerForm');if(!form||form.dataset.completionStatusBound)return;form.dataset.completionStatusBound='1';
-   const weaponsTile=document.getElementById('playerWeaponsTile'),adviceTile=document.getElementById('playerAdviceTile');
-   const weaponsSummary=document.getElementById('weaponSelectedSummary'),adviceSummary=document.getElementById('adviceSelectedSummary');
+   const weaponsTile=document.getElementById('playerWeaponsTile'),adviceTile=document.getElementById('playerAdviceTile'),goalsTile=document.getElementById('playerDevelopmentGoalsTile'),developmentAdviceTile=document.getElementById('playerDevelopmentAdviceTile');
+   const weaponsSummary=document.getElementById('weaponSelectedSummary'),adviceSummary=document.getElementById('adviceSelectedSummary'),goalsSummary=document.getElementById('developmentGoalsSelectedSummary'),developmentAdviceSummary=document.getElementById('developmentAdviceSummary');
    function paint(tile,summary,filled){
     if(!tile||!summary)return;
     tile.style.background=filled?'#e8f5ec':'#fff4e5';
@@ -4773,12 +4781,20 @@ function renderCompactPlayerInfo(p){
     const advice=form.querySelector('input[name="advice"]:checked');
     if(weaponsSummary){weaponsSummary.textContent=selected.length?selected.join(' · '):'NOG NIET INGEVULD';weaponsSummary.dataset.choiceText=selected.join(' · ');}
     if(adviceSummary){const text=advice?.parentElement?.querySelector('span')?.textContent?.trim()||'';adviceSummary.textContent=text||'NOG NIET INGEVULD';adviceSummary.dataset.choiceText=text;}
+    const goals=[...form.querySelectorAll('input[name="development_goal"]:checked')].map(x=>x.value);
+    if(goalsSummary){goalsSummary.textContent=goals.length?goals.join(' · '):'NOG NIET INGEVULD';goalsSummary.dataset.choiceText=goals.join(' · ');}
+    const developmentAdvice=form.querySelector('input[name="development_advice"]:checked'),custom=form.querySelector('#developmentAdviceCustom')?.value.trim()||'';
+    const developmentText=custom||developmentAdvice?.value||'';
+    if(developmentAdviceSummary){developmentAdviceSummary.textContent=developmentText||'NOG NIET INGEVULD';developmentAdviceSummary.dataset.choiceText=developmentText;}
     paint(weaponsTile,weaponsSummary,selected.length>0);
     paint(adviceTile,adviceSummary,!!advice);
+    paint(goalsTile,goalsSummary,goals.length>0);
+    paint(developmentAdviceTile,developmentAdviceSummary,!!developmentText);
    }
-   form.querySelectorAll('#weaponChoicesDialog input[name="weapon"],#adviceChoicesDialog input[name="advice"]').forEach(x=>x.addEventListener('change',sync));
-   const weaponDialog=document.getElementById('weaponChoicesDialog'),adviceDialog=document.getElementById('adviceChoicesDialog');
-   [weaponDialog,adviceDialog].forEach(d=>d?.addEventListener('close',sync));
+   form.querySelectorAll('#weaponChoicesDialog input[name="weapon"],#adviceChoicesDialog input[name="advice"],#developmentGoalsDialog input[name="development_goal"],#developmentAdviceDialog input[name="development_advice"]').forEach(x=>x.addEventListener('change',sync));
+   form.querySelector('#developmentAdviceCustom')?.addEventListener('input',sync);
+   const weaponDialog=document.getElementById('weaponChoicesDialog'),adviceDialog=document.getElementById('adviceChoicesDialog'),goalsDialog=document.getElementById('developmentGoalsDialog'),developmentDialog=document.getElementById('developmentAdviceDialog');
+   [weaponDialog,adviceDialog,goalsDialog,developmentDialog].forEach(d=>d?.addEventListener('close',sync));
    sync();
   })();
   </script>
@@ -8035,7 +8051,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  const dateObj=new Date(visitDate+'T12:00:00'),seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1,season=seasonStart+'-'+(seasonStart+1);
  const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
  const vals=keys.map(k=>Number(f.get(k))), avg=vals.reduce((a,b)=>a+b,0)/5, final=avg;
- const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice'),selectedDevelopmentGoals=f.getAll('development_goal'),stageHigherTeam=String(f.get('stage_higher_team')||''),headAdvice='';
+ const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice'),selectedDevelopmentGoals=f.getAll('development_goal'),developmentAdvice=String(f.get('development_advice_custom')||'').trim()||String(f.get('development_advice')||''),headAdvice='';
  const status=(()=>{if(selectedAdvice.some(v=>['Top talent','Talent'].includes(v)))return 'Talent';if(selectedAdvice.some(v=>['Speler met potentie','Keeper met Potentie'].includes(v)))return 'Potentie';if(selectedAdvice.some(v=>['Stage hoger team','NPP','BVO kandidaat','Aanmelden BVO (FC Utrecht)'].includes(v)))return 'Stage';if(selectedAdvice.includes('Huidig niveau niet haalbaar')||selectedAdvice.includes('Advies lager team'))return 'Advies lager niveau';if(selectedAdvice.includes('Kan hoger niveau aan'))return 'Meer uitdaging';if(selectedAdvice.includes('Speelt op juiste niveau'))return 'Op niveau';return 'Beoordeeld';})();
  const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');
  if(!window.parkyscoutSupabase){alert('De centrale database is nog niet verbonden. Log opnieuw in en probeer het nogmaals.');return;}
@@ -8051,7 +8067,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
    p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final,
     scout_original:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:Number(avg.toFixed(2))},
     follow:String(f.get('follow')||''),bio:bioValue,biological_development:bioValue,
-    development_goals:selectedDevelopmentGoals,stage_higher_team_recommendation:stageHigherTeam,
+    development_goals:selectedDevelopmentGoals,development_advice:developmentAdvice,
     assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling')},
    p_weapons:selectedWeapons,
    p_scout_advice:selectedAdvice,
@@ -8080,7 +8096,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||'Opslaan';}
  const row=document.createElement('tr');
  row.dataset.databaseId=assessmentId||'';
- Object.assign(row.dataset,{visitDate,season,type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',developmentGoals:selectedDevelopmentGoals.join(' · ')||'Geen ontwikkeldoelen geselecteerd',stageHigherTeam,advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',nextSteps:'[]',bio:f.get('bio')||'',notes:f.get('notes')||''});
+ Object.assign(row.dataset,{visitDate,season,type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',developmentGoals:selectedDevelopmentGoals.join(' · ')||'Geen ontwikkeldoelen geselecteerd',developmentAdvice,advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',nextSteps:'[]',bio:f.get('bio')||'',notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td>'+new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL')+'</td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].innerHTML=scoreMeterMarkup(avg,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;
  row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
