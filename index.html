@@ -9832,47 +9832,252 @@ window.renderParkyscoutNewOverview=function(){
    yes.onclick=save;
    yes.focus();
   }
-  window.openParkyscoutNewDossierForPlayer=async function(playerId,allowNotIncluded=false,identity={}){
-    // Wacht eerst op de centrale beoordelingen. De lijst mag niet worden doorzocht
-    // zolang de bron nog de melding 'worden geladen' toont.
-    if(document.body.dataset.authenticated==='true'&&!window.parkyscoutCentralPlayerAssessmentsLoaded){
-     if(typeof window.refreshCentralPlayerAssessments!=='function')return false;
-     const loaded=await window.refreshCentralPlayerAssessments();
-     if(!loaded)return false;
+  window.openParkyscoutNewDossierForPlayer=async function(playerId,allowNotIncluded=false){
+   // Wacht eerst op de centrale beoordelingen. De lijst mag niet worden doorzocht
+   // zolang de bron nog de melding 'worden geladen' toont.
+   if(document.body.dataset.authenticated==='true'&&!window.parkyscoutCentralPlayerAssessmentsLoaded){
+    if(typeof window.refreshCentralPlayerAssessments!=='function')return false;
+    const loaded=await window.refreshCentralPlayerAssessments();
+    if(!loaded)return false;
+   }
+   // Zoek de speler in de centrale Totaaloverzicht-nieuw lijst. Vanuit een stage is
+   // opname in de talentmonitorselectie geen voorwaarde om het dossier te openen.
+   const ageFilter=document.getElementById('newOverviewAge'),typeFilter=document.getElementById('newOverviewType'),teamFilter=document.getElementById('newOverviewTeam'),searchFilter=document.getElementById('newOverviewSearch');
+   if(ageFilter)ageFilter.value='all';if(typeFilter)typeFilter.value='all';if(teamFilter)teamFilter.value='all';if(searchFilter)searchFilter.value='';
+   window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()};
+   const filterPanel=document.getElementById('ntCompactFilter');if(filterPanel)filterPanel.hidden=true;const filterLaunch=document.getElementById('ntFilterLaunch');if(filterLaunch){filterLaunch.setAttribute('aria-expanded','false');filterLaunch.querySelector('b').textContent='＋';}
+   document.querySelectorAll('#newTotalOverviewPage button[data-filter-group]').forEach(button=>{button.classList.remove('is-active');button.setAttribute('aria-pressed','false');});
+   window.renderParkyscoutNewOverview?.();
+   const target=[...(document.querySelectorAll('#newOverviewTableHost tbody tr'))].find(row=>
+    String(row.dataset.playerId||'')===String(playerId)&&
+    (allowNotIncluded||String(row.dataset.talentMonitorIncluded||'false')==='true')&&
+    ['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))
+   );
+   if(!target)return false;
+   target.click();
+   const openButton=document.getElementById('newOverviewOpenDossier');
+   if(!openButton||openButton.disabled)return false;
+   openButton.click();
+   return true;
+  };
+ };
+ const filterRoot=document.getElementById('newTotalOverviewPage');
+ if(filterRoot&&!filterRoot.dataset.bound){
+  filterRoot.dataset.bound='true';
+  filterRoot.addEventListener('input',event=>{
+   if(event.target.id!=='ntOverviewNameSearch')return;
+   window.parkyscoutOverviewSearch=event.target.value||'';
+   window.renderParkyscoutNewOverview?.();
+   const input=document.getElementById('ntOverviewNameSearch');
+   if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length);}
+  });
+  filterRoot.addEventListener('change',event=>{
+   if(event.target.id!=='ntOverviewTeamSelect')return;
+   window.parkyscoutOverviewSelectedTeam=event.target.value||'';
+   window.renderParkyscoutNewOverview?.();
+  });
+  filterRoot.addEventListener('click',event=>{
+   const button=event.target.closest('button[data-filter-group]');if(!button)return;
+   const group=button.dataset.filterGroup,value=button.dataset.filterValue;
+   const state=window.parkyscoutCompactFilters||(window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()});
+   const set=state[group];if(!set)return;
+   const values=group==='type'?value.split(','):[value];
+   const active=values.every(v=>set.has(v));
+   // Meerdere keuzes per rij zijn toegestaan: iedere tegel schakelt onafhankelijk aan/uit.
+   values.forEach(v=>active?set.delete(v):set.add(v));
+   filterRoot.querySelectorAll('button[data-filter-group="'+group+'"]').forEach(b=>{
+    const vals=group==='type'?b.dataset.filterValue.split(','):[b.dataset.filterValue];
+    const on=vals.every(v=>set.has(v));b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));
+   });
+   window.renderParkyscoutNewOverview?.();
+  });
+  document.getElementById('ntFilterReset')?.addEventListener('click',()=>{
+   window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()};
+   filterRoot.querySelectorAll('button[data-filter-group]').forEach(b=>{b.classList.remove('is-active');b.setAttribute('aria-pressed','false');});
+   window.renderParkyscoutNewOverview?.();
+  });
+ }
+ document.getElementById('newOverviewBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
+ const returnToNewOverview=()=>{
+  document.getElementById('newOverviewDossier').hidden=true;
+  document.getElementById('newOverviewSelectFooter').hidden=false;
+  document.getElementById('newOverviewFloatingBack').hidden=false;
+  if(['talentdevelopmentmonitor','talentdevelopmentoverview'].includes(window.parkyscoutNewDossierReturn?.page)){
+   const origin=window.parkyscoutNewDossierReturn;window.parkyscoutNewDossierReturn=null;
+   document.getElementById('newTotalOverviewPage').hidden=true;
+   document.getElementById('newTotalOverviewPage').style.display='none';
+   window.showParkyscoutPage?.(origin.page);
+   history.replaceState(null,'','#'+origin.page);
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(origin.page==='talentdevelopmentmonitor'){
+     const archive=document.getElementById('tdmStageArchive');
+     if(origin.archiveOpen){const body=document.getElementById('tdmStageArchiveBody'),toggle=document.getElementById('tdmStageArchiveToggle');if(body&&toggle){body.hidden=false;toggle.setAttribute('aria-expanded','true');document.getElementById('tdmStageArchiveChevron').textContent='⌃';}}
+     if(typeof window.loadParkyscoutStageMonitor==='function')window.loadParkyscoutStageMonitor();
+     archive?.scrollIntoView({behavior:'smooth',block:'start'});
+    }else{
+     window.scrollTo({top:Number(origin.scrollY)||0,behavior:'auto'});
     }
-    const ageFilter=document.getElementById('newOverviewAge'),typeFilter=document.getElementById('newOverviewType'),teamFilter=document.getElementById('newOverviewTeam'),searchFilter=document.getElementById('newOverviewSearch');
-    if(ageFilter)ageFilter.value='all';if(typeFilter)typeFilter.value='all';if(teamFilter)teamFilter.value='all';if(searchFilter)searchFilter.value='';
-    window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()};
-    const filterPanel=document.getElementById('ntCompactFilter');if(filterPanel)filterPanel.hidden=true;const filterLaunch=document.getElementById('ntFilterLaunch');if(filterLaunch){filterLaunch.setAttribute('aria-expanded','false');filterLaunch.querySelector('b').textContent='＋';}
-    document.querySelectorAll('#newTotalOverviewPage button[data-filter-group]').forEach(button=>{button.classList.remove('is-active');button.setAttribute('aria-pressed','false');});
-    window.renderParkyscoutNewOverview?.();
-    const normalize=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ').replace(/[–—]/g,'-');
-    const wantedName=normalize(identity.name),wantedTeam=normalize(identity.team),wantedSeason=String(identity.season||'');
-    // Gewone spelers worden op speler-ID gekoppeld. Historische keeperbeoordelingen
-    // hebben soms nog geen player_id; gebruik dan de combinatie naam + team (+ seizoen).
-    let target=playerId?[...(document.querySelectorAll('#newOverviewTableHost tbody tr'))].find(row=>
-     String(row.dataset.playerId||'')===String(playerId)&&
-     (allowNotIncluded||String(row.dataset.talentMonitorIncluded||'false')==='true')&&
-     ['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))
-    ):null;
-    if(!target&&wantedName&&wantedTeam){
-     target=[...(document.querySelectorAll('#newOverviewTableHost tbody tr'))].find(row=>
-      normalize(row.dataset.name)===wantedName&&normalize(row.dataset.team)===wantedTeam&&
-      (!wantedSeason||String(row.dataset.season||'')===wantedSeason)&&
-      ['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))
-     );
-     if(!target)target=[...(document.querySelectorAll('#newOverviewTableHost tbody tr'))].find(row=>
-      normalize(row.dataset.name)===wantedName&&normalize(row.dataset.team)===wantedTeam&&
-      ['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))
-     );
-    }
-    if(!target)return false;
-    target.click();
-    const openButton=document.getElementById('newOverviewOpenDossier');
-    if(!openButton||openButton.disabled)return false;
-    openButton.click();
-    return true;
-
+   }));
+   return;
+  }
+  (window.ntNewDossierLegacyVisibility||[]).forEach(item=>{
+   item.el.hidden=item.hidden;
+   if(item.display)item.el.style.setProperty('display',item.display,item.priority||'');
+   else item.el.style.removeProperty('display');
+  });
+  window.ntNewDossierLegacyVisibility=[];
+  // Bij terugkeer eerst de centrale beoordelingen opnieuw ophalen; daarna pas het overzicht tekenen.
+  if(typeof window.refreshCentralPlayerAssessments==='function')window.refreshCentralPlayerAssessments().then(ok=>{if(ok&&document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();});
+  const legacyPlayerCard=document.getElementById('playerCard');
+  if(legacyPlayerCard){legacyPlayerCard.hidden=false;legacyPlayerCard.style.removeProperty('display');}
+ };
+ document.getElementById('ntDossierBack')?.addEventListener('click',returnToNewOverview);
+ document.getElementById('newOverviewFloatingBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
+ const overviewSourceRows=document.getElementById('rows');
+ let overviewRenderQueued=false;
+ if(overviewSourceRows)new MutationObserver(()=>{
+  if(document.body.dataset.activePage!=='newoverview'||window.__ntOverviewRefreshInProgress||overviewRenderQueued)return;
+  overviewRenderQueued=true;
+  requestAnimationFrame(()=>{
+   overviewRenderQueued=false;
+   if(document.body.dataset.activePage==='newoverview'&&!window.__ntOverviewRefreshInProgress)window.renderParkyscoutNewOverview?.();
+  });
+ }).observe(overviewSourceRows,{childList:true,subtree:true,attributes:true,attributeFilter:['data-name','data-type','data-team','data-season','data-average','data-status']});
+ const adminTile=document.getElementById('homeAdminSettingsTile');
+ const syncAdminTile=()=>{const allowed=document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';if(adminTile){adminTile.hidden=!allowed;adminTile.style.display=allowed?'':'none';}};
+ window.addEventListener('parkyscout:authenticated',syncAdminTile);syncAdminTile();
+ const adminPrepare=document.getElementById('adminPrepareSeason');
+ adminPrepare?.addEventListener('click',()=>{if(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout')return;const season=document.getElementById('adminTargetSeason')?.value||'2027-2028';document.getElementById('adminSeasonStatus').textContent='Voorbereiding voor '+season+' geopend. Import en databasecontrole zijn nog nodig; er is niets aangemaakt of gewijzigd.';});
+ const rosterInput=document.getElementById('adminRosterFile');
+ rosterInput?.addEventListener('change',()=>{const file=rosterInput.files?.[0],status=document.getElementById('adminRosterStatus'),preview=document.getElementById('adminRosterPreview');if(!file)return;preview.hidden=true;preview.textContent='';if(!file.name.toLowerCase().endsWith('.csv')){status.textContent='Kies een CSV-bestand. Excel-bestanden worden hier nog niet ingelezen.';rosterInput.value='';return;}const reader=new FileReader();reader.onload=()=>{const lines=String(reader.result||'').split(/\r?\n/).filter(x=>x.trim());if(!lines.length){status.textContent='Het bestand bevat geen regels.';return;}const sep=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';const headers=lines[0].split(sep).map(x=>x.trim().replace(/^["']|["']$/g,''));const rows=lines.slice(1).filter(x=>x.trim());status.textContent='Bestand gelezen: '+rows.length+' gegevensregels en '+headers.length+' kolommen. Alleen voorbeeldcontrole; niets opgeslagen.';preview.hidden=false;preview.innerHTML='<strong>Kolommen:</strong> '+headers.map(x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))).join(' · ')+'<br><strong>Voorbeeldregels:</strong><br>'+rows.slice(0,5).map(x=>x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))).join('<br>');};reader.onerror=()=>{status.textContent='Het CSV-bestand kon niet worden gelezen.';};reader.readAsText(file,'UTF-8');});
+ const adminCheck=document.getElementById('adminCheckDatabase');
+ adminCheck?.addEventListener('click',async()=>{if(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout'||!window.parkyscoutSupabase)return;const status=document.getElementById('adminDatabaseStatus'),host=document.getElementById('adminDatabaseCounts');adminCheck.disabled=true;status.textContent='Centrale database wordt gecontroleerd…';host.replaceChildren();const db=window.parkyscoutSupabase;const tables=[['players','Spelers'],['teams','Teams'],['assessments','Spelerbeoordelingen'],['team_assessments','Teambeoordelingen'],['staff_assessments','Stafbeoordelingen'],['talent_development_trajectories','Ontwikkelingstrajecten'],['profiles','Gebruikers']];let failures=0;for(const [table,label] of tables){const result=await db.from(table).select('*',{count:'exact',head:true});const item=document.createElement('div');item.className='admin-count-item';const count=document.createElement('b');count.textContent=result.error?'—':String(result.count??0);const name=document.createElement('span');name.textContent=label+(result.error?' · niet toegankelijk':'');item.append(count,name);host.append(item);if(result.error)failures++;}status.textContent=failures?'Controle afgerond met '+failures+' tabel(len) die niet konden worden uitgelezen.':'Controle afgerond. Dit zijn actuele aantallen; er zijn geen gegevens gewijzigd.';adminCheck.disabled=false;});
+ 
+ const reviewToggle=document.getElementById('toggleReviewList');
+ let parkyscoutOverviewModal=null,parkyscoutOverviewSelected=null;
+ const closeParkyscoutOverview=(returnToStart=true,preserveDossier=false)=>{
+  if(parkyscoutOverviewModal){parkyscoutOverviewModal.remove();parkyscoutOverviewModal=null;}
+  parkyscoutOverviewSelected=null;
+  // Herstel geen body-overflowwaarde: de beoordelingsmodal vergrendelt de pagina niet
+  // meer via body-styling, zodat Safari de viewport niet opnieuw hoeft op te bouwen.
+  // Verwijder de oude tussenknop en wis de laatst geopende speler.
+  document.getElementById('parkyscout-modal-return-names')?.remove();
+  if(!preserveDossier&&typeof closeAssessmentDossier==='function')closeAssessmentDossier();
+  if(reviewToggle){reviewToggle.textContent='Bekijk overzicht';reviewToggle.setAttribute('aria-expanded','false');}
+  if(returnToStart){
+   if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('home');
+   history.replaceState(null,'','#start');
+   window.scrollTo({top:0,behavior:'auto'});
+  }
+ };
+ const showParkyscoutReturnToNames=()=>{
+  if(document.body.dataset.activePage!=='reviews')return;
+  let back=document.getElementById('parkyscout-modal-return-names');
+  if(!back){
+   back=document.createElement('button');back.id='parkyscout-modal-return-names';back.type='button';
+   back.textContent='← Terug naar overzicht';back.setAttribute('aria-label','Terug naar het beeldvullende namenoverzicht');
+   back.style.cssText='position:fixed;z-index:100400;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));padding:13px 18px;border:0;border-radius:12px;background:#c9233a;color:#fff;font-size:15px;font-weight:850;box-shadow:0 4px 16px #071b3540;cursor:pointer;';
+   back.addEventListener('click',()=>{back.remove();openParkyscoutOverview();});
+   document.body.appendChild(back);
+  }
+  back.hidden=false;
+ };
+ const openParkyscoutOverview=()=>{
+  // Een bestaande lijst nooit opnieuw opbouwen: behoud filters, selectie en scrollpositie.
+  const existing=document.getElementById('parkyscout-full-overview-modal');
+  if(existing){parkyscoutOverviewModal=existing;return;}
+  parkyscoutOverviewModal=null;
+  document.getElementById('parkyscout-modal-return-names')?.remove();
+  const sourceTable=document.querySelector('.lower>.panel:first-child .tablewrap table');
+  if(!sourceTable)return;
+  const allSourceRows=[...(sourceTable.tBodies[0]?.rows||[])].filter(row=>!row.classList.contains('empty-result'));
+  // Centrale databasebeoordelingen kunnen naast een oudere lokale weergaveregel staan.
+  // Toon in dat geval alleen de centrale regel; laat afzonderlijke databasebeoordelingen intact.
+  const rowIdentity=row=>[row.dataset.name,row.dataset.team,row.dataset.type,row.dataset.visitDate,row.dataset.scout]
+   .map(value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ')).join('|');
+  // Groepeer eerst op beoordelingsgegevens. Als centrale database-regels bestaan,
+  // gebruik die als bron; behoud verschillende database-ID's (meerdere echte formulieren),
+  // maar toon hetzelfde database-ID nooit meer dan één keer.
+  const identityGroups=new Map();
+  allSourceRows.forEach(row=>{const key=rowIdentity(row);if(!identityGroups.has(key))identityGroups.set(key,[]);identityGroups.get(key).push(row);});
+  const sourceRows=[];
+  const seenDatabaseIds=new Set();
+  identityGroups.forEach(group=>{
+   const databaseRows=group.filter(row=>String(row.dataset.databaseId||'').trim());
+   if(databaseRows.length){
+    databaseRows.forEach(row=>{
+     const id=String(row.dataset.databaseId||'').trim();
+     if(!seenDatabaseIds.has(id)){seenDatabaseIds.add(id);sourceRows.push(row);}
+    });
+   }else if(group.length){
+    // Oudere lokale regels zonder database-ID: één weergave per identieke beoordeling.
+    sourceRows.push(group[0]);
+   }
+  });
+  const overlay=document.createElement('div');overlay.id='parkyscout-full-overview-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','parkyscoutOverviewTitle');
+  const shell=document.createElement('section');shell.className='parkyscout-overview-shell';
+  const header=document.createElement('header');header.className='parkyscout-overview-header';
+  const brand=document.createElement('div');brand.className='parkyscout-overview-brand';const brandLogo=document.createElement('img');brandLogo.src='https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg';brandLogo.alt='Parkyscout';brand.appendChild(brandLogo);
+  const heading=document.createElement('div');heading.className='parkyscout-overview-heading';
+  const title=document.createElement('h2');title.id='parkyscoutOverviewTitle';title.textContent='Totaaloverzicht Beoordelingen';
+  const subtitle=document.createElement('p');subtitle.textContent='Overzicht van beoordelingen, scores en ontwikkeling';
+  heading.append(title,subtitle);
+  const close=document.createElement('button');close.type='button';close.className='parkyscout-overview-close parkyscout-overview-back';close.textContent='← Terug naar dashboard';close.setAttribute('aria-label','Terug naar dashboard');close.addEventListener('click',()=>closeParkyscoutOverview(true));
+  header.append(brand,heading,close);
+  const tools=document.createElement('div');tools.className='parkyscout-overview-tools';
+  const count=document.createElement('span');count.className='parkyscout-overview-count';count.textContent=sourceRows.length+' beoordelingen';
+  const typeFilter=document.createElement('select');typeFilter.className='parkyscout-overview-age-filter';typeFilter.setAttribute('aria-label','Filter op type');
+  typeFilter.innerHTML='<option value="all">Speler en team</option><option value="Speler">Speler</option><option value="Keeper">Keeper</option><option value="Team">Team</option><option value="Staf">Staf</option>';
+  const teamFilter=document.createElement('select');teamFilter.className='parkyscout-overview-age-filter';teamFilter.setAttribute('aria-label','Filter op team');
+  const qualityFilter=document.createElement('select');qualityFilter.className='parkyscout-overview-age-filter';qualityFilter.setAttribute('aria-label','Filter op aandachtspunt');
+  qualityFilter.innerHTML='<option value="all">Alle beoordelingen</option><option value="danger">Gevaarmelding</option><option value="insufficient">Onvoldoende</option>';
+  const teamOptions=[...new Set(sourceRows.map(row=>String(row.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));teamFilter.innerHTML='<option value="all">Alle teams</option>'+teamOptions.map(team=>'<option value="'+team.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+team.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</option>').join('');
+  const search=document.createElement('input');search.type='search';search.className='parkyscout-overview-search';search.placeholder='Zoek speler, team of scout…';search.setAttribute('aria-label','Zoek speler, team of scout');search.setAttribute('autocomplete','off');
+  const savedOverviewFilters=window.parkyscoutOverviewFilterState||{};
+  if(savedOverviewFilters.type)typeFilter.value=savedOverviewFilters.type;
+  if(savedOverviewFilters.team&&teamOptions.includes(savedOverviewFilters.team))teamFilter.value=savedOverviewFilters.team;
+  if(savedOverviewFilters.quality)qualityFilter.value=savedOverviewFilters.quality;
+  if(typeof savedOverviewFilters.search==='string')search.value=savedOverviewFilters.search;
+  tools.append(count,search,typeFilter,teamFilter,qualityFilter);
+  const scroller=document.createElement('div');scroller.className='parkyscout-overview-scroll';scroller.tabIndex=0;scroller.setAttribute('aria-label','Beoordelingstabel. Horizontaal en verticaal scrollen.');
+  const table=sourceTable.cloneNode(true);table.className='parkyscout-overview-table';
+  const modalBody=table.tBodies[0];
+  if(modalBody){modalBody.replaceChildren(...sourceRows.map(row=>row.cloneNode(true)));}
+  // Hernoem de juiste kolom via het vaste data-attribuut, vóórdat Datum naar rechts wordt verplaatst.
+  // Alleen de koptekst verandert; alle celwaarden en gegevens blijven ongewijzigd.
+  const headerRow=table.tHead?.rows?.[0]||table.querySelector('tr');
+  const developmentHeader=table.querySelector('th[data-development-column]');
+  if(developmentHeader){
+   developmentHeader.textContent='Ontwikkeling gestart';
+   developmentHeader.classList.add('parkyscout-development-header');
+  }
+  // Verplaats uitsluitend in de weergegeven kopie de Datum-kolom naar helemaal rechts.
+  const dateIndex=headerRow?[...headerRow.cells].findIndex(cell=>cell.textContent.trim().toLocaleLowerCase('nl')==='datum'):-1;
+  if(dateIndex>=0&&dateIndex<headerRow.cells.length-1){
+   [...table.rows].forEach(row=>{
+    const cell=row.cells[dateIndex];
+    if(cell)row.appendChild(cell);
+   });
+  }
+  table.querySelectorAll('tr').forEach(row=>{row.classList.remove('selected');row.removeAttribute('style');});
+  scroller.appendChild(table);
+  const footer=document.createElement('footer');footer.className='parkyscout-overview-footer';
+  const selectedLabel=document.createElement('span');selectedLabel.className='parkyscout-overview-selected';selectedLabel.textContent='Selecteer een speler of beoordeling';
+  const openButton=document.createElement('button');openButton.type='button';openButton.className='parkyscout-overview-open-player';openButton.textContent='Open spelersdossier';openButton.disabled=true;
+  const openSelectedOverviewRow=()=>{
+   const original=parkyscoutOverviewSelected;
+   if(!original)return;
+   // Bewaar de exacte Talentmonitor-lijstweergave voordat het overzicht sluit.
+   // Zo komt Terug weer bij dezelfde namen, filters en scrollpositie.
+   const overviewOverlay=document.getElementById('parkyscout-full-overview-modal');
+   const overviewScroller=overviewOverlay?.querySelector('.parkyscout-overview-scroll');
+   const overviewFilters=overviewOverlay?.querySelectorAll('select');
+   window.parkyscoutOverviewReturnState={
+    search:overviewOverlay?.querySelector('.parkyscout-overview-search')?.value||'',
+    type:overviewFilters?.[0]?.value||'all',
+    team:overviewFilters?.[1]?.value||'all',
+    quality:overviewFilters?.[2]?.value||'all',
+    scrollTop:overviewScroller?.scrollTop||0
    };
    closeParkyscoutOverview(false,true);
    // Eerst de beoordelingspagina activeren. showPage('reviews') klapt de lijst
