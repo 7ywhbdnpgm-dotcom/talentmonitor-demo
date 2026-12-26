@@ -4113,6 +4113,27 @@ function renderCompactPlayerInfo(p){
  #newTotalOverviewPage .nt-table-wrap{padding:10px 18px 24px!important}
  #newTotalOverviewPage .nt-team-accordion>summary{min-height:49px}
 }
+
+/* iPhone-correcties: geen horizontale afsnijding en geen tweede scrollvlak. */
+#newTotalOverviewPage{width:100vw!important;max-width:100vw!important;min-width:0!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;}
+#newTotalOverviewPage>*{min-width:0;max-width:100%;}
+#newTotalOverviewPage .nt-overview-kpis{width:100%;min-width:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 9px 6px;}
+#newTotalOverviewPage .nt-overview-kpi{min-width:0;width:100%;padding:6px 5px;overflow:hidden;}
+#newTotalOverviewPage .nt-overview-kpi-label{font-size:clamp(8px,2.4vw,11px);overflow-wrap:anywhere;}
+#newTotalOverviewPage .nt-overview-tabs{width:100%;min-width:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px 9px 7px;}
+#newTotalOverviewPage .nt-overview-tab{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;}
+#newTotalOverviewPage .nt-overview-controls{width:100%;min-width:0;}
+#newTotalOverviewPage .nt-overview-count-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 7px;}
+#newTotalOverviewPage .nt-overview-count{min-width:0;margin:0;}
+#newTotalOverviewPage .nt-overview-refresh{flex:0 0 auto;min-height:34px;padding:6px 11px;border:1px solid #cbd9e9;border-radius:9px;background:#fff;color:#123f70;font-size:12px;font-weight:850;cursor:pointer;}
+#newTotalOverviewPage .nt-overview-refresh:disabled{opacity:.55;cursor:wait;}
+#newTotalOverviewPage .nt-table-wrap{width:100%;min-width:0;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;}
+@media(max-width:380px){
+ #newTotalOverviewPage .nt-overview-kpis{gap:4px;padding-left:6px;padding-right:6px;}
+ #newTotalOverviewPage .nt-overview-kpi{padding-left:3px;padding-right:3px;}
+ #newTotalOverviewPage .nt-overview-tab{gap:3px;font-size:11px;}
+ #newTotalOverviewPage .nt-tab-icon{font-size:14px!important;}
+}
 </style>
 
  <div class="nt-oldstyle-header"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parkyscout"><div class="nt-header-copy"><span>SV PARKHOUT</span><h2>Scouting &amp; Beoordelingen</h2><p>Seizoen 2026–2027</p></div><button type="button" class="nt-back" id="newOverviewBack">← Terug</button></div>
@@ -4127,7 +4148,7 @@ function renderCompactPlayerInfo(p){
   <button type="button" class="nt-overview-tab" data-overview-view="players" aria-pressed="false"><span class="nt-tab-icon" aria-hidden="true">♙</span><span>Spelers</span></button>
   <button type="button" class="nt-overview-tab" data-overview-view="staff" aria-pressed="false"><span class="nt-tab-icon" aria-hidden="true">▤</span><span>Team &amp; staf</span></button>
  </nav>
- <div class="nt-overview-controls"><div class="nt-overview-count" id="newOverviewCount">Gegevens laden…</div><div class="nt-search-filter-row"><label class="nt-search-box"><span aria-hidden="true">⌕</span><input id="newOverviewSearch" type="search" placeholder="Zoek speler, team of scout…" aria-label="Zoek speler, team of scout"></label><details class="nt-filter-disclosure"><summary><span aria-hidden="true">☷</span> Filters <span class="nt-filter-chevron" aria-hidden="true">⌄</span></summary><div class="nt-oldstyle-tools"><select id="newOverviewAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select><select id="newOverviewType" aria-label="Filter beoordelingstype"><option value="all">Alle beoordelingen</option><option value="Team">Teambeoordeling</option><option value="Speler">Spelerbeoordeling</option><option value="Keeper">Keeperbeoordeling</option><option value="Staf">Stafbeoordeling</option></select><select id="newOverviewTeam" aria-label="Filter team"><option value="all">Alle teams</option></select></div></details></div></div>
+ <div class="nt-overview-controls"><div class="nt-overview-count-row"><div class="nt-overview-count" id="newOverviewCount">Gegevens laden…</div><button type="button" class="nt-overview-refresh" id="newOverviewRefresh" aria-label="Beoordelingen opnieuw laden">↻ Verversen</button></div><div class="nt-search-filter-row"><label class="nt-search-box"><span aria-hidden="true">⌕</span><input id="newOverviewSearch" type="search" placeholder="Zoek speler, team of scout…" aria-label="Zoek speler, team of scout"></label><details class="nt-filter-disclosure"><summary><span aria-hidden="true">☷</span> Filters <span class="nt-filter-chevron" aria-hidden="true">⌄</span></summary><div class="nt-oldstyle-tools"><select id="newOverviewAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select><select id="newOverviewType" aria-label="Filter beoordelingstype"><option value="all">Alle beoordelingen</option><option value="Team">Teambeoordeling</option><option value="Speler">Spelerbeoordeling</option><option value="Keeper">Keeperbeoordeling</option><option value="Staf">Stafbeoordeling</option></select><select id="newOverviewTeam" aria-label="Filter team"><option value="all">Alle teams</option></select></div></details></div></div>
  <div class="nt-table-wrap parkyscout-overview-scroll" id="newOverviewTableHost"><div class="nt-empty">Beoordelingen laden…</div></div>
  <div class="nt-select-footer" id="newOverviewSelectFooter">
   <div class="nt-select-label" id="newOverviewSelectedLabel">Selecteer een speler of beoordeling</div>
@@ -8389,7 +8410,9 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   if(!page||!wrap||document.body.dataset.activePage!=='newoverview')return;
   // Gebruik de normale Safari-scrollcontainer; geen handmatige herbouw van de iOS-scrolllaag.
   wrap.style.removeProperty('-webkit-overflow-scrolling');
-  wrap.style.overflowY='auto';
+  // De overzichtspagina zelf is de enige verticale scrollcontainer op iOS.
+  wrap.style.removeProperty('overflow-y');
+  wrap.style.removeProperty('overflow');
  }
  window.activateParkyscoutNewOverviewScroll=activateParkyscoutNewOverviewScroll;
  function showPage(page){
@@ -9952,6 +9975,31 @@ window.renderParkyscoutNewOverview=function(){
   };
  };
  ['newOverviewSearch','newOverviewAge','newOverviewType','newOverviewTeam'].forEach(id=>document.getElementById(id)?.addEventListener(id==='newOverviewSearch'?'input':'change',()=>window.renderParkyscoutNewOverview?.()));
+ const overviewRefreshButton=document.getElementById('newOverviewRefresh');
+ overviewRefreshButton?.addEventListener('click',async()=>{
+  const count=document.getElementById('newOverviewCount'),host=document.getElementById('newOverviewTableHost');
+  if(overviewRefreshButton.disabled)return;
+  overviewRefreshButton.disabled=true;overviewRefreshButton.textContent='↻ Laden…';
+  if(count)count.textContent='Beoordelingen opnieuw ophalen…';
+  if(host)host.innerHTML='<div class="nt-empty">De centrale beoordelingen worden opnieuw opgehaald…</div>';
+  try{
+   let ready=false;
+   for(let attempt=0;attempt<30;attempt++){
+    if(window.parkyscoutSupabase&&document.body.dataset.authenticated==='true'){ready=true;break;}
+    await new Promise(resolve=>setTimeout(resolve,200));
+   }
+   if(!ready)throw new Error('De beveiligde databasesessie is nog niet beschikbaar. Controleer of je bent ingelogd en probeer opnieuw.');
+   if(typeof window.refreshCentralPlayerAssessments!=='function')throw new Error('De laadfunctie is niet beschikbaar. Vernieuw de pagina en probeer opnieuw.');
+   const ok=await window.refreshCentralPlayerAssessments();
+   if(!ok)throw new Error('De database heeft nog geen bevestigde laadactie teruggegeven. Probeer het nogmaals.');
+   window.renderParkyscoutNewOverview?.();
+   if(count&&!/beoordelingen|spelers/i.test(count.textContent))count.textContent='Overzicht bijgewerkt';
+  }catch(error){
+   console.error('Handmatig verversen Totaaloverzicht mislukt:',error);
+   if(count)count.textContent='Laden mislukt';
+   if(host)host.innerHTML='<div class="nt-empty" role="status">'+String(error.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div>';
+  }finally{overviewRefreshButton.disabled=false;overviewRefreshButton.textContent='↻ Verversen';}
+ });
  document.getElementById('newOverviewBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  const returnToNewOverview=()=>{
   document.getElementById('newOverviewDossier').hidden=true;
