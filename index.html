@@ -20787,3 +20787,21 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 #newTotalOverviewPage #ntCompactFilter,
 #newTotalOverviewPage #ntFilterLaunch{display:none!important}
 </style>
+
+<style id="parkyscout-filter-selected-green-v1">
+#newTotalOverviewPage .nt-primary-filter-grid .nt-filter-group button{
+ transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
+}
+#newTotalOverviewPage .nt-primary-filter-grid .nt-filter-group button.is-active{
+ background:#16834a!important;
+ border-color:#16834a!important;
+ color:#fff!important;
+ box-shadow:0 3px 8px rgba(22,131,74,.22)!important;
+}
+#newTotalOverviewPage .nt-primary-filter-grid .nt-filter-group button.is-active::before{
+ content:"✓";
+ display:inline-block;
+ margin-right:7px;
+ font-weight:900;
+}
+</style>
