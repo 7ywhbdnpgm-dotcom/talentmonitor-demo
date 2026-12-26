@@ -6000,6 +6000,8 @@ function showDetail(row){
    const metricCards=metrics.map(([label,key])=>{const value=numeric(d[key]);const tone=scoreTone(value);return '<div class="ao-score '+(tone==='green'?'':tone)+'"><div class="ao-score-head"><span class="ao-score-name">'+label+'</span><strong class="ao-score-value">'+fmt(value)+' / 4</strong></div><span class="ao-score-percent">'+percent(value)+'%</span><div class="ao-track"><i style="width:'+percent(value)+'%"></i></div></div>';}).join('');
    const average=aggregateAverage!==null?aggregateAverage:numeric(d.average);
    const advice=String(d.headAdvice||'').split(' | ').filter(Boolean).join(' · ')||'Nog geen definitief advies';
+   const developmentAdviceItems=[d.developmentAdvice,d.developmentGoals&&d.developmentGoals!=='Geen ontwikkeldoelen geselecteerd'?d.developmentGoals:''].map(value=>String(value||'').trim()).filter((value,index,items)=>value&&items.indexOf(value)===index);
+   const developmentAdviceDisplay=developmentAdviceItems.join(' · ')||'Nog geen ontwikkeladvies ingevuld';
    const comparisonRow=(label,value)=>{
     const score=assessmentNumber(value);
     return '<div class="ao-comparison"><b>'+label+'</b><strong>'+(score===null?'—':fmt(score))+' / 4,0</strong><em>'+(score===null?'—':percent(score)+'%')+'</em><div class="ao-mini-track"><i style="width:'+(score===null?0:percent(score))+'%"></i></div></div>';
@@ -6019,7 +6021,7 @@ function showDetail(row){
     '<div class="ao-status-line"><span class="ao-status-icon">◎</span><strong>VOLGEN</strong><span class="ao-status-value">'+safe(d.follow||'Niet ingevuld')+'</span></div>'+
     '<div class="ao-status-line"><span class="ao-status-icon">♟</span><strong>BIOLOGISCHE ONTWIKKELING</strong><span class="ao-status-value">'+safe(d.bio||'Niet ingevuld')+'</span></div></div>'+
     '<div class="ao-info-card ao-list-compact ao-weapons-card"><h4>⚡ WAPENS</h4><p>'+safe(d.weapons||'Nog geen wapens ingevuld')+'</p></div>'+
-    '<div class="ao-info-card ao-list-compact ao-development-card"><h4>◎ ONTWIKKELADVIES</h4><p>'+safe(d.developmentGoals&&d.developmentGoals!=='Geen ontwikkeldoelen geselecteerd'?d.developmentGoals:'Nog geen ontwikkeladvies ingevuld')+'</p></div>'+
+    '<div class="ao-info-card ao-list-compact ao-development-card"><h4>◎ ONTWIKKELADVIES</h4><p>'+safe(developmentAdviceDisplay)+'</p></div>'+
     '</div></div></details>'+
     
      '<div class="ao-scout-notes" id="aoScoutNotes"><span>▤ OPMERKINGEN / VERSLAG</span><strong>'+safe(d.notes||'Niet ingevuld')+'</strong><small>Klik op de tegel om het verslag te openen</small></div>';
@@ -11849,6 +11851,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
      headAdvice:headAdvice.join(' | '),
      weapons:weapons.join(' · ')||'Geen wapens geselecteerd',
      advice:advice.join(' · ')||'Geen advies geselecteerd',
+     developmentAdvice:String(scores.development_advice||scores.developmentAdvice||''),
      follow:String(scores.follow||record.follow||''),
      bio:String(scores.bio||scores.biological_development||scores.biologicalDevelopment||scores.biological_growth||record.bio||record.biological_development||record.biological_growth||''),
      nextSteps:JSON.stringify(Array.isArray(scores.next_steps)?scores.next_steps:(typeof scores.next_steps==='string'&&scores.next_steps.trim()?scores.next_steps.split(' | ').map(x=>x.trim()).filter(Boolean):[])),
