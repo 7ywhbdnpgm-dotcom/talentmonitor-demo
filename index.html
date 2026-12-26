@@ -3636,20 +3636,26 @@ function renderCompactPlayerInfo(p){
    if(p.id&&window.parkyscoutSupabase){
     const result=await window.parkyscoutSupabase.from('assessments').select('scores').eq('id',p.id).single();
     if(result.error)throw result.error;
-    const raw=result.data?.scores?.development_goals;
+    const scores=result.data?.scores||{};
+    const raw=scores.development_goals;
     goals=Array.isArray(raw)?raw:(Array.isArray(p.developmentGoals)?p.developmentGoals:[]);
-    p.stageHigherTeam=String(result.data?.scores?.stage_higher_team_recommendation||'');
+    p.stageHigherTeam=String(scores.stage_higher_team_recommendation||'');
+    p.developmentAdvice=String(scores.development_advice||scores.developmentAdvice||p.developmentAdvice||p.development_advice||p.developmentRecommendation||'').trim();
     p.developmentGoals=goals;
     if(p.row)p.row.dataset.developmentGoals=JSON.stringify(goals);
    }else if(Array.isArray(p.developmentGoals))goals=p.developmentGoals;
    const goalText=goals.length?goals.join(' · '):'Geen ontwikkelpunten ingevuld';
-   el.textContent=goalText;
+   const developmentAdviceText=String(p.developmentAdvice||p.development_advice||p.developmentRecommendation||'').trim();
+   const summaryItems=[];
+   if(developmentAdviceText)summaryItems.push('Advies ontwikkeling: '+developmentAdviceText);
+   if(goals.length)summaryItems.push('Ontwikkelpunten: '+goalText);
+   el.textContent=summaryItems.length?summaryItems.join(' | '):'Geen ontwikkeladvies of ontwikkelpunten ingevuld';
    const dashboardGoals=$('pdDevelopmentGoals');
    if(dashboardGoals)dashboardGoals.textContent=goals.length?goalText:'Nog geen ontwikkeldoelen geselecteerd in het scoutformulier.';
    const stageAdvice=$('pdDevelopmentStageAdvice');
    if(stageAdvice)stageAdvice.textContent=p.stageHigherTeam||'Nog geen stageadvies ingevuld.';
    const developmentAdvice=$('pdInfoDevelopmentAdvice');
-   if(developmentAdvice)developmentAdvice.textContent=p.developmentAdvice||p.development_advice||p.developmentRecommendation||'Nog geen ontwikkeladvies ingevuld.';
+   if(developmentAdvice)developmentAdvice.textContent=developmentAdviceText||'Nog geen ontwikkeladvies ingevuld.';
    const dossierStageAdvice=$('pdInfoStageAdvice');
    if(dossierStageAdvice)dossierStageAdvice.textContent=p.stageHigherTeam||'Nog geen stageadvies ingevuld.';
   }catch(error){
