@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>sv parkhout | Testmodule Scouting & Beoordelingen</title>
+<style>
+:root{--navy:#123f70;--navy2:#0d3159;--red:#c92343;--green:#16864b;--ink:#17263a;--muted:#66768b;--line:#d8e1eb;--bg:#f2f5f9;--pale:#eaf1f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:linear-gradient(110deg,var(--navy2),var(--navy));color:white;padding:20px 16px 17px;border-bottom:7px solid var(--red)}
+.head{max-width:900px;margin:auto;display:flex;align-items:center;gap:13px}.crest{width:58px;height:58px;border:2px solid #fff;border-radius:15px;display:grid;place-items:center;font-size:25px;font-weight:900;flex:none}.eyebrow{font-size:11px;letter-spacing:1.4px;font-weight:800;opacity:.85}.head h1{font-size:21px;margin:4px 0}.head p{margin:0;color:#d9e7f5;font-size:13px}
+main{max-width:900px;margin:0 auto;padding:16px 13px 45px}.demo{background:#fff5d9;color:#75500b;border:1px solid #efd99b;border-radius:11px;padding:10px 12px;font-size:12px;font-weight:700;margin-bottom:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.kpi{background:white;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 2px 8px #18395b0a}.kpi strong{display:block;font-size:25px;color:var(--navy)}.kpi span{font-size:11px;color:var(--muted);font-weight:650}
+.controls{background:white;border:1px solid var(--line);border-radius:15px;padding:12px;margin:13px 0}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:11px}.tab{border:1px solid var(--line);background:#f4f7fa;color:var(--navy);padding:11px 5px;border-radius:10px;font-weight:800;font-size:13px}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filters input,.filters select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font-size:14px;min-width:0}
+.sectiontop{display:flex;justify-content:space-between;align-items:center;margin:17px 2px 9px}.sectiontop h2{font-size:17px;margin:0}.sectiontop span{font-size:12px;color:var(--muted)}
+.group{background:white;border:1px solid var(--line);border-radius:15px;margin:9px 0;overflow:hidden;box-shadow:0 2px 8px #18395b08}.grouphead{width:100%;border:0;background:white;display:flex;align-items:center;gap:10px;padding:14px;text-align:left;color:var(--ink)}.teamtag{background:var(--pale);color:var(--navy);font-size:11px;font-weight:850;padding:6px 8px;border-radius:8px;white-space:nowrap}.groupname{font-size:16px;font-weight:850;flex:1}.count{font-size:11px;color:#236c45;background:#e8f5ed;border:1px solid #c8e5d2;border-radius:20px;padding:5px 8px;font-weight:800;white-space:nowrap}.count.none{color:#697789;background:#f1f3f6;border-color:#e0e5eb}.chev{color:var(--navy);font-size:20px;transition:transform .18s}.group.open .chev{transform:rotate(180deg)}.subline{padding:0 14px 12px 14px;color:var(--muted);font-size:12px}.groupbody{border-top:1px solid var(--line);padding:10px 12px 13px;display:none}.group.open .groupbody{display:block}
+.kind{margin:5px 0 11px}.kindtitle{font-size:11px;letter-spacing:.65px;font-weight:900;color:var(--navy);display:flex;align-items:center;justify-content:space-between;margin:5px 2px 6px}.kindtitle small{font-size:10px;color:var(--muted);letter-spacing:0}.entry{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #e3e9f0;border-radius:11px;margin:6px 0;background:#fbfcfe}.entrymain{min-width:0;flex:1}.entryname{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.entrymeta{font-size:11px;color:var(--muted);margin-top:3px}.score{font-weight:850;color:var(--navy);background:#eaf1f9;padding:7px 8px;border-radius:9px;font-size:12px;white-space:nowrap}.pill{font-size:10px;font-weight:800;border-radius:20px;padding:5px 7px;background:#e8f5ed;color:#207347;white-space:nowrap}.empty{padding:14px;color:var(--muted);font-size:13px;background:#f7f9fb;border-radius:10px}
+.playerrow{cursor:pointer}.playerrow:focus{outline:2px solid #4b8ac6}.playerrow:active{background:#f0f5fa}
+.notice{font-size:12px;color:var(--muted);padding:10px 3px}.hidden{display:none!important}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}.head h1{font-size:18px}.filters{grid-template-columns:1fr}.grouphead{padding:12px 10px;gap:7px}.groupname{font-size:15px}.count{font-size:10px;padding:5px 6px}.entry{gap:6px;padding:9px}.score{font-size:11px}.pill{font-size:9px}}
+</style></head>
+<body>
+<header><div class="head"><div class="crest">P</div><div><div class="eyebrow">SV PARKHOUT · TESTOMGEVING</div><h1>Scouting & Beoordelingen</h1><p>Seizoen 2026-2027 · mobiel concept</p></div></div></header>
+<main>
+<div class="demo">TESTMODULE · Voorbeeldgegevens · wijzigingen worden niet opgeslagen in de centrale database.</div>
+<section class="kpis">
+<div class="kpi"><strong id="kPlayers">3</strong><span>Gesignaleerde spelers</span></div>
+<div class="kpi"><strong id="kTeams">3</strong><span>Teams met activiteit</span></div>
+<div class="kpi"><strong id="kTeamReviews">1</strong><span>Teambeoordelingen</span></div>
+<div class="kpi"><strong id="kStaff">1</strong><span>Stafbeoordelingen</span></div>
+</section>
+<section class="controls">
+<div class="tabs" role="tablist">
+<button class="tab active" data-tab="teams">Teams</button><button class="tab" data-tab="players">Spelers</button><button class="tab" data-tab="other">Team & staf</button>
+</div>
+<div class="filters">
+<input id="search" type="search" placeholder="Zoek speler, team of scout…" aria-label="Zoeken">
+<select id="age"><option value="">Alle leeftijdscategorieën</option><option>Onderbouw</option><option>Middenbouw</option><option>Bovenbouw</option></select>
+<select id="type"><option value="">Alle beoordelingen</option><option value="player">Spelersbeoordeling</option><option value="keeper">Keepersbeoordeling</option><option value="team">Teambeoordeling</option><option value="staff">Stafbeoordeling</option></select>
+</div></section>
+<div class="sectiontop"><h2 id="listTitle">Teams met scoutingactiviteit</h2><span id="resultCount">3 teams</span></div>
+<div id="list"></div>
+<div class="notice">Een team kan bezocht zijn zonder dat er een speler wordt gesignaleerd. Er is bewust geen norm of voortgangspercentage voor het aantal beoordeelde spelers.</div>
+</main>
+<script>
+const data=[
+{team:"O10-1",age:"Onderbouw",visit:"Wedstrijd bezocht",players:[{name:"Noah de Vries",position:"Aanvaller",score:"3,13 / 4",status:"Talent",kind:"player",scout:"Michel Klerk"}],teamReview:null,staff:null},
+{team:"O10-2",age:"Onderbouw",visit:"Wedstrijd bezocht",players:[{name:"Davi Broekhuizen",position:"Middenveld",score:"2,81 / 4",status:"",kind:"player",scout:"Michel Klerk"}],teamReview:null,staff:null},
+{team:"O10-4",age:"Onderbouw",visit:"Wedstrijd bezocht",players:[],teamReview:{name:"Teambeoordeling O10-4",detail:"Teambeoordeling · scoutbezoek"},staff:null},
+{team:"O12-1",age:"Middenbouw",visit:"Wedstrijd bezocht",players:[{name:"Gabriel Hoogerbrug",position:"Middenveld",score:"3,03 / 4",status:"Talentmonitor",kind:"player",scout:"Michel Klerk"},{name:"Milan Voorbeeld",position:"Aanvaller",score:"3,21 / 4",status:"Speler met potentie",kind:"player",scout:"Michel Klerk"}],teamReview:null,staff:{name:"Staf O12-1",detail:"Stafbeoordeling · Michel Klerk"}},
+{team:"O13-2",age:"Middenbouw",visit:"Wedstrijd bezocht",players:[{name:"Liam van Eijs",position:"Aanvallende middenvelder",score:"3,23 / 4",status:"Stage · Hoger team",kind:"player",scout:"Michel Klerk"}],teamReview:null,staff:null},
+{team:"O14-1",age:"Middenbouw",visit:"Wedstrijd bezocht",players:[],teamReview:null,staff:null},
+{team:"O16-1",age:"Bovenbouw",visit:"Wedstrijd bezocht",players:[],teamReview:{name:"Teambeoordeling O16-1",detail:"Teambeoordeling · scoutbezoek"},staff:null}
+];
+let tab="teams";
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function allPlayers(){return data.flatMap(t=>t.players.map(p=>({...p,team:t.team,age:t.age})));}
+function render(){
+ const q=$("search").value.toLowerCase().trim(),age=$("age").value,type=$("type").value;
+ const matchesTeam=t=>(!age||t.age===age)&&(!q||[t.team,t.visit,...t.players.flatMap(p=>[p.name,p.position,p.scout]),t.teamReview?.name,t.staff?.name].filter(Boolean).join(" ").toLowerCase().includes(q));
+ let html="",count=0;
+ if(tab==="teams"){
+  const teams=data.filter(matchesTeam).filter(t=>!type|| (type==="player"&&t.players.some(p=>p.kind==="player"))||(type==="keeper"&&t.players.some(p=>p.kind==="keeper"))||(type==="team"&&t.teamReview)||(type==="staff"&&t.staff));
+  count=teams.length;
+  for(const t of teams){
+   const id="g"+data.indexOf(t),p=t.players.filter(p=>(!type||type==="player"&&p.kind==="player"||type==="keeper"&&p.kind==="keeper")&&(!q||[p.name,p.position,p.scout,t.team].join(" ").toLowerCase().includes(q)));
+   const showTeam=!type||type==="team",showStaff=!type||type==="staff";
+   const has=t.players.length+(t.teamReview?1:0)+(t.staff?1:0);
+   html+=`<section class="group" id="${id}"><button class="grouphead" aria-expanded="false" onclick="toggleGroup('${id}')"><span class="teamtag">${esc(t.team)}</span><span class="groupname">${t.players.length} ${t.players.length===1?"gesignaleerde speler":"gesignaleerde spelers"}</span><span class="count ${has?"":"none"}">${has?has+" items":"Alleen bezoek"}</span><span class="chev">⌄</span></button><div class="subline">${esc(t.visit)} · ${esc(t.age)}</div><div class="groupbody">`;
+   if(showTeam&&t.teamReview)html+=`<div class="kind"><div class="kindtitle">TEAMbeoordeling <small>1 beoordeling</small></div><div class="entry"><div class="entrymain"><div class="entryname">${esc(t.teamReview.name)}</div><div class="entrymeta">${esc(t.teamReview.detail)}</div></div><span class="pill">Team</span></div></div>`;
+   if(showStaff&&t.staff)html+=`<div class="kind"><div class="kindtitle">STAFbeoordeling <small>1 beoordeling</small></div><div class="entry"><div class="entrymain"><div class="entryname">${esc(t.staff.name)}</div><div class="entrymeta">${esc(t.staff.detail)}</div></div><span class="pill">Staf</span></div></div>`;
+   if((!type||type==="player"||type==="keeper")&&p.length)html+=`<div class="kind"><div class="kindtitle">GESIGNALEERDE SPELERS <small>${p.length} zichtbaar</small></div>${p.sort((a,b)=>parseFloat(b.score.replace(",","."))-parseFloat(a.score.replace(",","."))).map(x=>playerHTML(x)).join("")}</div>`;
+   if(!has)html+=`<div class="empty">Dit team is bezocht, maar er is geen speler gesignaleerd en geen aparte beoordeling toegevoegd.</div>`;
+   if(has&&(!p.length)&&(!t.teamReview||!showTeam)&&(!t.staff||!showStaff))html+=`<div class="empty">Geen resultaten binnen dit beoordelingstype.</div>`;
+   html+=`</div></section>`;
+  }
+  $("listTitle").textContent="Teams met scoutingactiviteit";$("resultCount").textContent=count+" teams";
+ }else if(tab==="players"){
+  let ps=allPlayers().filter(p=>(!age||p.age===age)&&(!type||type==="player"&&p.kind==="player"||type==="keeper"&&p.kind==="keeper")&&(!q||[p.name,p.team,p.position,p.scout].join(" ").toLowerCase().includes(q))).sort((a,b)=>parseFloat(b.score.replace(",","."))-parseFloat(a.score.replace(",",".")));
+  count=ps.length;html=ps.length?ps.map(p=>playerHTML(p)).join(""):'<div class="empty">Geen gesignaleerde spelers gevonden.</div>';$("listTitle").textContent="Gesignaleerde spelers";$("resultCount").textContent=count+" spelers";
+ }else{
+  const rows=data.filter(t=>(!age||t.age===age)&&(!q||[t.team,t.teamReview?.name,t.staff?.name].filter(Boolean).join(" ").toLowerCase().includes(q))).flatMap(t=>[{t,item:t.teamReview,kind:"team"},{t,item:t.staff,kind:"staff"}].filter(x=>x.item&&(!type||type===x.kind)));
+  count=rows.length;html=rows.length?rows.map(({t,item,kind})=>`<div class="entry"><span class="teamtag">${esc(t.team)}</span><div class="entrymain"><div class="entryname">${esc(item.name)}</div><div class="entrymeta">${esc(item.detail)}</div></div><span class="pill">${kind==="team"?"Team":"Staf"}</span></div>`).join(""):'<div class="empty">Geen team- of stafbeoordelingen gevonden.</div>';$("listTitle").textContent="Team- en stafbeoordelingen";$("resultCount").textContent=count+" beoordelingen";
+ }
+ $("list").innerHTML=html;
+}
+function playerHTML(p){return `<div class="entry playerrow" role="button" tabindex="0" onclick="demoOpen('${esc(p.name)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();demoOpen('${esc(p.name)}')}"><div class="entrymain"><div class="entryname">${esc(p.name)}</div><div class="entrymeta">${esc(p.team)} · ${esc(p.position)}</div></div><span class="score">${esc(p.score)}</span>${p.status?`<span class="pill">${esc(p.status)}</span>`:""}</div>`}
+function toggleGroup(id){const el=$(id);el.classList.toggle("open");el.querySelector(".grouphead").setAttribute("aria-expanded",el.classList.contains("open"));}
+function demoOpen(name){alert("Testweergave: hier zou het bestaande spelersdossier van "+name+" worden geopend. In deze testmodule zijn geen echte dossiers gekoppeld.");}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));render();}));
+["search","age","type"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
+render();
+</script></body></html>
