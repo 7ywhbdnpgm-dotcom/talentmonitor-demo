@@ -21050,8 +21050,8 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 </style>
 
 
-<style id="parkyscout-overview-light-club-palette-v2">
-/* Kleurbalans op de daadwerkelijk gerenderde overzichtscontainer */
+<style id="parkyscout-overview-light-club-palette-v3">
+/* Definitieve Parkhout-kleurbalans: witte teamkaart, blauwe teamnaam, groene spelersbadge. */
 #newOverviewTableHost .nt-team-accordion{
   background:#fff!important;
   border:1px solid #d5deea!important;
@@ -21063,22 +21063,23 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 }
 #newOverviewTableHost .nt-team-accordion>summary{
   background:#fff!important;
+  background-color:#fff!important;
   background-image:none!important;
   color:#12345b!important;
   min-height:49px!important;
   padding:8px 11px!important;
 }
 #newOverviewTableHost .nt-team-ball{filter:grayscale(1)!important;opacity:.8!important;font-size:19px!important}
-#newOverviewTableHost .nt-team-title{color:#12345b!important;font-weight:900!important}
+#newOverviewTableHost .nt-team-title{color:#123f70!important;font-weight:950!important}
 #newOverviewTableHost .nt-team-divider{background:#d7e0eb!important;width:1px!important}
 #newOverviewTableHost .nt-team-chevron{color:#174779!important}
 #newOverviewTableHost .nt-team-content{background:#f8fafc!important;border-top:1px solid #e3e9f1!important}
 #newOverviewTableHost .nt-team-content-label{color:#174779!important}
 #newOverviewTableHost .nt-team-badge{
- background:#edf3fa!important;color:#174779!important;border:1px solid #d8e3f0!important;
+ background:#e5f4e9!important;color:#176b42!important;border:1px solid #c8e5d1!important;
 }
 #newOverviewTableHost .nt-team-badge.secondary{
- background:#fff!important;color:#52657d!important;border:1px solid #d8e0ea!important;
+ background:#f3f6fa!important;color:#52657d!important;border:1px solid #d8e0ea!important;
 }
 #newOverviewTableHost .nt-stage-legend{
  background:#fff!important;color:#17365f!important;
@@ -21095,6 +21096,16 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 #newOverviewTableHost .nt-team-content .nt-main-player-average{
  background:#edf3fa!important;color:#174779!important;
 }
+/* De bestaande uitlogactie blijft zichtbaar en bruikbaar in de bovenbalk. */
+#newTotalOverviewPage .nt-header-actions{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin-left:auto!important}
+#newTotalOverviewPage .nt-overview-logout{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:34px!important;padding:6px 9px!important;border:1px solid #e0b7bf!important;
+ border-radius:9px!important;background:#fff!important;color:#a51f35!important;
+ font-size:12px!important;font-weight:850!important;white-space:nowrap!important;cursor:pointer!important;
+}
+#newTotalOverviewPage .nt-overview-logout:disabled{opacity:.6!important}
+@media(max-width:650px){#newTotalOverviewPage .nt-overview-logout{font-size:11px!important;padding:6px 7px!important}}
 </style>
 
 </body></html>
