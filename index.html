@@ -20515,39 +20515,48 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
  const team=form.querySelector('select[name="team"]');
  const date=form.querySelector('input[name="visitDate"]');
  const seasonFor=()=>{const v=date?.value||new Date().toISOString().slice(0,10),d=new Date(v+'T12:00:00'),y=d.getFullYear(),m=d.getMonth()+1,start=m>=7?y:y-1;return start+'-'+(start+1);};
- function showPreviousKeepers(){
-  const old=document.getElementById('previousKeepersModal');if(old)old.remove();
+ async function showPreviousKeepers(){
+  const existing=document.getElementById('previousKeepersModal');if(existing)existing.remove();
   if(!team?.value)return;
-  const overlay=document.createElement('div');overlay.id='previousKeepersModal';overlay.className='previous-standouts-overlay';
-  const dialog=document.createElement('div');dialog.className='previous-standouts-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
-  const head=document.createElement('div');head.className='previous-standouts-head';
-  const title=document.createElement('h3');title.textContent='Eerder beoordeelde keepers';
-  const close=document.createElement('button');close.type='button';close.className='previous-standouts-close';close.textContent='Sluiten';close.addEventListener('click',()=>overlay.remove());
-  head.append(title,close);dialog.append(head);
-  const intro=document.createElement('p');intro.className='previous-standouts-intro';intro.textContent='Team: '+team.value+' · Seizoen: '+seasonFor();dialog.append(intro);
-  const content=document.createElement('div');content.className='previous-standouts-empty';content.textContent='Eerdere keeperbeoordelingen worden opgehaald…';dialog.append(content);
-  overlay.append(dialog);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});document.body.append(overlay);
-  (async()=>{
-   try{
-    if(!window.parkyscoutSupabase)throw new Error('De centrale database is niet verbonden. Log opnieuw in.');
-    const {data,error}=await window.parkyscoutSupabase.from('assessments')
-     .select('id,player_name,position,visit_date,scout_advice,talent_status')
-     .eq('team_name',team.value).eq('season',seasonFor()).eq('assessment_type','keeper')
-     .is('archived_at',null).order('created_at',{ascending:false});
-    if(error)throw error;
-    if(!overlay.isConnected)return;
-    content.replaceChildren();content.className=data?.length?'previous-standouts-list':'previous-standouts-empty';
-    if(!data?.length){content.textContent='Voor dit team zijn in seizoen '+seasonFor()+' nog geen keeperbeoordelingen gevonden.';return;}
-    data.forEach(item=>{
-     const row=document.createElement('div');row.className='previous-standouts-item';
-     const name=document.createElement('strong');name.textContent=item.player_name||'Naam keeper ontbreekt';
-     const meta=document.createElement('span');meta.textContent=seasonFor()+' · '+(item.position||'Keeper')+' · '+(item.visit_date?new Date(item.visit_date+'T12:00:00').toLocaleDateString('nl-NL'):'Datum onbekend');
-     const advice=document.createElement('small');const a=Array.isArray(item.scout_advice)?item.scout_advice.join(' · '):(item.scout_advice||'');
-     advice.textContent=[item.talent_status,a].filter(Boolean).join(' · ')||'Keeper beoordeeld';
-     row.append(name,meta,advice);content.append(row);
-    });
-   }catch(err){if(overlay.isConnected)content.textContent='Eerdere keeperbeoordelingen konden niet worden opgehaald: '+(err.message||'controleer de verbinding.');}
-  })();
+  const selectedDate=date?.value||new Date().toISOString().slice(0,10);
+  const selectedDateObj=new Date(selectedDate+'T12:00:00');
+  const selectedYear=selectedDateObj.getFullYear(),selectedMonth=selectedDateObj.getMonth()+1;
+  const selectedSeason=(selectedMonth>=7?selectedYear:selectedYear-1)+'-'+(selectedMonth>=7?selectedYear+1:selectedYear).toString();
+  const modal=document.createElement('div');modal.id='previousKeepersModal';modal.className='previous-standouts-overlay';
+  const dialog=document.createElement('div');dialog.className='previous-standouts-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','previousKeepersTitle');
+  const header=document.createElement('div');header.className='previous-standouts-head';
+  const heading=document.createElement('h3');heading.id='previousKeepersTitle';heading.textContent='Eerder beoordeelde keepers';
+  const close=document.createElement('button');close.type='button';close.className='previous-standouts-close';close.textContent='Sluiten';close.addEventListener('click',()=>modal.remove());
+  header.append(heading,close);dialog.appendChild(header);
+  const intro=document.createElement('p');intro.className='previous-standouts-intro';intro.textContent='Team: '+team.value+' · Seizoen: '+selectedSeason;dialog.appendChild(intro);
+  const content=document.createElement('div');content.className='previous-standouts-empty';content.textContent='Eerdere beoordelingen worden opgehaald…';dialog.appendChild(content);
+  modal.appendChild(dialog);modal.addEventListener('click',event=>{if(event.target===modal)modal.remove();});
+  document.addEventListener('keydown',function closeOnEscape(event){if(event.key==='Escape'&&document.getElementById('previousKeepersModal')){modal.remove();document.removeEventListener('keydown',closeOnEscape);}});
+  document.body.appendChild(modal);
+  try{
+   if(!window.parkyscoutSupabase)throw new Error('De centrale database is niet verbonden. Log opnieuw in.');
+   const {data,error}=await window.parkyscoutSupabase.from('assessments')
+    .select('id,player_name,position,visit_date,scout_advice,head_scout_advice,talent_status')
+    .eq('team_name',team.value).eq('season',selectedSeason).eq('assessment_type','keeper')
+    .is('archived_at',null).order('created_at',{ascending:false});
+   if(error)throw error;
+   if(!document.getElementById('previousKeepersModal'))return;
+   content.className=data?.length?'previous-standouts-list':'previous-standouts-empty';
+   content.replaceChildren();
+   if(!data?.length){content.textContent='Voor dit team zijn in seizoen '+selectedSeason+' nog geen keeperbeoordelingen gevonden.';return;}
+   data.forEach(keeper=>{
+    const item=document.createElement('div');item.className='previous-standouts-item';
+    const name=document.createElement('strong');name.textContent=keeper.player_name||'Naam keeper ontbreekt';
+    const meta=document.createElement('span');meta.textContent=selectedSeason+' · Keeper · '+(keeper.visit_date?new Date(keeper.visit_date+'T12:00:00').toLocaleDateString('nl-NL'):'Datum onbekend');
+    const advice=document.createElement('small');
+    const scoutAdvice=Array.isArray(keeper.scout_advice)?keeper.scout_advice.join(' · '):(keeper.scout_advice||'');
+    const headAdvice=Array.isArray(keeper.head_scout_advice)?keeper.head_scout_advice.join(' · '):(keeper.head_scout_advice||'');
+    advice.textContent=[keeper.talent_status,headAdvice,scoutAdvice].filter(Boolean).join(' · ')||'Keeper beoordeeld';
+    item.append(name,meta,advice);content.appendChild(item);
+   });
+  }catch(error){
+   if(document.getElementById('previousKeepersModal'))content.textContent='Eerdere beoordelingen konden niet worden opgehaald: '+(error.message||'controleer de verbinding.');
+  }
  }
  team?.addEventListener('change',showPreviousKeepers);
  date?.addEventListener('change',()=>{if(team?.value)showPreviousKeepers();});
