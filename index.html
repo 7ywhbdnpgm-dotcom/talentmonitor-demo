@@ -8767,62 +8767,42 @@ window.renderParkyscoutNewOverview=function(){
   legend.className='nt-stage-legend';
   legend.innerHTML='<span style="display:block;font-weight:900;margin-bottom:4px">TALENT- EN STAGESTATUS</span><span style="display:block"><span style="color:#75b98a;font-weight:900">Lichtgroene naam</span> · opgenomen in Talentmonitor</span><span style="display:block"><span style="color:#16834b;font-weight:900">Donkergroene naam</span> · actieve stage toegewezen</span>';
   legend.style.cssText='box-sizing:border-box;width:100%;padding:9px 13px;margin:0 0 8px;background:#123f78;color:#fff;border-radius:8px;font-size:12px;font-weight:750;line-height:1.55';
-  // Alle rollen krijgen hetzelfde overzichtelijke team-accordion.
-  // De bestaande filters zijn al toegepast in filteredRows; alleen teams met
-  // daadwerkelijke beoordelingen krijgen een balk. Niet-beoordeelde spelers
-  // of lege teams worden dus nooit toegevoegd.
-  const byTeam=new Map();
-  tcVisibleRows.forEach(row=>{
-   const teamName=String(row.dataset.team||'').trim()||'Overige beoordelingen';
-   if(!byTeam.has(teamName))byTeam.set(teamName,[]);
-   byTeam.get(teamName).push(row);
-  });
-  const accordionHost=document.createElement('div');
-  accordionHost.className='parkyscout-team-accordions';
-  accordionHost.style.cssText='display:flex;flex-direction:column;gap:9px;width:100%;max-width:1180px;margin:0 auto';
-  const orderedTeams=[...byTeam.entries()].sort((a,b)=>{
-   const ta=teamParts(a[0]),tb=teamParts(b[0]);
-   if(ta.valid&&tb.valid){if(ta.age!==tb.age)return ta.age-tb.age;if(ta.number!==tb.number)return ta.number-tb.number;}
-   if(ta.valid!==tb.valid)return ta.valid?-1:1;
-   return a[0].localeCompare(b[0],'nl',{numeric:true});
-  });
-  orderedTeams.forEach(([teamName,rowsForTeam])=>{
-   if(!rowsForTeam.length)return;
-   const details=document.createElement('details');
-   details.className='parkyscout-team-accordion';
-   details.style.cssText='overflow:hidden;border:1px solid #cbd9e9;border-left:5px solid #174b82;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(16,43,82,.055)';
-   const summary=document.createElement('summary');
-   summary.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:12px 15px;cursor:pointer;list-style:none;background:linear-gradient(100deg,#edf3fa,#fff);color:#123b70;font-size:16px;font-weight:900';
-   const teamLabel=document.createElement('span');
-   teamLabel.textContent=teamName;
-   teamLabel.style.cssText='min-width:0;overflow-wrap:anywhere';
-   const right=document.createElement('span');
-   right.style.cssText='display:flex;align-items:center;gap:9px;flex:0 0 auto';
-   const count=document.createElement('span');
-   count.textContent=rowsForTeam.length+' '+(rowsForTeam.length===1?'beoordeling':'beoordelingen');
-   count.style.cssText='padding:5px 9px;border-radius:20px;background:#e4edf8;color:#174779;font-size:11px;font-weight:850;white-space:nowrap';
-   const chevron=document.createElement('span');
-   chevron.textContent='⌄';
-   chevron.style.cssText='font-size:20px;color:#174779;line-height:1';
-   right.append(count,chevron);
-   summary.append(teamLabel,right);
-   details.appendChild(summary);
-   details.addEventListener('toggle',()=>{chevron.textContent=details.open?'⌃':'⌄';});
-   const content=document.createElement('div');
-   content.style.cssText='padding:7px 8px 10px;overflow-x:auto;background:#f8fafd';
-   const teamTable=document.createElement('table');
-   teamTable.className='parkyscout-overview-table nt-main-compact'+(table.classList.contains('nt-has-nonplayers')?' nt-has-nonplayers':'');
-   teamTable.style.cssText='width:100%;min-width:0;border-spacing:0 6px';
-   teamTable.appendChild(thead.cloneNode(true));
-   const teamBody=document.createElement('tbody');
-   rowsForTeam.forEach(row=>teamBody.appendChild(row));
-   teamTable.appendChild(teamBody);
-   content.appendChild(teamTable);
-   details.append(summary,content);
-   accordionHost.appendChild(details);
-  });
-  if(!byTeam.size)accordionHost.innerHTML='<div class="nt-empty">Er zijn geen beoordelingen die aan de huidige filters voldoen.</div>';
-  host.replaceChildren(legend,accordionHost);
+  if(isTcBreedte){
+   // TC Breedte ziet uitsluitend inklapbare teamgroepen met daadwerkelijk aanwezige beoordelingen.
+   const byTeam=new Map();
+   tcVisibleRows.forEach(row=>{
+    const teamName=String(row.dataset.team||'').trim();
+    if(!teamName)return;
+    if(!byTeam.has(teamName))byTeam.set(teamName,[]);
+    byTeam.get(teamName).push(row);
+   });
+   const accordionHost=document.createElement('div');
+   accordionHost.className='tc-breedte-team-accordions';
+   accordionHost.style.cssText='display:flex;flex-direction:column;gap:10px;width:100%';
+   [...byTeam.entries()].sort((a,b)=>a[0].localeCompare(b[0],'nl',{numeric:true})).forEach(([teamName,rowsForTeam])=>{
+    if(!rowsForTeam.length)return;
+    const details=document.createElement('details');
+    details.className='tc-breedte-team-accordion';
+    details.style.cssText='overflow:hidden;border:1px solid #cbd9e9;border-left:5px solid #174b82;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(16,43,82,.06)';
+    const summary=document.createElement('summary');
+    summary.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:13px 15px;cursor:pointer;list-style:none;background:linear-gradient(100deg,#edf3fa,#fff);color:#123b70;font-size:16px;font-weight:900';
+    const teamLabel=document.createElement('span');teamLabel.textContent=teamName;
+    const count=document.createElement('span');count.textContent=rowsForTeam.length+' '+(rowsForTeam.length===1?'beoordeling':'beoordelingen');count.style.cssText='flex:0 0 auto;padding:5px 9px;border-radius:20px;background:#e4edf8;color:#174779;font-size:11px;font-weight:850';
+    const chevron=document.createElement('span');chevron.textContent='⌄';chevron.style.cssText='font-size:20px;color:#174779;margin-left:2px';
+    summary.append(teamLabel,count,chevron);details.appendChild(summary);
+    details.addEventListener('toggle',()=>{chevron.textContent=details.open?'⌃':'⌄';});
+    const content=document.createElement('div');content.style.cssText='padding:8px 10px 12px;overflow-x:auto';
+    const teamTable=document.createElement('table');teamTable.className='parkyscout-overview-table';teamTable.style.cssText='width:100%;min-width:680px';
+    teamTable.appendChild(thead.cloneNode(true));
+    const teamBody=document.createElement('tbody');
+    rowsForTeam.forEach(row=>teamBody.appendChild(row));
+    teamTable.appendChild(teamBody);content.appendChild(teamTable);details.append(summary,content);accordionHost.appendChild(details);
+   });
+   if(!byTeam.size)accordionHost.innerHTML='<div class="nt-empty">Er zijn momenteel geen spelers-, team- of stafbeoordelingen voor de toegewezen teams.</div>';
+   host.replaceChildren(legend,accordionHost);
+  }else{
+   host.replaceChildren(legend,table);
+  }
   // Herstel dezelfde scrollpositie nadat de lijst opnieuw is opgebouwd.
   requestAnimationFrame(()=>{
    if(host.isConnected){
@@ -11853,32 +11833,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
    const submissions=document.getElementById('submissionRows');
    if(!tbody||!submissions)return;
    (records||[]).forEach(record=>{
-    const existingAssessmentRow=tbody.querySelector('tr[data-database-id="'+record.id+'"]');
-    if(existingAssessmentRow){
-     // Een beoordeling kan al lokaal in de tabel staan voordat de centrale laadronde
-     // de aparte Performance-trainerscore heeft opgehaald. Sla zo'n rij niet blind over:
-     // hydrateer de trainerscore uit de eigen Performance-tabel, zonder scores in
-     // assessments.scores te wijzigen of de scout-/hoofdscoutscore te overschrijven.
-     const existingTrainerScore=trainerScoresByPlayerSeason[String(record.player_id||'')+'|'+String(record.season||'')];
-     if(Number.isFinite(existingTrainerScore)){
-      existingAssessmentRow.dataset.trainerScore=existingTrainerScore.toFixed(2);
-      const trainerCell=existingAssessmentRow.querySelector('.trainer-score-cell')||existingAssessmentRow.cells?.[5];
-      if(trainerCell)trainerCell.innerHTML=window.scoreMeterMarkup(existingTrainerScore,true);
-      const parseStoredScore=value=>value!==undefined&&value!==null&&String(value).trim()!==''&&Number.isFinite(Number(value))?Number(value):null;
-      const components=[
-       parseStoredScore(existingAssessmentRow.dataset.scoutScore||existingAssessmentRow.dataset.scoutAverage),
-       existingTrainerScore,
-       parseStoredScore(existingAssessmentRow.dataset.headScoutScore||existingAssessmentRow.dataset.headScoutAverage)
-      ].filter(value=>value!==null);
-      if(components.length){
-       const combined=components.reduce((sum,value)=>sum+value,0)/components.length;
-       existingAssessmentRow.dataset.average=combined.toFixed(2);
-       const averageCell=existingAssessmentRow.querySelector('td:nth-child(4)');
-       if(averageCell)averageCell.innerHTML=window.scoreMeterMarkup(combined,true);
-      }
-     }
-     return;
-    }
+    if(tbody.querySelector('tr[data-database-id="'+record.id+'"]'))return;
     const scores=typeof record.scores==='string'?(()=>{try{return JSON.parse(record.scores)||{};}catch(_){return {};}})():(record.scores||{});
     const name=record.player_name||'Onbekende speler';
     const team=record.team_name||'';
