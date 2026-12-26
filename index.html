@@ -9802,6 +9802,8 @@ window.renderParkyscoutNewOverview=function(){
    // opname in de talentmonitorselectie geen voorwaarde om het dossier te openen.
    const ageFilter=document.getElementById('newOverviewAge'),typeFilter=document.getElementById('newOverviewType'),teamFilter=document.getElementById('newOverviewTeam'),searchFilter=document.getElementById('newOverviewSearch');
    if(ageFilter)ageFilter.value='all';if(typeFilter)typeFilter.value='all';if(teamFilter)teamFilter.value='all';if(searchFilter)searchFilter.value='';
+   window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()};
+   document.querySelectorAll('#ntCompactFilter button[data-filter-group]').forEach(button=>{button.classList.remove('is-active');button.setAttribute('aria-pressed','false');});
    window.renderParkyscoutNewOverview?.();
    const target=[...(document.querySelectorAll('#newOverviewTableHost tbody tr'))].find(row=>
     String(row.dataset.playerId||'')===String(playerId)&&
