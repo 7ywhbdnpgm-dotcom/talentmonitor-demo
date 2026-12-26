@@ -4003,7 +4003,28 @@ function renderCompactPlayerInfo(p){
 @media(max-width:380px){#ntDossierAssessmentOverview .ao-score-head{align-items:flex-start;flex-direction:column;gap:2px}#ntDossierAssessmentOverview .ao-score-percent{text-align:left}}
 </style>
  <div class="nt-oldstyle-header"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parkyscout"><div><h2>Totaaloverzicht Beoordelingen</h2><p>Overzicht van beoordelingen, scores en ontwikkeling</p></div><button type="button" class="nt-back" id="newOverviewBack">← Startpagina</button></div>
- <div class="nt-oldstyle-tools"><span id="newOverviewCount">Gegevens laden…</span><select id="newOverviewAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select><select id="newOverviewType" aria-label="Filter beoordelingstype"><option value="all">Alle beoordelingen</option><option value="Team">Teambeoordeling</option><option value="Speler">Spelerbeoordeling</option><option value="Keeper">Keeperbeoordeling</option><option value="Staf">Stafbeoordeling</option></select><select id="newOverviewTeam" aria-label="Filter team"><option value="all">Alle teams</option></select><input id="newOverviewSearch" type="search" placeholder="Zoek speler, team of beoordeling…" aria-label="Zoek speler, team of beoordeling"></div>
+ <div class="nt-oldstyle-tools nt-compact-filter" id="ntCompactFilter">
+ <div class="nt-filter-count"><span id="newOverviewCount">Gegevens laden…</span><button type="button" id="ntFilterReset">Wis filters</button></div>
+ <div class="nt-filter-group nt-status-filters" aria-label="Statusfilters">
+  <button type="button" data-filter-group="status" data-filter-value="potential">Spelers met potentie</button>
+  <button type="button" data-filter-group="status" data-filter-value="talent">Talent</button>
+  <button type="button" data-filter-group="status" data-filter-value="teams">Teams beoordeeld</button>
+  <button type="button" data-filter-group="status" data-filter-value="bvo">BVO-stage</button>
+ </div>
+ <div class="nt-filter-group nt-age-filters" aria-label="Leeftijdscategorie">
+  <button type="button" data-filter-group="age" data-filter-value="onderbouw">Onderbouw</button>
+  <button type="button" data-filter-group="age" data-filter-value="middenbouw">Middenbouw</button>
+  <button type="button" data-filter-group="age" data-filter-value="bovenbouw">Bovenbouw</button>
+ </div>
+ <div class="nt-filter-group nt-type-filters" aria-label="Beoordelingstype">
+  <button type="button" data-filter-group="type" data-filter-value="Speler">Speler</button>
+  <button type="button" data-filter-group="type" data-filter-value="Keeper">Keeper</button>
+  <button type="button" data-filter-group="type" data-filter-value="Team,Staf">Team &amp; staf</button>
+ </div>
+ <select id="newOverviewAge" hidden><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw</option><option value="middenbouw">Middenbouw</option><option value="bovenbouw">Bovenbouw</option></select>
+ <select id="newOverviewType" hidden><option value="all">Alle beoordelingen</option><option value="Team">Team</option><option value="Staf">Staf</option><option value="Speler">Speler</option><option value="Keeper">Keeper</option></select>
+ <select id="newOverviewTeam" hidden><option value="all">Alle teams</option></select><input id="newOverviewSearch" type="search" hidden>
+</div>
  <div class="nt-table-wrap parkyscout-overview-scroll" id="newOverviewTableHost"><div class="nt-empty">Beoordelingen laden…</div></div>
  <div class="nt-select-footer" id="newOverviewSelectFooter">
   <div class="nt-select-label" id="newOverviewSelectedLabel">Selecteer een speler of beoordeling</div>
@@ -8500,6 +8521,18 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   renderPlayers();
  }catch(error){count.textContent='Niet geladen';host.innerHTML='<p style="grid-column:1/-1;color:#b42335;margin:0">De geselecteerde spelers konden niet worden geladen: '+String(error?.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p>';}
 };
+<style id="nt-compact-filter-style">
+#ntCompactFilter{display:block!important;padding:10px 12px 12px!important;margin:0!important;background:#f3f6fb;border:0}
+#ntCompactFilter .nt-filter-count{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;color:#234365;font-weight:850;font-size:14px}
+#ntCompactFilter .nt-filter-count button{border:1px solid #d5deea;background:#fff;color:#174879;border-radius:12px;padding:6px 10px;font-weight:750;font-size:12px}
+#ntCompactFilter .nt-filter-group{display:grid;gap:7px;margin:0 0 8px}
+#ntCompactFilter .nt-status-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ntCompactFilter .nt-age-filters,#ntCompactFilter .nt-type-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ntCompactFilter .nt-filter-group button{min-width:0;min-height:42px;padding:8px 6px;border:1.5px solid #d6dfeb;border-radius:12px;background:#fff;color:#17395d;font-weight:800;font-size:clamp(11px,2.8vw,14px);line-height:1.12;box-shadow:0 1px 2px #17395d0d}
+#ntCompactFilter .nt-filter-group button.is-active{background:#174879;border-color:#174879;color:#fff;box-shadow:0 2px 5px #17487930}
+#ntCompactFilter .nt-type-filters{margin-bottom:0}
+@media(min-width:700px){#ntCompactFilter{padding:12px 18px!important}#ntCompactFilter .nt-filter-group button{font-size:14px}}
+</style>
 window.renderParkyscoutNewOverview=function(){
   const host=document.getElementById('newOverviewTableHost');if(!host)return;
   // Bewaar de positie van de echte mobiele scrollcontainer tijdens opnieuw filteren.
@@ -8578,10 +8611,9 @@ window.renderParkyscoutNewOverview=function(){
    if(dateA!==dateB)return dateB.localeCompare(dateA);
    return String(a.dataset.name||'').localeCompare(String(b.dataset.name||''),'nl');
   });
-   const age=document.getElementById('newOverviewAge')?.value||'all',type=document.getElementById('newOverviewType')?.value||'all',team=document.getElementById('newOverviewTeam')?.value||'all',q=(document.getElementById('newOverviewSearch')?.value||'').trim().toLocaleLowerCase('nl');
-  const teamSelect=document.getElementById('newOverviewTeam'),oldTeam=teamSelect.value;
-  const teams=[...new Set(scopedRows.map(r=>String(r.dataset.team||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
-  if(teamSelect.options.length!==teams.length+1){teamSelect.replaceChildren(new Option('Alle teams','all'),...teams.map(v=>new Option(v,v)));if(teams.includes(oldTeam))teamSelect.value=oldTeam;}
+   const filterState=window.parkyscoutCompactFilters||(window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()});
+  const ages=filterState.age,types=filterState.type,statuses=filterState.status;
+  
   // Filter de gegevensbron vóórdat de tabel wordt opgebouwd.
   // Zo komen niet-passende kaarten helemaal niet in de DOM terecht; CSS kan ze dus
   // ook niet per ongeluk opnieuw zichtbaar maken.
@@ -8590,12 +8622,15 @@ window.renderParkyscoutNewOverview=function(){
    const ageText=rowTeam+' '+String(row.dataset.name||'');
    const ageMatchText=ageText.match(/O\s*(\d{1,2})/i);
    const ageNumber=ageMatchText?Number(ageMatchText[1]):null;
-   const ageMatch=age==='all'||(ageNumber!==null&&((age==='onderbouw'&&ageNumber>=8&&ageNumber<=12)||(age==='middenbouw'&&ageNumber>=13&&ageNumber<=15)||(age==='bovenbouw'&&ageNumber>=16&&ageNumber<=19)));
+   const ageKey=ageNumber!==null?(ageNumber<=12?'onderbouw':ageNumber<=15?'middenbouw':ageNumber<=19?'bovenbouw':''): '';
+   const ageMatch=!ages.size||ages.has(ageKey);
    const category=parkyscoutAssessmentCategory(row);
-   const typeMatch=type==='all'||category===type;
-   const teamMatch=team==='all'||norm(rowTeam)===norm(team);
-   const searchMatch=!q||[row.dataset.name,row.dataset.team,row.dataset.type,row.textContent].join(' ').toLocaleLowerCase('nl').includes(q);
-   return ageMatch&&typeMatch&&teamMatch&&searchMatch;
+   const typeMatch=!types.size||types.has(category);
+   const isPotential=typeof hasExactStandoutAdvice==='function'?hasExactStandoutAdvice(row):String(row.dataset.headAdvice||'').toLocaleLowerCase('nl-NL').includes('potentie');
+   const isTalent=typeof classifyAdvice==='function'?classifyAdvice(row,'talent'):String(row.dataset.status||'').toLocaleLowerCase('nl-NL').includes('talent');
+   const isBvo=typeof classifyAdvice==='function'?classifyAdvice(row,'bvoStage'):false;
+   const statusMatch=!statuses.size||((statuses.has('potential')&&isPotential)||(statuses.has('talent')&&isTalent)||(statuses.has('teams')&&category==='Team')||(statuses.has('bvo')&&isBvo));
+   return ageMatch&&typeMatch&&statusMatch;
   });
   // Eigen tabelstructuur voor Totaaloverzicht nieuw; geen kopie van de oude tegel.
   const table=document.createElement('table');table.className='parkyscout-overview-table';
@@ -9781,7 +9816,29 @@ window.renderParkyscoutNewOverview=function(){
    return true;
   };
  };
- ['newOverviewSearch','newOverviewAge','newOverviewType','newOverviewTeam'].forEach(id=>document.getElementById(id)?.addEventListener(id==='newOverviewSearch'?'input':'change',()=>window.renderParkyscoutNewOverview?.()));
+ const compactFilter=document.getElementById('ntCompactFilter');
+ if(compactFilter&&!compactFilter.dataset.bound){
+  compactFilter.dataset.bound='true';
+  compactFilter.addEventListener('click',event=>{
+   const button=event.target.closest('button[data-filter-group]');if(!button)return;
+   const group=button.dataset.filterGroup,value=button.dataset.filterValue;
+   const state=window.parkyscoutCompactFilters||(window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()});
+   const set=state[group];if(!set)return;
+   const values=group==='type'?value.split(','):[value];
+   const active=values.every(v=>set.has(v));
+   values.forEach(v=>active?set.delete(v):set.add(v));
+   compactFilter.querySelectorAll('button[data-filter-group="'+group+'"]').forEach(b=>{
+    const vals=group==='type'?b.dataset.filterValue.split(','):[b.dataset.filterValue];
+    const on=vals.every(v=>set.has(v));b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));
+   });
+   window.renderParkyscoutNewOverview?.();
+  });
+  document.getElementById('ntFilterReset')?.addEventListener('click',()=>{
+   window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()};
+   compactFilter.querySelectorAll('button[data-filter-group]').forEach(b=>{b.classList.remove('is-active');b.setAttribute('aria-pressed','false');});
+   window.renderParkyscoutNewOverview?.();
+  });
+ }
  document.getElementById('newOverviewBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
  const returnToNewOverview=()=>{
   document.getElementById('newOverviewDossier').hidden=true;
