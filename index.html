@@ -4001,8 +4001,77 @@ function renderCompactPlayerInfo(p){
  #playerCard .pc-shield{max-width:275px}
 }
 @media(max-width:380px){#ntDossierAssessmentOverview .ao-score-head{align-items:flex-start;flex-direction:column;gap:2px}#ntDossierAssessmentOverview .ao-score-percent{text-align:left}}
+
 </style>
+<style id="nt-team-overview-design">
+#newTotalOverviewPage .nt-overview-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:13px 14px 10px;background:#f3f6fb}
+#newTotalOverviewPage .nt-overview-kpi{min-width:0;min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:13px 14px;border:1px solid #d5dfeb;border-bottom:6px solid var(--kpi-accent,#174b82);border-radius:16px;background:linear-gradient(145deg,#fff,#f7f9fc);box-shadow:0 3px 9px rgba(16,43,82,.07)}
+#newTotalOverviewPage .nt-overview-kpi-icon{font-size:27px;line-height:1;color:var(--kpi-accent,#174b82)}
+#newTotalOverviewPage .nt-overview-kpi-value{font-size:clamp(25px,3vw,34px);line-height:1;font-weight:950;color:#10294d;font-variant-numeric:tabular-nums}
+#newTotalOverviewPage .nt-overview-kpi-label{font-size:clamp(12px,1.35vw,15px);line-height:1.2;font-weight:750;color:#253b59}
+#newTotalOverviewPage .nt-overview-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px 14px 11px;background:#f3f6fb}
+#newTotalOverviewPage .nt-overview-tab{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:56px;padding:10px 8px;border:1px solid #d5dfeb;border-radius:13px;background:#fff;color:#10294d;font-size:clamp(13px,1.6vw,17px);font-weight:900;cursor:pointer;box-shadow:0 2px 6px rgba(16,43,82,.05)}
+#newTotalOverviewPage .nt-overview-tab .nt-tab-icon{font-size:21px;line-height:1}
+#newTotalOverviewPage .nt-overview-tab[aria-pressed="true"]{border-color:#123f70;background:linear-gradient(110deg,#082d5c,#174b82);color:#fff;box-shadow:0 4px 10px rgba(16,43,82,.18)}
+#newTotalOverviewPage .nt-oldstyle-tools{background:#fff}
+#newTotalOverviewPage .nt-team-accordions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:1180px;margin:0 auto}
+#newTotalOverviewPage .nt-team-accordion{overflow:hidden;border:1px solid #cbd9e9;border-radius:15px;border-bottom:5px solid #c9233b;background:#fff;box-shadow:0 3px 12px rgba(16,43,82,.06)}
+#newTotalOverviewPage .nt-team-accordion>summary{display:flex;align-items:center;gap:10px;min-height:60px;padding:12px 15px;list-style:none;cursor:pointer;background:linear-gradient(105deg,#082d5c,#174b82);color:#fff}
+#newTotalOverviewPage .nt-team-accordion>summary::-webkit-details-marker{display:none}
+#newTotalOverviewPage .nt-team-ball{flex:0 0 auto;font-size:23px}
+#newTotalOverviewPage .nt-team-title{min-width:0;font-size:clamp(17px,2vw,22px);font-weight:950;letter-spacing:.01em}
+#newTotalOverviewPage .nt-team-divider{height:34px;width:2px;flex:0 0 auto;background:#ffffffb8;margin:0 2px 0 4px}
+#newTotalOverviewPage .nt-team-badges{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:1;min-width:0;flex-wrap:wrap}
+#newTotalOverviewPage .nt-team-badge{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border-radius:20px;background:#e4f6df;color:#143a2c;font-size:clamp(10px,1.25vw,13px);line-height:1.1;font-weight:900;text-align:center}
+#newTotalOverviewPage .nt-team-badge.secondary{background:#e2eefb;color:#173f70}
+#newTotalOverviewPage .nt-team-chevron{flex:0 0 auto;font-size:23px;font-weight:900;line-height:1}
+#newTotalOverviewPage .nt-team-content{padding:9px 10px 11px;background:#f7f9fc}
+#newTotalOverviewPage .nt-team-content-label{margin:0 0 7px 4px;color:#102d52;font-size:12px;font-weight:950;letter-spacing:.035em;text-transform:uppercase}
+#newTotalOverviewPage .nt-team-content .parkyscout-overview-table{width:100%;min-width:0;border:0;border-radius:0;background:transparent;border-spacing:0 7px}
+#newTotalOverviewPage .nt-team-content .parkyscout-overview-table thead{display:none!important}
+#newTotalOverviewPage .nt-team-content .parkyscout-overview-table tbody tr.nt-main-player{margin:0 0 7px}
+#newTotalOverviewPage .nt-team-content .parkyscout-overview-table tbody tr.nt-main-player td:first-child{width:100%}
+#newTotalOverviewPage .nt-team-content .nt-main-player-card{min-height:67px;height:auto}
+#newTotalOverviewPage .nt-team-content .nt-main-player-name{font-size:clamp(16px,2vw,21px)}
+#newTotalOverviewPage .nt-team-content .nt-main-player-meta{font-size:clamp(12px,1.5vw,15px)}
+#newTotalOverviewPage .nt-team-content .nt-main-player-average{font-size:14px}
+@media(max-width:650px){
+ #newTotalOverviewPage .nt-overview-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 10px 7px}
+ #newTotalOverviewPage .nt-overview-kpi{min-height:94px;padding:10px 11px;border-radius:14px;gap:4px}
+ #newTotalOverviewPage .nt-overview-kpi-icon{font-size:24px}
+ #newTotalOverviewPage .nt-overview-kpi-value{font-size:29px}
+ #newTotalOverviewPage .nt-overview-kpi-label{font-size:13px}
+ #newTotalOverviewPage .nt-overview-tabs{gap:5px;padding:7px 10px 9px}
+ #newTotalOverviewPage .nt-overview-tab{min-height:52px;flex-direction:column;gap:3px;padding:6px 3px;font-size:12px}
+ #newTotalOverviewPage .nt-overview-tab .nt-tab-icon{font-size:20px}
+ #newTotalOverviewPage .nt-team-accordion>summary{min-height:55px;gap:7px;padding:10px 11px}
+ #newTotalOverviewPage .nt-team-ball{font-size:20px}
+ #newTotalOverviewPage .nt-team-title{font-size:18px}
+ #newTotalOverviewPage .nt-team-divider{height:29px;margin:0 1px}
+ #newTotalOverviewPage .nt-team-badge{padding:5px 7px;font-size:10px}
+ #newTotalOverviewPage .nt-team-chevron{font-size:20px}
+ #newTotalOverviewPage .nt-team-content{padding:7px 6px 9px}
+ #newTotalOverviewPage .nt-team-content .nt-main-player-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:6px;padding:9px 10px;min-height:0}
+ #newTotalOverviewPage .nt-team-content .nt-main-player-info{width:100%;min-width:0}
+ #newTotalOverviewPage .nt-team-content .nt-main-player-name{font-size:16px}
+ #newTotalOverviewPage .nt-team-content .nt-main-player-meta{font-size:12px}
+ #newTotalOverviewPage .nt-team-content .nt-main-player-right{display:flex;flex-wrap:wrap;justify-content:flex-start;width:100%;max-width:100%;gap:5px}
+ #newTotalOverviewPage .nt-team-content .nt-main-player-average{font-size:13px}
+}
+</style>
+
  <div class="nt-oldstyle-header"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parkyscout"><div><h2>Totaaloverzicht Beoordelingen</h2><p>Overzicht van beoordelingen, scores en ontwikkeling</p></div><button type="button" class="nt-back" id="newOverviewBack">← Startpagina</button></div>
+ <section class="nt-overview-kpis" aria-label="Scouting in cijfers">
+  <div class="nt-overview-kpi" style="--kpi-accent:#123f78"><span class="nt-overview-kpi-icon" aria-hidden="true">👥</span><strong class="nt-overview-kpi-value" id="ntKpiSignaled">—</strong><span class="nt-overview-kpi-label">Gesignaleerde spelers</span></div>
+  <div class="nt-overview-kpi" style="--kpi-accent:#16834b"><span class="nt-overview-kpi-icon" aria-hidden="true">⚽</span><strong class="nt-overview-kpi-value" id="ntKpiTeams">—</strong><span class="nt-overview-kpi-label">Teams bezocht</span></div>
+  <div class="nt-overview-kpi" style="--kpi-accent:#e58b12"><span class="nt-overview-kpi-icon" aria-hidden="true">☆</span><strong class="nt-overview-kpi-value" id="ntKpiTalent">—</strong><span class="nt-overview-kpi-label">Talentstatus</span></div>
+  <div class="nt-overview-kpi" style="--kpi-accent:#16834b"><span class="nt-overview-kpi-icon" aria-hidden="true">▥</span><strong class="nt-overview-kpi-value" id="ntKpiPotential">—</strong><span class="nt-overview-kpi-label">Spelers met potentie</span></div>
+ </section>
+ <nav class="nt-overview-tabs" aria-label="Weergave beoordelingen">
+  <button type="button" class="nt-overview-tab" data-overview-view="teams" aria-pressed="true"><span class="nt-tab-icon" aria-hidden="true">♧</span><span>Teams</span></button>
+  <button type="button" class="nt-overview-tab" data-overview-view="players" aria-pressed="false"><span class="nt-tab-icon" aria-hidden="true">♙</span><span>Spelers</span></button>
+  <button type="button" class="nt-overview-tab" data-overview-view="staff" aria-pressed="false"><span class="nt-tab-icon" aria-hidden="true">▤</span><span>Team &amp; staf</span></button>
+ </nav>
  <div class="nt-oldstyle-tools"><span id="newOverviewCount">Gegevens laden…</span><select id="newOverviewAge" aria-label="Filter leeftijdscategorie"><option value="all">Alle leeftijdscategorieën</option><option value="onderbouw">Onderbouw O8 t/m O12</option><option value="middenbouw">Middenbouw O13 t/m O15</option><option value="bovenbouw">Bovenbouw O16 t/m O19</option></select><select id="newOverviewType" aria-label="Filter beoordelingstype"><option value="all">Alle beoordelingen</option><option value="Team">Teambeoordeling</option><option value="Speler">Spelerbeoordeling</option><option value="Keeper">Keeperbeoordeling</option><option value="Staf">Stafbeoordeling</option></select><select id="newOverviewTeam" aria-label="Filter team"><option value="all">Alle teams</option></select><input id="newOverviewSearch" type="search" placeholder="Zoek speler, team of beoordeling…" aria-label="Zoek speler, team of beoordeling"></div>
  <div class="nt-table-wrap parkyscout-overview-scroll" id="newOverviewTableHost"><div class="nt-empty">Beoordelingen laden…</div></div>
  <div class="nt-select-footer" id="newOverviewSelectFooter">
@@ -8502,6 +8571,17 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
 };
 window.renderParkyscoutNewOverview=function(){
   const host=document.getElementById('newOverviewTableHost');if(!host)return;
+  const overviewPage=document.getElementById('newTotalOverviewPage');
+  if(overviewPage&&!overviewPage.dataset.viewTabsBound){
+   overviewPage.dataset.viewTabsBound='true';
+   overviewPage.querySelectorAll('[data-overview-view]').forEach(tab=>tab.addEventListener('click',()=>{
+    overviewPage.dataset.overviewView=tab.dataset.overviewView||'teams';
+    overviewPage.querySelectorAll('[data-overview-view]').forEach(item=>item.setAttribute('aria-pressed',String(item===tab)));
+    window.renderParkyscoutNewOverview?.();
+   }));
+  }
+  const activeView=overviewPage?.dataset.overviewView||'teams';
+  overviewPage?.querySelectorAll('[data-overview-view]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab.dataset.overviewView===activeView)));
   // Bewaar de positie van de echte mobiele scrollcontainer tijdens opnieuw filteren.
   const previousScrollTop=host.scrollTop,previousScrollLeft=host.scrollLeft;
   // Toon geen onvolledige lijst zolang de centrale spelersbron nog wordt opgebouwd.
@@ -8546,6 +8626,23 @@ window.renderParkyscoutNewOverview=function(){
    if(seenOtherRows.has(otherKey))return;
    seenOtherRows.add(otherKey);sourceRows.push(row);
   });
+  // KPI's worden rechtstreeks uit dezelfde centrale beoordelingsbron opgebouwd.
+  const uniquePlayerKey=row=>String(row.dataset.playerId||([row.dataset.name,row.dataset.team].map(v=>String(v||'').trim().toLocaleLowerCase('nl-NL')).join('|')));
+  const playerRowsForKpi=sourceRows.filter(row=>['Speler','Keeper'].includes(String(row.dataset.type||'')));
+  const uniquePlayers=new Map();
+  playerRowsForKpi.forEach(row=>{const key=uniquePlayerKey(row);if(key&&key!=='|')uniquePlayers.set(key,row);});
+  const uniqueTeams=new Set(sourceRows.map(row=>String(row.dataset.team||'').trim()).filter(Boolean));
+  const latestAdviceByPlayer=new Map();
+  const adviceTime=row=>{const t=Date.parse(String(row.dataset.createdAt||row.dataset.visitDate||''));return Number.isFinite(t)?t:0;};
+  playerRowsForKpi.forEach(row=>{const key=uniquePlayerKey(row);const old=latestAdviceByPlayer.get(key);if(!old||adviceTime(row)>adviceTime(old))latestAdviceByPlayer.set(key,row);});
+  let talentCount=0,potentialCount=0;
+  latestAdviceByPlayer.forEach(row=>{
+   const advice=String(row.dataset.headAdvice||row.getAttribute('data-head-advice')||'').split('|').map(v=>v.trim().toLocaleLowerCase('nl-NL'));
+   if(advice.some(v=>['talent','top talent','speler met talent'].includes(v)))talentCount++;
+   if(advice.some(v=>['speler met potentie','keeper met potentie'].includes(v)))potentialCount++;
+  });
+  const setKpi=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=String(value);};
+  setKpi('ntKpiSignaled',uniquePlayers.size);setKpi('ntKpiTeams',uniqueTeams.size);setKpi('ntKpiTalent',talentCount);setKpi('ntKpiPotential',potentialCount);
   // Werk de cache alleen bij als de live bron daadwerkelijk rijen bevat.
   // Een tijdelijke lege DOM-bron wist dus nooit de laatst bekende spelers.
   if(liveRows.length)window.parkyscoutNewOverviewRowsCache=sourceRows.map(row=>row.cloneNode(true));
@@ -8597,6 +8694,7 @@ window.renderParkyscoutNewOverview=function(){
    const searchMatch=!q||[row.dataset.name,row.dataset.team,row.dataset.type,row.textContent].join(' ').toLocaleLowerCase('nl').includes(q);
    return ageMatch&&typeMatch&&teamMatch&&searchMatch;
   });
+  const viewRows=filteredRows.filter(row=>activeView==='players'?['Speler','Keeper'].includes(String(row.dataset.type||'')):activeView==='staff'?['Team','Staf'].includes(String(row.dataset.type||'')):true);
   // Eigen tabelstructuur voor Totaaloverzicht nieuw; geen kopie van de oude tegel.
   const table=document.createElement('table');table.className='parkyscout-overview-table';
   const thead=document.createElement('thead'),headerRow=document.createElement('tr');
@@ -8604,7 +8702,7 @@ window.renderParkyscoutNewOverview=function(){
    const th=document.createElement('th');th.textContent=label;if(index===9)th.dataset.developmentColumn='true';headerRow.appendChild(th);
   });
   thead.appendChild(headerRow);table.append(thead,document.createElement('tbody'));
-  const body=table.tBodies[0];body.replaceChildren(...filteredRows.map(r=>{const clone=r.cloneNode(true);clone.__ntSourceRow=r;return clone;}));
+  const body=table.tBodies[0];body.replaceChildren(...viewRows.map(r=>{const clone=r.cloneNode(true);clone.__ntSourceRow=r;return clone;}));
   const head=table.tHead?.rows?.[0]||table.querySelector('tr');
   const dev=table.querySelector('th[data-development-column]');if(dev){dev.textContent='Ontwikkeling gestart';dev.classList.add('parkyscout-development-header');}
   const dateIndex=head?[...head.cells].findIndex(c=>c.textContent.trim().toLocaleLowerCase('nl')==='datum'):-1;
@@ -8767,42 +8865,59 @@ window.renderParkyscoutNewOverview=function(){
   legend.className='nt-stage-legend';
   legend.innerHTML='<span style="display:block;font-weight:900;margin-bottom:4px">TALENT- EN STAGESTATUS</span><span style="display:block"><span style="color:#75b98a;font-weight:900">Lichtgroene naam</span> · opgenomen in Talentmonitor</span><span style="display:block"><span style="color:#16834b;font-weight:900">Donkergroene naam</span> · actieve stage toegewezen</span>';
   legend.style.cssText='box-sizing:border-box;width:100%;padding:9px 13px;margin:0 0 8px;background:#123f78;color:#fff;border-radius:8px;font-size:12px;font-weight:750;line-height:1.55';
-  if(isTcBreedte){
-   // TC Breedte ziet uitsluitend inklapbare teamgroepen met daadwerkelijk aanwezige beoordelingen.
-   const byTeam=new Map();
-   tcVisibleRows.forEach(row=>{
-    const teamName=String(row.dataset.team||'').trim();
-    if(!teamName)return;
-    if(!byTeam.has(teamName))byTeam.set(teamName,[]);
-    byTeam.get(teamName).push(row);
-   });
-   const accordionHost=document.createElement('div');
-   accordionHost.className='tc-breedte-team-accordions';
-   accordionHost.style.cssText='display:flex;flex-direction:column;gap:10px;width:100%';
-   [...byTeam.entries()].sort((a,b)=>a[0].localeCompare(b[0],'nl',{numeric:true})).forEach(([teamName,rowsForTeam])=>{
-    if(!rowsForTeam.length)return;
-    const details=document.createElement('details');
-    details.className='tc-breedte-team-accordion';
-    details.style.cssText='overflow:hidden;border:1px solid #cbd9e9;border-left:5px solid #174b82;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(16,43,82,.06)';
-    const summary=document.createElement('summary');
-    summary.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:13px 15px;cursor:pointer;list-style:none;background:linear-gradient(100deg,#edf3fa,#fff);color:#123b70;font-size:16px;font-weight:900';
-    const teamLabel=document.createElement('span');teamLabel.textContent=teamName;
-    const count=document.createElement('span');count.textContent=rowsForTeam.length+' '+(rowsForTeam.length===1?'beoordeling':'beoordelingen');count.style.cssText='flex:0 0 auto;padding:5px 9px;border-radius:20px;background:#e4edf8;color:#174779;font-size:11px;font-weight:850';
-    const chevron=document.createElement('span');chevron.textContent='⌄';chevron.style.cssText='font-size:20px;color:#174779;margin-left:2px';
-    summary.append(teamLabel,count,chevron);details.appendChild(summary);
-    details.addEventListener('toggle',()=>{chevron.textContent=details.open?'⌃':'⌄';});
-    const content=document.createElement('div');content.style.cssText='padding:8px 10px 12px;overflow-x:auto';
-    const teamTable=document.createElement('table');teamTable.className='parkyscout-overview-table';teamTable.style.cssText='width:100%;min-width:680px';
-    teamTable.appendChild(thead.cloneNode(true));
-    const teamBody=document.createElement('tbody');
-    rowsForTeam.forEach(row=>teamBody.appendChild(row));
-    teamTable.appendChild(teamBody);content.appendChild(teamTable);details.append(summary,content);accordionHost.appendChild(details);
-   });
-   if(!byTeam.size)accordionHost.innerHTML='<div class="nt-empty">Er zijn momenteel geen spelers-, team- of stafbeoordelingen voor de toegewezen teams.</div>';
-   host.replaceChildren(legend,accordionHost);
-  }else{
-   host.replaceChildren(legend,table);
-  }
+  // Teamgroepen tonen uitsluitend teams waarvoor binnen de huidige filters een beoordeling of bezoek bestaat.
+  const byTeam=new Map();
+  tcVisibleRows.forEach(row=>{
+   const teamName=String(row.dataset.team||'').trim()||'Overige beoordelingen';
+   if(!byTeam.has(teamName))byTeam.set(teamName,[]);
+   byTeam.get(teamName).push(row);
+  });
+  const accordionHost=document.createElement('div');
+  accordionHost.className='nt-team-accordions';
+  const orderedTeams=[...byTeam.entries()].sort((a,b)=>{
+   const ta=teamParts(a[0]),tb=teamParts(b[0]);
+   if(ta.valid&&tb.valid){if(ta.age!==tb.age)return ta.age-tb.age;if(ta.number!==tb.number)return ta.number-tb.number;}
+   if(ta.valid!==tb.valid)return ta.valid?-1:1;
+   return a[0].localeCompare(b[0],'nl',{numeric:true});
+  });
+  orderedTeams.forEach(([teamName,rowsForTeam],teamIndex)=>{
+   if(!rowsForTeam.length)return;
+   const details=document.createElement('details');
+   details.className='nt-team-accordion';
+   details.open=teamIndex===0;
+   const summary=document.createElement('summary');
+   const ball=document.createElement('span');ball.className='nt-team-ball';ball.textContent='⚽';
+   const title=document.createElement('strong');title.className='nt-team-title';title.textContent=teamName;
+   const divider=document.createElement('span');divider.className='nt-team-divider';
+   const badges=document.createElement('span');badges.className='nt-team-badges';
+   const playerCount=new Set(rowsForTeam.filter(row=>['Speler','Keeper'].includes(String(row.dataset.type||''))).map(uniquePlayerKey)).size;
+   const hasTeamAssessment=rowsForTeam.some(row=>String(row.dataset.type||'')==='Team');
+   const hasStaffAssessment=rowsForTeam.some(row=>String(row.dataset.type||'')==='Staf');
+   const teamAssessment=rowsForTeam.find(row=>String(row.dataset.type||'')==='Team');
+   const hasTeamScore=!!String(teamAssessment?.dataset.overallScore||'').trim();
+   const mainBadge=document.createElement('span');mainBadge.className='nt-team-badge';
+   mainBadge.textContent=playerCount?playerCount+' gesignaleerde '+(playerCount===1?'speler':'spelers'):hasTeamAssessment&&!hasTeamScore?'Alleen bezoek':hasTeamAssessment?'Teambeoordeling':hasStaffAssessment?'Stafbeoordeling':rowsForTeam.length+' beoordelingen';
+   badges.appendChild(mainBadge);
+   if(hasTeamAssessment&&playerCount){const badge=document.createElement('span');badge.className='nt-team-badge secondary';badge.textContent='Team';badges.appendChild(badge);}
+   if(hasStaffAssessment&&playerCount){const badge=document.createElement('span');badge.className='nt-team-badge secondary';badge.textContent='Staf';badges.appendChild(badge);}
+   const chevron=document.createElement('span');chevron.className='nt-team-chevron';chevron.textContent=details.open?'⌃':'⌄';
+   summary.append(ball,title,divider,badges,chevron);
+   details.appendChild(summary);
+   details.addEventListener('toggle',()=>{chevron.textContent=details.open?'⌃':'⌄';});
+   const content=document.createElement('div');content.className='nt-team-content';
+   const label=document.createElement('div');label.className='nt-team-content-label';
+   label.textContent=playerCount?'Gesignaleerde spelers':hasTeamAssessment&&!hasTeamScore?'Scoutingbezoek':hasTeamAssessment?'Teambeoordeling':hasStaffAssessment?'Teamstafbeoordeling':'Beoordelingen';
+   const teamTable=document.createElement('table');
+   teamTable.className='parkyscout-overview-table nt-main-compact'+(rowsForTeam.some(row=>!['Speler','Keeper'].includes(String(row.dataset.type||'')))?' nt-has-nonplayers':'');
+   const teamBody=document.createElement('tbody');
+   rowsForTeam.forEach(row=>teamBody.appendChild(row));
+   teamTable.appendChild(teamBody);
+   content.append(label,teamTable);
+   details.appendChild(content);
+   accordionHost.appendChild(details);
+  });
+  if(!byTeam.size)accordionHost.innerHTML='<div class="nt-empty">Er zijn geen beoordelingen die aan de huidige filters voldoen.</div>';
+  host.replaceChildren(legend,accordionHost);
   // Herstel dezelfde scrollpositie nadat de lijst opnieuw is opgebouwd.
   requestAnimationFrame(()=>{
    if(host.isConnected){
@@ -8842,7 +8957,7 @@ window.renderParkyscoutNewOverview=function(){
      ?await db.from('talent_development_assessment_selection').select('assessment_id').eq('included',true).in('assessment_id',allPlayerAssessmentIds)
      :{data:[],error:null};
     if(selectionResult.error)throw selectionResult.error;
-    if(window.__ntStageBadgeToken!==stageBadgeToken||!host.isConnected||(!isTcBreedte&&!host.contains(table)))return;
+    if(window.__ntStageBadgeToken!==stageBadgeToken||!host.isConnected||!host.contains(accordionHost))return;
     const stageTypes=new Set(['Stage hoger team','BVO-traject','Eigen team']);
     // Eerst alle eventuele oude/stale labels wissen. Alleen het actuele Stagemonitor-register
     // bepaalt daarna welke spelers een stagebadge krijgen.
