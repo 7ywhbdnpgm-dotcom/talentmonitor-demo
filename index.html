@@ -9850,11 +9850,11 @@ window.renderParkyscoutNewOverview=function(){
     const wantedName=normalize(identity.name),wantedTeam=normalize(identity.team),wantedSeason=String(identity.season||'');
     // Gewone spelers worden op speler-ID gekoppeld. Historische keeperbeoordelingen
     // hebben soms nog geen player_id; gebruik dan de combinatie naam + team (+ seizoen).
-    let target=[...(document.querySelectorAll('#newOverviewTableHost tbody tr'))].find(row=>
+    let target=playerId?[...(document.querySelectorAll('#newOverviewTableHost tbody tr'))].find(row=>
      String(row.dataset.playerId||'')===String(playerId)&&
      (allowNotIncluded||String(row.dataset.talentMonitorIncluded||'false')==='true')&&
      ['Speler','Keeper'].includes(String(row.dataset.type||'Speler'))
-    );
+    ):null;
     if(!target&&wantedName&&wantedTeam){
      target=[...(document.querySelectorAll('#newOverviewTableHost tbody tr'))].find(row=>
       normalize(row.dataset.name)===wantedName&&normalize(row.dataset.team)===wantedTeam&&
