@@ -9743,6 +9743,18 @@ window.renderParkyscoutNewOverview=function(){
       });
      }
     }
+    // Toon het dossier uitsluitend tot en met de bestaande tegel Vervolgstappen.
+    // Laat de tegel zelf op zijn huidige plek staan; verberg alleen de onderdelen erna.
+    const followupCutoff=copiedOverview.querySelector('#ntDossierFollowups');
+    if(followupCutoff){
+     let item=followupCutoff.nextElementSibling;
+     while(item){
+      item.hidden=true;
+      item.style.setProperty('display','none','important');
+      item.setAttribute('aria-hidden','true');
+      item=item.nextElementSibling;
+     }
+    }
     window.parkyscoutSyncCopiedDossierTiles=syncCopiedTiles;
    };
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
