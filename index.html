@@ -4004,10 +4004,10 @@ function renderCompactPlayerInfo(p){
 </style>
  <div class="nt-oldstyle-header"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parkyscout"><div><h2>Totaaloverzicht Beoordelingen</h2><p>Overzicht van beoordelingen, scores en ontwikkeling</p></div><button type="button" class="nt-back" id="newOverviewBack">← Startpagina</button></div>
  <div class="nt-overview-kpis" id="ntOverviewKpis">
-  <div class="nt-kpi-card nt-kpi-navy"><strong id="ntKpiPlayers">—</strong><span>Gesignaleerde spelers</span></div>
-  <div class="nt-kpi-card nt-kpi-green"><strong id="ntKpiTeams">—</strong><span>Teams bezocht</span></div>
-  <div class="nt-kpi-card nt-kpi-red"><strong id="ntKpiTalent">—</strong><span>Talentstatus</span></div>
-  <div class="nt-kpi-card nt-kpi-green"><strong id="ntKpiPotential">—</strong><span>Spelers met potentie</span></div>
+  <div class="nt-kpi-card nt-kpi-navy"><strong id="ntKpiPotential">—</strong><span>Potentiële spelers</span></div>
+  <div class="nt-kpi-card nt-kpi-green"><strong id="ntKpiTalent">—</strong><span>Talenten</span></div>
+  <div class="nt-kpi-card nt-kpi-red"><strong id="ntKpiTeams">—</strong><span>Teams beoordeeld</span></div>
+  <div class="nt-kpi-card nt-kpi-green"><strong id="ntKpiBvoStage">—</strong><span>BVO-stage</span></div>
  </div>
  <div class="nt-filter-launch-row">
   <span id="newOverviewCount">Selecteer filters om beoordelingen te bekijken</span>
@@ -8911,6 +8911,9 @@ window.renderParkyscoutNewOverview=function(){
      return end>=today;
     });
     const activeStagePlayerIds=new Set(playerStageRecords.map(record=>String(record.player_id)));
+    const bvoStagePlayerIds=new Set(playerStageRecords.filter(record=>String(record.trajectory_type||'')==='BVO-traject').map(record=>String(record.player_id)));
+    const bvoKpi=document.getElementById('ntKpiBvoStage');
+    if(bvoKpi)bvoKpi.textContent=String(bvoStagePlayerIds.size);
     const selectedAssessmentIds=new Set((selectionResult.data||[]).map(record=>String(record.assessment_id)));
     const talentMonitorPlayerIds=new Set((playerAssessmentResult.data||[])
      .filter(record=>selectedAssessmentIds.has(String(record.id)))
