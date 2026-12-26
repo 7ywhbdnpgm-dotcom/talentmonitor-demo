@@ -8648,7 +8648,7 @@ window.renderParkyscoutNewOverview=function(){
   // ook niet per ongeluk opnieuw zichtbaar maken.
   const dossierLookup=window.parkyscoutDossierLookupRequest||null;
   const filteredRows=dossierLookup?scopedRows.filter(row=>{
-   const normLookup=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\\s+/g,' ');
+   const normLookup=value=>String(value||'').trim().toLocaleLowerCase('nl-NL').replace(/\s+/g,' ');
    const sameId=dossierLookup.playerId&&String(row.dataset.playerId||'')===String(dossierLookup.playerId);
    const sameIdentity=dossierLookup.name&&normLookup(row.dataset.name)===normLookup(dossierLookup.name)&&(!dossierLookup.team||normLookup(row.dataset.team)===normLookup(dossierLookup.team))&&(!dossierLookup.season||String(row.dataset.season||'')===String(dossierLookup.season));
    return (sameId||sameIdentity)&&['Speler','Keeper'].includes(String(row.dataset.type||'Speler'));
