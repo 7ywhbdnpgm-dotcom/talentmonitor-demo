@@ -9827,9 +9827,8 @@ window.renderParkyscoutNewOverview=function(){
    const set=state[group];if(!set)return;
    const values=group==='type'?value.split(','):[value];
    const active=values.every(v=>set.has(v));
-   // Per rij maximaal één actieve keuze; de selectie in de andere rij blijft behouden.
-   set.clear();
-   if(!active)values.forEach(v=>set.add(v));
+   // Meerdere keuzes per rij zijn toegestaan: iedere tegel schakelt onafhankelijk aan/uit.
+   values.forEach(v=>active?set.delete(v):set.add(v));
    filterRoot.querySelectorAll('button[data-filter-group="'+group+'"]').forEach(b=>{
     const vals=group==='type'?b.dataset.filterValue.split(','):[b.dataset.filterValue];
     const on=vals.every(v=>set.has(v));b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));
