@@ -1,0 +1,106 @@
+{
+  "maxSelections": 3,
+  "positionMapping": {
+    "defense": [
+      "verdediger",
+      "verdediging",
+      "defender",
+      "rb",
+      "lb",
+      "wingback",
+      "cv",
+      "rechtsback",
+      "linksback",
+      "centrale verdediger"
+    ],
+    "midfield": [
+      "middenvelder",
+      "middenveld",
+      "midfielder",
+      "lm",
+      "cm",
+      "rm",
+      "vm",
+      "am",
+      "centrale middenvelder",
+      "verdedigende middenvelder",
+      "aanvallende middenvelder"
+    ],
+    "attack": [
+      "aanvaller",
+      "aanval",
+      "aanvallend",
+      "forward",
+      "lv",
+      "rv",
+      "spits",
+      "linksvoor",
+      "rechtsvoor"
+    ]
+  },
+  "groups": [
+    {
+      "key": "defense",
+      "label": "Verdedigers",
+      "icon": "🛡️",
+      "weapons": [
+        "Sterk in verdedigende duels",
+        "Positioneel sterk",
+        "Sterk in de opbouw",
+        "Rust aan de bal en maakt goede keuzes",
+        "Kopsterk en sterk in de luchtduels",
+        "Snelheid en sterk in het corrigeren van diepgang"
+      ],
+      "goals": [
+        "Goede keuzes maken om het spel te versnellen en diepgang te vinden in de opbouw",
+        "Positionering in verdedigende situaties verbeteren",
+        "Eén-tegen-één verdedigen verbeteren",
+        "Nauwkeurigheid in de passing",
+        "Meer rust aan de bal",
+        "Timen van doordekken en rugdekking geven"
+      ]
+    },
+    {
+      "key": "midfield",
+      "label": "Middenvelders",
+      "icon": "⚙️",
+      "weapons": [
+        "Uitstekend spelinzicht",
+        "Hoge intensiteit",
+        "Sterk in de aanvallende en verdedigende omschakeling",
+        "Passing en spelverlegging",
+        "Balvast onder druk en wendbaar",
+        "Coachings- en organisatievermogen"
+      ],
+      "goals": [
+        "Spelinzicht en slimmere keuzes maken verbeteren",
+        "Positiespel en vrijlopen verbeteren",
+        "Intensiteit en omschakeling verbeteren",
+        "Nauwkeurige passing",
+        "Meer om je heen kijken (scannen) vóór de aanname",
+        "Balverlies beperken en sneller handelen onder druk"
+      ]
+    },
+    {
+      "key": "attack",
+      "label": "Aanvallers",
+      "icon": "⚽",
+      "weapons": [
+        "Explosiviteit en diepgang",
+        "Individuele actie en passeerbeweging",
+        "Scorend vermogen en afronding",
+        "Vrijlopen en positioneren",
+        "Sterk als aanspeelpunt / kaatsen",
+        "Goede eerste aanname en snel handelen in de kleine ruimte"
+      ],
+      "goals": [
+        "Eén-tegen-één aanvallen verbeteren",
+        "Snelheid en explosiviteit ontwikkelen",
+        "Zelfvertrouwen en mentale weerbaarheid ontwikkelen",
+        "Positionering en aanspeelbaarheid verbeteren",
+        "Koelbloedigheid en variatie in de afronding",
+        "Meedoen in de verdedigende omschakeling / drukzetten"
+      ]
+    }
+  ]
+}
