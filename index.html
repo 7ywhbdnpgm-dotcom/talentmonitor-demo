@@ -8129,6 +8129,11 @@ async function showPreviouslyAssessedStandouts(team){
 .player-score-control[data-zone="on"] .player-score-zone{color:#a66a18}
 .player-score-control[data-zone="above"] .player-score-zone{color:#4d8c46}
 .player-score-control[data-zone="top"] .player-score-zone{color:#12632f}
+/* Keeperbeoordeling behoudt de bestaande 0,1-step beoordelingsweergave en kleurcodering. */
+#newKeeperForm .player-score-zone{text-align:center;color:#17375f}
+#newKeeperForm .player-score-control[data-zone^="grade"] .player-score-zone{color:#17375f}
+#newKeeperForm .player-score-adjust input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(to right,transparent calc(50% - 1px),#123f75 calc(50% - 1px),#123f75 calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to right,#e53935 0%,#f28c28 50%,#a8d98b 53.34%,#399b50 80%,#12632f 83.34%,#12632f 100%)!important}
+#newKeeperForm .player-score-adjust input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:linear-gradient(to right,transparent calc(50% - 1px),#123f75 calc(50% - 1px),#123f75 calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to right,#e53935 0%,#f28c28 50%,#a8d98b 53.34%,#399b50 80%,#12632f 83.34%,#12632f 100%)!important}
 .player-context-start-dialog{width:min(440px,calc(100% - 28px));max-width:440px;border:0;border-radius:20px;padding:0;box-shadow:0 24px 80px #10294d55;color:#18385f}
 .player-context-start-dialog::backdrop{background:rgba(5,20,43,.68)}
 .player-context-start-card{padding:23px;background:#fff;border-radius:20px}
@@ -8249,6 +8254,25 @@ async function showPreviouslyAssessedStandouts(team){
   plus?.addEventListener('click',()=>{slider.value=Math.min(4,Number(slider.value)+0.5).toFixed(1);slider.dispatchEvent(new Event('input',{bubbles:true}));});
   slider?.addEventListener('input',paint);paint();
  });
+ const keeperForm=document.getElementById('newKeeperForm');
+ keeperForm?.querySelectorAll('.player-score-control').forEach(card=>{
+  const slider=card.querySelector('input[type=range]'),output=card.querySelector('output'),zone=card.querySelector('.player-score-zone');
+  if(!slider||!output||!zone)return;
+  const paint=()=>{
+   const value=Number(slider.value);
+   const zoneKey=value<1.5?'grade1':value<2.0?'grade2':value<2.3?'grade3':value<2.5?'grade4':value<2.7?'grade5':value<2.9?'grade6':value<3.0?'grade7':value<3.3?'grade8':value<3.5?'grade9':value<3.7?'grade10':'grade11';
+   const labels={grade1:'ZEER ZWAK',grade2:'ZWAK',grade3:'MATIG',grade4:'REDELIJK',grade5:'VOLDOENDE',grade6:'RUIM VOLDOENDE',grade7:'GOED',grade8:'GOED TOT ZEER GOED',grade9:'ZEER GOED',grade10:'UITSTEKEND',grade11:'UITZONDERLIJK'};
+   output.textContent=value.toFixed(1).replace('.',',')+' / 4';
+   zone.textContent=labels[zoneKey];card.dataset.zone=zoneKey;
+   const colors={grade1:'#b91c1c',grade2:'#dc4b3f',grade3:'#e87936',grade4:'#d6a52e',grade5:'#b4bd45',grade6:'#a0c35a',grade7:'#86b95b',grade8:'#399b50',grade9:'#238044',grade10:'#176f3a',grade11:'#12632f'};
+   slider.style.setProperty('--score-thumb',colors[zoneKey]);
+   slider.style.setProperty('--score-progress',((value-1)/3*100)+'%');
+  };
+  const increment=Number(slider.step)||0.1;
+  card.querySelector('.player-score-minus')?.addEventListener('click',()=>{slider.value=Math.max(1,Number(slider.value)-increment).toFixed(1);slider.dispatchEvent(new Event('input',{bubbles:true}));});
+  card.querySelector('.player-score-plus')?.addEventListener('click',()=>{slider.value=Math.min(4,Number(slider.value)+increment).toFixed(1);slider.dispatchEvent(new Event('input',{bubbles:true}));});
+  slider.addEventListener('input',paint);paint();
+ });
  introButton?.addEventListener('click',()=>{
   if(intro?.open)intro.close();
   if(teamSelect?.value&&typeof window.showPreviouslyAssessedStandouts==='function')window.showPreviouslyAssessedStandouts(teamSelect.value);
@@ -8317,7 +8341,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||'Opslaan';}
  const row=document.createElement('tr');
  row.dataset.databaseId=assessmentId||'';
- Object.assign(row.dataset,{visitDate,season,teamType:teamTypeFor(team),type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],scoutTactisch:vals[0],scoutTechniek:vals[1],scoutSnelheid:vals[2],scoutFysiek:vals[3],scoutMentaliteit:vals[4],scoutAverage:avg.toFixed(1),scoutScore:avg.toFixed(1),average:avg.toFixed(1),score:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',developmentGoals:selectedDevelopmentGoals.join(' · ')||'Geen ontwikkeldoelen geselecteerd',developmentAdvice,advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',nextSteps:'[]',bio:bioValue,notes:f.get('notes')||''});
+ Object.assign(row.dataset,{visitDate,season,teamType:(/-1$/.test(team)?'selection':'recreational'),type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],scoutTactisch:vals[0],scoutTechniek:vals[1],scoutSnelheid:vals[2],scoutFysiek:vals[3],scoutMentaliteit:vals[4],scoutAverage:avg.toFixed(1),scoutScore:avg.toFixed(1),average:avg.toFixed(1),score:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',developmentGoals:selectedDevelopmentGoals.join(' · ')||'Geen ontwikkeldoelen geselecteerd',developmentAdvice,advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',nextSteps:'[]',bio:bioValue,notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td>'+new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL')+'</td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].innerHTML=scoreMeterMarkup(avg,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;
  row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
