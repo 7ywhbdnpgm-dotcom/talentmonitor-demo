@@ -7988,7 +7988,7 @@ document.getElementById('newKeeperForm').addEventListener('submit',async functio
  const form=this,f=new FormData(form),name=String(f.get('name')||'').trim(),team=String(f.get('team')||'').trim(),visitDate=String(f.get('visitDate')||'');
  if(!name||!team||!visitDate){alert('Vul de naam, datum en het team in.');return;}
  if(!window.parkyscoutSupabase||document.body.dataset.authenticated!=='true'||!document.body.dataset.authUserId){alert('De centrale database is niet verbonden. Log opnieuw in. De keeperbeoordeling is niet opgeslagen.');return;}
- const dateObj=new Date(visitDate+'T12:00:00'),year=dateObj.getFullYear(),month=dateObj.getMonth()+1,seasonStart=month>=7?year:year-1,season=seasonStart+'-'+(seasonStart+1);
+ const dateObj=new Date(visitDate+'T12:00:00'),year=dateObj.getFullYear(),month=dateObj.getMonth()+1,seasonStart=month>=7?year:year-1,season=window.PARKYSCOUT_ACTIVE_SEASON||seasonStart+'-'+(seasonStart+1);
  const generalKeys=['tactisch','techniek','snelheid','fysiek','mentaliteit'],keeperKeys=['positioning','handling','reflexes','oneOnOne','distribution'];
  const general=generalKeys.map(k=>Number(f.get(k))),specific=keeperKeys.map(k=>Number(f.get(k))),allScores=general.concat(specific),average=allScores.reduce((a,b)=>a+b,0)/allScores.length,scoutAverage=general.reduce((a,b)=>a+b,0)/general.length,final=Number(scoutAverage.toFixed(2));
  const advice=f.getAll('advice'),weapons=f.getAll('weapon');
@@ -8159,7 +8159,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  const bioValue=String(biologicalSelect?.value||f.get('bio')||'').trim();
  if(!name||!team){alert('Vul minimaal de spelersnaam en het team in.');return;}
  const visitDate=String(f.get('visitDate')||'');if(!visitDate){alert('Vul de datum van de scouting in.');return;}
- const dateObj=new Date(visitDate+'T12:00:00'),seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1,season=window.PARKYSCOUNT_ACTIVE_SEASON||seasonStart+'-'+(seasonStart+1);
+ const dateObj=new Date(visitDate+'T12:00:00'),seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1,season=window.PARKYSCOUT_ACTIVE_SEASON||seasonStart+'-'+(seasonStart+1);
  const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
  const allowedScores=[1,1.6,2.2,2.8,3.4,4];
  const vals=keys.map(k=>Number(f.get(k)));
@@ -21065,7 +21065,7 @@ header .header-tools{gap:8px!important}
 (()=>{const fallback='2026-2027',db=()=>window.parkyscoutSupabase,display=s=>String(s||fallback).replace('-', '–');
 function applySeason(season){
  const valid=/^20\d{2}-20\d{2}$/.test(String(season||''))?String(season):fallback,pretty=display(valid);
- window.PARKYSCOUNT_ACTIVE_SEASON=valid;document.title=document.title.replace(/20\d{2}[-–]20\d{2}/g,pretty);
+ window.PARKYSCOUT_ACTIVE_SEASON=valid;document.title=document.title.replace(/20\d{2}[-–]20\d{2}/g,pretty);
  ['headerSeasonLabel','adminCurrentSeasonLabel','performanceSeason'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=pretty;});
  const period=document.getElementById('period');if(period){let option=[...period.options].find(x=>x.value===valid);if(!option){option=document.createElement('option');option.value=valid;option.textContent=pretty;period.append(option);}period.value=valid;}
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(node){const parent=node.parentElement;if(!parent||['SCRIPT','STYLE','TEXTAREA','INPUT','SELECT','OPTION'].includes(parent.tagName))return NodeFilter.FILTER_REJECT;return /20\d{2}[-–]20\d{2}/.test(node.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
@@ -21077,7 +21077,7 @@ async function loadSeason(){
  const client=db();if(!client){applySeason(fallback);return;}
  try{const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','active_season').maybeSingle();if(error)throw error;applySeason(data?.setting_value?.value||fallback);}
  catch(error){console.warn('Actief seizoen kon niet uit Beheer worden geladen; standaardseizoen blijft actief.',error);applySeason(fallback);}
- const status=document.getElementById('adminActiveSeasonStatus');if(status)status.textContent='Centraal actief seizoen: '+display(window.PARKYSCOUNT_ACTIVE_SEASON)+'.';
+ const status=document.getElementById('adminActiveSeasonStatus');if(status)status.textContent='Centraal actief seizoen: '+display(window.PARKYSCOUT_ACTIVE_SEASON)+'.';
 }
 async function saveSeason(){
  const status=document.getElementById('adminActiveSeasonStatus'),select=document.getElementById('adminActiveSeason'),client=db();
