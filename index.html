@@ -21277,6 +21277,79 @@ header{position:relative}
 }
 </style>
 
+
+<style id="parkyscout-home-football-identity-css">
+/* SV Parkhout: subtiel voetbalveld-watermerk in de bestaande welkomstkaart. */
+#homeScreen .home-welcome{
+ background-color:#0b2b5b!important;
+ background-image:
+  linear-gradient(110deg,rgba(11,43,91,.97),rgba(17,58,108,.94)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 260' fill='none'%3E%3Cg stroke='%23ffffff' stroke-opacity='.065' stroke-width='2'%3E%3Crect x='14' y='14' width='612' height='232' rx='2'/%3E%3Cpath d='M320 14v232M320 85a45 45 0 1 0 0 90a45 45 0 1 0 0-90M14 69h78v122H14M626 69h-78v122h78M14 100h34v60H14M626 100h-34v60h34'/%3E%3Ccircle cx='320' cy='130' r='3' fill='%23ffffff' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+ background-repeat:no-repeat;
+ background-position:center,right 8px center;
+ background-size:cover, min(76%,620px) auto;
+}
+/* De vier hoofdpictogrammen krijgen een eigen verhoogde, zachte icoontegel. */
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile .home-tile-icon{
+ display:grid!important;
+ place-items:center!important;
+ box-sizing:border-box!important;
+ width:58px!important;
+ height:58px!important;
+ flex:0 0 58px!important;
+ padding:7px!important;
+ border:1px solid #e4ebf4!important;
+ border-radius:15px!important;
+ background:linear-gradient(145deg,#fff,#edf3fa)!important;
+ box-shadow:0 6px 14px rgba(15,35,75,.12),0 1px 3px rgba(15,35,75,.06)!important;
+}
+/* Stagemonitor behoudt zijn grotere ronde icoon, met dezelfde dieptewerking. */
+#homeScreen .home-stagemonitor-icon{
+ box-shadow:0 6px 14px rgba(15,35,75,.14),inset 0 1px 0 rgba(255,255,255,.9)!important;
+ border:1px solid #e0e9f4!important;
+}
+/* Gelijke tegelmaat en rustige clubblauwe linkeraccenten; tweede tegel behoudt rood clubaccent. */
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile{
+ min-height:174px!important;
+ padding:20px!important;
+ border-radius:18px!important;
+ border:1px solid #dce5ef!important;
+ border-left:5px solid #164779!important;
+ border-top:1px solid #dce5ef!important;
+ box-shadow:0 6px 17px rgba(15,35,75,.10)!important;
+}
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:nth-child(2){
+ border-left-color:#c5223b!important;
+ border-top:1px solid #dce5ef!important;
+}
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:before{
+ display:none!important;
+}
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile{
+ border-left:5px solid #164779!important;
+ min-height:174px!important;
+ padding:20px!important;
+ border-radius:18px!important;
+ box-shadow:0 6px 17px rgba(15,35,75,.10)!important;
+}
+@media(max-width:650px){
+ #homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile{
+  min-height:166px!important;
+  padding:16px!important;
+ }
+ #homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile .home-tile-icon{
+  width:54px!important;height:54px!important;flex-basis:54px!important;
+ }
+ #homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile{
+  min-height:166px!important;padding:16px!important;
+ }
+ #homeScreen .home-welcome{
+  background-position:center,right center;
+  background-size:cover,88% auto;
+ }
+}
+</style>
+
 </body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
