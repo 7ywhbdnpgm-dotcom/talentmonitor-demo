@@ -9249,8 +9249,13 @@ window.renderParkyscoutNewOverview=function(){
         if(action==='summary'){
          // Open direct de bestaande samenvattingsweergave vanuit de spelerkeuze-popup.
          // De knop haalt de opgeslagen beoordeling op en toont de bestaande samenvattingsmodal.
-         const summaryButton=dossier.querySelector('#openFullPlayerAssessment');
+         // In de gekopieerde dossierweergave krijgt de samenvattingstegel bewust
+         // een eigen knop-ID; de oorspronkelijke knop staat buiten dit dossier.
+         const summaryButton=dossier.querySelector('#ntDossierPlayerSummaryButton');
          if(summaryButton&&!summaryButton.disabled){summaryButton.click();return;}
+         // Fallback voor weergaven waarin de originele samenvattingstegel rechtstreeks staat.
+         const sourceSummaryButton=document.querySelector('#assessmentOverview .ao-scout-form-section #openFullPlayerAssessment');
+         if(sourceSummaryButton&&!sourceSummaryButton.disabled){sourceSummaryButton.click();return;}
          if(++attempts<18){setTimeout(reveal,120);return;}
          alert('De samenvatting van deze speler is nog niet beschikbaar. Open het spelersdossier opnieuw en probeer het nogmaals.');
          return;
