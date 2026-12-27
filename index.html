@@ -4735,7 +4735,7 @@ function renderCompactPlayerInfo(p){
     <section class="weapon-picker-tile player-completion-tile" id="playerWeaponsTile" style="margin:12px 0 18px;padding:16px;border:1px solid #e6a23c;border-radius:16px;background:#fff4e5;transition:background .2s,border-color .2s">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
    <div><h4 style="margin:0;color:#173f70">Wapens / voetbalkwaliteiten</h4><p style="margin:5px 0 0;color:#64748b;font-size:13px">Kies maximaal drie opvallende kwaliteiten.</p></div>
-   <button type="button" onclick="document.getElementById('weaponChoicesDialog').showModal()" style="border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;cursor:pointer">Kwaliteiten kiezen</button>
+   <button type="button" onclick="filterPlayerChoiceDialog('weaponChoicesDialog');document.getElementById('weaponChoicesDialog').showModal()" style="border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;cursor:pointer">Kwaliteiten kiezen</button>
   </div>
   <div id="weaponSelectedSummary" style="margin-top:12px;color:#29496f;font-size:13px">Nog geen kwaliteiten geselecteerd</div>
  </section>
@@ -4771,7 +4771,7 @@ function renderCompactPlayerInfo(p){
   <section class="development-goals-picker player-completion-tile" id="playerDevelopmentGoalsTile" style="margin:12px 0 18px;padding:16px;border:1px solid #e6a23c;border-radius:16px;background:#fff4e5;transition:background .2s,border-color .2s">
    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
     <div><h4 style="margin:0;color:#173f70">Ontwikkeldoelen</h4><p style="margin:5px 0 0;color:#64748b;font-size:13px">Kies maximaal drie ontwikkeldoelen voor deze speler.</p></div>
-    <button type="button" onclick="document.getElementById('developmentGoalsDialog').showModal()" style="border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;cursor:pointer">Ontwikkeldoelen kiezen</button>
+    <button type="button" onclick="filterPlayerChoiceDialog('developmentGoalsDialog');document.getElementById('developmentGoalsDialog').showModal()" style="border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;cursor:pointer">Ontwikkeldoelen kiezen</button>
    </div>
    <div id="developmentGoalsSelectedSummary" style="margin-top:12px;color:#29496f;font-size:13px">Nog geen ontwikkeldoelen geselecteerd</div>
   </section>
@@ -4807,77 +4807,75 @@ function renderCompactPlayerInfo(p){
   </dialog>
   <script>
 
-  // Positie-afhankelijke keuzevelden voor wapens en ontwikkeldoelen.
+
+  // Positie-afhankelijke keuzes: uitsluitend de gekozen linie, tenzij alle groepen expliciet worden getoond.
   (function(){
    const form=document.getElementById('newPlayerForm');
-   if(!form)return;
-   const position=form.querySelector('[name="position"]');
-   const groups={
-    weaponChoicesDialog:[
-     {title:'🛡️ Verdedigers',kind:'weapon',items:['Kopsterk en sterk in de luchtduels','Snelheid en sterk in het corrigeren van diepgang']},
-     {title:'⚙️ Middenvelders',kind:'weapon',items:['Balvast onder druk en wendbaar','Coachings- en organisatievermogen']},
-     {title:'⚽ Aanvallers',kind:'weapon',items:['Sterk als aanspeelpunt / kaatsen','Goede eerste aanname en snel handelen in de kleine ruimte']}
-    ],
-    developmentGoalsDialog:[
-     {title:'🛡️ Verdedigers',kind:'development_goal',items:['Timen van doordekken en rugdekking geven']},
-     {title:'⚙️ Middenvelders',kind:'development_goal',items:['Meer om je heen kijken (scannen) vóór de aanname','Balverlies beperken en sneller handelen onder druk']},
-     {title:'⚽ Aanvallers',kind:'development_goal',items:['Koelbloedigheid en variatie in de afronding','Meedoen in de verdedigende omschakeling / drukzetten']}
-    ]
+   const position=form?.querySelector('select[name="position"]');
+   const definitions={
+    weaponChoicesDialog:{name:'weapon',extra:{
+     'Verdedigers':['Kopsterk en sterk in de luchtduels','Snelheid en sterk in het corrigeren van diepgang'],
+     'Middenvelders':['Balvast onder druk en wendbaar','Coachings- en organisatievermogen'],
+     'Aanvallers':['Sterk als aanspeelpunt / kaatsen','Goede eerste aanname en snel handelen in de kleine ruimte']}},
+    developmentGoalsDialog:{name:'development_goal',extra:{
+     'Verdedigers':['Positionering in verdedigende situaties verbeteren','Eén-tegen-één verdedigen verbeteren','Nauwkeurigheid in de passing','Meer rust aan de bal','Timen van doordekken en rugdekking geven'],
+     'Middenvelders':['Spelinzicht en slimmere keuzes maken verbeteren','Positiespel en vrijlopen verbeteren','Intensiteit en omschakeling verbeteren','Nauwkeurige passing','Meer om je heen kijken (scannen) vóór de aanname','Balverlies beperken en sneller handelen onder druk'],
+     'Aanvallers':['Eén-tegen-één aanvallen verbeteren','Snelheid en explosiviteit ontwikkelen','Zelfvertrouwen en mentale weerbaarheid ontwikkelen','Positionering en aanspeelbaarheid verbeteren','Koelbloedigheid en variatie in de afronding','Meedoen in de verdedigende omschakeling / drukzetten']}}
    };
-   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-   Object.entries(groups).forEach(([dialogId,defs])=>{
-    const dialog=document.getElementById(dialogId);if(!dialog)return;
-    defs.forEach(def=>{
-     const heading=[...dialog.querySelectorAll('h4')].find(h=>h.textContent.trim()===def.title);
-     const list=heading?.nextElementSibling;if(!heading||!list)return;
-     def.items.forEach(value=>{
-      if([...list.querySelectorAll('input[type="checkbox"]')].some(i=>i.value===value))return;
+   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+   function groupForPosition(){
+    const v=String(position?.value||'').trim().toLowerCase();
+    if(['verdediging','verdediger','rb','lb','wingback','cv'].includes(v))return 'Verdedigers';
+    if(['middenveld','middenvelder','lm','cm','rm','vm','am'].includes(v))return 'Middenvelders';
+    if(['aanvaller','aanval','spits','lv','rv'].includes(v))return 'Aanvallers';
+    return '';
+   }
+   function prepare(){
+    Object.entries(definitions).forEach(([id,cfg])=>{
+     const d=document.getElementById(id);if(!d)return;
+     // Add only missing entries to the existing six-option group lists.
+     Object.entries(cfg.extra).forEach(([group,items])=>{
+      const h=[...d.querySelectorAll('h4')].find(x=>x.textContent.includes(group));
+      const list=h?.nextElementSibling;if(!h||!list)return;
+      items.forEach(value=>{
+       if([...list.querySelectorAll('input[type="checkbox"]')].some(x=>x.value===value))return;
+       const label=document.createElement('label');
+       label.style.cssText='display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer';
+       label.innerHTML='<input type="checkbox" name="'+cfg.name+'" value="'+esc(value)+'" onchange="'+(cfg.name==='weapon'?'updateMainWeaponSelection':'updateDevelopmentGoalSelection')+'(this)" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>'+esc(value)+'</span>';
+       list.appendChild(label);
+      });
+     });
+     let toggle=d.querySelector('[data-show-all-position-groups]');
+     if(!toggle){
       const label=document.createElement('label');
-      label.style.cssText='display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer';
-      label.innerHTML='<input type="checkbox" name="'+def.kind+'" value="'+esc(value)+'" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>'+esc(value)+'</span>';
-      const input=label.querySelector('input');
-      input.addEventListener('change',()=>window[def.kind==='weapon'?'updateMainWeaponSelection':'updateDevelopmentGoalSelection']?.(input));
-      list.appendChild(label);
-     });
-    });
-    const first=dialog.querySelector('p');
-    if(first){
-     const toggleLabel=document.createElement('label');
-     toggleLabel.style.cssText='display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#526984;font-size:13px;font-weight:650;cursor:pointer';
-     toggleLabel.innerHTML='<input type="checkbox" data-show-all-position-groups style="width:17px;height:17px;accent-color:#17477f"> Alle liniegroepen tonen';
-     first.insertAdjacentElement('afterend',toggleLabel);
-     toggleLabel.querySelector('input').addEventListener('change',apply);
-    }
-   });
-   function positionGroup(){
-    const raw=String(position?.value||'').trim().toLowerCase();
-    if(!raw||/meerdere|,|\//.test(raw))return 'all';
-    if(['verdediging','verdediger','rb','lb','wingback','cv'].includes(raw))return 'def';
-    if(['middenveld','middenvelder','lm','cm','rm','vm','am'].includes(raw))return 'mid';
-    if(['aanvaller','aanvaller/spits','spits','lv','rv'].includes(raw))return 'att';
-    return 'all';
-   }
-   function apply(){
-    const group=positionGroup();
-    Object.keys(groups).forEach(id=>{
-     const dialog=document.getElementById(id);if(!dialog)return;
-     const showAll=!!dialog.querySelector('[data-show-all-position-groups]')?.checked;
-     [...dialog.querySelectorAll('h4')].forEach(h=>{
-      const t=h.textContent.trim();
-      const key=t.includes('Verdedigers')?'def':t.includes('Middenvelders')?'mid':t.includes('Aanvallers')?'att':null;
-      if(!key)return;
-      const visible=showAll||group==='all'||group===key;
-      h.hidden=!visible;
-      if(h.nextElementSibling)h.nextElementSibling.hidden=!visible;
-     });
+      label.style.cssText='display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#526984;font-size:13px;font-weight:650;cursor:pointer';
+      label.innerHTML='<input type="checkbox" data-show-all-position-groups style="width:17px;height:17px;accent-color:#17477f"> Alle liniegroepen tonen';
+      const p=d.querySelector('p');p?.insertAdjacentElement('afterend',label);
+      toggle=label.querySelector('input');
+      toggle?.addEventListener('change',()=>filterDialog(d));
+     }
+     // Clarify maximum of three in both windows.
+     const p=d.querySelector('p');if(p)p.textContent=cfg.name==='weapon'?'Selecteer maximaal drie kwaliteiten. Je kunt keuzes uit verschillende groepen combineren.':'Selecteer maximaal drie ontwikkeldoelen. Je kunt doelen uit verschillende groepen combineren.';
     });
    }
-   position?.addEventListener('change',apply);
-   ['weaponChoicesDialog','developmentGoalsDialog'].forEach(id=>{
-    const d=document.getElementById(id);d?.addEventListener('show',apply);
-    d?.addEventListener('click',e=>{if(e.target===d) d.close();});
+   function filterDialog(d){
+    const group=groupForPosition(),all=!!d.querySelector('[data-show-all-position-groups]')?.checked;
+    [...d.querySelectorAll('h4')].forEach(h=>{
+     const g=['Verdedigers','Middenvelders','Aanvallers'].find(x=>h.textContent.includes(x));
+     if(!g)return;
+     const visible=all||!group||g===group;
+     h.hidden=!visible;
+     const list=h.nextElementSibling;if(list)list.hidden=!visible;
+    });
+   }
+   window.filterPlayerChoiceDialog=function(id){
+    prepare();const d=document.getElementById(id);if(d)filterDialog(d);
+   };
+   position?.addEventListener('change',()=>Object.keys(definitions).forEach(id=>filterDialog(document.getElementById(id))));
+   prepare();
+   Object.keys(definitions).forEach(id=>{
+    const d=document.getElementById(id);if(d){d.addEventListener('click',e=>{if(e.target===d)d.close();});filterDialog(d);}
    });
-   apply();
   })();
 
   function updateDevelopmentGoalSelection(el){
