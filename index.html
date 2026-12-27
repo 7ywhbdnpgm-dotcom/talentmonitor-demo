@@ -4865,7 +4865,9 @@ function renderCompactPlayerInfo(p){
      if(!g)return;
      const visible=all||!group||g===group;
      h.hidden=!visible;
-     const list=h.nextElementSibling;if(list)list.hidden=!visible;
+     h.style.setProperty('display',visible?'':'none','important');
+     const list=h.nextElementSibling;
+     if(list){list.hidden=!visible;list.style.setProperty('display',visible?'grid':'none','important');}
     });
    }
    window.filterPlayerChoiceDialog=function(id){
