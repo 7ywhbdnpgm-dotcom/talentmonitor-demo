@@ -21218,6 +21218,65 @@ header{position:relative}
 }
 </style>
 
+
+<style id="parkyscout-home-welcome-refresh-position-fix">
+/* Herstel de oorspronkelijke plaatsing: verversen hoort in de blauwe welkomstkaart. */
+.home-screen .home-welcome-actions{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:flex-end!important;
+ gap:8px!important;
+ width:auto!important;
+ flex:0 0 auto!important;
+}
+#homeScreen #homeRefreshButton{
+ position:static!important;
+ inset:auto!important;
+ display:inline-flex!important;
+ margin:0 0 0 auto!important;
+ align-self:center!important;
+ min-height:36px!important;
+ padding:8px 12px!important;
+ border:1px solid #7894b9!important;
+ border-radius:9px!important;
+ background:#234777!important;
+ color:#fff!important;
+ box-shadow:none!important;
+ font-size:12px!important;
+}
+#homeScreen #homeRefreshButton span{color:#fff!important}
+#homeScreen.home-screen{
+ margin-top:8px!important;
+}
+.home-screen .home-welcome{
+ margin-top:0!important;
+ margin-bottom:18px!important;
+ padding:18px 20px!important;
+}
+@media(max-width:600px){
+ .home-screen .home-welcome{
+  align-items:flex-start!important;
+  flex-direction:column!important;
+  gap:12px!important;
+  padding:15px 16px!important;
+  margin-bottom:14px!important;
+ }
+ .home-screen .home-welcome-actions{
+  display:flex!important;
+  width:100%!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+ }
+ #homeScreen #homeRefreshButton{
+  position:static!important;
+  margin-left:auto!important;
+  min-height:34px!important;
+  padding:7px 11px!important;
+ }
+ #homeScreen.home-screen{margin-top:6px!important}
+}
+</style>
+
 </body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
