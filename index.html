@@ -21138,6 +21138,87 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 .player-score-sliders .player-score-adjust input[type="range"]::-moz-range-thumb{width:16px;height:16px;border:3px solid #fff;border-radius:50%;background:var(--score-thumb,#a9d58f);box-shadow:0 1px 5px #0004}
 @media(max-width:600px){.player-score-sliders .player-score-adjust{gap:6px!important}.player-score-sliders .player-score-adjust button{flex-basis:36px!important;width:36px!important;min-width:36px!important}.player-score-sliders .player-score-adjust input[type="range"]{flex:1 1 0%!important;width:0!important;min-width:0!important}}
 </style>
+
+<style id="parkyscout-home-tile-css-only-refresh">
+/* Beginscherm: seizoen blijft wijzigbaar in de header; dubbele seizoenlabel in de welkomstkaart verbergen. */
+.home-screen .home-welcome-actions{display:contents!important}
+.home-screen .home-welcome .home-season{display:none!important}
+/* Bestaande verversknop alleen visueel onder de knop Beheer plaatsen. */
+header{position:relative}
+#homeScreen #homeRefreshButton{
+ position:absolute!important;
+ top:calc(100% + 8px)!important;
+ right:max(4px,calc((100vw - 1200px)/2 - 12px))!important;
+ z-index:auto!important;
+ min-height:36px!important;
+ padding:7px 12px!important;
+ border:1px solid #d5dfeb!important;
+ border-radius:11px!important;
+ background:#fff!important;
+ color:#17365f!important;
+ box-shadow:0 3px 10px rgba(8,38,83,.10)!important;
+ font-size:12px!important;
+}
+#homeScreen #homeRefreshButton span{font-size:17px!important;color:#c5223b!important}
+/* Ruimte reserveren voor de knop onder Beheer, zonder tegels of hun klikgedrag te verplaatsen. */
+#homeScreen.home-screen{margin-top:66px!important}
+/* Alle hoofdtegels dezelfde lichte kaartstijl, grotere klikruimte en zachte schaduw. */
+.home-screen .home-tile-grid:not(.home-tile-grid-three)>.home-tile,
+.home-screen .home-performance-tile{
+ box-sizing:border-box!important;
+ min-height:164px!important;
+ padding:22px!important;
+ border:1px solid #dce4ee!important;
+ border-top:1px solid #dce4ee!important;
+ border-left:1px solid #dce4ee!important;
+ border-radius:18px!important;
+ background:#fff!important;
+ color:#17365f!important;
+ box-shadow:0 5px 16px rgba(13,43,82,.09)!important;
+}
+.home-screen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:before,
+.home-screen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:after{
+ border-left:0!important;
+ box-shadow:none!important;
+}
+.home-screen .home-tile-grid:not(.home-tile-grid-three)>.home-tile strong,
+.home-screen .home-performance-tile strong{color:#17365f!important;font-size:17px!important;line-height:1.3!important}
+.home-screen .home-tile-grid:not(.home-tile-grid-three)>.home-tile small,
+.home-screen .home-performance-tile small{color:#64748b!important;font-size:12px!important;line-height:1.45!important}
+.home-screen .home-tile-grid:not(.home-tile-grid-three)>.home-tile .home-tile-icon,
+.home-screen .home-stagemonitor-icon{margin-bottom:3px!important}
+.home-screen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:hover,
+.home-screen .home-performance-tile:hover{
+ box-shadow:0 8px 22px rgba(13,43,82,.13)!important;
+}
+.home-screen .home-performance-area{
+ border:1px solid #dce4ee!important;
+ border-radius:18px!important;
+ background:#fff!important;
+ box-shadow:0 5px 16px rgba(13,43,82,.07)!important;
+ padding:18px!important;
+}
+.home-screen .home-performance-tile{min-height:96px!important}
+.home-screen .home-stagemonitor-tile{
+ min-height:164px!important;
+ border:1px solid #dce4ee!important;
+ border-top:1px solid #dce4ee!important;
+ border-radius:18px!important;
+ box-shadow:0 5px 16px rgba(13,43,82,.09)!important;
+}
+@media(max-width:700px){
+ #homeScreen.home-screen{margin-top:62px!important}
+ #homeScreen #homeRefreshButton{top:calc(100% + 7px)!important;right:4px!important;min-height:34px!important;padding:6px 10px!important}
+ .home-screen .home-tile-grid:not(.home-tile-grid-three)>.home-tile{
+  min-height:174px!important;padding:18px!important;border-radius:17px!important;
+ }
+ .home-screen .home-tile-grid:not(.home-tile-grid-three)>.home-tile strong{font-size:16px!important}
+ .home-screen .home-stagemonitor-tile{min-height:174px!important;padding:16px!important}
+ .home-screen .home-performance-area{padding:14px!important}
+ .home-screen .home-performance-tile{min-height:92px!important;padding:16px!important}
+}
+</style>
+
 </body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
