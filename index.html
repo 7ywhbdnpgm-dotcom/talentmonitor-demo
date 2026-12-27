@@ -21374,6 +21374,111 @@ header{position:relative}
 }
 </style>
 
+
+<style id="parkyscout-home-typography-alignment-polish">
+/* 2x2-hoofdtegels: voorkom afgebroken titels en houd de vier kaarten gelijkmatig uitgelijnd. */
+#homeScreen .home-tile-grid:not(.home-tile-grid-three){
+ align-items:stretch!important;
+ grid-auto-rows:1fr!important;
+}
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile){
+ box-sizing:border-box!important;
+ min-width:0!important;
+ min-height:166px!important;
+ height:100%!important;
+ padding-right:20px!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ justify-content:flex-start!important;
+ gap:8px!important;
+}
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>strong{
+ display:block!important;
+ max-width:100%!important;
+ font-size:clamp(14px,3.8vw,17px)!important;
+ line-height:1.22!important;
+ overflow-wrap:normal!important;
+ hyphens:auto!important;
+}
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>small{
+ display:block!important;
+ max-width:100%!important;
+ line-height:1.4!important;
+}
+@media(max-width:650px){
+ #homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile){
+  min-height:170px!important;
+  padding-left:20px!important;
+  padding-right:18px!important;
+ }
+ #homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>strong{
+  font-size:14px!important;
+  letter-spacing:-.15px!important;
+ }
+}
+@media(max-width:370px){
+ #homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile){
+  padding-left:17px!important;
+  padding-right:14px!important;
+ }
+ #homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>strong{
+  font-size:13px!important;
+ }
+}
+/* Stagemonitor: chips mogen netjes afbreken binnen de middelste kolom; pijl blijft in kolom 3. */
+#homeScreen .home-stagemonitor-tile{
+ grid-template-columns:76px minmax(0,1fr) 28px!important;
+ min-width:0!important;
+}
+#homeScreen .home-stagemonitor-copy,
+#homeScreen .home-stagemonitor-actions{min-width:0!important;max-width:100%!important}
+#homeScreen .home-stagemonitor-actions{
+ display:flex!important;
+ flex-wrap:wrap!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:6px!important;
+}
+#homeScreen .home-stagemonitor-actions>span{
+ box-sizing:border-box!important;
+ flex:0 1 auto!important;
+ min-width:0!important;
+ max-width:100%!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ line-height:1.2!important;
+ padding:6px 8px!important;
+}
+#homeScreen .home-stagemonitor-arrow{
+ grid-column:3!important;
+ justify-self:end!important;
+ align-self:center!important;
+}
+@media(max-width:650px){
+ #homeScreen .home-stagemonitor-tile{
+  grid-template-columns:58px minmax(0,1fr) 24px!important;
+  column-gap:8px!important;
+ }
+ #homeScreen .home-stagemonitor-actions{gap:5px!important}
+ #homeScreen .home-stagemonitor-actions>span{
+  font-size:9px!important;
+  padding:5px 6px!important;
+ }
+ #homeScreen .home-stagemonitor-arrow{width:24px!important;height:28px!important}
+}
+@media(max-width:390px){
+ #homeScreen .home-stagemonitor-tile{
+  grid-template-columns:48px minmax(0,1fr) 22px!important;
+  column-gap:6px!important;
+ }
+ #homeScreen .home-stagemonitor-actions>span{
+  font-size:8px!important;
+  padding:5px!important;
+ }
+}
+</style>
+
 </body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
