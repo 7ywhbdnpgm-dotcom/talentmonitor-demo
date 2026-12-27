@@ -3036,7 +3036,7 @@ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
 <div id="homeBackBar" class="home-back-bar" style="display:none"><button type="button" id="backToHomeButton">← Terug naar startpagina</button></div>
 <main>
 <section id="homeScreen" class="home-screen">
- <div class="home-welcome"><div><small>SV Parkhout - spelers &amp; talentmonitor</small><h2>Welkom in de Spelers &amp; Talentmonitor ParkYscout</h2><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="home-welcome-actions"><span class="home-season">SEIZOEN <b id="homeSeasonLabel">2026–2027</b></span><button type="button" class="home-refresh-button" id="homeRefreshButton" title="Ververs de pagina en laad gegevens opnieuw"><span aria-hidden="true">↻</span> Verversen</button></div></div>
+ <div class="home-welcome"><div><small>SV Parkhout - spelers &amp; talentmonitor</small><h2>Welkom in de Spelers &amp; Talentmonitor ParkYscout</h2><p>Ontdekken • Ontwikkelen • Doorgroeien</p></div><div class="home-welcome-actions"><button type="button" class="home-refresh-button" id="homeRefreshButton" title="Ververs de pagina en laad gegevens opnieuw"><span aria-hidden="true">↻</span> Verversen</button></div></div>
 
  <div class="home-tile-grid">
   <button class="home-tile" data-home-page="forms"><span class="home-tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M19 11h-5a5 5 0 0 0-5 5v38a5 5 0 0 0 5 5h37a5 5 0 0 0 5-5V16a5 5 0 0 0-5-5h-5" fill="#fff" stroke="#164779" stroke-width="3.5" stroke-linejoin="round"/><rect x="22" y="6" width="20" height="11" rx="3" fill="#fff" stroke="#164779" stroke-width="3.5"/><path d="m18 29 4 4 8-9M18 42l4 4 8-9M36 29h10M36 43h8" fill="none" stroke="#164779" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="49" r="11" fill="#c5223b" stroke="#fff" stroke-width="2"/><path d="M49 42v14M42 49h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span><strong>Scoutingsformulieren</strong><small>Nieuwe scouting en beoordelingen invullen</small></button>
@@ -4051,10 +4051,10 @@ function renderCompactPlayerInfo(p){
  </div>
 </section>
 <section id="adminSettingsPage" class="admin-settings-page" hidden style="display:none" aria-label="Beheer en instellingen">
- <div class="admin-page-heading"><div><span>ALLEEN HOOFDSCOUT</span><h2>Beheer &amp; Instellingen</h2><p>Centraal beheer van Parkyscout en voorbereiding van een nieuw voetbalseizoen.</p></div><div class="admin-season-chip">Huidig seizoen <b>2026–2027</b></div></div>
+ <div class="admin-page-heading"><div><span>ALLEEN HOOFDSCOUT</span><h2>Beheer &amp; Instellingen</h2><p>Centraal beheer van Parkyscout en voorbereiding van een nieuw voetbalseizoen.</p></div><div class="admin-season-chip">Huidig seizoen <b id="adminCurrentSeasonLabel">2026–2027</b></div></div>
  <div class="admin-safety-note"><strong>Veilig beheer</strong><span>Deze omgeving voert geen verwijderingen of seizoenwissels automatisch uit. Eerst controleren en voorbereiden; definitieve wijzigingen vragen later om jouw expliciete bevestiging.</span></div>
  <div class="admin-settings-grid">
-  <article class="admin-settings-card admin-season-card"><div class="admin-card-icon">▣</div><div class="admin-card-kicker">01 · SEIZOENSBEHEER</div><h3>Nieuw seizoen voorbereiden</h3><p>Maak de voorbereiding voor 2027–2028 klaar. Het huidige seizoen blijft actief totdat jij de definitieve start bevestigt.</p><label for="adminTargetSeason">Nieuw seizoen</label><select id="adminTargetSeason"><option value="2027-2028" selected>2027–2028</option><option value="2028-2029">2028–2029</option></select><button type="button" class="admin-primary-button" id="adminPrepareSeason">Voorbereiding starten</button><div class="admin-inline-status" id="adminSeasonStatus" aria-live="polite">Nog niet gestart.</div><ul class="admin-checklist"><li>Nieuw seizoen aanmaken</li><li>Teamindeling importeren en controleren</li><li>Spelers controleren en koppelen</li><li>Gegevensreset beoordelen</li><li>Seizoen pas na akkoord activeren</li></ul></article>
+  <article class="admin-settings-card admin-season-card"><div class="admin-card-icon">▣</div><div class="admin-card-kicker">01 · SEIZOENSBEHEER</div><h3>Nieuw seizoen voorbereiden</h3><p>Maak de voorbereiding voor 2027–2028 klaar. Het huidige seizoen blijft actief totdat jij de definitieve start bevestigt.</p><div class="admin-active-season-control" style="margin:14px 0;padding:13px;border:1px solid #dce5f0;border-radius:12px;background:#f7f9fc"><label for="adminActiveSeason">Actief seizoen voor nieuwe beoordelingen</label><select id="adminActiveSeason"><option value="2026-2027">2026–2027</option><option value="2027-2028">2027–2028</option><option value="2028-2029">2028–2029</option><option value="2029-2030">2029–2030</option></select><button type="button" class="admin-primary-button" id="adminSaveActiveSeason" style="margin-top:9px">Actief seizoen opslaan</button><div class="admin-inline-status" id="adminActiveSeasonStatus" aria-live="polite">Actief seizoen wordt geladen…</div><small style="display:block;margin-top:6px;color:#64748b">Een seizoenswissel wijzigt geen bestaande spelers, dossiers of beoordelingen. Alleen nieuwe beoordelingen gebruiken het actieve seizoen.</small></div><label for="adminTargetSeason">Nieuw seizoen</label><select id="adminTargetSeason"><option value="2027-2028" selected>2027–2028</option><option value="2028-2029">2028–2029</option></select><button type="button" class="admin-primary-button" id="adminPrepareSeason">Voorbereiding starten</button><div class="admin-inline-status" id="adminSeasonStatus" aria-live="polite">Nog niet gestart.</div><ul class="admin-checklist"><li>Nieuw seizoen aanmaken</li><li>Teamindeling importeren en controleren</li><li>Spelers controleren en koppelen</li><li>Gegevensreset beoordelen</li><li>Seizoen pas na akkoord activeren</li></ul></article>
   <article class="admin-settings-card"><div class="admin-card-icon">♙</div><div class="admin-card-kicker">02 · SPELERS- EN TEAMBEHEER</div><h3>Nieuwe spelerslijst controleren</h3><p>Upload een CSV-bestand om de indeling lokaal te controleren. Er worden nog geen spelers of teams opgeslagen.</p><label for="adminRosterFile">Spelerslijst (CSV)</label><input id="adminRosterFile" type="file" accept=".csv,text/csv"><div class="admin-inline-status" id="adminRosterStatus" aria-live="polite">Wacht op een CSV-bestand.</div><div id="adminRosterPreview" class="admin-roster-preview" hidden></div></article>
   <article class="admin-settings-card"><div class="admin-card-icon">▤</div><div class="admin-card-kicker">03 · GEGEVENSBEHEER</div><h3>Database controleren</h3><p>Lees actuele aantallen uit de centrale database. Deze controle wijzigt of verwijdert geen gegevens.</p><button type="button" class="admin-secondary-button" id="adminCheckDatabase">Controleer database</button><div id="adminDatabaseStatus" class="admin-inline-status" aria-live="polite">Controle nog niet uitgevoerd.</div><div id="adminDatabaseCounts" class="admin-count-grid"></div><div class="admin-danger-note"><strong>Demo-/testgegevens opschonen</strong><span>De resetfunctie wordt pas beschikbaar nadat alle gekoppelde tabellen, relaties en back-upmogelijkheden zijn gecontroleerd. Er wordt nu niets verwijderd.</span></div></article>
   <article class="admin-settings-card"><div class="admin-card-icon">♧</div><div class="admin-card-kicker">04 · GEBRUIKERSBEHEER</div><h3>Gebruikers en rollen</h3><p>Overzicht van de beoogde toegangsverdeling.</p><div class="admin-role-list"><div><b>Hoofdscout</b><span>Volledig beheer en alle gegevens</span></div><div><b>Scouts</b><span>Formulieren invullen en beoordelingen bekijken</span></div><div><b>TC Selectie</b><span>Toegang volgens toegekende rol</span></div><div><b>Trainers</b><span>Alleen toegewezen spelers en ontwikkeling</span></div></div><div class="admin-inline-status">Accounts en toegangsrechten worden apart gekoppeld. De lijst hieronder bepaalt welke scoutnamen in de beoordelingsformulieren gekozen kunnen worden.</div>
@@ -4735,7 +4735,7 @@ function renderCompactPlayerInfo(p){
     <section class="weapon-picker-tile player-completion-tile" id="playerWeaponsTile" style="margin:12px 0 18px;padding:16px;border:1px solid #e6a23c;border-radius:16px;background:#fff4e5;transition:background .2s,border-color .2s">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
    <div><h4 style="margin:0;color:#173f70">Wapens / voetbalkwaliteiten</h4><p style="margin:5px 0 0;color:#64748b;font-size:13px">Kies maximaal drie opvallende kwaliteiten.</p></div>
-   <button type="button" onclick="document.getElementById('weaponChoicesDialog').showModal()" style="border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;cursor:pointer">Kwaliteiten kiezen</button>
+   <button type="button" onclick="openPositionTraitsDialog('weaponChoicesDialog')" style="border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;cursor:pointer">Kwaliteiten kiezen</button>
   </div>
   <div id="weaponSelectedSummary" style="margin-top:12px;color:#29496f;font-size:13px">Nog geen kwaliteiten geselecteerd</div>
  </section>
@@ -4763,7 +4763,7 @@ function renderCompactPlayerInfo(p){
   <section class="development-goals-picker player-completion-tile" id="playerDevelopmentGoalsTile" style="margin:12px 0 18px;padding:16px;border:1px solid #e6a23c;border-radius:16px;background:#fff4e5;transition:background .2s,border-color .2s">
    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
     <div><h4 style="margin:0;color:#173f70">Ontwikkeldoelen</h4><p style="margin:5px 0 0;color:#64748b;font-size:13px">Kies maximaal drie ontwikkeldoelen voor deze speler.</p></div>
-    <button type="button" onclick="document.getElementById('developmentGoalsDialog').showModal()" style="border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;cursor:pointer">Ontwikkeldoelen kiezen</button>
+    <button type="button" onclick="openPositionTraitsDialog('developmentGoalsDialog')" style="border:0;border-radius:11px;background:#17477f;color:#fff;padding:11px 16px;font-weight:800;cursor:pointer">Ontwikkeldoelen kiezen</button>
    </div>
    <div id="developmentGoalsSelectedSummary" style="margin-top:12px;color:#29496f;font-size:13px">Nog geen ontwikkeldoelen geselecteerd</div>
   </section>
@@ -8121,26 +8121,33 @@ async function showPreviouslyAssessedStandouts(team){
  @media(max-width:540px){.development-areas-guide{grid-template-columns:1fr}}
  </style>
 <script id="player-score-slider-behavior">
-(()=>{const form=document.getElementById('newPlayerForm'),team=form?.querySelector('[name="team"]'),sticky=document.getElementById('playerScoreSticky'),badge=document.getElementById('playerScoreTeamBadge'),live=document.getElementById('playerScoreLiveAverage'),marker=document.getElementById('playerScoreMarker'),track=document.getElementById('playerScoreTrack'),zoneTitle=document.getElementById('playerScoreZoneTitle'),zoneDescription=document.getElementById('playerScoreZoneDescription'),context=document.getElementById('playerScoreContext'),dialog=document.getElementById('playerContextStartDialog');let introShown=false;
+(()=>{const form=document.getElementById('newPlayerForm'),team=form?.querySelector('[name="team"]'),sticky=document.getElementById('playerScoreSticky'),badge=document.getElementById('playerScoreTeamBadge'),live=document.getElementById('playerScoreLiveAverage'),marker=document.getElementById('playerScoreMarker'),track=document.getElementById('playerScoreTrack'),zoneTitle=document.getElementById('playerScoreZoneTitle'),zoneDescription=document.getElementById('playerScoreZoneDescription'),context=document.getElementById('playerScoreContext'),dialog=document.getElementById('playerContextStartDialog');
 const values=[1,1.6,2.2,2.8,3.4,4],colors=['#d64c4c','#e58b83','#e5a13c','#a9d58f','#6eae68','#287d49'];
 const labels={recreational:['Ver onder het niveau','Onder het niveau','Iets onder het niveau','Voldoende / op niveau','Iets boven het niveau','Ver boven het niveau'],selection:['Ver onder de norm','Onder de norm','Iets onder de norm','Voldoende / op de norm','Iets boven de norm','Ver boven de norm']};
 const teamLabel=t=>t==='selection'?'Selectie':'Breedte';
 const typeOf=()=>{const option=team?.selectedOptions?.[0],explicit=option?.dataset?.teamType||option?.dataset?.teamtype;if(explicit==='selection'||explicit==='recreational')return explicit;return /-1$/.test(String(team?.value||'').trim())?'selection':'recreational'};
 const fmt=v=>Number(v).toFixed(1).replace('.',',');
 const indexOf=v=>values.reduce((best,x,i)=>Math.abs(x-v)<Math.abs(values[best]-v)?i:best,0);
+const seenKey=type=>'parkyscout-player-context-intro-'+type;
+const wasSeen=type=>{try{return localStorage.getItem(seenKey(type))==='1'}catch(_){return false}};
+const markSeen=type=>{try{localStorage.setItem(seenKey(type),'1')}catch(_){}};
 const update=()=>{if(!team?.value){if(sticky)sticky.hidden=true;return}const type=typeOf(),inputs=[...form.querySelectorAll('.player-score-sliders input[type=range]')],scores=inputs.map(x=>Number(x.value)),avg=Number((scores.reduce((a,b)=>a+b,0)/5).toFixed(1)),idx=indexOf(avg);
-form.dataset.teamType=type;sticky.hidden=false;sticky.dataset.teamType=type;badge.textContent=teamLabel(type);live.textContent=fmt(avg)+' / 4';marker.style.left=((avg-1)/3*100)+'%';zoneTitle.textContent=labels[type][idx];
+form.dataset.teamType=type;sticky.hidden=false;sticky.dataset.teamType=type;badge.textContent=teamLabel(type);badge.hidden=false;badge.dataset.teamType=type;
+live.textContent=fmt(avg)+' / 4';marker.style.left=((avg-1)/3*100)+'%';zoneTitle.textContent=labels[type][idx];
 const widthAdvice=type==='recreational'?(avg>=3.8?'Indicatie: kan een niveau hoger aan':avg>=3.3?'Sterk voor dit team':''):'';
-zoneDescription.textContent=widthAdvice|| (teamLabel(type)+' · '+fmt(avg)+' — '+labels[type][idx]);
+zoneDescription.textContent=widthAdvice||(teamLabel(type)+' · '+fmt(avg)+' — '+labels[type][idx]);
 context.innerHTML='Beoordelingsniveau: <strong>'+teamLabel(type)+'</strong> · '+team.value;
-track.dataset.teamType=type;[...track.querySelectorAll('.player-score-track-zone')].forEach((el,i)=>{el.style.flex='1 1 0';el.style.background=colors[i];});
-inputs.forEach(input=>{const card=input.closest('.player-score-control'),v=Number(input.value),i=indexOf(v),sub=type==='recreational'?(v>=3.99?'Indicatie: kan een niveau hoger aan':v>=3.39?'Sterk in dit team':''):'';card.querySelector('output').textContent=fmt(v)+' / 4';card.querySelector('.player-score-zone').textContent=labels[type][i];const subline=card.querySelector('.player-score-context-line');subline.textContent=sub;subline.hidden=!sub;card.dataset.zone='level-'+(i+1);input.style.setProperty('--score-thumb',colors[i]);input.style.setProperty('--score-progress',(i/5*100)+'%');});
+track.dataset.teamType=type;[...track.querySelectorAll('.player-score-track-zone')].forEach((el,i)=>{el.style.flex='1 1 0';el.style.background=colors[i]});
+inputs.forEach(input=>{const card=input.closest('.player-score-control'),v=Number(input.value),i=indexOf(v),sub=type==='recreational'?(v>=3.99?'Indicatie: kan een niveau hoger aan':v>=3.39?'Sterk in dit team':''):'';card.querySelector('output').textContent=fmt(v)+' / 4';card.querySelector('.player-score-zone').textContent=labels[type][i];const subline=card.querySelector('.player-score-context-line');if(subline){subline.textContent=sub;subline.hidden=!sub;}card.dataset.zone='level-'+(i+1);input.style.setProperty('--score-thumb',colors[i]);input.style.setProperty('--score-progress',(i/5*100)+'%')});
 };
-const intro=()=>{if(!team?.value)return;update();if(introShown||!dialog)return;const type=typeOf();document.getElementById('playerContextStartBadge').textContent=type==='selection'?'SELECTIE':'BREEDTE';document.getElementById('playerContextStartTitle').textContent=type==='selection'?'U beoordeelt nu een speler op selectieniveau':'U beoordeelt nu een breedteteam';document.getElementById('playerContextStartText').textContent=type==='selection'?'Kijk of een speler echt voldoet aan het selectieniveau en let op spelers die er duidelijk bovenuit steken.':'Beoordeel de speler op het niveau van dit team en let op wie opvalt voor een niveau hoger.';introShown=true;dialog.showModal()};
+const intro=()=>{if(!team?.value)return;update();const type=typeOf();if(!dialog||wasSeen(type)||dialog.open)return;document.getElementById('playerContextStartBadge').textContent=type==='selection'?'SELECTIE':'BREEDTE';document.getElementById('playerContextStartTitle').textContent=type==='selection'?'U beoordeelt nu een speler op selectieniveau':'U beoordeelt nu een breedteteam';document.getElementById('playerContextStartText').textContent=type==='selection'?'Kijk of een speler echt voldoet aan het selectieniveau en let op spelers die er duidelijk bovenuit steken.':'Beoordeel de speler op het niveau van dit team en let op wie opvalt voor een niveau hoger.';dialog.dataset.teamType=type;dialog.showModal()};
 team?.addEventListener('change',intro);
-form?.querySelectorAll('.player-score-sliders .player-score-control').forEach(card=>{const input=card.querySelector('input[type=range]');const set=v=>{input.value=String(values[indexOf(v)]);update()};card.querySelector('.player-score-minus').addEventListener('click',()=>set(Number(input.value)-.6));card.querySelector('.player-score-plus').addEventListener('click',()=>set(Number(input.value)+.6));input.addEventListener('input',()=>{set(Number(input.value))});});
+form?.querySelectorAll('.player-score-sliders .player-score-control').forEach(card=>{const input=card.querySelector('input[type=range]');const set=v=>{input.value=String(values[indexOf(v)]);update()};card.querySelector('.player-score-minus').addEventListener('click',()=>set(Number(input.value)-.6));card.querySelector('.player-score-plus').addEventListener('click',()=>set(Number(input.value)+.6));input.addEventListener('input',()=>{set(Number(input.value))})});
 const keeper=document.getElementById('newKeeperForm');keeper?.querySelectorAll('.player-score-control').forEach(card=>{const input=card.querySelector('input[type=range]'),output=card.querySelector('output'),zone=card.querySelector('.player-score-zone');if(!input||!output||!zone)return;const paint=()=>{const v=Number(input.value),k=v<1.5?'grade1':v<2?'grade2':v<2.3?'grade3':v<2.5?'grade4':v<2.7?'grade5':v<2.9?'grade6':v<3?'grade7':v<3.3?'grade8':v<3.5?'grade9':v<3.7?'grade10':'grade11',names={grade1:'ZEER ZWAK',grade2:'ZWAK',grade3:'MATIG',grade4:'REDELIJK',grade5:'VOLDOENDE',grade6:'RUIM VOLDOENDE',grade7:'GOED',grade8:'GOED TOT ZEER GOED',grade9:'ZEER GOED',grade10:'UITSTEKEND',grade11:'UITZONDERLIJK'};output.textContent=v.toFixed(1).replace('.',',')+' / 4';zone.textContent=names[k];card.dataset.zone=k};input.addEventListener('input',paint);paint();card.querySelector('.player-score-minus')?.addEventListener('click',()=>{input.value=Math.max(1,Number(input.value)-(Number(input.step)||.1));paint()});card.querySelector('.player-score-plus')?.addEventListener('click',()=>{input.value=Math.min(4,Number(input.value)+(Number(input.step)||.1));paint()})});
-document.getElementById('playerContextStartButton')?.addEventListener('click',()=>{dialog.close();if(team?.value&&typeof window.showPreviouslyAssessedStandouts==='function')window.showPreviouslyAssessedStandouts(team.value)});dialog?.addEventListener('cancel',()=>introShown=true);window.updateParkyscoutPlayerScoreContext=update;window.resetParkyscoutPlayerContextIntro=()=>{introShown=false;intro()};if(team?.value)intro();else update()})();
+document.getElementById('playerContextStartButton')?.addEventListener('click',()=>{const type=dialog.dataset.teamType||typeOf();markSeen(type);dialog.close();if(team?.value&&typeof window.showPreviouslyAssessedStandouts==='function')window.showPreviouslyAssessedStandouts(team.value)});
+dialog?.addEventListener('cancel',()=>{markSeen(dialog.dataset.teamType||typeOf())});
+dialog?.addEventListener('close',()=>{if(dialog.dataset.teamType)markSeen(dialog.dataset.teamType)});
+window.updateParkyscoutPlayerScoreContext=update;window.resetParkyscoutPlayerContextIntro=intro;if(team?.value)intro();else update()})();
 </script>
 <script>
 const playerTeamSelect=document.querySelector('#newPlayerForm select[name="team"]');
@@ -8152,7 +8159,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  const bioValue=String(biologicalSelect?.value||f.get('bio')||'').trim();
  if(!name||!team){alert('Vul minimaal de spelersnaam en het team in.');return;}
  const visitDate=String(f.get('visitDate')||'');if(!visitDate){alert('Vul de datum van de scouting in.');return;}
- const dateObj=new Date(visitDate+'T12:00:00'),seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1,season=seasonStart+'-'+(seasonStart+1);
+ const dateObj=new Date(visitDate+'T12:00:00'),seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1,season=window.PARKYSCOUNT_ACTIVE_SEASON||seasonStart+'-'+(seasonStart+1);
  const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
  const allowedScores=[1,1.6,2.2,2.8,3.4,4];
  const vals=keys.map(k=>Number(f.get(k)));
@@ -21029,17 +21036,61 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 </style>
 
 <style id="player-score-six-step-range-restored">
-.player-score-sliders .player-score-adjust{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;width:100%!important}
+.player-score-sliders .player-score-adjust{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;overflow:visible!important}
 .player-score-sliders .player-score-adjust button{flex:0 0 38px!important;width:38px!important;min-width:38px!important}
-.player-score-sliders .player-score-adjust input[type="range"]{display:block!important;visibility:visible!important;opacity:1!important;flex:1 1 0%!important;width:0!important;min-width:0!important;height:34px!important;margin:0!important;padding:0!important;appearance:none!important;-webkit-appearance:none!important;background:transparent!important;cursor:pointer!important;touch-action:pan-y!important}
+.player-score-sliders .player-score-adjust input[type="range"]{display:block!important;visibility:visible!important;opacity:1!important;flex:1 1 0%!important;width:100%!important;min-width:120px!important;max-width:100%!important;height:34px!important;margin:0!important;padding:0!important;appearance:none!important;-webkit-appearance:none!important;background:transparent!important;cursor:pointer!important;touch-action:pan-y!important}
 .player-score-sliders .player-score-adjust input[type="range"]::-webkit-slider-runnable-track{height:9px;border-radius:99px;background:linear-gradient(to right,#d64c4c 0%,#d64c4c 16.66%,#e58b83 16.66%,#e58b83 33.33%,#e5a13c 33.33%,#e5a13c 50%,#a9d58f 50%,#a9d58f 66.66%,#6eae68 66.66%,#6eae68 83.33%,#287d49 83.33%,#287d49 100%)}
 .player-score-sliders .player-score-adjust input[type="range"]::-moz-range-track{height:9px;border-radius:99px;background:linear-gradient(to right,#d64c4c 0%,#d64c4c 16.66%,#e58b83 16.66%,#e58b83 33.33%,#e5a13c 33.33%,#e5a13c 50%,#a9d58f 50%,#a9d58f 66.66%,#6eae68 66.66%,#6eae68 83.33%,#287d49 83.33%,#287d49 100%)}
 .player-score-sliders .player-score-adjust input[type="range"]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin-top:-5.5px;border:3px solid #fff;border-radius:50%;background:var(--score-thumb,#a9d58f);box-shadow:0 1px 5px #0004}
 .player-score-sliders .player-score-adjust input[type="range"]::-moz-range-thumb{width:16px;height:16px;border:3px solid #fff;border-radius:50%;background:var(--score-thumb,#a9d58f);box-shadow:0 1px 5px #0004}
-@media(max-width:600px){.player-score-sliders .player-score-adjust{gap:6px!important}.player-score-sliders .player-score-adjust button{flex-basis:36px!important;width:36px!important;min-width:36px!important}.player-score-sliders .player-score-adjust input[type="range"]{flex:1 1 0%!important;width:0!important;min-width:0!important}}
+.player-score-sliders .player-score-zone{white-space:nowrap;line-height:1.25}
+@media(max-width:600px){.player-score-sliders .player-score-adjust{gap:6px!important}.player-score-sliders .player-score-adjust button{flex:0 0 36px!important;width:36px!important;min-width:36px!important}.player-score-sliders .player-score-adjust input[type="range"]{flex:1 1 0%!important;width:100%!important;min-width:120px!important}}
 </style>
 <script src="./position-traits-filter.js"></script>
-</body></html>
+<style id="parkyscout-home-and-season-polish-v1">
+.home-welcome .home-season{display:none!important}
+#parkyscoutAuthUser{background:transparent!important;color:#fff!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-weight:750}
+#parkyscoutAuthUser button{margin:0 0 0 8px!important;padding:7px 10px!important;border:1px solid #ffffff66!important;border-radius:9px!important;background:#c9233a!important;color:#fff!important;font-weight:850!important}
+header .header-tools{gap:8px!important}
+.home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile,.home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile,.home-screen .home-performance-area,.home-screen .home-performance-area .home-performance-tile{box-sizing:border-box!important;border:1.5px solid #164779!important;border-radius:16px!important}
+.home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile,.home-screen .home-performance-area{border-top:5px solid #c5223b!important}
+.home-screen .home-tile-grid:not(.home-tile-grid-three) .home-tile-icon,.home-screen .home-performance-area .home-performance-tile .home-tile-icon{display:grid!important;place-items:center!important;width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:12px!important;background:#edf4fd!important;color:#123f78!important}
+.home-screen .home-tile-grid:not(.home-tile-grid-three) .home-tile-icon svg,.home-screen .home-performance-area .home-performance-tile .home-tile-icon svg{width:100%!important;height:100%!important}
+@media(max-width:700px){header .header-tools{align-items:center!important;gap:7px!important}#parkyscoutAuthUser{flex:1 1 auto!important;width:auto!important;min-width:0!important}#parkyscoutAuthUser button{margin-left:5px!important}.home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-tile,.home-screen>.home-tile-grid:not(.home-tile-grid-three)>.home-stagemonitor-tile,.home-screen .home-performance-area{border-radius:14px!important}}
+</style><script id="parkyscout-central-active-season-v1">
+(()=>{const fallback='2026-2027',db=()=>window.parkyscoutSupabase,display=s=>String(s||fallback).replace('-', '–');
+function applySeason(season){
+ const valid=/^20\d{2}-20\d{2}$/.test(String(season||''))?String(season):fallback,pretty=display(valid);
+ window.PARKYSCOUNT_ACTIVE_SEASON=valid;document.title=document.title.replace(/20\d{2}[-–]20\d{2}/g,pretty);
+ ['headerSeasonLabel','adminCurrentSeasonLabel','performanceSeason'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=pretty;});
+ const period=document.getElementById('period');if(period){let option=[...period.options].find(x=>x.value===valid);if(!option){option=document.createElement('option');option.value=valid;option.textContent=pretty;period.append(option);}period.value=valid;}
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(node){const parent=node.parentElement;if(!parent||['SCRIPT','STYLE','TEXTAREA','INPUT','SELECT','OPTION'].includes(parent.tagName))return NodeFilter.FILTER_REJECT;return /20\d{2}[-–]20\d{2}/.test(node.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+ while(walker.nextNode())walker.currentNode.nodeValue=walker.currentNode.nodeValue.replace(/20\d{2}[-–]20\d{2}/g,pretty);
+ const adminSelect=document.getElementById('adminActiveSeason');if(adminSelect){if(![...adminSelect.options].some(o=>o.value===valid)){const o=document.createElement('option');o.value=valid;o.textContent=pretty;adminSelect.append(o);}adminSelect.value=valid;}
+ if(typeof window.applyAllFilters==='function')setTimeout(()=>window.applyAllFilters(),0);
+}
+async function loadSeason(){
+ const client=db();if(!client){applySeason(fallback);return;}
+ try{const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','active_season').maybeSingle();if(error)throw error;applySeason(data?.setting_value?.value||fallback);}
+ catch(error){console.warn('Actief seizoen kon niet uit Beheer worden geladen; standaardseizoen blijft actief.',error);applySeason(fallback);}
+ const status=document.getElementById('adminActiveSeasonStatus');if(status)status.textContent='Centraal actief seizoen: '+display(window.PARKYSCOUNT_ACTIVE_SEASON)+'.';
+}
+async function saveSeason(){
+ const status=document.getElementById('adminActiveSeasonStatus'),select=document.getElementById('adminActiveSeason'),client=db();
+ if(document.body.dataset.authRole!=='head_scout'||document.body.dataset.authenticated!=='true'){if(status)status.textContent='Alleen de hoofdscout kan het actieve seizoen wijzigen.';return;}
+ const season=String(select?.value||'');if(!/^20\d{2}-20\d{2}$/.test(season)){if(status)status.textContent='Kies een geldig seizoen.';return;}
+ if(!client){if(status)status.textContent='Database niet beschikbaar. Er is niets gewijzigd.';return;}
+ const button=document.getElementById('adminSaveActiveSeason');if(button){button.disabled=true;button.textContent='Opslaan…';}
+ if(status)status.textContent='Actief seizoen centraal opslaan…';
+ try{const {error}=await client.from('app_settings').upsert({setting_key:'active_season',setting_value:{value:season},updated_at:new Date().toISOString(),updated_by:document.body.dataset.authUserId||null},{onConflict:'setting_key'});if(error)throw error;applySeason(season);if(status)status.textContent='Actief seizoen opgeslagen: '+display(season)+'. Bestaande dossiers zijn niet gewijzigd.';}
+ catch(error){if(status)status.textContent='Niet opgeslagen: '+(error.message||'controleer de beheerdersrechten');}
+ finally{if(button){button.disabled=false;button.textContent='Actief seizoen opslaan';}}
+}
+document.getElementById('adminSaveActiveSeason')?.addEventListener('click',saveSeason);
+window.addEventListener('parkyscout:authenticated',loadSeason);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadSeason,{once:true});else loadSeason();
+})();
+</script></body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
 #newTotalOverviewPage .nt-primary-filter-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:0 12px 10px;background:#f3f6fb;flex:0 0 auto}
