@@ -8857,11 +8857,12 @@ window.renderParkyscoutNewOverview=function(){
    }
    overlay.querySelector('#ntIndicatorOverviewTitle').textContent=title;
    const list=overlay.querySelector('#ntIndicatorOverviewList');list.replaceChildren();
-   const uniqueRows=kind==='team'?Array.from(new Map(rows.map(row=>[String(row.dataset.team||'').trim(),row])).values()):Array.from(new Map(rows.map(row=>[String(row.dataset.playerId||row.dataset.name||'').trim(),row])).values());
+   const value=(row,key)=>row?.dataset?.[key]??row?.[key]??'';
+   const uniqueRows=kind==='team'?Array.from(new Map(rows.map(row=>[String(value(row,'team')).trim(),row])).values()):Array.from(new Map(rows.map(row=>[String(value(row,'playerId')||value(row,'name')).trim(),row])).values());
    if(!uniqueRows.length){const empty=document.createElement('p');empty.textContent='Er zijn geen gegevens gevonden.';empty.style.cssText='margin:8px 0;color:#526987;font-weight:700';list.appendChild(empty);}
    else{
-    uniqueRows.sort((a,b)=>String(kind==='team'?a.dataset.team:a.dataset.name).localeCompare(String(kind==='team'?b.dataset.team:b.dataset.name),'nl',{numeric:true}));
-    uniqueRows.forEach(row=>{const item=document.createElement('div');item.style.cssText='padding:13px 12px;border:1px solid #d9e3ef;border-radius:12px;margin:0 0 8px;background:#f8fafd;display:flex;align-items:center;justify-content:space-between;gap:10px';const name=document.createElement('strong');name.textContent=kind==='team'?(row.dataset.team||'Team onbekend'):(row.dataset.name||'Naam onbekend');name.style.cssText='color:#123b70;font-size:15px';const meta=document.createElement('span');meta.textContent=kind==='team'?'Team':[row.dataset.team,row.dataset.position].filter(Boolean).join(' · ');meta.style.cssText='color:#55708e;font-size:12px;font-weight:700;text-align:right';item.append(name,meta);list.appendChild(item);});
+    uniqueRows.sort((a,b)=>String(kind==='team'?value(a,'team'):value(a,'name')).localeCompare(String(kind==='team'?value(b,'team'):value(b,'name')),'nl',{numeric:true}));
+    uniqueRows.forEach(row=>{const item=document.createElement('div');item.style.cssText='padding:13px 12px;border:1px solid #d9e3ef;border-radius:12px;margin:0 0 8px;background:#f8fafd;display:flex;align-items:center;justify-content:space-between;gap:10px';const name=document.createElement('strong');name.textContent=kind==='team'?(value(row,'team')||'Team onbekend'):(value(row,'name')||'Naam onbekend');name.style.cssText='color:#123b70;font-size:15px';const meta=document.createElement('span');meta.textContent=kind==='team'?'Team':[value(row,'team'),value(row,'position'),value(row,'score')?('PS-score '+value(row,'score')):''].filter(Boolean).join(' · ');meta.style.cssText='color:#55708e;font-size:12px;font-weight:700;text-align:right';item.append(name,meta);list.appendChild(item);});
    }
    overlay.style.display='flex';document.body.style.overflow='hidden';
   };
