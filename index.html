@@ -8464,6 +8464,25 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   });if(page==='development')enforceTalentDevelopmentFilter();if(page!=='reviews')window.scrollTo({top:0,behavior:'auto'});
  }
  window.showParkyscoutPage=showPage;
+ window.showPage=showPage;
+ // Centrale klikafhandeling in capture-fase: werkt ook als een andere module
+ // de normale knoplistener niet heeft kunnen registreren.
+ if(!window.__parkyscoutHomeTileDelegation){
+  window.__parkyscoutHomeTileDelegation=true;
+  document.addEventListener('click',function(event){
+   const tile=event.target instanceof Element?event.target.closest('[data-home-page]'):null;
+   if(!tile)return;
+   const destination=tile.dataset.homePage;
+   if(!destination||typeof window.showParkyscoutPage!=='function')return;
+   event.preventDefault();
+   event.stopPropagation();
+   event.stopImmediatePropagation();
+   window.showParkyscoutPage(destination);
+   history.replaceState(null,'','#'+destination);
+   if(destination==='reviews')window.openParkyscoutOverview?.();
+   if(destination==='talentdevelopmentoverview')requestAnimationFrame(()=>window.loadParkyscoutTalentDevelopmentOverview?.());
+  },true);
+ }
  window.loadAllPlayersOverview=()=>{const page=document.getElementById('allPlayersPage');if(!page)return;page.hidden=false;page.style.display='';if(typeof window.loadAllPlayersData==='function')return window.loadAllPlayersData();};
  nav?.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(!a)return;e.preventDefault();const destination=a.dataset.page;showPage(destination);history.replaceState(null,'','#'+destination);if(destination==='reviews')window.openParkyscoutOverview?.();});
  document.getElementById('backToHomeButton')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
