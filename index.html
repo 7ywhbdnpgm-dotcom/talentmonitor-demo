@@ -9239,6 +9239,8 @@ window.renderParkyscoutNewOverview=function(){
      const small=document.createElement('span');small.textContent=description;small.style.cssText='font-size:12px;color:#64748b';
      choice.append(strong,small);
      choice.addEventListener('click',()=>{
+      // Onthoud dat Terug vanuit dit dossier naar de spelerkeuze-popup moet gaan.
+      window.__ntRestorePlayerChoicePopupOnDossierBack=(action==='dossier');
       popup.style.display='none';
       button.click();
       if(action!=='dossier'){
@@ -10129,6 +10131,11 @@ window.renderParkyscoutNewOverview=function(){
   document.getElementById('newOverviewDossier').hidden=true;
   document.getElementById('newOverviewSelectFooter').hidden=false;
   document.getElementById('newOverviewFloatingBack').hidden=false;
+  if(window.__ntRestorePlayerChoicePopupOnDossierBack){
+   window.__ntRestorePlayerChoicePopupOnDossierBack=false;
+   const choicePopup=document.getElementById('nt-main-player-choice');
+   if(choicePopup)choicePopup.style.display='flex';
+  }
   if(['talentdevelopmentmonitor','talentdevelopmentoverview'].includes(window.parkyscoutNewDossierReturn?.page)){
    const origin=window.parkyscoutNewDossierReturn;window.parkyscoutNewDossierReturn=null;
    document.getElementById('newTotalOverviewPage').hidden=true;
