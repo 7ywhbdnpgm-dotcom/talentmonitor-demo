@@ -4764,7 +4764,7 @@ function renderCompactPlayerInfo(p){
   const d=document.getElementById('weaponChoicesDialog'),a=[...d.querySelectorAll('input[name="weapon"]:checked')];
   if(a.length>3){el.checked=false;return;}
   document.getElementById('weaponChoiceCount').textContent=a.length+' / 3 gekozen';
-  document.getElementById('weaponSelectedSummary').textContent=a.length?a.map(x=>x.value).join(' · '):'Nog geen kwaliteiten geselecteerd';
+  document.getElementById('weaponSelectedSummary').textContent=a.length?'INGEVULD · '+a.map(x=>x.value).join(' · '):'Nog geen kwaliteiten geselecteerd';
  }
  </script>
   
@@ -4884,7 +4884,7 @@ function renderCompactPlayerInfo(p){
    const d=document.getElementById('developmentGoalsDialog'),a=[...d.querySelectorAll('input[name="development_goal"]:checked')];
    if(a.length>3){el.checked=false;return;}
    document.getElementById('developmentGoalsChoiceCount').textContent=a.length+' / 3 gekozen';
-   document.getElementById('developmentGoalsSelectedSummary').textContent=a.length?a.map(x=>x.value).join(' · '):'Nog geen ontwikkeldoelen geselecteerd';
+   document.getElementById('developmentGoalsSelectedSummary').textContent=a.length?'INGEVULD · '+a.map(x=>x.value).join(' · '):'Nog geen ontwikkeldoelen geselecteerd';
   }
   </script>
 
