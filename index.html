@@ -4806,6 +4806,80 @@ function renderCompactPlayerInfo(p){
    </div>
   </dialog>
   <script>
+
+  // Positie-afhankelijke keuzevelden voor wapens en ontwikkeldoelen.
+  (function(){
+   const form=document.getElementById('newPlayerForm');
+   if(!form)return;
+   const position=form.querySelector('[name="position"]');
+   const groups={
+    weaponChoicesDialog:[
+     {title:'🛡️ Verdedigers',kind:'weapon',items:['Kopsterk en sterk in de luchtduels','Snelheid en sterk in het corrigeren van diepgang']},
+     {title:'⚙️ Middenvelders',kind:'weapon',items:['Balvast onder druk en wendbaar','Coachings- en organisatievermogen']},
+     {title:'⚽ Aanvallers',kind:'weapon',items:['Sterk als aanspeelpunt / kaatsen','Goede eerste aanname en snel handelen in de kleine ruimte']}
+    ],
+    developmentGoalsDialog:[
+     {title:'🛡️ Verdedigers',kind:'development_goal',items:['Timen van doordekken en rugdekking geven']},
+     {title:'⚙️ Middenvelders',kind:'development_goal',items:['Meer om je heen kijken (scannen) vóór de aanname','Balverlies beperken en sneller handelen onder druk']},
+     {title:'⚽ Aanvallers',kind:'development_goal',items:['Koelbloedigheid en variatie in de afronding','Meedoen in de verdedigende omschakeling / drukzetten']}
+    ]
+   };
+   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+   Object.entries(groups).forEach(([dialogId,defs])=>{
+    const dialog=document.getElementById(dialogId);if(!dialog)return;
+    defs.forEach(def=>{
+     const heading=[...dialog.querySelectorAll('h4')].find(h=>h.textContent.trim()===def.title);
+     const list=heading?.nextElementSibling;if(!heading||!list)return;
+     def.items.forEach(value=>{
+      if([...list.querySelectorAll('input[type="checkbox"]')].some(i=>i.value===value))return;
+      const label=document.createElement('label');
+      label.style.cssText='display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #dce6f1;border-radius:12px;background:#f8fbff;font-weight:650;line-height:1.35;cursor:pointer';
+      label.innerHTML='<input type="checkbox" name="'+def.kind+'" value="'+esc(value)+'" style="width:20px;height:20px;accent-color:#17477f;flex:0 0 20px"><span>'+esc(value)+'</span>';
+      const input=label.querySelector('input');
+      input.addEventListener('change',()=>window[def.kind==='weapon'?'updateMainWeaponSelection':'updateDevelopmentGoalSelection']?.(input));
+      list.appendChild(label);
+     });
+    });
+    const first=dialog.querySelector('p');
+    if(first){
+     const toggleLabel=document.createElement('label');
+     toggleLabel.style.cssText='display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#526984;font-size:13px;font-weight:650;cursor:pointer';
+     toggleLabel.innerHTML='<input type="checkbox" data-show-all-position-groups style="width:17px;height:17px;accent-color:#17477f"> Alle liniegroepen tonen';
+     first.insertAdjacentElement('afterend',toggleLabel);
+     toggleLabel.querySelector('input').addEventListener('change',apply);
+    }
+   });
+   function positionGroup(){
+    const raw=String(position?.value||'').trim().toLowerCase();
+    if(!raw||/meerdere|,|\//.test(raw))return 'all';
+    if(['verdediging','verdediger','rb','lb','wingback','cv'].includes(raw))return 'def';
+    if(['middenveld','middenvelder','lm','cm','rm','vm','am'].includes(raw))return 'mid';
+    if(['aanvaller','aanvaller/spits','spits','lv','rv'].includes(raw))return 'att';
+    return 'all';
+   }
+   function apply(){
+    const group=positionGroup();
+    Object.keys(groups).forEach(id=>{
+     const dialog=document.getElementById(id);if(!dialog)return;
+     const showAll=!!dialog.querySelector('[data-show-all-position-groups]')?.checked;
+     [...dialog.querySelectorAll('h4')].forEach(h=>{
+      const t=h.textContent.trim();
+      const key=t.includes('Verdedigers')?'def':t.includes('Middenvelders')?'mid':t.includes('Aanvallers')?'att':null;
+      if(!key)return;
+      const visible=showAll||group==='all'||group===key;
+      h.hidden=!visible;
+      if(h.nextElementSibling)h.nextElementSibling.hidden=!visible;
+     });
+    });
+   }
+   position?.addEventListener('change',apply);
+   ['weaponChoicesDialog','developmentGoalsDialog'].forEach(id=>{
+    const d=document.getElementById(id);d?.addEventListener('show',apply);
+    d?.addEventListener('click',e=>{if(e.target===d) d.close();});
+   });
+   apply();
+  })();
+
   function updateDevelopmentGoalSelection(el){
    const d=document.getElementById('developmentGoalsDialog'),a=[...d.querySelectorAll('input[name="development_goal"]:checked')];
    if(a.length>3){el.checked=false;return;}
