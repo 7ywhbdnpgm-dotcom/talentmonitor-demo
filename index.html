@@ -21479,6 +21479,67 @@ header{position:relative}
 }
 </style>
 
+
+<style id="parkyscout-home-tile-title-fit">
+/* Meer bruikbare breedte voor de twee kolommen op mobiel, zonder de 2x2-indeling te veranderen. */
+#homeScreen.home-screen{padding-left:10px!important;padding-right:10px!important}
+#homeScreen .home-tile-grid:not(.home-tile-grid-three){
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ column-gap:9px!important;
+ row-gap:12px!important;
+ align-items:stretch!important;
+}
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile){
+ min-width:0!important;
+ padding-left:16px!important;
+ padding-right:11px!important;
+}
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>strong{
+ max-width:100%!important;
+ font-size:16px!important;
+ line-height:1.25!important;
+ letter-spacing:-.3px!important;
+ hyphens:none!important;
+ word-break:normal!important;
+ overflow-wrap:normal!important;
+}
+/* Scoutingsmonitor blijft bewust op één regel; geen verkleining ten opzichte van de andere titels. */
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:nth-child(2)>strong{
+ white-space:nowrap!important;
+ font-size:16px!important;
+ letter-spacing:-.45px!important;
+}
+/* De talententitel breekt op de spatie na 'en', niet midden in een woord. */
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.talent-development-monitor-tile>strong{
+ white-space:normal!important;
+ hyphens:none!important;
+ overflow-wrap:normal!important;
+ word-break:normal!important;
+ max-width:100%!important;
+}
+/* Scoutingsformulieren: compacte letterafstand voorkomt een lelijk afbreekstreepje. */
+#homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:first-child>strong{
+ font-size:15.5px!important;
+ letter-spacing:-.55px!important;
+}
+@media(max-width:390px){
+ #homeScreen.home-screen{padding-left:8px!important;padding-right:8px!important}
+ #homeScreen .home-tile-grid:not(.home-tile-grid-three){column-gap:8px!important}
+ #homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile){
+  padding-left:14px!important;padding-right:9px!important;
+ }
+ #homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:not(.home-stagemonitor-tile)>strong{
+  font-size:15px!important;letter-spacing:-.35px!important;
+ }
+ #homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:nth-child(2)>strong{
+  font-size:15px!important;letter-spacing:-.55px!important;
+ }
+ #homeScreen .home-tile-grid:not(.home-tile-grid-three)>.home-tile:first-child>strong{
+  font-size:14.5px!important;letter-spacing:-.55px!important;
+ }
+}
+</style>
+
 </body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
