@@ -8865,10 +8865,11 @@ window.renderParkyscoutNewOverview=function(){
    }
    overlay.style.display='flex';document.body.style.overflow='hidden';
   };
-  [['ntKpiPotential','Potentiële spelers',potentialRows,'player'],['ntKpiTalent','Talenten',talentRows,'player'],['ntKpiTeams','Teams beoordeeld',scopedRows.filter(row=>String(row.dataset.type||'')==='Team'),'team']].forEach(([id,title,rows,kind])=>{
+  window.__ntIndicatorRows={potential:potentialRows,talent:talentRows,team:scopedRows.filter(row=>String(row.dataset.type||'')==='Team')};
+  [['ntKpiPotential','Potentiële spelers','potential','player'],['ntKpiTalent','Talenten','talent','player'],['ntKpiTeams','Teams beoordeeld','team','team']].forEach(([id,title,key,kind])=>{
    const card=document.getElementById(id)?.closest('.nt-kpi-card');if(!card||card.dataset.overviewClickBound==='true')return;
    card.dataset.overviewClickBound='true';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.style.cursor='pointer';
-   const open=()=>openIndicatorOverview(title,rows,kind);
+   const open=()=>openIndicatorOverview(title,window.__ntIndicatorRows?.[key]||[],kind);
    card.addEventListener('click',open);card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});
   });
   const bvoCard=document.getElementById('ntKpiBvoStage')?.closest('.nt-kpi-card');
@@ -8988,6 +8989,7 @@ window.renderParkyscoutNewOverview=function(){
     const bvoStagePlayerIds=new Set(playerStageRecords.filter(record=>String(record.trajectory_type||'')==='BVO-traject').map(record=>String(record.player_id)));
     const bvoKpi=document.getElementById('ntKpiBvoStage');
     if(bvoKpi)bvoKpi.textContent=String(bvoStagePlayerIds.size);
+    window.__ntKpiBvoRows=visibleRows.filter(row=>bvoStagePlayerIds.has(String(row.dataset.playerId||'')));
     const selectedAssessmentIds=new Set((selectionResult.data||[]).map(record=>String(record.assessment_id)));
     const talentMonitorPlayerIds=new Set((playerAssessmentResult.data||[])
      .filter(record=>selectedAssessmentIds.has(String(record.id)))
