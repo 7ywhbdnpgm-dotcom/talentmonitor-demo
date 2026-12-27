@@ -8285,7 +8285,7 @@ async function showPreviouslyAssessedStandouts(team){
 </script>
 <script>
 const playerTeamSelect=document.querySelector('#newPlayerForm select[name="team"]');
-if(playerTeamSelect){playerTeamSelect.addEventListener('change',()=>showPreviouslyAssessedStandouts(playerTeamSelect.value));document.querySelector('#newPlayerForm input[name="visitDate"]')?.addEventListener('change',()=>{if(playerTeamSelect.value)showPreviouslyAssessedStandouts(playerTeamSelect.value);});}
+if(playerTeamSelect){playerTeamSelect.addEventListener('change',()=>{if(!document.getElementById('playerContextStartDialog')?.open)showPreviouslyAssessedStandouts(playerTeamSelect.value);});document.querySelector('#newPlayerForm input[name="visitDate"]')?.addEventListener('change',()=>{if(playerTeamSelect.value&&!document.getElementById('playerContextStartDialog')?.open)showPreviouslyAssessedStandouts(playerTeamSelect.value);});}
 document.getElementById('newPlayerForm').addEventListener('submit',async function(e){
  e.preventDefault();
  const form=this, f=new FormData(form), name=String(f.get('name')||'').trim(), team=String(f.get('team')||'').trim();
