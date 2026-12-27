@@ -11,7 +11,11 @@
       "cv",
       "rechtsback",
       "linksback",
-      "centrale verdediger"
+      "centrale verdediger",
+      "rechter verdediger",
+      "linker verdediger",
+      "rechtsback verdediger",
+      "linksback verdediger"
     ],
     "midfield": [
       "middenvelder",
@@ -24,7 +28,11 @@
       "am",
       "centrale middenvelder",
       "verdedigende middenvelder",
-      "aanvallende middenvelder"
+      "aanvallende middenvelder",
+      "controlerende middenvelder",
+      "nummer 6",
+      "nummer 8",
+      "nummer 10"
     ],
     "attack": [
       "aanvaller",
@@ -35,7 +43,13 @@
       "rv",
       "spits",
       "linksvoor",
-      "rechtsvoor"
+      "rechtsvoor",
+      "aanvaller spits",
+      "spits aanvaller",
+      "centrumspits",
+      "vleugelaanvaller",
+      "linksbuiten",
+      "rechtsbuiten"
     ]
   },
   "groups": [
@@ -51,7 +65,7 @@
         "Kopsterk en sterk in de luchtduels",
         "Snelheid en sterk in het corrigeren van diepgang"
       ],
-      "goals": [
+      "developmentGoals": [
         "Goede keuzes maken om het spel te versnellen en diepgang te vinden in de opbouw",
         "Positionering in verdedigende situaties verbeteren",
         "Eén-tegen-één verdedigen verbeteren",
@@ -72,7 +86,7 @@
         "Balvast onder druk en wendbaar",
         "Coachings- en organisatievermogen"
       ],
-      "goals": [
+      "developmentGoals": [
         "Spelinzicht en slimmere keuzes maken verbeteren",
         "Positiespel en vrijlopen verbeteren",
         "Intensiteit en omschakeling verbeteren",
@@ -93,7 +107,7 @@
         "Sterk als aanspeelpunt / kaatsen",
         "Goede eerste aanname en snel handelen in de kleine ruimte"
       ],
-      "goals": [
+      "developmentGoals": [
         "Eén-tegen-één aanvallen verbeteren",
         "Snelheid en explosiviteit ontwikkelen",
         "Zelfvertrouwen en mentale weerbaarheid ontwikkelen",
