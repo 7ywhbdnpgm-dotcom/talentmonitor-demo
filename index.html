@@ -9246,9 +9246,17 @@ window.renderParkyscoutNewOverview=function(){
        const reveal=()=>{
         const dossier=document.getElementById('newOverviewDossier');
         if(!dossier||dossier.hidden){if(++attempts<18){setTimeout(reveal,120);return;}return;}
+        if(action==='summary'){
+         // Open direct de bestaande samenvattingsweergave vanuit de spelerkeuze-popup.
+         // De knop haalt de opgeslagen beoordeling op en toont de bestaande samenvattingsmodal.
+         const summaryButton=dossier.querySelector('#openFullPlayerAssessment');
+         if(summaryButton&&!summaryButton.disabled){summaryButton.click();return;}
+         if(++attempts<18){setTimeout(reveal,120);return;}
+         alert('De samenvatting van deze speler is nog niet beschikbaar. Open het spelersdossier opnieuw en probeer het nogmaals.');
+         return;
+        }
         let target=null;
         if(action==='talent')target=document.getElementById('ntDossierTrajectoryMount');
-        if(action==='summary')target=document.querySelector('#ntDossierAssessmentOverview .ao-summary, #ntDossierAssessmentOverview .ao-header, #ntDossierAssessmentMount');
         if(action==='history')target=document.getElementById('playerHistory');
         if(target){if(action==='history')target.hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});}
        };
