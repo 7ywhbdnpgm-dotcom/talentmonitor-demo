@@ -6275,7 +6275,8 @@ function showDetail(row){
      dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Volledig ingevuld beoordelingsformulier');
      dialog.style.cssText='width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 80px #0006;color:#17365f;padding:18px;box-sizing:border-box';
      const close=document.createElement('button');close.type='button';close.textContent='Sluiten';close.style.cssText='float:right;padding:9px 14px;border:0;border-radius:9px;background:#e8eef6;color:#17365f;font-weight:800;cursor:pointer';
-     close.addEventListener('click',()=>modal.remove());
+     const closeSummaryModal=()=>{modal.remove();if(window.__ntReturnToChoiceAfterSummary){window.__ntReturnToChoiceAfterSummary=false;const choicePopup=document.getElementById('nt-main-player-choice');if(choicePopup)choicePopup.style.display='flex';}};
+     close.addEventListener('click',closeSummaryModal);
      const title=document.createElement('h3');title.textContent='Samenvatting spelersdossier';title.style.cssText='margin:2px 0 5px;color:#123b70;font-size:21px;padding-right:80px';
      const subtitle=document.createElement('p');subtitle.textContent=(record.player_name||d.name||'Speler')+' · '+(record.team_name||d.team||'')+' · Seizoen '+(record.season||d.season||'—');subtitle.style.cssText='margin:0 0 16px;color:#64748b;font-size:13px';
      const section=(heading,items)=>{if(!items.length)return '';return '<section style="margin:15px 0"><h4 style="margin:0 0 9px;color:#123b70;font-size:14px">'+heading+'</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">'+items.join('')+'</div></section>';};
@@ -6339,7 +6340,7 @@ function showDetail(row){
       finally{renderRoot?.remove();pdfButton.disabled=false;pdfButton.textContent='Maak PDF-spelersdossier en deel';}
      });
      dialog.appendChild(pdfButton);
-     modal.appendChild(dialog);modal.addEventListener('click',event=>{if(event.target===modal)modal.remove();});
+     modal.appendChild(dialog);modal.addEventListener('click',event=>{if(event.target===modal)closeSummaryModal();});
      document.addEventListener('keydown',function closeFullForm(event){if(event.key==='Escape'&&modal.isConnected){modal.remove();document.removeEventListener('keydown',closeFullForm);}});
      // Plaats de dialoog rechtstreeks onder <html>, niet in een pagina-wrapper.
      document.documentElement.appendChild(modal);
@@ -9254,10 +9255,10 @@ window.renderParkyscoutNewOverview=function(){
          // In de gekopieerde dossierweergave krijgt de samenvattingstegel bewust
          // een eigen knop-ID; de oorspronkelijke knop staat buiten dit dossier.
          const summaryButton=dossier.querySelector('#ntDossierPlayerSummaryButton');
-         if(summaryButton&&!summaryButton.disabled){summaryButton.click();return;}
+         if(summaryButton&&!summaryButton.disabled){window.__ntReturnToChoiceAfterSummary=true;summaryButton.click();return;}
          // Fallback voor weergaven waarin de originele samenvattingstegel rechtstreeks staat.
          const sourceSummaryButton=document.querySelector('#assessmentOverview .ao-scout-form-section #openFullPlayerAssessment');
-         if(sourceSummaryButton&&!sourceSummaryButton.disabled){sourceSummaryButton.click();return;}
+         if(sourceSummaryButton&&!sourceSummaryButton.disabled){window.__ntReturnToChoiceAfterSummary=true;sourceSummaryButton.click();return;}
          if(++attempts<18){setTimeout(reveal,120);return;}
          alert('De samenvatting van deze speler is nog niet beschikbaar. Open het spelersdossier opnieuw en probeer het nogmaals.');
          return;
