@@ -4692,7 +4692,7 @@ function renderCompactPlayerInfo(p){
  <div class="player-context-start-card">
   <span class="player-context-start-badge" id="playerContextStartBadge">SELECTIE</span>
   <h3 id="playerContextStartTitle">U beoordeelt nu een speler op selectieniveau</h3>
-  <p id="playerContextStartText">Kijk of een speler echt voldoet aan het selectieniveau en let op high potentials die boven dit team uitsteken.</p>
+  <p id="playerContextStartText">Kijk of een speler echt voldoet aan het selectieniveau en let op spelers die er duidelijk bovenuit steken.</p>
   <button type="button" id="playerContextStartButton">Starten</button>
  </div>
 </dialog>
@@ -4709,7 +4709,7 @@ function renderCompactPlayerInfo(p){
 <div class="player-score-control" data-score-key="tactisch">
  <div class="player-score-top"><strong>Tactisch</strong><output for="player-score-tactisch">2,8 / 4</output></div>
  <div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Tactisch verlagen">−</button><input id="player-score-tactisch" name="tactisch" type="range" min="1" max="4" step="0.6" value="2.8" required aria-label="Tactisch score"><button type="button" class="player-score-plus" aria-label="Tactisch verhogen">+</button></div>
- <div class="player-score-zone">Voldoende</div><div class="player-score-context-line">Voldoende</div>
+ <div class="player-score-zone">Voldoende / op niveau</div><div class="player-score-context-line" hidden></div>
 </div>
 <div class="player-score-control" data-score-key="techniek">
  <div class="player-score-top"><strong>Technisch</strong><output for="player-score-techniek">2,8 / 4</output></div>
@@ -8149,20 +8149,24 @@ async function showPreviouslyAssessedStandouts(team){
 <script id="player-score-slider-behavior">
 (()=>{const form=document.getElementById('newPlayerForm'),team=form?.querySelector('[name="team"]'),sticky=document.getElementById('playerScoreSticky'),badge=document.getElementById('playerScoreTeamBadge'),live=document.getElementById('playerScoreLiveAverage'),marker=document.getElementById('playerScoreMarker'),track=document.getElementById('playerScoreTrack'),zoneTitle=document.getElementById('playerScoreZoneTitle'),zoneDescription=document.getElementById('playerScoreZoneDescription'),context=document.getElementById('playerScoreContext'),dialog=document.getElementById('playerContextStartDialog');let introShown=false;
 const values=[1,1.6,2.2,2.8,3.4,4],colors=['#d64c4c','#e58b83','#e5a13c','#a9d58f','#6eae68','#287d49'];
-const labels={recreational:['Ver onder het niveau','Onder het niveau','Matig op niveau','Voldoende','Boven niveau','Ver boven niveau'],selection:['Ver onder de norm','Onder de norm','Matig voor de norm','Voldoende / op de norm','Boven de norm','Ver boven de norm']};
-const typeOf=t=>/-1$/.test(String(t||'').trim())?'selection':'recreational',teamLabel=t=>t==='selection'?'Selectie':'Breedte';
+const labels={recreational:['Ver onder het niveau','Onder het niveau','Iets onder het niveau','Voldoende / op niveau','Iets boven het niveau','Ver boven het niveau'],selection:['Ver onder de norm','Onder de norm','Iets onder de norm','Voldoende / op de norm','Iets boven de norm','Ver boven de norm']};
+const teamLabel=t=>t==='selection'?'Selectie':'Breedte';
+const typeOf=()=>{const option=team?.selectedOptions?.[0],explicit=option?.dataset?.teamType||option?.dataset?.teamtype;if(explicit==='selection'||explicit==='recreational')return explicit;return /-1$/.test(String(team?.value||'').trim())?'selection':'recreational'};
 const fmt=v=>Number(v).toFixed(1).replace('.',',');
 const indexOf=v=>values.reduce((best,x,i)=>Math.abs(x-v)<Math.abs(values[best]-v)?i:best,0);
-const update=()=>{if(!team?.value){if(sticky)sticky.hidden=true;return}const type=typeOf(team.value),inputs=[...form.querySelectorAll('.player-score-sliders input[type=range]')],scores=inputs.map(x=>Number(x.value)),avg=Number((scores.reduce((a,b)=>a+b,0)/5).toFixed(1)),idx=indexOf(avg);
-sticky.hidden=false;sticky.dataset.teamType=type;badge.textContent=teamLabel(type);live.textContent=fmt(avg)+' / 4';marker.style.left=((avg-1)/3*100)+'%';zoneTitle.textContent=labels[type][idx];zoneDescription.textContent=teamLabel(type)+' · '+fmt(values[idx])+' — '+labels[type][idx];context.innerHTML='Beoordelingsniveau: <strong>'+teamLabel(type)+'</strong> · '+team.value;
+const update=()=>{if(!team?.value){if(sticky)sticky.hidden=true;return}const type=typeOf(),inputs=[...form.querySelectorAll('.player-score-sliders input[type=range]')],scores=inputs.map(x=>Number(x.value)),avg=Number((scores.reduce((a,b)=>a+b,0)/5).toFixed(1)),idx=indexOf(avg);
+form.dataset.teamType=type;sticky.hidden=false;sticky.dataset.teamType=type;badge.textContent=teamLabel(type);live.textContent=fmt(avg)+' / 4';marker.style.left=((avg-1)/3*100)+'%';zoneTitle.textContent=labels[type][idx];
+const widthAdvice=type==='recreational'?(avg>=3.8?'Indicatie: kan een niveau hoger aan':avg>=3.3?'Sterk voor dit team':''):'';
+zoneDescription.textContent=widthAdvice|| (teamLabel(type)+' · '+fmt(avg)+' — '+labels[type][idx]);
+context.innerHTML='Beoordelingsniveau: <strong>'+teamLabel(type)+'</strong> · '+team.value;
 track.dataset.teamType=type;[...track.querySelectorAll('.player-score-track-zone')].forEach((el,i)=>{el.style.flex='1 1 0';el.style.background=colors[i];});
-inputs.forEach(input=>{const card=input.closest('.player-score-control'),v=Number(input.value),i=indexOf(v);card.querySelector('output').textContent=fmt(v)+' / 4';card.querySelector('.player-score-zone').textContent=labels[type][i];card.querySelector('.player-score-context-line').textContent=labels[type][i];card.dataset.zone='level-'+(i+1);input.style.setProperty('--score-thumb',colors[i]);input.style.setProperty('--score-progress',(i/5*100)+'%');});
+inputs.forEach(input=>{const card=input.closest('.player-score-control'),v=Number(input.value),i=indexOf(v),sub=type==='recreational'?(v>=3.99?'Indicatie: kan een niveau hoger aan':v>=3.39?'Sterk in dit team':''):'';card.querySelector('output').textContent=fmt(v)+' / 4';card.querySelector('.player-score-zone').textContent=labels[type][i];const subline=card.querySelector('.player-score-context-line');subline.textContent=sub;subline.hidden=!sub;card.dataset.zone='level-'+(i+1);input.style.setProperty('--score-thumb',colors[i]);input.style.setProperty('--score-progress',(i/5*100)+'%');});
 };
-const intro=()=>{if(!team?.value)return;update();if(introShown||!dialog)return;const type=typeOf(team.value);document.getElementById('playerContextStartBadge').textContent=type==='selection'?'SELECTIE':'BREEDTE';document.getElementById('playerContextStartTitle').textContent=type==='selection'?'U beoordeelt nu een speler op selectieniveau':'U beoordeelt nu een breedteteam';document.getElementById('playerContextStartText').textContent=type==='selection'?'Kijk of een speler echt voldoet aan het selectieniveau en let op high potentials die boven dit team uitsteken.':'Beoordeel de speler op het niveau van dit team en let op wie opvalt voor een stap omhoog.';introShown=true;dialog.showModal()};
+const intro=()=>{if(!team?.value)return;update();if(introShown||!dialog)return;const type=typeOf();document.getElementById('playerContextStartBadge').textContent=type==='selection'?'SELECTIE':'BREEDTE';document.getElementById('playerContextStartTitle').textContent=type==='selection'?'U beoordeelt nu een speler op selectieniveau':'U beoordeelt nu een breedteteam';document.getElementById('playerContextStartText').textContent=type==='selection'?'Kijk of een speler echt voldoet aan het selectieniveau en let op spelers die er duidelijk bovenuit steken.':'Beoordeel de speler op het niveau van dit team en let op wie opvalt voor een niveau hoger.';introShown=true;dialog.showModal()};
 team?.addEventListener('change',intro);
 form?.querySelectorAll('.player-score-sliders .player-score-control').forEach(card=>{const input=card.querySelector('input[type=range]');const set=v=>{input.value=String(values[indexOf(v)]);update()};card.querySelector('.player-score-minus').addEventListener('click',()=>set(Number(input.value)-.6));card.querySelector('.player-score-plus').addEventListener('click',()=>set(Number(input.value)+.6));input.addEventListener('input',()=>{set(Number(input.value))});});
 const keeper=document.getElementById('newKeeperForm');keeper?.querySelectorAll('.player-score-control').forEach(card=>{const input=card.querySelector('input[type=range]'),output=card.querySelector('output'),zone=card.querySelector('.player-score-zone');if(!input||!output||!zone)return;const paint=()=>{const v=Number(input.value),k=v<1.5?'grade1':v<2?'grade2':v<2.3?'grade3':v<2.5?'grade4':v<2.7?'grade5':v<2.9?'grade6':v<3?'grade7':v<3.3?'grade8':v<3.5?'grade9':v<3.7?'grade10':'grade11',names={grade1:'ZEER ZWAK',grade2:'ZWAK',grade3:'MATIG',grade4:'REDELIJK',grade5:'VOLDOENDE',grade6:'RUIM VOLDOENDE',grade7:'GOED',grade8:'GOED TOT ZEER GOED',grade9:'ZEER GOED',grade10:'UITSTEKEND',grade11:'UITZONDERLIJK'};output.textContent=v.toFixed(1).replace('.',',')+' / 4';zone.textContent=names[k];card.dataset.zone=k};input.addEventListener('input',paint);paint();card.querySelector('.player-score-minus')?.addEventListener('click',()=>{input.value=Math.max(1,Number(input.value)-(Number(input.step)||.1));paint()});card.querySelector('.player-score-plus')?.addEventListener('click',()=>{input.value=Math.min(4,Number(input.value)+(Number(input.step)||.1));paint()})});
-document.getElementById('playerContextStartButton')?.addEventListener('click',()=>{dialog.close();if(team?.value&&typeof window.showPreviouslyAssessedStandouts==='function')window.showPreviouslyAssessedStandouts(team.value)});dialog?.addEventListener('cancel',()=>introShown=true);window.updateParkyscoutPlayerScoreContext=update;window.resetParkyscoutPlayerContextIntro=()=>{introShown=false;intro()};update()})();
+document.getElementById('playerContextStartButton')?.addEventListener('click',()=>{dialog.close();if(team?.value&&typeof window.showPreviouslyAssessedStandouts==='function')window.showPreviouslyAssessedStandouts(team.value)});dialog?.addEventListener('cancel',()=>introShown=true);window.updateParkyscoutPlayerScoreContext=update;window.resetParkyscoutPlayerContextIntro=()=>{introShown=false;intro()};if(team?.value)intro();else update()})();
 </script>
 <script>
 const playerTeamSelect=document.querySelector('#newPlayerForm select[name="team"]');
@@ -8180,7 +8184,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  const vals=keys.map(k=>Number(f.get(k)));
  if(vals.some(v=>!allowedScores.includes(v))){alert('Kies voor elke pijler één van de zes vaste scores.');return;}
  const avg=Number((vals.reduce((a,b)=>a+b,0)/5).toFixed(1)), final=avg;
- const teamType=/-1$/.test(team)?'selection':'recreational';
+ const teamType=form.dataset.teamType||(/-1$/.test(team)?'selection':'recreational');
  const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice'),selectedDevelopmentGoals=f.getAll('development_goal'),developmentAdvice=String(f.get('development_advice_custom')||'').trim()||String(f.get('development_advice')||''),headAdvice='';
  const status=(()=>{if(selectedAdvice.some(v=>['Top talent','Talent'].includes(v)))return 'Talent';if(selectedAdvice.some(v=>['Speler met potentie','Keeper met Potentie'].includes(v)))return 'Potentie';if(selectedAdvice.some(v=>['Stage hoger team','NPP','BVO kandidaat','Aanmelden BVO (FC Utrecht)'].includes(v)))return 'Stage';if(selectedAdvice.includes('Huidig niveau niet haalbaar')||selectedAdvice.includes('Advies lager team'))return 'Advies lager niveau';if(selectedAdvice.includes('Kan hoger niveau aan'))return 'Meer uitdaging';if(selectedAdvice.includes('Speelt op juiste niveau'))return 'Op niveau';return 'Beoordeeld';})();
  const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');
@@ -21043,6 +21047,12 @@ body[data-auth-role="tc_breedte"] .home-tile[data-home-page="newoverview"]{displ
 })();
 </script>
 
+
+<style id="player-score-six-step-context-refinement">
+.player-score-context-line[hidden]{display:none!important}
+.player-score-context-line:not([hidden]){display:block;margin-top:3px;font-size:10px;font-weight:800;color:#356c36;line-height:1.3}
+.player-score-sticky[data-team-type="recreational"] .player-score-sticky-foot span{font-weight:850;color:#356c36}
+</style>
 </body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
