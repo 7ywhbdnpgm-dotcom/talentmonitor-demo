@@ -8841,6 +8841,42 @@ window.renderParkyscoutNewOverview=function(){
   document.getElementById('ntKpiTeams').textContent=uniq(scopedRows.filter(r=>String(r.dataset.type||'')==='Team'),'team');
   document.getElementById('ntKpiTalent').textContent=uniq(talentRows,'playerId')||talentRows.length;
   document.getElementById('ntKpiPotential').textContent=uniq(potentialRows,'playerId')||potentialRows.length;
+  // Hoofdindicatoren openen direct een overzichtsvenster met een duidelijke sluitknop.
+  const openIndicatorOverview=(title,rows,kind)=>{
+   let overlay=document.getElementById('ntIndicatorOverviewModal');
+   if(!overlay){
+    overlay=document.createElement('div');overlay.id='ntIndicatorOverviewModal';
+    overlay.style.cssText='position:fixed;inset:0;z-index:100500;background:rgba(8,24,46,.62);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+    overlay.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="ntIndicatorOverviewTitle" style="width:min(560px,100%);max-height:min(78vh,760px);display:flex;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 18px 55px rgba(0,0,0,.28);overflow:hidden"><header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;background:#123b70;color:#fff;border-bottom:5px solid #c9233a"><h3 id="ntIndicatorOverviewTitle" style="margin:0;font-size:19px;font-weight:900"></h3><button type="button" id="ntIndicatorOverviewClose" aria-label="Sluiten" style="flex:0 0 42px;width:42px;height:42px;border:0;border-radius:12px;background:#fff;color:#123b70;font-size:28px;font-weight:800;line-height:1">×</button></header><div id="ntIndicatorOverviewList" style="padding:12px 16px 18px;overflow:auto;overscroll-behavior:contain"></div></section>';
+    document.body.appendChild(overlay);
+    const close=()=>{overlay.remove();document.body.style.overflow='';document.removeEventListener('keydown',onKey);};
+    const onKey=e=>{if(e.key==='Escape')close();};
+    overlay.querySelector('#ntIndicatorOverviewClose').addEventListener('click',close);
+    overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+    document.addEventListener('keydown',onKey);
+   }
+   overlay.querySelector('#ntIndicatorOverviewTitle').textContent=title;
+   const list=overlay.querySelector('#ntIndicatorOverviewList');list.replaceChildren();
+   const uniqueRows=kind==='team'?Array.from(new Map(rows.map(row=>[String(row.dataset.team||'').trim(),row])).values()):Array.from(new Map(rows.map(row=>[String(row.dataset.playerId||row.dataset.name||'').trim(),row])).values());
+   if(!uniqueRows.length){const empty=document.createElement('p');empty.textContent='Er zijn geen gegevens gevonden.';empty.style.cssText='margin:8px 0;color:#526987;font-weight:700';list.appendChild(empty);}
+   else{
+    uniqueRows.sort((a,b)=>String(kind==='team'?a.dataset.team:a.dataset.name).localeCompare(String(kind==='team'?b.dataset.team:b.dataset.name),'nl',{numeric:true}));
+    uniqueRows.forEach(row=>{const item=document.createElement('div');item.style.cssText='padding:13px 12px;border:1px solid #d9e3ef;border-radius:12px;margin:0 0 8px;background:#f8fafd;display:flex;align-items:center;justify-content:space-between;gap:10px';const name=document.createElement('strong');name.textContent=kind==='team'?(row.dataset.team||'Team onbekend'):(row.dataset.name||'Naam onbekend');name.style.cssText='color:#123b70;font-size:15px';const meta=document.createElement('span');meta.textContent=kind==='team'?'Team':[row.dataset.team,row.dataset.position].filter(Boolean).join(' · ');meta.style.cssText='color:#55708e;font-size:12px;font-weight:700;text-align:right';item.append(name,meta);list.appendChild(item);});
+   }
+   overlay.style.display='flex';document.body.style.overflow='hidden';
+  };
+  [['ntKpiPotential','Potentiële spelers',potentialRows,'player'],['ntKpiTalent','Talenten',talentRows,'player'],['ntKpiTeams','Teams beoordeeld',scopedRows.filter(row=>String(row.dataset.type||'')==='Team'),'team']].forEach(([id,title,rows,kind])=>{
+   const card=document.getElementById(id)?.closest('.nt-kpi-card');if(!card||card.dataset.overviewClickBound==='true')return;
+   card.dataset.overviewClickBound='true';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.style.cursor='pointer';
+   const open=()=>openIndicatorOverview(title,rows,kind);
+   card.addEventListener('click',open);card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});
+  });
+  const bvoCard=document.getElementById('ntKpiBvoStage')?.closest('.nt-kpi-card');
+  if(bvoCard&&bvoCard.dataset.overviewClickBound!=='true'){
+   bvoCard.dataset.overviewClickBound='true';bvoCard.setAttribute('role','button');bvoCard.setAttribute('tabindex','0');bvoCard.style.cursor='pointer';
+   const openBvo=()=>openIndicatorOverview('BVO-stage',window.__ntKpiBvoRows||[],'player');
+   bvoCard.addEventListener('click',openBvo);bvoCard.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openBvo();}});
+  }
   // Reserveer de statusbalk vóór de asynchrone databasecontrole. Zo schuift de lijst
   // niet meer omlaag zodra de stagegegevens binnenkomen.
   const legend=document.createElement('div');
