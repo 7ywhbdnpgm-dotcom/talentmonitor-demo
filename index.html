@@ -4687,12 +4687,50 @@ function renderCompactPlayerInfo(p){
   <p><strong>Fysiek</strong><span>Duelkracht, het beschermen van de bal en het leveren van intensiteit.</span></p>
   <p><strong>Mentaliteit</strong><span>Inzet, gedrevenheid, weerbaarheid en concentratie.</span></p>
  </div>
-</details><div class="player-score-context" id="playerScoreContext" role="status">Beoordelingsniveau: selecteer eerst een team.</div><div class="entry-grid scores-entry player-score-sliders">
-<div class="player-score-control" data-score-key="tactisch"><div class="player-score-top"><strong>Tactisch</strong><output for="player-score-tactisch">2,5 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Tactisch verlagen">−</button><input id="player-score-tactisch" name="tactisch" type="range" min="1" max="4" step="0.5" value="2.5" required aria-label="Tactisch score"><button type="button" class="player-score-plus" aria-label="Tactisch verhogen">+</button></div><div class="player-score-levels"><span>Ver onder niveau</span><span>Onder niveau</span><span>Beneden niveau</span><span>Op niveau</span><span>Bovengemiddeld</span><span>Potentie</span><span>Talent</span></div><div class="player-score-zone">Op niveau</div></div>
-<div class="player-score-control" data-score-key="techniek"><div class="player-score-top"><strong>Techniek</strong><output for="player-score-techniek">2,5 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Techniek verlagen">−</button><input id="player-score-techniek" name="techniek" type="range" min="1" max="4" step="0.5" value="2.5" required aria-label="Techniek score"><button type="button" class="player-score-plus" aria-label="Techniek verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
-<div class="player-score-control" data-score-key="snelheid"><div class="player-score-top"><strong>Snelheid</strong><output for="player-score-snelheid">2,5 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Snelheid verlagen">−</button><input id="player-score-snelheid" name="snelheid" type="range" min="1" max="4" step="0.5" value="2.5" required aria-label="Snelheid score"><button type="button" class="player-score-plus" aria-label="Snelheid verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
-<div class="player-score-control" data-score-key="fysiek"><div class="player-score-top"><strong>Fysiek</strong><output for="player-score-fysiek">2,5 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Fysiek verlagen">−</button><input id="player-score-fysiek" name="fysiek" type="range" min="1" max="4" step="0.5" value="2.5" required aria-label="Fysiek score"><button type="button" class="player-score-plus" aria-label="Fysiek verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
-<div class="player-score-control" data-score-key="mentaliteit"><div class="player-score-top"><strong>Mentaliteit</strong><output for="player-score-mentaliteit">2,5 / 4</output></div><div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Mentaliteit verlagen">−</button><input id="player-score-mentaliteit" name="mentaliteit" type="range" min="1" max="4" step="0.5" value="2.5" required aria-label="Mentaliteit score"><button type="button" class="player-score-plus" aria-label="Mentaliteit verhogen">+</button></div><div class="player-score-levels"><span>Onderniveau</span><span>Op niveau</span><span>Bovenniveau</span></div><div class="player-score-zone">Op niveau</div></div>
+</details>
+<dialog id="playerContextStartDialog" class="player-context-start-dialog" aria-labelledby="playerContextStartTitle">
+ <div class="player-context-start-card">
+  <span class="player-context-start-badge" id="playerContextStartBadge">SELECTIE</span>
+  <h3 id="playerContextStartTitle">U beoordeelt nu een speler op selectieniveau</h3>
+  <p id="playerContextStartText">Kijk of een speler echt voldoet aan het selectieniveau en let op high potentials die boven dit team uitsteken.</p>
+  <button type="button" id="playerContextStartButton">Starten</button>
+ </div>
+</dialog>
+<section class="player-score-sticky" id="playerScoreSticky" hidden aria-live="polite">
+ <div class="player-score-sticky-head"><span class="player-score-team-badge" id="playerScoreTeamBadge">Selectie</span><strong id="playerScoreLiveAverage">2,5 / 4</strong></div>
+ <div class="player-score-track" id="playerScoreTrack" data-team-type="selection">
+  <span class="player-score-track-zone zone-under"></span><span class="player-score-track-zone zone-on"></span><span class="player-score-track-zone zone-above"></span><span class="player-score-track-zone zone-top"></span>
+  <i class="player-score-marker" id="playerScoreMarker"></i>
+ </div>
+ <div class="player-score-sticky-foot"><strong id="playerScoreZoneTitle">Op niveau</strong><span id="playerScoreZoneDescription">Speler is op niveau in selectieniveau.</span></div>
+</section>
+<div class="player-score-context" id="playerScoreContext" role="status">Beoordelingsniveau: selecteer eerst een team.</div>
+<div class="entry-grid scores-entry player-score-sliders">
+<div class="player-score-control" data-score-key="tactisch">
+ <div class="player-score-top"><strong>Tactisch</strong><output for="player-score-tactisch">2,5 / 4</output></div>
+ <div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Tactisch verlagen">−</button><input id="player-score-tactisch" name="tactisch" type="range" min="1" max="4" step="0.5" value="2.5" required aria-label="Tactisch score"><button type="button" class="player-score-plus" aria-label="Tactisch verhogen">+</button></div>
+ <div class="player-score-zone"></div><div class="player-score-context-line"></div>
+</div>
+<div class="player-score-control" data-score-key="techniek">
+ <div class="player-score-top"><strong>Techniek</strong><output for="player-score-techniek">2,5 / 4</output></div>
+ <div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Techniek verlagen">−</button><input id="player-score-techniek" name="techniek" type="range" min="1" max="4" step="0.5" value="2.5" required aria-label="Techniek score"><button type="button" class="player-score-plus" aria-label="Techniek verhogen">+</button></div>
+ <div class="player-score-zone"></div><div class="player-score-context-line"></div>
+</div>
+<div class="player-score-control" data-score-key="snelheid">
+ <div class="player-score-top"><strong>Snelheid</strong><output for="player-score-snelheid">2,5 / 4</output></div>
+ <div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Snelheid verlagen">−</button><input id="player-score-snelheid" name="snelheid" type="range" min="1" max="4" step="0.5" value="2.5" required aria-label="Snelheid score"><button type="button" class="player-score-plus" aria-label="Snelheid verhogen">+</button></div>
+ <div class="player-score-zone"></div><div class="player-score-context-line"></div>
+</div>
+<div class="player-score-control" data-score-key="fysiek">
+ <div class="player-score-top"><strong>Fysiek</strong><output for="player-score-fysiek">2,5 / 4</output></div>
+ <div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Fysiek verlagen">−</button><input id="player-score-fysiek" name="fysiek" type="range" min="1" max="4" step="0.5" value="2.5" required aria-label="Fysiek score"><button type="button" class="player-score-plus" aria-label="Fysiek verhogen">+</button></div>
+ <div class="player-score-zone"></div><div class="player-score-context-line"></div>
+</div>
+<div class="player-score-control" data-score-key="mentaliteit">
+ <div class="player-score-top"><strong>Mentaliteit</strong><output for="player-score-mentaliteit">2,5 / 4</output></div>
+ <div class="player-score-adjust"><button type="button" class="player-score-minus" aria-label="Mentaliteit verlagen">−</button><input id="player-score-mentaliteit" name="mentaliteit" type="range" min="1" max="4" step="0.5" value="2.5" required aria-label="Mentaliteit score"><button type="button" class="player-score-plus" aria-label="Mentaliteit verhogen">+</button></div>
+ <div class="player-score-zone"></div><div class="player-score-context-line"></div>
+</div>
 </div>
   
   <section class="weapon-picker-tile player-completion-tile" id="playerWeaponsTile" style="margin:12px 0 18px;padding:16px;border:1px solid #e6a23c;border-radius:16px;background:#fff4e5;transition:background .2s,border-color .2s">
@@ -8006,8 +8044,8 @@ document.getElementById('newKeeperForm').addEventListener('submit',async functio
  }finally{if(button){button.disabled=false;button.textContent='Verstuur formulier';}}
 });
 restoreKeeperAssessments();
-function openPlayerForm(){const p=document.getElementById('playerEntry');const date=p.querySelector('input[name="visitDate"]');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);p.hidden=false;p.style.display='';p.scrollIntoView({behavior:'smooth',block:'start'});}
-function closePlayerForm(){const p=document.getElementById('playerEntry');p.hidden=true;p.style.display='none';}
+function openPlayerForm(){const p=document.getElementById('playerEntry');const date=p.querySelector('input[name="visitDate"]');if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);p.hidden=false;p.style.display='';if(typeof window.resetParkyscoutPlayerContextIntro==='function')window.resetParkyscoutPlayerContextIntro();p.scrollIntoView({behavior:'smooth',block:'start'});}
+function closePlayerForm(){const p=document.getElementById('playerEntry');const intro=document.getElementById('playerContextStartDialog');if(intro?.open)intro.close();p.hidden=true;p.style.display='none';}
 async function showPreviouslyAssessedStandouts(team){
  const existing=document.getElementById('previousStandoutsModal');if(existing)existing.remove();
  if(!team)return;
@@ -8053,8 +8091,25 @@ async function showPreviouslyAssessedStandouts(team){
  }
 }
 </script>
-<style id="player-score-team-context">.player-score-context{margin:10px 0 2px;padding:10px 12px;border-left:4px solid #c91f3a;border-radius:8px;background:#edf3fa;color:#173b68;font-size:13px;font-weight:800}.player-score-context strong{color:#087a45}</style>
-<style id="player-score-slider-styles">
+<style id="player-score-team-context">
+.player-score-context{margin:8px 0 2px;padding:8px 11px;border-left:4px solid #c9233a;border-radius:8px;background:#edf3fa;color:#173b68;font-size:12px;font-weight:800}
+.player-score-sticky{position:sticky;top:0;z-index:90;margin:10px 0 12px;padding:11px 12px;background:#fff;border:1px solid #d6e0ed;border-top:4px solid #c9233a;border-radius:14px;box-shadow:0 6px 20px rgba(8,38,83,.12)}
+.player-score-sticky[hidden]{display:none!important}
+.player-score-sticky-head,.player-score-sticky-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.player-score-team-badge{display:inline-flex;align-items:center;padding:5px 10px;border-radius:99px;background:#e8eef6;color:#173b68;font-size:11px;font-weight:900}
+.player-score-sticky[data-team-type="selection"] .player-score-team-badge{background:#e8eef6;color:#173b68}
+.player-score-sticky[data-team-type="recreational"] .player-score-team-badge{background:#edf5e9;color:#356c36}
+.player-score-sticky-head>strong{font-size:20px;font-weight:950;color:#12345d;font-variant-numeric:tabular-nums}
+.player-score-track{position:relative;display:flex;gap:2px;height:11px;margin:12px 8px 9px;border-radius:99px;overflow:visible}
+.player-score-track-zone{display:block;height:100%;border-radius:99px}
+.player-score-track-zone.zone-under{background:#d85a55}
+.player-score-track-zone.zone-on{background:#e6ad45}
+.player-score-track-zone.zone-above{background:#a6d18b}
+.player-score-track-zone.zone-top{background:#31834e}
+.player-score-marker{position:absolute;top:50%;left:50%;width:19px;height:19px;border:3px solid #fff;border-radius:50%;background:#12345d;box-shadow:0 1px 6px #0005;transform:translate(-50%,-50%);transition:left .16s ease}
+.player-score-sticky-foot{justify-content:flex-start;align-items:baseline;flex-wrap:wrap}
+.player-score-sticky-foot strong{font-size:12px;color:#12345d}
+.player-score-sticky-foot span{font-size:11px;color:#5e7088}
 .player-score-sliders{grid-template-columns:1fr!important;gap:12px!important;margin-top:12px}
 .player-score-control{padding:12px 13px;border:1px solid #d6e0ed;border-radius:13px;background:#fff;min-width:0}
 .player-score-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#12345d;font-size:14px}
@@ -8063,16 +8118,25 @@ async function showPreviouslyAssessedStandouts(team){
 .player-score-adjust button{display:flex!important;flex:0 0 42px!important;align-items:center!important;justify-content:center!important;width:42px!important;min-width:42px!important;height:38px!important;padding:0!important;border:0!important;border-radius:10px!important;background:#123f75!important;color:#fff!important;font-size:25px!important;font-weight:800!important;line-height:1!important;cursor:pointer!important;touch-action:manipulation}
 .player-score-adjust button:active{transform:scale(.96)}
 .player-score-adjust input[type=range]{display:block!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;height:34px!important;margin:0!important;padding:0!important;appearance:none!important;-webkit-appearance:none!important;background:transparent!important;cursor:pointer!important}
-.player-score-adjust input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(to right,transparent calc(50% - 1px),#123f75 calc(50% - 1px),#123f75 calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to right,#e53935 0%,#f28c28 50%,#a8d98b 53.34%,#399b50 80%,#12632f 83.34%,#12632f 100%)!important}
-.player-score-adjust input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:linear-gradient(to right,transparent calc(50% - 1px),#123f75 calc(50% - 1px),#123f75 calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to right,#e53935 0%,#f28c28 50%,#a8d98b 53.34%,#399b50 80%,#12632f 83.34%,#12632f 100%)!important}
-.player-score-adjust input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border:3px solid #fff;border-radius:50%;background:var(--score-thumb,#f28c28);box-shadow:0 1px 5px #0003}
-.player-score-adjust input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #fff;border-radius:50%;background:var(--score-thumb,#f28c28);box-shadow:0 1px 5px #0003}
+.player-score-adjust input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--score-gradient,linear-gradient(to right,#d85a55 0 16.7%,#e6ad45 16.7% 56.7%,#a6d18b 56.7% 73.3%,#31834e 73.3% 100%))!important}
+.player-score-adjust input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--score-gradient,linear-gradient(to right,#d85a55 0 16.7%,#e6ad45 16.7% 56.7%,#a6d18b 56.7% 73.3%,#31834e 73.3% 100%))!important}
+.player-score-adjust input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border:3px solid #fff;border-radius:50%;background:var(--score-thumb,#e6ad45);box-shadow:0 1px 5px #0003}
+.player-score-adjust input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #fff;border-radius:50%;background:var(--score-thumb,#e6ad45);box-shadow:0 1px 5px #0003}
 .player-score-levels{display:none!important}
-.player-score-zone{margin-top:7px;text-align:center;font-size:12px;font-weight:900;color:#9a6a13}
-.player-score-control[data-zone=under] .player-score-zone{color:#c43b43}
-.player-score-control[data-zone=on] .player-score-zone{color:#bd741c}
-.player-score-control[data-zone=potential] .player-score-zone{color:#398b4c}
-.player-score-control[data-zone=talent] .player-score-zone{color:#12632f}
+.player-score-zone{margin-top:8px;font-size:12px;font-weight:900;color:#173b68;line-height:1.35}
+.player-score-context-line{margin-top:3px;font-size:10px;font-weight:700;color:#687b91;line-height:1.35}
+.player-score-control[data-zone="under"] .player-score-zone{color:#c43b43}
+.player-score-control[data-zone="on"] .player-score-zone{color:#a66a18}
+.player-score-control[data-zone="above"] .player-score-zone{color:#4d8c46}
+.player-score-control[data-zone="top"] .player-score-zone{color:#12632f}
+.player-context-start-dialog{width:min(440px,calc(100% - 28px));max-width:440px;border:0;border-radius:20px;padding:0;box-shadow:0 24px 80px #10294d55;color:#18385f}
+.player-context-start-dialog::backdrop{background:rgba(5,20,43,.68)}
+.player-context-start-card{padding:23px;background:#fff;border-radius:20px}
+.player-context-start-badge{display:inline-flex;padding:6px 11px;border-radius:99px;background:#e8eef6;color:#173b68;font-size:10px;font-weight:950;letter-spacing:.08em}
+.player-context-start-card h3{margin:14px 0 8px;color:#12345d;font-size:21px;line-height:1.25}
+.player-context-start-card p{margin:0;color:#586d86;font-size:14px;line-height:1.55}
+.player-context-start-card button{display:block;width:100%;margin-top:20px;padding:13px;border:0;border-radius:11px;background:#123f75;color:#fff;font-size:15px;font-weight:900;cursor:pointer}
+@media(max-width:540px){.player-score-sticky{padding:9px 10px}.player-score-sticky-head>strong{font-size:18px}.player-score-sticky-foot{gap:4px 8px}.player-score-sticky-foot span{font-size:10px}.player-score-control{padding:11px 12px}.player-score-context-line{font-size:9px}}
 </style>
  <style id="player-development-areas-guide">
  .development-areas-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 16px}
@@ -8083,35 +8147,116 @@ async function showPreviouslyAssessedStandouts(team){
  </style>
 <script id="player-score-slider-behavior">
 (function(){
- const forms=[document.getElementById('newPlayerForm'),document.getElementById('newKeeperForm')].filter(Boolean);
  const playerForm=document.getElementById('newPlayerForm');
  const teamSelect=playerForm?.querySelector('select[name="team"]');
  const context=document.getElementById('playerScoreContext');
- const updateTeamContext=()=>{
-  if(!context||!teamSelect)return;
-  const team=String(teamSelect.value||'').trim();
-  if(!team){context.textContent='Beoordelingsniveau: selecteer eerst een team.';return;}
-  const isSelection=/-1$/.test(team);
-  context.innerHTML=isSelection?'Beoordelingsniveau: <strong>Selectie</strong> · '+team:'Beoordelingsniveau: <strong>Breedte</strong> · '+team;
+ const sticky=document.getElementById('playerScoreSticky');
+ const badge=document.getElementById('playerScoreTeamBadge');
+ const liveAverage=document.getElementById('playerScoreLiveAverage');
+ const marker=document.getElementById('playerScoreMarker');
+ const track=document.getElementById('playerScoreTrack');
+ const zoneTitle=document.getElementById('playerScoreZoneTitle');
+ const zoneDescription=document.getElementById('playerScoreZoneDescription');
+ const intro=document.getElementById('playerContextStartDialog');
+ const introBadge=document.getElementById('playerContextStartBadge');
+ const introTitle=document.getElementById('playerContextStartTitle');
+ const introText=document.getElementById('playerContextStartText');
+ const introButton=document.getElementById('playerContextStartButton');
+ let playerContextIntroShown=false;
+ const pillars={"tactisch":["Ziet het spel niet","Vaak te laat / reactief","Wisselend speloverzicht","Ziet het spel voldoende","Spel is verder ontwikkeld","Leest het spel vooruit","Bepaalt het spel"],"techniek":["Geen controle aan de bal","Technisch zwak / veel balverlies","Technisch matig onder druk","Voldoende balbehandeling","Technisch goed","Vaardig in krappe ruimtes","Houdt het spel moeiteloos lopend"],"snelheid":["Komt steeds te laat in de omschakeling","Traag op de eerste meters","Wisselend tempo","Voldoende handelings- en loopsnelheid","Snel / goede versnelling","Gevaarlijk in de diepte en omschakeling","Buitengewoon tempo / niet bij te benen"],"fysiek":["Te licht / verliest elk duel","Kwetsbaar in fysieke duels","Matig in duelkracht of inhoud","Redelijk inzetbaar in duels","Fysiek sterk","Dominant in duels en herstel","Onverzettelijk / topbelastbaarheid"],"mentaliteit":["Haakt mentaal af / geen reactie","Intensiteit is afwachtend","Vlak of wisselend in energie","Voldoende inzet en focus","Scherp en betrokken","Veeleisend / direct weer aan na verlies","Trekt het hele team mee"]};
+ const teamTypeFor=team=>/-1$/.test(String(team||'').trim())?'selection':'recreational';
+ const teamLabel=type=>type==='selection'?'Selectie':'Breedte';
+ const scoreText=value=>Number(value).toFixed(1).replace('.',',');
+ const contextFor=(type,average)=>{
+  if(type==='selection'){
+   if(average<=2.2)return {key:'under',title:'Onder niveau',description:'Speler zit onder selectieniveau (1,0–2,2).'};
+   if(average<=2.7)return {key:'on',title:'Op niveau',description:'Speler is op niveau in selectieniveau (2,3–2,7).'};
+   if(average<=3.2)return {key:'above',title:'Boven gemiddeld',description:'Speler valt positief op in de selectie (2,8–3,2).'};
+   return {key:'top',title:'Erboven / High potential',description:'Speler steekt er echt bovenuit (3,3–4,0).'};
+  }
+  if(average<=1.7)return {key:'under',title:'Onder niveau',description:'Speler zit onder niveau van dit team (1,0–1,7).'};
+  if(average<=2.7)return {key:'on',title:'Op niveau',description:'Speler is op niveau in dit breedteteam (1,8–2,7).'};
+  if(average<=3.2)return {key:'above',title:'Boven gemiddeld',description:'Speler valt op / kandidaat voor stap omhoog (2,8–3,2).'};
+  return {key:'top',title:'Erboven',description:'Speler is duidelijk te goed voor dit team (3,3–4,0).'};
  };
- teamSelect?.addEventListener('change',updateTeamContext);updateTeamContext();
- forms.forEach(form=>form.querySelectorAll('.player-score-control').forEach(card=>{
-  const slider=card.querySelector('input[type=range]'),output=card.querySelector('output'),zone=card.querySelector('.player-score-zone');
-  const paint=()=>{
-   const value=Number(slider.value);
-   const zoneKey=value<1.5?'grade1':value<2.0?'grade2':value<2.3?'grade3':value<2.5?'grade4':value<2.7?'grade5':value<2.9?'grade6':value<3.0?'grade7':value<3.3?'grade8':value<3.5?'grade9':value<3.7?'grade10':'grade11';
-   const labels={grade1:'ZEER ZWAK',grade2:'ZWAK',grade3:'MATIG',grade4:'REDELIJK',grade5:'VOLDOENDE',grade6:'RUIM VOLDOENDE',grade7:'GOED',grade8:'GOED TOT ZEER GOED',grade9:'ZEER GOED',grade10:'UITSTEKEND',grade11:'UITZONDERLIJK'};
-   output.textContent=value.toFixed(1).replace('.',',')+' / 4';
-   zone.textContent=labels[zoneKey];card.dataset.zone=zoneKey;
-   const colors={grade1:'#b91c1c',grade2:'#dc4b3f',grade3:'#e87936',grade4:'#d6a52e',grade5:'#b4bd45',grade6:'#a0c35a',grade7:'#86b95b',grade8:'#399b50',grade9:'#238044',grade10:'#176f3a',grade11:'#12632f'};
-   slider.style.setProperty('--score-thumb',colors[zoneKey]);
-   slider.style.setProperty('--score-progress',((value-1)/3*100)+'%');
-  };
-  const increment=Number(slider.step)||0.1;
-  card.querySelector('.player-score-minus').addEventListener('click',()=>{slider.value=Math.max(1,Number(slider.value)-increment).toFixed(1);slider.dispatchEvent(new Event('input',{bubbles:true}));});
-  card.querySelector('.player-score-plus').addEventListener('click',()=>{slider.value=Math.min(4,Number(slider.value)+increment).toFixed(1);slider.dispatchEvent(new Event('input',{bubbles:true}));});
-  slider.addEventListener('input',paint);paint();
- }));
+ const contextLineFor=(type,value)=>{
+  if(value<=1.5)return type==='selection'?'Onder selectieniveau':'Onder niveau van dit team';
+  if(value<=2.5)return type==='selection'?'Op niveau in selectieniveau':'Op niveau in dit breedteteam';
+  if(value===3)return type==='selection'?'Valt positief op in de selectie':'Kandidaat voor stap omhoog';
+  return type==='selection'?'Erboven (high potential)':'Duidelijk te goed voor dit team';
+ };
+ const scoreColor=(type,value)=>{
+  if(type==='selection')return value<=1.5?'#d64c4c':value<=2.5?'#e4a43b':value<=3.2?'#9acb7f':'#287d49';
+  return value===1?'#d64c4c':value<=2.5?'#e4a43b':value<=3.2?'#9acb7f':'#287d49';
+ };
+ const paintPillar=(card,type)=>{
+  const key=card.dataset.scoreKey,slider=card.querySelector('input[type=range]'),output=card.querySelector('output'),description=card.querySelector('.player-score-zone'),subline=card.querySelector('.player-score-context-line');
+  if(!slider)return;
+  const value=Number(slider.value),index=Math.max(0,Math.min(6,Math.round((value-1)*2)));
+  output.textContent=scoreText(value)+' / 4';
+  description.textContent=pillars[key][index];
+  subline.textContent=contextLineFor(type,value);
+  const zone=value<=1.5?'under':value<=2.5?'on':value===3?'above':'top';
+  card.dataset.zone=zone;
+  slider.style.setProperty('--score-thumb',scoreColor(type,value));
+  slider.style.setProperty('--score-gradient',type==='selection'
+   ?'linear-gradient(to right,#d64c4c 0 16.7%,#e4a43b 16.7% 50%,#9acb7f 50% 73.3%,#287d49 73.3% 100%)'
+   :'linear-gradient(to right,#d64c4c 0 5%,#e4a43b 5% 56.7%,#9acb7f 56.7% 73.3%,#287d49 73.3% 100%)');
+ };
+ const updateAverage=()=>{
+  if(!teamSelect?.value){if(sticky)sticky.hidden=true;return;}
+  const type=teamTypeFor(teamSelect.value);
+  const sliders=[...playerForm.querySelectorAll('.player-score-sliders input[type=range]')];
+  const values=sliders.map(slider=>Number(slider.value));
+  const average=Number((values.reduce((sum,value)=>sum+value,0)/5).toFixed(1));
+  const status=contextFor(type,average);
+  if(sticky){sticky.hidden=false;sticky.dataset.teamType=type;}
+  if(track){
+   track.dataset.teamType=type;
+   const widths=type==='selection'?[40,16.6667,16.6667,26.6666]:[23.3333,33.3334,16.6666,26.6667];
+   track.querySelectorAll('.player-score-track-zone').forEach((segment,index)=>segment.style.flex='0 0 '+widths[index]+'%');
+  }
+  if(badge)badge.textContent=teamLabel(type);
+  if(liveAverage)liveAverage.textContent=scoreText(average)+' / 4';
+  if(marker)marker.style.left=((average-1)/3*100)+'%';
+  if(zoneTitle)zoneTitle.textContent=status.title;
+  if(zoneDescription)zoneDescription.textContent=status.description;
+  if(context)context.innerHTML='Beoordelingsniveau: <strong>'+teamLabel(type)+'</strong> · '+teamSelect.value;
+  sliders.forEach(slider=>{const card=slider.closest('.player-score-control');if(card)paintPillar(card,type);});
+ };
+ const updateTeamContext=(showIntro=false)=>{
+  if(!teamSelect)return;
+  const team=String(teamSelect.value||'').trim();
+  if(!team){if(context)context.textContent='Beoordelingsniveau: selecteer eerst een team.';if(sticky)sticky.hidden=true;return;}
+  updateAverage();
+  if(showIntro&&!playerContextIntroShown&&intro){
+   const type=teamTypeFor(team);
+   introBadge.textContent=type==='selection'?'SELECTIE':'BREEDTE';
+   introTitle.textContent=type==='selection'?'U beoordeelt nu een speler op selectieniveau':'U beoordeelt nu een breedteteam';
+   introText.textContent=type==='selection'
+    ?'Kijk of een speler echt voldoet aan het selectieniveau en let op high potentials die boven dit team uitsteken.'
+    :'Beoordeel de speler op het niveau van dit team en let op wie opvalt voor een stap omhoog.';
+   playerContextIntroShown=true;
+   if(!intro.open)intro.showModal();
+  }
+ };
+ teamSelect?.addEventListener('change',()=>updateTeamContext(true));
+ playerForm?.querySelectorAll('.player-score-control').forEach(card=>{
+  const slider=card.querySelector('input[type=range]');
+  const minus=card.querySelector('.player-score-minus'),plus=card.querySelector('.player-score-plus');
+  const paint=()=>{const type=teamSelect?.value?teamTypeFor(teamSelect.value):'recreational';paintPillar(card,type);updateAverage();};
+  minus?.addEventListener('click',()=>{slider.value=Math.max(1,Number(slider.value)-0.5).toFixed(1);slider.dispatchEvent(new Event('input',{bubbles:true}));});
+  plus?.addEventListener('click',()=>{slider.value=Math.min(4,Number(slider.value)+0.5).toFixed(1);slider.dispatchEvent(new Event('input',{bubbles:true}));});
+  slider?.addEventListener('input',paint);paint();
+ });
+ introButton?.addEventListener('click',()=>{
+  if(intro?.open)intro.close();
+  if(teamSelect?.value&&typeof window.showPreviouslyAssessedStandouts==='function')window.showPreviouslyAssessedStandouts(teamSelect.value);
+ });
+ intro?.addEventListener('cancel',()=>{playerContextIntroShown=true;});
+ window.updateParkyscoutPlayerScoreContext=updateTeamContext;
+ window.resetParkyscoutPlayerContextIntro=()=>{playerContextIntroShown=false;updateTeamContext(true);};
+ updateTeamContext(false);
 })();
 </script>
 <script>
@@ -8126,7 +8271,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  const visitDate=String(f.get('visitDate')||'');if(!visitDate){alert('Vul de datum van de scouting in.');return;}
  const dateObj=new Date(visitDate+'T12:00:00'),seasonStart=dateObj.getMonth()>=6?dateObj.getFullYear():dateObj.getFullYear()-1,season=seasonStart+'-'+(seasonStart+1);
  const keys=['tactisch','techniek','snelheid','fysiek','mentaliteit'];
- const vals=keys.map(k=>Number(f.get(k))), avg=vals.reduce((a,b)=>a+b,0)/5, final=avg;
+ const vals=keys.map(k=>Number(f.get(k))), avg=Number((vals.reduce((a,b)=>a+b,0)/5).toFixed(1)), final=avg;
  const selectedWeapons=f.getAll('weapon'),selectedAdvice=f.getAll('advice'),selectedDevelopmentGoals=f.getAll('development_goal'),developmentAdvice=String(f.get('development_advice_custom')||'').trim()||String(f.get('development_advice')||''),headAdvice='';
  const status=(()=>{if(selectedAdvice.some(v=>['Top talent','Talent'].includes(v)))return 'Talent';if(selectedAdvice.some(v=>['Speler met potentie','Keeper met Potentie'].includes(v)))return 'Potentie';if(selectedAdvice.some(v=>['Stage hoger team','NPP','BVO kandidaat','Aanmelden BVO (FC Utrecht)'].includes(v)))return 'Stage';if(selectedAdvice.includes('Huidig niveau niet haalbaar')||selectedAdvice.includes('Advies lager team'))return 'Advies lager niveau';if(selectedAdvice.includes('Kan hoger niveau aan'))return 'Meer uitdaging';if(selectedAdvice.includes('Speelt op juiste niveau'))return 'Op niveau';return 'Beoordeeld';})();
  const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');
@@ -8141,7 +8286,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
    p_visit_date:visitDate,
    p_season:season,
    p_scores:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:avg,final:final,
-    scout_original:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:Number(avg.toFixed(2))},
+    scout_original:{tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],average:Number(avg.toFixed(1))},
     follow:String(f.get('follow')||''),bio:bioValue,biological_development:bioValue,
     development_goals:selectedDevelopmentGoals,development_advice:developmentAdvice,
     assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling')},
@@ -8172,7 +8317,7 @@ document.getElementById('newPlayerForm').addEventListener('submit',async functio
  if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||'Opslaan';}
  const row=document.createElement('tr');
  row.dataset.databaseId=assessmentId||'';
- Object.assign(row.dataset,{visitDate,season,type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],scoutTactisch:vals[0],scoutTechniek:vals[1],scoutSnelheid:vals[2],scoutFysiek:vals[3],scoutMentaliteit:vals[4],scoutAverage:avg.toFixed(2),scoutScore:avg.toFixed(2),average:avg.toFixed(2),score:avg.toFixed(2),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',developmentGoals:selectedDevelopmentGoals.join(' · ')||'Geen ontwikkeldoelen geselecteerd',developmentAdvice,advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',nextSteps:'[]',bio:bioValue,notes:f.get('notes')||''});
+ Object.assign(row.dataset,{visitDate,season,teamType:teamTypeFor(team),type:'Speler',assessmentKind:String(f.get('assessmentKind')||'Nieuwe beoordeling'),developmentIncluded:'false',playerId:window.parkyscoutLastAssessmentPlayerId||'',age:team.match(/^O\d+/)?.[0]||'Overig',team,scout:f.get('scout')||'',name,position:f.get('position')||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],scoutTactisch:vals[0],scoutTechniek:vals[1],scoutSnelheid:vals[2],scoutFysiek:vals[3],scoutMentaliteit:vals[4],scoutAverage:avg.toFixed(1),scoutScore:avg.toFixed(1),average:avg.toFixed(1),score:avg.toFixed(1),final,status,headAdvice,weapons:selectedWeapons.join(' · ')||'Geen wapens geselecteerd',developmentGoals:selectedDevelopmentGoals.join(' · ')||'Geen ontwikkeldoelen geselecteerd',developmentAdvice,advice:selectedAdvice.join(' · ')||'Geen advies geselecteerd',follow:f.get('follow')||'',nextSteps:'[]',bio:bioValue,notes:f.get('notes')||''});
  row.innerHTML='<td><span class="name"></span></td><td></td><td>'+new Date(visitDate+'T12:00:00').toLocaleDateString('nl-NL')+'</td><td></td><td><span class="score-main"></span></td><td></td><td><span class="pill"></span></td>';
  row.querySelector('.name').textContent=name;row.children[1].textContent=team;row.children[3].innerHTML=scoreMeterMarkup(avg,true);row.querySelector('.score-main').innerHTML=scoreMeterMarkup(final,true);row.children[5].textContent=row.dataset.advice||'Geen advies ingevuld';row.querySelector('.pill').textContent=status;
  row.querySelector('.pill').className='pill '+(final>=3?'talent':final===2?'potential':'stage');
