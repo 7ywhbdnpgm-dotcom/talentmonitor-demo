@@ -6206,8 +6206,8 @@ function showDetail(row){
      const title=document.createElement('h3');title.textContent='Samenvatting spelersdossier';title.style.cssText='margin:2px 0 5px;color:#123b70;font-size:21px;padding-right:80px';
      const subtitle=document.createElement('p');subtitle.textContent=(record.player_name||d.name||'Speler')+' · '+(record.team_name||d.team||'')+' · Seizoen '+(record.season||d.season||'—');subtitle.style.cssText='margin:0 0 16px;color:#64748b;font-size:13px';
      const section=(heading,items)=>{if(!items.length)return '';return '<section style="margin:15px 0"><h4 style="margin:0 0 9px;color:#123b70;font-size:14px">'+heading+'</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">'+items.join('')+'</div></section>';};
-     const identity=[field('Naam speler',record.player_name||d.name),field('Team',record.team_name||d.team),field('Positie',record.position||d.position),field('Datum scouting',record.visit_date||d.visitDate),field('Seizoen',record.season||d.season)];
-     const scoreHtml=scoreFields.map(([label,value])=>field(label,formatReportScore(value,label==='Gemiddelde'?2:1)+' / 4'));
+     const identity=[field('Naam speler',record.player_name||d.name),field('Team',record.team_name||d.team),field('Teamtype',record.team_type==='selection'||d.teamType==='selection'?'Selectie':'Breedte'),field('Positie',record.position||d.position),field('Datum scouting',record.visit_date||d.visitDate),field('Seizoen',record.season||d.season)];
+     const scoreHtml=scoreFields.map(([label,value])=>field(label,formatReportScore(value,1)+' / 4'));
      const weapons=record.weapons??d.weapons;
      const advice=record.scout_advice??record.advice??d.advice;
      const savedHeadAdvice=record.head_scout_advice;
@@ -6221,7 +6221,7 @@ function showDetail(row){
      dialog.insertAdjacentHTML('beforeend',section('Spelersgegevens',identity)+section('Ingevulde kwaliteitsscores',scoreHtml)+section('Wapens / sterke punten',[field('Geselecteerde wapens',weapons)])+section('Advies scout',[field('Advies',advice)])+section('Advies hoofdscout',[field('Advies hoofdscout',headAdvice)])+section('Stages en trajecten',[field('Is er een stage of traject afgerond?',hasCompletedStage?'Ja':'Nee, nog niet afgerond'),field('Geregistreerde stages en trajecten',stageHistory.length?stageSummary:'Geen stage of traject geregistreerd.')])+section('Ontwikkelpunten',developmentPoints.length?developmentPoints.map(p=>field((p.category||'Ontwikkelpunt')+(planSeasonFor(p)?' · '+planSeasonFor(p):''),p.point_text)):[field('Ontwikkelpunten',developmentSummary)])+section('Overige formuliergegevens',[field('Vervolg / follow-up',follow),field('Talentstatus',record.talent_status||d.status)])+section('Opmerkingen / verslag',[field('Opmerkingen',notes)]));
      const foot=document.createElement('p');foot.textContent='Samenvatting van de oorspronkelijke scoutbeoordeling, aangevuld met ontwikkelpunten en de geregistreerde stagehistorie. Trainersterugkoppelingen na een stage blijven hiervan gescheiden.';foot.style.cssText='margin:16px 0;color:#64748b;font-size:11px;line-height:1.4';dialog.appendChild(foot);
      const shareButton=document.createElement('button');shareButton.type='button';shareButton.textContent='Verzend samenvatting via WhatsApp';shareButton.style.cssText='display:block;width:100%;margin:12px 0 2px;padding:15px 16px;border:0;border-radius:12px;background:#128c4a;color:#fff;font-size:16px;font-weight:850;cursor:pointer';
-     shareButton.addEventListener('click',()=>{const lines=['SAMENVATTING SPELERSDOSSIER',(record.player_name||d.name||'Speler')+' · '+(record.team_name||d.team||''),'Seizoen: '+(record.season||d.season||'—'),'Positie: '+(record.position||d.position||'—'),'Datum scouting: '+(record.visit_date||d.visitDate||'—'),'','KWALITEITSSCORES',...scoreFields.map(([label,value])=>label+': '+formatReportScore(value,label==='Gemiddelde'?2:1)+'/4'),'','WAPENS / STERKE PUNTEN: '+(weapons||'—'),'ADVIES SCOUT: '+(advice||'—'),'ADVIES HOOFDSCOUT: '+(headAdvice||'—'),'TALENTSTATUS: '+(record.talent_status||d.status||'—'),'','STAGE OF TRAJECT AFGEROND: '+(hasCompletedStage?'JA':'NEE, NOG NIET AFGEROND'),stageSummary,'','ONTWIKKELPUNTEN',developmentSummary,'','OPMERKINGEN: '+(notes||'—')];window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');});
+     shareButton.addEventListener('click',()=>{const lines=['SAMENVATTING SPELERSDOSSIER',(record.player_name||d.name||'Speler')+' · '+(record.team_name||d.team||''),'Teamtype: '+(record.team_type==='selection'||d.teamType==='selection'?'Selectie':'Breedte'),'Seizoen: '+(record.season||d.season||'—'),'Positie: '+(record.position||d.position||'—'),'Datum scouting: '+(record.visit_date||d.visitDate||'—'),'','KWALITEITSSCORES',...scoreFields.map(([label,value])=>label+': '+formatReportScore(value,1)+'/4'),'','WAPENS / STERKE PUNTEN: '+(weapons||'—'),'ADVIES SCOUT: '+(advice||'—'),'ADVIES HOOFDSCOUT: '+(headAdvice||'—'),'TALENTSTATUS: '+(record.talent_status||d.status||'—'),'','STAGE OF TRAJECT AFGEROND: '+(hasCompletedStage?'JA':'NEE, NOG NIET AFGEROND'),stageSummary,'','ONTWIKKELPUNTEN',developmentSummary,'','OPMERKINGEN: '+(notes||'—')];window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');});
      dialog.appendChild(shareButton);
      const pdfButton=document.createElement('button');pdfButton.type='button';pdfButton.textContent='Maak PDF-spelersdossier en deel';pdfButton.style.cssText='display:block;width:100%;margin:10px 0 2px;padding:15px 16px;border:0;border-radius:12px;background:#123b70;color:#fff;font-size:16px;font-weight:850;cursor:pointer';
      pdfButton.addEventListener('click',async()=>{
@@ -12136,7 +12136,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     return restored;
    };
    const {data:records,error}=await client.from('assessments')
-    .select('id,player_id,scout_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position,created_at,archived_at')
+    .select('id,player_id,scout_id,visit_date,season,scores,weapons,scout_advice,head_scout_advice,talent_status,notes,player_name,team_name,position,team_type,created_at,archived_at')
     .eq('assessment_type','player').is('archived_at',null)
     .order('created_at',{ascending:false});
    if(error)throw error;
@@ -12219,11 +12219,11 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     const row=document.createElement('tr');
     row.dataset.databaseId=record.id;
     Object.assign(row.dataset,{
-     visitDate:date,createdAt:record.created_at||date,season:record.season||'',type:'Speler',developmentIncluded:String(stageSelectionByPlayer[record.player_id]===true),talentMonitorIncluded:String(talentSelectionByAssessment[record.id]===true),
+     visitDate:date,createdAt:record.created_at||date,season:record.season||'',teamType:record.team_type||(/-1$/.test(team)?'selection':'recreational'),type:'Speler',developmentIncluded:String(stageSelectionByPlayer[record.player_id]===true),talentMonitorIncluded:String(talentSelectionByAssessment[record.id]===true),
      age:team.match(/^O\d+/)?.[0]||'Overig',team,scout,name,
      playerId:record.player_id||'',position:record.position||'',tactisch:vals[0],techniek:vals[1],snelheid:vals[2],fysiek:vals[3],mentaliteit:vals[4],
      scoutTactisch:scoutVals[0],scoutTechniek:scoutVals[1],scoutSnelheid:scoutVals[2],scoutFysiek:scoutVals[3],scoutMentaliteit:scoutVals[4],
-     scoutAverage:scoutAverage.toFixed(2),headScoutAverage:Number.isFinite(headAverage)?headAverage.toFixed(2):'',average:Number.isFinite(avg)?avg.toFixed(2):'',final,status,
+     scoutAverage:scoutAverage.toFixed(1),headScoutAverage:Number.isFinite(headAverage)?headAverage.toFixed(2):'',average:Number.isFinite(avg)?avg.toFixed(2):'',final,status,
      headAdvice:headAdvice.join(' | '),
      weapons:weapons.join(' · ')||'Geen wapens geselecteerd',
      advice:advice.join(' · ')||'Geen advies geselecteerd',
@@ -12237,7 +12237,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     });
     row.dataset.trainerScore=Number.isFinite(trainerScore)?trainerScore.toFixed(2):'';
     row.dataset.headScoutScore=Number.isFinite(headAverage)?headAverage.toFixed(2):'';
-    row.dataset.scoutScore=scoutAverage.toFixed(2);
+    row.dataset.scoutScore=scoutAverage.toFixed(1);
     row.innerHTML='<td><span class="name"></span></td><td></td><td></td><td></td><td><span class="score-main"></span></td><td class="trainer-score-cell"></td><td class="head-scout-score-cell"></td><td></td><td><span class="pill"></span></td>';
     row.querySelector('.name').textContent=name+' · Speler';
     row.cells[1].textContent=team||'—';
