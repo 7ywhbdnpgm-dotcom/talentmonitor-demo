@@ -11783,9 +11783,11 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   document.body.style.overflow='';
   userBar.style.display='block';
   userBar.textContent=(profile.display_name||session.user.email)+' · '+profile.role.replaceAll('_',' ');
-  const out=document.createElement('button');out.type='button';out.textContent='Uitloggen';
+  const out=document.createElement('button');out.type='button';out.className='header-logout-button';out.textContent='Uitloggen';
   out.addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
-  userBar.appendChild(out);
+  const headerTools=document.querySelector('header .header-tools');
+  const adminTile=headerTools?.querySelector('#homeAdminSettingsTile');
+  if(headerTools&&adminTile)headerTools.insertBefore(out,adminTile);else userBar.appendChild(out);
   if(authenticatedEventSentFor!==session.user.id){
    authenticatedEventSentFor=session.user.id;
    window.dispatchEvent(new CustomEvent('parkyscout:authenticated',{detail:{profile:profile,user:session.user}}));
@@ -21577,6 +21579,34 @@ header .header-tools .header-admin-tile strong{font-size:10px!important}
  header .header-tools .header-admin-tile{
   width:52px!important;height:52px!important;min-height:52px!important;flex-basis:52px!important;
  }
+}
+</style>
+
+<style id="parkyscout-header-logout-admin-refine-v1">
+/* Houd naam/rol in de accountregel; plaats Uitloggen als losse actie in de blauwe header. */
+#parkyscoutAuthUser{display:block!important;position:static!important;inset:auto!important;margin:0!important;padding:7px 10px!important;background:rgba(255,255,255,.96)!important;color:#12396e!important;border:1px solid #d5deeb!important;border-radius:10px!important;box-shadow:none!important}
+#parkyscoutAuthUser button{display:none!important}
+header .header-logout-button{
+ position:absolute;top:0;right:72px;z-index:6;
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:42px;padding:8px 11px;border:1px solid #ffffff70;border-radius:10px;
+ background:#ffffff18;color:#fff;font:800 12px/1.1 "Segoe UI",Arial,sans-serif;
+ cursor:pointer;box-shadow:0 2px 8px rgba(0,20,50,.14)
+}
+header .header-logout-button:hover{background:#ffffff30}
+header .header-tools .header-admin-tile{
+ width:48px!important;height:48px!important;min-height:48px!important;flex-basis:48px!important;
+ padding:3px!important;gap:2px!important;border-radius:9px!important
+}
+header .header-tools .header-admin-tile .home-tile-icon{width:21px!important;height:21px!important}
+header .header-tools .header-admin-tile svg{width:20px!important;height:20px!important;flex-basis:20px!important}
+header .header-tools .header-admin-tile strong{font-size:9px!important}
+@media(max-width:700px){
+ #parkyscoutAuthUser{flex:1 1 100%;width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+ header .header-logout-button{top:0;right:58px;min-height:38px;padding:7px 9px;font-size:11px}
+ header .header-tools .header-admin-tile{width:44px!important;height:44px!important;min-height:44px!important;flex-basis:44px!important}
+ header .header-tools .header-admin-tile .home-tile-icon{width:19px!important;height:19px!important}
+ header .header-tools .header-admin-tile svg{width:18px!important;height:18px!important;flex-basis:18px!important}
 }
 </style>
 </body></html>
