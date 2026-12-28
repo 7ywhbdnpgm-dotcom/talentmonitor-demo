@@ -24350,3 +24350,113 @@ document.addEventListener('click',function(event){
   }
 }
 </style>
+
+
+<style id="parkyscout-startscreen-two-column-cards-final-v11">
+/* Forceer dezelfde compacte afmetingen op alle vier de tweekolomstegels,
+   rechtstreeks gekoppeld aan hun echte data-home-page navigatiekenmerk. */
+@media screen and (max-width: 700px) {
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="newoverview"],
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentoverview"],
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="dashboard"],
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentmonitor"] {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    height: 190px !important;
+    min-height: 190px !important;
+    max-height: 190px !important;
+    padding: 8px !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+  }
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="newoverview"] .home-v2-icon,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentoverview"] .home-v2-icon,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="dashboard"] .home-v2-icon,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentmonitor"] .home-v2-icon {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex: 0 0 78px !important;
+    width: 100% !important;
+    height: 78px !important;
+    min-height: 78px !important;
+    max-height: 78px !important;
+    margin: 0 0 7px !important;
+    padding: 4px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="newoverview"] .home-v2-icon svg,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentoverview"] .home-v2-icon svg,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="dashboard"] .home-v2-icon svg,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentmonitor"] .home-v2-icon svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 142px !important;
+    max-height: 70px !important;
+  }
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="newoverview"] .home-v2-copy,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentoverview"] .home-v2-copy,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="dashboard"] .home-v2-copy,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentmonitor"] .home-v2-copy {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 2px 2px !important;
+    text-align: center !important;
+  }
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="newoverview"] .home-v2-copy strong,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentoverview"] .home-v2-copy strong,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="dashboard"] .home-v2-copy strong,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentmonitor"] .home-v2-copy strong {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    font-size: clamp(11px, 3vw, 14px) !important;
+    line-height: 1.12 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+  }
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentoverview"] .home-v2-copy strong {
+    font-size: clamp(10px, 2.65vw, 12px) !important;
+  }
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="newoverview"] .home-v2-copy small,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentoverview"] .home-v2-copy small,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="dashboard"] .home-v2-copy small,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentmonitor"] .home-v2-copy small {
+    display: block !important;
+    width: 100% !important;
+    margin: 5px 0 0 !important;
+    font-size: clamp(10px, 2.5vw, 12px) !important;
+    line-height: 1.18 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+  }
+}
+@media screen and (max-width: 380px) {
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="newoverview"],
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentoverview"],
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="dashboard"],
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentmonitor"] {
+    height: 180px !important;
+    min-height: 180px !important;
+    max-height: 180px !important;
+  }
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="newoverview"] .home-v2-icon,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentoverview"] .home-v2-icon,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="dashboard"] .home-v2-icon,
+  #homeScreen .home-v2-grid > button.home-v2-card[data-home-page="talentdevelopmentmonitor"] .home-v2-icon {
+    flex-basis: 72px !important;
+    height: 72px !important;
+    min-height: 72px !important;
+    max-height: 72px !important;
+  }
+}
+</style>
