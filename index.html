@@ -4141,7 +4141,7 @@ function renderCompactPlayerInfo(p){
  </div>
  <div class="nt-compare-filter-hint-row">
   <div id="ntOverviewCompareBar" class="nt-overview-compare-static">
-   <button type="button" id="ntOverviewCompareOpen"><span aria-hidden="true" style="color:#fff!important;-webkit-text-fill-color:#fff!important;filter:brightness(0) invert(1);display:inline-block;font-size:1.35em;line-height:1">⚖</span><span class="nt-compare-button-label">Spelers<br>vergelijken</span></button>
+   <button type="button" id="ntOverviewCompareOpen"><span class="nt-compare-button-label">Vergelijken</span></button>
   </div>
   <div class="nt-filter-launch-row">
    <span id="newOverviewCount">Selecteer filters om beoordelingen te bekijken</span>
@@ -25668,6 +25668,42 @@ document.addEventListener('click',function(event){
  #newTotalOverviewPage .nt-compare-filter-hint-row{gap:9px!important;padding-left:12px!important;padding-right:12px!important}
  #newTotalOverviewPage .nt-compare-filter-hint-row #ntOverviewCompareBar{flex-basis:116px!important;width:116px!important}
  #newTotalOverviewPage .nt-compare-filter-hint-row #ntOverviewCompareBar button{min-height:54px!important;font-size:11px!important}
+ #newTotalOverviewPage .nt-compare-button-label{font-size:11px!important}
+}
+</style>
+
+
+<style id="nt-overview-compare-right-under-team-v1">
+/* Compacte knop rechts uitgelijnd onder de teamkeuze. */
+#newTotalOverviewPage .nt-compare-filter-hint-row{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;width:100%!important;box-sizing:border-box!important;
+ padding:2px 12px 6px!important;
+}
+#newTotalOverviewPage .nt-compare-filter-hint-row .nt-filter-launch-row{
+ flex:1 1 auto!important;min-width:0!important;
+}
+#newTotalOverviewPage .nt-compare-filter-hint-row #ntOverviewCompareBar{
+ flex:0 0 104px!important;width:104px!important;margin:0 0 0 auto!important;
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;
+}
+#newTotalOverviewPage .nt-compare-filter-hint-row #ntOverviewCompareOpen{
+ width:104px!important;min-height:34px!important;height:34px!important;
+ padding:4px 8px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ border:2px solid #c9233a!important;border-radius:9px!important;
+ background:#123b70!important;color:#fff!important;font-size:12px!important;
+ line-height:1!important;font-weight:850!important;white-space:nowrap!important;
+ box-shadow:0 1px 0 #123b70!important;
+}
+#newTotalOverviewPage .nt-compare-button-label{
+ display:block!important;text-align:center!important;font-size:12px!important;
+}
+@media(max-width:420px){
+ #newTotalOverviewPage .nt-compare-filter-hint-row{gap:6px!important;padding:1px 12px 5px!important}
+ #newTotalOverviewPage .nt-compare-filter-hint-row #ntOverviewCompareBar,
+ #newTotalOverviewPage .nt-compare-filter-hint-row #ntOverviewCompareOpen{
+  flex-basis:96px!important;width:96px!important;min-height:32px!important;height:32px!important;
+ }
  #newTotalOverviewPage .nt-compare-button-label{font-size:11px!important}
 }
 </style>
