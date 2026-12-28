@@ -21630,7 +21630,7 @@ header .header-tools .header-admin-tile strong{font-size:9px!important}
  margin:0!important;padding:13px 25px!important;box-sizing:border-box!important;
  border:0!important;border-radius:19px!important;background:#c9233a!important;color:#fff!important;
  box-shadow:0 7px 18px rgba(174,24,49,.18)!important;
- font:800 20px/1.1 inherit!important;letter-spacing:0!important;white-space:nowrap!important;
+ font-family:inherit!important;font-size:20px!important;font-weight:800!important;line-height:1.1!important;letter-spacing:0!important;white-space:nowrap!important;
  cursor:pointer!important;
 }
 .home-back-bar #backToHomeButton .parkyscout-back-arrow{display:inline-block!important;color:#fff!important;font-size:30px!important;font-weight:400!important;line-height:1!important;transform:translateY(-1px)}
@@ -21656,14 +21656,18 @@ header .header-tools .header-admin-tile strong{font-size:9px!important}
 (function(){
  const button=document.getElementById('backToHomeButton');
  if(!button)return;
- const visible=el=>{
+ const available=el=>{
   if(!el||el.hidden||el.getAttribute('aria-hidden')==='true')return false;
-  const css=window.getComputedStyle(el);
-  return css.display!=='none'&&css.visibility!=='hidden'&&el.getClientRects().length>0;
+  for(let parent=el.parentElement;parent&&parent!==document.body;parent=parent.parentElement){
+   if(parent.hidden)return false;
+   const css=window.getComputedStyle(parent);
+   if(css.display==='none'||css.visibility==='hidden')return false;
+  }
+  return true;
  };
  const clickVisible=selector=>{
   const el=document.querySelector(selector);
-  if(!visible(el))return false;
+  if(!available(el))return false;
   el.click();return true;
  };
  window.parkyscoutHandleBack=function(){
@@ -21675,13 +21679,13 @@ header .header-tools .header-admin-tile strong{font-size:9px!important}
   if(clickVisible('#selectionMonitorBackArrow'))return;
   if(clickVisible('#mobileBack'))return;
   if(clickVisible('#parkyscout-modal-return-names'))return;
-  const detailBack=[...document.querySelectorAll('[data-close-dossier],.dossier-back-red')].find(visible);
+  const detailBack=[...document.querySelectorAll('[data-close-dossier],.dossier-back-red')].find(available);
   if(detailBack){detailBack.click();return;}
   // Een geopend invoerformulier sluit via de bestaande reset-/sluitfunctie.
-  const entry=[...document.querySelectorAll('main .entry-panel')].find(visible);
+  const entry=[...document.querySelectorAll('main .entry-panel')].find(available);
   if(entry){
    const close=entry.querySelector('.entry-head .close-entry');
-   if(visible(close)){close.click();return;}
+   if(available(close)){close.click();return;}
    if(entry.id==='playerEntry'&&typeof window.closePlayerForm==='function'){window.closePlayerForm();return;}
    if(entry.id==='teamEntry'&&typeof window.closeTeamForm==='function'){window.closeTeamForm();return;}
    if(entry.id==='keeperEntry'&&typeof window.closeKeeperForm==='function'){window.closeKeeperForm();return;}
