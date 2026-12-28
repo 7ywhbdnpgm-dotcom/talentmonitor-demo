@@ -21875,7 +21875,24 @@ header .header-tools .header-admin-tile strong{font-size:9px!important}
  },true);
  window.addEventListener('parkyscout:authenticated',()=>{if(dialog.classList.contains('open')){$('parkyscoutHandoutsAdmin').hidden=!isHead();load();}});
 })();
-</script></body></html>
+</script>
+<style id="parkyscout-primary-tiles-icon-and-double-border-v1">
+/* Compactere witte icoonzone en dubbele omlijsting van de blauwe hoofdtegels */
+.home-primary-card{
+  border:2px solid #fff!important;
+  box-shadow:inset 0 0 0 2px #ed1c2e,0 8px 22px #08265318!important;
+}
+.home-primary-card summary{background:#082b50}
+@media(min-width:641px){
+  .home-primary-card summary{grid-template-columns:minmax(0,24%) minmax(0,1fr)!important}
+  .home-primary-art{border:1px solid #e6edf5}
+}
+@media(max-width:640px){
+  .home-primary-card summary{grid-template-columns:88px minmax(0,1fr)!important;column-gap:11px!important}
+  .home-primary-art{height:82px!important;border-radius:14px!important;border:1px solid #e6edf5}
+}
+</style>
+</body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
 #newTotalOverviewPage .nt-primary-filter-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:0 12px 10px;background:#f3f6fb;flex:0 0 auto}
