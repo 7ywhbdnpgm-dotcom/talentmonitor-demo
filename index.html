@@ -8834,6 +8834,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    });
   };
   // Vergelijken gebeurt vanuit een aparte pop-up op basis van de op dat moment actieve filters.
+  document.getElementById('tdoOpenCompare')?.remove();document.getElementById('tdoCompareModal')?.remove();
   const compareButton=document.createElement('button');
   compareButton.type='button';compareButton.id='tdoOpenCompare';
   compareButton.innerHTML='<span aria-hidden="true">⚖</span> Spelers vergelijken';
