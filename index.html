@@ -21782,7 +21782,96 @@ header .header-tools .header-admin-tile strong{font-size:9px!important}
  #homeScreen .home-primary-menu button,#homeScreen .home-primary-menu a{padding:10px 11px!important;font-size:13px!important}
 }
 </style>
-</body></html>
+<style id="parkyscout-handouts-library-style">
+#parkyscoutHandoutsDialog{position:fixed;inset:0;z-index:100500;background:rgba(4,18,38,.72);display:none;align-items:center;justify-content:center;padding:14px}
+#parkyscoutHandoutsDialog.open{display:flex}
+#parkyscoutHandoutsDialog .ph-dialog{width:min(720px,100%);max-height:88vh;overflow:auto;background:#f8fbff;border-radius:20px;box-shadow:0 24px 70px #0005;color:#142d4f}
+#parkyscoutHandoutsDialog .ph-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;background:#082653;color:white;border-bottom:4px solid #d92d3a}
+#parkyscoutHandoutsDialog .ph-head h2{margin:0;color:white;font-size:21px}
+#parkyscoutHandoutsDialog .ph-close{border:0;border-radius:50%;width:38px;height:38px;background:#ffffff20;color:white;font-size:24px;cursor:pointer}
+#parkyscoutHandoutsDialog .ph-body{padding:18px;display:grid;gap:12px}
+#parkyscoutHandoutsDialog .ph-doc{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #dce5f0;border-radius:13px;background:#fff}
+#parkyscoutHandoutsDialog .ph-pdf{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;background:#fff0f0;color:#c5223b;font-weight:900}
+#parkyscoutHandoutsDialog .ph-doc-main{flex:1;min-width:0}
+#parkyscoutHandoutsDialog .ph-doc-main strong{display:block;color:#123665}
+#parkyscoutHandoutsDialog .ph-doc-main small{color:#718096}
+#parkyscoutHandoutsDialog button.ph-action{border:0;border-radius:9px;padding:10px 13px;background:#123b70;color:white;font-weight:800;cursor:pointer}
+#parkyscoutHandoutsDialog button.ph-action.secondary{background:#eaf1fa;color:#123b70;border:1px solid #cbd9ea}
+#parkyscoutHandoutsDialog .ph-admin{border-top:1px solid #dce5f0;padding-top:15px;margin-top:5px}
+#parkyscoutHandoutsDialog .ph-admin h3{margin:0 0 10px;color:#123665}
+#parkyscoutHandoutsDialog .ph-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#parkyscoutHandoutsDialog input,#parkyscoutHandoutsDialog select{width:100%;padding:11px;border:1px solid #cbd7e5;border-radius:9px;background:#fff;color:#142d4f}
+#parkyscoutHandoutsDialog .ph-status{font-size:12px;color:#526987;min-height:18px}
+#parkyscoutHandoutsDialog .ph-empty{padding:22px;text-align:center;color:#718096;background:#fff;border:1px dashed #cbd7e5;border-radius:12px}
+@media(max-width:560px){#parkyscoutHandoutsDialog .ph-body{padding:13px}#parkyscoutHandoutsDialog .ph-fields{grid-template-columns:1fr}#parkyscoutHandoutsDialog .ph-doc{align-items:flex-start;flex-wrap:wrap}#parkyscoutHandoutsDialog .ph-doc button{margin-left:54px}}
+</style><div id="parkyscoutHandoutsDialog" role="dialog" aria-modal="true" aria-labelledby="parkyscoutHandoutsTitle">
+ <div class="ph-dialog">
+  <div class="ph-head"><div><small style="color:#c8d8ed;font-weight:800;letter-spacing:.08em">SV PARKHOUT · DOCUMENTENCENTRUM</small><h2 id="parkyscoutHandoutsTitle">Hand-out Informatie Scouting</h2></div><button type="button" class="ph-close" id="parkyscoutHandoutsClose" aria-label="Sluiten">×</button></div>
+  <div class="ph-body">
+   <div id="parkyscoutHandoutsList" aria-live="polite"><div class="ph-empty">Hand-outs laden…</div></div>
+   <section class="ph-admin" id="parkyscoutHandoutsAdmin" hidden>
+    <h3>Documenten beheren</h3>
+    <form id="parkyscoutHandoutsUploadForm">
+     <div class="ph-fields"><input id="parkyscoutHandoutTitle" type="text" maxlength="120" placeholder="Weergavenaam, bijv. Hand-out Talentherkenning" required><select id="parkyscoutHandoutCategory"><option>Hand-outs scouting</option><option>Technisch jeugdbeleid</option><option>Trainers en coaches</option><option>Formulieren en procedures</option><option>Overige documenten</option></select></div>
+     <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:9px"><input id="parkyscoutHandoutFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png" required style="flex:1;min-width:190px"><button class="ph-action" type="submit">Document uploaden</button></div>
+    </form>
+    <p class="ph-status" id="parkyscoutHandoutsStatus"></p>
+   </section>
+  </div>
+ </div>
+</div><script id="parkyscout-handouts-library">
+(function(){
+ const $=id=>document.getElementById(id),dialog=$('parkyscoutHandoutsDialog');
+ if(!dialog)return;
+ const client=()=>window.parkyscoutSupabase;
+ const bucket='parkyscout-documenten';
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const isHead=()=>document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';
+ function close(){dialog.classList.remove('open');document.body.style.overflow='';}
+ function status(msg,error=false){const el=$('parkyscoutHandoutsStatus');if(el){el.textContent=msg;el.style.color=error?'#b42332':'#526987';}}
+ async function load(){
+  const c=client(),list=$('parkyscoutHandoutsList');
+  if(!c||document.body.dataset.authenticated!=='true'){list.innerHTML='<div class="ph-empty">Log in om de hand-outs te bekijken.</div>';return;}
+  list.innerHTML='<div class="ph-empty">Hand-outs laden…</div>';
+  const {data,error}=await c.from('handout_documents').select('id,title,category,storage_path,file_size,created_at').order('sort_order').order('title');
+  if(error){list.innerHTML='<div class="ph-empty">De hand-outs konden niet worden geladen. '+esc(error.message)+'</div>';return;}
+  if(!data?.length){list.innerHTML='<div class="ph-empty">Er zijn nog geen hand-outs toegevoegd.</div>';return;}
+  list.innerHTML=data.map(d=>'<div class="ph-doc"><div class="ph-pdf">PDF</div><div class="ph-doc-main"><strong>'+esc(d.title)+'</strong><small>'+esc(d.category||'Hand-out')+(d.file_size?' · '+(d.file_size/1048576).toFixed(2).replace('.',',')+' MB':'')+'</small></div><button type="button" class="ph-action" data-open-handout="'+esc(d.id)+'">Openen</button>'+(isHead()?'<button type="button" class="ph-action secondary" data-rename-handout="'+esc(d.id)+'">Naam wijzigen</button><button type="button" class="ph-action secondary" data-delete-handout="'+esc(d.id)+'">Verwijderen</button>':'')+'</div>').join('');
+  list.querySelectorAll('[data-open-handout]').forEach(b=>b.addEventListener('click',async()=>{const d=data.find(x=>x.id===b.dataset.openHandout);const {data:link,error}=await c.storage.from(bucket).createSignedUrl(d.storage_path,300);if(error||!link?.signedUrl){status('Document openen is niet gelukt: '+(error?.message||''),true);return;}window.open(link.signedUrl,'_blank','noopener');}));
+  list.querySelectorAll('[data-rename-handout]').forEach(b=>b.addEventListener('click',async()=>{const d=data.find(x=>x.id===b.dataset.renameHandout),title=prompt('Nieuwe documentnaam:',d.title);if(title===null)return;if(!title.trim()){status('Vul een documentnaam in.',true);return;}const {error}=await c.from('handout_documents').update({title:title.trim(),updated_at:new Date().toISOString()}).eq('id',d.id);if(error){status('Naam wijzigen mislukt: '+error.message,true);return;}await load();}));
+  list.querySelectorAll('[data-delete-handout]').forEach(b=>b.addEventListener('click',async()=>{const d=data.find(x=>x.id===b.dataset.deleteHandout);if(!confirm('Weet je zeker dat je "'+d.title+'" wilt verwijderen?'))return;const {error:storageError}=await c.storage.from(bucket).remove([d.storage_path]);if(storageError){status('Bestand verwijderen mislukt: '+storageError.message,true);return;}const {error}=await c.from('handout_documents').delete().eq('id',d.id);if(error){status('Bestand is verwijderd, maar de documentregistratie kon niet worden verwijderd: '+error.message,true);return;}await load();}));
+ }
+ $('parkyscoutHandoutsUploadForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!isHead()){status('Alleen de hoofdscout kan documenten uploaden.',true);return;}
+  const c=client(),file=$('parkyscoutHandoutFile').files[0],title=$('parkyscoutHandoutTitle').value.trim(),category=$('parkyscoutHandoutCategory').value;
+  if(!file||!title)return;if(file.size>52428800){status('Dit bestand is groter dan 50 MB.',true);return;}
+  const allowed=['application/pdf','image/jpeg','image/png','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation'];
+  if(!allowed.includes(file.type)){status('Dit bestandstype wordt niet ondersteund.',true);return;}
+  const ext=(file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const path='handouts/'+crypto.randomUUID()+'.'+ext;
+  status('Document wordt geüpload…');
+  const {error:uploadError}=await c.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError){status('Upload mislukt: '+uploadError.message,true);return;}
+  const {data:userData}=await c.auth.getUser();
+  const {error}=await c.from('handout_documents').insert({title,category,storage_path:path,mime_type:file.type,file_size:file.size,created_by:userData?.user?.id||null});
+  if(error){await c.storage.from(bucket).remove([path]);status('Documentregistratie mislukt: '+error.message,true);return;}
+  $('parkyscoutHandoutsUploadForm').reset();status('Document succesvol toegevoegd.');await load();
+ });
+ $('parkyscoutHandoutsClose').addEventListener('click',close);
+ dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.classList.contains('open'))close();});
+ document.addEventListener('click',e=>{
+  const trigger=e.target.closest('[data-home-page="handouts"]');
+  if(!trigger)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(document.body.dataset.authenticated!=='true'){return;}
+  dialog.classList.add('open');document.body.style.overflow='hidden';
+  $('parkyscoutHandoutsAdmin').hidden=!isHead();
+  load();
+ },true);
+ window.addEventListener('parkyscout:authenticated',()=>{if(dialog.classList.contains('open')){$('parkyscoutHandoutsAdmin').hidden=!isHead();load();}});
+})();
+</script></body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
 #newTotalOverviewPage .nt-primary-filter-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:0 12px 10px;background:#f3f6fb;flex:0 0 auto}
