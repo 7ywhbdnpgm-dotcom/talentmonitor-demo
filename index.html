@@ -25431,3 +25431,20 @@ body[data-active-page="reviews"] #reviewCompareToolbar{display:flex;align-items:
  retry.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+<style id="parkyscout-review-compare-visibility-fix-v2">
+/* De vergelijkingsbalk moet zichtbaar zijn ongeacht de interne routenaam van het overzicht. */
+#reviewCompareToolbar{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;flex-wrap:wrap!important;width:100%!important;box-sizing:border-box!important;
+ margin:10px 0 14px!important;padding:12px 14px!important;
+ background:#eaf2fb!important;border:1px solid #c8d8ea!important;border-radius:12px!important;
+}
+#reviewCompareToolbar small{display:block!important;color:#173b66!important;font-size:14px!important;font-weight:800!important}
+#reviewCompareToolbar button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:42px!important;padding:10px 16px!important;border:0!important;border-radius:10px!important;
+ background:#16834a!important;color:#fff!important;font-size:14px!important;font-weight:850!important;
+}
+#reviewCompareToolbar button:disabled{opacity:.45!important}
+#rows .review-compare-check{display:inline-block!important;width:19px!important;height:19px!important;accent-color:#16834a!important;vertical-align:middle!important;margin:0 9px 0 0!important}
+</style>
