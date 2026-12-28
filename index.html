@@ -3066,7 +3066,8 @@ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
 .home-primary-title:before,.home-primary-title:after{content:"";height:8px;width:42px;flex:none;border-radius:10px;background:#ed1c2e}
 .home-primary-title strong{font-size:clamp(17px,2vw,25px);letter-spacing:.035em;color:#fff}
 .home-primary-subtitle{text-align:center;color:#fff;font-size:clamp(12px,1.35vw,16px);font-weight:650;padding:0 8px 10px}
-.home-primary-menu{border-top:1px solid #ffffff35;padding:9px;display:grid;gap:7px;background:#062341}
+.home-primary-menu .home-handout-link{display:flex;align-items:center;gap:12px}.home-handout-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px}.home-handout-icon svg{display:block;width:34px;height:34px}
+ .home-primary-menu{border-top:1px solid #ffffff35;padding:9px;display:grid;gap:7px;background:#062341}
 .home-primary-menu button,.home-primary-menu a{display:block;width:100%;border:1px solid #ffffff35;border-radius:10px;padding:11px 13px;background:#fff;color:#092b50;text-align:left;text-decoration:none;font-weight:750;cursor:pointer}
 .home-primary-menu button:after{content:"›";float:right;color:#c5223b;font-size:20px;line-height:16px}
 .home-primary-menu button:disabled{opacity:.55;cursor:not-allowed}
@@ -3117,7 +3118,7 @@ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
     <button type="button" data-home-page="talentdevelopmentoverview">Spelersmonitor</button>
     <button type="button" data-home-page="dashboard">Dashboard</button>
     <button type="button" data-home-page="talentdevelopmentmonitor">Stagemonitor</button>
-    <button type="button" data-home-page="handouts">Hand-out informatie scouting</button>
+    <button type="button" class="home-handout-link" data-home-page="handouts"><span class="home-handout-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 13Q21 8 32 16v39Q20 31 8 37V13Z" fill="#fff" stroke="#092e54" stroke-width="4" stroke-linejoin="round"/><path d="M56 13Q43 8 32 16v39Q44 31 56 37V13Z" fill="#fff" stroke="#092e54" stroke-width="4" stroke-linejoin="round"/><path d="m15 24 5 5 8-9M15 35l5 5 8-9" stroke="#ed1c2e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="30" r="8" stroke="#092e54" stroke-width="3.5"/><path d="m51 36 7 8" stroke="#ed1c2e" stroke-width="4" stroke-linecap="round"/></svg></span><span>Hand-out informatie scouting</span></button>
    </div>
   </details>
   <details class="home-primary-card">
