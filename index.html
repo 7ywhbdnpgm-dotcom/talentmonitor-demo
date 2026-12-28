@@ -24130,3 +24130,51 @@ document.addEventListener('click',function(event){
  #homeScreen .home-v2-card:nth-child(6){border-radius:19px!important}
 }
 </style>
+
+
+<style id="parkyscout-startscreen-consistency-v7">
+/* Definitieve correctie: alle zes starttegels dezelfde witte basis en zichtbare labels. */
+#homeScreen .home-v2-grid .home-v2-card,
+#homeScreen .home-v2-grid .home-v2-card.home-v2-scouting,
+#homeScreen .home-v2-grid .home-v2-card.home-v2-clubzaken,
+#homeScreen .home-v2-grid .home-v2-card:nth-child(4){
+ background:#fff!important;
+ background-image:none!important;
+ color:#092e54!important;
+ border:3px solid #092e54!important;
+ border-bottom:7px solid #ed1c2e!important;
+ box-shadow:0 5px 16px rgba(8,42,76,.10)!important;
+}
+#homeScreen .home-v2-grid .home-v2-card .home-v2-copy,
+#homeScreen .home-v2-grid .home-v2-card .home-v2-copy strong,
+#homeScreen .home-v2-grid .home-v2-card .home-v2-copy small,
+#homeScreen .home-v2-grid .home-v2-card.home-v2-scouting .home-v2-copy strong,
+#homeScreen .home-v2-grid .home-v2-card.home-v2-scouting .home-v2-copy small,
+#homeScreen .home-v2-grid .home-v2-card.home-v2-clubzaken .home-v2-copy strong,
+#homeScreen .home-v2-grid .home-v2-card.home-v2-clubzaken .home-v2-copy small,
+#homeScreen .home-v2-grid .home-v2-card:nth-child(4) .home-v2-copy strong,
+#homeScreen .home-v2-grid .home-v2-card:nth-child(4) .home-v2-copy small{
+ color:#092e54!important;
+ visibility:visible!important;
+ opacity:1!important;
+}
+#homeScreen .home-v2-grid .home-v2-card .home-v2-icon{
+ background:#f7f9fc!important;
+ border:1px solid #dce5ef!important;
+}
+#homeScreen .home-v2-grid .home-v2-card .home-v2-copy strong:before,
+#homeScreen .home-v2-grid .home-v2-card .home-v2-copy strong:after{
+ background:#ed1c2e!important;
+}
+#homeScreen .home-welcome-field{
+ width:72%!important;
+ right:-4px!important;
+ opacity:.55!important;
+}
+#homeScreen .home-welcome-field g{
+ opacity:.34!important;
+}
+@media(max-width:700px){
+ #homeScreen .home-v2-grid .home-v2-card:nth-child(4) .home-v2-icon{background:#f7f9fc!important}
+}
+</style>
