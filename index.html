@@ -9071,7 +9071,8 @@ window.renderParkyscoutNewOverview=function(){
    document.body.appendChild(compareModal);
   }
   const compareOpen=document.getElementById('ntOverviewCompareOpen');
-  if(compareOpen){
+  if(compareOpen&&!compareOpen.dataset.bound){
+   compareOpen.dataset.bound='1';
    const list=compareModal.querySelector('#ntoc-list'),search=compareModal.querySelector('#ntoc-search'),count=compareModal.querySelector('#ntoc-count'),go=compareModal.querySelector('#ntoc-go'),results=compareModal.querySelector('#ntoc-results');
    let selected=new Map(),ageFilter='';
    // Gebruik altijd de actuele, door het overzicht gefilterde rijen; val terug op de tabel als de cache nog niet is opgebouwd.
@@ -9106,20 +9107,20 @@ window.renderParkyscoutNewOverview=function(){
     });
    };
    // onclick wordt bij iedere render opnieuw gekoppeld; daarmee blijft de knop werken als de balk opnieuw wordt opgebouwd.
-   compareOpen.onclick=()=>{
+   compareOpen.addEventListener('click',()=>{
     selected.clear();ageFilter='';search.value='';
     compareModal.querySelectorAll('[data-ntoc-age]').forEach(b=>b.classList.remove('active'));
     results.hidden=true;draw();refreshCount();
     compareModal.hidden=false;document.body.style.overflow='hidden';
-   };
-   search.oninput=draw;
-   compareModal.querySelectorAll('[data-ntoc-age]').forEach(button=>{button.onclick=()=>{
+   });
+   search.addEventListener('input',draw);
+   compareModal.querySelectorAll('[data-ntoc-age]').forEach(button=>{button.addEventListener('click',()=>{
     ageFilter=ageFilter===button.dataset.ntocAge?'':button.dataset.ntocAge;
     compareModal.querySelectorAll('[data-ntoc-age]').forEach(x=>x.classList.toggle('active',x===button&&!!ageFilter));
     draw();
-   };});
-   compareModal.querySelectorAll('[data-ntoc-close]').forEach(button=>{button.onclick=close;});
-   go.onclick=async()=>{
+   });});
+   compareModal.querySelectorAll('[data-ntoc-close]').forEach(button=>{button.addEventListener('click',close);});
+   go.addEventListener('click',async()=>{
     const chosen=[...selected.values()];if(chosen.length<2)return;
     results.hidden=false;results.replaceChildren();
     const loading=document.createElement('p');loading.className='ntoc-empty';loading.textContent='Individuele scores worden opgehaald…';results.append(loading);
@@ -9146,7 +9147,7 @@ window.renderParkyscoutNewOverview=function(){
     const table=document.createElement('table');const header=document.createElement('tr');const first=document.createElement('th');first.textContent='Onderdeel';header.append(first);
     chosen.forEach(row=>{const th=document.createElement('th');th.textContent=row.dataset.name||'Speler';header.append(th);});table.append(header);
     fields.forEach(([label,key])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);chosen.forEach(row=>{const td=document.createElement('td');const value=['tactisch','techniek','snelheid','fysiek','mentaliteit'].includes(key)?scoreFor(row,key):row.dataset[key];td.textContent=value||'—';tr.append(td);});table.append(tr);});results.append(table);
-   };
+   });
    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!compareModal.hidden)close();});
   }
 
