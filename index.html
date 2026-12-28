@@ -22319,3 +22319,42 @@ document.addEventListener('click',function(event){
  #homeScreen .home-primary-subtitle{font-size:11px!important;line-height:1.18!important;padding-top:2px!important}
 }
 </style>
+
+<style id="parkyscout-home-primary-compact-height-v4">
+/* Nog compacter: circa 35% minder tegelhoogte dan de vorige uitvoering. */
+#homeScreen .home-primary-card>summary{
+ grid-template-columns:120px minmax(0,1fr)!important;
+ min-height:0!important;
+ padding:5px 12px!important;
+ column-gap:13px!important;
+}
+#homeScreen .home-primary-art{
+ width:120px!important;
+ height:70px!important;
+ max-height:70px!important;
+}
+#homeScreen .home-primary-title{gap:6px!important}
+#homeScreen .home-primary-title:before{height:30px!important}
+#homeScreen .home-primary-subtitle{
+ font-size:12px!important;
+ line-height:1.16!important;
+ padding-top:1px!important;
+}
+@media(max-width:640px){
+ #homeScreen .home-primary-card>summary{
+  grid-template-columns:100px minmax(0,1fr)!important;
+  padding:4px 9px!important;
+  column-gap:11px!important;
+ }
+ #homeScreen .home-primary-art{
+  width:100px!important;
+  height:61px!important;
+  max-height:61px!important;
+  border-radius:12px!important;
+ }
+ #homeScreen .home-primary-title{gap:5px!important}
+ #homeScreen .home-primary-title:before{height:25px!important}
+ #homeScreen .home-primary-title strong{font-size:15px!important;line-height:1.05!important}
+ #homeScreen .home-primary-subtitle{font-size:10px!important;line-height:1.12!important;padding-top:1px!important}
+}
+</style>
