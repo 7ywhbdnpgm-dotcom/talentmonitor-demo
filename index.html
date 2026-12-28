@@ -23797,3 +23797,90 @@ document.addEventListener('click',function(event){
   #homeScreen .home-v2-card{transition:none!important}
 }
 </style>
+
+
+<style id="parkyscout-startscreen-layout-fix-v4">
+/* Correctie brede startschermtegels: illustratie boven tekst, nooit naast elkaar. */
+#homeScreen .home-v2-card:nth-child(1),
+#homeScreen .home-v2-card:nth-child(6){
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+  min-width:0!important;
+  min-height:0!important;
+  width:100%!important;
+}
+#homeScreen .home-v2-card:nth-child(1) .home-v2-icon,
+#homeScreen .home-v2-card:nth-child(6) .home-v2-icon{
+  display:flex!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  aspect-ratio:16/6!important;
+  margin:0 0 10px!important;
+  padding:10px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  background:#fff!important;
+  border-radius:15px!important;
+}
+#homeScreen .home-v2-card:nth-child(1) .home-v2-icon svg,
+#homeScreen .home-v2-card:nth-child(6) .home-v2-icon svg{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:260px!important;
+  max-height:130px!important;
+  object-fit:contain!important;
+}
+#homeScreen .home-v2-card:nth-child(1) .home-v2-copy,
+#homeScreen .home-v2-card:nth-child(6) .home-v2-copy{
+  display:block!important;
+  flex:0 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  padding:2px 6px 6px!important;
+  text-align:center!important;
+  writing-mode:horizontal-tb!important;
+  overflow-wrap:anywhere!important;
+}
+#homeScreen .home-v2-card:nth-child(1) .home-v2-copy strong,
+#homeScreen .home-v2-card:nth-child(6) .home-v2-copy strong{
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:normal!important;
+  writing-mode:horizontal-tb!important;
+  overflow-wrap:anywhere!important;
+}
+#homeScreen .home-v2-card:nth-child(1) .home-v2-copy small,
+#homeScreen .home-v2-card:nth-child(6) .home-v2-copy small{
+  display:block!important;
+  width:100%!important;
+  writing-mode:horizontal-tb!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+#homeScreen .home-v2-card:nth-child(1) .home-v2-arrow,
+#homeScreen .home-v2-card:nth-child(6) .home-v2-arrow{display:none!important}
+@media(max-width:700px){
+  #homeScreen .home-v2-card:nth-child(1) .home-v2-icon,
+  #homeScreen .home-v2-card:nth-child(6) .home-v2-icon{
+    aspect-ratio:16/6!important;
+    margin-bottom:8px!important;
+    padding:8px!important;
+  }
+  #homeScreen .home-v2-card:nth-child(1) .home-v2-icon svg,
+  #homeScreen .home-v2-card:nth-child(6) .home-v2-icon svg{
+    max-height:112px!important;
+  }
+}
+</style>
