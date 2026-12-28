@@ -4350,9 +4350,11 @@ function renderCompactPlayerInfo(p){
 </script>
 <section id="performancePage" class="performance-page" hidden>
  <div class="performance-hero"><div><small>SV PARKHOUT · SPELERSONTWIKKELING</small><h2>Spelersmonitor Performance</h2><p>Beoordelen · Vergelijken · Ontwikkelen</p></div><b id="performanceSeason">2026–2027</b></div>
- <div id="performanceNotice" class="performance-notice">Log in om teams en spelers te laden.</div>
+ 
 
  <div class="performance-workspace" id="performanceWorkspace">
+  <div class="performance-modal-head"><div><small>SV PARKHOUT · SEIZOEN 2026–2027</small><h2>Spelersmonitor Performance</h2><p>Teamselectie · Trainerstoewijzing · Spelersbeoordelingen</p></div><button type="button" id="performanceWorkspaceClose" aria-label="Sluiten" title="Sluiten">×</button></div>
+  <div id="performanceNotice" class="performance-notice">Log in om teams en spelers te laden.</div>
   <div class="performance-section-heading"><small>WERKOMGEVING</small><h3>Invoer & teambeheer</h3><p>Beheer de teamtoewijzing en werk beoordelingen bij.</p></div>
   <div class="performance-shared-team"><label for="performanceTeamFilter">Geselecteerd selectieteam</label><select id="performanceTeamFilter"><option value="">Selecteer team</option></select><small>Deze teamkeuze geldt voor de trainerstoewijzing én de spelersbeoordelingen.</small></div>
  
@@ -22026,6 +22028,153 @@ header .header-tools .header-admin-tile strong{font-size:9px!important}
 
 
 
+
+
+<style id="parkyscout-performance-popup-workspace-v2">
+/* Eén centrale, responsieve Performance-werkomgeving. De bestaande inhoud en database-acties blijven behouden. */
+body[data-active-page="performance"]{overflow:hidden!important}
+body[data-active-page="performance"]::before{
+ content:"";position:fixed;inset:0;z-index:100490;
+ background:rgba(3,19,37,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+#performancePage #performanceWorkspace{
+ box-sizing:border-box!important;position:fixed!important;z-index:100500!important;
+ left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+ display:flex!important;flex-direction:column!important;gap:14px!important;
+ width:min(900px,calc(100vw - 32px))!important;
+ max-height:min(90dvh,900px)!important;height:auto!important;
+ margin:0!important;padding:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ border:1px solid #c8d6e8!important;border-radius:22px!important;background:#f7f9fc!important;
+ box-shadow:0 28px 90px rgba(0,0,0,.38)!important;
+}
+#performancePage #performanceWorkspace>.performance-modal-head{
+ position:sticky!important;top:0!important;z-index:4!important;flex:none!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;
+ margin:0!important;padding:19px 22px 17px!important;
+ border-bottom:4px solid #c9233a!important;border-radius:21px 21px 0 0!important;
+ background:linear-gradient(112deg,#082653,#174b82)!important;color:#fff!important;
+}
+#performancePage .performance-modal-head small{display:block!important;margin-bottom:5px!important;color:#dce8f8!important;font-size:10px!important;font-weight:850!important;letter-spacing:.13em!important}
+#performancePage .performance-modal-head h2{margin:0!important;color:#fff!important;font-size:clamp(19px,3vw,25px)!important;line-height:1.15!important}
+#performancePage .performance-modal-head p{margin:5px 0 0!important;color:#e5edf8!important;font-size:12px!important}
+#performancePage #performanceWorkspaceClose{
+ flex:none!important;width:42px!important;height:42px!important;padding:0!important;
+ border:1px solid rgba(255,255,255,.55)!important;border-radius:50%!important;
+ background:#fff!important;color:#082653!important;font-size:29px!important;line-height:1!important;font-weight:500!important;
+}
+#performancePage #performanceNotice{
+ flex:none!important;margin:0 18px!important;padding:9px 12px!important;
+ border-radius:10px!important;font-size:12px!important;
+}
+#performancePage #performanceWorkspace>.performance-section-heading{display:none!important}
+#performancePage #performanceWorkspace>.performance-shared-team{
+ display:grid!important;grid-template-columns:1fr!important;gap:7px!important;
+ margin:0 18px!important;padding:14px 16px!important;
+ border:1px solid #cbd8e8!important;border-left:5px solid #c9233a!important;
+ border-radius:14px!important;background:#fff!important;box-shadow:0 4px 14px rgba(8,38,83,.06)!important;
+}
+#performancePage #performanceWorkspace>.performance-shared-team>label{
+ margin:0!important;color:#17365f!important;font-size:11px!important;font-weight:900!important;
+ letter-spacing:.05em!important;text-transform:uppercase!important;
+}
+#performancePage #performanceTeamFilter{
+ width:100%!important;min-height:50px!important;padding:10px 13px!important;
+ border:2px solid #b9cbe0!important;border-radius:11px!important;
+ background:#f8fbff!important;color:#082653!important;font-size:16px!important;font-weight:800!important;
+}
+#performancePage #performanceWorkspace>.performance-shared-team>small{font-size:11px!important;line-height:1.4!important;color:#64748b!important}
+#performancePage #performanceWorkspace>details.performance-admin-collapsible{
+ flex:none!important;margin:0 18px!important;border:1px solid #d5e0ed!important;border-radius:14px!important;
+ background:#fff!important;box-shadow:0 3px 12px rgba(8,38,83,.05)!important;overflow:hidden!important;
+}
+#performancePage #performanceWorkspace>details.performance-admin-collapsible>summary{
+ min-height:58px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;padding:12px 15px!important;list-style:none!important;cursor:pointer!important;
+ background:#fff!important;color:#10294d!important;
+}
+#performancePage #performanceWorkspace>details.performance-admin-collapsible>summary::-webkit-details-marker{display:none!important}
+#performancePage #performanceWorkspace>details.performance-admin-collapsible>summary strong{display:block!important;color:#10294d!important;font-size:14px!important;font-weight:900!important}
+#performancePage #performanceWorkspace>details.performance-admin-collapsible>summary small{display:block!important;margin-top:3px!important;color:#64748b!important;font-size:11px!important}
+#performancePage #performanceWorkspace>details.performance-admin-collapsible>summary>b{
+ display:grid!important;place-items:center!important;width:32px!important;height:32px!important;
+ border-radius:9px!important;background:#edf3fa!important;color:#123b70!important;font-size:18px!important;
+}
+#performancePage #performanceWorkspace>details.performance-admin-collapsible[open]>summary{
+ border-bottom:3px solid #c9233a!important;background:#f4f7fb!important;
+}
+#performancePage #performanceWorkspace .performance-admin-content{padding:13px 15px!important;background:#f8fafd!important}
+#performancePage #performanceWorkspace .performance-admin-content>p{margin:0 0 11px!important;color:#526987!important;font-size:12px!important}
+#performancePage #performanceWorkspace .performance-toolbar{margin:0!important}
+#performancePage #performanceWorkspace #performanceAssignments{margin-top:10px!important}
+#performancePage #performanceWorkspace #trainerPerformanceInfo{margin:0 18px!important}
+#performancePage #performanceWorkspace>.performance-filter-toggle-row{margin:0 18px!important}
+#performancePage #performanceWorkspace>.performance-toolbar-main{margin:0 18px!important}
+#performancePage #performanceWorkspace>.performance-list-section{
+ flex:none!important;margin:0 18px!important;border:1px solid #d5e0ed!important;
+ border-radius:14px!important;background:#fff!important;overflow:hidden!important;
+ box-shadow:0 3px 12px rgba(8,38,83,.05)!important;
+}
+#performancePage #performanceWorkspace>.performance-list-section>summary{
+ min-height:62px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;padding:12px 15px!important;list-style:none!important;cursor:pointer!important;background:#fff!important;
+}
+#performancePage #performanceWorkspace>.performance-list-section>summary::-webkit-details-marker{display:none!important}
+#performancePage #performanceWorkspace>.performance-list-section>summary strong{display:block!important;color:#10294d!important;font-size:14px!important;font-weight:900!important}
+#performancePage #performanceWorkspace>.performance-list-section>summary small{display:block!important;margin-top:3px!important;color:#64748b!important;font-size:11px!important}
+#performancePage #performanceWorkspace>.performance-list-section>summary>b{
+ min-width:34px!important;height:34px!important;display:grid!important;place-items:center!important;
+ border-radius:10px!important;background:#edf3fa!important;color:#123b70!important;font-size:14px!important;font-weight:900!important;
+}
+#performancePage #performanceWorkspace>.performance-list-section[open]>summary{border-bottom:1px solid #dce5f0!important;background:#f5f8fc!important}
+#performancePage #performanceWorkspace>.performance-list-section>.performance-player-list{
+ display:grid!important;padding:12px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;
+}
+#performancePage #performanceWorkspace>#performanceTeamSummary{margin:0 18px 18px!important}
+#performancePage #performanceWorkspace .performance-player-list:empty:after{
+ content:"Er staan momenteel geen spelers in deze lijst.";display:block;padding:18px 10px;text-align:center;color:#64748b;font-size:12px;
+}
+@media(max-width:640px){
+ #performancePage #performanceWorkspace{
+  width:calc(100vw - 14px)!important;max-height:94dvh!important;border-radius:17px!important;gap:11px!important;
+ }
+ #performancePage #performanceWorkspace>.performance-modal-head{padding:14px 14px 13px!important;border-radius:16px 16px 0 0!important}
+ #performancePage #performanceWorkspaceClose{width:38px!important;height:38px!important}
+ #performancePage #performanceNotice,#performancePage #performanceWorkspace>.performance-shared-team,
+ #performancePage #performanceWorkspace>details.performance-admin-collapsible,
+ #performancePage #performanceWorkspace>#trainerPerformanceInfo,
+ #performancePage #performanceWorkspace>.performance-filter-toggle-row,
+ #performancePage #performanceWorkspace>.performance-toolbar-main,
+ #performancePage #performanceWorkspace>.performance-list-section,
+ #performancePage #performanceWorkspace>#performanceTeamSummary{margin-left:10px!important;margin-right:10px!important}
+ #performancePage #performanceWorkspace>.performance-list-section>.performance-player-list{grid-template-columns:1fr!important;padding:9px!important}
+}
+@media(prefers-reduced-motion:reduce){#performancePage #performanceWorkspace{scroll-behavior:auto!important}}
+</style>
+<script id="parkyscout-performance-popup-workspace-behavior-v2">
+(function(){
+ const root=document.getElementById('performanceWorkspace');
+ if(!root||root.dataset.popupWorkspaceBound==='v2')return;
+ root.dataset.popupWorkspaceBound='v2';
+ const close=document.getElementById('performanceWorkspaceClose');
+ close?.addEventListener('click',()=>{
+  const home=document.querySelector('a[data-page="home"]');
+  if(home)home.click();
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||document.body.dataset.activePage!=='performance')return;
+  const editor=document.getElementById('performanceEditor');
+  const compare=document.getElementById('performanceCompare');
+  if(editor&&!editor.hidden){editor.hidden=true;return;}
+  if(compare&&!compare.hidden){compare.hidden=true;return;}
+  close?.click();
+ });
+ const team=document.getElementById('performanceTeamFilter');
+ const admin=document.getElementById('performanceAdmin');
+ team?.addEventListener('change',()=>{
+  if(document.body.dataset.authRole==='head_scout'&&admin&&!admin.hidden)admin.open=true;
+ });
+})();
+</script>
 
 </body></html>
 
