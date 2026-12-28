@@ -13893,9 +13893,43 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  const note=t=>{if($('performanceNotice'))$('performanceNotice').textContent=t},fmt=n=>Number(n||0).toFixed(1).replace('.',',');
  const line=p=>{let x=(p.position||'').toLowerCase();if(x.includes('keeper')||x==='k')return 'Keeper';if(['cv','lb','rb','back','verdediger'].some(a=>x.includes(a)))return 'Verdediging';if(['cm','cam','cvm','middenveld','mid'].some(a=>x.includes(a)))return 'Middenveld';if(['spits','aanvaller','buiten','wing','aanval'].some(a=>x.includes(a)))return 'Aanval';return ''};
  const teamName=id=>(teams.find(t=>t.id===id)||{}).name||'';
+ async function ensurePerformanceSession(){
+  const db=c();
+  if(!db)throw new Error('De centrale Parkyscout-databaseverbinding is nog niet beschikbaar.');
+  // Gebruik de bestaande Supabase-sessie als bron; de lokale body-status kan
+  // achterlopen op de hoofdlogin en mag een geldige sessie niet blokkeren.
+  const sessionResult=await db.auth.getSession();
+  if(sessionResult.error)throw sessionResult.error;
+  const session=sessionResult.data?.session;
+  if(!session){note('Je Parkyscout-sessie is niet beschikbaar. Vernieuw de pagina en meld je zo nodig opnieuw aan.');return false;}
+  const currentUserId=document.body.dataset.authUserId||'';
+  if(document.body.dataset.authenticated!=='true'||currentUserId!==session.user.id){
+   const profileResult=await db.from('profiles').select('display_name,role,active').eq('id',session.user.id).maybeSingle();
+   if(profileResult.error)throw new Error('Je ingelogde profiel kon niet worden gecontroleerd: '+profileResult.error.message);
+   const profile=profileResult.data;
+   if(!profile||profile.active!==true)throw new Error('Het ingelogde account heeft geen actief Parkyscout-profiel.');
+   const privacyResult=await db.from('privacy_acknowledgements').select('id').eq('user_id',session.user.id).eq('policy_version','2026-12-22-v1').maybeSingle();
+   if(privacyResult.error)throw new Error('De privacybevestiging kon niet worden gecontroleerd: '+privacyResult.error.message);
+   if(!privacyResult.data){note('Bevestig eerst de privacyverklaring in Parkyscout om Performance te openen.');return false;}
+   document.body.dataset.authUserId=session.user.id;
+   document.body.dataset.authRole=profile.role;
+   document.body.dataset.authenticated='true';
+  }
+  return true;
+ }
  async function load(){
   const request=++performanceLoadSequence;
-  if(!c()||document.body.dataset.authenticated!=='true'){note('Log in om Spelersmonitor Performance te gebruiken.');return}
+  if(!c()){note('De centrale Parkyscout-databaseverbinding is nog niet beschikbaar.');return}
+  note('Parkyscout-sessie controleren…');
+  try{
+   const authorized=await ensurePerformanceSession();
+   if(!authorized||request!==performanceLoadSequence)return;
+  }catch(authError){
+   if(request!==performanceLoadSequence)return;
+   console.error('Performance-sessie controleren mislukt:',authError);
+   note('Toegang controleren mislukt: '+(authError.message||'controleer de Parkyscout-sessie.'));
+   return;
+  }
   note('Teams en spelers ophalen…');$('performanceSeason').textContent=season();
   try{
    updatePerformanceAccess();
