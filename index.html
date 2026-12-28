@@ -22027,6 +22027,147 @@ header .header-tools .header-admin-tile strong{font-size:9px!important}
 
 
 
+
+<style id="parkyscout-performance-popup-workspace-v1">
+/* Performance-werkomgeving: bestaande details openen als toegankelijke centrale pop-ups. */
+#performanceWorkspace .performance-shared-team{
+ display:grid!important;grid-template-columns:1fr!important;gap:7px!important;
+ margin:12px 0 16px!important;padding:14px 16px!important;
+ border:1px solid #cbd8e8!important;border-left:5px solid #c9233a!important;
+ border-radius:15px!important;background:#fff!important;
+ box-shadow:0 5px 16px rgba(8,38,83,.07)!important;
+}
+#performanceWorkspace .performance-shared-team>label{
+ margin:0!important;color:#17365f!important;font-size:12px!important;
+ font-weight:900!important;letter-spacing:.035em!important;text-transform:uppercase!important;
+}
+#performanceWorkspace #performanceTeamFilter{
+ width:100%!important;min-height:50px!important;padding:11px 42px 11px 13px!important;
+ border:2px solid #b9cbe0!important;border-radius:11px!important;
+ background-color:#f8fbff!important;color:#082653!important;
+ font-size:16px!important;font-weight:800!important;
+}
+#performanceWorkspace .performance-shared-team>small{font-size:11px!important;line-height:1.4!important;color:#64748b!important}
+#performanceWorkspace details.performance-admin-collapsible,
+#performanceWorkspace details.performance-list-section{
+ box-sizing:border-box!important;overflow:visible!important;
+ border:1px solid #d5e0ed!important;border-radius:15px!important;
+ background:#fff!important;box-shadow:0 5px 16px rgba(8,38,83,.06)!important;
+}
+#performanceWorkspace details.performance-admin-collapsible>summary,
+#performanceWorkspace details.performance-list-section>summary{
+ min-height:68px!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:12px!important;padding:13px 16px!important;
+ border-radius:14px!important;list-style:none!important;cursor:pointer!important;
+ background:#fff!important;color:#10294d!important;
+}
+#performanceWorkspace details.performance-admin-collapsible>summary::-webkit-details-marker,
+#performanceWorkspace details.performance-list-section>summary::-webkit-details-marker{display:none!important}
+#performanceWorkspace details.performance-admin-collapsible>summary strong,
+#performanceWorkspace details.performance-list-section>summary strong{
+ display:block!important;font-size:15px!important;font-weight:900!important;color:#10294d!important;
+}
+#performanceWorkspace details.performance-admin-collapsible>summary small,
+#performanceWorkspace details.performance-list-section>summary small{
+ display:block!important;margin-top:3px!important;font-size:11px!important;color:#64748b!important;
+}
+#performanceWorkspace details.performance-admin-collapsible>summary>b,
+#performanceWorkspace details.performance-list-section>summary>b{
+ flex:none!important;min-width:34px!important;height:34px!important;display:grid!important;place-items:center!important;
+ border-radius:50%!important;background:#edf3fa!important;color:#123b70!important;font-size:18px!important;
+}
+#performanceWorkspace details.performance-list-section>summary>b{border-radius:11px!important;padding:0 9px!important;font-size:14px!important;font-weight:900!important}
+#performanceWorkspace details.performance-list-section{margin:11px 0!important}
+#performanceWorkspace details.performance-list-section[open],
+#performanceWorkspace details.performance-admin-collapsible[open]{
+ position:fixed!important;z-index:100500!important;left:50%!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;
+ display:flex!important;flex-direction:column!important;
+ width:min(700px,calc(100vw - 24px))!important;
+ max-height:min(84dvh,820px)!important;height:auto!important;
+ overflow:hidden!important;border:1px solid #c8d6e8!important;
+ border-radius:19px!important;background:#fff!important;
+ box-shadow:0 24px 80px rgba(3,19,37,.32)!important;
+}
+#performanceWorkspace details.performance-list-section[open]::before,
+#performanceWorkspace details.performance-admin-collapsible[open]::before{
+ content:""!important;position:fixed!important;inset:-100vh -100vw!important;
+ z-index:-1!important;background:rgba(3,19,37,.62)!important;
+ backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important;
+}
+#performanceWorkspace details.performance-list-section[open]>summary,
+#performanceWorkspace details.performance-admin-collapsible[open]>summary{
+ flex:none!important;min-height:68px!important;padding:14px 17px!important;
+ border-bottom:4px solid #c9233a!important;border-radius:17px 17px 0 0!important;
+ background:linear-gradient(110deg,#082653,#174b82)!important;color:#fff!important;
+}
+#performanceWorkspace details.performance-list-section[open]>summary strong,
+#performanceWorkspace details.performance-admin-collapsible[open]>summary strong{color:#fff!important;font-size:17px!important}
+#performanceWorkspace details.performance-list-section[open]>summary small,
+#performanceWorkspace details.performance-admin-collapsible[open]>summary small{color:#dce8f8!important}
+#performanceWorkspace details.performance-list-section[open]>summary>b,
+#performanceWorkspace details.performance-admin-collapsible[open]>summary>b{
+ width:36px!important;height:36px!important;background:#fff!important;color:#082653!important;
+ font-size:0!important;border-radius:50%!important;
+}
+#performanceWorkspace details.performance-list-section[open]>summary>b::after,
+#performanceWorkspace details.performance-admin-collapsible[open]>summary>b::after{
+ content:"×"!important;font-size:25px!important;line-height:1!important;
+}
+#performanceWorkspace details.performance-list-section[open]>.performance-player-list,
+#performanceWorkspace details.performance-admin-collapsible[open]>.performance-admin-content{
+ display:block!important;flex:1 1 auto!important;min-height:0!important;
+ overflow:auto!important;overscroll-behavior:contain!important;
+ padding:14px!important;background:#f8fafd!important;
+}
+#performanceWorkspace details.performance-list-section[open] .performance-player-list:empty::after{
+ content:"Er staan momenteel geen spelers in deze lijst."!important;
+ display:block!important;padding:24px 12px!important;text-align:center!important;color:#64748b!important;
+}
+#performanceWorkspace details.performance-admin-collapsible[open] .performance-admin-content>p{
+ margin:0 0 12px!important;color:#526987!important;font-size:13px!important;
+}
+@media(max-width:600px){
+ #performanceWorkspace details.performance-list-section[open],
+ #performanceWorkspace details.performance-admin-collapsible[open]{
+  width:calc(100vw - 18px)!important;max-height:86dvh!important;
+  border-radius:17px!important;
+ }
+ #performanceWorkspace details.performance-list-section[open]>summary,
+ #performanceWorkspace details.performance-admin-collapsible[open]>summary{padding:12px 13px!important}
+ #performanceWorkspace details.performance-list-section[open]>.performance-player-list,
+ #performanceWorkspace details.performance-admin-collapsible[open]>.performance-admin-content{padding:10px!important}
+}
+</style>
+<script id="parkyscout-performance-popup-workspace-behavior-v1">
+(function(){
+ const root=document.getElementById('performanceWorkspace');
+ if(!root||root.dataset.popupWorkspaceBound==='1')return;
+ root.dataset.popupWorkspaceBound='1';
+ const popupSelector='details.performance-list-section,details.performance-admin-collapsible';
+ const closeOthers=active=>{
+  root.querySelectorAll(popupSelector+'[open]').forEach(item=>{if(item!==active)item.open=false;});
+  document.body.classList.toggle('performance-popup-open',!!active);
+ };
+ root.addEventListener('toggle',event=>{
+  const item=event.target;
+  if(!item.matches?.(popupSelector))return;
+  if(item.open)closeOthers(item);
+  else if(!root.querySelector(popupSelector+'[open]'))document.body.classList.remove('performance-popup-open');
+ },true);
+ root.addEventListener('click',event=>{
+  const item=event.target.closest?.(popupSelector+'[open]');
+  if(!item)return;
+  if(event.target===item && item.open){item.open=false;}
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  const active=root.querySelector(popupSelector+'[open]');
+  if(active){active.open=false;active.querySelector('summary')?.focus();}
+ });
+})();
+</script>
+
 </body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
