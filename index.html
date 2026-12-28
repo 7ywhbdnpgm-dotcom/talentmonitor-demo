@@ -23125,3 +23125,81 @@ document.addEventListener('click',function(event){
   #homeScreen .home-v2-card,#dashboardKpis>.card{transition:none!important}
 }
 </style>
+
+<style id="parkyscout-startscreen-tailwind-inspired-v1">
+/* Nieuwe kleur- en typografierichting uitsluitend voor het startscherm.
+   De gedeelde applicatieheader, modules, formulieren en dashboards blijven onaangeraakt. */
+#homeScreen.home-screen{
+  box-sizing:border-box;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:#0f172a;
+  background:#F1F5F9;
+}
+#homeScreen .home-welcome{
+  background-color:#08264D!important;
+  background-image:linear-gradient(180deg,rgba(8,38,77,.97),rgba(11,59,120,.94))!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  border-bottom:4px solid #D61F26!important;
+  border-radius:18px!important;
+  box-shadow:0 12px 28px rgba(8,38,77,.16)!important;
+}
+#homeScreen .home-welcome-copy small{
+  color:rgba(255,255,255,.82)!important;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+  font-weight:700;
+}
+#homeScreen .home-welcome-copy h2{
+  color:#fff!important;
+  letter-spacing:-.025em;
+  text-wrap:balance;
+}
+#homeScreen .home-welcome-copy p{
+  color:rgba(255,255,255,.88)!important;
+  font-weight:600;
+}
+#homeScreen .home-season{
+  border:1px solid rgba(255,255,255,.28)!important;
+  background:rgba(255,255,255,.11)!important;
+  color:#fff!important;
+  border-radius:999px!important;
+  padding:7px 12px!important;
+}
+#homeScreen .home-season b{color:#fff!important}
+#homeScreen .home-v2-card{
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+#homeScreen .home-v2-card:active{
+  transform:scale(.99);
+}
+#homeScreen .home-v2-card:focus-visible{
+  outline:3px solid #0E9F6E!important;
+  outline-offset:3px!important;
+}
+@media(max-width:700px){
+  #homeScreen.home-screen{
+    max-width:448px;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    padding:12px!important;
+    border-radius:18px!important;
+    background:#F1F5F9!important;
+  }
+  #homeScreen .home-welcome{
+    margin:0 0 15px!important;
+    padding:17px!important;
+    border-radius:17px!important;
+    min-height:0!important;
+  }
+  #homeScreen .home-welcome-copy h2{
+    font-size:clamp(20px,5.6vw,25px)!important;
+    line-height:1.16!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #homeScreen .home-v2-card{transition:none!important}
+  #homeScreen .animate-spin-once{animation:none!important}
+}
+</style>
+
