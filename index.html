@@ -4144,7 +4144,7 @@ function renderCompactPlayerInfo(p){
    </div>
   </div>
  </div>
- <span id="newOverviewCount" class="nt-overview-count-sr">Selecteer filters om beoordelingen te bekijken</span>
+ <div class="nt-overview-count-visible"><span id="newOverviewCount">Selecteer filters om beoordelingen te bekijken</span></div>
  <div class="nt-primary-filter-grid" aria-label="Hoofdfilters beoordelingen">
   <div class="nt-filter-group nt-age-filters" aria-label="Leeftijdscategorie">
    <button type="button" data-filter-group="age" data-filter-value="onderbouw">Onderbouw</button>
@@ -25744,4 +25744,9 @@ document.addEventListener('click',function(event){
  #newTotalOverviewPage .nt-search-team-row{grid-template-columns:minmax(0,1fr) 190px!important}
  #newTotalOverviewPage .nt-overview-compare-under-team #ntOverviewCompareOpen{width:96px!important;height:27px!important;min-height:27px!important;font-size:11px!important}
 }
+</style>
+
+<style id="nt-overview-count-visible-restore-v1">
+#newTotalOverviewPage .nt-overview-count-visible{display:block!important;width:100%!important;box-sizing:border-box!important;padding:2px 12px 7px!important;color:#294968!important;font-size:12px!important;font-weight:750!important;line-height:1.25!important}
+#newTotalOverviewPage .nt-overview-count-visible #newOverviewCount{display:block!important;position:static!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;clip:auto!important;white-space:normal!important;border:0!important;color:inherit!important;font:inherit!important}
 </style>
