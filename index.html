@@ -25001,3 +25001,18 @@ document.addEventListener('click',function(event){
   }
 }
 </style>
+
+
+<style id="parkyscout-remove-title-dashes-v1">
+/* Verwijder uitsluitend de rode decoratieve streepjes naast/bij de titels
+   van alle tegels op het startscherm. De rode tegelrand blijft behouden. */
+#homeScreen .home-v2-grid > button.home-v2-card .home-v2-copy strong::before,
+#homeScreen .home-v2-grid > button.home-v2-card .home-v2-copy strong::after{
+  content:none!important;
+  display:none!important;
+  width:0!important;
+  height:0!important;
+  margin:0!important;
+  background:transparent!important;
+}
+</style>
