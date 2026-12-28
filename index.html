@@ -11907,7 +11907,20 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  const privacyAccept=document.getElementById('parkyscoutPrivacyAccept');
  const privacyPolicyVersion='2026-12-22-v1';
  let privacyPendingSession=null;
+ let privacyPendingTransition=0;
  let authenticatedEventSentFor=null;
+ let authTransition=0;
+ function scheduleSession(session){
+  const transition=++authTransition;
+  // Auth-listener blijft synchroon; databasewerk start pas na terugkeer uit de callback.
+  queueMicrotask(()=>{applySession(session,transition).catch(error=>{
+   if(transition!==authTransition)return;
+   console.error('Parkyscout sessie verwerken mislukt:',error);
+   document.body.dataset.authenticated='false';delete document.body.dataset.authUserId;delete document.body.dataset.authRole;
+   gate.hidden=false;userBar.style.display='none';message.style.color='#a52828';
+   message.textContent='Je sessie is gevonden, maar je profiel kon niet worden geladen. Vernieuw de pagina of probeer opnieuw. '+(error?.message||'');
+  });});
+ }
  function completeAuthenticatedSession(session,profile){
   document.body.dataset.authRole=profile.role;
   document.body.dataset.authUserId=session.user.id;
@@ -11927,20 +11940,24 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    window.dispatchEvent(new CustomEvent('parkyscout:authenticated',{detail:{profile:profile,user:session.user}}));
   }
  }
- async function applySession(session){
+ async function applySession(session,transition=authTransition){
+  if(transition!==authTransition)return;
   if(!session){
    privacyPendingSession=null;privacyModal.hidden=true;document.body.style.overflow='';
    document.body.dataset.authenticated='false';delete document.body.dataset.authUserId;delete document.body.dataset.authRole;
    gate.hidden=false;userBar.style.display='none';userBar.replaceChildren();authenticatedEventSentFor=null;return;
   }
   const {data:profile,error}=await client.from('profiles').select('display_name,role,active').eq('id',session.user.id).maybeSingle();
-  if(error){message.textContent='Profiel kon niet worden gecontroleerd: '+error.message;gate.hidden=false;return;}
+  if(transition!==authTransition)return;
+  if(error){document.body.dataset.authenticated='false';message.style.color='#a52828';message.textContent='Profiel kon niet worden gecontroleerd: '+error.message;gate.hidden=false;return;}
+  if(transition!==authTransition)return;
   if(!profile||profile.active!==true){
    await client.auth.signOut();
    message.textContent='Je account heeft geen actief Talentmonitor-profiel. Neem contact op met de hoofdscout.';
    gate.hidden=false;return;
   }
   const {data:ack,error:ackError}=await client.from('privacy_acknowledgements').select('id').eq('user_id',session.user.id).eq('policy_version',privacyPolicyVersion).maybeSingle();
+  if(transition!==authTransition)return;
   if(ackError){
    message.textContent='De privacyverklaring kon niet worden gecontroleerd. Probeer opnieuw. ('+ackError.message+')';
    gate.hidden=false;return;
@@ -11950,6 +11967,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    return;
   }
   privacyPendingSession={session,profile};
+  privacyPendingTransition=transition;
   gate.hidden=true;
   privacyMessage.textContent='';
   privacyModal.hidden=false;
@@ -11958,10 +11976,11 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   privacyAccept.textContent='OK – Akkoord';
  }
  privacyAccept.addEventListener('click',async()=>{
-  if(!privacyPendingSession)return;
+  if(!privacyPendingSession||privacyPendingTransition!==authTransition)return;
   privacyAccept.disabled=true;privacyAccept.textContent='Akkoord opslaan…';privacyMessage.textContent='';
   const {session,profile}=privacyPendingSession;
   const {error}=await client.from('privacy_acknowledgements').insert({user_id:session.user.id,policy_version:privacyPolicyVersion});
+  if(privacyPendingTransition!==authTransition)return;
   if(error && error.code!=='23505'){
    privacyMessage.textContent='Opslaan is niet gelukt. Je kunt de Talentmonitor pas openen nadat je akkoord is vastgelegd. Probeer opnieuw.';
    privacyAccept.disabled=false;privacyAccept.textContent='Opnieuw proberen';return;
@@ -12074,7 +12093,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
   const password=document.getElementById('parkyscoutLoginPassword').value;
   const {data,error}=await client.auth.signInWithPassword({email,password});
   if(error){message.textContent='Inloggen mislukt. Controleer je e-mailadres en wachtwoord.';}
-  else await applySession(data.session);
+  else scheduleSession(data.session);
   button.disabled=false;button.textContent='Inloggen';
  });
  // Laat Supabase eerst zelf de eenmalige link verwerken. Gebruik daarna
@@ -12084,7 +12103,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
  let recoveryScreenHandled=false;
  client.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'){
-   gate.hidden=false;userBar.style.display='none';
+   scheduleSession(null);
    return;
   }
   if(event==='PASSWORD_RECOVERY' && session){
@@ -12108,8 +12127,7 @@ body[data-active-page="dashboard"] .lower{display:none!important}
     }
     return;
    }
-   if(session) applySession(session);
-   else {gate.hidden=false;form.hidden=false;resetForm.hidden=true;}
+   scheduleSession(session||null);
   }
  });
 })();
@@ -13871,29 +13889,32 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const add=$('performanceAddPlayer');if(add)add.hidden=tc();
  };
  let teams=[],players=[],assessments=[],assignments=[],profiles=[],selected=null,editing=null,compare=new Set();
+ let performanceLoadSequence=0;
  const note=t=>{if($('performanceNotice'))$('performanceNotice').textContent=t},fmt=n=>Number(n||0).toFixed(1).replace('.',',');
  const line=p=>{let x=(p.position||'').toLowerCase();if(x.includes('keeper')||x==='k')return 'Keeper';if(['cv','lb','rb','back','verdediger'].some(a=>x.includes(a)))return 'Verdediging';if(['cm','cam','cvm','middenveld','mid'].some(a=>x.includes(a)))return 'Middenveld';if(['spits','aanvaller','buiten','wing','aanval'].some(a=>x.includes(a)))return 'Aanval';return ''};
  const teamName=id=>(teams.find(t=>t.id===id)||{}).name||'';
  async function load(){
+  const request=++performanceLoadSequence;
   if(!c()||document.body.dataset.authenticated!=='true'){note('Log in om Spelersmonitor Performance te gebruiken.');return}
   note('Teams en spelers ophalen…');$('performanceSeason').textContent=season();
   try{
    updatePerformanceAccess();
    if(head()||tc()){
     let t=await c().from('teams').select('id,name,age_category,season').eq('season',season()).eq('active',true).in('name',selectionTeamNames).order('name');
-    if(t.error)throw t.error;teams=t.data||[];$('performanceAdmin').hidden=!head();
+    if(t.error)throw t.error;if(request!==performanceLoadSequence)return;teams=t.data||[];$('performanceAdmin').hidden=!head();
     if(head()){
      let a=await c().from('profiles').select('id,display_name,role,active').eq('active',true).eq('role','selection_trainer').order('display_name');
-     if(a.error)throw a.error;profiles=a.data||[];
+     if(a.error)throw a.error;if(request!==performanceLoadSequence)return;profiles=a.data||[];
      $('performanceAssignTrainer').innerHTML=profiles.map(p=>'<option value="'+p.id+'">'+esc(p.display_name||'Trainer zonder naam')+'</option>').join('')||'<option value="">Geen traineraccounts beschikbaar</option>';
     }
    }else if(trainer()){
-    let a=await c().from('team_trainer_assignments').select('team_id,user_id,season').eq('user_id',document.body.dataset.authUserId).eq('season',season());if(a.error)throw a.error;assignments=a.data||[];
+    let a=await c().from('team_trainer_assignments').select('team_id,user_id,season').eq('user_id',document.body.dataset.authUserId).eq('season',season());if(a.error)throw a.error;if(request!==performanceLoadSequence)return;assignments=a.data||[];
     let ids=assignments.map(x=>x.team_id);if(!ids.length){teams=[];fillTeams();render();note('Er is nog geen selectieteam aan jouw account toegewezen.');return}
-    let t=await c().from('teams').select('id,name,age_category,season').in('id',ids).eq('season',season()).order('name');if(t.error)throw t.error;teams=t.data||[];$('performanceAdmin').hidden=true;
+    let t=await c().from('teams').select('id,name,age_category,season').in('id',ids).eq('season',season()).order('name');if(t.error)throw t.error;if(request!==performanceLoadSequence)return;teams=t.data||[];$('performanceAdmin').hidden=true;
    }else{note('Geen toegang tot de Spelersmonitor.');return}
-   fillTeams();if(!$('performanceTeamFilter').value)$('performanceTeamFilter').value=teams[0]?.id||'';if(head())await loadAssignments();await loadPlayers();note(teams.length+' selectieteams beschikbaar · '+season());
-  }catch(e){console.error(e);note('Laden mislukt: '+(e.message||'controleer verbinding en toegangsrechten.'))}
+   if(request!==performanceLoadSequence)return;
+  fillTeams();if(!$('performanceTeamFilter').value)$('performanceTeamFilter').value=teams[0]?.id||'';if(head())await loadAssignments();if(request!==performanceLoadSequence)return;await loadPlayers();if(request!==performanceLoadSequence)return;note(teams.length+' selectieteams beschikbaar · '+season());
+  }catch(e){if(request!==performanceLoadSequence)return;console.error(e);note('Laden mislukt: '+(e.message||'controleer verbinding en toegangsrechten.'))}
  }
  function fillTeams(){const filter=$('performanceTeamFilter'),modal=$('performanceTeamModalSelect'),previous=filter.value;let o=teams.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');filter.innerHTML='<option value="">Selecteer team</option>'+o;const keep=teams.some(t=>t.id===previous)?previous:(teams[0]?.id||'');filter.value=keep;if(modal){modal.innerHTML='<option value="">Selecteer team</option>'+o;modal.value=keep}const hint=$('performanceSelectedTeamHint');if(hint)hint.textContent=keep?'Actief team: '+teamName(keep):'Kies een team om de beoordelingen te bekijken.';renderCurrentTrainer()}
  async function loadAssignments(){let a=await c().from('team_trainer_assignments').select('id,team_id,user_id,season').eq('season',season());if(a.error)throw a.error;assignments=a.data||[];renderCurrentTrainer()}\n function renderCurrentTrainer(){const id=$('performanceTeamFilter')?.value,a=assignments.find(x=>x.team_id===id),name=profiles.find(p=>p.id===a?.user_id)?.display_name||'Trainer';const box=$('performanceCurrentTrainer');if(box)box.innerHTML=id?(a?'Vaste trainer: <strong>'+esc(name)+'</strong>':'Nog geen trainer gekoppeld aan '+esc(teamName(id))+'.'):'Selecteer eerst een team.';const current=$('performanceTrainerCurrent');if(current)current.innerHTML=a?'<strong>Huidige trainer</strong><br>'+esc(name):'Er is nog geen vaste trainer aan dit team gekoppeld.';const remove=$('performanceAssignRemove');if(remove)remove.hidden=!a;const label=$('performanceTrainerTeamLabel');if(label)label.textContent=id?'Team: '+teamName(id):'Selecteer eerst een team.'}
