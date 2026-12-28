@@ -23185,4 +23185,32 @@ header .header-admin-tile{background:#d51f3a!important}
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+</script><style id="parkyscout-login-touch-fix">
+/* Loginformulier moet op mobiel altijd de bovenste interactieve laag zijn. */
+#parkyscoutAuthGate{z-index:2147483647!important;pointer-events:auto!important;isolation:isolate!important;touch-action:pan-y!important}
+#parkyscoutAuthGate .auth-card{position:relative;z-index:1;pointer-events:auto!important;touch-action:pan-y!important}
+#parkyscoutAuthGate input,#parkyscoutAuthGate button{position:relative;z-index:2;pointer-events:auto!important;touch-action:manipulation!important;-webkit-user-select:text!important;user-select:text!important}
+#parkyscoutAuthGate input{min-height:48px;font-size:16px!important;background:#fff!important;color:#173b68!important;opacity:1!important}
+#parkyscoutAuthGate input:focus{outline:3px solid #9bbce2!important;outline-offset:2px;border-color:#17477e!important}
+#parkyscoutAuthGate[hidden]{display:none!important;pointer-events:none!important}
+</style>
+<script id="parkyscout-login-touch-guard">
+(function(){
+ const init=()=>{
+  const gate=document.getElementById('parkyscoutAuthGate');
+  if(!gate||gate.dataset.touchGuard==='1')return;
+  gate.dataset.touchGuard='1';
+  const email=document.getElementById('parkyscoutLoginEmail');
+  const password=document.getElementById('parkyscoutLoginPassword');
+  [email,password].forEach(input=>{
+   if(!input)return;
+   input.disabled=false;input.readOnly=false;input.tabIndex=0;
+   input.addEventListener('pointerdown',()=>{input.focus({preventScroll:true});},{passive:true});
+   input.addEventListener('touchend',()=>{input.focus({preventScroll:true});},{passive:true});
+  });
+  const sync=()=>{if(!gate.hidden){gate.style.pointerEvents='auto';gate.style.zIndex='2147483647';}};
+  sync();new MutationObserver(sync).observe(gate,{attributes:true,attributeFilter:['hidden','style']});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
 </script>
