@@ -21861,3 +21861,58 @@ header{
   #homeScreen .home-primary-menu a{min-height:36px!important;padding:8px!important;font-size:11px!important;border-radius:8px!important}
 }
 </style>
+
+<style id="parkyscout-home-tile-footer-balance-v3">
+/* Houd de vier blauwe titelvlakken even hoog, ook bij afgebroken titels/ondertitels. */
+#homeScreen .home-primary-card>summary{
+  display:flex!important;
+  flex-direction:column!important;
+}
+#homeScreen .home-primary-title{
+  box-sizing:border-box!important;
+  min-height:46px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+#homeScreen .home-primary-title strong{
+  display:block!important;
+  line-height:1.15!important;
+}
+#homeScreen .home-primary-subtitle{
+  box-sizing:border-box!important;
+  min-height:34px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  line-height:1.2!important;
+}
+#homeScreen .home-primary-menu button,
+#homeScreen .home-primary-menu a{
+  min-height:44px!important;
+  font-size:14px!important;
+  padding:11px 13px!important;
+}
+@media(max-width:640px){
+  #homeScreen .home-primary-title{
+    min-height:46px!important;
+    padding:5px 5px 1px!important;
+  }
+  #homeScreen .home-primary-title strong{
+    font-size:clamp(11px,3.2vw,15px)!important;
+    line-height:1.12!important;
+  }
+  #homeScreen .home-primary-subtitle{
+    min-height:34px!important;
+    padding:0 6px 7px!important;
+    font-size:10px!important;
+    line-height:1.18!important;
+  }
+  #homeScreen .home-primary-menu button,
+  #homeScreen .home-primary-menu a{
+    min-height:42px!important;
+    font-size:12px!important;
+    padding:10px!important;
+  }
+}
+</style>
