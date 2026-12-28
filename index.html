@@ -24178,3 +24178,23 @@ document.addEventListener('click',function(event){
  #homeScreen .home-v2-grid .home-v2-card:nth-child(4) .home-v2-icon{background:#f7f9fc!important}
 }
 </style>
+
+
+<style id="parkyscout-welcome-full-pitch-v8">
+/* Toon het volledige veld, inclusief het rechter strafschopgebied en doel. */
+#homeScreen .home-welcome{position:relative!important;overflow:hidden!important}
+#homeScreen .home-welcome-field{
+  width:100%!important;
+  height:100%!important;
+  right:0!important;
+  top:0!important;
+  opacity:.9!important;
+  preserveAspectRatio:none;
+}
+#homeScreen .home-welcome-field g{
+  opacity:.22!important;
+}
+@media(max-width:700px){
+  #homeScreen .home-welcome-field{width:100%!important;right:0!important}
+}
+</style>
