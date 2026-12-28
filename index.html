@@ -25569,3 +25569,63 @@ document.addEventListener('click',function(event){
  font-weight:900!important;box-shadow:0 3px 0 #123b70!important;cursor:pointer!important;
 }
 </style>
+
+<style id="nt-overview-compare-mobile-scroll-fix-v1">
+/* Mobiele vergelijking: dialoog hoger plaatsen, filters bovenaan houden en alleen de spelerslijst laten scrollen. */
+#ntOverviewCompareModal{
+ align-items:flex-start!important;
+ padding: max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))!important;
+}
+#ntOverviewCompareModal .ntoc-dialog{
+ width:min(760px,100%)!important;
+ height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)) - 16px)!important;
+ max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)) - 16px)!important;
+ min-height:0!important;
+}
+#ntOverviewCompareModal .ntoc-head,
+#ntOverviewCompareModal .ntoc-tools,
+#ntOverviewCompareModal .ntoc-footer{flex:0 0 auto!important}
+#ntOverviewCompareModal .ntoc-head{position:sticky!important;top:0!important;z-index:5!important}
+#ntOverviewCompareModal .ntoc-tools{
+ position:sticky!important;top:0!important;z-index:4!important;
+ padding-top:10px!important;padding-bottom:10px!important;
+}
+#ntOverviewCompareModal .ntoc-list{
+ flex:1 1 auto!important;min-height:0!important;height:auto!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+#ntOverviewCompareModal .ntoc-footer{position:sticky!important;bottom:0!important;z-index:5!important}
+#ntOverviewCompareModal .ntoc-results{
+ flex:1 1 auto!important;min-height:0!important;overflow:auto!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+#ntOverviewCompareModal .ntoc-results table{border-collapse:separate!important;border-spacing:4px!important}
+#ntOverviewCompareModal .ntoc-results tr:first-child th{
+ position:sticky!important;top:0!important;z-index:3!important;
+ background:#123b70!important;
+}
+#ntOverviewCompareModal .ntoc-results tr:first-child th:first-child{
+ left:0!important;z-index:4!important;
+}
+#ntOverviewCompareModal .ntoc-results td:first-child{
+ position:sticky!important;left:0!important;z-index:2!important;background:#fff!important;
+}
+#ntOverviewCompareModal .ntoc-dialog:has(#ntoc-results:not([hidden])) .ntoc-tools,
+#ntOverviewCompareModal .ntoc-dialog:has(#ntoc-results:not([hidden])) .ntoc-list,
+#ntOverviewCompareModal .ntoc-dialog:has(#ntoc-results:not([hidden])) .ntoc-footer{display:none!important}
+#ntOverviewCompareModal .ntoc-dialog:has(#ntoc-results:not([hidden])) .ntoc-results{
+ display:block!important;flex:1 1 auto!important;min-height:0!important;
+}
+@media(max-width:640px){
+ #ntOverviewCompareModal .ntoc-dialog{border-radius:18px!important}
+ #ntOverviewCompareModal .ntoc-head{padding:12px 13px!important;gap:9px!important}
+ #ntOverviewCompareModal .ntoc-icon{flex-basis:44px!important;height:44px!important;font-size:23px!important}
+ #ntOverviewCompareModal .ntoc-title-wrap h3{font-size:19px!important}
+ #ntOverviewCompareModal .ntoc-title-wrap p{font-size:11px!important}
+ #ntOverviewCompareModal .ntoc-tools{padding:9px 11px!important}
+ #ntOverviewCompareModal .ntoc-age button{padding:8px 3px!important;font-size:11px!important}
+ #ntOverviewCompareModal .ntoc-list{padding:6px 10px 10px!important}
+ #ntOverviewCompareModal .ntoc-footer{padding:10px 12px!important}
+}
+</style>
