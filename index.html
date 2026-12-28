@@ -22796,3 +22796,53 @@ document.addEventListener('click',function(event){
  }
 }
 </style>
+
+<style id="parkyscout-performance-editor-modal-layer-fix-v1">
+/* Het bestaande beoordelingsformulier staat buiten #performanceWorkspace.
+   Toon het als tweede, hogere modal zodat het niet achter de Performance-werkruimte verdwijnt. */
+#performancePage #performanceEditor:not([hidden]){
+ position:fixed!important;
+ z-index:100520!important;
+ left:50%!important;
+ top:50%!important;
+ transform:translate(-50%,-50%)!important;
+ box-sizing:border-box!important;
+ width:min(820px,calc(100vw - 24px))!important;
+ max-width:820px!important;
+ max-height:88dvh!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain!important;
+ margin:0!important;
+ padding:clamp(12px,2.5vw,22px)!important;
+ border:1px solid #cbd8e8!important;
+ border-radius:18px!important;
+ background:#fff!important;
+ box-shadow:0 24px 80px rgba(0,0,0,.42)!important;
+}
+#performancePage #performanceCompare:not([hidden]){
+ position:fixed!important;
+ z-index:100520!important;
+ left:50%!important;
+ top:50%!important;
+ transform:translate(-50%,-50%)!important;
+ box-sizing:border-box!important;
+ width:min(900px,calc(100vw - 24px))!important;
+ max-height:88dvh!important;
+ overflow:auto!important;
+ margin:0!important;
+ padding:clamp(12px,2.5vw,22px)!important;
+ border:1px solid #cbd8e8!important;
+ border-radius:18px!important;
+ background:#fff!important;
+ box-shadow:0 24px 80px rgba(0,0,0,.42)!important;
+}
+@media(max-width:640px){
+ #performancePage #performanceEditor:not([hidden]),
+ #performancePage #performanceCompare:not([hidden]){
+  width:calc(100vw - 18px)!important;
+  max-height:91dvh!important;
+  border-radius:15px!important;
+  padding:12px!important;
+ }
+}
+</style>
