@@ -14280,6 +14280,7 @@ function devOptions(type,saved,progress){const catalog=performanceDevelopmentCho
     let summary=section.querySelector(':scope > summary');
     if(!summary){summary=document.createElement('summary');section.prepend(summary);}
     const current=(summary.textContent||'').trim().toLowerCase();
+    if(current.includes('overige invoervelden'))summary.textContent='Ontwikkelpunten';
     if(!current||current==='details'){
      const heading=section.querySelector('h4');
      const label=section.classList.contains('performance-accordion-development')||section.classList.contains('performance-accordion-position-goals')?'Ontwikkelpunten':section.classList.contains('performance-accordion-weapons')?'Wapens / voetbalkwaliteiten':
