@@ -24074,3 +24074,59 @@ document.addEventListener('click',function(event){
 }
 @media(prefers-reduced-motion:reduce){#homeScreen .home-v2-card{transition:none!important}}
 </style>
+
+
+<style id="parkyscout-startscreen-white-red-balance-v6">
+/* Kleurbalans volgens de voorbeeldkaarten: wit dominant, rood als accent, navy alleen als omlijning en icoonkleur. */
+#homeScreen .home-v2-card,
+#homeScreen .home-v2-card:nth-child(1),
+#homeScreen .home-v2-card:nth-child(6){
+ background:#fff!important;
+ color:#092e54!important;
+ border:3px solid #092e54!important;
+ border-bottom:7px solid #ed1c2e!important;
+ box-shadow:0 5px 16px rgba(8,42,76,.10)!important;
+}
+#homeScreen .home-v2-card summary{background:#fff!important}
+#homeScreen .home-v2-icon{
+ background:#f7f9fc!important;
+ border:1px solid #dce5ef!important;
+}
+#homeScreen .home-v2-copy strong,
+#homeScreen .home-v2-card:nth-child(1) .home-v2-copy strong,
+#homeScreen .home-v2-card:nth-child(6) .home-v2-copy strong{
+ color:#092e54!important;
+}
+#homeScreen .home-v2-copy small,
+#homeScreen .home-v2-card:nth-child(1) .home-v2-copy small,
+#homeScreen .home-v2-card:nth-child(6) .home-v2-copy small{
+ color:#183c5e!important;
+}
+#homeScreen .home-v2-copy strong:before,
+#homeScreen .home-v2-copy strong:after{
+ background:#ed1c2e!important;
+}
+#homeScreen .home-v2-card:nth-child(1) .home-v2-icon,
+#homeScreen .home-v2-card:nth-child(6) .home-v2-icon{
+ background:#f7f9fc!important;
+}
+#homeScreen .home-performance-area{
+ background:#fff!important;
+ color:#092e54!important;
+ border:2px solid #092e54!important;
+ border-bottom:6px solid #ed1c2e!important;
+}
+#homeScreen .home-performance-area,
+#homeScreen .home-performance-area *{color:#092e54}
+#homeScreen .home-performance-area a,
+#homeScreen .home-performance-area button{
+ background:#fff!important;
+ color:#092e54!important;
+ border:2px solid #ed1c2e!important;
+}
+@media(max-width:700px){
+ #homeScreen .home-v2-card{border-radius:18px!important}
+ #homeScreen .home-v2-card:nth-child(1),
+ #homeScreen .home-v2-card:nth-child(6){border-radius:19px!important}
+}
+</style>
