@@ -13900,7 +13900,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   try{
    updatePerformanceAccess();
    if(head()||tc()){
-    let t=await c().from('teams').select('id,name,age_category,season').eq('season',season()).eq('active',true).in('name',selectionTeamNames).order('name');
+    let t=await c().from('teams').select('id,name,age_category,season').eq('season',season()).eq('active',true).order('name');
     if(t.error)throw t.error;if(request!==performanceLoadSequence)return;teams=t.data||[];$('performanceAdmin').hidden=!head();
     if(head()){
      let a=await c().from('profiles').select('id,display_name,role,active').eq('active',true).eq('role','selection_trainer').order('display_name');
