@@ -8729,13 +8729,23 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const playerIds=[...assessmentByPlayer.keys()];
   if(!playerIds.length){count.textContent='0 spelers';host.innerHTML='<div style="grid-column:1/-1;padding:13px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">De geselecteerde beoordelingen zijn niet aan een actieve speler gekoppeld.</div>';return;}
   const selectedSeason=document.getElementById('period')?.value||'2026-2027';
-  const [playerResult,teamResult,settingsResult,stageResult]=await Promise.all([
+  const [playerResult,teamResult,settingsResult,stageResult,trainerResult]=await Promise.all([
    db.from('players').select('id,full_name,position,team_id,current_team_id').is('archived_at',null).in('id',playerIds).order('full_name'),
    db.from('teams').select('id,name'),
    db.from('app_settings').select('setting_value').eq('setting_key','head_scout_advice_options').maybeSingle(),
-   db.from('talent_development_trajectories').select('player_id,trajectory_type,status,closed_at,season').eq('season',selectedSeason).is('closed_at',null).in('player_id',playerIds)
+   db.from('talent_development_trajectories').select('player_id,trajectory_type,status,closed_at,season').eq('season',selectedSeason).is('closed_at',null).in('player_id',playerIds),
+   db.from('trainer_performance_assessments').select('player_id,season,total_score,tactical,technical,physical,speed,mentality,updated_at').in('player_id',playerIds).is('archived_at',null).order('updated_at',{ascending:false})
   ]);
-  if(playerResult.error||teamResult.error||stageResult.error)throw playerResult.error||teamResult.error||stageResult.error;
+  if(playerResult.error||teamResult.error||stageResult.error||trainerResult.error)throw playerResult.error||teamResult.error||stageResult.error||trainerResult.error;
+  const trainerScoreByPlayer=new Map();
+  (trainerResult.data||[]).forEach(item=>{
+   const key=String(item.player_id||'');
+   if(!key||trainerScoreByPlayer.has(key)||String(item.season||'')!==String(selectedSeason))return;
+   const stored=item.total_score!==null&&item.total_score!==undefined&&item.total_score!==''?Number(item.total_score):NaN;
+   const parts=['tactical','technical','physical','speed','mentality'].map(k=>item[k]).filter(v=>v!==null&&v!==undefined&&v!=='').map(Number);
+   const avg=Number.isFinite(stored)?stored:(parts.length===5&&parts.every(Number.isFinite)?parts.reduce((a,b)=>a+b,0)/5:NaN);
+   if(Number.isFinite(avg))trainerScoreByPlayer.set(key,avg);
+  });
   const players=playerResult.data||[],teams=teamResult.data||[];
   const activeStagesByPlayer=new Map();
   (stageResult.data||[]).filter(record=>['Stage hoger team','BVO-traject','Eigen team'].includes(String(record.trajectory_type||''))).forEach(record=>{
@@ -8848,10 +8858,15 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   let compareModal=document.getElementById('tdoCompareModal');
   if(!compareModal){
    compareModal=document.createElement('div');compareModal.id='tdoCompareModal';compareModal.hidden=true;
-   compareModal.innerHTML='<div class="tdo-compare-backdrop" data-tdo-compare-close></div><section class="tdo-compare-dialog" role="dialog" aria-modal="true" aria-labelledby="tdoCompareTitle"><header class="tdo-compare-head"><div class="tdo-compare-icon">⚖</div><div class="tdo-compare-heading"><h3 id="tdoCompareTitle">Spelers vergelijken</h3><p>Selecteer 2 of 3 spelers om te vergelijken.</p></div><button type="button" class="tdo-compare-x" aria-label="Sluiten" data-tdo-compare-close>×</button></header><div class="tdo-compare-tools"><input id="tdoCompareSearch" type="search" placeholder="⌕  Zoek speler…"><div class="tdo-compare-age"><button type="button" data-compare-age="onderbouw">Onderbouw</button><button type="button" data-compare-age="middenbouw">Middenbouw</button><button type="button" data-compare-age="bovenbouw">Bovenbouw</button></div></div><div class="tdo-compare-list" id="tdoCompareList"></div><footer class="tdo-compare-footer"><span id="tdoCompareSelectedCount">0 van 3 spelers geselecteerd</span><button type="button" class="tdo-compare-cancel" data-tdo-compare-close>Annuleren</button><button type="button" class="tdo-compare-go" id="tdoCompareGo" disabled>⚖ Vergelijken</button></footer><div class="tdo-compare-results" id="tdoCompareResults" hidden></div></section>';
+   compareModal.innerHTML='<div class="tdo-compare-backdrop" data-tdo-compare-close></div><section class="tdo-compare-dialog" role="dialog" aria-modal="true" aria-labelledby="tdoCompareTitle"><header class="tdo-compare-head"><div class="tdo-compare-icon">⚖</div><div class="tdo-compare-heading"><h3 id="tdoCompareTitle">Spelers vergelijken</h3><p>Selecteer 2 of 3 spelers om te vergelijken.</p></div><button type="button" class="tdo-compare-x" aria-label="Sluiten" data-tdo-compare-close>×</button></header><div class="tdo-compare-tools"><input id="tdoCompareSearch" type="search" placeholder="⌕  Zoek speler…"><div class="tdo-compare-age"><button type="button" data-compare-age="onderbouw">Onderbouw</button><button type="button" data-compare-age="middenbouw">Middenbouw</button><button type="button" data-compare-age="bovenbouw">Bovenbouw</button></div></div><div class="tdo-compare-results" id="tdoCompareResults" hidden></div><div class="tdo-compare-list" id="tdoCompareList"></div><footer class="tdo-compare-footer"><span id="tdoCompareSelectedCount">0 van 3 spelers geselecteerd</span><button type="button" class="tdo-compare-cancel" data-tdo-compare-close>Annuleren</button><button type="button" class="tdo-compare-go" id="tdoCompareGo" disabled>⚖ Vergelijken</button></footer></section>';
    document.body.appendChild(compareModal);
   }
   const compareList=compareModal.querySelector('#tdoCompareList'),compareSearch=compareModal.querySelector('#tdoCompareSearch'),compareCount=compareModal.querySelector('#tdoCompareSelectedCount'),compareGo=compareModal.querySelector('#tdoCompareGo');
+  const formatTdoScore=value=>{
+   if(value===undefined||value===null||value==='')return '—';
+   const n=Number(String(value).trim().replace(',','.'));
+   return Number.isFinite(n)?new Intl.NumberFormat('nl-NL',{maximumFractionDigits:2,minimumFractionDigits:0}).format(n):String(value);
+  };
   const chosenPlayers=new Map();let compareAge='';
   const getAgeGroup=player=>{const team=teamNameFor(player),age=Number((String(team).match(/^O(\\d+)/i)||[])[1]||0);return age>=8&&age<=12?'onderbouw':age>=13&&age<=15?'middenbouw':age>=16&&age<=19?'bovenbouw':'overig';};
   const closeCompare=()=>{compareModal.hidden=true;document.body.style.overflow='';};
@@ -8862,7 +8877,9 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    if(!filtered.length){const empty=document.createElement('p');empty.className='tdo-compare-empty';empty.textContent='Geen spelers gevonden binnen de gekozen filters.';compareList.append(empty);return;}
    filtered.forEach(player=>{
     const id=String(player.id),assessment=assessmentByPlayer.get(id)||{},scores=assessment.scores&&typeof assessment.scores==='object'?assessment.scores:{};
-    const raw=scores.average??scores.final??null,avg=raw===null?'—':String(raw).replace('.',',');
+    const scoutSource=scores.scout_original&&typeof scores.scout_original==='object'?scores.scout_original:scores;
+    const raw=scoutSource.average??scores.average??scores.final??null;
+    const avg=raw===null?'—':formatTdoScore(raw);
     const label=document.createElement('label');label.className='tdo-compare-player';
     const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=chosenPlayers.has(id);
     checkbox.addEventListener('change',()=>{if(checkbox.checked){if(chosenPlayers.size>=3){checkbox.checked=false;return;}chosenPlayers.set(id,player);}else chosenPlayers.delete(id);updateCompareCount();});
@@ -8883,17 +8900,23 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const selected=[...chosenPlayers.values()];if(selected.length<2)return;
    const result=compareModal.querySelector('#tdoCompareResults');result.hidden=false;result.replaceChildren();
    const title=document.createElement('h4');title.textContent='Vergelijking van '+selected.length+' spelers';result.append(title);
-   const readCompareValue=(p,keys)=>{
-    const a=assessmentByPlayer.get(String(p.id))||{},x=a.scores&&typeof a.scores==='object'?a.scores:{},head=x.head_scout_scores&&typeof x.head_scout_scores==='object'?x.head_scout_scores:{};
-    for(const source of [a,x,head])for(const key of keys){const value=source?.[key];if(value!==undefined&&value!==null&&value!=='')return Array.isArray(value)?value.join(' · '):String(value).replace('.',',');}
-    return '—';
+   const readCompareValue=(p,kind)=>{
+    const a=assessmentByPlayer.get(String(p.id))||{},x=a.scores&&typeof a.scores==='object'?a.scores:{};
+    const scout=x.scout_original&&typeof x.scout_original==='object'?x.scout_original:x;
+    const head=x.head_scout_scores&&typeof x.head_scout_scores==='object'?x.head_scout_scores:{};
+    let value=null;
+    if(kind==='scout')value=scout.average??x.scout_average??x.scout_score;
+    if(kind==='trainer')value=trainerScoreByPlayer.get(String(p.id));
+    if(kind==='head')value=x.head_scout_average??x.head_scout_score??head.average;
+    if(kind==='average')value=x.average??x.final??scout.average;
+    return formatTdoScore(value);
    };
    const fields=[
     ['Team',p=>teamNameFor(p)],['Positie',p=>p.position||assessmentByPlayer.get(String(p.id))?.position||'—'],
-    ['Gemiddelde',p=>readCompareValue(p,['average','final'])],
-    ['Score scout',p=>readCompareValue(p,['scout_score','scoutScore','scout_average','score_scout'])],
-    ['Score trainer',p=>readCompareValue(p,['trainer_score','trainerScore','trainer_average','score_trainer'])],
-    ['Score hoofdscout',p=>readCompareValue(p,['head_scout_score','headScoutScore','head_score','headScore','score_hoofdscout'])],
+    ['Gemiddelde',p=>readCompareValue(p,'average')],
+    ['Score scout',p=>readCompareValue(p,'scout')],
+    ['Score trainer',p=>readCompareValue(p,'trainer')],
+    ['Score hoofdscout',p=>readCompareValue(p,'head')],
     ['Tactisch',p=>readCompareValue(p,['tactisch','TAC','tactics'])],['Techniek',p=>readCompareValue(p,['techniek','TEC','technical'])],
     ['Snelheid',p=>readCompareValue(p,['snelheid','SNL','speed'])],['Fysiek',p=>readCompareValue(p,['fysiek','FYS','physical'])],
     ['Mentaliteit',p=>readCompareValue(p,['mentaliteit','MEN','mental'])],
@@ -25566,7 +25589,10 @@ document.addEventListener('click',function(event){
 #tdoCompareModal .tdo-compare-cancel{border:1.5px solid #123b70;background:#fff;color:#123b70}
 #tdoCompareModal .tdo-compare-go{border:0;background:#16834a;color:#fff}
 #tdoCompareModal .tdo-compare-go:disabled{opacity:.45}
-#tdoCompareModal .tdo-compare-results{overflow:auto;padding:12px;background:#f4f7fc}
+#tdoCompareModal .tdo-compare-results{overflow:auto;max-height:min(42vh,360px);padding:12px;background:#f4f7fc}
+#tdoCompareModal .tdo-compare-results table tr:first-child th{position:sticky;top:0;z-index:5;background:#123b70}
+#tdoCompareModal .tdo-compare-results table tr:first-child th:first-child{left:0;z-index:7}
+#tdoCompareModal .tdo-compare-results table td:first-child{position:sticky;left:0;z-index:2;background:#fff}
 #tdoCompareModal .tdo-compare-results h4{margin:0 0 9px;color:#123b70}
 #tdoCompareModal .tdo-compare-results table{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
 #tdoCompareModal .tdo-compare-results th{padding:9px 5px;background:#123b70;color:#fff;border-radius:8px;font-size:11px;overflow-wrap:anywhere}
