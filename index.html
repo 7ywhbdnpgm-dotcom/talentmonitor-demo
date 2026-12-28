@@ -8883,7 +8883,24 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const selected=[...chosenPlayers.values()];if(selected.length<2)return;
    const result=compareModal.querySelector('#tdoCompareResults');result.hidden=false;result.replaceChildren();
    const title=document.createElement('h4');title.textContent='Vergelijking van '+selected.length+' spelers';result.append(title);
-   const fields=[['Team',p=>teamNameFor(p)],['Positie',p=>p.position||assessmentByPlayer.get(String(p.id))?.position||'—'],['Gemiddelde',p=>{const x=assessmentByPlayer.get(String(p.id))?.scores||{};return x.average??x.final??'—';}],['Tactisch',p=>{const x=assessmentByPlayer.get(String(p.id))?.scores||{};return x.tactisch??x.TAC??x.tactics??'—';}],['Techniek',p=>{const x=assessmentByPlayer.get(String(p.id))?.scores||{};return x.techniek??x.TEC??x.technical??'—';}],['Snelheid',p=>{const x=assessmentByPlayer.get(String(p.id))?.scores||{};return x.snelheid??x.SNL??x.speed??'—';}],['Fysiek',p=>{const x=assessmentByPlayer.get(String(p.id))?.scores||{};return x.fysiek??x.FYS??x.physical??'—';}],['Mentaliteit',p=>{const x=assessmentByPlayer.get(String(p.id))?.scores||{};return x.mentaliteit??x.MEN??x.mental??'—';}],['Hoofdscoutadvies',p=>assessmentByPlayer.get(String(p.id))?.head_scout_advice||'—']];
+   const readCompareValue=(p,keys)=>{
+    const a=assessmentByPlayer.get(String(p.id))||{},x=a.scores&&typeof a.scores==='object'?a.scores:{},head=x.head_scout_scores&&typeof x.head_scout_scores==='object'?x.head_scout_scores:{};
+    for(const source of [a,x,head])for(const key of keys){const value=source?.[key];if(value!==undefined&&value!==null&&value!=='')return Array.isArray(value)?value.join(' · '):String(value).replace('.',',');}
+    return '—';
+   };
+   const fields=[
+    ['Team',p=>teamNameFor(p)],['Positie',p=>p.position||assessmentByPlayer.get(String(p.id))?.position||'—'],
+    ['Gemiddelde',p=>readCompareValue(p,['average','final'])],
+    ['Score scout',p=>readCompareValue(p,['scout_score','scoutScore','scout_average','score_scout'])],
+    ['Score trainer',p=>readCompareValue(p,['trainer_score','trainerScore','trainer_average','score_trainer'])],
+    ['Score hoofdscout',p=>readCompareValue(p,['head_scout_score','headScoutScore','head_score','headScore','score_hoofdscout'])],
+    ['Tactisch',p=>readCompareValue(p,['tactisch','TAC','tactics'])],['Techniek',p=>readCompareValue(p,['techniek','TEC','technical'])],
+    ['Snelheid',p=>readCompareValue(p,['snelheid','SNL','speed'])],['Fysiek',p=>readCompareValue(p,['fysiek','FYS','physical'])],
+    ['Mentaliteit',p=>readCompareValue(p,['mentaliteit','MEN','mental'])],
+    ['Advies',p=>assessmentByPlayer.get(String(p.id))?.head_scout_advice||'—'],
+    ['Status',p=>{const a=assessmentByPlayer.get(String(p.id))||{},v=String(a.head_scout_advice||'').toLocaleLowerCase('nl-NL');return v.includes('talent')&&!v.includes('potentie')?'Talent':v.includes('potentie')?'Potentie':v.includes('niveau')?'Op niveau':'—';}],
+    ['Wapens / sterke punten',p=>readCompareValue(p,['weapons','wapens','strengths','voetbalkwaliteiten'])]
+   ];
    const table=document.createElement('table');const head=document.createElement('tr');const first=document.createElement('th');first.textContent='Onderdeel';head.append(first);selected.forEach(p=>{const th=document.createElement('th');th.textContent=p.full_name;head.append(th);});table.append(head);
    fields.forEach(([label,get])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);selected.forEach(p=>{const td=document.createElement('td');const v=get(p);td.textContent=Array.isArray(v)?v.join(' · '):String(v??'—');tr.append(td);});table.append(tr);});result.append(table);
    result.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -25500,9 +25517,9 @@ document.addEventListener('click',function(event){
 <style id="tdo-player-compare-modal-style">
 #tdoOpenCompare{position:relative}
 #tdoCompareModal[hidden]{display:none!important}
-#tdoCompareModal{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+#tdoCompareModal{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top, 0px) + 8px) 12px 12px;box-sizing:border-box}
 #tdoCompareModal .tdo-compare-backdrop{position:absolute;inset:0;background:rgba(6,22,45,.62);backdrop-filter:blur(4px)}
-#tdoCompareModal .tdo-compare-dialog{position:relative;display:flex;flex-direction:column;width:min(760px,100%);max-height:90dvh;overflow:hidden;background:#f4f7fc;border-radius:24px;box-shadow:0 24px 80px #06172e66;color:#142f52}
+#tdoCompareModal .tdo-compare-dialog{position:relative;display:flex;flex-direction:column;width:min(760px,100%);max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 20px);overflow:hidden;background:#f4f7fc;border-radius:24px;box-shadow:0 24px 80px #06172e66;color:#142f52}
 #tdoCompareModal .tdo-compare-head{display:flex;align-items:center;gap:13px;padding:17px 18px;background:#fff;border-bottom:5px solid #c9233a}
 #tdoCompareModal .tdo-compare-icon{display:flex;align-items:center;justify-content:center;flex:0 0 56px;height:56px;border-radius:14px;background:#123b70;color:#fff;font-size:27px}
 #tdoCompareModal .tdo-compare-heading{flex:1;min-width:0}
