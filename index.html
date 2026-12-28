@@ -14175,6 +14175,53 @@ function devOptions(type,saved,progress){const catalog=performanceDevelopmentCho
    const orderedSteps=[lineAccordion,specificPositionAccordion,growthAccordion,scoreBox,weaponsAccordion,positionGoalsAccordion,talentAccordion,notesAccordion].filter(Boolean);
    const finalSaveAnchor=editor.querySelector('#performanceSave');
    orderedSteps.forEach(step=>editor.insertBefore(step,finalSaveAnchor||null));
+   // Compacte voortgangsbalk en één-open-sectie bediening voor alle acht stappen.
+   if(!editor.querySelector('#performanceProgress')){
+    const progress=document.createElement('section');
+    progress.id='performanceProgress';progress.className='performance-progress';
+    progress.innerHTML='<div class="performance-progress-top"><strong>Spelersbeoordeling</strong><span id="performanceProgressLabel">Stap 1 van 8</span></div><div class="performance-progress-track" role="progressbar" aria-label="Voortgang beoordeling" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="performanceProgressFill"></span></div><div class="performance-progress-caption">Je kunt altijd terug om een eerdere beoordeling aan te passen.</div>';
+    editor.insertBefore(progress,orderedSteps[0]||finalSaveAnchor||null);
+   }
+   const progressSteps=orderedSteps;
+   const updateProgress=()=>{
+    const active=progressSteps.findIndex(step=>step.open);
+    const completed=progressSteps.filter(step=>step.dataset.completed==='1').length;
+    const current=active>=0?active+1:Math.min(completed+1,progressSteps.length);
+    const label=editor.querySelector('#performanceProgressLabel');
+    const fill=editor.querySelector('#performanceProgressFill');
+    const track=editor.querySelector('.performance-progress-track');
+    if(label)label.textContent='Stap '+current+' van '+progressSteps.length;
+    if(fill)fill.style.width=(completed/progressSteps.length*100)+'%';
+    if(track)track.setAttribute('aria-valuenow',String(completed));
+   };
+   progressSteps.forEach((step,index)=>{
+    step.dataset.performanceStep=String(index+1);
+    step.addEventListener('toggle',()=>{
+     if(step.open)progressSteps.forEach(other=>{if(other!==step&&other.open)other.open=false;});
+     updateProgress();
+    });
+    const summary=step.querySelector(':scope > summary');
+    if(summary&&!summary.dataset.numbered){
+     summary.dataset.numbered='1';
+     summary.textContent=(index+1)+'. '+summary.textContent.replace(/^\d+\.\s*/,'');
+    }
+   });
+   const originalAdvance=advanceToNextStep;
+   const markAndAdvance=(step)=>{
+    if(step)step.dataset.completed='1';
+    originalAdvance(step);
+    updateProgress();
+   };
+   // Laat de bestaande Klaar-knoppen dezelfde voortgang bijwerken na succesvolle opslag.
+   progressSteps.forEach(step=>{
+    step.querySelectorAll('.performance-step-done,#perfWeaponsDone,#perfPositionGoalsDone').forEach(button=>{
+     if(button.dataset.progressBound==='1')return;
+     button.dataset.progressBound='1';
+     button.addEventListener('click',()=>{if(!button.disabled)setTimeout(()=>{if(!step.open)step.dataset.completed='1';updateProgress();},0);});
+    });
+   });
+   updateProgress();
+
    // Vervang ieder achtergebleven standaardlabel Details in het beoordelingsformulier.
    // De keuzelijst met talentstatussen hoort altijd in de tegel Talentstatus speler.
    // Geen enkel native details-blok mag met de browsertekst 'Details' zichtbaar blijven.
@@ -22231,6 +22278,29 @@ body[data-active-page="performance"]::before{
 #performancePage #performanceEditor .performance-accordion-position-goals .performance-choice-grid,
 #performancePage #performanceEditor .performance-accordion-weapons .performance-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(max-width:640px){#performancePage #performanceEditor .performance-accordion-position-goals .performance-choice-grid,#performancePage #performanceEditor .performance-accordion-weapons .performance-choice-grid{grid-template-columns:1fr}}
+</style>
+
+<style id="parkyscout-performance-compact-form-v2">
+#performancePage #performanceEditor .performance-progress{position:sticky;top:0;z-index:5;background:#fff;padding:10px 12px 12px;margin:0 0 12px;border:1px solid #dce5ef;border-radius:13px;box-shadow:0 3px 12px rgba(20,50,85,.08)}
+#performancePage #performanceEditor .performance-progress-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#173b68;font-size:14px}
+#performancePage #performanceEditor .performance-progress-top span{font-size:12px;color:#536b88;font-weight:700}
+#performancePage #performanceEditor .performance-progress-track{height:6px;border-radius:20px;background:#e4ebf3;overflow:hidden;margin-top:9px}
+#performancePage #performanceEditor #performanceProgressFill{display:block;height:100%;width:0;background:#168347;border-radius:20px;transition:width .2s ease}
+#performancePage #performanceEditor .performance-progress-caption{font-size:11px;color:#718096;margin-top:6px}
+#performancePage #performanceEditor .performance-accordion{margin:8px 0;border:1px solid #d9e3ef;border-radius:12px;background:#fff;overflow:hidden}
+#performancePage #performanceEditor .performance-accordion>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;min-height:48px;color:#173b68;font-weight:800;cursor:pointer;background:#f7f9fc}
+#performancePage #performanceEditor .performance-accordion>summary::-webkit-details-marker{display:none}
+#performancePage #performanceEditor .performance-accordion>summary:after{content:'＋';font-size:18px;color:#24558b}
+#performancePage #performanceEditor .performance-accordion[open]>summary:after{content:'−'}
+#performancePage #performanceEditor .performance-accordion[open]>summary{border-bottom:1px solid #e1e8f0;background:#eef3f9}
+#performancePage #performanceEditor .performance-accordion>*:not(summary){margin-left:12px;margin-right:12px}
+#performancePage #performanceEditor .performance-accordion .performance-step-done{margin:12px!important;min-height:42px}
+#performancePage #performanceEditor .performance-accordion-position-goals .performance-choice-grid,
+#performancePage #performanceEditor .performance-accordion-weapons .performance-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#performancePage #performanceEditor .performance-accordion-position-goals .performance-choice-grid[hidden],
+#performancePage #performanceEditor .performance-accordion-weapons .performance-choice-grid[hidden]{display:none!important}
+#performancePage #performanceEditor .performance-accordion-scores #performanceScoreSection{padding:10px 0}
+@media(max-width:640px){#performancePage #performanceEditor .performance-progress{top:0}#performancePage #performanceEditor .performance-accordion>summary{padding:12px;min-height:46px}#performancePage #performanceEditor .performance-accordion-position-goals .performance-choice-grid,#performancePage #performanceEditor .performance-accordion-weapons .performance-choice-grid{grid-template-columns:1fr}}
 </style>
 </body></html>
 
