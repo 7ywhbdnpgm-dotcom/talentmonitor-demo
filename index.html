@@ -21768,3 +21768,57 @@ header{
  #homeScreen #homeRefreshButton{min-height:32px!important;padding:6px 10px!important}
 }
 </style>
+
+<style id="parkyscout-home-tiles-16-9-v1">
+/* Vier hoofdtegels: brede 16:9-tegelbeelden, geen compacte vierkante kaarten. */
+#homeScreen .home-primary-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:18px!important;
+  align-items:start!important;
+}
+#homeScreen .home-primary-card{
+  min-width:0!important;
+  border-radius:18px!important;
+  overflow:hidden!important;
+}
+#homeScreen .home-primary-card>summary{
+  padding:0!important;
+}
+#homeScreen .home-primary-art{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:16/9!important;
+  border-radius:0!important;
+  background:#fff!important;
+}
+#homeScreen .home-primary-art svg{
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  object-fit:contain!important;
+}
+#homeScreen .home-primary-title{padding:10px 12px 3px!important}
+#homeScreen .home-primary-subtitle{padding:0 14px 12px!important;font-size:14px!important}
+#homeScreen .home-primary-menu{padding:12px!important;gap:8px!important}
+#homeScreen .home-primary-menu button,
+#homeScreen .home-primary-menu a{
+  min-height:48px!important;
+  padding:12px 15px!important;
+  border-radius:11px!important;
+  font-size:14px!important;
+}
+@media(max-width:640px){
+  #homeScreen .home-primary-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:14px!important;
+    margin:14px 0 22px!important;
+  }
+  #homeScreen .home-primary-card{border-radius:16px!important}
+  #homeScreen .home-primary-art{aspect-ratio:16/9!important;height:auto!important}
+  #homeScreen .home-primary-title{padding:9px 12px 2px!important}
+  #homeScreen .home-primary-title:before,
+  #homeScreen .home-primary-title:after{width:28px!important;height:6px!important}
+  #homeScreen .home-primary-title strong{font-size:clamp(17px,4.5vw,22px)!important;letter-spacing:.02em!important}
+  #homeScreen .home-primary-subtitle{font-size:13px!important;padding-bottom:11px!important}
+}
+</style>
