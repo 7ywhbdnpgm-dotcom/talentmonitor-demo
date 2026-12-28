@@ -4131,22 +4131,20 @@ function renderCompactPlayerInfo(p){
    <span aria-hidden="true">⌕</span>
    <input type="search" id="ntOverviewNameSearch" placeholder="Zoek speler, team of scout..." autocomplete="off">
   </label>
-  <label class="nt-team-select">
-   <span class="nt-team-select-icon" aria-hidden="true">♟</span>
-   <select id="ntOverviewTeamSelect" aria-label="Selecteer team">
-    <option value="">Alle teams</option>
-   </select>
-   <span class="nt-team-select-chevron" aria-hidden="true">⌄</span>
-  </label>
- </div>
- <div class="nt-compare-filter-hint-row">
-  <div id="ntOverviewCompareBar" class="nt-overview-compare-static">
-   <button type="button" id="ntOverviewCompareOpen"><span class="nt-compare-button-label">Vergelijken</span></button>
-  </div>
-  <div class="nt-filter-launch-row">
-   <span id="newOverviewCount">Selecteer filters om beoordelingen te bekijken</span>
+  <div class="nt-team-select-stack">
+   <label class="nt-team-select">
+    <span class="nt-team-select-icon" aria-hidden="true">♟</span>
+    <select id="ntOverviewTeamSelect" aria-label="Selecteer team">
+     <option value="">Alle teams</option>
+    </select>
+    <span class="nt-team-select-chevron" aria-hidden="true">⌄</span>
+   </label>
+   <div id="ntOverviewCompareBar" class="nt-overview-compare-static nt-overview-compare-under-team">
+    <button type="button" id="ntOverviewCompareOpen"><span class="nt-compare-button-label">Vergelijken</span></button>
+   </div>
   </div>
  </div>
+ <span id="newOverviewCount" class="nt-overview-count-sr">Selecteer filters om beoordelingen te bekijken</span>
  <div class="nt-primary-filter-grid" aria-label="Hoofdfilters beoordelingen">
   <div class="nt-filter-group nt-age-filters" aria-label="Leeftijdscategorie">
    <button type="button" data-filter-group="age" data-filter-value="onderbouw">Onderbouw</button>
@@ -25705,5 +25703,45 @@ document.addEventListener('click',function(event){
   flex-basis:96px!important;width:96px!important;min-height:32px!important;height:32px!important;
  }
  #newTotalOverviewPage .nt-compare-button-label{font-size:11px!important}
+}
+</style>
+
+
+<style id="nt-compare-exactly-under-all-teams-v2">
+/* Knop staat in dezelfde rechterkolom, direct onder Alle teams. */
+#newTotalOverviewPage .nt-search-team-row{
+ grid-template-columns:minmax(0,1fr) 132px!important;
+ align-items:start!important;
+}
+#newTotalOverviewPage .nt-team-select-stack{
+ min-width:0!important;width:100%!important;display:flex!important;
+ flex-direction:column!important;align-items:stretch!important;gap:3px!important;
+}
+#newTotalOverviewPage .nt-team-select-stack .nt-team-select{
+ width:100%!important;flex:0 0 48px!important;
+}
+#newTotalOverviewPage .nt-overview-compare-under-team{
+ width:100%!important;margin:0!important;padding:0!important;
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;
+}
+#newTotalOverviewPage .nt-overview-compare-under-team #ntOverviewCompareOpen{
+ width:88px!important;height:25px!important;min-height:25px!important;
+ padding:2px 6px!important;border:1.5px solid #c9233a!important;
+ border-radius:7px!important;background:#123b70!important;color:#fff!important;
+ display:flex!important;justify-content:center!important;align-items:center!important;
+ font-size:10px!important;line-height:1!important;font-weight:850!important;
+ box-shadow:0 1px 0 #123b70!important;white-space:nowrap!important;
+}
+#newTotalOverviewPage .nt-overview-compare-under-team .nt-compare-button-label{
+ display:block!important;font-size:10px!important;line-height:1!important;text-align:center!important;
+}
+#newTotalOverviewPage .nt-overview-count-sr{
+ position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
+ margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
+ white-space:nowrap!important;border:0!important;
+}
+@media(min-width:700px){
+ #newTotalOverviewPage .nt-search-team-row{grid-template-columns:minmax(0,1fr) 190px!important}
+ #newTotalOverviewPage .nt-overview-compare-under-team #ntOverviewCompareOpen{width:96px!important;height:27px!important;min-height:27px!important;font-size:11px!important}
 }
 </style>
