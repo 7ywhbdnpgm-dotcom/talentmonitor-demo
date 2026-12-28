@@ -22344,3 +22344,17 @@ document.addEventListener('click',function(event){
  #homeScreen .home-primary-subtitle{font-size:10px!important;line-height:1.12!important;padding-top:1px!important}
 }
 </style>
+
+
+<style id="parkyscout-home-welcome-position-final-v3">
+/* Startpagina: haal de gereserveerde 62px ruimte boven de welkomstkaart weg. */
+@media(max-width:700px){
+  header{padding-bottom:5px!important}
+  main:has(#homeScreen){padding-top:0!important}
+  #homeScreen.home-screen{
+    margin-top:4px!important;
+    padding-top:4px!important;
+  }
+  #homeScreen .home-welcome{margin-top:0!important}
+}
+</style>
