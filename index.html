@@ -12130,6 +12130,20 @@ body[data-active-page="dashboard"] .lower{display:none!important}
    scheduleSession(session||null);
   }
  });
+ // Tweede, onafhankelijke controle van de opgeslagen sessie. De transition-teller
+ // voorkomt dat INITIAL_SESSION en getSession elkaar kunnen overschrijven.
+ client.auth.getSession().then(({data,error})=>{
+  if(error){
+   console.error('Parkyscout getSession:',error);
+   message.style.color='#a52828';message.textContent='De opgeslagen inlogsessie kon niet worden gelezen: '+error.message;
+   gate.hidden=false;return;
+  }
+  scheduleSession(data?.session||null);
+ }).catch(error=>{
+  console.error('Parkyscout getSession onverwachte fout:',error);
+  message.style.color='#a52828';message.textContent='Sessiecontrole mislukt: '+(error?.message||'onbekende fout');
+  gate.hidden=false;
+ });
 })();
 </script>
 <script id="parkyscout-central-staff-load">
@@ -14486,6 +14500,8 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
  // Herlaad Performance zodra de hoofdscout is ingelogd; de pagina kan al geopend zijn voordat de auth-status beschikbaar is.
  window.addEventListener('parkyscout:authenticated',()=>{if(document.body.dataset.authenticated==='true'&&document.body.dataset.activePage==='performance')load()});
  new MutationObserver(()=>{if(document.body.dataset.activePage==='performance'&&document.body.dataset.authenticated==='true')load()}).observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
+ // Auth kan al zijn afgerond voordat deze module haar listener registreert.
+ if(document.body.dataset.activePage==='performance'&&document.body.dataset.authenticated==='true')load();
 })();
 </script>
 <style id="performance-team-trainer-popups">
