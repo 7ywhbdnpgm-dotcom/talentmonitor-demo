@@ -8862,7 +8862,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    if(!filtered.length){const empty=document.createElement('p');empty.className='tdo-compare-empty';empty.textContent='Geen spelers gevonden binnen de gekozen filters.';compareList.append(empty);return;}
    filtered.forEach(player=>{
     const id=String(player.id),assessment=assessmentByPlayer.get(id)||{},scores=assessment.scores&&typeof assessment.scores==='object'?assessment.scores:{};
-    const raw=scores.average??scores.final??null,avg=raw===null?'—':String(raw).replace('.',',');
+    const raw=scores.average??scores.final??null,avg=raw===null?'—':formatCompareNumber(raw);
     const label=document.createElement('label');label.className='tdo-compare-player';
     const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=chosenPlayers.has(id);
     checkbox.addEventListener('change',()=>{if(checkbox.checked){if(chosenPlayers.size>=3){checkbox.checked=false;return;}chosenPlayers.set(id,player);}else chosenPlayers.delete(id);updateCompareCount();});
@@ -8883,9 +8883,17 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const selected=[...chosenPlayers.values()];if(selected.length<2)return;
    const result=compareModal.querySelector('#tdoCompareResults');result.hidden=false;result.replaceChildren();
    const title=document.createElement('h4');title.textContent='Vergelijking van '+selected.length+' spelers';result.append(title);
+   const formatCompareNumber=value=>{
+    if(value===null||value===undefined||value==='')return '—';
+    if(typeof value==='number'||/^-?\\d+(?:[.,]\\d+)?$/.test(String(value).trim())){
+     const n=Number(String(value).replace(',','.'));
+     if(Number.isFinite(n))return n.toFixed(2).replace('.',',');
+    }
+    return String(value);
+   };
    const readCompareValue=(p,keys)=>{
     const a=assessmentByPlayer.get(String(p.id))||{},x=a.scores&&typeof a.scores==='object'?a.scores:{},head=x.head_scout_scores&&typeof x.head_scout_scores==='object'?x.head_scout_scores:{};
-    for(const source of [a,x,head])for(const key of keys){const value=source?.[key];if(value!==undefined&&value!==null&&value!=='')return Array.isArray(value)?value.join(' · '):String(value).replace('.',',');}
+    for(const source of [a,x,head])for(const key of keys){const value=source?.[key];if(value!==undefined&&value!==null&&value!=='')return Array.isArray(value)?value.map(formatCompareNumber).join(' · '):formatCompareNumber(value);}
     return '—';
    };
    const fields=[
@@ -8902,7 +8910,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     ['Wapens / sterke punten',p=>readCompareValue(p,['weapons','wapens','strengths','voetbalkwaliteiten'])]
    ];
    const table=document.createElement('table');const head=document.createElement('tr');const first=document.createElement('th');first.textContent='Onderdeel';head.append(first);selected.forEach(p=>{const th=document.createElement('th');th.textContent=p.full_name;head.append(th);});table.append(head);
-   fields.forEach(([label,get])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);selected.forEach(p=>{const td=document.createElement('td');const v=get(p);td.textContent=Array.isArray(v)?v.join(' · '):String(v??'—');tr.append(td);});table.append(tr);});result.append(table);
+   fields.forEach(([label,get])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);selected.forEach(p=>{const td=document.createElement('td');const v=get(p);td.textContent=Array.isArray(v)?v.map(formatCompareNumber).join(' · '):formatCompareNumber(v);tr.append(td);});table.append(tr);});result.append(table);
    result.scrollIntoView({behavior:'smooth',block:'nearest'});
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!compareModal.hidden)closeCompare();});
@@ -25552,6 +25560,23 @@ document.addEventListener('click',function(event){
 #tdoCompareModal .tdo-compare-results td{padding:9px 5px;background:#fff;border:1px solid #d8e2ef;border-radius:8px;text-align:center;font-size:12px;overflow-wrap:anywhere}
 #tdoCompareModal .tdo-compare-results td:first-child{font-weight:850;color:#123b70;text-align:left}
 #tdoCompareModal .tdo-compare-empty{padding:18px;text-align:center;color:#64748b}
+/* Mobiele vergelijking gelijk aan Scoutingsmonitor: dialoog bovenaan, resultaten eigen scrollvlak. */
+#tdoCompareModal{align-items:flex-start!important;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))!important}
+#tdoCompareModal .tdo-compare-dialog{width:min(760px,100%)!important;height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)) - 16px)!important;max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)) - 16px)!important;min-height:0!important}
+#tdoCompareModal .tdo-compare-head,#tdoCompareModal .tdo-compare-tools,#tdoCompareModal .tdo-compare-footer{flex:0 0 auto!important}
+#tdoCompareModal .tdo-compare-head{position:sticky!important;top:0!important;z-index:5!important}
+#tdoCompareModal .tdo-compare-list{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+#tdoCompareModal .tdo-compare-footer{position:sticky!important;bottom:0!important;z-index:5!important}
+#tdoCompareModal .tdo-compare-results{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+#tdoCompareModal .tdo-compare-dialog:has(#tdoCompareResults:not([hidden])) .tdo-compare-tools,
+#tdoCompareModal .tdo-compare-dialog:has(#tdoCompareResults:not([hidden])) .tdo-compare-list,
+#tdoCompareModal .tdo-compare-dialog:has(#tdoCompareResults:not([hidden])) .tdo-compare-footer{display:none!important}
+#tdoCompareModal .tdo-compare-dialog:has(#tdoCompareResults:not([hidden])) .tdo-compare-results{display:block!important;flex:1 1 auto!important;min-height:0!important}
+#tdoCompareModal .tdo-compare-results table{border-collapse:separate!important;border-spacing:4px!important}
+#tdoCompareModal .tdo-compare-results tr:first-child th{position:sticky!important;top:0!important;z-index:3!important;background:#123b70!important}
+#tdoCompareModal .tdo-compare-results tr:first-child th:first-child{left:0!important;z-index:4!important}
+#tdoCompareModal .tdo-compare-results td:first-child{position:sticky!important;left:0!important;z-index:2!important;background:#fff!important}
+@media(max-width:640px){#tdoCompareModal .tdo-compare-dialog{border-radius:18px!important}#tdoCompareModal .tdo-compare-head{padding:12px 13px!important;gap:9px!important}}
 @media(min-width:620px){#tdoCompareModal .tdo-compare-age{flex:1 1 auto}#tdoCompareModal #tdoCompareSelectedCount{flex:1 1 auto}}
 </style>
 <style id="nt-overview-compare-exact-style">
