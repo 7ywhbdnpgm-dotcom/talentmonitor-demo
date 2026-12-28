@@ -9059,7 +9059,7 @@ window.renderParkyscoutNewOverview=function(){
   let compareModal=document.getElementById('ntOverviewCompareModal');
   if(!compareModal){
    compareModal=document.createElement('div');compareModal.id='ntOverviewCompareModal';compareModal.hidden=true;
-   compareModal.innerHTML='<div class="ntoc-backdrop" data-ntoc-close></div><section class="ntoc-dialog" role="dialog" aria-modal="true" aria-labelledby="ntoc-title"><header class="ntoc-head"><div class="ntoc-icon">⚖</div><div class="ntoc-title-wrap"><h3 id="ntoc-title">Spelers vergelijken</h3><p>Selecteer 2 of 3 spelers om te vergelijken.</p></div><button type="button" class="ntoc-x" aria-label="Sluiten" data-ntoc-close>×</button></header><div class="ntoc-tools"><input id="ntoc-search" type="search" placeholder="⌕  Zoek speler…"><div class="ntoc-age"><button type="button" data-ntoc-age="onderbouw">Onderbouw</button><button type="button" data-ntoc-age="middenbouw">Middenbouw</button><button type="button" data-ntoc-age="bovenbouw">Bovenbouw</button></div></div><div class="ntoc-list" id="ntoc-list"></div><footer class="ntoc-footer"><span id="ntoc-count">0 van 3 spelers geselecteerd</span><button type="button" class="ntoc-cancel" data-ntoc-close>Annuleren</button><button type="button" class="ntoc-go" id="ntoc-go" disabled>⚖ Vergelijken</button></footer><div class="ntoc-results" id="ntoc-results" hidden></div></section>';
+   compareModal.innerHTML='<div class="ntoc-backdrop" data-ntoc-close></div><section class="ntoc-dialog" role="dialog" aria-modal="true" aria-labelledby="ntoc-title"><header class="ntoc-head"><div class="ntoc-icon">⚖</div><div class="ntoc-title-wrap"><h3 id="ntoc-title">Spelers vergelijken</h3><p>Selecteer 2 of 3 spelers om te vergelijken.</p></div><button type="button" class="ntoc-x" aria-label="Sluiten" data-ntoc-close>×</button></header><div class="ntoc-tools"><input id="ntoc-search" type="search" placeholder="⌕  Zoek speler…"><div class="ntoc-age"><button type="button" data-ntoc-age="onderbouw">Onderbouw</button><button type="button" data-ntoc-age="middenbouw">Middenbouw</button><button type="button" data-ntoc-age="bovenbouw">Bovenbouw</button></div></div><div class="ntoc-results" id="ntoc-results" hidden></div><div class="ntoc-list" id="ntoc-list"></div><footer class="ntoc-footer"><span id="ntoc-count">0 van 3 spelers geselecteerd</span><button type="button" class="ntoc-cancel" data-ntoc-close>Annuleren</button><button type="button" class="ntoc-go" id="ntoc-go" disabled>⚖ Vergelijken</button></footer></section>';
    document.body.appendChild(compareModal);
   }
   const compareOpen=document.getElementById('ntOverviewCompareOpen');
@@ -9104,13 +9104,34 @@ window.renderParkyscoutNewOverview=function(){
       (data||[]).forEach(record=>scoreRecords.set(String(record.id),record.scores||{}));
      }
     }catch(error){console.warn('Individuele vergelijkingsscores konden niet worden opgehaald:',error);}
+    const formatCompareScore=value=>{
+     if(value===undefined||value===null||value==='')return '—';
+     const normalized=String(value).trim().replace(',','.');
+     const number=Number(normalized);
+     if(!Number.isFinite(number))return String(value);
+     return new Intl.NumberFormat('nl-NL',{maximumFractionDigits:2,minimumFractionDigits:0}).format(number);
+    };
     const scoreFor=(row,key)=>{
      const saved=scoreRecords.get(String(row.dataset.databaseId||''))||{};
      const head=saved.head_scout_scores||{};
      const aliases={tactisch:['tactisch','TAC','tactics'],techniek:['techniek','TEC','technical'],snelheid:['snelheid','SNL','speed'],fysiek:['fysiek','FYS','physical'],mentaliteit:['mentaliteit','MEN','mental']};
      const candidates=aliases[key]||[key];
      for(const source of [head,saved]){
-      for(const name of candidates){const value=source?.[name];if(value!==undefined&&value!==null&&value!=='')return String(value).replace('.',',');}
+      for(const name of candidates){const value=source?.[name];if(value!==undefined&&value!==null&&value!=='')return formatCompareScore(value);}
+     }
+     return '—';
+    };
+    const compareRowValue=(row,key)=>{
+     const datasetKeys={scoutScore:['scoutScore','scoutAverage'],trainerScore:['trainerScore'],headScoutScore:['headScoutScore','headScoutAverage'],average:['average','score']};
+     for(const candidate of (datasetKeys[key]||[key])){
+      const value=row.dataset[candidate];
+      if(value!==undefined&&value!==null&&value!=='')return ['average','scoutScore','trainerScore','headScoutScore'].includes(key)?formatCompareScore(value):String(value);
+     }
+     const saved=scoreRecords.get(String(row.dataset.databaseId||''))||{};
+     const fallbacks={scoutScore:['scout_score','scoutScore','scout_average','score_scout'],trainerScore:['trainer_score','trainerScore','trainer_average','score_trainer'],headScoutScore:['head_scout_average','head_scout_score','headScoutScore','head_score','headScore','score_hoofdscout'],average:['average','final']};
+     for(const candidate of (fallbacks[key]||[])){
+      const value=saved?.[candidate];
+      if(value!==undefined&&value!==null&&value!=='')return formatCompareScore(value);
      }
      return '—';
     };
@@ -9119,7 +9140,7 @@ window.renderParkyscoutNewOverview=function(){
     const fields=[['Team','team'],['Positie','position'],['Gemiddelde','average'],['Score scout','scoutScore'],['Score trainer','trainerScore'],['Score hoofdscout','headScoutScore'],['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit'],['Advies','headAdvice'],['Status','status'],['Wapens / sterke punten','weapons']];
     const table=document.createElement('table');const header=document.createElement('tr');const first=document.createElement('th');first.textContent='Onderdeel';header.append(first);
     chosen.forEach(row=>{const th=document.createElement('th');th.textContent=row.dataset.name||'Speler';header.append(th);});table.append(header);
-    fields.forEach(([label,key])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);chosen.forEach(row=>{const td=document.createElement('td');const value=['tactisch','techniek','snelheid','fysiek','mentaliteit'].includes(key)?scoreFor(row,key):row.dataset[key];td.textContent=key==='weapons'&&value&&value!=='Geen wapens geselecteerd'?value:(value||'—');tr.append(td);});table.append(tr);});results.append(table);
+    fields.forEach(([label,key])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);chosen.forEach(row=>{const td=document.createElement('td');const value=['tactisch','techniek','snelheid','fysiek','mentaliteit'].includes(key)?scoreFor(row,key):['average','scoutScore','trainerScore','headScoutScore'].includes(key)?compareRowValue(row,key):row.dataset[key];td.textContent=key==='weapons'&&value&&value!=='Geen wapens geselecteerd'?value:(value||'—');tr.append(td);});table.append(tr);});results.append(table);
    });
    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!compareModal.hidden)close();});
   }
@@ -25645,8 +25666,17 @@ document.addEventListener('click',function(event){
 }
 #ntOverviewCompareModal .ntoc-results table{border-collapse:separate!important;border-spacing:4px!important}
 #ntOverviewCompareModal .ntoc-results tr:first-child th{
- position:sticky!important;top:0!important;z-index:3!important;
+ position:sticky!important;top:0!important;z-index:6!important;
  background:#123b70!important;
+}
+#ntOverviewCompareModal .ntoc-results tr:first-child th:not(:first-child){
+ position:sticky!important;top:0!important;
+}
+#ntOverviewCompareModal .ntoc-results tr:first-child th:first-child{
+ left:0!important;z-index:7!important;
+}
+#ntOverviewCompareModal .ntoc-results td:first-child{
+ position:sticky!important;left:0!important;z-index:2!important;background:#fff!important;
 }
 #ntOverviewCompareModal .ntoc-results tr:first-child th:first-child{
  left:0!important;z-index:4!important;
