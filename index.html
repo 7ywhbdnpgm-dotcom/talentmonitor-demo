@@ -25360,3 +25360,74 @@ document.addEventListener('click',function(event){
  outline:3px solid #9bd5ae!important;outline-offset:2px!important;
 }
 </style>
+<style id="parkyscout-review-compare-v1">
+body[data-active-page="reviews"] #reviewCompareToolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0 12px;padding:10px 12px;background:#eef4fb;border:1px solid #d5e1ef;border-radius:12px}
+#reviewCompareToolbar small{color:#29496f;font-weight:700}
+#reviewCompareToolbar button{border:0;border-radius:10px;padding:10px 14px;background:#16834a;color:#fff;font-weight:850}
+#reviewCompareToolbar button:disabled{opacity:.45}
+#rows .review-compare-check{width:18px;height:18px;accent-color:#16834a;vertical-align:middle;margin-right:8px}
+#reviewCompareModal[hidden]{display:none!important}
+#reviewCompareModal{position:fixed;inset:0;z-index:100800;display:flex;align-items:center;justify-content:center;padding:12px}
+#reviewCompareModal .rc-backdrop{position:absolute;inset:0;background:#071a33b8;backdrop-filter:blur(4px)}
+#reviewCompareModal .rc-card{position:relative;width:min(760px,100%);max-height:88dvh;overflow:auto;background:#f3f6fb;border-radius:18px;box-shadow:0 20px 70px #071a3366}
+#reviewCompareModal .rc-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 17px;background:#123b70;color:#fff;border-bottom:4px solid #c9233a}
+#reviewCompareModal .rc-head h3{margin:0;font-size:19px}
+#reviewCompareModal .rc-head button{border:0;border-radius:9px;background:#ffffff20;color:white;font-size:25px;width:36px;height:36px}
+#reviewCompareModal .rc-content{padding:12px}
+#reviewCompareModal table{width:100%;border-collapse:separate;border-spacing:5px;table-layout:fixed}
+#reviewCompareModal th{background:#123b70;color:#fff;border-radius:8px;padding:10px 6px;font-size:12px;overflow-wrap:anywhere}
+#reviewCompareModal td{background:#fff;border:1px solid #dbe4ef;border-radius:8px;padding:10px 7px;text-align:center;font-size:13px;overflow-wrap:anywhere}
+#reviewCompareModal td:first-child{font-weight:800;color:#123b70;text-align:left}
+@media(max-width:540px){#reviewCompareModal .rc-content{padding:6px}#reviewCompareModal table{border-spacing:3px}#reviewCompareModal td,#reviewCompareModal th{padding:8px 4px;font-size:11px}}
+</style>
+<div id="reviewCompareModal" hidden role="dialog" aria-modal="true" aria-labelledby="reviewCompareTitle">
+ <div class="rc-backdrop" data-review-compare-close></div>
+ <section class="rc-card"><header class="rc-head"><h3 id="reviewCompareTitle">Spelers vergelijken</h3><button type="button" aria-label="Sluiten" data-review-compare-close>×</button></header><div class="rc-content" id="reviewCompareContent"></div></section>
+</div>
+<script id="parkyscout-review-compare-script">
+(()=>{
+ const start=()=>{
+  const rows=document.getElementById('rows');
+  const footer=document.querySelector('.assessment-summary-footer');
+  if(!rows||!footer||document.getElementById('reviewCompareToolbar'))return false;
+  const toolbar=document.createElement('div');toolbar.id='reviewCompareToolbar';
+  toolbar.innerHTML='<small id="reviewCompareCount">0 spelers geselecteerd · maximaal 3</small><button type="button" id="reviewCompareOpen" disabled>Vergelijk spelers</button>';
+  footer.append(toolbar);
+  const modal=document.getElementById('reviewCompareModal');
+  const chosen=new Map();
+  const update=()=>{document.getElementById('reviewCompareCount').textContent=chosen.size+' spelers geselecteerd · maximaal 3';document.getElementById('reviewCompareOpen').disabled=chosen.size<2;};
+  const addChecks=()=>{
+   rows.querySelectorAll('tr').forEach((row,index)=>{
+    if(row.querySelector('.review-compare-check'))return;
+    const cell=row.querySelector('td');if(!cell)return;
+    const box=document.createElement('input');box.type='checkbox';box.className='review-compare-check';box.setAttribute('aria-label','Selecteer speler om te vergelijken');
+    box.addEventListener('click',e=>e.stopPropagation());
+    box.addEventListener('change',()=>{
+     const key=row.dataset.playerId||row.dataset.databaseId||row.dataset.name||row.cells[0]?.textContent.trim()||String(index);
+     if(box.checked&&chosen.size>=3){box.checked=false;return;}
+     if(box.checked)chosen.set(key,row);else chosen.delete(key);
+     update();
+    });
+    cell.insertBefore(box,cell.firstChild);
+   });
+  };
+  const observer=new MutationObserver(addChecks);observer.observe(rows,{childList:true,subtree:true});addChecks();
+  document.getElementById('reviewCompareOpen').addEventListener('click',()=>{
+   const selected=[...chosen.values()];if(selected.length<2)return;
+   const cols=[...selected].map(r=>[...r.cells].map(c=>c.innerText.trim().replace(/\s+/g,' ')));
+   const labels=['Speler','Team','Datum','Gemiddelde','Score scout','Score trainer','Score hoofdscout','Advies','Status','Talentmonitor'];
+   const table=document.createElement('table');
+   const head=document.createElement('tr');const blank=document.createElement('th');blank.textContent='Onderdeel';head.append(blank);
+   cols.forEach(c=>{const th=document.createElement('th');th.textContent=c[0]||'Speler';head.append(th);});table.append(head);
+   labels.slice(1).forEach((label,i)=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);cols.forEach(c=>{const td=document.createElement('td');td.textContent=c[i+1]||'—';tr.append(td);});table.append(tr);});
+   const content=document.getElementById('reviewCompareContent');content.replaceChildren(table);modal.hidden=false;
+  });
+  modal.querySelectorAll('[data-review-compare-close]').forEach(el=>el.addEventListener('click',()=>{modal.hidden=true;}));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.hidden=true;});
+  update();return true;
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+ const retry=new MutationObserver(()=>{if(start())retry.disconnect();});
+ retry.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
