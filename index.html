@@ -19272,21 +19272,19 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   // Stageoverzicht en totaaloverzicht blijven direct onder de Stagemonitor-header.
   if(admin)totalDetails.insertAdjacentElement('afterend',admin);
 
-  // Definitieve volgorde van de Stagemonitor-tegels:
-  // 1. zes indicatoren, 2. nieuw traject/stage aanvragen,
-  // 3. stageoverzicht alle spelers, 4. afgeronde projecten,
-  // 5. spelers in aanmerking, 6. functioneel beheer als laatste.
+  // Definitieve volgorde: indicatoren, kandidaten, nieuw traject,
+  // stageoverzicht, afgeronde projecten en functioneel beheer.
   const completedArchive=page.querySelector('#tdmCompletedArchive');
   const permissionNote=page.querySelector('.tdm-permission-note');
   const stageIndicatorRow=page.querySelector('#tdmHigherTeamBreakdown');
-  if(stageIndicatorRow&&editor)stageIndicatorRow.insertAdjacentElement('afterend',editor);
-  else if(quickKpis&&editor)quickKpis.insertAdjacentElement('afterend',editor);
+  const indicatorAnchor=stageIndicatorRow||quickKpis;
+  if(indicatorAnchor&&candidateDetails)indicatorAnchor.insertAdjacentElement('afterend',candidateDetails);
+  if(candidateDetails&&editor)candidateDetails.insertAdjacentElement('afterend',editor);
   if(editor&&archive)editor.insertAdjacentElement('afterend',archive);
   if(archive&&completedArchive)archive.insertAdjacentElement('afterend',completedArchive);
-  if(completedArchive&&candidateDetails)completedArchive.insertAdjacentElement('afterend',candidateDetails);
-  if(candidateDetails&&permissionNote)candidateDetails.insertAdjacentElement('afterend',permissionNote);
+  if(completedArchive&&permissionNote)completedArchive.insertAdjacentElement('afterend',permissionNote);
   if(permissionNote&&admin)permissionNote.insertAdjacentElement('afterend',admin);
-  else if(candidateDetails&&admin)candidateDetails.insertAdjacentElement('afterend',admin);
+  else if(completedArchive&&admin)completedArchive.insertAdjacentElement('afterend',admin);
 
   // Bescherm de vaste Stagemonitor-onderdelen tegen onbedoeld verwijderen/verplaatsen
   // door latere UI-renderacties. Bewaar de bestaande DOM-elementen en herstel ze
