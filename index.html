@@ -22989,3 +22989,54 @@ document.addEventListener('click',function(event){
 #performanceEditor #performanceScoreSticky .player-score-sticky-foot strong{color:#17365f;font-size:15px}
 #performanceEditor #performanceScoreSticky .player-score-sticky-foot span{color:#687b95;font-size:13px}
 </style>
+
+<style id="performance-close-and-status-colors-v1">
+#performancePage .performance-pending-section{border-color:#e6a1a8!important}
+#performancePage .performance-pending-section>summary{background:#fff0f1!important}
+#performancePage .performance-pending-section>summary strong,#performancePage .performance-pending-section>summary small{color:#a51f35!important}
+#performancePage .performance-pending-section>summary>b{background:#c9233a!important;color:#fff!important}
+#performancePage .performance-completed-section{border-color:#9acdaa!important}
+#performancePage .performance-completed-section>summary{background:#edf8f0!important}
+#performancePage .performance-completed-section>summary strong,#performancePage .performance-completed-section>summary small{color:#176b3a!important}
+#performancePage .performance-completed-section>summary>b{background:#21834a!important;color:#fff!important}
+#performancePage .performance-details-close{margin-left:auto;flex:none;border:1px solid currentColor;border-radius:9px;padding:7px 10px;background:#fff;color:#17365f;font-size:12px;font-weight:800}
+#performancePage details[open]>summary .performance-details-close{display:inline-flex}
+#performancePage .performance-details-close:focus-visible,#performancePage #performanceWorkspaceClose:focus-visible{outline:3px solid #e4a72d;outline-offset:3px}
+</style>
+<script id="performance-reset-and-close-controls-v1">
+(()=>{
+ const page=document.getElementById('performancePage'),workspace=document.getElementById('performanceWorkspace');
+ if(!page||!workspace||page.dataset.closeControlsBound==='v1')return;
+ page.dataset.closeControlsBound='v1';
+ const editor=document.getElementById('performanceEditor'),compare=document.getElementById('performanceCompare');
+ const closeDetails=()=>{
+  page.querySelectorAll('details[open]').forEach(detail=>detail.open=false);
+  editor?.querySelectorAll('details[open]').forEach(detail=>detail.open=false);
+ };
+ const resetPanels=()=>{
+  closeDetails();if(editor)editor.hidden=true;
+  if(compare){compare.dataset.userOpened='0';compare.hidden=true;}
+  const addForm=document.getElementById('performanceAddForm');if(addForm)addForm.hidden=true;
+ };
+ page.querySelectorAll('details.performance-list-section,details.performance-admin-collapsible').forEach(detail=>{
+  const summary=detail.querySelector(':scope>summary');if(!summary||summary.querySelector('.performance-details-close'))return;
+  const btn=document.createElement('button');btn.type='button';btn.className='performance-details-close';btn.textContent='Sluiten';btn.setAttribute('aria-label','Onderdeel sluiten');
+  btn.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();detail.open=false;});
+  summary.appendChild(btn);
+ });
+ document.getElementById('performanceWorkspaceClose')?.addEventListener('click',resetPanels,{capture:true});
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&document.body.dataset.activePage==='performance'){
+   if(editor&&!editor.hidden){closeDetails();editor.hidden=true;}
+   else if(compare&&!compare.hidden){compare.dataset.userOpened='0';compare.hidden=true;}
+   else resetPanels();
+  }
+ });
+ const observer=new MutationObserver(()=>{if(document.body.dataset.activePage!=='performance')resetPanels();});
+ observer.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
+ page.addEventListener('click',event=>{
+  const back=event.target.closest('.performance-editor-back,#performance-final-save');
+  if(back)setTimeout(closeDetails,0);
+ });
+})();
+</script>
