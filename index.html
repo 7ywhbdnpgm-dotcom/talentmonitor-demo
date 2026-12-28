@@ -21700,6 +21700,102 @@ header .header-tools .header-admin-tile strong{font-size:9px!important}
 }
 </style>
 
+
+<style id="parkyscout-home-tiles-horizontal-final">
+/* Definitieve hoofdschermopmaak: brede horizontale tegels onder elkaar.
+   Deze regels staan na oudere tegelstijlen en voorkomen dat oude 2-kolomsregels winnen. */
+#homeScreen .home-primary-grid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ gap:18px!important;
+ margin:18px 0 30px!important;
+}
+#homeScreen .home-primary-card{
+ display:block!important;
+ width:100%!important;
+ min-width:0!important;
+ border:1px solid #d5e0ec!important;
+ border-radius:26px!important;
+ overflow:hidden!important;
+ background:#082b50!important;
+ box-shadow:0 8px 22px #08265318!important;
+}
+#homeScreen .home-primary-card>summary{
+ display:grid!important;
+ grid-template-columns:minmax(112px,30%) minmax(0,1fr)!important;
+ grid-template-rows:auto auto!important;
+ align-items:center!important;
+ column-gap:18px!important;
+ padding:10px 16px!important;
+}
+#homeScreen .home-primary-art{
+ grid-column:1!important;
+ grid-row:1 / span 2!important;
+ width:100%!important;
+ height:112px!important;
+ aspect-ratio:auto!important;
+ border-radius:16px!important;
+ background:#fff!important;
+}
+#homeScreen .home-primary-art svg{width:100%!important;height:100%!important;max-width:none!important}
+#homeScreen .home-primary-title{
+ grid-column:2!important;
+ grid-row:1!important;
+ display:flex!important;
+ justify-content:flex-start!important;
+ align-items:center!important;
+ gap:10px!important;
+ padding:0 12px 0 0!important;
+ text-align:left!important;
+}
+#homeScreen .home-primary-title:before{
+ content:""!important;
+ display:block!important;
+ width:7px!important;
+ height:34px!important;
+ flex:none!important;
+ border-radius:8px!important;
+ background:#ed1c2e!important;
+}
+#homeScreen .home-primary-title:after{content:none!important;display:none!important}
+#homeScreen .home-primary-title strong{
+ color:#fff!important;
+ font-size:clamp(18px,2.4vw,25px)!important;
+ line-height:1.15!important;
+ letter-spacing:.02em!important;
+ text-align:left!important;
+}
+#homeScreen .home-primary-subtitle{
+ grid-column:2!important;
+ grid-row:2!important;
+ color:#fff!important;
+ text-align:left!important;
+ font-size:clamp(13px,1.6vw,17px)!important;
+ line-height:1.35!important;
+ padding:5px 12px 0 0!important;
+}
+#homeScreen .home-primary-menu{margin:0 12px 12px!important;border-radius:16px!important}
+@media(max-width:640px){
+ #homeScreen .home-primary-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:16px!important;
+  margin:16px 0 26px!important;
+ }
+ #homeScreen .home-primary-card{border-radius:24px!important}
+ #homeScreen .home-primary-card>summary{
+  grid-template-columns:104px minmax(0,1fr)!important;
+  column-gap:13px!important;
+  padding:9px 12px!important;
+ }
+ #homeScreen .home-primary-art{height:94px!important;border-radius:14px!important}
+ #homeScreen .home-primary-title{gap:7px!important;padding:0!important}
+ #homeScreen .home-primary-title:before{width:5px!important;height:30px!important}
+ #homeScreen .home-primary-title strong{font-size:clamp(15px,4.2vw,19px)!important;letter-spacing:0!important}
+ #homeScreen .home-primary-subtitle{font-size:12px!important;line-height:1.3!important;padding:4px 0 0!important}
+ #homeScreen .home-primary-menu{margin:0 9px 9px!important;padding:8px!important}
+ #homeScreen .home-primary-menu button,#homeScreen .home-primary-menu a{padding:10px 11px!important;font-size:13px!important}
+}
+</style>
 </body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
