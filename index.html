@@ -9024,6 +9024,63 @@ window.renderParkyscoutNewOverview=function(){
   const dateIndex=head?[...head.cells].findIndex(c=>c.textContent.trim().toLocaleLowerCase('nl')==='datum'):-1;
   if(dateIndex>=0&&dateIndex<head.cells.length-1)[...table.rows].forEach(row=>{const cell=row.cells[dateIndex];if(cell)row.appendChild(cell);});
   const visibleRows=[...body.rows];
+  // Spelers vergelijken hoort bij het daadwerkelijke Totaaloverzicht Beoordelingen.
+  window.__ntOverviewVisibleRows=visibleRows;
+  let compareBar=document.getElementById('ntOverviewCompareBar');
+  if(!compareBar){
+   compareBar=document.createElement('div');compareBar.id='ntOverviewCompareBar';
+   compareBar.innerHTML='<button type="button" id="ntOverviewCompareOpen"><span aria-hidden="true">⚖</span> Spelers vergelijken</button>';
+   const filterPanel=document.getElementById('ntCompactFilter');
+   const tableHost=document.getElementById('newOverviewTableHost');
+   if(filterPanel&&filterPanel.parentNode)filterPanel.insertAdjacentElement('afterend',compareBar);
+   else if(tableHost)tableHost.insertAdjacentElement('beforebegin',compareBar);
+  }
+  let compareModal=document.getElementById('ntOverviewCompareModal');
+  if(!compareModal){
+   compareModal=document.createElement('div');compareModal.id='ntOverviewCompareModal';compareModal.hidden=true;
+   compareModal.innerHTML='<div class="ntoc-backdrop" data-ntoc-close></div><section class="ntoc-dialog" role="dialog" aria-modal="true" aria-labelledby="ntoc-title"><header class="ntoc-head"><div class="ntoc-icon">⚖</div><div class="ntoc-title-wrap"><h3 id="ntoc-title">Spelers vergelijken</h3><p>Selecteer 2 of 3 spelers om te vergelijken.</p></div><button type="button" class="ntoc-x" aria-label="Sluiten" data-ntoc-close>×</button></header><div class="ntoc-tools"><input id="ntoc-search" type="search" placeholder="⌕  Zoek speler…"><div class="ntoc-age"><button type="button" data-ntoc-age="onderbouw">Onderbouw</button><button type="button" data-ntoc-age="middenbouw">Middenbouw</button><button type="button" data-ntoc-age="bovenbouw">Bovenbouw</button></div></div><div class="ntoc-list" id="ntoc-list"></div><footer class="ntoc-footer"><span id="ntoc-count">0 van 3 spelers geselecteerd</span><button type="button" class="ntoc-cancel" data-ntoc-close>Annuleren</button><button type="button" class="ntoc-go" id="ntoc-go" disabled>⚖ Vergelijken</button></footer><div class="ntoc-results" id="ntoc-results" hidden></div></section>';
+   document.body.appendChild(compareModal);
+  }
+  const compareOpen=document.getElementById('ntOverviewCompareOpen');
+  if(compareOpen&&!compareOpen.dataset.bound){
+   compareOpen.dataset.bound='1';
+   const list=compareModal.querySelector('#ntoc-list'),search=compareModal.querySelector('#ntoc-search'),count=compareModal.querySelector('#ntoc-count'),go=compareModal.querySelector('#ntoc-go'),results=compareModal.querySelector('#ntoc-results');
+   let selected=new Map(),ageFilter='';
+   const getRowAge=row=>{const match=String(row.dataset.team||'').match(/O\\s*(\\d{1,2})/i);const age=match?Number(match[1]):0;return age>=8&&age<=12?'onderbouw':age>=13&&age<=15?'middenbouw':age>=16&&age<=19?'bovenbouw':'';};
+   const close=()=>{compareModal.hidden=true;document.body.style.overflow='';};
+   const refreshCount=()=>{count.textContent=selected.size+' van 3 spelers geselecteerd';go.disabled=selected.size<2;};
+   const draw=()=>{
+    const q=search.value.trim().toLocaleLowerCase('nl-NL');list.replaceChildren();
+    const rows=(window.__ntOverviewVisibleRows||[]).filter(row=>['Speler','Keeper'].includes(String(row.dataset.type||''))&&(!ageFilter||getRowAge(row)===ageFilter)&&String(row.dataset.name||'').toLocaleLowerCase('nl-NL').includes(q));
+    if(!rows.length){const empty=document.createElement('p');empty.className='ntoc-empty';empty.textContent='Geen spelers gevonden binnen de gekozen filters.';list.append(empty);return;}
+    rows.forEach(row=>{
+     const id=String(row.dataset.databaseId||row.dataset.playerId||row.dataset.name);
+     const label=document.createElement('label');label.className='ntoc-player';
+     const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=selected.has(id);
+     checkbox.addEventListener('change',()=>{if(checkbox.checked){if(selected.size>=3){checkbox.checked=false;return;}selected.set(id,row);}else selected.delete(id);refreshCount();});
+     const info=document.createElement('span');info.className='ntoc-info';
+     const name=document.createElement('strong');name.textContent=row.dataset.name||'Onbekende speler';
+     const meta=document.createElement('small');meta.textContent=[row.dataset.team,row.dataset.position||row.dataset.type].filter(Boolean).join(' · ');
+     const score=document.createElement('b');score.className='ntoc-score';score.textContent=(row.dataset.average||row.dataset.score||'—')+' / 4';
+     const advice=document.createElement('em');advice.textContent=row.dataset.headAdvice||row.dataset.advice||'';
+     info.append(name,meta);label.append(checkbox,info,score);if(advice.textContent)label.append(advice);list.append(label);
+    });
+   };
+   compareOpen.addEventListener('click',()=>{selected.clear();ageFilter='';search.value='';compareModal.querySelectorAll('[data-ntoc-age]').forEach(b=>b.classList.remove('active'));results.hidden=true;draw();refreshCount();compareModal.hidden=false;document.body.style.overflow='hidden';});
+   search.addEventListener('input',draw);
+   compareModal.querySelectorAll('[data-ntoc-age]').forEach(b=>b.addEventListener('click',()=>{ageFilter=ageFilter===b.dataset.ntocAge?'':b.dataset.ntocAge;compareModal.querySelectorAll('[data-ntoc-age]').forEach(x=>x.classList.toggle('active',x===b&&!!ageFilter));draw();}));
+   compareModal.querySelectorAll('[data-ntoc-close]').forEach(b=>b.addEventListener('click',close));
+   go.addEventListener('click',()=>{
+    const chosen=[...selected.values()];if(chosen.length<2)return;results.hidden=false;results.replaceChildren();
+    const title=document.createElement('h4');title.textContent='Vergelijking van '+chosen.length+' spelers';results.append(title);
+    const fields=[['Team','team'],['Positie','position'],['Gemiddelde','average'],['Score scout','scoutScore'],['Score trainer','trainerScore'],['Score hoofdscout','headScore'],['Advies','headAdvice'],['Status','status']];
+    const table=document.createElement('table');const header=document.createElement('tr');const first=document.createElement('th');first.textContent='Onderdeel';header.append(first);
+    chosen.forEach(row=>{const th=document.createElement('th');th.textContent=row.dataset.name||'Speler';header.append(th);});table.append(header);
+    fields.forEach(([label,key])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);chosen.forEach(row=>{const td=document.createElement('td');td.textContent=row.dataset[key]||'—';tr.append(td);});table.append(tr);});results.append(table);
+   });
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!compareModal.hidden)close();});
+  }
+
   // Compacte spelersweergave in het hoofdbestand: alle waarden komen uit de bestaande bronrij (#rows).
   if(!document.getElementById('nt-main-compact-player-style')){
    const style=document.createElement('style');style.id='nt-main-compact-player-style';
@@ -25453,4 +25510,44 @@ document.addEventListener('click',function(event){
 #tdoCompareModal .tdo-compare-results td:first-child{font-weight:850;color:#123b70;text-align:left}
 #tdoCompareModal .tdo-compare-empty{padding:18px;text-align:center;color:#64748b}
 @media(min-width:620px){#tdoCompareModal .tdo-compare-age{flex:1 1 auto}#tdoCompareModal #tdoCompareSelectedCount{flex:1 1 auto}}
+</style>
+<style id="nt-overview-compare-exact-style">
+#ntOverviewCompareBar{display:flex;justify-content:flex-end;align-items:center;padding:8px 14px 10px;background:#fff}
+#ntOverviewCompareBar button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 20px;border:4px solid #c9233a;border-radius:17px;background:#123b70;color:#fff;font-size:17px;font-weight:900;box-shadow:inset 0 0 0 2px #fff;cursor:pointer}
+#ntOverviewCompareModal[hidden]{display:none!important}
+#ntOverviewCompareModal{position:fixed;inset:0;z-index:2147483002;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+#ntOverviewCompareModal .ntoc-backdrop{position:absolute;inset:0;background:#071a33a8;backdrop-filter:blur(4px)}
+#ntOverviewCompareModal .ntoc-dialog{position:relative;display:flex;flex-direction:column;width:min(760px,100%);max-height:90dvh;overflow:hidden;border-radius:24px;background:#f4f7fc;box-shadow:0 24px 80px #06172e66;color:#142f52}
+#ntOverviewCompareModal .ntoc-head{display:flex;align-items:center;gap:13px;padding:17px 18px;background:#fff;border-bottom:5px solid #c9233a}
+#ntOverviewCompareModal .ntoc-icon{display:flex;align-items:center;justify-content:center;flex:0 0 56px;height:56px;border-radius:14px;background:#123b70;color:#fff;font-size:27px}
+#ntOverviewCompareModal .ntoc-title-wrap{flex:1;min-width:0}
+#ntOverviewCompareModal .ntoc-title-wrap h3{margin:0 0 4px;color:#102f5c;font-size:21px;font-weight:900}
+#ntOverviewCompareModal .ntoc-title-wrap p{margin:0;color:#526987;font-size:13px}
+#ntOverviewCompareModal .ntoc-x{border:0;background:transparent;color:#102f5c;font-size:30px;font-weight:800}
+#ntOverviewCompareModal .ntoc-tools{display:flex;flex-wrap:wrap;gap:9px;padding:12px 15px 8px;background:#fff}
+#ntOverviewCompareModal #ntoc-search{flex:1 1 190px;min-width:0;min-height:46px;padding:9px 13px;border:2px solid #d5dfeb;border-radius:13px;background:#fff;color:#17365f;font-size:14px}
+#ntOverviewCompareModal .ntoc-age{display:flex;flex:1 1 100%;gap:7px}
+#ntOverviewCompareModal .ntoc-age button{flex:1;min-width:0;padding:9px 5px;border:2px solid #d5dfeb;border-radius:11px;background:#fff;color:#17365f;font-weight:800;font-size:12px}
+#ntOverviewCompareModal .ntoc-age button.active{border-color:#176b3a;background:#16834a;color:#fff}
+#ntOverviewCompareModal .ntoc-list{overflow:auto;min-height:90px;padding:7px 14px 12px;background:#fff}
+#ntOverviewCompareModal .ntoc-player{display:flex;align-items:center;gap:10px;min-height:62px;margin:0 0 4px;padding:8px 10px;border:1.5px solid #d5dfeb;border-radius:13px;background:#fff;cursor:pointer}
+#ntOverviewCompareModal .ntoc-player input{width:20px;height:20px;flex:0 0 20px;accent-color:#16834a}
+#ntOverviewCompareModal .ntoc-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+#ntOverviewCompareModal .ntoc-info strong{font-size:15px;color:#102f5c}
+#ntOverviewCompareModal .ntoc-info small{font-size:12px;color:#26723a;font-weight:750}
+#ntOverviewCompareModal .ntoc-score{padding:7px 9px;border-radius:9px;background:#eaf1fa;color:#123f78;font-size:13px;white-space:nowrap}
+#ntOverviewCompareModal .ntoc-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:13px 15px;background:#eaf1fb}
+#ntOverviewCompareModal #ntoc-count{flex:1 1 100%;font-size:13px;font-weight:800;color:#173b66}
+#ntOverviewCompareModal .ntoc-cancel,#ntOverviewCompareModal .ntoc-go{min-height:44px;padding:10px 14px;border-radius:12px;font-weight:850;font-size:13px}
+#ntOverviewCompareModal .ntoc-cancel{border:1.5px solid #123b70;background:#fff;color:#123b70}
+#ntOverviewCompareModal .ntoc-go{border:0;background:#16834a;color:#fff}
+#ntOverviewCompareModal .ntoc-go:disabled{opacity:.45}
+#ntOverviewCompareModal .ntoc-results{overflow:auto;padding:12px;background:#f4f7fc}
+#ntOverviewCompareModal .ntoc-results h4{margin:0 0 9px;color:#123b70}
+#ntOverviewCompareModal .ntoc-results table{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+#ntOverviewCompareModal .ntoc-results th{padding:9px 5px;background:#123b70;color:#fff;border-radius:8px;font-size:11px;overflow-wrap:anywhere}
+#ntOverviewCompareModal .ntoc-results td{padding:9px 5px;background:#fff;border:1px solid #d8e2ef;border-radius:8px;text-align:center;font-size:12px;overflow-wrap:anywhere}
+#ntOverviewCompareModal .ntoc-results td:first-child{font-weight:850;color:#123b70;text-align:left}
+#ntOverviewCompareModal .ntoc-empty{padding:18px;text-align:center;color:#64748b}
+@media(min-width:620px){#ntOverviewCompareModal .ntoc-age{flex:1 1 auto}#ntOverviewCompareModal #ntoc-count{flex:1 1 auto}}
 </style>
