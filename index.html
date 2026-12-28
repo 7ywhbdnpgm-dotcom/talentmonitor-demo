@@ -4634,9 +4634,8 @@ function renderCompactPlayerInfo(p){
 <div id="kpiDrillList" class="kpi-drill-list"></div>
 <p class="entry-note">Overzicht op basis van beschikbare voorbeeldgegevens en de huidige dashboardfilters. De demo bevat fictieve gegevens.</p>
 </section>
-<section class="assessment-choice-section" aria-labelledby="assessmentChoiceTitle">
+<section class="assessment-choice-section" style="display:none" aria-labelledby="assessmentChoiceTitle">
  <header class="assessment-choice-heading">
-  <span class="assessment-heading-icon" aria-hidden="true">☷</span>
   <span class="assessment-heading-rule" aria-hidden="true"></span>
   <span><h3 id="assessmentChoiceTitle">Maak een keuze</h3><p>Kies de gewenste beoordeling: speler, team, keeper of staf.</p></span>
  </header>
@@ -8514,7 +8513,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
 (function(){
  const nav=document.querySelector('.app-nav'); // Optionele navigatiebalk; pagina-initialisatie loopt ook zonder deze balk door.
  const homeScreen=document.getElementById('homeScreen'),homeBackBar=document.getElementById('homeBackBar'),informationPage=document.getElementById('informationPage'),handoutsPage=document.getElementById('handoutsPage'),youthpolicyPage=document.getElementById('youthpolicyPage');
- const intro=document.querySelector('main>.intro'),filters=document.querySelector('main>.filters'),kpis=document.querySelector('main>.kpis'),sect=document.querySelector('main>.sect'),modules=document.querySelector('main>.modules'),entry=document.getElementById('playerEntry'),teamMonitor=document.getElementById('teamMonitor'),lower=document.querySelector('main>.lower'),listPanel=lower?.querySelector(':scope>.panel:first-child'),detailPanel=lower?.querySelector(':scope>.panel:nth-child(2)'),submissions=document.getElementById('allSubmissions'),card=document.getElementById('playerCard');
+ const intro=document.querySelector('main>.intro'),filters=document.querySelector('main>.filters'),kpis=document.querySelector('main>.kpis'),sect=document.querySelector('main>.sect'),modules=document.querySelector('main>.modules'),entry=document.getElementById('playerEntry'),assessmentChoiceSection=document.querySelector('.assessment-choice-section'),teamMonitor=document.getElementById('teamMonitor'),lower=document.querySelector('main>.lower'),listPanel=lower?.querySelector(':scope>.panel:first-child'),detailPanel=lower?.querySelector(':scope>.panel:nth-child(2)'),submissions=document.getElementById('allSubmissions'),card=document.getElementById('playerCard');
  const ids=['type','ageCategory','team','scout','period','globalSearch','teamAge'],saved={dashboard:null,reviews:null,development:null}; let current='home';
  function read(){const x={};ids.forEach(id=>{const el=document.getElementById(id);if(el)x[id]=el.value;});return x;}
  const defaults={type:'Alle',ageCategory:'Alle',team:'Alle',scout:'Alle',period:'2026-2027',globalSearch:''}; saved.dashboard={...defaults}; saved.reviews={...defaults}; saved.development={...defaults};
@@ -8592,6 +8591,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const playerOverviewPage=document.getElementById('playerOverviewPage');if(playerOverviewPage){playerOverviewPage.hidden=page!=='playeroverview';playerOverviewPage.style.display=page==='playeroverview'?'block':'none';}const newTotalOverviewPage=document.getElementById('newTotalOverviewPage');if(newTotalOverviewPage){newTotalOverviewPage.hidden=page!=='newoverview';newTotalOverviewPage.style.display=page==='newoverview'?'flex':'none';}
   set(homeScreen,page==='home');set(homeBackBar,page!=='home');const allPlayersPage=document.getElementById('allPlayersPage');if(allPlayersPage){allPlayersPage.hidden=page!=='allplayers';allPlayersPage.style.display=page==='allplayers'?'block':'none';}const adminSettingsPage=document.getElementById('adminSettingsPage');if(adminSettingsPage){adminSettingsPage.hidden=page!=='admin';adminSettingsPage.style.display=page==='admin'?'block':'none';}const performancePage=document.getElementById('performancePage');if(performancePage){performancePage.hidden=page!=='performance';performancePage.style.display=page==='performance'?'block':'none';}const tdmPage=document.getElementById('talentDevelopmentMonitorPage');if(tdmPage)tdmPage.hidden=page!=='talentdevelopmentmonitor';set(tdmPage,page==='talentdevelopmentmonitor');const tdoPage=document.getElementById('talentDevelopmentOverviewPage');if(tdoPage){tdoPage.hidden=page!=='talentdevelopmentoverview';set(tdoPage,page==='talentdevelopmentoverview');}set(informationPage,page==='information');set(handoutsPage,page==='handouts');set(youthpolicyPage,page==='youthpolicy');const talentRecognitionPage=document.getElementById('talentRecognitionPage');if(talentRecognitionPage)talentRecognitionPage.hidden=page!=='talentrecognition';set(talentRecognitionPage,page==='talentrecognition');
   set(intro,page==='dashboard'||page==='reviews');
+  // De keuze voor speler/team/keeper/staf hoort uitsluitend op Scoutformulieren, niet op het hoofdscherm.
+  set(assessmentChoiceSection,page==='forms','grid');
   // De filterbalk hoort bij Dashboard / Totaaloverzicht / Talentmonitor,
   // niet bij Scoutformulieren. Verberg alleen de knop op de formulierenpagina.
   set(document.querySelector('.dashboard-filter-toggle-row'),['dashboard','development'].includes(page));
