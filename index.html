@@ -4614,12 +4614,12 @@ function renderCompactPlayerInfo(p){
  </nav>
  <section class="tdm-panel" style="margin:14px 0;background:#fff;border:1px solid #d5e0ee;border-radius:16px;overflow:hidden">
   <div class="tdm-panel-head"><h3>Geselecteerde spelers</h3><span id="tdoPlayerCount">Laden…</span></div>
-  <details id="tdoPlayerFilters" class="tdm-player-filter-drawer" style="margin:0 12px 9px">
-   <summary><span>Zoeken en filters</span><span class="tdm-filter-summary-label">Alle spelers</span><span class="tdm-filter-chevron" aria-hidden="true">＋</span></summary>
-   <div class="tdm-player-filters" style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:8px 0 2px">
-    <select id="tdoFilterTeam" aria-label="Filter team"><option value="all">Alle teams</option></select>
-   </div>
-  </details>
+  <div class="tdo-team-select-wrap">
+   <select id="tdoFilterTeam" aria-label="Selecteer team">
+    <option value="">Selecteer team</option>
+    <option value="all">Alle teams</option>
+   </select>
+  </div>
   <div id="tdoPlayerList" style="display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:0 12px 12px">
    <p style="grid-column:1/-1;color:#64748b;margin:0">Geselecteerde spelers worden geladen…</p>
   </div>
@@ -8743,13 +8743,13 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
   const teamNameFor=player=>nameByTeam.get(String(player.current_team_id||player.team_id||''))||assessmentByPlayer.get(String(player.id))?.team_name||'Team onbekend';
   const teamValues=[...new Set(players.map(teamNameFor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl',{numeric:true}));
   const teamFilter=document.getElementById('tdoFilterTeam');
-  if(teamFilter){const previous=teamFilter.value;teamFilter.replaceChildren(new Option('Alle teams','all'),...teamValues.map(value=>new Option(value,value)));if(teamValues.includes(previous))teamFilter.value=previous;}
+  if(teamFilter){const previous=teamFilter.value;teamFilter.replaceChildren(new Option('Selecteer team',''),new Option('Alle teams','all'),...teamValues.map(value=>new Option(value,value)));if(teamValues.includes(previous))teamFilter.value=previous;}
   let adviceOptions=['Speler speelt op niveau','Speler met potentie','Keeper met Potentie','Talent','Top talent','Meer uitdaging nodig','NPP','Stage hoger team','BVO kandidaat','Advies lager niveau','Selectie kandidaat'];
   if(!settingsResult.error&&Array.isArray(settingsResult.data?.setting_value)&&settingsResult.data.setting_value.length)adviceOptions=settingsResult.data.setting_value.map(value=>String(value).trim()).filter(Boolean);
   const adviceFilter=document.getElementById('tdoFilterAdvice');
   if(adviceFilter){const previous=adviceFilter.value;adviceFilter.replaceChildren(new Option('Alle talentstatussen / adviezen','all'),...adviceOptions.map(value=>new Option(value,value)));if(adviceOptions.includes(previous))adviceFilter.value=previous;}
   const renderPlayers=()=>{
-   const ageFilters=window.__tdoAgeFilters||new Set(),statusFilters=window.__tdoStatusFilters||new Set(),teamChoice=document.getElementById('tdoFilterTeam')?.value||'all';
+   const ageFilters=window.__tdoAgeFilters||new Set(),statusFilters=window.__tdoStatusFilters||new Set(),teamChoice=document.getElementById('tdoFilterTeam')?.value||'';
    const visible=players.filter(player=>{
     const team=teamNameFor(player),age=Number((String(team).match(/^O(\d+)/i)||[])[1]||0);
     const ageGroup=age>=8&&age<=12?'onderbouw':age>=13&&age<=15?'middenbouw':age>=16&&age<=19?'bovenbouw':'overig';
@@ -8758,6 +8758,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     const statusMatches=(value)=>value==='potentie'?adviceValues.some(v=>v.includes('potentie')):value==='talent'?adviceValues.some(v=>v.includes('talent')&&!v.includes('potentie')):value==='bvo'?adviceValues.some(v=>v.includes('bvo')):false;
     return (!ageFilters.size||ageFilters.has(ageGroup))&&(teamChoice==='all'||team===teamChoice)&&(!statusFilters.size||[...statusFilters].some(statusMatches));
    });
+   if(!teamChoice){count.textContent='Selecteer een team';host.replaceChildren();host.innerHTML='<div style="grid-column:1/-1;padding:13px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">Selecteer hierboven een team om spelers te bekijken.</div>';return;}
    count.textContent=visible.length+' van '+players.length+' spelers';host.replaceChildren();
    if(!visible.length){host.innerHTML='<div style="grid-column:1/-1;padding:13px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">Geen spelers gevonden met deze filters.</div>';return;}
    visible.forEach(player=>{
@@ -25335,4 +25336,15 @@ document.addEventListener('click',function(event){
 }
 #talentDevelopmentOverviewPage #tdoPlayerFilters .tdm-filter-summary-label{color:#123b68!important}
 #talentDevelopmentOverviewPage #tdoPlayerFilters .tdm-filter-chevron{color:#c9233b!important;font-size:23px!important;line-height:1!important}
+</style>
+<style id="parkyscout-team-filter-compact-select-v2">
+#talentDevelopmentOverviewPage .tdo-team-select-wrap{display:flex!important;justify-content:flex-end!important;margin:0 12px 9px!important}
+#talentDevelopmentOverviewPage #tdoFilterTeam{
+ appearance:none!important;-webkit-appearance:none!important;width:auto!important;min-width:145px!important;max-width:210px!important;
+ min-height:38px!important;padding:7px 34px 7px 12px!important;border:1.5px solid #a9c1dc!important;border-radius:11px!important;
+ background-color:#fff!important;color:#123b68!important;font:700 13px/1.2 Arial,Helvetica,sans-serif!important;
+ box-shadow:0 1px 3px rgba(18,59,112,.05)!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23123b68' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:right 11px center!important;
+}
 </style>
