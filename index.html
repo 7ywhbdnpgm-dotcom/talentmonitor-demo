@@ -4154,6 +4154,9 @@ function renderCompactPlayerInfo(p){
    <button type="button" data-filter-group="type" data-filter-value="Team,Staf">Team &amp; staf</button>
   </div>
  </div>
+ <div id="ntOverviewCompareBar" class="nt-overview-compare-static">
+  <button type="button" id="ntOverviewCompareOpen"><span aria-hidden="true">⚖</span> Spelers vergelijken</button>
+ </div>
  <div class="nt-table-wrap parkyscout-overview-scroll" id="newOverviewTableHost"><div class="nt-empty">Beoordelingen laden…</div></div>
  <div class="nt-select-footer" id="newOverviewSelectFooter">
   <div class="nt-select-label" id="newOverviewSelectedLabel">Selecteer een speler of beoordeling</div>
@@ -25550,4 +25553,22 @@ document.addEventListener('click',function(event){
 #ntOverviewCompareModal .ntoc-results td:first-child{font-weight:850;color:#123b70;text-align:left}
 #ntOverviewCompareModal .ntoc-empty{padding:18px;text-align:center;color:#64748b}
 @media(min-width:620px){#ntOverviewCompareModal .ntoc-age{flex:1 1 auto}#ntOverviewCompareModal #ntoc-count{flex:1 1 auto}}
+</style>
+<style id="nt-overview-compare-static-visible-v2">
+#newTotalOverviewPage #ntOverviewCompareBar.nt-overview-compare-static{
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;
+ width:100%!important;box-sizing:border-box!important;margin:10px 0 12px!important;
+ padding:0 14px!important;background:transparent!important;
+}
+#newTotalOverviewPage #ntOverviewCompareBar.nt-overview-compare-static button{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;
+ width:auto!important;min-height:52px!important;padding:10px 20px!important;
+ border:4px solid #c9233a!important;border-radius:17px!important;
+ background:#123b70!important;color:#fff!important;font-size:17px!important;
+ font-weight:900!important;box-shadow:inset 0 0 0 2px #fff!important;cursor:pointer!important;
+}
+@media(max-width:520px){
+ #newTotalOverviewPage #ntOverviewCompareBar.nt-overview-compare-static{padding:0 4px!important;justify-content:stretch!important}
+ #newTotalOverviewPage #ntOverviewCompareBar.nt-overview-compare-static button{width:100%!important}
+}
 </style>
