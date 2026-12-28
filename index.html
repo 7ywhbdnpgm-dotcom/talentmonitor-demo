@@ -23214,3 +23214,42 @@ header .header-admin-tile{background:#d51f3a!important}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
+<style id="parkyscout-auth-hit-test-final">
+/* Laat geen algemene componentregel de loginlaag of een kindelement onklikbaar maken. */
+html body #parkyscoutAuthGate,
+html body #parkyscoutAuthGate *,
+html body #parkyscoutAuthGate *::before,
+html body #parkyscoutAuthGate *::after{
+ pointer-events:auto!important;
+}
+html body #parkyscoutAuthGate{
+ position:fixed!important;inset:0!important;display:flex!important;
+ z-index:2147483647!important;visibility:visible!important;
+}
+html body #parkyscoutAuthGate[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html body #parkyscoutAuthGate .auth-card{
+ position:relative!important;z-index:1!important;transform:none!important;
+ touch-action:pan-y!important;
+}
+html body #parkyscoutAuthGate input,
+html body #parkyscoutAuthGate button{
+ position:relative!important;z-index:2!important;touch-action:manipulation!important;
+}
+</style>
+<script id="parkyscout-auth-hit-test-repair">
+(function(){
+ const repair=()=>{
+  const gate=document.getElementById('parkyscoutAuthGate');
+  if(!gate||gate.hidden)return;
+  gate.style.setProperty('pointer-events','auto','important');
+  gate.style.setProperty('z-index','2147483647','important');
+  gate.querySelectorAll('input,button').forEach(el=>{
+   el.style.setProperty('pointer-events','auto','important');
+   el.style.setProperty('touch-action','manipulation','important');
+   el.disabled=false;
+  });
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',repair,{once:true});else repair();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)repair();});
+})();
+</script>
