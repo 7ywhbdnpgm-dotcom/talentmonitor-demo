@@ -3072,6 +3072,30 @@ body[data-active-page="talentdevelopmentmonitor"] #tdmArchiveFiltersToggle>b{
 .home-primary-menu button:disabled{opacity:.55;cursor:not-allowed}
 .home-primary-card[open]{box-shadow:0 10px 26px #08265330}
 @media(max-width:640px){.home-primary-grid{gap:10px}.home-primary-card{border-radius:15px}.home-primary-card summary{padding:7px}.home-primary-art{height:112px;border-radius:11px}.home-primary-title{gap:5px}.home-primary-title:before,.home-primary-title:after{width:15px;height:5px}.home-primary-title strong{font-size:14px;letter-spacing:0}.home-primary-subtitle{font-size:10px;padding-bottom:7px}.home-primary-menu{padding:7px}.home-primary-menu button{padding:9px;font-size:12px}}
+
+/* Approved layout: four wide horizontal oval tiles, stacked vertically */
+.home-primary-grid{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:18px;margin:18px 0 30px}
+.home-primary-card{width:100%;border-radius:28px;overflow:hidden}
+.home-primary-card summary{display:grid;grid-template-columns:minmax(112px,30%) minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:18px;padding:10px 18px}
+.home-primary-art{grid-column:1;grid-row:1 / span 2;height:118px;width:100%;border-radius:18px}
+.home-primary-title{grid-column:2;grid-row:1;justify-content:flex-start;gap:10px;padding:0 12px 0 0;text-align:left}
+.home-primary-title:before{content:"";height:7px;width:24px;flex:none;border-radius:10px;background:#ed1c2e}
+.home-primary-title:after{content:none}
+.home-primary-title strong{font-size:clamp(18px,2.4vw,25px);letter-spacing:.025em;text-align:left}
+.home-primary-subtitle{grid-column:2;grid-row:2;text-align:left;font-size:clamp(13px,1.6vw,17px);padding:5px 12px 0 0}
+.home-primary-menu{margin:0 12px 12px;border-radius:16px}
+@media(max-width:640px){
+ .home-primary-grid{grid-template-columns:minmax(0,1fr)!important;gap:16px;margin:18px 0 28px}
+ .home-primary-card{border-radius:25px}
+ .home-primary-card summary{grid-template-columns:104px minmax(0,1fr);column-gap:13px;padding:9px 12px}
+ .home-primary-art{height:96px;border-radius:15px}
+ .home-primary-title{gap:7px;padding:0}
+ .home-primary-title:before{width:15px;height:5px}
+ .home-primary-title strong{font-size:clamp(15px,4.2vw,19px);letter-spacing:0}
+ .home-primary-subtitle{font-size:12px;line-height:1.35;padding:4px 0 0}
+ .home-primary-menu{margin:0 9px 9px;padding:8px}
+ .home-primary-menu button,.home-primary-menu a{padding:10px 11px;font-size:13px}
+}
 </style>
  <div class="home-primary-grid">
   <details class="home-primary-card">
