@@ -23066,3 +23066,62 @@ document.addEventListener('click',function(event){
 @media(min-width:641px) and (max-width:900px){.home-screen .home-v2-card{min-height:112px!important;padding:12px!important;gap:10px!important}.home-screen .home-v2-icon{flex-basis:62px!important;width:62px!important;height:62px!important}}
 .home-screen .home-v2-card:focus-visible{outline:3px solid #25834b!important;outline-offset:3px!important}
 </style>
+
+<style id="parkyscout-mobile-first-dashboard-v1">
+/* Mobile-first dashboard: behoud bestaande data, routes en desktopopmaak. */
+@media(max-width:700px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  header{border-top:4px solid #d51f3a!important;border-bottom:3px solid #17477e!important}
+  .brand,.brand>div,.header-tools{min-width:0}
+  .brand h1,.brand p{overflow-wrap:anywhere}
+  main{width:100%;max-width:100%;padding:12px 12px calc(88px + env(safe-area-inset-bottom))!important}
+  #homeScreen.home-screen{width:100%;max-width:100%;margin:10px 0 18px!important;padding:12px!important;border-radius:16px!important;overflow:hidden}
+  #homeScreen .home-welcome{width:100%;min-width:0;gap:10px;padding:15px!important;border-radius:15px!important;margin:0 0 16px!important}
+  #homeScreen .home-welcome-copy{min-width:0;flex:1 1 100%}
+  #homeScreen .home-welcome-copy h2{font-size:clamp(19px,5.5vw,25px)!important;line-height:1.16;overflow-wrap:anywhere}
+  #homeScreen .home-welcome-copy p{font-size:12px}
+  #homeScreen .home-welcome-actions{width:100%;min-width:0;justify-content:flex-start}
+  #homeScreen .home-season{min-height:44px;display:inline-flex;align-items:center;gap:5px}
+  #homeScreen .home-v2-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;margin:14px 0 18px!important}
+  #homeScreen .home-v2-card{width:100%;min-width:0;min-height:82px!important;padding:10px 12px!important;gap:11px!important;border-radius:15px!important}
+  #homeScreen .home-v2-icon{flex:0 0 58px!important;width:58px!important;height:58px!important}
+  #homeScreen .home-v2-copy{min-width:0}
+  #homeScreen .home-v2-copy strong{font-size:15px!important;line-height:1.2;overflow-wrap:anywhere}
+  #homeScreen .home-v2-copy small{font-size:12px!important;line-height:1.3;overflow-wrap:anywhere}
+  #homeScreen .home-v2-arrow{flex:0 0 auto;font-size:26px!important}
+  #homeScreen .home-clubzaken-options>button{min-height:76px}
+  #homeScreen .home-section-banner{min-height:48px!important}
+  #dashboardFilters{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;padding:11px!important}
+  #dashboardFilters>div{min-width:0}
+  #dashboardFilters select,#dashboardFilters input{width:100%;min-width:0;min-height:46px;font-size:14px}
+  #dashboardKpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:12px 0 16px!important}
+  #dashboardKpis>.card{min-width:0;min-height:116px!important;padding:12px!important;border-radius:13px!important}
+  #dashboardKpis .card small{font-size:12px!important;line-height:1.25;overflow-wrap:anywhere}
+  #dashboardKpis .card .num{font-size:clamp(25px,7vw,32px)!important;line-height:1.1;overflow-wrap:anywhere}
+  #dashboardKpis .card .sub{font-size:10px!important;line-height:1.3}
+  #dashboardKpis .kpi-grade-chips{gap:4px}
+  #dashboardKpis .kpi-grade-chip{font-size:9px;padding:4px 6px}
+  #dashboardProgress,#dashboardTalentPanel,#dashboardRecentAssessments,#kpiDrilldown{min-width:0;margin:12px 0!important;border-radius:14px!important}
+  #dashboardProgress .panelhead{padding:13px!important;gap:8px;align-items:center}
+  #dashboardProgress .panelhead h3{font-size:15px!important;line-height:1.2}
+  #dashboardProgress .panelhead small{font-size:11px!important}
+  #dashboardProgress #dashboardProgressPercent{font-size:20px;white-space:nowrap;color:#21834a}
+  #dashboardProgress .dashboard-progress-track{height:12px!important;margin:0 13px 14px!important;background:#e5eee8!important;border-radius:20px!important;overflow:hidden}
+  #dashboardProgress #dashboardProgressBar{height:100%!important;background:linear-gradient(90deg,#21834a,#55b878)!important;border-radius:20px!important}
+  .panel,.card{min-width:0}
+  .tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  button,a,select,input{touch-action:manipulation}
+  #homeScreen button,#homeScreen a,.home-clubzaken-options>button{min-height:48px}
+}
+@media(max-width:390px){
+  #dashboardFilters{grid-template-columns:minmax(0,1fr)!important}
+  #dashboardKpis>.card{padding:10px!important}
+  #dashboardKpis .card .num{font-size:25px!important}
+  #homeScreen .home-v2-icon{flex-basis:52px!important;width:52px!important;height:52px!important}
+  #homeScreen .home-v2-copy strong{font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #homeScreen .home-v2-card,#dashboardKpis>.card{transition:none!important}
+}
+</style>
