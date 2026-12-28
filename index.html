@@ -4636,8 +4636,7 @@ function renderCompactPlayerInfo(p){
 </section>
 <section class="assessment-choice-section" style="display:none" aria-labelledby="assessmentChoiceTitle">
  <header class="assessment-choice-heading">
-  <span class="assessment-heading-rule" aria-hidden="true"></span>
-  <span><h3 id="assessmentChoiceTitle">Maak een keuze</h3><p>Kies de gewenste beoordeling: speler, team, keeper of staf.</p></span>
+    <span><h3 id="assessmentChoiceTitle">Maak een keuze</h3><p>Kies de gewenste beoordeling: speler, team, keeper of staf.</p></span>
  </header>
  <div class="assessment-choice-grid">
   <button type="button" class="assessment-choice-card" onclick="openPlayerForm()"><span class="assessment-choice-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="19" r="12"/><path d="M10 55c1-13 9-21 22-21s21 8 22 21z"/></svg></span><span class="assessment-choice-copy"><strong>SPELER</strong><small>Spelersbeoordeling</small></span><span class="assessment-choice-arrow">›</span></button>
@@ -22012,12 +22011,10 @@ document.addEventListener('click',function(event){
 <style id="parkyscout-assessment-choice-style">
 /* Definitieve SV Parkhout-stijl: wit, dubbele blauwe rand en zachte diepte. */
 .assessment-choice-section{margin:28px 0 24px;display:grid;gap:14px}
-.assessment-choice-heading{display:flex;align-items:center;gap:16px;padding:14px 18px;border:3px solid #0b3158;border-radius:22px;background:#fff;color:#0b3158;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #9bb6d5,0 10px 20px rgba(8,38,83,.16),0 3px 7px rgba(8,38,83,.10);position:relative;overflow:hidden}
-.assessment-choice-heading:after{content:"›";position:absolute;right:22px;top:50%;transform:translateY(-54%);font-size:48px;line-height:1;color:#0b3158;font-weight:700}
-.assessment-heading-icon{width:62px;height:62px;display:grid;place-items:center;border:0;border-radius:14px;background:#0b3158;color:#fff;font-size:43px;line-height:1;flex:none}
-.assessment-heading-rule{width:7px;height:62px;background:#ed1c2e;border-radius:8px;flex:none}
+.assessment-choice-heading{display:block;padding:18px 22px;border:3px solid #0b3158;border-radius:22px;background:#e4f3df;color:#0b3158;box-shadow:inset 0 0 0 4px #e4f3df,inset 0 0 0 6px #a8c99e,0 10px 20px rgba(8,38,83,.13),0 3px 7px rgba(8,38,83,.08);position:relative;overflow:hidden;cursor:default;pointer-events:none}
+.assessment-choice-heading:after{content:none}
 .assessment-choice-heading h3{margin:0;color:#0b3158;font-size:clamp(21px,3vw,30px);font-weight:850}
-.assessment-choice-heading p{margin:4px 42px 0 0;color:#24466f;font-size:clamp(13px,1.8vw,18px)}
+.assessment-choice-heading p{margin:4px 0 0;color:#24466f;font-size:clamp(13px,1.8vw,18px)}
 .assessment-choice-grid{display:grid;grid-template-columns:1fr;gap:16px}
 .assessment-choice-card{appearance:none;width:100%;min-height:112px;display:flex;align-items:center;gap:18px;padding:14px 18px;border:3px solid #0b3158;border-radius:22px;background:#fff;color:#0b3158;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #9bb6d5,0 11px 22px rgba(8,38,83,.14),0 3px 8px rgba(8,38,83,.08);transition:transform .15s ease,box-shadow .15s ease}
 .assessment-choice-card:hover{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #9bb6d5,0 13px 24px rgba(8,38,83,.17),0 4px 9px rgba(8,38,83,.09)}
