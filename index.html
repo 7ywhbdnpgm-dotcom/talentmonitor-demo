@@ -9074,13 +9074,35 @@ window.renderParkyscoutNewOverview=function(){
    search.addEventListener('input',draw);
    compareModal.querySelectorAll('[data-ntoc-age]').forEach(b=>b.addEventListener('click',()=>{ageFilter=ageFilter===b.dataset.ntocAge?'':b.dataset.ntocAge;compareModal.querySelectorAll('[data-ntoc-age]').forEach(x=>x.classList.toggle('active',x===b&&!!ageFilter));draw();}));
    compareModal.querySelectorAll('[data-ntoc-close]').forEach(b=>b.addEventListener('click',close));
-   go.addEventListener('click',()=>{
-    const chosen=[...selected.values()];if(chosen.length<2)return;results.hidden=false;results.replaceChildren();
+   go.addEventListener('click',async()=>{
+    const chosen=[...selected.values()];if(chosen.length<2)return;
+    results.hidden=false;results.replaceChildren();
+    const loading=document.createElement('p');loading.className='ntoc-empty';loading.textContent='Individuele scores worden opgehaald…';results.append(loading);
+    let scoreRecords=new Map();
+    try{
+     const ids=chosen.map(row=>String(row.dataset.databaseId||'')).filter(Boolean);
+     if(ids.length&&window.parkyscoutSupabase){
+      const {data,error}=await window.parkyscoutSupabase.from('assessments').select('id,scores').in('id',ids);
+      if(error)throw error;
+      (data||[]).forEach(record=>scoreRecords.set(String(record.id),record.scores||{}));
+     }
+    }catch(error){console.warn('Individuele vergelijkingsscores konden niet worden opgehaald:',error);}
+    const scoreFor=(row,key)=>{
+     const saved=scoreRecords.get(String(row.dataset.databaseId||''))||{};
+     const head=saved.head_scout_scores||{};
+     const aliases={tactisch:['tactisch','TAC','tactics'],techniek:['techniek','TEC','technical'],snelheid:['snelheid','SNL','speed'],fysiek:['fysiek','FYS','physical'],mentaliteit:['mentaliteit','MEN','mental']};
+     const candidates=aliases[key]||[key];
+     for(const source of [head,saved]){
+      for(const name of candidates){const value=source?.[name];if(value!==undefined&&value!==null&&value!=='')return String(value).replace('.',',');}
+     }
+     return '—';
+    };
+    results.replaceChildren();
     const title=document.createElement('h4');title.textContent='Vergelijking van '+chosen.length+' spelers';results.append(title);
-    const fields=[['Team','team'],['Positie','position'],['Gemiddelde','average'],['Score scout','scoutScore'],['Score trainer','trainerScore'],['Score hoofdscout','headScore'],['Advies','headAdvice'],['Status','status'],['Wapens / sterke punten','weapons']];
+    const fields=[['Team','team'],['Positie','position'],['Gemiddelde','average'],['Score scout','scoutScore'],['Score trainer','trainerScore'],['Score hoofdscout','headScore'],['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit'],['Advies','headAdvice'],['Status','status'],['Wapens / sterke punten','weapons']];
     const table=document.createElement('table');const header=document.createElement('tr');const first=document.createElement('th');first.textContent='Onderdeel';header.append(first);
     chosen.forEach(row=>{const th=document.createElement('th');th.textContent=row.dataset.name||'Speler';header.append(th);});table.append(header);
-    fields.forEach(([label,key])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);chosen.forEach(row=>{const td=document.createElement('td');const value=row.dataset[key];td.textContent=key==='weapons'&&value&&value!=='Geen wapens geselecteerd'?value:(value||'—');tr.append(td);});table.append(tr);});results.append(table);
+    fields.forEach(([label,key])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);chosen.forEach(row=>{const td=document.createElement('td');const value=['tactisch','techniek','snelheid','fysiek','mentaliteit'].includes(key)?scoreFor(row,key):row.dataset[key];td.textContent=key==='weapons'&&value&&value!=='Geen wapens geselecteerd'?value:(value||'—');tr.append(td);});table.append(tr);});results.append(table);
    });
    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!compareModal.hidden)close();});
   }
