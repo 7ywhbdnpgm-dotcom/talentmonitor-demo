@@ -8758,7 +8758,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     const statusMatches=(value)=>value==='potentie'?adviceValues.some(v=>v.includes('potentie')):value==='talent'?adviceValues.some(v=>v.includes('talent')&&!v.includes('potentie')):value==='bvo'?adviceValues.some(v=>v.includes('bvo')):false;
     return (!ageFilters.size||ageFilters.has(ageGroup))&&(teamChoice==='all'||team===teamChoice)&&(!statusFilters.size||[...statusFilters].some(statusMatches));
    });
-   if(!teamChoice){count.textContent='Selecteer een team';host.replaceChildren();host.innerHTML='<div style="grid-column:1/-1;padding:13px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">Selecteer hierboven een team om spelers te bekijken.</div>';return;}
+   if(!teamChoice&&!ageFilters.size&&!statusFilters.size){count.textContent='Selecteer een filter';host.replaceChildren();host.innerHTML='<div style="grid-column:1/-1;padding:13px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">Selecteer een leeftijdscategorie, talentstatus of team om spelers te bekijken.</div>';return;}
    count.textContent=visible.length+' van '+players.length+' spelers';host.replaceChildren();
    if(!visible.length){host.innerHTML='<div style="grid-column:1/-1;padding:13px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">Geen spelers gevonden met deze filters.</div>';return;}
    visible.forEach(player=>{
@@ -25300,6 +25300,7 @@ document.addEventListener('click',function(event){
   const selected=button.dataset.tdoFilter==='age'?ageFilters:statusFilters;
   const value=button.dataset.value;
   selected.has(value)?selected.delete(value):selected.add(value);
+  if(team&&!team.value)team.value='all';
   team?.dispatchEvent(new Event('change',{bubbles:true}));
   refresh();
  }));
