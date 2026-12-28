@@ -3171,11 +3171,16 @@ main{padding-top:0!important}
 </div>
 <script id="pk-home-live-kpi-mirror">
 (function(){
- const root=document.getElementById('homeScreen');if(!root||root.dataset.pkKpiMirror==='1')return;root.dataset.pkKpiMirror='1';
- const ids=['ntKpiPotential','ntKpiTalent','ntKpiTeams','ntKpiBvoStage','tdmTotalInternal','tdmTotalClosed'];
- const update=()=>ids.forEach(id=>{const source=document.getElementById(id);if(!source)return;root.querySelectorAll('[data-home-mirror="'+id+'"]').forEach(target=>target.textContent=source.textContent||'—');});
- update();const observer=new MutationObserver(update);ids.forEach(id=>{const node=document.getElementById(id);if(node)observer.observe(node,{childList:true,characterData:true,subtree:true});});
- document.addEventListener('parkyscout:data-updated',update);document.addEventListener('parkyscout:authenticated',()=>setTimeout(update,250));
+ const init=()=>{
+  const root=document.getElementById('homeScreen');if(!root||root.dataset.pkKpiMirror==='1')return;root.dataset.pkKpiMirror='1';
+  const ids=['ntKpiPotential','ntKpiTalent','ntKpiTeams','ntKpiBvoStage','tdmTotalInternal','tdmTotalClosed'];
+  const update=()=>ids.forEach(id=>{const source=document.getElementById(id);if(!source)return;root.querySelectorAll('[data-home-mirror="'+id+'"]').forEach(target=>target.textContent=source.textContent||'—');});
+  update();
+  const attach=()=>ids.forEach(id=>{const node=document.getElementById(id);if(node&&node.dataset.pkMirrorObserved!=='1'){node.dataset.pkMirrorObserved='1';new MutationObserver(update).observe(node,{childList:true,characterData:true,subtree:true});}});
+  attach();new MutationObserver(()=>{attach();update();}).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('parkyscout:data-updated',update);document.addEventListener('parkyscout:authenticated',()=>setTimeout(update,250));
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
 
@@ -23134,4 +23139,13 @@ document.addEventListener('click',function(event){
 }
 @media(min-width:641px) and (max-width:900px){.home-screen .home-v2-card{min-height:112px!important;padding:12px!important;gap:10px!important}.home-screen .home-v2-icon{flex-basis:62px!important;width:62px!important;height:62px!important}}
 .home-screen .home-v2-card:focus-visible{outline:3px solid #25834b!important;outline-offset:3px!important}
+</style>
+<style id="parkyscout-header-light-reference">
+body>header,header:first-of-type{background:#fff!important;color:#17477e!important;border-bottom:3px solid #d51f3a!important;box-shadow:0 2px 12px rgba(23,59,104,.06)!important}
+header .brand h1,header .brand p,header .season{color:#17477e!important}
+header .brand p{color:#5d718a!important}
+header .season{border:1px solid #d5e0ec!important;background:#f4f7fb!important}
+header .home-refresh-button{background:#edf3f9!important;color:#17477e!important;border:1px solid #d5e0ec!important}
+header .header-admin-tile{background:#d51f3a!important}
+@media(max-width:700px){body>header,header:first-of-type{padding:10px 12px!important}.brand-logo{width:44px!important;height:44px!important;flex-basis:44px!important}}
 </style>
