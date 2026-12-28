@@ -4126,10 +4126,14 @@ function renderCompactPlayerInfo(p){
   <div class="nt-kpi-card nt-kpi-red"><strong id="ntKpiTeams">—</strong><span>Teams beoordeeld</span></div>
   <div class="nt-kpi-card nt-kpi-green"><strong id="ntKpiBvoStage">—</strong><span>BVO-stage</span></div>
  </div>
- <div class="nt-search-team-row nt-compare-team-search-layout" aria-label="Vergelijken en filteren">
+ <div class="nt-search-team-row nt-compare-team-search-layout" aria-label="Spelers vergelijken, zoeken en team filteren">
   <div id="ntOverviewCompareBar" class="nt-overview-compare-static nt-overview-compare-left">
-   <button type="button" id="ntOverviewCompareOpen"><span class="nt-compare-button-label">Vergelijken</span></button>
+   <button type="button" id="ntOverviewCompareOpen"><span class="nt-compare-button-label">Spelers vergelijken</span></button>
   </div>
+  <label class="nt-name-search nt-name-search-compact nt-name-search-middle" aria-label="Zoek op naam">
+   <span aria-hidden="true">⌕</span>
+   <input type="search" id="ntOverviewNameSearch" placeholder="Zoek op naam..." autocomplete="off" aria-label="Zoek speler, team of scout">
+  </label>
   <div class="nt-team-select-stack">
    <label class="nt-team-select">
     <span class="nt-team-select-icon" aria-hidden="true">♟</span>
@@ -4137,10 +4141,6 @@ function renderCompactPlayerInfo(p){
      <option value="">Alle teams</option>
     </select>
     <span class="nt-team-select-chevron" aria-hidden="true">⌄</span>
-   </label>
-   <label class="nt-name-search nt-name-search-compact" aria-label="Zoek op naam">
-    <span aria-hidden="true">⌕</span>
-    <input type="search" id="ntOverviewNameSearch" placeholder="Zoek op naam..." autocomplete="off" aria-label="Zoek speler, team of scout">
    </label>
   </div>
  </div>
@@ -25793,5 +25793,63 @@ document.addEventListener('click',function(event){
  #newTotalOverviewPage .nt-overview-compare-left #ntOverviewCompareOpen{height:54px!important;min-height:54px!important;font-size:18px!important}
  #newTotalOverviewPage .nt-team-select-stack .nt-team-select{height:44px!important;min-height:44px!important;flex-basis:44px!important}
  #newTotalOverviewPage .nt-team-select-stack .nt-name-search-compact{height:34px!important;min-height:34px!important}
+}
+</style>
+<style id="nt-compare-search-team-single-row-v2">
+/* Drie filters op één lijn: vergelijken links, zoeken midden, alle teams rechts. */
+#newTotalOverviewPage .nt-search-team-row.nt-compare-team-search-layout{
+ display:grid!important;
+ grid-template-columns:112px minmax(0,1fr) 112px!important;
+ gap:7px!important;align-items:center!important;
+ padding:7px 12px 9px!important;
+}
+#newTotalOverviewPage .nt-compare-team-search-layout #ntOverviewCompareBar,
+#newTotalOverviewPage .nt-compare-team-search-layout .nt-name-search-middle,
+#newTotalOverviewPage .nt-compare-team-search-layout .nt-team-select-stack,
+#newTotalOverviewPage .nt-compare-team-search-layout .nt-team-select{
+ width:100%!important;min-width:0!important;margin:0!important;
+}
+#newTotalOverviewPage .nt-compare-team-search-layout #ntOverviewCompareOpen{
+ width:100%!important;height:42px!important;min-height:42px!important;
+ padding:3px 4px!important;border:2px solid #c9233a!important;border-radius:11px!important;
+ background:#123b70!important;color:#fff!important;font-size:12px!important;
+ line-height:1.05!important;font-weight:900!important;box-shadow:0 2px 0 #123b70!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ white-space:normal!important;text-align:center!important;
+}
+#newTotalOverviewPage .nt-compare-team-search-layout .nt-compare-button-label{
+ display:block!important;font-size:12px!important;line-height:1.05!important;text-align:center!important;
+}
+#newTotalOverviewPage .nt-compare-team-search-layout .nt-name-search-middle{
+ height:42px!important;min-height:42px!important;box-sizing:border-box!important;
+ padding:0 6px!important;gap:4px!important;border-radius:11px!important;
+ border:1.5px solid #d5deea!important;background:#fff!important;
+ display:flex!important;align-items:center!important;
+}
+#newTotalOverviewPage .nt-compare-team-search-layout .nt-name-search-middle>span{
+ flex:0 0 auto!important;font-size:16px!important;
+}
+#newTotalOverviewPage .nt-compare-team-search-layout .nt-name-search-middle input{
+ width:100%!important;min-width:0!important;padding:0!important;
+ font-size:10px!important;font-weight:700!important;
+}
+#newTotalOverviewPage .nt-compare-team-search-layout .nt-name-search-middle input::placeholder{font-size:10px!important}
+#newTotalOverviewPage .nt-compare-team-search-layout .nt-team-select-stack{display:block!important}
+#newTotalOverviewPage .nt-compare-team-search-layout .nt-team-select{
+ height:42px!important;min-height:42px!important;flex:0 0 42px!important;
+ box-sizing:border-box!important;padding:0 5px!important;gap:3px!important;border-radius:11px!important;
+ display:flex!important;align-items:center!important;
+}
+#newTotalOverviewPage .nt-compare-team-search-layout .nt-team-select-icon{font-size:15px!important}
+#newTotalOverviewPage .nt-compare-team-search-layout .nt-team-select select{
+ min-width:0!important;width:100%!important;font-size:11px!important;padding:0 10px 0 0!important;
+}
+@media(min-width:700px){
+ #newTotalOverviewPage .nt-search-team-row.nt-compare-team-search-layout{
+  grid-template-columns:170px minmax(180px,1fr) 170px!important;gap:12px!important;
+ }
+ #newTotalOverviewPage .nt-compare-team-search-layout #ntOverviewCompareOpen,
+ #newTotalOverviewPage .nt-compare-team-search-layout .nt-name-search-middle,
+ #newTotalOverviewPage .nt-compare-team-search-layout .nt-team-select{height:48px!important;min-height:48px!important}
 }
 </style>
