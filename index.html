@@ -21822,3 +21822,42 @@ header{
   #homeScreen .home-primary-subtitle{font-size:13px!important;padding-bottom:11px!important}
 }
 </style>
+
+<style id="parkyscout-home-tiles-compact-v2">
+/* Compacte hoofdtegels: 16:9 beeld, beperkte kophoogte en compacte menu's. */
+#homeScreen .home-primary-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:14px!important;
+  align-items:start!important;
+}
+#homeScreen .home-primary-art{
+  aspect-ratio:16/9!important;
+  height:auto!important;
+}
+#homeScreen .home-primary-title{padding:7px 8px 1px!important;gap:7px!important}
+#homeScreen .home-primary-title:before,
+#homeScreen .home-primary-title:after{width:24px!important;height:5px!important}
+#homeScreen .home-primary-title strong{font-size:clamp(14px,1.8vw,20px)!important;line-height:1.15!important}
+#homeScreen .home-primary-subtitle{font-size:12px!important;line-height:1.25!important;padding:0 9px 9px!important}
+#homeScreen .home-primary-menu{padding:8px!important;gap:6px!important}
+#homeScreen .home-primary-menu button,
+#homeScreen .home-primary-menu a{min-height:40px!important;padding:9px 11px!important;font-size:13px!important}
+@media(max-width:640px){
+  #homeScreen .home-primary-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;
+    margin:12px 0 18px!important;
+  }
+  #homeScreen .home-primary-card{border-radius:13px!important}
+  #homeScreen .home-primary-card>summary{padding:0!important}
+  #homeScreen .home-primary-art{aspect-ratio:16/9!important;height:auto!important}
+  #homeScreen .home-primary-title{padding:7px 5px 1px!important;gap:4px!important}
+  #homeScreen .home-primary-title:before,
+  #homeScreen .home-primary-title:after{width:12px!important;height:4px!important}
+  #homeScreen .home-primary-title strong{font-size:clamp(11px,3.2vw,15px)!important;letter-spacing:0!important;line-height:1.15!important}
+  #homeScreen .home-primary-subtitle{font-size:10px!important;line-height:1.2!important;padding:0 6px 8px!important}
+  #homeScreen .home-primary-menu{padding:7px!important;gap:5px!important}
+  #homeScreen .home-primary-menu button,
+  #homeScreen .home-primary-menu a{min-height:36px!important;padding:8px!important;font-size:11px!important;border-radius:8px!important}
+}
+</style>
