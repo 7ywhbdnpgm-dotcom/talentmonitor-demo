@@ -22238,4 +22238,45 @@ document.addEventListener('click',function(event){
  #homeScreen .home-primary-title strong{font-size:clamp(15px,4.2vw,19px)!important}
  #homeScreen .home-primary-subtitle{font-size:12px!important;padding:4px 0 0!important}
 }
+
+/* Compacte hoogte: horizontale tegels behouden, illustratie en witruimte verkleinen. */
+#homeScreen .home-primary-card>summary{
+ grid-template-columns:142px minmax(0,1fr)!important;
+ min-height:0!important;
+ padding:8px 12px!important;
+ column-gap:14px!important;
+}
+#homeScreen .home-primary-art{
+ width:142px!important;
+ height:136px!important;
+ max-height:136px!important;
+ border-radius:17px!important;
+}
+#homeScreen .home-primary-title strong{
+ font-size:clamp(16px,2vw,21px)!important;
+ line-height:1.12!important;
+}
+#homeScreen .home-primary-subtitle{
+ font-size:14px!important;
+ line-height:1.25!important;
+ padding-top:3px!important;
+}
+@media(max-width:640px){
+ #homeScreen .home-primary-card>summary{
+  grid-template-columns:116px minmax(0,1fr)!important;
+  min-height:0!important;
+  padding:7px 10px!important;
+  column-gap:12px!important;
+ }
+ #homeScreen .home-primary-art{
+  width:116px!important;
+  height:112px!important;
+  max-height:112px!important;
+  border-radius:15px!important;
+ }
+ #homeScreen .home-primary-title{gap:7px!important}
+ #homeScreen .home-primary-title:before{height:28px!important}
+ #homeScreen .home-primary-title strong{font-size:17px!important;line-height:1.1!important}
+ #homeScreen .home-primary-subtitle{font-size:12px!important;line-height:1.2!important;padding-top:3px!important}
+}
 </style>
