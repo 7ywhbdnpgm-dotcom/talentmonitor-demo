@@ -21985,3 +21985,19 @@ document.addEventListener('click',function(event){
   });
 });
 </script>
+
+<style id="parkyscout-center-home-menu-v1">
+/* Centreer het keuzepaneel in beeld, ook op iPhone met veilige schermranden. */
+@media(max-width:800px){
+  #homeScreen .home-primary-card[open]>.home-primary-menu{
+    top:50%!important;
+    bottom:auto!important;
+    left:5vw!important;
+    right:auto!important;
+    width:90vw!important;
+    max-height:60dvh!important;
+    transform:translateY(-50%)!important;
+    margin:0!important;
+  }
+}
+</style>
