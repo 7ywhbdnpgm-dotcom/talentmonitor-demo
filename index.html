@@ -8646,6 +8646,17 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    return;
   }
   const previousPage=current;
+  // Bij verlaten van Overzicht potentiële spelers filters volledig wissen.
+  // Zo start de pagina bij de volgende opening schoon en zonder verouderde groene selecties.
+  if(previousPage==='talentdevelopmentoverview'&&page!=='talentdevelopmentoverview'){
+   window.__tdoAgeFilters?.clear();
+   window.__tdoStatusFilters?.clear();
+   const teamFilter=document.getElementById('tdoFilterTeam');if(teamFilter)teamFilter.value='';
+   const playerList=document.getElementById('tdoPlayerList');if(playerList)playerList.replaceChildren();
+   const playerCount=document.getElementById('tdoPlayerCount');if(playerCount)playerCount.textContent='Selecteer filters om spelers te bekijken';
+   document.querySelectorAll('#talentDevelopmentOverviewPage [data-tdo-filter]').forEach(button=>button.setAttribute('aria-pressed','false'));
+   const summary=document.querySelector('#talentDevelopmentOverviewPage .tdm-player-filter-drawer summary .tdm-filter-summary-label');if(summary)summary.textContent='Alle spelers';
+  }
   saved[current]=read(); if(saved[page])write(saved[page]); if(typeof updateSeasonLabels==='function')updateSeasonLabels(); current=page;
   // Teambeoordelingen mogen uitsluitend vanuit Scoutformulieren worden ingevuld.
   const teamEntryPanel=document.getElementById('teamEntry');
