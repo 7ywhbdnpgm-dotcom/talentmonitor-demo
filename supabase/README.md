@@ -23,7 +23,10 @@ Deze map bevat de eerste databasebasis voor SV Parkhout Talentmonitor.
 
 ## Aanvullende migraties
 - De definitieve Stagemonitor-procesinrichting staat in `STAGEPROCES.md`.
-- De uitbreiding voor stage-resultaten en verlengingshistorie staat in `migrations/20261229_stage_process.sql`. Deze migratie is al toegepast op het gekoppelde productieproject `parkyscout-talentmonitor`.
+- De uitbreiding voor stage-resultaten en verlengingshistorie staat in `migrations/20261229_stage_process.sql`.
+- De aanvullende migraties beveiligen de verlengingsfunctie en trekken open evaluatieverzoeken bij een verlenging in: `migrations/20261229_secure_stage_extension_rpc.sql`, `migrations/20261229_revoke_pending_evaluation_when_stage_extended.sql` en `migrations/20261229_allow_head_scout_revoke_pending_stage_evaluations.sql`.
+- De evaluatie-Edge Function-bron staat in `functions/stage-evaluation/index.ts` (live versie 13).
+- Alle bovenstaande migraties zijn toegepast op het gekoppelde productieproject `parkyscout-talentmonitor`.
 
 ## Belangrijk
 - Deel nooit de `service_role` key. Die hoort niet in de website.
