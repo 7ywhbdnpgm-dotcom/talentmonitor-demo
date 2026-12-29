@@ -26443,3 +26443,83 @@ document.addEventListener('click',function(event){
  else init();
 })();
 </script>
+
+
+<!-- STAGEMMONITOR NAVIGATIE EN KLEUREN HERSTEL V3 -->
+<style id="parkyscout-stagemonitor-colors-v3">
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers{background:#c9233a!important;color:#fff!important;border-color:#a51d30!important;border-bottom-color:#8f1728!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers>*{color:#fff!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenActiveStages{background:#b9e6c8!important;color:#164b2d!important;border-color:#8fcda5!important;border-bottom-color:#198754!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenActiveStages>*{color:#164b2d!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenRunning{background:#fff!important;color:#173b68!important;border-color:#cbd9eb!important;border-top-color:#174b7f!important;border-bottom-color:#c9233a!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenRunning>*{color:#173b68!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenCompletedStages{background:#146c43!important;color:#fff!important;border-color:#0f5132!important;border-bottom-color:#0b3d26!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenCompletedStages>*{color:#fff!important}
+#tdmCandidatesAccordion[hidden]{display:none!important}
+</style>
+<script id="parkyscout-stagemonitor-navigation-v3">
+(function(){
+ function init(){
+  const page=document.getElementById('talentDevelopmentMonitorPage');
+  const accordion=document.getElementById('tdmCandidatesAccordion');
+  const tiles=page&&page.querySelector('.tdm-process-tiles');
+  if(!page||!accordion||!tiles||page.dataset.stageNavigationV3==='ready')return;
+  page.dataset.stageNavigationV3='ready';
+  let userOpened=false;
+  let internal=false;
+  function setHidden(value){
+   internal=true;
+   accordion.hidden=value;
+   if(value)accordion.open=false;
+   internal=false;
+  }
+  // Start gesloten en blijf gesloten bij latere data-/renderupdates.
+  setHidden(true);
+  tiles.hidden=false;
+  const openPlayers=()=>{
+   userOpened=true;
+   setHidden(false);
+   accordion.open=true;
+   tiles.hidden=true;
+   accordion.scrollIntoView({block:'start',behavior:'smooth'});
+  };
+  const closePlayers=()=>{
+   userOpened=false;
+   setHidden(true);
+   tiles.hidden=false;
+   tiles.scrollIntoView({block:'start',behavior:'smooth'});
+  };
+  document.addEventListener('click',event=>{
+   const target=event.target.closest&&event.target.closest('#tdmOpenPlayers, #tdmOpenActiveStages, #tdmOpenRunning, #tdmOpenCompletedStages');
+   if(!target)return;
+   if(target.id==='tdmOpenPlayers'){
+    event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+    openPlayers();
+   }else{
+    userOpened=false;
+    setHidden(true);
+    tiles.hidden=false;
+   }
+  },true);
+  const summary=accordion.querySelector(':scope > summary');
+  if(summary){
+   summary.addEventListener('click',event=>{
+    if(userOpened){event.preventDefault();event.stopPropagation();closePlayers();}
+   },true);
+  }
+  accordion.addEventListener('toggle',()=>{
+   if(internal)return;
+   if(!accordion.open&&userOpened)closePlayers();
+   else if(accordion.open&&!userOpened)setHidden(true);
+  });
+  // Voorkom dat asynchroon laden of oude scripts de lijst na een seconde opnieuw uitklappen.
+  const observer=new MutationObserver(()=>{
+   if(!userOpened&&(!accordion.hidden||accordion.open))setHidden(true);
+  });
+  observer.observe(accordion,{attributes:true,attributeFilter:['open','hidden']});
+  // Terug naar de Stagemonitor betekent altijd het hoofdscherm.
+  window.addEventListener('pageshow',()=>{userOpened=false;setHidden(true);tiles.hidden=false;});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
