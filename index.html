@@ -19507,8 +19507,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
 #talentDevelopmentMonitorPage #tdmFunctionalAdmin>summary{padding:15px!important;font-weight:850!important;color:#123b70!important}
 #talentDevelopmentMonitorPage #tcAdviceInboxOpen{min-height:48px!important;margin:0 0 12px!important;border-radius:12px!important}
 #talentDevelopmentMonitorPage #tcStageAdvicePanel{margin:0 0 12px!important}
-#talentDevelopmentMonitorPage>.tdm-tiles,
-#talentDevelopmentMonitorPage>#tdmOpenPlayers,
+#talentDevelopmentMonitorPage>.tdm-tiles:not(.tdm-process-tiles),
 #talentDevelopmentMonitorPage>#tdmQuickStageOptions,
 #talentDevelopmentMonitorPage>.tdm-quick-stage-options-style,
 #talentDevelopmentMonitorPage>.tdm-legacy-list{display:none!important}
@@ -19540,6 +19539,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   const hero=page.querySelector('.tdm-hero');
   hero?.querySelector('.tdm-parky-logo')?.remove();
   const candidates=document.getElementById('tdmSelectedPlayersPanel');
+  const processTiles=page.querySelector('.tdm-process-tiles');
   const editor=document.getElementById('tdmEditor');
   const archive=document.getElementById('tdmStageArchive');
   const total=page.querySelector('.tdm-total');
@@ -19549,8 +19549,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   const candidateDetails=document.createElement('details');
   candidateDetails.id='tdmCandidatesAccordion';
   candidateDetails.innerHTML='<summary><span class="tdm-acc-title">Spelers in aanmerking voor stage</span><span class="tdm-acc-count" id="tdmCandidatesCount">0 spelers</span><span class="tdm-acc-chevron" aria-hidden="true">⌄</span></summary><div class="tdm-candidates-content"></div>';
-  hero.insertAdjacentElement('afterend',archive);
-  archive.insertAdjacentElement('afterend',candidateDetails);
+  if(processTiles)hero.insertAdjacentElement('afterend',processTiles);
   candidateDetails.querySelector('.tdm-candidates-content').appendChild(candidates);
 
   const quickKpis=document.createElement('section');
@@ -19563,6 +19562,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   // Geen aparte balk of inklapknop meer: de vier overige indicatoren blijven direct zichtbaar.
   totalDetails.innerHTML='<div class="tdm-total-content"></div>';
   totalDetails.open=true;
+  (processTiles||hero).insertAdjacentElement('afterend',quickKpis);
   quickKpis.insertAdjacentElement('afterend',totalDetails);
   totalDetails.querySelector('.tdm-total-content').appendChild(total);
   const totalGrid=total.querySelector(':scope > div');
@@ -19701,7 +19701,7 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   // door latere UI-renderacties. Bewaar de bestaande DOM-elementen en herstel ze
   // op hun oorspronkelijke plek; inhoud, data en eventhandlers blijven behouden.
   const protectedStageTiles=[
-   quickKpis,higherTeamBreakdown,editor,archive,completedArchive,
+   processTiles,quickKpis,higherTeamBreakdown,editor,archive,completedArchive,
    candidateDetails,permissionNote,admin
   ].filter(Boolean);
   const stageTileAnchors=protectedStageTiles.map(element=>({
@@ -19726,12 +19726,10 @@ body[data-active-page="development"] #developmentDossier #assessmentOverview>.ao
   });
   stageTileGuard.observe(page,{childList:true,subtree:true});
 
-  const oldTiles=page.querySelector('.tdm-tiles');
+  const oldTiles=page.querySelector('.tdm-tiles:not(.tdm-process-tiles)');
   if(oldTiles)oldTiles.hidden=true;
   const quick=page.querySelector('#tdmQuickStageOptions');
   if(quick)quick.hidden=true;
-  const duplicatePlayers=page.querySelector('#tdmOpenPlayers');
-  if(duplicatePlayers)duplicatePlayers.hidden=true;
 
   const sync=()=>{
    const candidateCount=document.getElementById('tdmSelectedPlayersCount')?.textContent?.trim()||'0 spelers';
@@ -26276,4 +26274,13 @@ document.addEventListener('click',function(event){
 .tdm-completed-project-actions button:nth-child(3){background:#e8f5ee;color:#16734d;border-color:#c5e5d2}
 .tdm-completed-project-footnote{margin-top:auto;padding:16px 14px 0;color:#718096;font-size:12px;line-height:1.5}
 @media(max-width:540px){.tdm-completed-project-dialog{padding:14px 13px 22px}.tdm-completed-project-head{padding:19px 15px}.tdm-completed-project-summary{grid-template-columns:1fr 1fr;margin:14px 0 22px}.tdm-completed-project-summary>div:nth-child(2){grid-column:1/-1}.tdm-completed-project-actions button{min-height:62px;padding:12px}.tdm-completed-project-actions button span{font-size:15px}}
+</style>
+
+<style id="parkyscout-stage-process-tiles-final">
+#talentDevelopmentMonitorPage>.tdm-process-tiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:14px 0 16px!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>.tdm-tile{min-width:0;min-height:112px!important;padding:13px!important;border:1px solid #cbd9eb!important;border-top:2px solid #194f85!important;border-bottom:4px solid #c9233a!important;border-radius:14px!important;background:#fff!important;color:#173b68!important;box-shadow:0 3px 10px rgba(16,47,92,.08)!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>.tdm-tile>span{font-size:21px!important;color:#c9233a!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>.tdm-tile>b{font-size:15px!important;color:#173b68!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>.tdm-tile>small{font-size:11px!important;line-height:1.35!important;color:#526987!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>.tdm-tile>strong{font-size:18px!important;color:#173b68!important}
 </style>
