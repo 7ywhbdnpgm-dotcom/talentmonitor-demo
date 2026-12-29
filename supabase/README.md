@@ -21,6 +21,10 @@ Deze map bevat de eerste databasebasis voor SV Parkhout Talentmonitor.
 7. Voer in SQL Editor uit: `update public.profiles set role = 'admin' where id = 'JOUW-UUID';`
 8. Ga naar Project Settings → API en kopieer de **Project URL** en de **publishable/anon key**.
 
+## Aanvullende migraties
+- De definitieve Stagemonitor-procesinrichting staat in `STAGEPROCES.md`.
+- De uitbreiding voor stage-resultaten en verlengingshistorie staat in `migrations/20261229_stage_process.sql`. Deze migratie is al toegepast op het gekoppelde productieproject `parkyscout-talentmonitor`.
+
 ## Belangrijk
 - Deel nooit de `service_role` key. Die hoort niet in de website.
 - De URL en publishable/anon key mogen in de browserconfiguratie worden gebruikt; RLS beschermt de data.
