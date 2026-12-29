@@ -13547,8 +13547,27 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const duration=Number(r.duration_weeks)||0,periodLabel=isStageRecord(r)?(duration?duration+' weken stage':'Stageperiode onbekend'):'Traject afgerond';
    const assessment=stageAssessmentByPlayer.get(String(r.player_id))||{},scores=assessment.scores||{},weapons=Array.isArray(assessment.weapons)?assessment.weapons:[],goals=Array.isArray(scores.development_goals_override)&&scores.development_goals_override.length?scores.development_goals_override:(Array.isArray(scores.development_goals)?scores.development_goals:[]);
    const p=stagePlayers.find(x=>String(x.id)===String(r.player_id))||players.find(x=>String(x.id)===String(r.player_id)),pName=playerName(r.player_id);
-   return '<article class="tdm-archive-row tdm-archive-stage-card tdm-completed-stage-card" data-archive-id="'+esc(r.id)+'"><div class="tdm-archive-main"><div class="tdm-archive-player"><button type="button" class="tdm-completed-player-link" data-archive-dossier>'+esc(pName)+'</button><small>'+esc(teamName(r.current_team_id))+(p?.position?' · '+esc(p.position):'')+'</small></div><div class="tdm-archive-cell tdm-archive-trajectory"><b>'+esc(r.trajectory_type==='Eigen team'?'Ontwikkeling in eigen team':r.trajectory_type)+'</b>'+(destination?'<small>'+esc(destination)+'</small>':'')+'</div><div class="tdm-archive-cell tdm-archive-period"><b>'+esc(periodLabel)+'</b><small>'+esc(period)+' · Stage afgerond</small></div></div><div class="tdm-archive-details"><button type="button" class="tdm-archive-detail" data-stage-detail="weapons"><span class="tdm-archive-detail-title">Kwaliteiten</span><strong>'+weapons.length+' vastgelegd</strong><span class="tdm-archive-detail-open">Bekijk details ›</span></button><button type="button" class="tdm-archive-detail" data-stage-detail="goals"><span class="tdm-archive-detail-title">Ontwikkeldoelen</span><strong>'+goals.length+' vastgelegd</strong><span class="tdm-archive-detail-open">Bekijk details ›</span></button></div><div class="tdm-archive-actions"><button type="button" data-archive-dossier>Dossier</button>'+(isHeadScout()?'<button type="button" data-archive-edit>Beheren / verlengen</button><button type="button" data-send-stage-eval>Evaluatieformulier sturen</button>':'')+'</div><div class="tdm-stage-evaluation-status" data-evaluation-status="'+esc(r.id)+'" aria-live="polite"></div></article>';
+   return '<article class="tdm-archive-row tdm-archive-stage-card tdm-completed-stage-card" data-archive-id="'+esc(r.id)+'"><div class="tdm-archive-main"><div class="tdm-archive-player"><button type="button" class="tdm-completed-player-link" data-archive-dossier>'+esc(pName)+'</button><small>'+esc(teamName(r.current_team_id))+(p?.position?' · '+esc(p.position):'')+'</small></div><div class="tdm-archive-cell tdm-archive-trajectory"><b>'+esc(r.trajectory_type==='Eigen team'?'Ontwikkeling in eigen team':r.trajectory_type)+'</b>'+(destination?'<small>'+esc(destination)+'</small>':'')+'</div><div class="tdm-archive-cell tdm-archive-period"><b>'+esc(periodLabel)+'</b><small>'+esc(period)+' · Stage afgerond</small></div></div><div class="tdm-archive-details"><button type="button" class="tdm-archive-detail" data-stage-detail="weapons"><span class="tdm-archive-detail-title">Kwaliteiten</span><strong>'+weapons.length+' vastgelegd</strong><span class="tdm-archive-detail-open">Bekijk details ›</span></button><button type="button" class="tdm-archive-detail" data-stage-detail="goals"><span class="tdm-archive-detail-title">Ontwikkeldoelen</span><strong>'+goals.length+' vastgelegd</strong><span class="tdm-archive-detail-open">Bekijk details ›</span></button></div><div class="tdm-archive-actions" hidden><button type="button" data-archive-dossier>Dossier</button>'+(isHeadScout()?'<button type="button" data-archive-edit>Beheren / verlengen</button><button type="button" data-send-stage-eval>Evaluatieformulier sturen</button>':'')+'</div><div class="tdm-stage-evaluation-status" data-evaluation-status="'+esc(r.id)+'" aria-live="polite"></div></article>';
   }).join('')+'</div>':'<div class="tdm-archive-empty">Er zijn nog geen afgeronde projecten.</div>';
+ }
+ function openCompletedProjectModal(record,card){
+  if(!record||!card)return;
+  document.getElementById('tdmCompletedProjectModal')?.remove();
+  const name=playerName(record.player_id),team=teamName(record.current_team_id),periodStart=record.start_date?new Date(String(record.start_date).slice(0,10)+'T00:00:00').toLocaleDateString('nl-NL'):'Startdatum onbekend',periodEnd=stageEndDate(record),period=periodStart+(periodEnd?' t/m '+periodEnd.toLocaleDateString('nl-NL'):'');
+  const overlay=document.createElement('div');overlay.id='tdmCompletedProjectModal';overlay.className='tdm-completed-project-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Project van '+name);
+  const actions=card.querySelector('.tdm-archive-actions');
+  overlay.innerHTML='<section class="tdm-completed-project-dialog"><header class="tdm-completed-project-head"><div><small>AFGEROND PROJECT · SV PARKHOUT</small><h2>'+esc(name)+'</h2><p>'+esc(team)+(stagePlayers.find(x=>String(x.id)===String(record.player_id))?.position?' · '+esc(stagePlayers.find(x=>String(x.id)===String(record.player_id)).position):'')+'</p></div><button type="button" class="tdm-completed-project-close" aria-label="Sluiten">×</button></header><div class="tdm-completed-project-summary"><div><small>Traject</small><strong>'+esc(record.trajectory_type==='Eigen team'?'Ontwikkeling in eigen team':record.trajectory_type||'Traject')+'</strong></div><div><small>Periode</small><strong>'+esc(period)+'</strong></div><div><small>Status</small><strong>Afgerond</strong></div></div><h3>Wat wil je openen?</h3><div class="tdm-completed-project-actions"><button type="button" data-modal-action="dossier">📁 <span>Dossier bekijken</span><b>›</b></button>'+(isHeadScout()?'<button type="button" data-modal-action="edit">⚙️ <span>Beheren / verlengen</span><b>›</b></button><button type="button" data-modal-action="evaluation">✉️ <span>Evaluatieformulier sturen</span><b>›</b></button>':'')+'</div><p class="tdm-completed-project-footnote">De afgeronde stagegegevens en historie blijven bewaard in het spelersdossier.</p></section>';
+  const close=()=>{overlay.remove();document.body.style.overflow='';};
+  overlay.addEventListener('click',async event=>{
+   if(event.target===overlay||event.target.closest('.tdm-completed-project-close')){close();return;}
+   const action=event.target.closest('[data-modal-action]');if(!action)return;
+   const source=action.dataset.modalAction==='dossier'?actions?.querySelector('[data-archive-dossier]'):action.dataset.modalAction==='edit'?actions?.querySelector('[data-archive-edit]'):actions?.querySelector('[data-send-stage-eval]');
+   if(!source)return;
+   if(action.dataset.modalAction!=='evaluation')close();
+   source.click();
+  });
+  document.body.appendChild(overlay);document.body.style.overflow='hidden';
+  overlay.querySelector('.tdm-completed-project-close')?.focus();
  }
  function renderArchiveEvaluation(record,host){
   const v=record?._evaluationRequest?.evaluation;if(!v||!host)return;
@@ -14039,6 +14058,11 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  $('tdmArchiveSearch').addEventListener('input',()=>{updateArchiveFilterSummary();renderStageArchive();});
  function updateArchiveFilterSummary(){const parts=[];const q=$('tdmArchiveSearch').value.trim();if(q)parts.push(q);if($('tdmArchiveType').value)parts.push($('tdmArchiveType').value);if($('tdmArchiveStatus').value)parts.push($('tdmArchiveStatus').selectedOptions[0]?.textContent||'');if($('tdmArchiveTeam').value)parts.push($('tdmArchiveTeam').selectedOptions[0]?.textContent||'');$('tdmArchiveFilterSummary').textContent=parts.length?parts.join(' · '):'Alle spelers';}
  $('tdmCompletedArchiveList').addEventListener('click',async e=>{
+  const selectedCard=e.target.closest('.tdm-completed-stage-card');
+  if(selectedCard&&!e.target.closest('[data-stage-detail]')&&!e.target.closest('[data-archive-dossier]')&&!e.target.closest('[data-archive-edit]')&&!e.target.closest('[data-send-stage-eval]')){
+   const selectedRecord=records.find(x=>String(x.id)===String(selectedCard.dataset.archiveId));
+   if(selectedRecord){openCompletedProjectModal(selectedRecord,selectedCard);return;}
+  }
   const card=e.target.closest('[data-archive-id]');if(!card)return;
   const record=records.find(x=>String(x.id)===String(card.dataset.archiveId));if(!record)return;
   if(e.target.closest('[data-archive-dossier]')){
@@ -26100,4 +26124,33 @@ document.addEventListener('click',function(event){
  background:#e5e7eb!important;
  color:#17395d!important;
 }
+</style>
+
+
+<style id="parkyscout-completed-project-fullpage-popup-v1">
+/* Afgeronde projecten: speler selecteren opent eerst een beeldvullend actiemenu. */
+#tdmCompletedArchive .tdm-completed-stage-card{cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
+#tdmCompletedArchive .tdm-completed-stage-card:active{border-color:#174b7f!important;box-shadow:0 3px 14px #123b7020!important}
+#tdmCompletedArchive .tdm-completed-stage-card .tdm-archive-actions[hidden]{display:none!important}
+.tdm-completed-project-modal{position:fixed;inset:0;z-index:100500;display:flex;align-items:stretch;justify-content:center;overflow-y:auto;background:#f2f6fb;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:contain}
+.tdm-completed-project-dialog{width:100%;min-height:100%;box-sizing:border-box;padding:22px max(18px,calc((100vw - 760px)/2)) 30px;background:#f4f7fb;color:#17365f;display:flex;flex-direction:column}
+.tdm-completed-project-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:22px 19px;border-radius:18px;background:linear-gradient(112deg,#0b2d57,#174f8d);border-bottom:5px solid #c9233a;color:#fff}
+.tdm-completed-project-head small{font-size:10px;font-weight:850;letter-spacing:1.1px;color:#d9e8fa}
+.tdm-completed-project-head h2{margin:7px 0 4px;color:#fff;font-size:clamp(23px,5vw,30px);line-height:1.15}
+.tdm-completed-project-head p{margin:0;color:#e3edf8;font-size:14px}
+.tdm-completed-project-close{flex:0 0 42px;width:42px;height:42px;border:0;border-radius:12px;background:#ffffff20;color:#fff;font-size:30px;line-height:1;cursor:pointer}
+.tdm-completed-project-summary{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:9px;margin:18px 0 26px}
+.tdm-completed-project-summary>div{min-width:0;padding:13px;border:1px solid #d8e2ef;border-radius:13px;background:#fff}
+.tdm-completed-project-summary small{display:block;color:#718096;font-size:10px;font-weight:800;text-transform:uppercase;margin-bottom:5px}
+.tdm-completed-project-summary strong{display:block;color:#173b68;font-size:13px;overflow-wrap:anywhere}
+.tdm-completed-project-dialog>h3{margin:0 0 12px;color:#123b70;font-size:19px}
+.tdm-completed-project-actions{display:grid;gap:11px}
+.tdm-completed-project-actions button{width:100%;min-height:66px;display:grid;grid-template-columns:34px minmax(0,1fr) 20px;align-items:center;gap:10px;padding:13px 16px;border:1px solid #cbd9e9;border-radius:14px;background:#fff;color:#123b70;text-align:left;font-size:22px;box-shadow:0 4px 14px #123b700c;cursor:pointer}
+.tdm-completed-project-actions button span{font-size:16px;font-weight:850}
+.tdm-completed-project-actions button b{font-size:25px;text-align:right}
+.tdm-completed-project-actions button:first-child{border-left:5px solid #174b7f}
+.tdm-completed-project-actions button:nth-child(2){background:#123b70;color:#fff;border-color:#123b70}
+.tdm-completed-project-actions button:nth-child(3){background:#e8f5ee;color:#16734d;border-color:#c5e5d2}
+.tdm-completed-project-footnote{margin-top:auto;padding:16px 14px 0;color:#718096;font-size:12px;line-height:1.5}
+@media(max-width:540px){.tdm-completed-project-dialog{padding:14px 13px 22px}.tdm-completed-project-head{padding:19px 15px}.tdm-completed-project-summary{grid-template-columns:1fr 1fr;margin:14px 0 22px}.tdm-completed-project-summary>div:nth-child(2){grid-column:1/-1}.tdm-completed-project-actions button{min-height:62px;padding:12px}.tdm-completed-project-actions button span{font-size:15px}}
 </style>
