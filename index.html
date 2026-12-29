@@ -26413,33 +26413,17 @@ document.addEventListener('click',function(event){
 </style>
 <script id="parkyscout-stagemonitor-navigation-colors-v2-script">
 (function(){
- if(window.__parkyscoutStageNavCloseV3)return;
- window.__parkyscoutStageNavCloseV3=true;
- let observer=null;
- let userOpened=false;
- function parts(){
+ if(window.__parkyscoutStageNavCloseV4)return;
+ window.__parkyscoutStageNavCloseV4=true;
+ let openedByUser=false;
+ let lastPage=null;
+ function getParts(){
   const page=document.getElementById('talentDevelopmentMonitorPage');
   return {page,tiles:page&&page.querySelector('.tdm-process-tiles'),list:document.getElementById('tdmCandidatesAccordion')};
  }
- function showTiles(){
-  userOpened=false;
-  const {tiles,list}=parts();
-  if(list){list.open=false;list.hidden=true;}
-  if(tiles){tiles.hidden=false;tiles.style.removeProperty('display');}
-  if(tiles)tiles.scrollIntoView({block:'start',behavior:'smooth'});
- }
- function showList(){
-  userOpened=true;
-  const {tiles,list}=parts();
-  if(!list||!tiles)return;
-  ensureCloseButton(list);
-  list.hidden=false;list.open=true;
-  tiles.hidden=true;
-  list.scrollIntoView({block:'start',behavior:'smooth'});
- }
  function ensureCloseButton(list){
-  if(!list)return;
-  let button=list.querySelector(':scope > .tdm-candidates-close');
+  if(!list)return null;
+  let button=list.querySelector('.tdm-candidates-close');
   if(button)return button;
   button=document.createElement('button');
   button.type='button';
@@ -26451,38 +26435,62 @@ document.addEventListener('click',function(event){
   else list.insertBefore(button,list.firstChild);
   return button;
  }
- function sync(){
-  const {list}=parts();
-  if(list)ensureCloseButton(list);
+ function closeList(){
+  openedByUser=false;
+  const {tiles,list}=getParts();
+  if(list){list.open=false;list.hidden=true;}
+  if(tiles){tiles.hidden=false;tiles.style.removeProperty('display');}
  }
- function start(){
-  const {page,tiles,list}=parts();
-  if(!page||!tiles||!list)return false;
+ function openList(){
+  const {tiles,list}=getParts();
+  if(!tiles||!list)return;
   ensureCloseButton(list);
-  list.hidden=true;list.open=false;tiles.hidden=false;
-  if(!observer){
-   observer=new MutationObserver(()=>sync());
-   observer.observe(document.documentElement,{childList:true,subtree:true});
+  openedByUser=true;
+  list.hidden=false;
+  list.open=true;
+  tiles.hidden=true;
+  list.scrollIntoView({block:'start',behavior:'smooth'});
+ }
+ function sync(){
+  const {page,tiles,list}=getParts();
+  if(!page||!tiles||!list)return;
+  ensureCloseButton(list);
+  if(page!==lastPage){
+   lastPage=page;
+   closeList();
+   return;
   }
-  return true;
+  if(openedByUser){
+   list.hidden=false;
+   list.open=true;
+   tiles.hidden=true;
+  }else{
+   list.hidden=true;
+   list.open=false;
+   tiles.hidden=false;
+  }
  }
  document.addEventListener('click',event=>{
   const target=event.target;
   if(!target||!target.closest)return;
-  if(target.closest('.tdm-candidates-close')){
+  if(target.closest('#tdmCandidatesAccordion .tdm-candidates-close')){
    event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-   showTiles();return;
+   closeList();
+   return;
   }
   if(target.closest('#tdmOpenPlayers')){
    event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-   showList();
+   openList();
   }
  },true);
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{if(!start())setTimeout(start,250)},{once:true});
- else if(!start()){
-  const boot=new MutationObserver(()=>{if(start())boot.disconnect();});
-  boot.observe(document.documentElement,{childList:true,subtree:true});
+ const observer=new MutationObserver(()=>sync());
+ function boot(){
+  sync();
+  if(document.documentElement)observer.observe(document.documentElement,{childList:true,subtree:true});
  }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+ else boot();
+ window.addEventListener('pageshow',()=>{openedByUser=false;sync();});
 })();
 </script>
 
@@ -26544,5 +26552,23 @@ document.addEventListener('click',function(event){
 #tdmCandidatesAccordion>.tdm-candidates-close:before{
  content:'×';display:inline-block!important;margin-right:8px!important;
  color:#fff!important;font-size:23px!important;line-height:1!important;
+}
+</style>
+<style id="parkyscout-stagemonitor-close-button-visible-v4">
+#tdmCandidatesAccordion[hidden]{display:none!important}
+#tdmCandidatesAccordion>.tdm-candidates-close{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;z-index:30!important;
+ align-items:center!important;justify-content:center!important;gap:8px!important;
+ width:calc(100% - 24px)!important;min-height:48px!important;
+ margin:10px 12px 14px!important;padding:11px 18px!important;
+ border:0!important;border-radius:11px!important;
+ background:#c9233a!important;color:#fff!important;
+ font-size:16px!important;font-weight:850!important;line-height:1.2!important;
+ cursor:pointer!important;box-shadow:0 3px 7px rgba(0,0,0,.18)!important;
+}
+#tdmCandidatesAccordion>.tdm-candidates-close:before{
+ content:'×';display:inline-block!important;color:#fff!important;
+ font-size:23px!important;line-height:1!important;
 }
 </style>
