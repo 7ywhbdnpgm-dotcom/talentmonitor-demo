@@ -26433,26 +26433,27 @@ document.addEventListener('click',function(event){
 </style>
 <script id="parkyscout-stagemonitor-navigation-colors-v2-script">
 (function(){
- if(window.__parkyscoutStageNavCloseV7)return;
- window.__parkyscoutStageNavCloseV7=true;
+ if(window.__parkyscoutStageNavCloseV8)return;
+ window.__parkyscoutStageNavCloseV8=true;
  let opened=false,observer=null;
  const PAGE='talentDevelopmentMonitorPage';
  function get(){
   const page=document.getElementById(PAGE);
   return {page,tiles:page&&page.querySelector('.tdm-process-tiles'),list:document.getElementById('tdmCandidatesAccordion'),panel:document.getElementById('tdmSelectedPlayersPanel')};
  }
- function setClosed(){
+ function closeNow(){
   opened=false;
-  const {page,list,tiles}=get();
+  const {page,tiles,list,panel}=get();
   if(page)page.classList.remove('tdm-stage-list-open');
-  if(list){list.open=false;list.hidden=true;}
+  if(list){list.open=false;list.hidden=true;list.style.setProperty('display','none','important');}
+  if(panel){panel.hidden=true;panel.style.setProperty('display','none','important');}
   if(tiles){tiles.hidden=false;tiles.style.removeProperty('display');}
  }
- function setOpen(){
-  const {page,list,tiles,panel}=get();if(!page||!list)return;
+ function openNow(){
+  const {page,tiles,list,panel}=get();if(!page||!list)return;
   opened=true;page.classList.add('tdm-stage-list-open');
-  list.hidden=false;list.open=true;
-  if(panel)panel.hidden=false;
+  list.hidden=false;list.open=true;list.style.removeProperty('display');
+  if(panel){panel.hidden=false;panel.style.removeProperty('display');}
   if(tiles)tiles.hidden=true;
  }
  function ensureClose(){
@@ -26462,24 +26463,31 @@ document.addEventListener('click',function(event){
   const filter=panel.querySelector('#tdmPlayerFilters');
   if(filter&&filter.parentNode)filter.parentNode.insertBefore(b,filter);
   else if(panel.firstChild!==b)panel.insertBefore(b,panel.firstChild);
+  if(!b.dataset.closeBound){
+   b.dataset.closeBound='1';
+   b.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();closeNow();
+   },false);
+  }
  }
  function sync(){
   const {page,list,tiles,panel}=get();if(!page||!list||!tiles)return;
   ensureClose();
-  if(opened){page.classList.add('tdm-stage-list-open');list.hidden=false;list.open=true;if(panel)panel.hidden=false;tiles.hidden=true;}
-  else{page.classList.remove('tdm-stage-list-open');list.hidden=true;list.open=false;if(panel)panel.hidden=true;tiles.hidden=false;}
+  if(opened){
+   page.classList.add('tdm-stage-list-open');list.hidden=false;list.open=true;list.style.removeProperty('display');
+   if(panel){panel.hidden=false;panel.style.removeProperty('display');}
+   tiles.hidden=true;
+  }else{
+   page.classList.remove('tdm-stage-list-open');list.hidden=true;list.open=false;list.style.setProperty('display','none','important');
+   if(panel){panel.hidden=true;panel.style.setProperty('display','none','important');}
+   tiles.hidden=false;tiles.style.removeProperty('display');
+  }
  }
  document.addEventListener('click',e=>{
   const t=e.target;if(!t||!t.closest)return;
-  if(t.closest('.tdm-candidates-close')){
-   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();setClosed();sync();return;
-  }
-  if(t.closest('#tdmOpenPlayers')){
-   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();setOpen();sync();
-  }
-  if(t.closest('#tdmCandidatesAccordion>summary')){
-   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();setClosed();sync();
-  }
+  if(t.closest('.tdm-candidates-close')){e.preventDefault();e.stopPropagation();closeNow();return;}
+  if(t.closest('#tdmOpenPlayers')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openNow();sync();return;}
+  if(t.closest('#tdmCandidatesAccordion>summary')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();closeNow();}
  },true);
  function boot(){
   sync();
