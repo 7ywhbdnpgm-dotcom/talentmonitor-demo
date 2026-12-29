@@ -13492,9 +13492,9 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   document.getElementById('tdmStageActionModal')?.remove();
   const name=playerName(record.player_id),team=teamName(record.current_team_id),end=stageEndDate(record);
   const days=end?Math.ceil((end.getTime()-(new Date(new Date().setHours(0,0,0,0))))/86400000):null;
-  const evaluationAvailable=stageEvaluationIsAvailable(record)&&currentStageEvaluationRequest(record)?.status!=='submitted';
+  const evaluationRequest=currentStageEvaluationRequest(record),evaluationAvailable=evaluationRequest?.status!=='submitted';
   const overlay=document.createElement('div');overlay.id='tdmStageActionModal';overlay.className='tdm-completed-project-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Stage van '+name);
-  overlay.innerHTML='<section class="tdm-completed-project-dialog"><header class="tdm-completed-project-head"><div><small>STAGEBEHEER · SV PARKHOUT</small><h2>'+esc(name)+'</h2><p>'+esc(team)+'</p></div><button type="button" class="tdm-completed-project-close" aria-label="Sluiten">×</button></header><h3>Wat wil je openen?</h3><div class="tdm-completed-project-actions"><button type="button" data-stage-action="dossier">📁 <span>Dossier</span><b>›</b></button><button type="button" data-stage-action="manage">⚙️ <span>Beheren</span><b>›</b></button>'+(evaluationAvailable?'<button type="button" data-stage-action="evaluation">✉️ <span>Evaluatie</span><b>›</b></button>':'')+'</div><p class="tdm-completed-project-footnote">'+(evaluationAvailable?'De stage loopt bijna af of is afgelopen. De evaluatie kan worden gestart.':(days===null?'De evaluatie wordt zichtbaar in de laatste 7 dagen van de stage.':'Evaluatie wordt beschikbaar in de laatste 7 dagen van de stage ('+Math.max(0,days-7)+' dagen te gaan).'))+'</p><div data-stage-action-evaluation-status></div></section>';
+  overlay.innerHTML='<section class="tdm-completed-project-dialog"><header class="tdm-completed-project-head"><div><small>STAGEBEHEER · SV PARKHOUT</small><h2>'+esc(name)+'</h2><p>'+esc(team)+'</p></div><button type="button" class="tdm-completed-project-close" aria-label="Sluiten">×</button></header><h3>Wat wil je openen?</h3><div class="tdm-completed-project-actions"><button type="button" data-stage-action="dossier">📁 <span>Dossier</span><b>›</b></button><button type="button" data-stage-action="manage">⚙️ <span>Beheren</span><b>›</b></button>'+(evaluationAvailable?'<button type="button" data-stage-action="evaluation">✉️ <span>Evaluatie aanvragen</span><b>›</b></button>':'')+'</div><p class="tdm-completed-project-footnote">'+(evaluationAvailable?(evaluationRequest?.status==='pending'?'Er staat al een evaluatieverzoek open. Je kunt de persoonlijke link opnieuw aanmaken of delen.':'De evaluatie kan op ieder moment handmatig worden aangevraagd. Advies: uiterlijk in de laatste 7 dagen van de stage.'):(days===null?'De evaluatie is ontvangen.':'De evaluatie is ontvangen.'))+'</p><div data-stage-action-evaluation-status></div></section>';
   const close=()=>{overlay.remove();document.body.style.overflow='';};
   overlay.addEventListener('click',async event=>{
    if(event.target===overlay||event.target.closest('.tdm-completed-project-close')){close();return;}
@@ -13520,7 +13520,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     const trigger=document.createElement('button');trigger.type='button';trigger.textContent='Evaluatielink aanmaken';
     action.disabled=true;action.querySelector('span').textContent='Link wordt aangemaakt…';
     await createStageEvaluationLink(record.id,trigger,status);
-    action.disabled=false;action.querySelector('span').textContent='Evaluatie';
+    action.disabled=false;action.querySelector('span').textContent='Evaluatie aanvragen';
     if(trigger.disabled===false&&status.textContent)status.appendChild(trigger);
    }
   });
