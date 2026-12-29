@@ -22966,6 +22966,20 @@ body[data-active-page="performance"]::before{
 }
 </style>
 
+
+<style id="parkyscout-stage-mobile-fullscreen-modals-v1">
+/* Op iPhone schermvullende stagevensters; desktop behoudt de compacte dialoog. */
+@media(max-width:600px){
+ .home-development-modal{inset:0!important;padding:0!important;align-items:stretch!important;justify-content:stretch!important}
+ .home-development-modal-card{width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important}
+ .home-development-modal-card>header{padding:calc(15px + env(safe-area-inset-top)) 16px 14px!important}
+ .home-development-modal-list{flex:1;min-height:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))!important}
+ .home-development-modal-card>footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important}
+ #tcStageAdvicePanel.tc-advice-modal{inset:0!important;transform:none!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+ #tcStageAdvicePanel.tc-advice-modal .tc-advice-header{padding:calc(15px + env(safe-area-inset-top)) 16px 14px!important}
+ #tcStageAdvicePanel.tc-advice-modal #tcAdviceList{padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}
+}
+</style>
 </body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
