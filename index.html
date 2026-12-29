@@ -4585,8 +4585,8 @@ function renderCompactPlayerInfo(p){
    <label>Huidig team<input id="tdmCurrentTeam" readonly placeholder="Wordt automatisch ingevuld"></label><label>Stageteam / bestemming<select id="tdmFormTargetTeam"><option value="">Niet van toepassing</option></select></label>
    <label>BVO-naam<input id="tdmBvo" type="text" autocomplete="organization" placeholder="Bijv. FC Utrecht" aria-label="Naam van de BVO-club"></label><label>Status<select id="tdmFormStatus"></select></label>
    <label>Startdatum<input id="tdmStartDate" type="date"></label><label>Duur (weken)<select id="tdmDuration"><option value="">Niet ingevuld</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option><option>24</option></select></label>
-   <label class="tdm-full">Terugkoppeling / evaluatie<textarea id="tdmEvaluation" rows="3" placeholder="Vul na afloop van de stage de terugkoppeling, beoordeling en vervolgafspraken in"></textarea></label>
-  </div><div class="tdm-actions"><button type="button" class="tdm-secondary" id="tdmNew">Nieuw traject</button><button type="button" class="tdm-primary" id="tdmSave">Traject opslaan</button></div><p id="tdmMessage" role="status" aria-live="polite"></p>
+   <label class="tdm-full" id="tdmStageResultField" hidden>Resultaat bij afronding<select id="tdmStageResult"><option value="">Selecteer resultaat</option><option>Doorgestroomd naar hoger team</option><option>Terug naar eigen team</option><option>Succesvol afgerond</option><option>Vervolgstage nodig</option><option>Vervolgstage BVO</option><option>Definitief over naar BVO</option></select></label><label class="tdm-full">Notitie / terugkoppeling<textarea id="tdmEvaluation" rows="3" placeholder="Optionele toelichting bij het traject of de afronding"></textarea></label>
+  </div><div class="tdm-actions"><button type="button" class="tdm-secondary" id="tdmNew">Nieuw traject</button><button type="button" class="tdm-secondary" id="tdmExtend" hidden>Stage verlengen</button><button type="button" class="tdm-primary" id="tdmSave">Traject opslaan</button></div><p id="tdmMessage" role="status" aria-live="polite"></p>
   </div>
  </section>
 
@@ -13529,21 +13529,16 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function renderStageArchive(){
   const host=$('tdmStageArchiveList');if(!host)return;
   const today=new Date();today.setHours(0,0,0,0);
-  const active=records.filter(r=>{
-   // Een evaluatieaanvraag beëindigt de stage niet. Houd alle niet-afgeronde trajecten
-   // zichtbaar totdat ze expliciet zijn afgesloten of als afgerond zijn gemarkeerd.
-   if(!isArchiveTrajectoryRecord(r)||archiveIsCompleted(r)||!r.start_date)return false;
-   const start=new Date(String(r.start_date).slice(0,10)+'T00:00:00'),end=stageEndDate(r);
-   return !Number.isNaN(start.getTime())&&end&&end>=today;
-  }).sort((a,b)=>playerName(a.player_id).localeCompare(playerName(b.player_id),'nl'));
+  const active=records.filter(r=>isArchiveTrajectoryRecord(r)&&!archiveIsCompleted(r)&&r.start_date&&stageEndDate(r)).sort((a,b)=>playerName(a.player_id).localeCompare(playerName(b.player_id),'nl'));
   const teamSelect=$('tdmArchiveTeam');
   if(teamSelect){const prior=teamSelect.value,teamIds=[...new Set(active.map(r=>r.current_team_id).filter(Boolean))].sort((a,b)=>teamName(a).localeCompare(teamName(b),'nl'));teamSelect.innerHTML='<option value="">Alle teams</option>'+teamIds.map(id=>'<option value="'+esc(id)+'">'+esc(teamName(id))+'</option>').join('');teamSelect.value=teamIds.includes(prior)?prior:'';}
   const stageCountBadge=$('tdmStageArchiveCount');if(stageCountBadge)stageCountBadge.textContent=String(new Set(active.map(r=>String(r.player_id))).size);
   const q=$('tdmArchiveSearch')?.value.trim().toLocaleLowerCase('nl-NL')||'',type=$('tdmArchiveType')?.value||'',team=$('tdmArchiveTeam')?.value||'';
   const filtered=active.filter(r=>(!q||playerName(r.player_id).toLocaleLowerCase('nl-NL').includes(q))&&(!type||r.trajectory_type===type)&&(!team||r.current_team_id===team));
   const rowsForArchive=filtered.map(r=>{
-   const start=new Date(String(r.start_date).slice(0,10)+'T00:00:00'),end=stageEndDate(r),planned=start>today,from=planned?start:today,daysLeft=Math.max(0,Math.ceil((end.getTime()-from.getTime())/86400000)),weeksLeft=Math.ceil(daysLeft/7);
-   const weeksLabel=weeksLeft===1?'1 week resterend':weeksLeft+' weken resterend',timing=planned?'Start over '+Math.ceil((start.getTime()-today.getTime())/86400000)+' dagen':'Nog '+weeksLeft+(weeksLeft===1?' week':' weken');
+   const start=new Date(String(r.start_date).slice(0,10)+'T00:00:00'),end=stageEndDate(r),planned=start>today,expired=end<today,from=planned?start:today,daysLeft=Math.max(0,Math.ceil((end.getTime()-from.getTime())/86400000)),weeksLeft=Math.ceil(daysLeft/7);
+   const weeksLabel=expired?'Einddatum verstreken':weeksLeft===1?'1 week resterend':weeksLeft+' weken resterend',timing=planned?'Start over '+Math.ceil((start.getTime()-today.getTime())/86400000)+' dagen':expired?'Terugkoppeling nodig':'Nog '+weeksLeft+(weeksLeft===1?' week':' weken');
+   const stageStatus=trajectoryStatusLabel(r),evaluationStatus=r._evaluationRequest?.status==='submitted'?'Evaluatie ontvangen':r._evaluationRequest?.status==='pending'?'Evaluatie gevraagd':'Nog niet aangevraagd';
    const destination=r.trajectory_type==='BVO-traject'?(r.bvo_name||'BVO-traject'):r.target_team_id?teamName(r.target_team_id):'';
    const assessment=stageAssessmentByPlayer.get(String(r.player_id))||{},scores=assessment.scores||{},weapons=Array.isArray(assessment.weapons)?assessment.weapons:[],goals=Array.isArray(scores.development_goals_override)&&scores.development_goals_override.length?scores.development_goals_override:(Array.isArray(scores.development_goals)?scores.development_goals:[]);
    const qualities=weapons.length?weapons.slice(0,5).join(' · '):'Nog geen kwaliteiten vastgelegd',goalText=goals.length?goals.slice(0,3).join(' · '):'Nog geen ontwikkeldoelen vastgelegd';
