@@ -17618,7 +17618,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
    if(previousRequest){
     const statusLabels={pending:'in afwachting van beoordeling',approved:'goedgekeurd',rejected:'afgewezen',declined:'afgewezen'};
     const statusText=statusLabels[String(previousRequest.status||'').toLowerCase()]||'eerder verstuurd';
-    const sendAgain=confirm('Voor '+p.full_name+' is al een TC-advies voor “'+stage+'” verstuurd ('+statusText+').\\n\\nWil je toch een nieuwe stageaanvraag versturen?');
+    const sendAgain=confirm('Voor '+p.full_name+' is al een TC-advies voor “'+stage+'” verstuurd ('+statusText+').\n\nWil je toch een nieuwe stageaanvraag versturen?');
     if(!sendAgain){say('Er is geen nieuwe aanvraag verstuurd. De bestaande aanvraag blijft behouden.');return;}
    }
   }catch(error){say('Eerdere TC-aanvragen konden niet worden gecontroleerd. Er is niets verstuurd: '+(error?.message||String(error)),true);return;}
@@ -17627,10 +17627,10 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
    const auth=await db().auth.getUser();
    if(auth.error||!auth.data?.user?.id)throw new Error('Je sessie kon niet worden gecontroleerd. Log opnieuw in.');
    const noteParts=[$('tcAdviceNote').value.trim(),stage==='BVO-traject'&&bvoName?'BVO-naam: '+bvoName:''].filter(Boolean);
-   const result=await db().from('stage_advice_requests').insert({player_id:p.id,team_id:team,target_team_id:stage==='Stage hoger team'?targetTeam:null,season:p.season||'2026-2027',stage_type:stage,target_role:roleValue,target_user_id:target,requested_by:auth.data.user.id,desired_start_date:null,duration_weeks:durationWeeks,request_note:noteParts.join('\\n')||null}).select('id').single();
+   const result=await db().from('stage_advice_requests').insert({player_id:p.id,team_id:team,target_team_id:stage==='Stage hoger team'?targetTeam:null,season:p.season||'2026-2027',stage_type:stage,target_role:roleValue,target_user_id:target,requested_by:auth.data.user.id,desired_start_date:null,duration_weeks:durationWeeks,request_note:noteParts.join('\n')||null}).select('id').single();
    if(result.error)throw result.error;
    const link=location.origin+location.pathname+'?tcAdvice='+encodeURIComponent(result.data.id);
-   const message=`Beste ${(profiles.find(x=>x.id===target)?.display_name||'TC')}, er staat een verzoek om TC-advies klaar in Parkyscout.\\n\\nSpeler: ${p.full_name}\\nHuidig team: ${teamName(team)}\\nStagevorm: ${stage}${stage==='Stage hoger team'?'\\nStage lopen bij: '+teamName(targetTeam):''}${stage==='BVO-traject'&&bvoName?'\\nBVO-naam: '+bvoName:''}\\nDuur: ${durationWeeks} weken\\nStartdatum: wordt bepaald door de hoofdscout.\\n\\nOpen Parkyscout en log in om akkoord te geven of af te wijzen:\\n${link}\\n\\nNamens de Hoofdscout van SV Parkhout.`;
+   const message=`Beste ${(profiles.find(x=>x.id===target)?.display_name||'TC')}, er staat een verzoek om TC-advies klaar in Parkyscout.\n\nSpeler: ${p.full_name}\nHuidig team: ${teamName(team)}\nStagevorm: ${stage}${stage==='Stage hoger team'?'\nStage lopen bij: '+teamName(targetTeam):''}${stage==='BVO-traject'&&bvoName?'\nBVO-naam: '+bvoName:''}\nDuur: ${durationWeeks} weken\nStartdatum: wordt bepaald door de hoofdscout.\n\nOpen Parkyscout en log in om akkoord te geven of af te wijzen:\n${link}\n\nNamens de Hoofdscout van SV Parkhout.`;
    say('Aanvraag opgeslagen. Open hieronder het WhatsApp-bericht, kies de juiste TC-chat en druk zelf op verzenden.');
    const linkEl=document.createElement('a');linkEl.href='https://wa.me/?text='+encodeURIComponent(message);linkEl.target='_blank';linkEl.rel='noopener';linkEl.textContent='Open WhatsApp-bericht';linkEl.style.cssText='display:inline-block;margin-top:8px;padding:10px 14px;border-radius:9px;background:#087b48;color:white;text-decoration:none;font-weight:800';
    $('tcAdviceStatus').appendChild(document.createElement('br'));$('tcAdviceStatus').appendChild(linkEl);
