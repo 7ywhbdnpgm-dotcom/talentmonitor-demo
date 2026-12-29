@@ -10572,7 +10572,7 @@ window.renderParkyscoutNewOverview=function(){
  const syncAdminTile=()=>{const allowed=document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';if(adminTile){adminTile.hidden=!allowed;adminTile.style.display=allowed?'':'none';}};
  window.addEventListener('parkyscout:authenticated',syncAdminTile);syncAdminTile();
  const adminOpenInbox=document.getElementById('adminOpenInbox');
- adminOpenInbox?.addEventListener('click',()=>{if(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout'){alert('Postvak IN is uitsluitend toegankelijk voor de Hoofdscout.');return;}const notificationsButton=document.getElementById('tdmNotificationsButton');if(notificationsButton)notificationsButton.click();else alert('De meldingenmodule is momenteel niet beschikbaar.');});
+ adminOpenInbox?.addEventListener('click',async()=>{if(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout'){alert('Postvak IN is uitsluitend toegankelijk voor de Hoofdscout.');return;}if(typeof window.openParkyscoutInbox==='function'){await window.openParkyscoutInbox();return;}const modal=document.getElementById('tdmNotificationsModal');if(modal){document.body.appendChild(modal);modal.hidden=false;}else alert('Het Postvak IN kan momenteel niet worden geopend. Herlaad Parkyscout en probeer opnieuw.');});
  const adminPrepare=document.getElementById('adminPrepareSeason');
  adminPrepare?.addEventListener('click',()=>{if(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout')return;const season=document.getElementById('adminTargetSeason')?.value||'2027-2028';document.getElementById('adminSeasonStatus').textContent='Voorbereiding voor '+season+' geopend. Import en databasecontrole zijn nog nodig; er is niets aangemaakt of gewijzigd.';});
  const rosterInput=document.getElementById('adminRosterFile');
@@ -13622,6 +13622,16 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    if(content)content.innerHTML=items.length?items.map(n=>'<article class="tdm-notification-item '+(!n.read_at?'unread':'')+'" data-notification-id="'+esc(n.id)+'" data-read="'+(n.read_at?'true':'false')+'" role="button" tabindex="0"><b>'+esc(n.title)+'</b><p>'+esc(n.message)+'</p><small>'+new Date(n.created_at).toLocaleString('nl-NL')+(n.read_at?' · Gelezen':' · Tik om als gelezen te markeren')+'</small></article>').join(''):'<p>Er zijn nog geen meldingen.</p>';
   }catch(error){console.error('Meldingen laden mislukt:',error);}
  }
+ window.openParkyscoutInbox=async function(){
+  if(document.body.dataset.authenticated!=='true'||!isHeadScout())return;
+  const modal=$('tdmNotificationsModal');
+  if(!modal){console.error('Postvak IN-modal niet gevonden.');return;}
+  // De modal stond binnen de verborgen Stage & Ontwikkeling-pagina.
+  // Verplaats hem naar body zodat hij ook vanuit Beheer zichtbaar kan openen.
+  if(modal.parentElement!==document.body)document.body.appendChild(modal);
+  modal.hidden=false;
+  await loadNotifications();
+ };
  async function sendEvaluationRequest(){
   if(!isHeadScout())return;
   if(!editing){msg('Sla eerst het traject op. Open daarna het traject opnieuw om de persoonlijke evaluatielink te delen.',true);return;}
