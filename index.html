@@ -4478,6 +4478,30 @@ function renderCompactPlayerInfo(p){
   <button type="button" class="tdm-tile" data-tdm-type="Young potential"><span>★</span><b>Young potential</b><small>Jonge spelers met extra ontwikkelpotentie.</small><strong id="tdmCountYoungPotential">0</strong></button>
   <button type="button" class="tdm-tile" data-tdm-type="Afgeronde trajecten"><span>▤</span><b>Afgeronde trajecten</b><small>Historie en eerdere ontwikkelstappen.</small><strong id="tdmCountClosed">0</strong></button>
  </div>
+
+ <section id="tdmStageFlowNav" aria-label="Stageproces" style="margin:14px 0 18px">
+  <div style="display:flex;align-items:end;justify-content:space-between;gap:10px;margin:0 0 10px">
+   <div><h3 style="margin:0;color:#123b70;font-size:18px">Stageproces</h3><p style="margin:3px 0 0;color:#64748b;font-size:12px">Volg iedere speler van selectie tot afronding.</p></div>
+   <span style="font-size:11px;font-weight:800;color:#64748b;white-space:nowrap">4 stappen</span>
+  </div>
+  <div class="tdm-stage-flow-grid">
+   <button type="button" class="tdm-stage-flow-card" data-stage-flow="candidates"><span class="tdm-stage-flow-number">1</span><span class="tdm-stage-flow-copy"><b>Spelers in aanmerking</b><small>Selecteer een speler voor een mogelijk traject.</small></span><span class="tdm-stage-flow-arrow">›</span></button>
+   <button type="button" class="tdm-stage-flow-card" data-stage-flow="requests"><span class="tdm-stage-flow-number">2</span><span class="tdm-stage-flow-copy"><b>Stageaanvragen</b><small>Bekijk TC-aanvragen, akkoord en afwijzingen.</small></span><span class="tdm-stage-flow-arrow">›</span></button>
+   <button type="button" class="tdm-stage-flow-card" data-stage-flow="running"><span class="tdm-stage-flow-number">3</span><span class="tdm-stage-flow-copy"><b>Lopende stages</b><small>Volg de actieve stageperiodes en dossiers.</small></span><span class="tdm-stage-flow-arrow">›</span></button>
+   <button type="button" class="tdm-stage-flow-card" data-stage-flow="completed"><span class="tdm-stage-flow-number">4</span><span class="tdm-stage-flow-copy"><b>Afgeronde stages</b><small>Bekijk afgeronde periodes en bewaarde historie.</small></span><span class="tdm-stage-flow-arrow">›</span></button>
+  </div>
+ </section>
+ <style id="tdm-stage-flow-nav-style">
+ #tdmStageFlowNav .tdm-stage-flow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #tdmStageFlowNav .tdm-stage-flow-card{display:flex;align-items:center;gap:11px;min-width:0;min-height:76px;padding:12px 13px;text-align:left;border:1px solid #d5e1ee;border-left:4px solid #174b82;border-radius:12px;background:#fff;color:#123b70;box-shadow:0 2px 8px rgba(16,43,82,.05);cursor:pointer}
+ #tdmStageFlowNav .tdm-stage-flow-card:active{background:#edf4fc}
+ #tdmStageFlowNav .tdm-stage-flow-number{display:flex;align-items:center;justify-content:center;flex:0 0 31px;width:31px;height:31px;border-radius:50%;background:#e8f0fa;color:#174b82;font-size:14px;font-weight:900}
+ #tdmStageFlowNav .tdm-stage-flow-copy{display:grid;gap:4px;flex:1;min-width:0}
+ #tdmStageFlowNav .tdm-stage-flow-copy b{font-size:14px;line-height:1.2}
+ #tdmStageFlowNav .tdm-stage-flow-copy small{font-size:11px;line-height:1.35;color:#64748b;font-weight:550}
+ #tdmStageFlowNav .tdm-stage-flow-arrow{font-size:24px;color:#c5223b;font-weight:800}
+ @media(max-width:600px){#tdmStageFlowNav .tdm-stage-flow-grid{grid-template-columns:1fr;gap:7px}#tdmStageFlowNav .tdm-stage-flow-card{min-height:65px;padding:10px 12px}}
+ </style>
  <section class="tdm-total"><h3>Totaal overzicht trajecten <small id="tdmSeasonLabel">seizoen 2026-2027</small><span class="tdm-total-actions" hidden><button type="button" id="tdmOpenRunning" class="tdm-overview-button">Bekijk lopende stages</button></span></h3><div><article><b id="tdmTotalInternal">0</b><span>Stage hoger team</span></article><article><b id="tdmTotalBvo">0</b><span>BVO-traject</span></article><article><b id="tdmTotalChallenge">0</b><span>Meer uitdaging</span></article><article><b id="tdmTotalOwnTeam">0</b><span>Ontwikkeling in eigen team</span></article><article><b id="tdmTotalNpp">0</b><span>NPP</span></article><article><b id="tdmTotalYoungPotential">0</b><span>Young potential</span></article><article><b id="tdmTotalClosed">0</b><span>Afgerond</span></article><article class="tdm-eval-kpi"><b id="tdmTotalEvalPending">0</b><span>Evaluatie gevraagd</span></article><article class="tdm-eval-kpi"><b id="tdmTotalEvalReceived">0</b><span>Evaluatie ontvangen</span></article></div></section>
  <div class="tdm-player-modal" id="tdmPlayerModal" hidden role="dialog" aria-modal="true" aria-labelledby="tdmPlayerModalTitle"><div class="tdm-player-modal-backdrop" data-player-modal-close></div><section class="tdm-player-modal-card"><header class="tdm-player-modal-head"><h3 id="tdmPlayerModalTitle">Selecteer speler</h3><button type="button" aria-label="Sluiten" data-player-modal-close>×</button></header><div class="tdm-player-modal-list" id="tdmPlayerModalList"></div><footer class="tdm-player-modal-legend"><div><i class="available"></i> Beschikbaar = geen actief traject</div><div><i class="assigned"></i> Toegewezen = al een actief traject</div></footer></section></div>
  <div class="tdm-error-modal" id="tdmSaveErrorModal" hidden role="dialog" aria-modal="true" aria-labelledby="tdmSaveErrorTitle"><div class="tdm-modal-backdrop" data-save-error-close></div><section class="tdm-error-card"><header class="tdm-error-head"><h3 id="tdmSaveErrorTitle">Traject niet opgeslagen</h3></header><div class="tdm-error-body"><p id="tdmSaveErrorText">Er is iets misgegaan bij het opslaan van het traject.</p><div class="tdm-error-note">Je bestaande spelergegevens, beoordelingen en eerdere stages blijven behouden.</div><button type="button" class="tdm-error-action" data-save-error-close>Begrepen</button></div></section></div>
@@ -4592,7 +4616,7 @@ function renderCompactPlayerInfo(p){
  <button type="button" id="tdmOpenPlayers" class="tdm-eligible-cta"><span class="tdm-eligible-icon">♙</span><span class="tdm-eligible-copy"><strong>Spelers in aanmerking voor stage</strong><small>Overzicht van spelers die geselecteerd zijn voor een stage.</small></span><span class="tdm-eligible-arrow">›</span></button>
  <section class="tdm-stage-archive" id="tdmStageArchive">
   <button type="button" class="tdm-stage-archive-toggle" id="tdmStageArchiveToggle" aria-expanded="false" aria-controls="tdmStageArchiveBody">
-   <span class="tdm-stage-archive-icon">♟</span><span class="tdm-stage-archive-heading"><strong>Stageoverzicht – alle spelers</strong><small>Overzicht van spelers die een stage hebben gelopen of momenteel volgen.</small></span><span class="tdm-archive-count-badge" id="tdmStageArchiveCount" aria-live="polite">0</span><span class="tdm-stage-archive-chevron" id="tdmStageArchiveChevron">⌄</span>
+   <span class="tdm-stage-archive-icon">♟</span><span class="tdm-stage-archive-heading"><strong>Lopende stages</strong><small>Goedgekeurde stages die nu lopen of binnenkort starten.</small></span><span class="tdm-archive-count-badge" id="tdmStageArchiveCount" aria-live="polite">0</span><span class="tdm-stage-archive-chevron" id="tdmStageArchiveChevron">⌄</span>
   </button>
   <div class="tdm-stage-archive-body" id="tdmStageArchiveBody" hidden>
    <button type="button" id="tdmArchiveFiltersToggle" class="tdm-filter-toggle" aria-expanded="false" aria-controls="tdmArchiveFiltersPanel" style="width:100%;margin:12px 0 8px"><span>Zoeken en filters</span><small id="tdmArchiveFilterSummary">Alle spelers</small><b id="tdmArchiveFilterChevron">＋</b></button>
@@ -4604,7 +4628,7 @@ function renderCompactPlayerInfo(p){
      <label>Team<select id="tdmArchiveTeam"><option value="">Alle teams</option></select></label>
     </div>
    </div>
-   <div class="tdm-stage-archive-list-head"><strong>Spelers die stage lopen</strong></div>
+   <div class="tdm-stage-archive-list-head"><strong>Actieve en geplande stages</strong></div>
    <div id="tdmStageArchiveList" class="tdm-stage-archive-list"><div class="tdm-archive-empty">Stagegegevens worden geladen…</div></div>
    <p class="tdm-stage-archive-note">Vertrouwelijk · Stagegegevens en evaluaties zijn alleen zichtbaar volgens de ingestelde gebruikersrechten.</p>
   </div>
@@ -14121,6 +14145,27 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  function toggleFilters(){const panel=$('tdmFilters'),button=$('tdmFilterToggle');if(!panel||!button)return;const opening=panel.hidden;panel.hidden=!opening;button.setAttribute('aria-expanded',String(opening));$('tdmFilterSummary').textContent=opening?'Verberg filters':$('tdmFilterSummary').textContent;$('tdmFilterChevron').textContent=opening?'−':'＋';}
  function init(){if(!$('talentDevelopmentMonitorPage'))return;setEditorOpen(false);
  const quickStageOptions=$('tdmQuickStageOptions');if(quickStageOptions)quickStageOptions.addEventListener('click',e=>{const button=e.target.closest('[data-tdm-stage-preset]');if(!button)return;preferredStageType=button.dataset.tdmStagePreset;quickStageOptions.querySelectorAll('[data-tdm-stage-preset]').forEach(item=>{const selected=item===button;item.classList.toggle('selected',selected);item.setAttribute('aria-pressed',String(selected));});});
+
+ document.getElementById('tdmStageFlowNav')?.addEventListener('click',event=>{
+  const button=event.target.closest('[data-stage-flow]');if(!button)return;
+  const step=button.dataset.stageFlow;
+  if(step==='candidates'){
+   if(typeof window.openParkyscoutHomeDevelopmentPlayersModal==='function')window.openParkyscoutHomeDevelopmentPlayersModal();
+   else document.getElementById('tdmOpenPlayers')?.click();
+   return;
+  }
+  if(step==='requests'){
+   const inbox=document.getElementById('tcAdviceInboxOpen');
+   if(inbox){inbox.click();return;}
+   const panel=document.getElementById('tcStageAdvicePanel');
+   if(panel){panel.hidden=false;document.body.style.overflow='hidden';panel.scrollIntoView({behavior:'smooth',block:'center'});}
+   return;
+  }
+  const id=step==='running'?'tdmStageArchiveToggle':'tdmCompletedArchiveToggle';
+  const toggle=document.getElementById(id);
+  if(toggle?.getAttribute('aria-expanded')!=='true')toggle?.click();
+  document.getElementById(step==='running'?'tdmStageArchive':'tdmCompletedArchive')?.scrollIntoView({behavior:'smooth',block:'start'});
+ });
  $('tdmStageArchiveToggle').addEventListener('click',()=>{const body=$('tdmStageArchiveBody'),button=$('tdmStageArchiveToggle'),open=body.hidden;body.hidden=!open;button.setAttribute('aria-expanded',String(open));$('tdmStageArchiveChevron').textContent=open?'⌃':'⌄';if(open)renderStageArchive();});
  $('tdmCompletedArchiveToggle').addEventListener('click',()=>{const body=$('tdmCompletedArchiveBody'),button=$('tdmCompletedArchiveToggle'),open=body.hidden;body.hidden=!open;button.setAttribute('aria-expanded',String(open));$('tdmCompletedArchiveChevron').textContent=open?'⌃':'⌄';if(open)renderCompletedArchive();});
  $('tdmArchiveFiltersToggle').addEventListener('click',()=>{const panel=$('tdmArchiveFiltersPanel'),button=$('tdmArchiveFiltersToggle'),open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));$('tdmArchiveFilterChevron').textContent=open?'⌃':'＋';});
