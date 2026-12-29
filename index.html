@@ -13534,7 +13534,10 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const period=(start?start.toLocaleDateString('nl-NL'):'Startdatum onbekend')+(end?' t/m '+end.toLocaleDateString('nl-NL'):'');
    const destination=r.trajectory_type==='BVO-traject'?(r.bvo_name||'BVO-traject'):r.target_team_id?teamName(r.target_team_id):'';
    const status=archiveStatus(r)==='received'?'Evaluatie ontvangen':String(r.status||'Afgerond');
-   return '<article class="tdm-archive-row tdm-completed-archive-row" data-archive-id="'+esc(r.id)+'"><div class="tdm-archive-player"><button type="button" class="tdm-completed-player-link" data-completed-dossier>'+esc(playerName(r.player_id))+'</button><small>Huidig team · '+esc(teamName(r.current_team_id))+'</small></div><div class="tdm-archive-cell tdm-archive-trajectory"><b>'+esc(r.trajectory_type==='Eigen team'?'Ontwikkeling in eigen team':r.trajectory_type)+'</b>'+(destination?'<small>'+esc(destination)+'</small>':'')+'</div><div class="tdm-archive-cell tdm-archive-period"><b>'+esc(period)+'</b><small>'+esc(status)+'</small></div><div class="tdm-completed-actions"><button type="button" data-archive-edit>Stage beheren</button><button type="button" data-archive-new>Nieuw traject voor deze speler</button></div></article>';
+   const duration=Number(r.duration_weeks)||0,periodLabel=isStageRecord(r)?(duration?duration+' weken stage':'Stageperiode onbekend'):'Traject afgerond';
+   const assessment=stageAssessmentByPlayer.get(String(r.player_id))||{},scores=assessment.scores||{},weapons=Array.isArray(assessment.weapons)?assessment.weapons:[],goals=Array.isArray(scores.development_goals_override)&&scores.development_goals_override.length?scores.development_goals_override:(Array.isArray(scores.development_goals)?scores.development_goals:[]);
+   const p=stagePlayers.find(x=>String(x.id)===String(r.player_id))||players.find(x=>String(x.id)===String(r.player_id)),pName=playerName(r.player_id);
+   return '<article class="tdm-archive-row tdm-archive-stage-card tdm-completed-stage-card" data-archive-id="'+esc(r.id)+'"><div class="tdm-archive-main"><div class="tdm-archive-player"><button type="button" class="tdm-completed-player-link" data-archive-dossier>'+esc(pName)+'</button><small>'+esc(teamName(r.current_team_id))+(p?.position?' · '+esc(p.position):'')+'</small></div><div class="tdm-archive-cell tdm-archive-trajectory"><b>'+esc(r.trajectory_type==='Eigen team'?'Ontwikkeling in eigen team':r.trajectory_type)+'</b>'+(destination?'<small>'+esc(destination)+'</small>':'')+'</div><div class="tdm-archive-cell tdm-archive-period"><b>'+esc(periodLabel)+'</b><small>'+esc(period)+' · Stage afgerond</small></div></div><div class="tdm-archive-details"><button type="button" class="tdm-archive-detail" data-stage-detail="weapons"><span class="tdm-archive-detail-title">Kwaliteiten</span><strong>'+weapons.length+' vastgelegd</strong><span class="tdm-archive-detail-open">Bekijk details ›</span></button><button type="button" class="tdm-archive-detail" data-stage-detail="goals"><span class="tdm-archive-detail-title">Ontwikkeldoelen</span><strong>'+goals.length+' vastgelegd</strong><span class="tdm-archive-detail-open">Bekijk details ›</span></button></div><div class="tdm-archive-actions"><button type="button" data-archive-dossier>Dossier</button>'+(isHeadScout()?'<button type="button" data-archive-edit>Beheren / verlengen</button><button type="button" data-send-stage-eval>Evaluatieformulier sturen</button>':'')+'</div><div class="tdm-stage-evaluation-status" data-evaluation-status="'+esc(r.id)+'" aria-live="polite"></div></article>';
   }).join('')+'</div>':'<div class="tdm-archive-empty">Er zijn nog geen afgeronde projecten.</div>';
  }
  function renderArchiveEvaluation(record,host){
@@ -14028,12 +14031,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  $('tdmCompletedArchiveList').addEventListener('click',async e=>{
   const card=e.target.closest('[data-archive-id]');if(!card)return;
   const record=records.find(x=>String(x.id)===String(card.dataset.archiveId));if(!record)return;
-  if(e.target.closest('[data-archive-edit]')){openEditModal(record.id);return;}
-  if(e.target.closest('[data-archive-new]')){
-   if(!isHeadScout()){msg('Alleen de hoofdscout kan een nieuw traject aanmaken.',true);return;}
-   reset();fillPlayerOptions(record.player_id);$('tdmPlayer').value=record.player_id;$('tdmPlayer').disabled=false;updateTeam();$('tdmEditorTitle').textContent='Nieuw traject toevoegen · '+playerName(record.player_id);setEditorOpen(true);return;
-  }
-  if(e.target.closest('[data-completed-dossier]')){
+  if(e.target.closest('[data-archive-dossier]')){
    const pid=String(record.player_id||''),pname=playerName(record.player_id),pteam=teamName(record.current_team_id),pseason=record.season||season();
    window.parkyscoutNewDossierReturn={page:'talentdevelopmentmonitor',scrollY:window.scrollY,archiveOpen:!$('tdmCompletedArchiveBody')?.hidden,playerId:pid};
    if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('newoverview');
@@ -14045,7 +14043,14 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     window.parkyscoutNewDossierReturn=null;
     alert('Het spelersdossier van '+pname+' kon niet worden gevonden in Totaaloverzicht nieuw. Er zijn geen gegevens gewijzigd.');
    };
-   requestAnimationFrame(()=>requestAnimationFrame(openCentralDossier));
+   requestAnimationFrame(()=>requestAnimationFrame(openCentralDossier));return;
+  }
+  const detailButton=e.target.closest('[data-stage-detail]');if(detailButton){openStageDossierInfo(record,detailButton.dataset.stageDetail);return;}
+  const editButton=e.target.closest('[data-archive-edit]');if(editButton){openEditModal(record.id);return;}
+  const evalButton=e.target.closest('[data-send-stage-eval]');if(evalButton){
+   const host=card.querySelector('[data-evaluation-status]');
+   if(host?.dataset.linkReady==='true'){const willOpen=host.dataset.panelOpen!=='true';host.dataset.panelOpen=String(willOpen);host.hidden=!willOpen;host.style.setProperty('display',willOpen?'block':'none','important');evalButton.textContent=willOpen?'Evaluatie sluiten':'Evaluatieformulier sturen';return;}
+   await createStageEvaluationLink(record.id,evalButton);return;
   }
  });
  $('tdmStageArchiveList').addEventListener('click',async e=>{
@@ -14872,7 +14877,7 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
  #performancePage .performance-filter-toggle-row .universal-filter-toggle>span{font-size:20px}
  #performancePage .performance-filter-toggle-row .universal-filter-toggle>small{font-size:12px}
 }
-.tdm-completed-archive-row{cursor:default}.tdm-completed-player-link{display:inline;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;text-align:left;text-decoration:underline;text-decoration-color:#9bb2ca;text-underline-offset:3px;cursor:pointer}.tdm-completed-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tdm-completed-actions button{border:1px solid #cbd9e8;border-radius:9px;padding:9px 12px;background:#eef4fb;color:#173b65;font-weight:800;cursor:pointer}.tdm-completed-actions button:first-child{background:#fff;border-color:#c9233a;color:#b51f38}@media(max-width:600px){.tdm-completed-actions{display:grid;grid-template-columns:1fr}.tdm-completed-actions button{width:100%;text-align:center}}</style>
+.tdm-completed-player-link{display:inline;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:900;text-align:left;cursor:pointer}.tdm-completed-stage-card .tdm-archive-period b{color:#176b4a}.tdm-completed-stage-card .tdm-archive-actions button{cursor:pointer}</style>
 <style id="performance-filter-banner-red">
 #performancePage .performance-filter-toggle-row{margin:18px 0 14px}
 #performancePage .performance-filter-toggle-row .performance-filter-banner{
