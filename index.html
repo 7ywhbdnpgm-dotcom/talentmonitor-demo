@@ -4463,6 +4463,7 @@ function renderCompactPlayerInfo(p){
    <h3 style="margin:0;color:#123b70;font-size:clamp(16px,2vw,19px)">Geselecteerde spelers</h3>
    <strong id="tdmSelectedPlayersCount" style="color:#123b70;font-size:13px;white-space:nowrap">0 spelers</strong>
   </div>
+  <button type="button" class="tdm-candidates-close" aria-label="Sluit de spelerslijst en toon de vier tegels">× Sluiten</button>
   <details id="tdmPlayerFilters" class="tdm-player-filter-drawer" style="margin:0 0 9px">
    <summary aria-label="Selecteer team"><span class="tdm-filter-summary-label">Alle teams</span><span class="tdm-filter-chevron" aria-hidden="true">⌄</span></summary>
    <div class="tdm-player-filters" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 2px">
@@ -26587,6 +26588,18 @@ document.addEventListener('click',function(event){
 }
 </style>
 <style id="parkyscout-stagemonitor-close-button-filter-position-v6">
+#tdmSelectedPlayersPanel>.tdm-candidates-close{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;z-index:100!important;box-sizing:border-box!important;
+ width:100%!important;min-height:48px!important;margin:10px 0 12px!important;
+ padding:11px 16px!important;align-items:center!important;justify-content:center!important;
+ border:0!important;border-radius:10px!important;background:#c9233a!important;
+ color:#fff!important;font-size:16px!important;font-weight:850!important;
+ line-height:1.2!important;cursor:pointer!important;
+ box-shadow:0 2px 6px rgba(0,0,0,.16)!important;
+}
+</style>
+<style id="parkyscout-stagemonitor-static-close-button-v7">
 #tdmSelectedPlayersPanel>.tdm-candidates-close{
  display:flex!important;visibility:visible!important;opacity:1!important;
  position:relative!important;z-index:100!important;box-sizing:border-box!important;
