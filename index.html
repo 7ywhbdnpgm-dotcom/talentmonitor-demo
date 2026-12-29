@@ -26445,8 +26445,13 @@ document.addEventListener('click',function(event){
 </script>
 
 
-<!-- STAGEMMONITOR NAVIGATIE EN KLEUREN HERSTEL V4 -->
-<style id="parkyscout-stagemonitor-colors-v4">
+<!-- STAGEMMONITOR NAVIGATIE EN KLEUREN HERSTEL V5 -->
+<style id="parkyscout-stagemonitor-hard-visibility-gate-v5">
+/* Harde standaard: spelerslijst is verborgen, ook als oudere CSS display:block forceert. */
+#talentDevelopmentMonitorPage #tdmCandidatesAccordion{display:none!important}
+#talentDevelopmentMonitorPage.tdm-show-candidate-list #tdmCandidatesAccordion{display:block!important}
+#talentDevelopmentMonitorPage #tdmCandidatesAccordion[hidden]{display:none!important}
+#talentDevelopmentMonitorPage #tdmSelectedPlayersPanel[hidden]{display:none!important}
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers{background:#c9233a!important;color:#fff!important;border-color:#a51d30!important;border-bottom-color:#8f1728!important}
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers *{color:#fff!important}
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenActiveStages{background:#b9e6c8!important;color:#164b2d!important;border-color:#8fcda5!important;border-bottom-color:#198754!important}
@@ -26455,81 +26460,56 @@ document.addEventListener('click',function(event){
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenRunning *{color:#173b68!important}
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenCompletedStages{background:#146c43!important;color:#fff!important;border-color:#0f5132!important;border-bottom-color:#0b3d26!important}
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenCompletedStages *{color:#fff!important}
-#tdmCandidatesAccordion[hidden],#tdmSelectedPlayersPanel[hidden]{display:none!important}
 </style>
-<script id="parkyscout-stagemonitor-navigation-v4">
+<script id="parkyscout-stagemonitor-hard-visibility-gate-v5-script">
 (function(){
- let installed=false, observer=null, userOpened=false, accordion=null, tiles=null, page=null;
- function findAndInstall(){
-  if(installed)return true;
-  page=document.getElementById('talentDevelopmentMonitorPage');
-  if(!page)return false;
-  tiles=page.querySelector('.tdm-process-tiles');
-  accordion=document.getElementById('tdmCandidatesAccordion');
-  const panel=document.getElementById('tdmSelectedPlayersPanel');
-  // Het compacte lay-outscript maakt de accordion dynamisch. Wacht tot die verplaatsing klaar is.
-  if(!tiles||!accordion||!panel)return false;
-  installed=true;
-  if(observer){observer.disconnect();observer=null;}
-  userOpened=false;
-  accordion.hidden=true;
-  accordion.open=false;
-  panel.hidden=true;
-  tiles.hidden=false;
-  function showPlayers(){
-   userOpened=true;
-   panel.hidden=false;
-   accordion.hidden=false;
-   accordion.open=true;
-   tiles.hidden=true;
-   accordion.scrollIntoView({block:'start',behavior:'smooth'});
+ function init(){
+  const page=document.getElementById('talentDevelopmentMonitorPage');
+  if(!page||page.dataset.stageVisibilityGateV5==='ready')return;
+  page.dataset.stageVisibilityGateV5='ready';
+  let openedByUser=false;
+  function getParts(){
+   return {accordion:document.getElementById('tdmCandidatesAccordion'),panel:document.getElementById('tdmSelectedPlayersPanel'),tiles:page.querySelector('.tdm-process-tiles')};
   }
-  function showTiles(){
-   userOpened=false;
-   accordion.open=false;
-   accordion.hidden=true;
-   panel.hidden=true;
-   tiles.hidden=false;
-   tiles.scrollIntoView({block:'start',behavior:'smooth'});
+  function close(){
+   openedByUser=false;
+   page.classList.remove('tdm-show-candidate-list');
+   const {accordion,panel,tiles}=getParts();
+   if(accordion){accordion.open=false;accordion.hidden=true;}
+   if(panel)panel.hidden=true;
+   if(tiles)tiles.hidden=false;
   }
+  function open(){
+   openedByUser=true;
+   const {accordion,panel,tiles}=getParts();
+   page.classList.add('tdm-show-candidate-list');
+   if(panel)panel.hidden=false;
+   if(accordion){accordion.hidden=false;accordion.open=true;}
+   if(tiles)tiles.hidden=true;
+   accordion?.scrollIntoView({block:'start',behavior:'smooth'});
+  }
+  // Start verborgen zodra de Stagemonitor in beeld komt.
+  close();
+  // De lijst/accordion kan door het bestaande lay-outscript later worden aangemaakt.
+  const watcher=new MutationObserver(()=>{if(!openedByUser)close();});
+  watcher.observe(page,{childList:true,subtree:true});
   document.addEventListener('click',function(event){
    const target=event.target.closest&&event.target.closest('#tdmOpenPlayers, #tdmOpenActiveStages, #tdmOpenRunning, #tdmOpenCompletedStages');
    if(!target||!page.contains(target))return;
    if(target.id==='tdmOpenPlayers'){
     event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-    showPlayers();
+    open();
    }else{
-    showTiles();
+    close();
    }
   },true);
-  const summary=accordion.querySelector(':scope > summary');
-  if(summary)summary.addEventListener('click',function(event){
-   if(userOpened){event.preventDefault();event.stopPropagation();showTiles();}
+  page.addEventListener('click',function(event){
+   const summary=event.target.closest&&event.target.closest('#tdmCandidatesAccordion > summary');
+   if(summary&&openedByUser){event.preventDefault();event.stopPropagation();close();}
   },true);
-  // Oude scripts mogen de spelerslijst niet zelfstandig opnieuw zichtbaar maken.
-  const guard=new MutationObserver(function(){
-   if(!userOpened){
-    if(!accordion.hidden)accordion.hidden=true;
-    if(accordion.open)accordion.open=false;
-    if(!panel.hidden)panel.hidden=true;
-    if(tiles.hidden)tiles.hidden=false;
-   }
-  });
-  guard.observe(accordion,{attributes:true,attributeFilter:['open','hidden']});
-  guard.observe(panel,{attributes:true,attributeFilter:['hidden','style','class']});
-  window.addEventListener('pageshow',showTiles);
-  return true;
+  window.addEventListener('pageshow',close);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')close();});
  }
- function start(){
-  if(findAndInstall())return;
-  const root=document.getElementById('talentDevelopmentMonitorPage')||document.body;
-  observer=new MutationObserver(function(){findAndInstall();});
-  observer.observe(root,{childList:true,subtree:true});
-  // Een extra controle na afronding van de dynamische layout.
-  setTimeout(findAndInstall,250);
-  setTimeout(findAndInstall,1000);
-  setTimeout(findAndInstall,2000);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
