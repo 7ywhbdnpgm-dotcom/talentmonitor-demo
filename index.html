@@ -4596,15 +4596,6 @@ function renderCompactPlayerInfo(p){
    <span class="tdm-stage-archive-icon">♟</span><span class="tdm-stage-archive-heading"><strong>Lopende stages</strong><small>Goedgekeurde stages die nu lopen of binnenkort starten.</small></span><span class="tdm-archive-count-badge" id="tdmStageArchiveCount" aria-live="polite">0</span><span class="tdm-stage-archive-chevron" id="tdmStageArchiveChevron">⌄</span>
   </button>
   <div class="tdm-stage-archive-body" id="tdmStageArchiveBody" hidden>
-   <button type="button" id="tdmArchiveFiltersToggle" class="tdm-filter-toggle" aria-expanded="false" aria-controls="tdmArchiveFiltersPanel" style="width:100%;margin:12px 0 8px"><span>Zoeken en filters</span><small id="tdmArchiveFilterSummary">Alle spelers</small><b id="tdmArchiveFilterChevron">＋</b></button>
-   <div id="tdmArchiveFiltersPanel" hidden>
-    <div class="tdm-stage-archive-filters">
-     <label class="tdm-archive-search">Zoeken op speler<input id="tdmArchiveSearch" type="search" placeholder="Zoek op speler…"></label>
-     <label>Traject<select id="tdmArchiveType"><option value="">Alle trajecten</option><option>Stage hoger team</option><option>BVO-traject</option><option>Meer uitdaging</option><option>Eigen team</option><option>NPP</option><option>Young potential</option></select></label>
-     <label>Status<select id="tdmArchiveStatus"><option value="">Alle statussen</option><option value="running">Lopend</option><option value="completed">Afgerond</option><option value="received">Evaluatie ontvangen</option><option value="pending">Evaluatie in afwachting</option></select></label>
-     <label>Team<select id="tdmArchiveTeam"><option value="">Alle teams</option></select></label>
-    </div>
-   </div>
    <div class="tdm-stage-archive-list-head"><strong>Actieve en geplande stages</strong></div>
    <div id="tdmStageArchiveList" class="tdm-stage-archive-list"><div class="tdm-archive-empty">Stagegegevens worden geladen…</div></div>
    <p class="tdm-stage-archive-note">Vertrouwelijk · Stagegegevens en evaluaties zijn alleen zichtbaar volgens de ingestelde gebruikersrechten.</p>
@@ -14125,10 +14116,6 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
 
  $('tdmStageArchiveToggle').addEventListener('click',()=>{const body=$('tdmStageArchiveBody'),button=$('tdmStageArchiveToggle'),open=body.hidden;body.hidden=!open;button.setAttribute('aria-expanded',String(open));$('tdmStageArchiveChevron').textContent=open?'⌃':'⌄';if(open)renderStageArchive();});
  $('tdmCompletedArchiveToggle').addEventListener('click',()=>{const body=$('tdmCompletedArchiveBody'),button=$('tdmCompletedArchiveToggle'),open=body.hidden;body.hidden=!open;button.setAttribute('aria-expanded',String(open));$('tdmCompletedArchiveChevron').textContent=open?'⌃':'⌄';if(open)renderCompletedArchive();});
- $('tdmArchiveFiltersToggle').addEventListener('click',()=>{const panel=$('tdmArchiveFiltersPanel'),button=$('tdmArchiveFiltersToggle'),open=panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));$('tdmArchiveFilterChevron').textContent=open?'⌃':'＋';});
- ['tdmArchiveType','tdmArchiveStatus','tdmArchiveTeam'].forEach(id=>$(id).addEventListener('change',()=>{updateArchiveFilterSummary();renderStageArchive();}));
- $('tdmArchiveSearch').addEventListener('input',()=>{updateArchiveFilterSummary();renderStageArchive();});
- function updateArchiveFilterSummary(){const parts=[];const q=$('tdmArchiveSearch').value.trim();if(q)parts.push(q);if($('tdmArchiveType').value)parts.push($('tdmArchiveType').value);if($('tdmArchiveStatus').value)parts.push($('tdmArchiveStatus').selectedOptions[0]?.textContent||'');if($('tdmArchiveTeam').value)parts.push($('tdmArchiveTeam').selectedOptions[0]?.textContent||'');$('tdmArchiveFilterSummary').textContent=parts.length?parts.join(' · '):'Alle spelers';}
  $('tdmCompletedArchiveList').addEventListener('click',async e=>{
   const selectedCard=e.target.closest('.tdm-completed-stage-card');
   if(selectedCard&&!e.target.closest('[data-stage-detail]')&&!e.target.closest('[data-archive-dossier]')&&!e.target.closest('[data-archive-edit]')&&!e.target.closest('[data-send-stage-eval]')){
