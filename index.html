@@ -8909,6 +8909,18 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     if(kind==='trainer')value=trainerScoreByPlayer.get(String(p.id));
     if(kind==='head')value=x.head_scout_average??x.head_scout_score??head.average;
     if(kind==='average')value=x.average??x.final??scout.average;
+    if(Array.isArray(kind)){
+     for(const source of [head,scout,x]){
+      for(const key of kind){
+       const candidate=source?.[key];
+       if(candidate!==undefined&&candidate!==null&&candidate!==''){value=candidate;break;}
+      }
+      if(value!==null&&value!==undefined&&value!=='')break;
+     }
+    }
+    if(Array.isArray(value))return value.map(item=>String(item)).filter(Boolean).join(' · ')||'—';
+    if(typeof value==='string'&&!value.trim())return '—';
+    if(typeof value==='string'&&!Number.isFinite(Number(value.trim().replace(',','.'))))return value;
     return formatTdoScore(value);
    };
    const fields=[
