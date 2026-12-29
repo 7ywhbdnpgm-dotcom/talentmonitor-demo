@@ -4476,7 +4476,7 @@ function renderCompactPlayerInfo(p){
   <button type="button" id="tdmOpenCompletedStages" class="tdm-tile"><span>✓</span><b>Afgeronde stages</b><small>Afgesloten stages en hun resultaten.</small><strong id="tdmCompletedArchiveTileCount">0</strong></button>
  </div>
 
- <section class="tdm-total"><h3>Totaal overzicht trajecten <small id="tdmSeasonLabel">seizoen 2026-2027</small></h3><div><article><b id="tdmTotalInternal">0</b><span>Stage hoger team</span></article><article><b id="tdmTotalBvo">0</b><span>BVO-traject</span></article><article><b id="tdmTotalChallenge">0</b><span>Meer uitdaging</span></article><article><b id="tdmTotalOwnTeam">0</b><span>Ontwikkeling eigen team</span></article><article><b id="tdmTotalNpp">0</b><span>NPP</span></article><article><b id="tdmTotalYoungPotential">0</b><span>Young potentials</span></article><article><b id="tdmTotalClosed">0</b><span>Afgerond</span></article><article class="tdm-eval-kpi"><b id="tdmTotalEvalPending">0</b><span>Evaluatie gevraagd</span></article><article class="tdm-eval-kpi"><b id="tdmTotalEvalReceived">0</b><span>Evaluatie ontvangen</span></article></div></section>
+
  <div class="tdm-player-modal" id="tdmPlayerModal" hidden role="dialog" aria-modal="true" aria-labelledby="tdmPlayerModalTitle"><div class="tdm-player-modal-backdrop" data-player-modal-close></div><section class="tdm-player-modal-card"><header class="tdm-player-modal-head"><h3 id="tdmPlayerModalTitle">Selecteer speler</h3><button type="button" aria-label="Sluiten" data-player-modal-close>×</button></header><div class="tdm-player-modal-list" id="tdmPlayerModalList"></div><footer class="tdm-player-modal-legend"><div><i class="available"></i> Beschikbaar = geen actief traject</div><div><i class="assigned"></i> Toegewezen = al een actief traject</div></footer></section></div>
  <div class="tdm-error-modal" id="tdmSaveErrorModal" hidden role="dialog" aria-modal="true" aria-labelledby="tdmSaveErrorTitle"><div class="tdm-modal-backdrop" data-save-error-close></div><section class="tdm-error-card"><header class="tdm-error-head"><h3 id="tdmSaveErrorTitle">Traject niet opgeslagen</h3></header><div class="tdm-error-body"><p id="tdmSaveErrorText">Er is iets misgegaan bij het opslaan van het traject.</p><div class="tdm-error-note">Je bestaande spelergegevens, beoordelingen en eerdere stages blijven behouden.</div><button type="button" class="tdm-error-action" data-save-error-close>Begrepen</button></div></section></div>
  <div class="tdm-modal" id="tdmRunningModal" hidden role="dialog" aria-modal="true" aria-labelledby="tdmRunningTitle">
@@ -10505,7 +10505,20 @@ window.renderParkyscoutNewOverview=function(){
    window.renderParkyscoutNewOverview?.();
   });
  }
- document.getElementById('newOverviewBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
+ document.getElementById('newOverviewBack')?.addEventListener('click',()=>{
+  // Bij verlaten van het Totaaloverzicht alle leeftijds-, status- en typekeuzes wissen.
+  window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()};
+  document.querySelectorAll('#newTotalOverviewPage button[data-filter-group]').forEach(button=>{
+   button.classList.remove('is-active');button.setAttribute('aria-pressed','false');
+  });
+  const panel=document.getElementById('ntCompactFilter');if(panel)panel.hidden=true;
+  const launch=document.getElementById('ntFilterLaunch');if(launch){launch.setAttribute('aria-expanded','false');const mark=launch.querySelector('b');if(mark)mark.textContent='＋';}
+  const age=document.getElementById('ntOverviewAgeSelect');if(age)age.value='';
+  const team=document.getElementById('ntOverviewTeamSelect');if(team)team.value='';
+  const search=document.getElementById('ntOverviewNameSearch');if(search)search.value='';
+  window.parkyscoutOverviewSearch='';window.parkyscoutOverviewSelectedTeam='';
+  showPage('home');history.replaceState(null,'','#start');
+ });
  const returnToNewOverview=()=>{
   document.getElementById('newOverviewDossier').hidden=true;
   document.getElementById('newOverviewSelectFooter').hidden=false;
@@ -13768,15 +13781,12 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    // De stagekandidaten komen uit exact dezelfde bron als de Talent- en ontwikkelmonitor:
    // beoordelingen die in Totaaloverzicht nieuw door de hoofdscout op 'Opgenomen' zijn gezet.
    // Een aparte stagekeuze mag geen spelers buiten de Talentmonitor toelaten.
-   const selected=await sb().from('talent_development_assessment_selection').select('assessment_id').eq('included',true);
+   const selected=await sb().from('talent_development_selection').select('player_id').eq('included',true);
    if(selected.error)throw selected.error;
-   const selectedAssessmentIds=[...new Set((selected.data||[]).map(x=>String(x.assessment_id||'')).filter(Boolean))];
-   let playerIds=[];
-   if(selectedAssessmentIds.length){
-    const selectedAssessments=await sb().from('assessments').select('player_id').in('id',selectedAssessmentIds).is('archived_at',null);
-    if(selectedAssessments.error)throw selectedAssessments.error;
-    playerIds=[...new Set((selectedAssessments.data||[]).map(x=>String(x.player_id||'')).filter(Boolean))];
-   }
+   // De kandidatenlijst in de Stagemonitor wordt beheerd vanuit het spelersdossier
+   // (talent_development_selection). De aparte beoordelingselectie is een andere lijst
+   // en mag hier niet als bron worden gebruikt.
+   const playerIds=[...new Set((selected.data||[]).map(x=>String(x.player_id||'')).filter(Boolean))];
    // Stagehistorie wordt onafhankelijk van de kandidatenlijst geladen, zodat afgeronde stages en evaluaties niet verdwijnen wanneer een speler niet meer geselecteerd staat.
    const trajectoryResult=await sb().from('talent_development_trajectories').select('id,player_id,season,trajectory_type,status,stage_result,current_team_id,target_team_id,bvo_name,start_date,duration_weeks,evaluation,closed_at,created_at,updated_at').eq('season',season()).order('start_date',{ascending:false});
    if(trajectoryResult.error)throw trajectoryResult.error;
