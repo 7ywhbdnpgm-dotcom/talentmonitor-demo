@@ -26321,3 +26321,125 @@ document.addEventListener('click',function(event){
 <style id="parkyscout-stage-process-hidden-controls">
 #tdmStageResultField[hidden],#tdmExtend[hidden],#tdmStagePeriodHistory[hidden]{display:none!important}
 </style>
+
+
+<!-- STAGEMMONITOR NAVIGATIE EN TEGELKLEUREN HERSTEL V2 -->
+<style id="parkyscout-stagemonitor-navigation-colors-v2">
+/* Hoofdscherm: vaste, herkenbare kleur per stagefunctie. */
+#talentDevelopmentMonitorPage>.tdm-process-tiles>.tdm-tile{
+ box-sizing:border-box!important;
+ border:1px solid #d5dfec!important;
+ border-top:3px solid #174b7f!important;
+ border-bottom:5px solid #c9233a!important;
+ border-radius:15px!important;
+ box-shadow:0 3px 10px rgba(16,47,92,.08)!important;
+}
+/* Stage aanvragen: groen. */
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers{
+ background:#198754!important;
+ color:#fff!important;
+ border-color:#146c43!important;
+ border-top-color:#146c43!important;
+ border-bottom-color:#c9233a!important;
+}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers>span,
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers>b,
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers>small,
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers>strong{color:#fff!important}
+/* Lopende stages: blauw. */
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenActiveStages{
+ background:#1763a5!important;color:#fff!important;border-color:#124c80!important;border-bottom-color:#c9233a!important;
+}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenActiveStages>span,
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenActiveStages>b,
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenActiveStages>small,
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenActiveStages>strong{color:#fff!important}
+/* Stageoverzicht: oranje. */
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenRunning{
+ background:#e68a19!important;color:#fff!important;border-color:#bd6d0c!important;border-bottom-color:#c9233a!important;
+}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenRunning>span,
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenRunning>b,
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenRunning>small,
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenRunning>strong{color:#fff!important}
+/* Afgeronde stages: wit met groene herkenning. */
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenCompletedStages{
+ background:#fff!important;color:#173b68!important;border-color:#cbd9eb!important;border-top-color:#198754!important;border-bottom-color:#c9233a!important;
+}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenCompletedStages>span{color:#198754!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenCompletedStages>b,
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenCompletedStages>small,
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenCompletedStages>strong{color:#173b68!important}
+/* De spelerslijst is alleen zichtbaar na een bewuste keuze voor Stage aanvragen. */
+#tdmCandidatesAccordion[hidden]{display:none!important}
+#tdmCandidatesAccordion>summary{user-select:none}
+#tdmCandidatesAccordion>summary:after{
+ content:'Tik om te sluiten';
+ margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:750;opacity:.88;
+}
+</style>
+<script id="parkyscout-stagemonitor-navigation-colors-v2-script">
+(function(){
+ function init(){
+  const page=document.getElementById('talentDevelopmentMonitorPage');
+  if(!page||page.dataset.stageNavigationV2==='ready')return;
+  const tiles=page.querySelector('.tdm-process-tiles');
+  const candidates=document.getElementById('tdmCandidatesAccordion');
+  const openButton=document.getElementById('tdmOpenPlayers');
+  if(!tiles||!candidates||!openButton)return;
+  page.dataset.stageNavigationV2='ready';
+
+  // Start altijd op het hoofdscherm met de vier tegels.
+  candidates.open=false;
+  candidates.hidden=true;
+  tiles.hidden=false;
+
+  const showPlayers=()=>{
+   candidates.hidden=false;
+   candidates.open=true;
+   tiles.hidden=true;
+   candidates.scrollIntoView({block:'start',behavior:'smooth'});
+  };
+  const showTiles=()=>{
+   candidates.open=false;
+   candidates.hidden=true;
+   tiles.hidden=false;
+   tiles.scrollIntoView({block:'start',behavior:'smooth'});
+  };
+
+  // In capture-fase afvangen zodat de oudere losse spelers-pop-up niet óók opent.
+  document.addEventListener('click',event=>{
+   const trigger=event.target.closest&&event.target.closest('#tdmOpenPlayers');
+   if(!trigger)return;
+   event.preventDefault();
+   event.stopPropagation();
+   event.stopImmediatePropagation();
+   showPlayers();
+  },true);
+
+  // De blauwe kopregel van de spelerslijst is tevens de sluitknop.
+  candidates.addEventListener('toggle',()=>{
+   if(!candidates.open){
+    candidates.hidden=true;
+    tiles.hidden=false;
+   }else{
+    candidates.hidden=false;
+    tiles.hidden=true;
+   }
+  });
+  const summary=candidates.querySelector(':scope > summary');
+  if(summary){
+   summary.setAttribute('aria-label','Geselecteerde spelers. Tik om de spelerslijst te sluiten en terug te gaan naar de vier tegels.');
+   const title=summary.querySelector('.tdm-acc-title');
+   if(title)title.textContent='Geselecteerde spelers';
+  }
+  // Herstel het hoofdscherm wanneer de gebruiker via browser-terugkeert.
+  window.addEventListener('pageshow',()=>{
+   if(!candidates.dataset.keepOpenOnReturn)showTiles();
+   delete candidates.dataset.keepOpenOnReturn;
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+ else init();
+})();
+</script>
