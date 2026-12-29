@@ -13922,6 +13922,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   // Eén stage tegelijk per speler. Een bestaande stage mag wel worden aangepast of verlengd.
   const otherActiveStage=records.find(r=>r.player_id===player&&r.season===season()&&isStageRecord(r)&&!r.closed_at&&String(r.id)!==String(editing||''));
   if(isStageRecord({trajectory_type:type})&&otherActiveStage){msg('Deze speler volgt al een stage ('+otherActiveStage.trajectory_type+'). Open die stage om de periode te verlengen of wacht tot deze is afgerond.',true);return;}
+  const wasAlreadyCompleted=!!existingRecord&&archiveIsCompleted(existingRecord);
   const closed=/afgerond|definitief naar bvo|doorgestroomd naar hoger team|terug naar eigen team/i.test(status),auth=await sb().auth.getUser();
   const payload={player_id:player,season:existingRecord?.season||season(),trajectory_type:type,status,current_team_id:currentTeamId,target_team_id:targetTeamId,bvo_name:$('tdmBvo').value.trim()||null,start_date:startDate||null,duration_weeks:$('tdmDuration').value?Number($('tdmDuration').value):null,evaluation:$('tdmEvaluation').value.trim()||null,updated_at:new Date().toISOString(),updated_by:auth.data.user?.id,closed_at:closed?new Date().toISOString():null};
   const saveButton=$('tdmSave');saveButton.disabled=true;saveButton.textContent='Opslaan…';
@@ -13937,6 +13938,17 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   if(!result?.data?.id){$('tdmSaveErrorText').textContent='De database heeft geen bevestiging van de opslag teruggegeven. Er is daarom geen succesmelding getoond. Vernieuw en controleer het traject.';$('tdmSaveErrorModal').hidden=false;document.body.style.overflow='hidden';return;}
   const savedAt=result.data.updated_at||new Date().toISOString();
   const savedRecord={...(existingRecord||{}),...payload,id:result.data.id,created_at:existingRecord?.created_at||savedAt,updated_at:savedAt};
+  // Maak uitsluitend bij de overgang naar afgerond één bericht in het Postvak IN van de hoofdscout.
+  const newlyCompleted=closed&&!wasAlreadyCompleted;
+  if(newlyCompleted&&isHeadScout()&&auth.data.user?.id){
+   const completedDate=new Date().toLocaleDateString('nl-NL');
+   const completionNotification={user_id:auth.data.user.id,title:'Stage afgerond: '+playerName(player),message:playerName(player)+' heeft de stage/het traject “'+type+'” afgerond op '+completedDate+'. Bekijk het afgeronde traject in Stageoverzicht.',related_player_id:player,related_trajectory_id:result.data.id};
+   try{
+    const notificationResult=await sb().from('app_notifications').insert(completionNotification);
+    if(notificationResult.error)throw notificationResult.error;
+    loadNotifications().catch(error=>console.error('Postvak IN na afronding verversen mislukt:',error));
+   }catch(notificationError){console.error('Melding stage afgerond kon niet in Postvak IN worden geplaatst:',notificationError);}
+  }
   if(editing){records=records.map(record=>String(record.id)===String(editing)?savedRecord:record);}
   else{records=[savedRecord,...records.filter(record=>String(record.id)!==String(savedRecord.id))];}
   // Directe lokale update: wacht niet op een tweede volledige database-rondgang.
