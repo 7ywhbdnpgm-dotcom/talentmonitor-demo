@@ -13576,6 +13576,25 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   report.innerHTML='<header class="tdm-eval-report-head"><div class="tdm-eval-kicker">SV PARKHOUT · PARKYSCOUT</div><h2>Stage-evaluatie</h2><p>Officiële terugkoppeling stage</p></header><div class="tdm-eval-report-meta"><div><small>Speler</small><strong>'+esc(playerName(record.player_id))+'</strong></div><div><small>Traject</small><strong>'+esc(record.trajectory_type)+'</strong></div><div><small>Seizoen</small><strong>'+esc(record.season||'—')+'</strong></div><div><small>Ingevuld door</small><strong>'+esc(record._evaluationRequest.submitted_by_name||v.trainer_name||'Trainer')+'</strong></div><div><small>Ontvangen op</small><strong>'+esc(received)+'</strong></div></div><section class="tdm-eval-report-section"><h3>Beoordeling per ontwikkelgebied</h3><div class="tdm-eval-score-grid">'+labels.map(x=>'<div class="tdm-eval-score"><span>'+x[1]+'</span><strong>'+esc(sc[x[0]]??'—')+'<small> / 4</small></strong></div>').join('')+(average!==null?'<div class="tdm-eval-score tdm-eval-average"><span>Gemiddelde score</span><strong>'+average.toFixed(1).replace('.',',')+'<small> / 4</small></strong></div>':'')+'</div></section><section class="tdm-eval-report-section"><h3>Terugkoppeling trainer</h3><div class="tdm-eval-answer"><h4>Ontwikkeling tijdens de stage</h4><p>'+esc(v.development||'Niet ingevuld')+'</p></div><div class="tdm-eval-answer"><h4>Sterke punten</h4><p>'+esc(v.strengths||'Niet ingevuld')+'</p></div><div class="tdm-eval-answer"><h4>Ontwikkelpunten</h4><p>'+esc(v.development_points||'Niet ingevuld')+'</p></div><div class="tdm-eval-answer tdm-eval-advice"><h4>Eindadvies trainer</h4><p>'+esc(v.recommendation||'Niet ingevuld')+'</p></div></section><footer class="tdm-eval-report-foot">Vertrouwelijk · SV Parkhout Talentmonitor</footer>';
   host.replaceChildren(report);host.hidden=false;
  }
+ async function syncRecentCompletedStageNotifications(){
+  if(!isHeadScout()||document.body.dataset.authenticated!=='true'||!records.length)return;
+  try{
+   const auth=await sb().auth.getUser(),userId=auth.data.user?.id;if(!userId)return;
+   const cutoff=Date.now()-14*24*60*60*1000;
+   const recent=records.filter(r=>archiveIsCompleted(r)&&new Date(r.closed_at||r.updated_at||r.created_at||0).getTime()>=cutoff);
+   if(!recent.length)return;
+   const ids=recent.map(r=>String(r.id));
+   const existing=await sb().from('app_notifications').select('related_trajectory_id').eq('user_id',userId).in('related_trajectory_id',ids);
+   if(existing.error)throw existing.error;
+   const notified=new Set((existing.data||[]).map(n=>String(n.related_trajectory_id||'')));
+   const missing=recent.filter(r=>!notified.has(String(r.id)));
+   if(!missing.length)return;
+   const rows=missing.map(r=>({user_id:userId,title:'Stage afgerond: '+playerName(r.player_id),message:playerName(r.player_id)+' heeft de stage/het traject “'+String(r.trajectory_type||'Ontwikkelingstraject')+'” afgerond op '+new Date(r.closed_at||r.updated_at||r.created_at).toLocaleDateString('nl-NL')+'. Bekijk het afgeronde traject in Stageoverzicht.',related_player_id:r.player_id,related_trajectory_id:r.id}));
+   const inserted=await sb().from('app_notifications').insert(rows);
+   if(inserted.error)throw inserted.error;
+   await loadNotifications();
+  }catch(error){console.error('Recente afgeronde stages synchroniseren met Postvak IN mislukt:',error);}
+ }
  async function loadNotifications(){
   const button=$('tdmNotificationsButton');if(!button||!isHeadScout()||document.body.dataset.authenticated!=='true'){if(button)button.hidden=true;return;}
   try{
@@ -13739,6 +13758,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
     else console.warn('Kwaliteiten en ontwikkeldoelen konden niet worden opgehaald:',stageAssessmentResult.error);
    }
    evaluationLoadError='';
+   // Herstel ook meldingen voor stages die kort vóór deze functie-update al zijn afgerond.
+   await syncRecentCompletedStageNotifications();
    // Toon trajecten ook wanneer een afzonderlijke spelersbron tijdelijk niet beschikbaar is.
    render();renderStageArchive();renderCompletedArchive();
    if(isHeadScout()&&records.length){
