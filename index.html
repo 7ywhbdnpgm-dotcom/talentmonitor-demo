@@ -13534,7 +13534,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const period=(start?start.toLocaleDateString('nl-NL'):'Startdatum onbekend')+(end?' t/m '+end.toLocaleDateString('nl-NL'):'');
    const destination=r.trajectory_type==='BVO-traject'?(r.bvo_name||'BVO-traject'):r.target_team_id?teamName(r.target_team_id):'';
    const status=archiveStatus(r)==='received'?'Evaluatie ontvangen':String(r.status||'Afgerond');
-   return '<article class="tdm-archive-row" data-archive-id="'+esc(r.id)+'"><div class="tdm-archive-player"><strong>'+esc(playerName(r.player_id))+'</strong><small>Huidig team · '+esc(teamName(r.current_team_id))+'</small></div><div class="tdm-archive-cell tdm-archive-trajectory"><b>'+esc(r.trajectory_type==='Eigen team'?'Ontwikkeling in eigen team':r.trajectory_type)+'</b>'+(destination?'<small>'+esc(destination)+'</small>':'')+'</div><div class="tdm-archive-cell tdm-archive-period"><b>'+esc(period)+'</b><small>'+esc(status)+'</small></div></article>';
+   return '<article class="tdm-archive-row tdm-completed-archive-row" data-archive-id="'+esc(r.id)+'"><div class="tdm-archive-player"><button type="button" class="tdm-completed-player-link" data-completed-dossier>'+esc(playerName(r.player_id))+'</button><small>Huidig team · '+esc(teamName(r.current_team_id))+'</small></div><div class="tdm-archive-cell tdm-archive-trajectory"><b>'+esc(r.trajectory_type==='Eigen team'?'Ontwikkeling in eigen team':r.trajectory_type)+'</b>'+(destination?'<small>'+esc(destination)+'</small>':'')+'</div><div class="tdm-archive-cell tdm-archive-period"><b>'+esc(period)+'</b><small>'+esc(status)+'</small></div><div class="tdm-completed-actions"><button type="button" data-archive-edit>Stage beheren</button><button type="button" data-archive-new>Nieuw traject voor deze speler</button></div></article>';
   }).join('')+'</div>':'<div class="tdm-archive-empty">Er zijn nog geen afgeronde projecten.</div>';
  }
  function renderArchiveEvaluation(record,host){
@@ -14025,6 +14025,29 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
  ['tdmArchiveType','tdmArchiveStatus','tdmArchiveTeam'].forEach(id=>$(id).addEventListener('change',()=>{updateArchiveFilterSummary();renderStageArchive();}));
  $('tdmArchiveSearch').addEventListener('input',()=>{updateArchiveFilterSummary();renderStageArchive();});
  function updateArchiveFilterSummary(){const parts=[];const q=$('tdmArchiveSearch').value.trim();if(q)parts.push(q);if($('tdmArchiveType').value)parts.push($('tdmArchiveType').value);if($('tdmArchiveStatus').value)parts.push($('tdmArchiveStatus').selectedOptions[0]?.textContent||'');if($('tdmArchiveTeam').value)parts.push($('tdmArchiveTeam').selectedOptions[0]?.textContent||'');$('tdmArchiveFilterSummary').textContent=parts.length?parts.join(' · '):'Alle spelers';}
+ $('tdmCompletedArchiveList').addEventListener('click',async e=>{
+  const card=e.target.closest('[data-archive-id]');if(!card)return;
+  const record=records.find(x=>String(x.id)===String(card.dataset.archiveId));if(!record)return;
+  if(e.target.closest('[data-archive-edit]')){openEditModal(record.id);return;}
+  if(e.target.closest('[data-archive-new]')){
+   if(!isHeadScout()){msg('Alleen de hoofdscout kan een nieuw traject aanmaken.',true);return;}
+   reset();fillPlayerOptions(record.player_id);$('tdmPlayer').value=record.player_id;$('tdmPlayer').disabled=false;updateTeam();$('tdmEditorTitle').textContent='Nieuw traject toevoegen · '+playerName(record.player_id);setEditorOpen(true);return;
+  }
+  if(e.target.closest('[data-completed-dossier]')){
+   const pid=String(record.player_id||''),pname=playerName(record.player_id),pteam=teamName(record.current_team_id),pseason=record.season||season();
+   window.parkyscoutNewDossierReturn={page:'talentdevelopmentmonitor',scrollY:window.scrollY,archiveOpen:!$('tdmCompletedArchiveBody')?.hidden,playerId:pid};
+   if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('newoverview');
+   history.replaceState(null,'','#newoverview');
+   let attempts=0;
+   const openCentralDossier=async()=>{
+    if(typeof window.openParkyscoutNewDossierForPlayer==='function'&&await window.openParkyscoutNewDossierForPlayer(pid,true,{name:pname,team:pteam,season:pseason}))return;
+    if(++attempts<20){setTimeout(openCentralDossier,180);return;}
+    window.parkyscoutNewDossierReturn=null;
+    alert('Het spelersdossier van '+pname+' kon niet worden gevonden in Totaaloverzicht nieuw. Er zijn geen gegevens gewijzigd.');
+   };
+   requestAnimationFrame(()=>requestAnimationFrame(openCentralDossier));
+  }
+ });
  $('tdmStageArchiveList').addEventListener('click',async e=>{
   const card=e.target.closest('[data-archive-id]');if(!card)return;
   const record=records.find(x=>String(x.id)===String(card.dataset.archiveId));if(!record)return;
@@ -14849,7 +14872,7 @@ const wo=$('perfWeaponsOptions'),wd=$('perfWeaponsDone'),wa=$('perfWeaponsAdd'),
  #performancePage .performance-filter-toggle-row .universal-filter-toggle>span{font-size:20px}
  #performancePage .performance-filter-toggle-row .universal-filter-toggle>small{font-size:12px}
 }
-</style>
+.tdm-completed-archive-row{cursor:default}.tdm-completed-player-link{display:inline;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;text-align:left;text-decoration:underline;text-decoration-color:#9bb2ca;text-underline-offset:3px;cursor:pointer}.tdm-completed-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tdm-completed-actions button{border:1px solid #cbd9e8;border-radius:9px;padding:9px 12px;background:#eef4fb;color:#173b65;font-weight:800;cursor:pointer}.tdm-completed-actions button:first-child{background:#fff;border-color:#c9233a;color:#b51f38}@media(max-width:600px){.tdm-completed-actions{display:grid;grid-template-columns:1fr}.tdm-completed-actions button{width:100%;text-align:center}}</style>
 <style id="performance-filter-banner-red">
 #performancePage .performance-filter-toggle-row{margin:18px 0 14px}
 #performancePage .performance-filter-toggle-row .performance-filter-banner{
