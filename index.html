@@ -26445,81 +26445,91 @@ document.addEventListener('click',function(event){
 </script>
 
 
-<!-- STAGEMMONITOR NAVIGATIE EN KLEUREN HERSTEL V3 -->
-<style id="parkyscout-stagemonitor-colors-v3">
+<!-- STAGEMMONITOR NAVIGATIE EN KLEUREN HERSTEL V4 -->
+<style id="parkyscout-stagemonitor-colors-v4">
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers{background:#c9233a!important;color:#fff!important;border-color:#a51d30!important;border-bottom-color:#8f1728!important}
-#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers>*{color:#fff!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers *{color:#fff!important}
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenActiveStages{background:#b9e6c8!important;color:#164b2d!important;border-color:#8fcda5!important;border-bottom-color:#198754!important}
-#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenActiveStages>*{color:#164b2d!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenActiveStages *{color:#164b2d!important}
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenRunning{background:#fff!important;color:#173b68!important;border-color:#cbd9eb!important;border-top-color:#174b7f!important;border-bottom-color:#c9233a!important}
-#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenRunning>*{color:#173b68!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenRunning *{color:#173b68!important}
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenCompletedStages{background:#146c43!important;color:#fff!important;border-color:#0f5132!important;border-bottom-color:#0b3d26!important}
-#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenCompletedStages>*{color:#fff!important}
-#tdmCandidatesAccordion[hidden]{display:none!important}
+#talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenCompletedStages *{color:#fff!important}
+#tdmCandidatesAccordion[hidden],#tdmSelectedPlayersPanel[hidden]{display:none!important}
 </style>
-<script id="parkyscout-stagemonitor-navigation-v3">
+<script id="parkyscout-stagemonitor-navigation-v4">
 (function(){
- function init(){
-  const page=document.getElementById('talentDevelopmentMonitorPage');
-  const accordion=document.getElementById('tdmCandidatesAccordion');
-  const tiles=page&&page.querySelector('.tdm-process-tiles');
-  if(!page||!accordion||!tiles||page.dataset.stageNavigationV3==='ready')return;
-  page.dataset.stageNavigationV3='ready';
-  let userOpened=false;
-  let internal=false;
-  function setHidden(value){
-   internal=true;
-   accordion.hidden=value;
-   if(value)accordion.open=false;
-   internal=false;
-  }
-  // Start gesloten en blijf gesloten bij latere data-/renderupdates.
-  setHidden(true);
+ let installed=false, observer=null, userOpened=false, accordion=null, tiles=null, page=null;
+ function findAndInstall(){
+  if(installed)return true;
+  page=document.getElementById('talentDevelopmentMonitorPage');
+  if(!page)return false;
+  tiles=page.querySelector('.tdm-process-tiles');
+  accordion=document.getElementById('tdmCandidatesAccordion');
+  const panel=document.getElementById('tdmSelectedPlayersPanel');
+  // Het compacte lay-outscript maakt de accordion dynamisch. Wacht tot die verplaatsing klaar is.
+  if(!tiles||!accordion||!panel)return false;
+  installed=true;
+  if(observer){observer.disconnect();observer=null;}
+  userOpened=false;
+  accordion.hidden=true;
+  accordion.open=false;
+  panel.hidden=true;
   tiles.hidden=false;
-  const openPlayers=()=>{
+  function showPlayers(){
    userOpened=true;
-   setHidden(false);
+   panel.hidden=false;
+   accordion.hidden=false;
    accordion.open=true;
    tiles.hidden=true;
    accordion.scrollIntoView({block:'start',behavior:'smooth'});
-  };
-  const closePlayers=()=>{
+  }
+  function showTiles(){
    userOpened=false;
-   setHidden(true);
+   accordion.open=false;
+   accordion.hidden=true;
+   panel.hidden=true;
    tiles.hidden=false;
    tiles.scrollIntoView({block:'start',behavior:'smooth'});
-  };
-  document.addEventListener('click',event=>{
+  }
+  document.addEventListener('click',function(event){
    const target=event.target.closest&&event.target.closest('#tdmOpenPlayers, #tdmOpenActiveStages, #tdmOpenRunning, #tdmOpenCompletedStages');
-   if(!target)return;
+   if(!target||!page.contains(target))return;
    if(target.id==='tdmOpenPlayers'){
     event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-    openPlayers();
+    showPlayers();
    }else{
-    userOpened=false;
-    setHidden(true);
-    tiles.hidden=false;
+    showTiles();
    }
   },true);
   const summary=accordion.querySelector(':scope > summary');
-  if(summary){
-   summary.addEventListener('click',event=>{
-    if(userOpened){event.preventDefault();event.stopPropagation();closePlayers();}
-   },true);
-  }
-  accordion.addEventListener('toggle',()=>{
-   if(internal)return;
-   if(!accordion.open&&userOpened)closePlayers();
-   else if(accordion.open&&!userOpened)setHidden(true);
+  if(summary)summary.addEventListener('click',function(event){
+   if(userOpened){event.preventDefault();event.stopPropagation();showTiles();}
+  },true);
+  // Oude scripts mogen de spelerslijst niet zelfstandig opnieuw zichtbaar maken.
+  const guard=new MutationObserver(function(){
+   if(!userOpened){
+    if(!accordion.hidden)accordion.hidden=true;
+    if(accordion.open)accordion.open=false;
+    if(!panel.hidden)panel.hidden=true;
+    if(tiles.hidden)tiles.hidden=false;
+   }
   });
-  // Voorkom dat asynchroon laden of oude scripts de lijst na een seconde opnieuw uitklappen.
-  const observer=new MutationObserver(()=>{
-   if(!userOpened&&(!accordion.hidden||accordion.open))setHidden(true);
-  });
-  observer.observe(accordion,{attributes:true,attributeFilter:['open','hidden']});
-  // Terug naar de Stagemonitor betekent altijd het hoofdscherm.
-  window.addEventListener('pageshow',()=>{userOpened=false;setHidden(true);tiles.hidden=false;});
+  guard.observe(accordion,{attributes:true,attributeFilter:['open','hidden']});
+  guard.observe(panel,{attributes:true,attributeFilter:['hidden','style','class']});
+  window.addEventListener('pageshow',showTiles);
+  return true;
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+ function start(){
+  if(findAndInstall())return;
+  const root=document.getElementById('talentDevelopmentMonitorPage')||document.body;
+  observer=new MutationObserver(function(){findAndInstall();});
+  observer.observe(root,{childList:true,subtree:true});
+  // Een extra controle na afronding van de dynamische layout.
+  setTimeout(findAndInstall,250);
+  setTimeout(findAndInstall,1000);
+  setTimeout(findAndInstall,2000);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
