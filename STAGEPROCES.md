@@ -25,7 +25,7 @@ De status beschrijft uitsluitend de fase van het traject:
 Voor stagevormen met een startdatum en duur worden Stage gepland en Stage loopt automatisch bijgewerkt. Evaluatiestatussen zijn geen trajectstatussen.
 
 ## Verlengen
-Verlengen is een beheeractie, geen status. De hoofdscout kiest hoeveel extra weken worden toegevoegd. De status blijft Stage gepland of Stage loopt. De database bewaart de oude en nieuwe periode in `stage_trajectory_period_history`. De totale duur mag maximaal 52 weken zijn.
+Verlengen is een beheeractie, geen status. De hoofdscout kiest hoeveel extra weken worden toegevoegd. De status blijft Stage gepland of Stage loopt. De database bewaart de oude en nieuwe periode in `stage_trajectory_period_history`. Een open evaluatieverzoek wordt bij verlenging ingetrokken; een eerder ontvangen evaluatie blijft als historische terugkoppeling bewaard. De evaluatieknop verschijnt opnieuw in de laatste zeven dagen van de nieuwe periode. De totale duur mag maximaal 52 weken zijn.
 
 ## Evaluatiebeheer
 Evaluatie staat los van de primaire trajectstatus:
