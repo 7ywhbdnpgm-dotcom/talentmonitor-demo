@@ -13589,7 +13589,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const notified=new Set((existing.data||[]).map(n=>String(n.related_trajectory_id||'')));
    const missing=recent.filter(r=>!notified.has(String(r.id)));
    if(!missing.length)return;
-   const rows=missing.map(r=>({user_id:userId,title:'Stage afgerond: '+playerName(r.player_id),message:playerName(r.player_id)+' heeft de stage/het traject “'+String(r.trajectory_type||'Ontwikkelingstraject')+'” afgerond op '+new Date(r.closed_at||r.updated_at||r.created_at).toLocaleDateString('nl-NL')+'. Bekijk het afgeronde traject in Stageoverzicht.',related_player_id:r.player_id,related_trajectory_id:r.id}));
+   const rows=missing.map(r=>({user_id:userId,notification_type:'stage_completed',title:'Stage afgerond: '+playerName(r.player_id),message:playerName(r.player_id)+' heeft de stage/het traject “'+String(r.trajectory_type||'Ontwikkelingstraject')+'” afgerond op '+new Date(r.closed_at||r.updated_at||r.created_at).toLocaleDateString('nl-NL')+'. Bekijk het afgeronde traject in Stageoverzicht.',related_player_id:r.player_id,related_trajectory_id:r.id}));
    const inserted=await sb().from('app_notifications').insert(rows);
    if(inserted.error)throw inserted.error;
    await loadNotifications();
@@ -13963,7 +13963,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   const newlyCompleted=closed&&!wasAlreadyCompleted;
   if(newlyCompleted&&isHeadScout()&&auth.data.user?.id){
    const completedDate=new Date().toLocaleDateString('nl-NL');
-   const completionNotification={user_id:auth.data.user.id,title:'Stage afgerond: '+playerName(player),message:playerName(player)+' heeft de stage/het traject “'+type+'” afgerond op '+completedDate+'. Bekijk het afgeronde traject in Stageoverzicht.',related_player_id:player,related_trajectory_id:result.data.id};
+   const completionNotification={user_id:auth.data.user.id,notification_type:'stage_completed',title:'Stage afgerond: '+playerName(player),message:playerName(player)+' heeft de stage/het traject “'+type+'” afgerond op '+completedDate+'. Bekijk het afgeronde traject in Stageoverzicht.',related_player_id:player,related_trajectory_id:result.data.id};
    try{
     const notificationResult=await sb().from('app_notifications').insert(completionNotification);
     if(notificationResult.error)throw notificationResult.error;
