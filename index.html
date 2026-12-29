@@ -14005,11 +14005,23 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   load().catch(error=>console.error('Achtergrond verversen na opslaan mislukt:',error));
   }catch(error){const detail=error?.message||String(error);const box=$('tdmSaveErrorText');if(box)box.textContent='Opslaan is voortijdig gestopt voordat de databasebevestiging binnenkwam.\n\nTechnische melding: '+detail;const modal=$('tdmSaveErrorModal');if(modal){modal.hidden=false;document.body.style.overflow='hidden';}const button=$('tdmSave');if(button){button.disabled=false;button.textContent='Stage opslaan / verlengen';}}
  }
- window.openParkyscoutStageForPlayer=function(playerId){
+ window.openParkyscoutStageForPlayer=async function(playerId){
   if(!isHeadScout()){msg('Alleen de hoofdscout kan een stage aanmaken of verlengen.',true);return false;}
   const player=players.find(item=>String(item.id)===String(playerId));if(!player){msg('Deze speler staat niet meer in de actuele kandidatenlijst. Vernieuw het overzicht en probeer opnieuw.',true);return false;}
   const activeStage=records.find(r=>String(r.player_id)===String(player.id)&&r.season===season()&&isStageRecord(r)&&!r.closed_at);
   if(activeStage){openEditModal(activeStage.id);return true;}
+  // Controleer op het instappunt vanuit Stagekandidaten: hier wordt het stageformulier geopend.
+  // Een eerder naar TC verstuurd verzoek moet eerst expliciet bevestigd worden.
+  try{
+   const previousQuery=await sb().from('stage_advice_requests').select('id,status,stage_type,created_at,target_role').eq('player_id',player.id).eq('season',player.season||season()).order('created_at',{ascending:false}).limit(30);
+   if(previousQuery.error)throw previousQuery.error;
+   const previousRequests=(previousQuery.data||[]).filter(request=>['pending','approved'].includes(String(request.status||'').toLowerCase()));
+   if(previousRequests.length){
+    const latest=previousRequests[0],stageLabel=latest.stage_type||'stage',statusLabel=String(latest.status).toLowerCase()==='approved'?'goedgekeurd door TC Breedte':'nog in afwachting van TC Breedte';
+    const proceed=confirm('Voor '+player.full_name+' is al een stageverzoek naar TC Breedte verstuurd ('+stageLabel+', '+statusLabel+').\\n\\nWil je toch een nieuwe stageaanvraag invullen?');
+    if(!proceed){msg('Geen nieuwe stageaanvraag geopend. Het bestaande TC-verzoek blijft behouden.');return false;}
+   }
+  }catch(error){console.error('Controle eerdere TC-stageaanvraag mislukt:',error);msg('Eerdere TC-stageverzoeken konden niet worden gecontroleerd. Het stageformulier is daarom niet geopend. Probeer het opnieuw.',true);return false;}
   reset();$('tdmFormType').value=preferredStageType;$('tdmFormType').dispatchEvent(new Event('change',{bubbles:true}));$('tdmPlayer').value=player.id;$('tdmPlayer').dispatchEvent(new Event('change',{bubbles:true}));setEditorOpen(true);$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});msg('Nieuwe stage voor '+player.full_name+'. Controleer de stagevorm, het stageteam en de periode.');return true;
  };
  function openRunningModal(mode='active'){
