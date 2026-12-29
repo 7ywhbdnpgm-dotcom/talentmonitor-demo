@@ -26532,3 +26532,114 @@ document.addEventListener('click',function(event){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
+<!-- PARKHOUT STAGEMMONITOR TEGELS VISUEEL HERSTEL -->
+<style id="parkyscout-stagemonitor-parkhout-tile-design-v1">
+/* Eén duidelijke Parkhout-stijl voor alle vier stagetegels. */
+#talentDevelopmentMonitorPage .tdm-process-tiles{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px!important;
+ align-items:stretch!important;
+}
+#talentDevelopmentMonitorPage .tdm-process-tiles>.tdm-tile{
+ position:relative!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ justify-content:flex-start!important;
+ box-sizing:border-box!important;
+ min-width:0!important;
+ min-height:158px!important;
+ padding:20px 17px 19px 21px!important;
+ border:1px solid #d5e0ee!important;
+ border-left:7px solid #c9233a!important;
+ border-radius:20px!important;
+ background:#fff!important;
+ color:#123b70!important;
+ text-align:left!important;
+ box-shadow:0 5px 0 rgba(16,54,99,.12)!important;
+ gap:9px!important;
+}
+#talentDevelopmentMonitorPage .tdm-process-tiles>.tdm-tile>span{
+ display:block!important;
+ color:inherit!important;
+ font-size:27px!important;
+ line-height:1!important;
+ font-weight:800!important;
+}
+#talentDevelopmentMonitorPage .tdm-process-tiles>.tdm-tile>b{
+ display:block!important;
+ color:inherit!important;
+ font-size:clamp(16px,4.2vw,21px)!important;
+ line-height:1.2!important;
+ font-weight:800!important;
+ overflow-wrap:anywhere!important;
+}
+#talentDevelopmentMonitorPage .tdm-process-tiles>.tdm-tile>small{
+ display:block!important;
+ color:inherit!important;
+ font-size:14px!important;
+ line-height:1.4!important;
+ font-weight:500!important;
+ opacity:1!important;
+ overflow-wrap:anywhere!important;
+}
+#talentDevelopmentMonitorPage .tdm-process-tiles>.tdm-tile>strong{
+ position:absolute!important;
+ top:15px!important;
+ right:15px!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-width:42px!important;
+ height:42px!important;
+ padding:0 8px!important;
+ border-radius:50%!important;
+ background:#c9233a!important;
+ color:#fff!important;
+ font-size:18px!important;
+ font-weight:800!important;
+}
+/* Stage aanvragen: Parkhout-rood met witte tekst en donkerblauwe randaccenten. */
+#talentDevelopmentMonitorPage .tdm-process-tiles>#tdmOpenPlayers{
+ background:#c9233a!important;
+ color:#fff!important;
+ border-color:#a51d30!important;
+ border-left-color:#123b70!important;
+ box-shadow:0 5px 0 #8f1728!important;
+}
+/* Lopende stages: groen met witte tekst. */
+#talentDevelopmentMonitorPage .tdm-process-tiles>#tdmOpenActiveStages{
+ background:#16804a!important;
+ color:#fff!important;
+ border-color:#11683c!important;
+ border-left-color:#123b70!important;
+ box-shadow:0 5px 0 #0d5832!important;
+}
+/* Stageoverzicht: wit met donkerblauwe tekst en rode zijstreep. */
+#talentDevelopmentMonitorPage .tdm-process-tiles>#tdmOpenRunning{
+ background:#fff!important;
+ color:#123b70!important;
+ border-color:#d4e0ef!important;
+ border-left:7px solid #c9233a!important;
+ box-shadow:0 5px 0 #dce5f0!important;
+}
+/* Afgeronde stages: fris groen met donkerblauwe/zwartachtige tekst. */
+#talentDevelopmentMonitorPage .tdm-process-tiles>#tdmOpenCompletedStages{
+ background:#b9e6c8!important;
+ color:#102d22!important;
+ border-color:#8fcda5!important;
+ border-left:7px solid #123b70!important;
+ box-shadow:0 5px 0 #198754!important;
+}
+#talentDevelopmentMonitorPage .tdm-process-tiles>#tdmOpenCompletedStages>strong{
+ background:#123b70!important;
+ color:#fff!important;
+}
+@media(max-width:420px){
+ #talentDevelopmentMonitorPage .tdm-process-tiles{gap:10px!important}
+ #talentDevelopmentMonitorPage .tdm-process-tiles>.tdm-tile{min-height:150px!important;padding:17px 12px 15px 15px!important;border-radius:17px!important}
+ #talentDevelopmentMonitorPage .tdm-process-tiles>.tdm-tile>small{font-size:13px!important}
+ #talentDevelopmentMonitorPage .tdm-process-tiles>.tdm-tile>strong{top:11px!important;right:10px!important;min-width:36px!important;height:36px!important;font-size:16px!important}
+}
+</style>
