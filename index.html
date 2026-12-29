@@ -26452,6 +26452,8 @@ document.addEventListener('click',function(event){
 #talentDevelopmentMonitorPage.tdm-show-candidate-list #tdmCandidatesAccordion{display:block!important}
 #talentDevelopmentMonitorPage #tdmCandidatesAccordion[hidden]{display:none!important}
 #talentDevelopmentMonitorPage #tdmSelectedPlayersPanel[hidden]{display:none!important}
+#talentDevelopmentMonitorPage #tdmSelectedPlayersPanel .tdm-close-candidate-list{display:block!important;width:100%;max-width:180px;margin:0 0 14px auto;padding:11px 20px;border:0;border-radius:9px;background:#173b68;color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.16)}
+#talentDevelopmentMonitorPage #tdmSelectedPlayersPanel .tdm-close-candidate-list:before{content:'×';font-size:18px;margin-right:8px;vertical-align:-1px}
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers{background:#c9233a!important;color:#fff!important;border-color:#a51d30!important;border-bottom-color:#8f1728!important}
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenPlayers *{color:#fff!important}
 #talentDevelopmentMonitorPage>.tdm-process-tiles>#tdmOpenActiveStages{background:#b9e6c8!important;color:#164b2d!important;border-color:#8fcda5!important;border-bottom-color:#198754!important}
@@ -26471,6 +26473,20 @@ document.addEventListener('click',function(event){
   function getParts(){
    return {accordion:document.getElementById('tdmCandidatesAccordion'),panel:document.getElementById('tdmSelectedPlayersPanel'),tiles:page.querySelector('.tdm-process-tiles')};
   }
+  function ensureCloseButton(){
+   const {panel}=getParts();
+   if(!panel)return;
+   let button=panel.querySelector('#tdmCloseCandidateList');
+   if(!button){
+    button=document.createElement('button');
+    button.type='button';
+    button.id='tdmCloseCandidateList';
+    button.className='tdm-close-candidate-list';
+    button.textContent='Sluiten';
+    button.setAttribute('aria-label','Sluit de spelerslijst en ga terug naar de stagetegels');
+    panel.insertBefore(button,panel.firstChild);
+   }
+  }
   function close(){
    openedByUser=false;
    page.classList.remove('tdm-show-candidate-list');
@@ -26481,6 +26497,7 @@ document.addEventListener('click',function(event){
   }
   function open(){
    openedByUser=true;
+   ensureCloseButton();
    const {accordion,panel,tiles}=getParts();
    page.classList.add('tdm-show-candidate-list');
    if(panel)panel.hidden=false;
@@ -26504,6 +26521,8 @@ document.addEventListener('click',function(event){
    }
   },true);
   page.addEventListener('click',function(event){
+   const closeButton=event.target.closest&&event.target.closest('#tdmCloseCandidateList');
+   if(closeButton){event.preventDefault();event.stopPropagation();close();return;}
    const summary=event.target.closest&&event.target.closest('#tdmCandidatesAccordion > summary');
    if(summary&&openedByUser){event.preventDefault();event.stopPropagation();close();}
   },true);
