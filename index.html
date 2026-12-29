@@ -8913,7 +8913,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
      value=a.weapons??scout.weapons??scout.wapens??scout.strengths??scout.voetbalkwaliteiten??x.weapons??x.wapens??x.strengths??x.voetbalkwaliteiten??null;
     }
     if(Array.isArray(kind)&&!(kind.some(key=>['weapons','wapens','strengths','voetbalkwaliteiten'].includes(String(key).toLowerCase())))){
-     for(const source of [head,scout,x]){
+     for(const source of [head,scout,x,a]){
       for(const key of kind){
        const candidate=source?.[key];
        if(candidate!==undefined&&candidate!==null&&candidate!==''){value=candidate;break;}
@@ -8937,6 +8937,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     ['Mentaliteit',p=>readCompareValue(p,['mentaliteit','MEN','mental'])],
     ['Advies',p=>assessmentByPlayer.get(String(p.id))?.head_scout_advice||'—'],
     ['Status',p=>{const a=assessmentByPlayer.get(String(p.id))||{},v=String(a.head_scout_advice||'').toLocaleLowerCase('nl-NL');return v.includes('talent')&&!v.includes('potentie')?'Talent':v.includes('potentie')?'Potentie':v.includes('niveau')?'Op niveau':'—';}],
+    ['Biologische ontwikkeling',p=>readCompareValue(p,['biological_development','biologicalDevelopment','biological_growth','bio'])],
     ['Wapens / sterke punten',p=>readCompareValue(p,['weapons','wapens','strengths','voetbalkwaliteiten'])]
    ];
    const table=document.createElement('table');const head=document.createElement('tr');const first=document.createElement('th');first.textContent='Onderdeel';head.append(first);selected.forEach(p=>{const th=document.createElement('th');th.textContent=p.full_name;head.append(th);});table.append(head);
@@ -9166,7 +9167,7 @@ window.renderParkyscoutNewOverview=function(){
       if(value!==undefined&&value!==null&&value!=='')return ['average','scoutScore','trainerScore','headScoutScore'].includes(key)?formatCompareScore(value):String(value);
      }
      const saved=scoreRecords.get(String(row.dataset.databaseId||''))||{};
-     const fallbacks={scoutScore:['scout_score','scoutScore','scout_average','score_scout'],trainerScore:['trainer_score','trainerScore','trainer_average','score_trainer'],headScoutScore:['head_scout_average','head_scout_score','headScoutScore','head_score','headScore','score_hoofdscout'],average:['average','final']};
+     const fallbacks={scoutScore:['scout_score','scoutScore','scout_average','score_scout'],trainerScore:['trainer_score','trainerScore','trainer_average','score_trainer'],headScoutScore:['head_scout_average','head_scout_score','headScoutScore','head_score','headScore','score_hoofdscout'],average:['average','final'],bio:['bio','biological_development','biologicalDevelopment','biological_growth']};
      for(const candidate of (fallbacks[key]||[])){
       const value=saved?.[candidate];
       if(value!==undefined&&value!==null&&value!=='')return formatCompareScore(value);
@@ -9175,10 +9176,10 @@ window.renderParkyscoutNewOverview=function(){
     };
     results.replaceChildren();
     const title=document.createElement('h4');title.textContent='Vergelijking van '+chosen.length+' spelers';results.append(title);
-    const fields=[['Team','team'],['Positie','position'],['Gemiddelde','average'],['Score scout','scoutScore'],['Score trainer','trainerScore'],['Score hoofdscout','headScoutScore'],['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit'],['Advies','headAdvice'],['Status','status'],['Wapens / sterke punten','weapons']];
+    const fields=[['Team','team'],['Positie','position'],['Gemiddelde','average'],['Score scout','scoutScore'],['Score trainer','trainerScore'],['Score hoofdscout','headScoutScore'],['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit'],['Advies','headAdvice'],['Status','status'],['Biologische ontwikkeling','bio'],['Wapens / sterke punten','weapons']];
     const table=document.createElement('table');const header=document.createElement('tr');const first=document.createElement('th');first.textContent='Onderdeel';header.append(first);
     chosen.forEach(row=>{const th=document.createElement('th');th.textContent=row.dataset.name||'Speler';header.append(th);});table.append(header);
-    fields.forEach(([label,key])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);chosen.forEach(row=>{const td=document.createElement('td');const value=['tactisch','techniek','snelheid','fysiek','mentaliteit'].includes(key)?scoreFor(row,key):['average','scoutScore','trainerScore','headScoutScore'].includes(key)?compareRowValue(row,key):row.dataset[key];td.textContent=key==='weapons'&&value&&value!=='Geen wapens geselecteerd'?value:(value||'—');tr.append(td);});table.append(tr);});results.append(table);
+    fields.forEach(([label,key])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);chosen.forEach(row=>{const td=document.createElement('td');const value=['tactisch','techniek','snelheid','fysiek','mentaliteit'].includes(key)?scoreFor(row,key):['average','scoutScore','trainerScore','headScoutScore','bio'].includes(key)?compareRowValue(row,key):row.dataset[key];td.textContent=key==='weapons'&&value&&value!=='Geen wapens geselecteerd'?value:(value||'—');tr.append(td);});table.append(tr);});results.append(table);
    });
    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!compareModal.hidden)close();});
   }
