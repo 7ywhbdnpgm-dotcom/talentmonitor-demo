@@ -17613,6 +17613,19 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
    return;
   }
   if(!target){say('Selecteer een TC die aan het huidige team is toegewezen, of kies Hoofdscout (zelf beoordelen).',true);return;}
+  // Voorkom onbedoelde dubbele TC-aanvragen voor dezelfde speler en stagevorm.
+  // Een eerdere aanvraag blijft zichtbaar; de hoofdscout kan bewust een nieuwe versturen na bevestiging.
+  try{
+   const previousQuery=await db().from('stage_advice_requests').select('id,status,created_at,target_role').eq('player_id',p.id).eq('season',p.season||'2026-2027').eq('stage_type',stage).order('created_at',{ascending:false}).limit(1);
+   if(previousQuery.error)throw previousQuery.error;
+   const previousRequest=previousQuery.data?.[0];
+   if(previousRequest){
+    const statusLabels={pending:'in afwachting van beoordeling',approved:'goedgekeurd',rejected:'afgewezen',declined:'afgewezen'};
+    const statusText=statusLabels[String(previousRequest.status||'').toLowerCase()]||'eerder verstuurd';
+    const sendAgain=confirm('Voor '+p.full_name+' is al een TC-advies voor “'+stage+'” verstuurd ('+statusText+').\\n\\nWil je toch een nieuwe stageaanvraag versturen?');
+    if(!sendAgain){say('Er is geen nieuwe aanvraag verstuurd. De bestaande aanvraag blijft behouden.');return;}
+   }
+  }catch(error){say('Eerdere TC-aanvragen konden niet worden gecontroleerd. Er is niets verstuurd: '+(error?.message||String(error)),true);return;}
   const button=$('tcAdviceCreate');button.disabled=true;say('Aanvraag wordt opgeslagen…');
   try{
    const auth=await db().auth.getUser();
