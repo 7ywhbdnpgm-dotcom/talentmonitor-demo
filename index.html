@@ -13802,12 +13802,22 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    // De stagekandidaten komen uit exact dezelfde bron als de Talent- en ontwikkelmonitor:
    // beoordelingen die in Totaaloverzicht nieuw door de hoofdscout op 'Opgenomen' zijn gezet.
    // Een aparte stagekeuze mag geen spelers buiten de Talentmonitor toelaten.
-   const selected=await sb().from('talent_development_selection').select('player_id').eq('included',true);
-   if(selected.error)throw selected.error;
-   // De kandidatenlijst in de Stagemonitor wordt beheerd vanuit het spelersdossier
-   // (talent_development_selection). De aparte beoordelingselectie is een andere lijst
-   // en mag hier niet als bron worden gebruikt.
-   const playerIds=[...new Set((selected.data||[]).map(x=>String(x.player_id||'')).filter(Boolean))];
+   const [stageSelected,talentSelected]=await Promise.all([
+    sb().from('talent_development_selection').select('player_id').eq('included',true),
+    sb().from('talent_development_assessment_selection').select('assessment_id').eq('included',true)
+   ]);
+   if(stageSelected.error||talentSelected.error)throw stageSelected.error||talentSelected.error;
+   // De kandidatenlijst mag uitsluitend spelers tonen die óók in het actuele
+   // overzicht Potentiële spelers zijn opgenomen. Zo vallen oude stagekeuzes af.
+   const stagePlayerIdsSelected=new Set((stageSelected.data||[]).map(x=>String(x.player_id||'')).filter(Boolean));
+   const includedAssessmentIds=[...new Set((talentSelected.data||[]).map(x=>String(x.assessment_id||'')).filter(Boolean))];
+   let currentPotentialPlayerIds=new Set();
+   if(includedAssessmentIds.length){
+    const potentialAssessments=await sb().from('assessments').select('id,player_id').in('id',includedAssessmentIds).is('archived_at',null);
+    if(potentialAssessments.error)throw potentialAssessments.error;
+    currentPotentialPlayerIds=new Set((potentialAssessments.data||[]).map(x=>String(x.player_id||'')).filter(Boolean));
+   }
+   const playerIds=[...stagePlayerIdsSelected].filter(id=>currentPotentialPlayerIds.has(id));
    // Stagehistorie wordt onafhankelijk van de kandidatenlijst geladen, zodat afgeronde stages en evaluaties niet verdwijnen wanneer een speler niet meer geselecteerd staat.
    const trajectoryResult=await sb().from('talent_development_trajectories').select('id,player_id,season,trajectory_type,status,stage_result,current_team_id,target_team_id,bvo_name,start_date,duration_weeks,evaluation,closed_at,created_at,updated_at').eq('season',season()).order('start_date',{ascending:false});
    if(trajectoryResult.error)throw trajectoryResult.error;
@@ -26422,83 +26432,58 @@ document.addEventListener('click',function(event){
 </style>
 <script id="parkyscout-stagemonitor-navigation-colors-v2-script">
 (function(){
- if(window.__parkyscoutStageNavCloseV4)return;
- window.__parkyscoutStageNavCloseV4=true;
- let openedByUser=false;
- let lastPage=null;
- function getParts(){
+ if(window.__parkyscoutStageNavCloseV5)return;
+ window.__parkyscoutStageNavCloseV5=true;
+ let openedByUser=false,lastPage=null,observer=null;
+ function parts(){
   const page=document.getElementById('talentDevelopmentMonitorPage');
-  return {page,tiles:page&&page.querySelector('.tdm-process-tiles'),list:document.getElementById('tdmCandidatesAccordion')};
+  return {page,tiles:page&&page.querySelector('.tdm-process-tiles'),list:document.getElementById('tdmCandidatesAccordion'),panel:document.getElementById('tdmSelectedPlayersPanel')};
  }
- function ensureCloseButton(list){
-  if(!list)return null;
-  let button=list.querySelector('.tdm-candidates-close');
+ function ensureCloseButton(){
+  const {panel}=parts();if(!panel)return null;
+  let button=panel.querySelector(':scope > .tdm-candidates-close');
   if(button)return button;
   button=document.createElement('button');
-  button.type='button';
-  button.className='tdm-candidates-close';
-  button.textContent='Sluiten';
+  button.type='button';button.className='tdm-candidates-close';
+  button.textContent='× Sluiten';
   button.setAttribute('aria-label','Sluit de spelerslijst en ga terug naar de vier tegels');
-  const summary=list.querySelector(':scope > summary');
-  if(summary)summary.insertAdjacentElement('afterend',button);
-  else list.insertBefore(button,list.firstChild);
+  const heading=panel.querySelector(':scope > div:first-child');
+  if(heading)heading.insertAdjacentElement('afterend',button);else panel.insertBefore(button,panel.firstChild);
   return button;
  }
  function closeList(){
   openedByUser=false;
-  const {tiles,list}=getParts();
+  const {tiles,list}=parts();
   if(list){list.open=false;list.hidden=true;}
   if(tiles){tiles.hidden=false;tiles.style.removeProperty('display');}
  }
  function openList(){
-  const {tiles,list}=getParts();
-  if(!tiles||!list)return;
-  ensureCloseButton(list);
-  openedByUser=true;
-  list.hidden=false;
-  list.open=true;
-  tiles.hidden=true;
+  const {tiles,list}=parts();if(!tiles||!list)return;
+  ensureCloseButton();openedByUser=true;
+  list.hidden=false;list.open=true;tiles.hidden=true;
   list.scrollIntoView({block:'start',behavior:'smooth'});
  }
  function sync(){
-  const {page,tiles,list}=getParts();
-  if(!page||!tiles||!list)return;
-  ensureCloseButton(list);
-  if(page!==lastPage){
-   lastPage=page;
-   closeList();
-   return;
-  }
-  if(openedByUser){
-   list.hidden=false;
-   list.open=true;
-   tiles.hidden=true;
-  }else{
-   list.hidden=true;
-   list.open=false;
-   tiles.hidden=false;
-  }
+  const {page,tiles,list}=parts();if(!page||!tiles||!list)return;
+  ensureCloseButton();
+  if(page!==lastPage){lastPage=page;closeList();return;}
+  if(openedByUser){list.hidden=false;list.open=true;tiles.hidden=true;}
+  else{list.hidden=true;list.open=false;tiles.hidden=false;}
  }
  document.addEventListener('click',event=>{
-  const target=event.target;
-  if(!target||!target.closest)return;
-  if(target.closest('#tdmCandidatesAccordion .tdm-candidates-close')){
-   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-   closeList();
-   return;
+  const target=event.target;if(!target||!target.closest)return;
+  if(target.closest('#tdmSelectedPlayersPanel .tdm-candidates-close')){
+   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();closeList();return;
   }
   if(target.closest('#tdmOpenPlayers')){
-   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-   openList();
+   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();openList();
   }
  },true);
- const observer=new MutationObserver(()=>sync());
  function boot(){
   sync();
-  if(document.documentElement)observer.observe(document.documentElement,{childList:true,subtree:true});
+  if(!observer){observer=new MutationObserver(()=>sync());observer.observe(document.documentElement,{childList:true,subtree:true});}
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
- else boot();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
  window.addEventListener('pageshow',()=>{openedByUser=false;sync();});
 })();
 </script>
@@ -26591,5 +26576,17 @@ document.addEventListener('click',function(event){
  background:#c9233a!important;color:#fff!important;
  font-size:16px!important;font-weight:850!important;line-height:1.2!important;
  cursor:pointer!important;position:relative!important;z-index:10!important;
+}
+</style>
+
+<style id="parkyscout-stagemonitor-close-button-panel-v5">
+#tdmSelectedPlayersPanel>.tdm-candidates-close{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ align-items:center!important;justify-content:center!important;
+ width:100%!important;min-height:48px!important;margin:10px 0 14px!important;
+ padding:11px 18px!important;border:0!important;border-radius:11px!important;
+ background:#c9233a!important;color:#fff!important;font-size:16px!important;
+ font-weight:850!important;line-height:1.2!important;cursor:pointer!important;
+ position:relative!important;z-index:30!important;box-shadow:0 3px 7px rgba(0,0,0,.18)!important;
 }
 </style>
