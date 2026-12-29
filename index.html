@@ -26433,47 +26433,52 @@ document.addEventListener('click',function(event){
 </style>
 <script id="parkyscout-stagemonitor-navigation-colors-v2-script">
 (function(){
- if(window.__parkyscoutStageNavCloseV6)return;
- window.__parkyscoutStageNavCloseV6=true;
+ if(window.__parkyscoutStageNavCloseV7)return;
+ window.__parkyscoutStageNavCloseV7=true;
  let opened=false,observer=null;
+ const PAGE='talentDevelopmentMonitorPage';
  function get(){
-  const page=document.getElementById('talentDevelopmentMonitorPage');
+  const page=document.getElementById(PAGE);
   return {page,tiles:page&&page.querySelector('.tdm-process-tiles'),list:document.getElementById('tdmCandidatesAccordion'),panel:document.getElementById('tdmSelectedPlayersPanel')};
  }
- function placeButton(){
-  const {list,panel}=get();if(!list||!panel)return null;
-  let b=panel.querySelector(':scope > .tdm-candidates-close');
-  if(!b){b=document.createElement('button');b.type='button';b.className='tdm-candidates-close';b.textContent='×  Sluiten';b.setAttribute('aria-label','Sluit de spelerslijst en toon de vier tegels');}
-  // Plaats de knop in het echte spelerspaneel, direct vóór het teamfilter.
-  const filter=panel.querySelector('.tdm-player-filter-drawer, .tdm-player-filters, select#tdmFilterTeam') ;
-  const anchor=filter ? (filter.closest('.tdm-player-filter-drawer')||filter.closest('.tdm-player-filters')||filter) : panel.querySelector('#tdmSelectedPlayersList');
-  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(b,anchor);
-  else panel.insertBefore(b,panel.firstChild);
-  return b;
- }
- function close(){
-  opened=false;const {tiles,list}=get();
+ function setClosed(){
+  opened=false;
+  const {page,list,tiles}=get();
+  if(page)page.classList.remove('tdm-stage-list-open');
   if(list){list.open=false;list.hidden=true;}
   if(tiles){tiles.hidden=false;tiles.style.removeProperty('display');}
  }
- function open(){
-  const {tiles,list}=get();if(!tiles||!list)return;
-  placeButton();opened=true;list.hidden=false;list.open=true;tiles.hidden=true;
-  list.scrollIntoView({block:'start',behavior:'smooth'});
+ function setOpen(){
+  const {page,list,tiles,panel}=get();if(!page||!list)return;
+  opened=true;page.classList.add('tdm-stage-list-open');
+  list.hidden=false;list.open=true;
+  if(panel)panel.hidden=false;
+  if(tiles)tiles.hidden=true;
+ }
+ function ensureClose(){
+  const {panel,list}=get();if(!panel||!list)return;
+  let b=panel.querySelector('.tdm-candidates-close');
+  if(!b){b=document.createElement('button');b.type='button';b.className='tdm-candidates-close';b.textContent='× Sluiten';b.setAttribute('aria-label','Sluit de spelerslijst en toon de vier tegels');}
+  const filter=panel.querySelector('#tdmPlayerFilters');
+  if(filter&&filter.parentNode)filter.parentNode.insertBefore(b,filter);
+  else if(panel.firstChild!==b)panel.insertBefore(b,panel.firstChild);
  }
  function sync(){
-  const {page,tiles,list,panel}=get();if(!page||!tiles||!list||!panel)return;
-  placeButton();
-  if(opened){list.hidden=false;list.open=true;tiles.hidden=true;}
-  else{list.hidden=true;list.open=false;tiles.hidden=false;}
+  const {page,list,tiles,panel}=get();if(!page||!list||!tiles)return;
+  ensureClose();
+  if(opened){page.classList.add('tdm-stage-list-open');list.hidden=false;list.open=true;if(panel)panel.hidden=false;tiles.hidden=true;}
+  else{page.classList.remove('tdm-stage-list-open');list.hidden=true;list.open=false;if(panel)panel.hidden=true;tiles.hidden=false;}
  }
  document.addEventListener('click',e=>{
   const t=e.target;if(!t||!t.closest)return;
-  if(t.closest('#tdmSelectedPlayersPanel .tdm-candidates-close')){
-   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();close();return;
+  if(t.closest('.tdm-candidates-close')){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();setClosed();sync();return;
   }
   if(t.closest('#tdmOpenPlayers')){
-   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open();
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();setOpen();sync();
+  }
+  if(t.closest('#tdmCandidatesAccordion>summary')){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();setClosed();sync();
   }
  },true);
  function boot(){
@@ -26481,6 +26486,7 @@ document.addEventListener('click',function(event){
   if(!observer){observer=new MutationObserver(()=>sync());observer.observe(document.documentElement,{childList:true,subtree:true});}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ document.addEventListener('parkyscout:stagemonitor-layout-ready',()=>{opened=false;sync();});
  window.addEventListener('pageshow',()=>{opened=false;sync();});
 })();
 </script>
@@ -26609,5 +26615,22 @@ document.addEventListener('click',function(event){
  color:#fff!important;font-size:16px!important;font-weight:850!important;
  line-height:1.2!important;cursor:pointer!important;
  box-shadow:0 2px 6px rgba(0,0,0,.16)!important;
+}
+</style>
+<style id="parkyscout-stagemonitor-visibility-gate-v7">
+/* De lijst en het spelerspaneel blijven dicht totdat Stage aanvragen bewust wordt geopend. */
+#talentDevelopmentMonitorPage #tdmCandidatesAccordion,
+#talentDevelopmentMonitorPage #tdmSelectedPlayersPanel{display:none!important}
+#talentDevelopmentMonitorPage.tdm-stage-list-open #tdmCandidatesAccordion{display:block!important}
+#talentDevelopmentMonitorPage.tdm-stage-list-open #tdmSelectedPlayersPanel{display:block!important}
+#talentDevelopmentMonitorPage.tdm-stage-list-open #tdmCandidatesAccordion[hidden],
+#talentDevelopmentMonitorPage.tdm-stage-list-open #tdmSelectedPlayersPanel[hidden]{display:block!important}
+#talentDevelopmentMonitorPage .tdm-candidates-close{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ width:100%!important;min-height:48px!important;margin:10px 0 12px!important;
+ padding:11px 16px!important;align-items:center!important;justify-content:center!important;
+ border:0!important;border-radius:10px!important;background:#c9233a!important;
+ color:#fff!important;font-size:16px!important;font-weight:850!important;
+ line-height:1.2!important;cursor:pointer!important;position:relative!important;z-index:100!important;
 }
 </style>
