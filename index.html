@@ -26411,19 +26411,16 @@ document.addEventListener('click',function(event){
 }
 <script id="parkyscout-stagemonitor-navigation-colors-v2-script">
 (function(){
+ let observer=null;
  function init(){
   const page=document.getElementById('talentDevelopmentMonitorPage');
-  if(!page||page.dataset.stageNavigationV2==='ready')return;
+  if(!page)return false;
   const tiles=page.querySelector('.tdm-process-tiles');
   const candidates=document.getElementById('tdmCandidatesAccordion');
   const openButton=document.getElementById('tdmOpenPlayers');
-  if(!tiles||!candidates||!openButton)return;
+  if(!tiles||!candidates||!openButton)return false;
+  if(page.dataset.stageNavigationV2==='ready')return true;
   page.dataset.stageNavigationV2='ready';
-
-  // Start altijd op het hoofdscherm met de vier tegels.
-  candidates.open=false;
-  candidates.hidden=true;
-  tiles.hidden=false;
 
   const showPlayers=()=>{
    candidates.hidden=false;
@@ -26438,25 +26435,45 @@ document.addEventListener('click',function(event){
    tiles.scrollIntoView({block:'start',behavior:'smooth'});
   };
 
-  // In capture-fase afvangen zodat de oudere losse spelers-pop-up niet óók opent.
+  // De sluitknop staat direct onder de kop 'Geselecteerde spelers',
+  // dus vóór de teamfilter en alle spelersnamen.
+  function ensureCloseButton(){
+   let button=candidates.querySelector('.tdm-candidates-close');
+   if(!button){
+    button=document.createElement('button');
+    button.type='button';
+    button.className='tdm-candidates-close';
+    button.textContent='Sluiten';
+    button.setAttribute('aria-label','Sluit de spelerslijst en ga terug naar de vier tegels');
+    const summary=candidates.querySelector(':scope > summary');
+    if(summary)summary.insertAdjacentElement('afterend',button);
+    else candidates.insertBefore(button,candidates.firstChild);
+    button.addEventListener('click',event=>{
+     event.preventDefault();
+     event.stopPropagation();
+     showTiles();
+    });
+   }
+   return button;
+  }
+  ensureCloseButton();
+  candidates.hidden=true;
+  candidates.open=false;
+  tiles.hidden=false;
+
   document.addEventListener('click',event=>{
    const trigger=event.target.closest&&event.target.closest('#tdmOpenPlayers');
    if(!trigger)return;
    event.preventDefault();
    event.stopPropagation();
    event.stopImmediatePropagation();
+   ensureCloseButton();
    showPlayers();
   },true);
 
-  // De blauwe kopregel van de spelerslijst is tevens de sluitknop.
   candidates.addEventListener('toggle',()=>{
-   if(!candidates.open){
-    candidates.hidden=true;
-    tiles.hidden=false;
-   }else{
-    candidates.hidden=false;
-    tiles.hidden=true;
-   }
+   if(!candidates.open)showTiles();
+   else{candidates.hidden=false;tiles.hidden=true;}
   });
   const summary=candidates.querySelector(':scope > summary');
   if(summary){
@@ -26464,30 +26481,35 @@ document.addEventListener('click',function(event){
    const title=summary.querySelector('.tdm-acc-title');
    if(title)title.textContent='Geselecteerde spelers';
   }
-  // Duidelijke, aparte sluitknop boven de spelersnamen.
-  let closeButton=candidates.querySelector('.tdm-candidates-close');
-  if(!closeButton){
-   closeButton=document.createElement('button');
-   closeButton.type='button';
-   closeButton.className='tdm-candidates-close';
-   closeButton.textContent='Sluiten';
-   closeButton.setAttribute('aria-label','Sluit de spelerslijst en ga terug naar de vier tegels');
-   const summary=candidates.querySelector(':scope > summary');
-   if(summary)summary.insertAdjacentElement('afterend',closeButton);
-   else candidates.insertBefore(closeButton,candidates.firstChild);
-  }
-  closeButton.addEventListener('click',event=>{
-   event.preventDefault();
-   event.stopPropagation();
-   showTiles();
-  });
-  // Herstel het hoofdscherm wanneer de gebruiker via browser-terugkeert.
   window.addEventListener('pageshow',()=>{
    if(!candidates.dataset.keepOpenOnReturn)showTiles();
    delete candidates.dataset.keepOpenOnReturn;
   });
+  return true;
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
- else init();
+ function start(){
+  if(init()){if(observer)observer.disconnect();return;}
+  if(!observer){
+   observer=new MutationObserver(()=>{
+    if(init()&&observer)observer.disconnect();
+   });
+   observer.observe(document.documentElement,{childList:true,subtree:true});
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+ else start();
 })();
 </script>
+
+<style id="parkyscout-stagemonitor-close-button-visible-v2">
+#tdmCandidatesAccordion .tdm-candidates-close{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;width:auto!important;min-width:120px!important;min-height:44px!important;
+ margin:8px 14px 14px auto!important;padding:10px 20px!important;
+ border:0!important;border-radius:10px!important;background:#c9233a!important;
+ color:#fff!important;font-size:15px!important;font-weight:800!important;
+ line-height:1.2!important;cursor:pointer!important;position:relative!important;z-index:5!important;
+ box-shadow:0 2px 6px rgba(0,0,0,.18)!important;
+}
+#tdmCandidatesAccordion .tdm-candidates-close:before{content:'×';font-size:21px!important;line-height:1!important;color:#fff!important}
+</style>
