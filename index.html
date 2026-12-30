@@ -26457,18 +26457,37 @@ document.addEventListener('click',function(event){
   if(tiles)tiles.hidden=true;
  }
  function ensureClose(){
-  const {panel,list}=get();if(!panel||!list)return;
-  let b=panel.querySelector('.tdm-candidates-close');
-  if(!b){b=document.createElement('button');b.type='button';b.className='tdm-candidates-close';b.textContent='× Sluiten';b.setAttribute('aria-label','Sluit de spelerslijst en toon de vier tegels');}
-  const filter=panel.querySelector('#tdmPlayerFilters');
-  if(filter&&filter.parentNode)filter.parentNode.insertBefore(b,filter);
-  else if(panel.firstChild!==b)panel.insertBefore(b,panel.firstChild);
+  const {page,panel,list}=get();if(!page||!panel||!list)return;
+  let b=page.querySelector('.tdm-candidates-close');
+  if(!b){b=document.createElement('button');b.type='button';b.className='tdm-candidates-close';b.textContent='×';b.setAttribute('aria-label','Sluit de spelerslijst en toon de vier tegels');}
+  const hero=page.querySelector('.tdm-hero');
+  if(hero&&b.parentElement!==hero){hero.appendChild(b);}
   if(!b.dataset.closeBound){
    b.dataset.closeBound='1';
-   b.addEventListener('click',function(e){
-    e.preventDefault();e.stopPropagation();closeNow();
-   },false);
+   b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();closeNow();},false);
   }
+  let filters=panel.querySelector('#tdmQuickAgeFilters');
+  if(!filters){
+   filters=document.createElement('nav');filters.id='tdmQuickAgeFilters';filters.setAttribute('aria-label','Filter spelers op leeftijdscategorie');
+   filters.innerHTML='<button type="button" data-stage-age="onderbouw" aria-pressed="true">Onderbouw</button><button type="button" data-stage-age="middenbouw" aria-pressed="true">Middenbouw</button><button type="button" data-stage-age="bovenbouw" aria-pressed="true">Bovenbouw</button>';
+   const roster=panel.querySelector('#tdmSelectedPlayersList');
+   if(roster)roster.parentNode.insertBefore(filters,roster);
+   else panel.insertBefore(filters,panel.firstChild);
+   filters.addEventListener('click',event=>{
+    const button=event.target.closest('[data-stage-age]');if(!button)return;
+    const active=button.getAttribute('aria-pressed')==='true';button.setAttribute('aria-pressed',String(!active));applyAgeFilters();
+   });
+  }
+  applyAgeFilters();
+ }
+ function applyAgeFilters(){
+  const panel=document.getElementById('tdmSelectedPlayersPanel'),filters=panel?.querySelector('#tdmQuickAgeFilters'),roster=panel?.querySelector('#tdmSelectedPlayersList');if(!filters||!roster)return;
+  const selected=new Set([...filters.querySelectorAll('[data-stage-age][aria-pressed="true"]')].map(b=>b.dataset.stageAge));
+  [...roster.children].forEach(card=>{
+   const match=String(card.innerText||card.textContent||'').match(/(?:MO|O)\\s*(\\d{1,2})\\s*[-–]/i);
+   const age=match?Number(match[1]):0,category=age>=8&&age<=12?'onderbouw':age>=13&&age<=15?'middenbouw':age>=16&&age<=19?'bovenbouw':'';
+   card.hidden=!!category&&!selected.has(category);
+  });
  }
  function sync(){
   const {page,list,tiles,panel}=get();if(!page||!list||!tiles)return;
@@ -26640,5 +26659,36 @@ document.addEventListener('click',function(event){
  border:0!important;border-radius:10px!important;background:#c9233a!important;
  color:#fff!important;font-size:16px!important;font-weight:850!important;
  line-height:1.2!important;cursor:pointer!important;position:relative!important;z-index:100!important;
+}
+</style>
+<style id="parkyscout-stage-header-close-and-age-filters-v1">
+#talentDevelopmentMonitorPage .tdm-hero{position:relative!important;padding-right:78px!important}
+#talentDevelopmentMonitorPage .tdm-hero>.tdm-candidates-close{
+ position:absolute!important;right:14px!important;top:14px!important;z-index:50!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:15px!important;
+ background:#244f82!important;color:#fff!important;font-size:34px!important;font-weight:700!important;
+ line-height:1!important;box-shadow:none!important;cursor:pointer!important;
+}
+#talentDevelopmentMonitorPage .tdm-hero>.tdm-candidates-close:before{content:none!important}
+#tdmSelectedPlayersPanel #tdmQuickAgeFilters{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;
+ margin:0 0 12px!important;padding:0!important;
+}
+#tdmSelectedPlayersPanel #tdmQuickAgeFilters button{
+ min-width:0!important;min-height:42px!important;padding:8px 5px!important;
+ border:1px solid #cbd9e9!important;border-radius:10px!important;
+ background:#edf3fa!important;color:#17477d!important;font-size:13px!important;font-weight:800!important;
+}
+#tdmSelectedPlayersPanel #tdmQuickAgeFilters button[aria-pressed="true"]{
+ background:#17477d!important;border-color:#17477d!important;color:#fff!important;
+}
+#tdmSelectedPlayersList>[hidden]{display:none!important}
+@media(max-width:420px){
+ #talentDevelopmentMonitorPage .tdm-hero{padding-right:70px!important}
+ #talentDevelopmentMonitorPage .tdm-hero>.tdm-candidates-close{right:10px!important;top:12px!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}
+ #tdmSelectedPlayersPanel #tdmQuickAgeFilters{gap:5px!important}
+ #tdmSelectedPlayersPanel #tdmQuickAgeFilters button{font-size:12px!important}
 }
 </style>
