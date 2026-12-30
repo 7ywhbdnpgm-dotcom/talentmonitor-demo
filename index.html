@@ -26433,31 +26433,28 @@ document.addEventListener('click',function(event){
 </style>
 <script id="parkyscout-stagemonitor-navigation-colors-v2-script">
 (function(){
- if(window.__parkyscoutStageNavCloseV8)return;
- window.__parkyscoutStageNavCloseV8=true;
+ if(window.__parkyscoutStageNavCloseV9)return;
+ window.__parkyscoutStageNavCloseV9=true;
  let opened=false,observer=null;
  const PAGE='talentDevelopmentMonitorPage';
  function get(){
   const page=document.getElementById(PAGE);
-  return {page,tiles:page&&page.querySelector('.tdm-process-tiles'),list:document.getElementById('tdmCandidatesAccordion'),panel:document.getElementById('tdmSelectedPlayersPanel')};
+  return {page,tiles:page&&page.querySelector('.tdm-process-tiles'),panel:document.getElementById('tdmSelectedPlayersPanel')};
  }
  function closeNow(){
-  opened=false;
-  const {page,tiles,list,panel}=get();
+  opened=false;const {page,tiles,panel}=get();
   if(page)page.classList.remove('tdm-stage-list-open');
-  if(list){list.open=false;list.hidden=true;list.style.setProperty('display','none','important');}
   if(panel){panel.hidden=true;panel.style.setProperty('display','none','important');}
   if(tiles){tiles.hidden=false;tiles.style.removeProperty('display');}
  }
  function openNow(){
-  const {page,tiles,list,panel}=get();if(!page||!list)return;
+  const {page,tiles,panel}=get();if(!page||!tiles||!panel)return;
   opened=true;page.classList.add('tdm-stage-list-open');
-  list.hidden=false;list.open=true;list.style.removeProperty('display');
-  if(panel){panel.hidden=false;panel.style.removeProperty('display');}
-  if(tiles)tiles.hidden=true;
+  panel.hidden=false;panel.style.removeProperty('display');
+  tiles.hidden=true;
  }
  function ensureClose(){
-  const {panel,list}=get();if(!panel||!list)return;
+  const {panel}=get();if(!panel)return;
   let b=panel.querySelector('.tdm-candidates-close');
   if(!b){b=document.createElement('button');b.type='button';b.className='tdm-candidates-close';b.textContent='× Sluiten';b.setAttribute('aria-label','Sluit de spelerslijst en toon de vier tegels');}
   const filter=panel.querySelector('#tdmPlayerFilters');
@@ -26465,36 +26462,25 @@ document.addEventListener('click',function(event){
   else if(panel.firstChild!==b)panel.insertBefore(b,panel.firstChild);
   if(!b.dataset.closeBound){
    b.dataset.closeBound='1';
-   b.addEventListener('click',function(e){
-    e.preventDefault();e.stopPropagation();closeNow();
-   },false);
+   b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();closeNow();},false);
   }
  }
  function sync(){
-  const {page,list,tiles,panel}=get();if(!page||!list||!tiles)return;
+  const {page,tiles,panel}=get();if(!page||!tiles||!panel)return;
   ensureClose();
-  if(opened){
-   page.classList.add('tdm-stage-list-open');list.hidden=false;list.open=true;list.style.removeProperty('display');
-   if(panel){panel.hidden=false;panel.style.removeProperty('display');}
-   tiles.hidden=true;
-  }else{
-   page.classList.remove('tdm-stage-list-open');list.hidden=true;list.open=false;list.style.setProperty('display','none','important');
-   if(panel){panel.hidden=true;panel.style.setProperty('display','none','important');}
-   tiles.hidden=false;tiles.style.removeProperty('display');
-  }
+  if(opened){page.classList.add('tdm-stage-list-open');panel.hidden=false;panel.style.removeProperty('display');tiles.hidden=true;}
+  else{page.classList.remove('tdm-stage-list-open');panel.hidden=true;panel.style.setProperty('display','none','important');tiles.hidden=false;tiles.style.removeProperty('display');}
  }
  document.addEventListener('click',e=>{
   const t=e.target;if(!t||!t.closest)return;
-  if(t.closest('.tdm-candidates-close')){e.preventDefault();e.stopPropagation();closeNow();return;}
-  if(t.closest('#tdmOpenPlayers')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openNow();sync();return;}
-  if(t.closest('#tdmCandidatesAccordion>summary')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();closeNow();}
+  if(t.closest('.tdm-candidates-close')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();closeNow();return;}
+  if(t.closest('#tdmOpenPlayers')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openNow();return;}
  },true);
  function boot(){
   sync();
-  if(!observer){observer=new MutationObserver(()=>sync());observer.observe(document.documentElement,{childList:true,subtree:true});}
+  if(!observer){observer=new MutationObserver(()=>{ensureClose();});observer.observe(document.documentElement,{childList:true,subtree:true});}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
- document.addEventListener('parkyscout:stagemonitor-layout-ready',()=>{opened=false;sync();});
  window.addEventListener('pageshow',()=>{opened=false;sync();});
 })();
 </script>
