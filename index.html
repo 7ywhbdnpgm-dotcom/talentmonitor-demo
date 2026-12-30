@@ -4425,6 +4425,7 @@ function renderCompactPlayerInfo(p){
     if(event.target===modal||event.target.closest('[data-player-choice-close]')){modal.remove();return;}
     const choice=event.target.closest('[data-player-choice]');if(!choice)return;
     const action=choice.dataset.playerChoice;modal.remove();closeModal();
+    if(action==='dossier'&&typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('home');
     if(typeof window.openPlayerDevelopment!=='function'){alert('Het spelersdossier is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');return;}
     window.openPlayerDevelopment(player.id,player.name,player.team,player.season);
     if(action==='review'){
@@ -14185,6 +14186,8 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   }catch(error){const detail=error?.message||String(error);const box=$('tdmSaveErrorText');if(box)box.textContent='Opslaan is voortijdig gestopt voordat de databasebevestiging binnenkwam.\n\nTechnische melding: '+detail;const modal=$('tdmSaveErrorModal');if(modal){modal.hidden=false;document.body.style.overflow='hidden';}const button=$('tdmSave');if(button){button.disabled=false;button.textContent='Stage opslaan / verlengen';}}
  }
  window.openParkyscoutStageForPlayer=async function(playerId){
+  // Laad de actuele kandidaten en trajecten voordat de speler vanuit een andere pagina wordt opgezocht.
+  await load();
   if(!isHeadScout()){msg('Alleen de hoofdscout kan een stage aanmaken of verlengen.',true);return false;}
   const player=players.find(item=>String(item.id)===String(playerId));if(!player){msg('Deze speler staat niet meer in de actuele kandidatenlijst. Vernieuw het overzicht en probeer opnieuw.',true);return false;}
   const activeStage=records.find(r=>String(r.player_id)===String(player.id)&&r.season===season()&&isStageRecord(r)&&!r.closed_at);
