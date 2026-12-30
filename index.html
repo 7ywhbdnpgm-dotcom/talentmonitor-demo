@@ -9796,36 +9796,32 @@ window.renderParkyscoutNewOverview=function(){
         }
         let target=null;
         if(action==='talent')target=document.getElementById('ntDossierTrajectoryMount');
-        if(action==='history')target=document.getElementById('playerHistory');
-        if(target){
-         if(action==='history'){
-          target.hidden=false;
-          target.classList.remove('history-collapsed');
-          // Het invoervenster wordt rechtstreeks onder body geplaatst zodat geen verborgen
-          // dossiertegel of scrollcontainer het kan afknippen of onzichtbaar maken.
-          const editor=document.getElementById('playerHistoryEditor');
-          if(editor){
-           if(editor.parentElement!==document.body)document.body.appendChild(editor);
-           ['display','position','inset','z-index','align-items','justify-content','padding','background'].forEach(name=>editor.style.removeProperty(name));
-           editor.hidden=false;
-           editor.setAttribute('aria-modal','true');
-           editor.style.setProperty('z-index','2147483647','important');
-           editor.style.setProperty('position','fixed','important');
-           editor.style.setProperty('inset','0','important');
-           editor.style.setProperty('display','flex','important');
-           editor.style.setProperty('align-items','center','important');
-           editor.style.setProperty('justify-content','center','important');
-           editor.style.setProperty('padding','16px','important');
-           editor.style.setProperty('background','rgba(4,18,40,.72)','important');
-           const season=document.getElementById('playerHistorySeason');
-           const context=window.currentPlayerHistoryContext;
-           if(season&&context?.season)season.value=String(context.season);
-          }else{
-           alert('Het invoervenster voor de ontwikkelingshistorie is niet gevonden. Open het spelersdossier opnieuw.');
-          }
+        if(action==='history'){
+         // Open de historie als zelfstandig venster. Dit staat los van de verborgen
+         // oorspronkelijke dossierkaarten onder Vervolgstappen.
+         const historySection=document.getElementById('playerHistory');
+         if(historySection){historySection.hidden=false;historySection.classList.remove('history-collapsed');}
+         window.currentPlayerHistoryContext={
+          playerId:String(d.playerId||window.currentPlayerHistoryContext?.playerId||''),
+          season:String(d.season||window.currentPlayerHistoryContext?.season||'2026-2027')
+         };
+         const editor=document.getElementById('playerHistoryEditor');
+         if(editor){
+          if(editor.parentElement!==document.body)document.body.appendChild(editor);
+          editor.hidden=false;
+          editor.removeAttribute('hidden');
+          editor.style.cssText+=';display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;padding:16px!important;background:rgba(4,18,40,.72)!important';
+          const season=document.getElementById('playerHistorySeason');
+          if(season)season.value=window.currentPlayerHistoryContext.season;
+          const status=document.getElementById('playerHistoryRatingStatus');
+          if(!window.currentPlayerHistoryContext.playerId&&status)status.textContent='Spelerkoppeling ontbreekt. Sluit dit venster en open het spelersdossier opnieuw.';
+          requestAnimationFrame(()=>{const first=editor.querySelector('select');if(first)first.focus({preventScroll:true});});
+         }else{
+          alert('Het invoervenster voor de ontwikkelingshistorie is niet gevonden.');
          }
-         target.scrollIntoView({behavior:'smooth',block:'start'});
+         return;
         }
+        if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
        };
        requestAnimationFrame(()=>requestAnimationFrame(reveal));
       }
