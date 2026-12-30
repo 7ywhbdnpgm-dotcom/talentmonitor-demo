@@ -4481,13 +4481,17 @@ function renderCompactPlayerInfo(p){
    const playerRow=inviteButton.closest('.home-development-player-row[data-player-id]');
    const playerContext=playerRow?{name:playerRow.dataset.playerName||'',team:playerRow.dataset.playerTeam||'',season:playerRow.dataset.playerSeason||$('period')?.value||'2026-2027'}:{};
    if(typeof window.openTcStageInvite==='function'){
-    closeModal();
-    // Open direct het gedeelde TC-aanvraagvenster. Een paginawissel naar de
-    // Stage Monitor is niet nodig en liet op mobiel alleen de vier tegels zien.
-    window.openTcStageInvite(playerId,'Stage hoger team').catch(error=>{
-     console.error('Uitnodigingsformulier kon niet worden geopend:',error);
-     alert('Het uitnodigingsformulier kon niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');
-    });
+    // Houd de spelerslijst open totdat het formulier daadwerkelijk klaarstaat.
+    (async()=>{
+     try{
+      const opened=await window.openTcStageInvite(playerId,'Stage hoger team');
+      if(opened)closeModal();
+      else alert('Het uitnodigingsformulier kon voor deze speler niet worden geopend. De spelerslijst blijft open.');
+     }catch(error){
+      console.error('Uitnodigingsformulier kon niet worden geopend:',error);
+      alert('Het uitnodigingsformulier kon niet worden geopend. De spelerslijst blijft open. Probeer het opnieuw.');
+     }
+    })();
    }else alert('Het uitnodigingsformulier is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
    return;
   }
@@ -17797,7 +17801,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   // Het apart laden van de Postvak-IN-lijst mag het uitnodigingsvenster niet blokkeren.
   await load(true);
   const candidate=players.find(p=>String(p.id)===String(playerId));
-  if(!candidate){say('Deze speler staat niet (meer) in de tegel Spelers in aanmerking. Alleen spelers uit die lijst kunnen worden uitgenodigd.',true);return;}
+  if(!candidate){say('Deze speler staat niet (meer) in de tegel Spelers in aanmerking. Alleen spelers uit die lijst kunnen worden uitgenodigd.',true);return false;}
   const allowed=['Stage hoger team','BVO-traject'];if(!allowed.includes(stageType))stageType='Stage hoger team';
   $('tcAdvicePlayer').value=playerId;
   $('tcAdviceRequestDate').value=new Date().toLocaleDateString('en-CA');
@@ -17812,7 +17816,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   // doelteamkeuze in het formulier; die kan afwijken van de door TC geaccepteerde aanvraag.
   if(stageType==='BVO-traject')approvedLookup=approvedLookup.is('target_team_id',null);
   const approvedQuery=await approvedLookup.order('created_at',{ascending:false}).limit(1);
-  if(approvedQuery.error){say('Eerder TC-akkoord kon niet worden gecontroleerd: '+approvedQuery.error.message,true);panel.hidden=false;document.body.style.overflow='hidden';return;}
+  if(approvedQuery.error){say('Eerder TC-akkoord kon niet worden gecontroleerd: '+approvedQuery.error.message,true);panel.hidden=false;document.body.style.overflow='hidden';panel.scrollIntoView({behavior:'smooth',block:'start'});return true;}
   const approval=approvedQuery.data?.[0];
   if(approval){
    panel.hidden=true;document.body.style.overflow='';
@@ -17821,9 +17825,9 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
    if(approval.desired_start_date)$('tdmStartDate').value=approval.desired_start_date;
    if(approval.duration_weeks)$('tdmDuration').value=String(approval.duration_weeks);
    setEditorOpen(true);$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});
-   msg('TC-akkoord ontvangen en gecontroleerd. Het goedgekeurde stageteam, de startdatum en de duur zijn overgenomen. Controleer de gegevens en sla de stage op.');return;
+   msg('TC-akkoord ontvangen en gecontroleerd. Het goedgekeurde stageteam, de startdatum en de duur zijn overgenomen. Controleer de gegevens en sla de stage op.');return true;
   }
-  panel.hidden=false;document.body.style.overflow='hidden';
+  panel.hidden=false;document.body.style.overflow='hidden';panel.scrollIntoView({behavior:'smooth',block:'start'});return true;
  };
  async function findOpenPlayerStage(playerId,seasonValue){
   const result=await db().from('talent_development_trajectories').select('id,trajectory_type,status,start_date').eq('player_id',playerId).eq('season',seasonValue).is('closed_at',null).in('trajectory_type',['Stage hoger team','BVO-traject','Eigen team']).limit(1);
