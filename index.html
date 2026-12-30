@@ -4425,8 +4425,24 @@ function renderCompactPlayerInfo(p){
     if(event.target===modal||event.target.closest('[data-player-choice-close]')){modal.remove();return;}
     const choice=event.target.closest('[data-player-choice]');if(!choice)return;
     const action=choice.dataset.playerChoice;modal.remove();closeModal();
-    if(action==='dossier'&&typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('home');
-    if(typeof window.openPlayerDevelopment!=='function'){alert('Het spelersdossier is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');return;}
+    if(action==='dossier'){
+     window.parkyscoutNewDossierReturn={page:'home',scrollY:window.scrollY,playerId:player.id};
+     if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('newoverview');
+     history.replaceState(null,'','#newoverview');
+     let attempts=0;
+     const openDossier=async()=>{
+      if(typeof window.openParkyscoutNewDossierForPlayer==='function'){
+       const opened=await window.openParkyscoutNewDossierForPlayer(player.id,true,{name:player.name,team:player.team,season:player.season});
+       if(opened)return;
+      }
+      if(++attempts<25){setTimeout(openDossier,180);return;}
+      window.parkyscoutNewDossierReturn=null;
+      alert('Het spelersdossier kon niet worden geopend. Er zijn geen gegevens gewijzigd.');
+     };
+     requestAnimationFrame(()=>requestAnimationFrame(openDossier));
+     return;
+    }
+    if(typeof window.openPlayerDevelopment!=='function'){alert('De herbeoordeling is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');return;}
     window.openPlayerDevelopment(player.id,player.name,player.team,player.season);
     if(action==='review'){
      let attempts=0;
@@ -4461,10 +4477,18 @@ function renderCompactPlayerInfo(p){
     closeModal();
     if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('talentdevelopmentmonitor');
     let attempts=0;
-    const openStageForm=()=>{
-     if(typeof window.openParkyscoutStageForPlayer==='function'){window.openParkyscoutStageForPlayer(playerId);return;}
-     if(++attempts<20){setTimeout(openStageForm,120);return;}
-     alert('Het stageformulier kon niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');
+    const openStageForm=async()=>{
+     if(document.body.dataset.activePage!=='talentdevelopmentmonitor'){
+      if(++attempts<25){setTimeout(openStageForm,160);return;}
+      alert('De Stage Monitor kon niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');return;
+     }
+     if(typeof window.loadParkyscoutStageMonitor==='function')await window.loadParkyscoutStageMonitor();
+     if(typeof window.openParkyscoutStageForPlayer==='function'){
+      const opened=await window.openParkyscoutStageForPlayer(playerId);
+      if(opened!==false)return;
+     }
+     if(++attempts<3){setTimeout(openStageForm,250);return;}
+     alert('Het stageformulier kon niet worden geopend. Controleer of de speler nog in Stage aanvragen staat.');
     };
     requestAnimationFrame(()=>requestAnimationFrame(openStageForm));
    }else alert('Het stageformulier is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
