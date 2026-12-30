@@ -4480,24 +4480,23 @@ function renderCompactPlayerInfo(p){
    const playerId=inviteButton.dataset.invitePlayerId;
    const playerRow=inviteButton.closest('.home-development-player-row[data-player-id]');
    const playerContext=playerRow?{name:playerRow.dataset.playerName||'',team:playerRow.dataset.playerTeam||'',season:playerRow.dataset.playerSeason||$('period')?.value||'2026-2027'}:{};
-   if(typeof window.openParkyscoutStageForPlayer==='function'){
+   if(typeof window.openTcStageInvite==='function'){
     closeModal();
     if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('talentdevelopmentmonitor');
     let attempts=0;
-    const openStageForm=async()=>{
+    const openInviteForm=async()=>{
      if(document.body.dataset.activePage!=='talentdevelopmentmonitor'){
-      if(++attempts<25){setTimeout(openStageForm,160);return;}
+      if(++attempts<25){setTimeout(openInviteForm,160);return;}
       alert('De Stage Monitor kon niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');return;
      }
-     if(typeof window.loadParkyscoutStageMonitor==='function')await window.loadParkyscoutStageMonitor();
-     if(typeof window.openParkyscoutStageForPlayer==='function'){
-      await window.openParkyscoutStageForPlayer(playerId,playerContext);
+     if(typeof window.openTcStageInvite==='function'){
+      await window.openTcStageInvite(playerId,'Stage hoger team');
       return;
      }
-     alert('Het stageformulier is niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
+     alert('Het uitnodigingsformulier is niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
     };
-    requestAnimationFrame(()=>requestAnimationFrame(openStageForm));
-   }else alert('Het stageformulier is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
+    requestAnimationFrame(()=>requestAnimationFrame(openInviteForm));
+   }else alert('Het uitnodigingsformulier is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
    return;
   }
   const playerRow=event.target.closest('.home-development-player-row[data-player-id]');
