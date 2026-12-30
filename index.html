@@ -9355,9 +9355,13 @@ window.renderParkyscoutNewOverview=function(){
     results.replaceChildren();
     const title=document.createElement('h4');title.textContent='Vergelijking van '+chosen.length+' spelers';results.append(title);
     const fields=[['Team','team'],['Positie','position'],['Gemiddelde','average'],['Score scout','scoutScore'],['Score trainer','trainerScore'],['Score hoofdscout','headScoutScore'],['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit'],['Advies','headAdvice'],['Status','status'],['Biologische ontwikkeling','bio'],['Wapens / sterke punten','weapons']];
+    const numericCompareValue=value=>{const parsed=Number(String(value??'').trim().replace(',','.'));return Number.isFinite(parsed)?parsed:null;};
+    const averageScores=chosen.map(row=>numericCompareValue(compareRowValue(row,'average')));
+    const validAverageScores=averageScores.filter(value=>value!==null);
+    const bestAverage=validAverageScores.length?Math.max(...validAverageScores):null;
     const table=document.createElement('table');const header=document.createElement('tr');const first=document.createElement('th');first.textContent='Onderdeel';header.append(first);
-    chosen.forEach(row=>{const th=document.createElement('th');th.textContent=row.dataset.name||'Speler';header.append(th);});table.append(header);
-    fields.forEach(([label,key])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);chosen.forEach(row=>{const td=document.createElement('td');const value=['tactisch','techniek','snelheid','fysiek','mentaliteit'].includes(key)?scoreFor(row,key):['average','scoutScore','trainerScore','headScoutScore','bio'].includes(key)?compareRowValue(row,key):row.dataset[key];td.textContent=key==='weapons'&&value&&value!=='Geen wapens geselecteerd'?value:(value||'—');tr.append(td);});table.append(tr);});results.append(table);
+    chosen.forEach((row,index)=>{const th=document.createElement('th');th.textContent=row.dataset.name||'Speler';th.classList.add('ntoc-player-name-cell');if(bestAverage!==null&&averageScores[index]===bestAverage)th.classList.add('ntoc-best-player');header.append(th);});table.append(header);
+    fields.forEach(([label,key])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);chosen.forEach(row=>{const td=document.createElement('td');const value=['tactisch','techniek','snelheid','fysiek','mentaliteit'].includes(key)?scoreFor(row,key):['average','scoutScore','trainerScore','headScoutScore','bio'].includes(key)?compareRowValue(row,key):row.dataset[key];td.textContent=key==='weapons'&&value&&value!=='Geen wapens geselecteerd'?value:(value||'—');if(key==='average')td.classList.add('ntoc-average-score');if(key==='headScoutScore')td.classList.add('ntoc-headscout-score');tr.append(td);});table.append(tr);});results.append(table);
    });
    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!compareModal.hidden)close();});
   }
@@ -26284,6 +26288,10 @@ document.addEventListener('click',function(event){
 #ntOverviewCompareModal .ntoc-results th{padding:9px 5px;background:#123b70;color:#fff;border-radius:8px;font-size:11px;overflow-wrap:anywhere}
 #ntOverviewCompareModal .ntoc-results td{padding:9px 5px;background:#fff;border:1px solid #d8e2ef;border-radius:8px;text-align:center;font-size:12px;overflow-wrap:anywhere}
 #ntOverviewCompareModal .ntoc-results td:first-child{font-weight:850;color:#123b70;text-align:left}
+#ntOverviewCompareModal .ntoc-results th.ntoc-player-name-cell{background:#123b70!important;color:#fff!important}
+#ntOverviewCompareModal .ntoc-results th.ntoc-best-player{background:#16834a!important;color:#fff!important;box-shadow:inset 0 0 0 2px #b8e4c8}
+#ntOverviewCompareModal .ntoc-results td.ntoc-average-score{background:#16834a!important;border-color:#16834a!important;color:#fff!important;font-weight:900!important}
+#ntOverviewCompareModal .ntoc-results td.ntoc-headscout-score{background:#123b70!important;border-color:#123b70!important;color:#fff!important;font-weight:900!important}
 #ntOverviewCompareModal .ntoc-empty{padding:18px;text-align:center;color:#64748b}
 @media(min-width:620px){#ntOverviewCompareModal .ntoc-age{flex:1 1 auto}#ntOverviewCompareModal #ntoc-count{flex:1 1 auto}}
 </style>
