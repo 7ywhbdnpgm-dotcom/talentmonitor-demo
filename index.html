@@ -4484,7 +4484,7 @@ function renderCompactPlayerInfo(p){
     // Houd de spelerslijst open totdat het formulier daadwerkelijk klaarstaat.
     (async()=>{
      try{
-      const opened=await window.openTcStageInvite(playerId,'Stage hoger team');
+      const opened=await window.openTcStageInvite(playerId,'Stage hoger team',playerContext);
       if(opened)closeModal();
       else alert('Het uitnodigingsformulier kon voor deze speler niet worden geopend. De spelerslijst blijft open.');
      }catch(error){
@@ -17796,12 +17796,20 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   }
   if(!skipRequests)await loadRequests();
  }
- window.openTcStageInvite=async function(playerId,stageType='Stage hoger team'){
+ window.openTcStageInvite=async function(playerId,stageType='Stage hoger team',playerContext=null){
   // Voor het openen van het formulier zijn alleen spelers, teams en TC-profielen nodig.
   // Het apart laden van de Postvak-IN-lijst mag het uitnodigingsvenster niet blokkeren.
   await load(true);
-  const candidate=players.find(p=>String(p.id)===String(playerId));
-  if(!candidate){say('Deze speler staat niet (meer) in de tegel Spelers in aanmerking. Alleen spelers uit die lijst kunnen worden uitgenodigd.',true);return false;}
+  let candidate=players.find(p=>String(p.id)===String(playerId));
+  // De lijsttegel kan een speler tonen via een actuele selectie, terwijl de aparte
+  // TC-keuzelijst nog een oudere selectie bevat. Haal dan exact dit spelersrecord op.
+  if(!candidate){
+   const direct=await db().from('players').select('id,full_name,team_id,current_team_id,season,active').eq('id',playerId).is('archived_at',null).maybeSingle();
+   if(direct.error){say('Spelersrecord kon niet worden opgehaald: '+direct.error.message,true);return false;}
+   candidate=direct.data||null;
+   if(candidate){players=players.filter(p=>String(p.id)!==String(candidate.id));players.push(candidate);fillPlayers();}
+  }
+  if(!candidate){say('Het spelersrecord voor '+(playerContext?.name||'deze speler')+' kon niet worden gevonden. De spelerslijst blijft open.',true);return false;}
   const allowed=['Stage hoger team','BVO-traject'];if(!allowed.includes(stageType))stageType='Stage hoger team';
   $('tcAdvicePlayer').value=playerId;
   $('tcAdviceRequestDate').value=new Date().toLocaleDateString('en-CA');
