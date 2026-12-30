@@ -3055,6 +3055,96 @@ body.tdm-trajectory-editor-modal-open #tdmEditor .tdm-actions{position:sticky!im
  body.tdm-trajectory-editor-modal-open #tdmEditor .tdm-actions{margin:0 -9px!important;padding:10px 9px calc(10px + env(safe-area-inset-bottom))!important}
 }
 </style>
+
+<style id="parkhout-dashboard-layout-visual-only">
+/* Alleen visuele dashboardpresentatie; bestaande IDs, inhoud en handlers blijven intact. */
+body[data-active-page="dashboard"] #dashboardKpis{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:14px!important;
+ margin:18px 0 20px!important;
+}
+body[data-active-page="dashboard"] #dashboardKpis .card{
+ position:relative!important;min-width:0!important;min-height:154px!important;
+ padding:17px 16px 18px!important;border:2px solid #d5e1ef!important;
+ border-top:6px solid #0b3470!important;border-bottom:5px solid #c9233a!important;
+ border-radius:18px!important;background:#fff!important;
+ box-shadow:0 5px 14px rgba(8,38,83,.08)!important;
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ gap:5px!important;cursor:pointer!important;
+}
+body[data-active-page="dashboard"] #dashboardKpis .card:nth-child(even){border-top-color:#c9233a!important}
+body[data-active-page="dashboard"] #dashboardKpis .card:focus-visible{
+ outline:3px solid #f2b01e!important;outline-offset:3px!important;
+}
+body[data-active-page="dashboard"] #dashboardKpis .card small{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;
+ font-size:14px!important;line-height:1.25!important;color:#0b3470!important;font-weight:850!important;
+}
+body[data-active-page="dashboard"] #dashboardKpis .card .num{
+ font-size:clamp(30px,5vw,39px)!important;line-height:1.05!important;margin:3px 0!important;color:#0b3470!important;
+}
+body[data-active-page="dashboard"] #dashboardKpis .card .sub{
+ font-size:12px!important;line-height:1.35!important;color:#61738d!important;margin-top:auto!important;
+}
+body[data-active-page="dashboard"] #dashboardKpis .kpi-card-chevron{color:#c9233a!important;font-size:21px!important;font-weight:900!important}
+body[data-active-page="dashboard"] #dashboardKpis .card[style*="min-height:180px"]{min-height:154px!important}
+body[data-active-page="dashboard"] #dashboardKpis .card .kpi-grade-bar{margin:5px 0 2px!important}
+body[data-active-page="dashboard"] #dashboardProgress,
+body[data-active-page="dashboard"] #dashboardTalentPanel,
+body[data-active-page="dashboard"] #dashboardRecentAssessments{
+ border:2px solid #d5e1ef!important;border-radius:19px!important;
+ box-shadow:0 5px 16px rgba(8,38,83,.07)!important;padding:18px!important;
+}
+body[data-active-page="dashboard"] #dashboardProgress{margin:18px 0!important}
+body[data-active-page="dashboard"] #dashboardProgress .panelhead h3,
+body[data-active-page="dashboard"] .dashboard-scouts-title{
+ color:#0b3470!important;font-weight:850!important;
+}
+body[data-active-page="dashboard"] #dashboardProgress .dashboard-progress-track{
+ height:11px!important;border-radius:20px!important;background:#e8edf4!important;
+}
+body[data-active-page="dashboard"] #dashboardProgress #dashboardProgressBar{
+ background:#c9233a!important;border-radius:20px!important;
+}
+body[data-active-page="dashboard"] #dashboardTalentPanel{margin:18px 0!important}
+body[data-active-page="dashboard"] .dashboard-scouts-title{font-size:19px!important;margin-bottom:12px!important}
+body[data-active-page="dashboard"] #dashboardAccordions{margin:16px 0!important}
+body[data-active-page="dashboard"] #dashboardAccordions .dashboard-team-status-button{
+ width:100%!important;min-height:72px!important;padding:15px 17px!important;
+ border:2px solid #0b3470!important;border-bottom:5px solid #c9233a!important;
+ border-radius:16px!important;background:#0b3470!important;color:#fff!important;
+ box-shadow:0 5px 14px rgba(8,38,83,.12)!important;
+}
+body[data-active-page="dashboard"] #dashboardAccordions .dashboard-team-status-copy strong,
+body[data-active-page="dashboard"] #dashboardAccordions .dashboard-team-status-copy small{color:#fff!important}
+body[data-active-page="dashboard"] #dashboardAccordions .dashboard-team-status-count{
+ background:#fff!important;color:#0b3470!important;font-weight:900!important;
+}
+body[data-active-page="dashboard"] #dashboardRecentAssessments{overflow:hidden!important;margin:16px 0!important;padding:0!important}
+body[data-active-page="dashboard"] #dashboardRecentAssessments>summary{
+ min-height:62px!important;padding:17px 18px!important;background:#0b3470!important;color:#fff!important;
+ font-weight:850!important;
+}
+body[data-active-page="dashboard"] #dashboardRecentAssessments>summary span{
+ background:#fff!important;color:#0b3470!important;border-radius:18px!important;padding:3px 9px!important;
+}
+body[data-active-page="dashboard"] #dashboardRecentAssessments>.dashboard-list{padding:12px!important}
+body[data-active-page="dashboard"] #kpiDrilldown{
+ border:2px solid #d5e1ef!important;border-top:6px solid #0b3470!important;
+ border-bottom:5px solid #c9233a!important;border-radius:18px!important;
+ box-shadow:0 8px 24px rgba(8,38,83,.12)!important;padding:16px!important;
+}
+@media(max-width:420px){
+ body[data-active-page="dashboard"] #dashboardKpis{gap:10px!important}
+ body[data-active-page="dashboard"] #dashboardKpis .card{min-height:142px!important;padding:14px 12px 15px!important;border-radius:15px!important}
+ body[data-active-page="dashboard"] #dashboardKpis .card small{font-size:12px!important}
+ body[data-active-page="dashboard"] #dashboardKpis .card .sub{font-size:11px!important}
+ body[data-active-page="dashboard"] #dashboardProgress,
+ body[data-active-page="dashboard"] #dashboardTalentPanel{padding:15px!important}
+}
+</style>
+
 </head>
 <body>
 
