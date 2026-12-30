@@ -9118,8 +9118,12 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     ['Biologische ontwikkeling',p=>readCompareValue(p,['biological_development','biologicalDevelopment','biological_growth','bio'])],
     ['Wapens / sterke punten',p=>readCompareValue(p,['weapons','wapens','strengths','voetbalkwaliteiten'])]
    ];
-   const table=document.createElement('table');const head=document.createElement('tr');const first=document.createElement('th');first.textContent='Onderdeel';head.append(first);selected.forEach(p=>{const th=document.createElement('th');th.textContent=p.full_name;head.append(th);});table.append(head);
-   fields.forEach(([label,get])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);selected.forEach(p=>{const td=document.createElement('td');const v=get(p);td.textContent=Array.isArray(v)?v.join(' · '):String(v??'—');tr.append(td);});table.append(tr);});result.append(table);
+   const numericCompareValue=value=>{const parsed=Number(String(value??'').trim().replace(',','.'));return Number.isFinite(parsed)?parsed:null;};
+   const playerAverageValues=selected.map(p=>numericCompareValue(readCompareValue(p,'average')));
+   const validPlayerAverages=playerAverageValues.filter(value=>value!==null);
+   const bestPlayerAverage=validPlayerAverages.length?Math.max(...validPlayerAverages):null;
+   const table=document.createElement('table');const head=document.createElement('tr');const first=document.createElement('th');first.textContent='Onderdeel';head.append(first);selected.forEach((p,index)=>{const th=document.createElement('th');th.textContent=p.full_name;th.classList.add('tdo-player-name-cell');if(bestPlayerAverage!==null&&playerAverageValues[index]===bestPlayerAverage)th.classList.add('tdo-best-player');head.append(th);});table.append(head);
+   fields.forEach(([label,get])=>{const tr=document.createElement('tr'),th=document.createElement('td');th.textContent=label;tr.append(th);selected.forEach(p=>{const td=document.createElement('td');const v=get(p);td.textContent=Array.isArray(v)?v.join(' · '):String(v??'—');if(label==='Gemiddelde')td.classList.add('tdo-average-score');if(label==='Score hoofdscout')td.classList.add('tdo-headscout-score');tr.append(td);});table.append(tr);});result.append(table);
    result.scrollIntoView({behavior:'smooth',block:'nearest'});
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!compareModal.hidden)closeCompare();});
@@ -26197,6 +26201,10 @@ document.addEventListener('click',function(event){
 #tdoCompareModal .tdo-compare-results th{padding:9px 5px;background:#123b70;color:#fff;border-radius:8px;font-size:11px;overflow-wrap:anywhere}
 #tdoCompareModal .tdo-compare-results td{padding:9px 5px;background:#fff;border:1px solid #d8e2ef;border-radius:8px;text-align:center;font-size:12px;overflow-wrap:anywhere}
 #tdoCompareModal .tdo-compare-results td:first-child{font-weight:850;color:#123b70;text-align:left}
+#tdoCompareModal .tdo-compare-results th.tdo-player-name-cell{background:#123b70!important;color:#fff!important}
+#tdoCompareModal .tdo-compare-results th.tdo-best-player{background:#16834a!important;color:#fff!important;border:3px solid #075b32!important;box-shadow:inset 0 0 0 2px #c8f2d5,0 0 0 2px #16834a!important;font-weight:950!important}
+#tdoCompareModal .tdo-compare-results td.tdo-average-score{background:#16834a!important;border-color:#16834a!important;color:#fff!important;font-weight:900!important}
+#tdoCompareModal .tdo-compare-results td.tdo-headscout-score{background:#123b70!important;border-color:#123b70!important;color:#fff!important;font-weight:900!important}
 #tdoCompareModal .tdo-compare-empty{padding:18px;text-align:center;color:#64748b}
 @media(min-width:620px){#tdoCompareModal .tdo-compare-age{flex:1 1 auto}#tdoCompareModal #tdoCompareSelectedCount{flex:1 1 auto}}
 </style>
