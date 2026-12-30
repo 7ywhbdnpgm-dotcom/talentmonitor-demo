@@ -17766,7 +17766,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   if(error){say('Aanvragen laden mislukt: '+error.message,true);return;}
   renderRows(data||[]);
  }
- async function load(){
+ async function load(skipRequests=false){
   if(!db()||document.body.dataset.authenticated!=='true')return;
   panel.hidden=true; panel.classList.add('tc-advice-modal');
   if(!head()&&!tc())return;
@@ -17781,10 +17781,12 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
    if(pr.error||tr.error||pl.error){say('Gegevens voor TC-aanvragen laden mislukt: '+(pr.error||tr.error||pl.error).message,true);return;}
    profiles=pr.data||[];teams=tr.data||[];players=pl.data||[];fillPlayers();fillRecipients();
   }
-  await loadRequests();
+  if(!skipRequests)await loadRequests();
  }
  window.openTcStageInvite=async function(playerId,stageType='Stage hoger team'){
-  await load();
+  // Voor het openen van het formulier zijn alleen spelers, teams en TC-profielen nodig.
+  // Het apart laden van de Postvak-IN-lijst mag het uitnodigingsvenster niet blokkeren.
+  await load(true);
   const candidate=players.find(p=>String(p.id)===String(playerId));
   if(!candidate){say('Deze speler staat niet (meer) in de tegel Spelers in aanmerking. Alleen spelers uit die lijst kunnen worden uitgenodigd.',true);return;}
   const allowed=['Stage hoger team','BVO-traject'];if(!allowed.includes(stageType))stageType='Stage hoger team';
