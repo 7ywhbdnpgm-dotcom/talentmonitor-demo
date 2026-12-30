@@ -3893,6 +3893,7 @@ function renderCompactPlayerInfo(p){
  #newTotalOverviewPage .nt-select-footer{position:relative;left:auto;right:auto;bottom:auto;z-index:5;display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;gap:9px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce5f0;box-shadow:0 -5px 18px rgba(16,43,82,.12)}
  #newTotalOverviewPage .nt-table-wrap{padding-bottom:8px}
  #newTotalOverviewPage .nt-floating-back{position:absolute;right:28px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:6;border:0;border-radius:48px;padding:16px 27px;background:#123f78;color:#fff;font-size:19px;font-weight:900;box-shadow:0 8px 26px #0b2d5540;cursor:pointer}
+ #newTotalOverviewPage:has(#newOverviewDossier:not([hidden])) #newOverviewFloatingBack{position:fixed!important;right:22px!important;bottom:calc(24px + env(safe-area-inset-bottom))!important;z-index:20!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;min-height:54px!important;padding:14px 24px!important;}
  #newTotalOverviewPage .nt-new-dossier{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;min-height:0;background:#f3f6fb;overflow:auto}
  #newTotalOverviewPage .nt-new-dossier[hidden]{display:none!important}
  #newTotalOverviewPage .nt-dossier-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px;background:linear-gradient(110deg,#082653,#174b82);border-bottom:5px solid #d21f39;color:#fff}
@@ -9912,7 +9913,7 @@ window.renderParkyscoutNewOverview=function(){
       mount.innerHTML='<section class="staff-detail-panel"><h3>'+(d.type==='Team'?'Teamverslag':'Stafbeoordeling')+'</h3>'+fields.map(x=>'<div class="staff-detail-item"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('')+'</section>';
      }
      dossier.hidden=false;dossier.style.display='block';
-     if(footer)footer.hidden=true;if(floatingBack)floatingBack.hidden=true;
+     if(footer)footer.hidden=true;if(floatingBack)floatingBack.hidden=false;
      dossier.scrollIntoView({behavior:'smooth',block:'start'});
     }
     return;
@@ -10608,7 +10609,7 @@ window.renderParkyscoutNewOverview=function(){
    document.getElementById('ntDossierPlayerMeta').textContent=[d.team||'Team onbekend',d.position||'Positie onbekend','Seizoen '+(d.season||'2026-2027')].join(' · ');
    document.getElementById('newOverviewDossier').hidden=false;
    document.getElementById('newOverviewSelectFooter').hidden=true;
-   document.getElementById('newOverviewFloatingBack').hidden=true;
+   document.getElementById('newOverviewFloatingBack').hidden=false;
   };
   function openNtTalentMonitorTransfer(d){
    if(document.body.dataset.authRole!=='head_scout')return;
@@ -10822,7 +10823,7 @@ window.renderParkyscoutNewOverview=function(){
   if(legacyPlayerCard){legacyPlayerCard.hidden=false;legacyPlayerCard.style.removeProperty('display');}
  };
  document.getElementById('ntDossierBack')?.addEventListener('click',returnToNewOverview);
- document.getElementById('newOverviewFloatingBack')?.addEventListener('click',()=>{showPage('home');history.replaceState(null,'','#start');});
+ document.getElementById('newOverviewFloatingBack')?.addEventListener('click',()=>{const dossier=document.getElementById('newOverviewDossier');if(dossier&&!dossier.hidden){returnToNewOverview();return;}showPage('home');history.replaceState(null,'','#start');});
  const overviewSourceRows=document.getElementById('rows');
  let overviewRenderQueued=false;
  if(overviewSourceRows)new MutationObserver(()=>{
