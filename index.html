@@ -26931,24 +26931,13 @@ document.addEventListener('click',function(event){
 </style>
 <script id="parkyscout-tc-hero-indicator-v1">
 (function(){
- const page=document.getElementById('talentDevelopmentMonitorPage');
- if(!page||page.dataset.tcHeroIndicatorReady==='true')return;
- page.dataset.tcHeroIndicatorReady='true';
- if(document.body.dataset.authRole!=='head_scout')return;
- const hero=page.querySelector(':scope > .tdm-hero');
- if(!hero)return;
- const button=document.createElement('button');
- button.type='button';button.id='parkyscoutTcHeroIndicator';
- button.innerHTML='<strong>TC-AANVRAGEN</strong><span>Openstaand: <b data-count="pending">—</b></span><span>Goedgekeurd: <b data-count="approved">—</b></span>';
- hero.append(button);
- const modal=document.createElement('div');
- modal.id='parkyscoutTcRequestModal';
- modal.innerHTML='<section class="tc-hero-dialog" role="dialog" aria-modal="true" aria-labelledby="parkyscoutTcRequestTitle"><header class="tc-hero-head"><h3 id="parkyscoutTcRequestTitle">TC-aanvragen</h3><button type="button" class="tc-hero-close" aria-label="Sluiten">×</button></header><div class="tc-hero-content"><section class="tc-hero-section"><h4>Openstaande verzoeken</h4><div data-list="pending">Aanvragen laden…</div></section><section class="tc-hero-section"><h4>Goedgekeurde verzoeken</h4><div data-list="approved">Aanvragen laden…</div></section></div></section>';
- document.body.append(modal);
- const client=()=>window.parkyscoutSupabase;
- const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ 'use strict';
+ let initialized=false,modal=null,button=null;
+ const page=()=>document.getElementById('talentDevelopmentMonitorPage');
+ const isHeadScout=()=>document.body.dataset.authRole==='head_scout'&&document.body.dataset.authenticated==='true';
+ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  async function fetchRows(){
-  const db=client();
+  const db=window.parkyscoutSupabase;
   if(!db)throw new Error('Databaseverbinding niet beschikbaar.');
   const result=await db.from('stage_advice_requests').select('id,status,stage_type,target_role,season,created_at,players(full_name),team:teams!stage_advice_requests_team_id_fkey(name)').in('status',['pending','approved']).order('created_at',{ascending:false}).limit(200);
   if(result.error)throw result.error;
@@ -26961,25 +26950,38 @@ document.addEventListener('click',function(event){
    list.replaceChildren();
    filtered.forEach(r=>{
     const item=document.createElement('article');item.className='tc-hero-row';
-    const name=r.players?.full_name||'Onbekende speler';
-    const team=r.team?.name||'Team onbekend';
-    const title=document.createElement('strong');title.textContent=name+' · '+team;
+    const title=document.createElement('strong');title.textContent=(r.players?.full_name||'Onbekende speler')+' · '+(r.team?.name||'Team onbekend');
     const meta=document.createElement('small');meta.textContent=(r.stage_type||'Stage')+' · '+(r.target_role==='tc_breedte'?'TC Breedte Teams':r.target_role==='tc_selection'?'TC Selectie':'TC')+' · '+(r.season||'')+' · '+(r.created_at?new Date(r.created_at).toLocaleDateString('nl-NL'):'Datum onbekend');
     item.append(title,meta);list.append(item);
    });
   }
  }
- button.addEventListener('click',async()=>{
-  modal.classList.add('open');
-  modal.querySelectorAll('[data-list]').forEach(x=>x.textContent='Aanvragen laden…');
-  try{await fetchRows();}catch(error){modal.querySelectorAll('[data-list]').forEach(x=>x.textContent='Aanvragen konden niet worden geladen: '+(error.message||String(error)));button.querySelectorAll('[data-count]').forEach(x=>x.textContent='!');}
- });
- modal.querySelector('.tc-hero-close').addEventListener('click',()=>modal.classList.remove('open'));
- modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open');});
- async function refresh(){try{await fetchRows();}catch(_){button.querySelectorAll('[data-count]').forEach(x=>x.textContent='—');}}
- if(document.body.dataset.authenticated==='true')refresh();
- window.addEventListener('parkyscout:authenticated',()=>setTimeout(refresh,250));
- window.addEventListener('parkyscout:stage-record-changed',()=>setTimeout(refresh,250));
+ function init(){
+  const p=page();
+  if(initialized||!p||!isHeadScout())return;
+  const hero=p.querySelector('.tdm-hero');
+  if(!hero)return;
+  initialized=true;
+  button=document.createElement('button');button.type='button';button.id='parkyscoutTcHeroIndicator';
+  button.innerHTML='<strong>TC-AANVRAGEN</strong><span>Openstaand: <b data-count="pending">—</b></span><span>Goedgekeurd: <b data-count="approved">—</b></span>';
+  hero.append(button);
+  modal=document.createElement('div');modal.id='parkyscoutTcRequestModal';
+  modal.innerHTML='<section class="tc-hero-dialog" role="dialog" aria-modal="true" aria-labelledby="parkyscoutTcRequestTitle"><header class="tc-hero-head"><h3 id="parkyscoutTcRequestTitle">TC-aanvragen</h3><button type="button" class="tc-hero-close" aria-label="Sluiten">×</button></header><div class="tc-hero-content"><section class="tc-hero-section"><h4>Openstaande verzoeken</h4><div data-list="pending">Aanvragen laden…</div></section><section class="tc-hero-section"><h4>Goedgekeurde verzoeken</h4><div data-list="approved">Aanvragen laden…</div></section></div></section>';
+  document.body.append(modal);
+  button.addEventListener('click',async()=>{
+   modal.classList.add('open');
+   modal.querySelectorAll('[data-list]').forEach(x=>x.textContent='Aanvragen laden…');
+   try{await fetchRows();}catch(error){modal.querySelectorAll('[data-list]').forEach(x=>x.textContent='Aanvragen konden niet worden geladen: '+(error.message||String(error)));button.querySelectorAll('[data-count]').forEach(x=>x.textContent='!');}
+  });
+  modal.querySelector('.tc-hero-close').addEventListener('click',()=>modal.classList.remove('open'));
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open');});
+  fetchRows().catch(()=>{});
+ }
+ init();
+ const observer=new MutationObserver(()=>init());
+ observer.observe(document.body,{attributes:true,attributeFilter:['data-auth-role','data-authenticated'],childList:true,subtree:true});
+ window.addEventListener('parkyscout:authenticated',()=>setTimeout(init,100));
+ window.addEventListener('parkyscout:stage-record-changed',()=>{if(initialized)fetchRows().catch(()=>{});});
 })();
 </script>
