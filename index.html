@@ -3985,6 +3985,7 @@ function renderCompactPlayerInfo(p){
  #newTotalOverviewPage .nt-dossier-header h2{margin:3px 0;font-size:20px;line-height:1.1}
  #newTotalOverviewPage .nt-dossier-header p{margin:0;font-size:12px;line-height:1.2;color:#d9e7f7}
  #newTotalOverviewPage .nt-dossier-header button{flex:0 0 auto;padding:9px 12px;border-radius:10px;font-size:12px}
+ #newTotalOverviewPage .nt-dossier-header button.nt-dossier-close{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-width:88px!important;min-height:40px!important;padding:9px 12px!important;border:2px solid #fff!important;border-radius:10px!important;background:#c9233a!important;color:#fff!important;font-size:13px!important;font-weight:900!important;line-height:1!important;white-space:nowrap!important;position:relative!important;z-index:20!important;flex:0 0 auto!important;cursor:pointer!important}
  #newTotalOverviewPage .nt-dossier-content{max-width:900px;padding:10px 14px}
  #newTotalOverviewPage .nt-dossier-tile{padding:12px;border-left:5px solid #164779;border-radius:14px;box-shadow:0 3px 12px #0b2d5508}
  #newTotalOverviewPage .nt-dossier-section-title{display:flex;align-items:center;gap:9px;margin:0 0 9px}
@@ -4197,7 +4198,7 @@ function renderCompactPlayerInfo(p){
  </div>
  <button type="button" class="nt-floating-back" id="newOverviewFloatingBack">← Terug</button>
  <div class="nt-new-dossier" id="newOverviewDossier" hidden>
-  <header class="nt-dossier-header"><div class="nt-dossier-brand"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parky logo"><div><small>SV PARKHOUT · SPELERSDOSSIER</small><h2 id="ntDossierPlayerName">Spelersdossier</h2><p id="ntDossierPlayerMeta"></p></div></div><button type="button" id="ntDossierBack">← Terug</button></header>
+  <header class="nt-dossier-header"><div class="nt-dossier-brand"><img src="https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/assets/parkyscout-logo.jpeg" alt="Parky logo"><div><small>SV PARKHOUT · SPELERSDOSSIER</small><h2 id="ntDossierPlayerName">Spelersdossier</h2><p id="ntDossierPlayerMeta"></p></div></div><button type="button" id="ntDossierBack" class="nt-dossier-close" aria-label="Sluit spelersdossier en keer terug naar de spelerkeuzes">✕ Sluiten</button></header>
   <main class="nt-dossier-content">
    <div class="nt-dossier-copied-tile" id="ntDossierTrajectoryMount"></div><div class="nt-dossier-copied-tile" id="ntDossierAssessmentMount"></div>
   </main>
