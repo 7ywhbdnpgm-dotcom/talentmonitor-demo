@@ -27002,3 +27002,22 @@ document.addEventListener('click',function(event){
  window.addEventListener('parkyscout:stage-record-changed',()=>{if(initialized)fetchRows().catch(()=>{});});
 })();
 </script>
+
+<script id="parkyscout-history-below-next-steps-v1">
+(function(){
+ let queued=false;
+ function place(){
+  queued=false;
+  if(document.body.dataset.activePage!=='reviews')return;
+  const history=document.getElementById('playerHistory');
+  const next=document.getElementById('pcNextTile');
+  const bottom=next?.parentElement;
+  if(!history||!next||!bottom)return;
+  if(history.parentElement!==bottom||next.nextElementSibling!==history)bottom.insertBefore(history,next.nextElementSibling);
+ }
+ function later(){if(queued)return;queued=true;requestAnimationFrame(()=>requestAnimationFrame(place));}
+ later();
+ const observer=new MutationObserver(later);
+ observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-active-page','hidden']});
+})();
+</script>
