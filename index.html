@@ -4412,6 +4412,36 @@ function renderCompactPlayerInfo(p){
    list.querySelectorAll('.home-stage-status').forEach(status=>{status.className='home-stage-status is-unknown';status.textContent='Stage-status niet beschikbaar';});
   }
  }
+ function openHomeDevelopmentPlayerChoices(row){
+  const player={id:String(row.dataset.playerId||''),name:String(row.dataset.playerName||''),team:String(row.dataset.playerTeam||''),season:String(row.dataset.playerSeason||$('period')?.value||'2026-2027')};
+  if(!player.id){alert('Voor deze speler ontbreekt het speler-ID.');return;}
+  let modal=$('homeDevelopmentPlayerChoiceModal');
+  if(!modal){
+   modal=document.createElement('div');modal.id='homeDevelopmentPlayerChoiceModal';
+   modal.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,24,44,.68);box-sizing:border-box';
+   modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="homeDevelopmentPlayerChoiceTitle" style="width:min(420px,100%);padding:22px;border-radius:18px;background:#fff;color:#173f70;box-shadow:0 18px 55px rgba(0,0,0,.3);box-sizing:border-box"><h3 id="homeDevelopmentPlayerChoiceTitle" style="margin:0 0 6px;font-size:21px"></h3><p id="homeDevelopmentPlayerChoiceMeta" style="margin:0 0 16px;color:#64748b"></p><div style="display:grid;gap:10px"><button type="button" data-player-choice="dossier" style="padding:14px;border:1px solid #d8e3f0;border-radius:11px;background:#f4f8ff;color:#173f70;font-weight:850;text-align:left">Open spelersdossier</button><button type="button" data-player-choice="review" style="padding:14px;border:1px solid #d8e3f0;border-radius:11px;background:#f4f8ff;color:#173f70;font-weight:850;text-align:left">Herbeoordeling</button></div><button type="button" data-player-choice-close style="width:100%;margin-top:12px;padding:11px;border:1px solid #d5deea;border-radius:11px;background:#fff;color:#173f70;font-weight:800">Sluiten</button></section>';
+   document.body.appendChild(modal);
+   modal.addEventListener('click',event=>{
+    if(event.target===modal||event.target.closest('[data-player-choice-close]')){modal.remove();return;}
+    const choice=event.target.closest('[data-player-choice]');if(!choice)return;
+    const action=choice.dataset.playerChoice;modal.remove();closeModal();
+    if(typeof window.openPlayerDevelopment!=='function'){alert('Het spelersdossier is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');return;}
+    window.openPlayerDevelopment(player.id,player.name,player.team,player.season);
+    if(action==='review'){
+     let attempts=0;
+     const openReview=()=>{
+      const button=document.querySelector('#developmentDossier .tp-entry .tp-open');
+      if(button){button.click();return;}
+      if(++attempts<25){setTimeout(openReview,160);return;}
+      alert('De herbeoordeling kon niet worden geopend. Open eerst het spelersdossier en probeer opnieuw.');
+     };
+     requestAnimationFrame(()=>requestAnimationFrame(openReview));
+    }
+   });
+  }
+  $('homeDevelopmentPlayerChoiceTitle').textContent=player.name;
+  $('homeDevelopmentPlayerChoiceMeta').textContent=player.team+' · seizoen '+player.season.replace('-','–');
+ }
  function closeModal(){const modal=$('homeDevelopmentPlayersModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
  window.openParkyscoutHomeDevelopmentPlayersModal=openModal;
  document.addEventListener('click',event=>{
@@ -4423,9 +4453,15 @@ function renderCompactPlayerInfo(p){
   if(event.target.closest('#tdmOpenPlayers')){refreshCount();openModal();return;}
   if(event.target.closest('[data-home-development-close]')){closeModal();return;}
   const inviteButton=event.target.closest('[data-invite-player-id]');
-  if(inviteButton){const playerId=inviteButton.dataset.invitePlayerId;closeModal();if(typeof window.openTcStageInvite==='function')window.openTcStageInvite(playerId);else alert('Uitnodigen is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');return;}
+  if(inviteButton){
+   event.preventDefault();event.stopPropagation();
+   const playerId=inviteButton.dataset.invitePlayerId;
+   if(typeof window.openParkyscoutStageForPlayer==='function'){closeModal();window.openParkyscoutStageForPlayer(playerId);}
+   else alert('Het stageformulier is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
+   return;
+  }
   const playerRow=event.target.closest('.home-development-player-row[data-player-id]');
-  if(playerRow){closeModal();if(typeof window.openParkyscoutStageForPlayer==='function')window.openParkyscoutStageForPlayer(playerRow.dataset.playerId);else if(typeof window.openPlayerDevelopment==='function')window.openPlayerDevelopment(playerRow.dataset.playerId,playerRow.dataset.playerName,playerRow.dataset.playerTeam,playerRow.dataset.playerSeason);else alert('De stagefunctie kan nog niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');return;}
+  if(playerRow){event.preventDefault();event.stopPropagation();openHomeDevelopmentPlayerChoices(playerRow);return;}
  });
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('homeDevelopmentPlayersModal')?.hidden){closeModal();return;}if((event.key==='Enter'||event.key===' ')&&!$('homeDevelopmentPlayersModal')?.hidden&&event.target.closest('.home-development-player-row[data-player-id]')){event.preventDefault();event.target.closest('.home-development-player-row[data-player-id]').click();}});
  window.addEventListener('parkyscout:stage-candidate-changed',event=>{
