@@ -9797,7 +9797,25 @@ window.renderParkyscoutNewOverview=function(){
         let target=null;
         if(action==='talent')target=document.getElementById('ntDossierTrajectoryMount');
         if(action==='history')target=document.getElementById('playerHistory');
-        if(target){if(action==='history'){target.hidden=false;target.classList.remove('history-collapsed');}target.scrollIntoView({behavior:'smooth',block:'start'});}
+        if(target){
+         if(action==='history'){
+          target.hidden=false;
+          target.classList.remove('history-collapsed');
+          const editor=target.querySelector('#playerHistoryEditor');
+          if(editor){
+           editor.hidden=false;
+           editor.style.setProperty('display','flex','important');
+           editor.style.setProperty('position','fixed','important');
+           editor.style.setProperty('inset','0','important');
+           editor.style.setProperty('z-index','2147483647','important');
+           editor.style.setProperty('align-items','center','important');
+           editor.style.setProperty('justify-content','center','important');
+           editor.style.setProperty('padding','16px','important');
+           editor.style.setProperty('background','rgba(4,18,40,.72)','important');
+          }
+         }
+         target.scrollIntoView({behavior:'smooth',block:'start'});
+        }
        };
        requestAnimationFrame(()=>requestAnimationFrame(reveal));
       }
