@@ -14262,7 +14262,7 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
    const previousRequests=(previousQuery.data||[]).filter(request=>['pending','approved'].includes(String(request.status||'').toLowerCase()));
    if(previousRequests.length){
     const latest=previousRequests[0],stageLabel=latest.stage_type||'stage',statusLabel=String(latest.status).toLowerCase()==='approved'?'goedgekeurd door TC Breedte':'nog in afwachting van TC Breedte';
-    const proceed=confirm('Voor '+player.full_name+' is al een stageverzoek naar TC Breedte verstuurd ('+stageLabel+', '+statusLabel+').\\n\\nWil je toch een nieuwe stageaanvraag invullen?');
+   const proceed=confirm('Voor '+candidate.full_name+' is al een TC-aanvraag verstuurd. De aanvraag is '+statusText+'.\n\nWil je toch een nieuwe aanvraag openen?');
     if(!proceed){msg('Geen nieuwe stageaanvraag geopend. Het bestaande TC-verzoek blijft behouden.');return false;}
    }
   }catch(error){console.error('Controle eerdere TC-stageaanvraag mislukt:',error);msg('Eerdere TC-stageverzoeken konden niet worden gecontroleerd. Het stageformulier is daarom niet geopend. Probeer het opnieuw.',true);return false;}
