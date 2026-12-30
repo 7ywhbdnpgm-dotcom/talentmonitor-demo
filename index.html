@@ -26458,9 +26458,11 @@ document.addEventListener('click',function(event){
  }
  function ensureClose(){
   const {page,panel,list}=get();if(!page||!panel||!list)return;
-  let b=page.querySelector('.tdm-candidates-close');
-  if(!b){b=document.createElement('button');b.type='button';b.className='tdm-candidates-close';b.textContent='×';b.setAttribute('aria-label','Sluit de spelerslijst en toon de vier tegels');}
   const hero=page.querySelector('.tdm-hero');
+  let b=page.querySelector('.tdm-candidates-close');
+  if(!b&&hero)b=[...hero.querySelectorAll('button')].find(button=>button.textContent.trim()==='×'||/sluit/i.test(button.getAttribute('aria-label')||''));
+  if(!b){b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','Sluit de spelerslijst en toon de vier tegels');}
+  b.classList.add('tdm-candidates-close');
   if(hero&&b.parentElement!==hero){hero.appendChild(b);}
   if(!b.dataset.closeBound){
    b.dataset.closeBound='1';
@@ -26484,7 +26486,7 @@ document.addEventListener('click',function(event){
   const panel=document.getElementById('tdmSelectedPlayersPanel'),filters=panel?.querySelector('#tdmQuickAgeFilters'),roster=panel?.querySelector('#tdmSelectedPlayersList');if(!filters||!roster)return;
   const selected=new Set([...filters.querySelectorAll('[data-stage-age][aria-pressed="true"]')].map(b=>b.dataset.stageAge));
   [...roster.children].forEach(card=>{
-   const match=String(card.innerText||card.textContent||'').match(/(?:MO|O)\\s*(\\d{1,2})\\s*[-–]/i);
+   const match=String(card.innerText||card.textContent||'').match(/(?:MO|O)\s*(\d{1,2})\s*[-–]/i);
    const age=match?Number(match[1]):0,category=age>=8&&age<=12?'onderbouw':age>=13&&age<=15?'middenbouw':age>=16&&age<=19?'bovenbouw':'';
    card.hidden=!!category&&!selected.has(category);
   });
