@@ -4456,8 +4456,17 @@ function renderCompactPlayerInfo(p){
   if(inviteButton){
    event.preventDefault();event.stopPropagation();
    const playerId=inviteButton.dataset.invitePlayerId;
-   if(typeof window.openParkyscoutStageForPlayer==='function'){closeModal();window.openParkyscoutStageForPlayer(playerId);}
-   else alert('Het stageformulier is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
+   if(typeof window.openParkyscoutStageForPlayer==='function'){
+    closeModal();
+    if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('talentdevelopmentmonitor');
+    let attempts=0;
+    const openStageForm=()=>{
+     if(typeof window.openParkyscoutStageForPlayer==='function'){window.openParkyscoutStageForPlayer(playerId);return;}
+     if(++attempts<20){setTimeout(openStageForm,120);return;}
+     alert('Het stageformulier kon niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');
+    };
+    requestAnimationFrame(()=>requestAnimationFrame(openStageForm));
+   }else alert('Het stageformulier is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
    return;
   }
   const playerRow=event.target.closest('.home-development-player-row[data-player-id]');
