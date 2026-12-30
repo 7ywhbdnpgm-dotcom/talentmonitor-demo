@@ -4263,8 +4263,15 @@ function renderCompactPlayerInfo(p){
  <div class="home-development-modal-backdrop" data-home-development-close></div>
  <section class="home-development-modal-card">
   <header><div><small>SV PARKHOUT · SEIZOEN 2026-2027</small><h2 id="homeDevelopmentPlayersTitle">Spelers & keepers in ontwikkeling</h2><p id="homeDevelopmentPlayersSubtitle">Alle opgenomen spelers en keepers</p></div><button type="button" data-home-development-close aria-label="Sluiten">×</button></header>
-  <div class="home-development-modal-list" id="homeDevelopmentPlayersList"><p>De namen worden geladen…</p></div>
-  <footer><span id="homeDevelopmentPlayersFooterCount"></span><button type="button" data-home-development-close>Sluiten</button></footer>
+  <div class="home-development-modal-list" id="homeDevelopmentPlayersList">
+   <nav class="home-development-age-filters" id="homeDevelopmentAgeFilters" aria-label="Filter spelers op leeftijdscategorie">
+    <button type="button" data-home-age="onderbouw" aria-pressed="true">Onderbouw</button>
+    <button type="button" data-home-age="middenbouw" aria-pressed="true">Middenbouw</button>
+    <button type="button" data-home-age="bovenbouw" aria-pressed="true">Bovenbouw</button>
+   </nav>
+   <div id="homeDevelopmentPlayersRows"><p>De namen worden geladen…</p></div>
+  </div>
+  <footer><span id="homeDevelopmentPlayersFooterCount"></span></footer>
  </section>
 </div>
 <style id="home-development-players-modal-style">
@@ -4298,6 +4305,24 @@ function renderCompactPlayerInfo(p){
 .home-development-modal-card>footer button{border:0;border-radius:10px;background:#c9233a;color:#fff;padding:11px 18px;font-weight:800;cursor:pointer}
 @media(max-width:600px){.home-development-modal{padding:9px}.home-development-modal-card{max-height:88dvh}.home-development-modal-card>header{padding:16px}.home-development-modal-card>header h2{font-size:18px}}
 </style>
+<style id="home-development-age-filters-style">
+.home-development-modal-card>footer{min-height:48px}
+.home-development-age-filters{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+ position:sticky;top:0;z-index:5;margin:0 0 11px;padding:2px 0 9px;
+ background:#f4f7fc;
+}
+.home-development-age-filters button{
+ min-width:0;min-height:43px;padding:8px 5px;border:1px solid #cbd9e9;
+ border-radius:10px;background:#e8f0fb;color:#1455a3;
+ font-size:13px;font-weight:850;cursor:pointer;
+}
+.home-development-age-filters button[aria-pressed="true"]{
+ background:#17477d;border-color:#17477d;color:#fff;
+}
+.home-development-player-row[hidden]{display:none!important}
+@media(max-width:420px){.home-development-age-filters{gap:5px}.home-development-age-filters button{font-size:12px}}
+</style>
 <script id="home-development-players-modal-script">
 (function(){
  const $=id=>document.getElementById(id);
@@ -4314,15 +4339,28 @@ function renderCompactPlayerInfo(p){
   const players=getIncluded(),count=$('homeDevelopmentPlayersCount');
   if(count)count.textContent=players.length+' opgenomen';
  }
+ function applyHomeDevelopmentAgeFilters(){
+  const filters=$('homeDevelopmentAgeFilters'),rows=$('homeDevelopmentPlayersRows');if(!filters||!rows)return;
+  const selected=new Set([...filters.querySelectorAll('[data-home-age][aria-pressed="true"]')].map(button=>button.dataset.homeAge));
+  rows.querySelectorAll('.home-development-player-row').forEach(row=>{
+   const team=String(row.querySelector('small')?.textContent||'');
+   const match=team.match(/(?:MO|O)\s*(\d{1,2})\s*[-–]/i);
+   const age=match?Number(match[1]):0;
+   const category=age>=8&&age<=12?'onderbouw':age>=13&&age<=15?'middenbouw':age>=16&&age<=19?'bovenbouw':'';
+   row.hidden=!!category&&!selected.has(category);
+  });
+ }
  async function openModal(){
-  const modal=$('homeDevelopmentPlayersModal'),list=$('homeDevelopmentPlayersList');
+  const modal=$('homeDevelopmentPlayersModal'),list=$('homeDevelopmentPlayersRows');
   if(!modal||!list)return;
   const players=getIncluded(),season=$('period')?.value||'2026-2027';
   $('homeDevelopmentPlayersSubtitle').textContent='Seizoen '+season.replace('-','–')+' · '+players.length+' opgenomen';
   $('homeDevelopmentPlayersFooterCount').textContent=players.length+' spelers en keepers';
+  applyHomeDevelopmentAgeFilters();
   modal.hidden=false;document.body.style.overflow='hidden';
   if(!players.length){list.innerHTML='<div class="empty">Er zijn nog geen spelers of keepers opgenomen in Ontwikkeling & Talentmonitor.</div>';return;}
   list.innerHTML=players.map(player=>'<article class="home-development-player-row" role="button" tabindex="0" data-player-id="'+escapeHtml(player.playerId)+'" data-player-name="'+escapeHtml(player.name)+'" data-player-team="'+escapeHtml(player.team)+'" data-player-season="'+escapeHtml(season)+'"><div><strong>'+escapeHtml(player.name)+'</strong><small>'+escapeHtml(player.team||'Team niet ingevuld')+'</small><div class="home-stage-status-list"><span class="home-stage-status is-unknown">Trajecten laden…</span></div></div><div class="home-development-player-actions"><em>'+escapeHtml(player.type)+'</em><button type="button" class="home-development-invite" data-invite-player-id="'+escapeHtml(player.playerId)+'">Uitnodigen</button></div></article>').join('');
+  applyHomeDevelopmentAgeFilters();
   try{
    const client=window.parkyscoutSupabase;if(!client)throw new Error('Databaseverbinding niet beschikbaar');
    const ids=[...new Set(players.map(p=>p.playerId).filter(Boolean))];
@@ -4356,6 +4394,11 @@ function renderCompactPlayerInfo(p){
  function closeModal(){const modal=$('homeDevelopmentPlayersModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
  window.openParkyscoutHomeDevelopmentPlayersModal=openModal;
  document.addEventListener('click',event=>{
+  const ageButton=event.target.closest('#homeDevelopmentAgeFilters [data-home-age]');
+  if(ageButton){
+   const active=ageButton.getAttribute('aria-pressed')==='true';
+   ageButton.setAttribute('aria-pressed',String(!active));applyHomeDevelopmentAgeFilters();return;
+  }
   if(event.target.closest('#tdmOpenPlayers')){refreshCount();openModal();return;}
   if(event.target.closest('[data-home-development-close]')){closeModal();return;}
   const inviteButton=event.target.closest('[data-invite-player-id]');
