@@ -9797,6 +9797,33 @@ window.renderParkyscoutNewOverview=function(){
         let target=null;
         if(action==='talent')target=document.getElementById('ntDossierTrajectoryMount');
         if(action==='history'){
+         // Sluiten van de historie brengt de gebruiker terug naar dezelfde spelerkeuze-popup.
+         const returnToChoice=()=>{
+          const dossier=document.getElementById('newOverviewDossier');
+          if(dossier){dossier.hidden=true;dossier.style.display='none';}
+          popup.style.display='flex';
+          popup.style.visibility='visible';
+         };
+         window.__ntReturnToChoiceAfterHistory=returnToChoice;
+         if(!window.__ntHistoryReturnHandlerBound){
+          window.__ntHistoryReturnHandlerBound=true;
+          document.addEventListener('click',event=>{
+           if(typeof window.__ntReturnToChoiceAfterHistory!=='function')return;
+           const close=event.target.closest('[data-nt-history-close],[data-close-player-history]');
+           const standalone=document.getElementById('ntStandalonePlayerHistoryEditor');
+           if(close||(standalone&&event.target===standalone)){
+            const restore=window.__ntReturnToChoiceAfterHistory;
+            window.__ntReturnToChoiceAfterHistory=null;
+            setTimeout(restore,0);
+           }
+          },true);
+          document.addEventListener('keydown',event=>{
+           if(event.key!=='Escape'||typeof window.__ntReturnToChoiceAfterHistory!=='function')return;
+           const restore=window.__ntReturnToChoiceAfterHistory;
+           window.__ntReturnToChoiceAfterHistory=null;
+           setTimeout(restore,0);
+          },true);
+         }
          // Open de historie als zelfstandig venster. Dit staat los van de verborgen
          // oorspronkelijke dossierkaarten onder Vervolgstappen.
          const historySection=document.getElementById('playerHistory');
