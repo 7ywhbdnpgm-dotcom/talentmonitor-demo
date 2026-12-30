@@ -17633,9 +17633,18 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   sel.innerHTML='<option value="">Selecteer speler</option>'+players.filter(p=>p.active!==false).sort((a,b)=>(a.full_name||'').localeCompare(b.full_name||'','nl')).map(p=>'<option value="'+p.id+'">'+esc(p.full_name)+' · '+esc(teamName(currentTeam(p)))+'</option>').join('');
   if(players.some(p=>p.id===old))sel.value=old;
  }
+ function sortAdviceTeams(list){
+  return list.slice().sort((a,b)=>{
+   const parse=value=>{const match=String(value?.name||'').trim().match(/^([OM])?\s*(\d+)\s*[-–]\s*(\d+)$/i);return match?{prefix:(match[1]||'O').toUpperCase(),age:Number(match[2]),number:Number(match[3])}:null;};
+   const left=parse(a),right=parse(b);
+   if(left&&right){const rank=value=>value.prefix==='O'?0:value.prefix==='M'?1:2;return rank(left)-rank(right)||left.age-right.age||left.number-right.number||String(a.name).localeCompare(String(b.name),'nl');}
+   if(left)return -1;if(right)return 1;
+   return String(a.name||'').localeCompare(String(b.name||''),'nl',{numeric:true});
+  });
+ }
  function fillTargetTeams(){
   const p=players.find(x=>x.id===$('tcAdvicePlayer').value),current=currentTeam(p),season=p?.season||'2026-2027';
-  const options=sortParkyscoutTeams(teams.filter(t=>t.active!==false&&t.season===season&&t.id!==current));
+  const options=sortAdviceTeams(teams.filter(t=>t.active!==false&&t.season===season&&t.id!==current));
   const sel=$('tcAdviceTargetTeam'),old=sel.value;
   sel.innerHTML='<option value="">Selecteer stage-team</option>'+options.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');
   if(options.some(t=>t.id===old))sel.value=old;
