@@ -9801,17 +9801,27 @@ window.renderParkyscoutNewOverview=function(){
          if(action==='history'){
           target.hidden=false;
           target.classList.remove('history-collapsed');
-          const editor=target.querySelector('#playerHistoryEditor');
+          // Het invoervenster wordt rechtstreeks onder body geplaatst zodat geen verborgen
+          // dossiertegel of scrollcontainer het kan afknippen of onzichtbaar maken.
+          const editor=document.getElementById('playerHistoryEditor');
           if(editor){
+           if(editor.parentElement!==document.body)document.body.appendChild(editor);
+           ['display','position','inset','z-index','align-items','justify-content','padding','background'].forEach(name=>editor.style.removeProperty(name));
            editor.hidden=false;
-           editor.style.setProperty('display','flex','important');
+           editor.setAttribute('aria-modal','true');
+           editor.style.setProperty('z-index','2147483647','important');
            editor.style.setProperty('position','fixed','important');
            editor.style.setProperty('inset','0','important');
-           editor.style.setProperty('z-index','2147483647','important');
+           editor.style.setProperty('display','flex','important');
            editor.style.setProperty('align-items','center','important');
            editor.style.setProperty('justify-content','center','important');
            editor.style.setProperty('padding','16px','important');
            editor.style.setProperty('background','rgba(4,18,40,.72)','important');
+           const season=document.getElementById('playerHistorySeason');
+           const context=window.currentPlayerHistoryContext;
+           if(season&&context?.season)season.value=String(context.season);
+          }else{
+           alert('Het invoervenster voor de ontwikkelingshistorie is niet gevonden. Open het spelersdossier opnieuw.');
           }
          }
          target.scrollIntoView({behavior:'smooth',block:'start'});
@@ -15974,7 +15984,7 @@ body[data-active-page="development"] #playerCard{display:none!important}
   if(!editor||!open||!save)return;
   if(boundPlayer!==ctx.playerId){boundPlayer=ctx.playerId;season.value=String(ctx.season||'2026-2027');loadRows(ctx.playerId);}
   open.onclick=()=>{if(document.body.dataset.authRole!=='head_scout'){status.textContent='Alleen de hoofdscout kan deze ontwikkeling vastleggen.';return;}editor.hidden=false;};
-  editor.querySelectorAll('[data-close-player-history]').forEach(b=>b.onclick=()=>editor.hidden=true);
+  editor.querySelectorAll('[data-close-player-history]').forEach(b=>b.onclick=()=>{editor.hidden=true;editor.style.removeProperty('display');editor.style.removeProperty('z-index');editor.style.removeProperty('position');editor.style.removeProperty('inset');editor.style.removeProperty('align-items');editor.style.removeProperty('justify-content');editor.style.removeProperty('padding');editor.style.removeProperty('background');});
   save.onclick=async()=>{
    if(document.body.dataset.authRole!=='head_scout'){status.textContent='Alleen de hoofdscout kan deze ontwikkeling aanpassen.';return;}
    if(!period.value||!rating.value){status.textContent='Kies een periode en niveau.';return;}
