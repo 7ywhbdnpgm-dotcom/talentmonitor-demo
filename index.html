@@ -4262,12 +4262,12 @@ function renderCompactPlayerInfo(p){
 <div class="home-development-modal" id="homeDevelopmentPlayersModal" hidden role="dialog" aria-modal="true" aria-labelledby="homeDevelopmentPlayersTitle">
  <div class="home-development-modal-backdrop" data-home-development-close></div>
  <section class="home-development-modal-card">
-  <header><div><small>SV PARKHOUT · SEIZOEN 2026-2027</small><h2 id="homeDevelopmentPlayersTitle">Spelers & keepers in ontwikkeling</h2><p id="homeDevelopmentPlayersSubtitle">Alle opgenomen spelers en keepers</p></div><button type="button" data-home-development-close aria-label="Sluiten">×</button></header>
+  <header><div><small>SV PARKHOUT · SEIZOEN 2026-2027</small><h2 id="homeDevelopmentPlayersTitle">Spelers & keepers in ontwikkeling</h2><p id="homeDevelopmentPlayersSubtitle">Alle opgenomen spelers en keepers</p></div><button type="button" class="home-development-close-button" data-home-development-close aria-label="Sluiten">Sluiten</button></header>
   <div class="home-development-modal-list" id="homeDevelopmentPlayersList">
    <nav class="home-development-age-filters" id="homeDevelopmentAgeFilters" aria-label="Filter spelers op leeftijdscategorie">
-    <button type="button" data-home-age="onderbouw" aria-pressed="true">Onderbouw</button>
+    <button type="button" data-home-age="onderbouw" aria-pressed="false">Onderbouw</button>
     <button type="button" data-home-age="middenbouw" aria-pressed="true">Middenbouw</button>
-    <button type="button" data-home-age="bovenbouw" aria-pressed="true">Bovenbouw</button>
+    <button type="button" data-home-age="bovenbouw" aria-pressed="false">Bovenbouw</button>
    </nav>
    <div id="homeDevelopmentPlayersRows"><p>De namen worden geladen…</p></div>
   </div>
@@ -4307,7 +4307,15 @@ function renderCompactPlayerInfo(p){
 </style>
 <style id="home-development-age-filters-style">
 .home-development-modal-card>footer{min-height:48px}
-.home-development-age-filters{
+.home-development-modal-card>header .home-development-close-button{
+ flex:0 0 auto!important;width:auto!important;min-width:66px!important;height:38px!important;
+ padding:0 13px!important;border:0!important;border-radius:9px!important;
+ background:#c9233a!important;color:#fff!important;font-size:13px!important;
+ font-weight:850!important;line-height:1!important;white-space:nowrap!important;
+}
+.home-development-modal-list{display:block!important;align-content:initial!important;align-items:initial!important}
+#homeDevelopmentPlayersRows{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
+.home-development-age-filters{height:auto!important;min-height:0!important;align-self:start!important;align-items:stretch!important;}
  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
  position:sticky;top:0;z-index:5;margin:0 0 11px;padding:2px 0 9px;
  background:#f4f7fc;
@@ -4321,6 +4329,13 @@ function renderCompactPlayerInfo(p){
  background:#17477d;border-color:#17477d;color:#fff;
 }
 .home-development-player-row[hidden]{display:none!important}
+.home-development-filter-empty{
+ padding:22px 16px;border:1px solid #dce5f0;border-radius:12px;
+ background:#fff;color:#64748b;text-align:center;font-size:14px;font-weight:700;
+}
+.home-development-age-filters button[aria-pressed="true"]{
+ background:#16834a!important;border-color:#16834a!important;color:#fff!important;
+}
 @media(max-width:420px){.home-development-age-filters{gap:5px}.home-development-age-filters button{font-size:12px}}
 </style>
 <script id="home-development-players-modal-script">
@@ -4343,12 +4358,17 @@ function renderCompactPlayerInfo(p){
   const filters=$('homeDevelopmentAgeFilters'),rows=$('homeDevelopmentPlayersRows');if(!filters||!rows)return;
   const selected=new Set([...filters.querySelectorAll('[data-home-age][aria-pressed="true"]')].map(button=>button.dataset.homeAge));
   rows.querySelectorAll('.home-development-player-row').forEach(row=>{
-   const team=String(row.querySelector('small')?.textContent||'');
+   const team=String(row.dataset.playerTeam||row.querySelector('small')?.textContent||'');
    const match=team.match(/(?:MO|O)\s*(\d{1,2})\s*[-–]/i);
    const age=match?Number(match[1]):0;
    const category=age>=8&&age<=12?'onderbouw':age>=13&&age<=15?'middenbouw':age>=16&&age<=19?'bovenbouw':'';
    row.hidden=!!category&&!selected.has(category);
   });
+  let empty=rows.querySelector('.home-development-filter-empty');
+  if(!selected.size){
+   if(!empty){empty=document.createElement('div');empty.className='home-development-filter-empty';empty.textContent='Selecteer een leeftijdscategorie om spelers te zien.';rows.appendChild(empty);}
+   empty.hidden=false;
+  }else if(empty){empty.hidden=true;}
  }
  async function openModal(){
   const modal=$('homeDevelopmentPlayersModal'),list=$('homeDevelopmentPlayersRows');
