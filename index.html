@@ -4482,20 +4482,12 @@ function renderCompactPlayerInfo(p){
    const playerContext=playerRow?{name:playerRow.dataset.playerName||'',team:playerRow.dataset.playerTeam||'',season:playerRow.dataset.playerSeason||$('period')?.value||'2026-2027'}:{};
    if(typeof window.openTcStageInvite==='function'){
     closeModal();
-    if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('talentdevelopmentmonitor');
-    let attempts=0;
-    const openInviteForm=async()=>{
-     if(document.body.dataset.activePage!=='talentdevelopmentmonitor'){
-      if(++attempts<25){setTimeout(openInviteForm,160);return;}
-      alert('De Stage Monitor kon niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');return;
-     }
-     if(typeof window.openTcStageInvite==='function'){
-      await window.openTcStageInvite(playerId,'Stage hoger team');
-      return;
-     }
-     alert('Het uitnodigingsformulier is niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
-    };
-    requestAnimationFrame(()=>requestAnimationFrame(openInviteForm));
+    // Open direct het gedeelde TC-aanvraagvenster. Een paginawissel naar de
+    // Stage Monitor is niet nodig en liet op mobiel alleen de vier tegels zien.
+    window.openTcStageInvite(playerId,'Stage hoger team').catch(error=>{
+     console.error('Uitnodigingsformulier kon niet worden geopend:',error);
+     alert('Het uitnodigingsformulier kon niet worden geopend. Vernieuw Parkyscout en probeer opnieuw.');
+    });
    }else alert('Het uitnodigingsformulier is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
    return;
   }
