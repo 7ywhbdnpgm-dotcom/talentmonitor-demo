@@ -4473,6 +4473,8 @@ function renderCompactPlayerInfo(p){
   if(inviteButton){
    event.preventDefault();event.stopPropagation();
    const playerId=inviteButton.dataset.invitePlayerId;
+   const playerRow=inviteButton.closest('.home-development-player-row[data-player-id]');
+   const playerContext=playerRow?{name:playerRow.dataset.playerName||'',team:playerRow.dataset.playerTeam||'',season:playerRow.dataset.playerSeason||$('period')?.value||'2026-2027'}:{};
    if(typeof window.openParkyscoutStageForPlayer==='function'){
     closeModal();
     if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('talentdevelopmentmonitor');
@@ -4484,11 +4486,10 @@ function renderCompactPlayerInfo(p){
      }
      if(typeof window.loadParkyscoutStageMonitor==='function')await window.loadParkyscoutStageMonitor();
      if(typeof window.openParkyscoutStageForPlayer==='function'){
-      const opened=await window.openParkyscoutStageForPlayer(playerId);
-      if(opened!==false)return;
+      await window.openParkyscoutStageForPlayer(playerId,playerContext);
+      return;
      }
-     if(++attempts<3){setTimeout(openStageForm,250);return;}
-     alert('Het stageformulier kon niet worden geopend. Controleer of de speler nog in Stage aanvragen staat.');
+     alert('Het stageformulier is niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
     };
     requestAnimationFrame(()=>requestAnimationFrame(openStageForm));
    }else alert('Het stageformulier is nog niet beschikbaar. Vernieuw Parkyscout en probeer opnieuw.');
@@ -14209,11 +14210,22 @@ const parkhoutPlayerRoster={"O9-1":["Jay-Leno Bleijerveld","Safouane el Boubkari
   load().catch(error=>console.error('Achtergrond verversen na opslaan mislukt:',error));
   }catch(error){const detail=error?.message||String(error);const box=$('tdmSaveErrorText');if(box)box.textContent='Opslaan is voortijdig gestopt voordat de databasebevestiging binnenkwam.\n\nTechnische melding: '+detail;const modal=$('tdmSaveErrorModal');if(modal){modal.hidden=false;document.body.style.overflow='hidden';}const button=$('tdmSave');if(button){button.disabled=false;button.textContent='Stage opslaan / verlengen';}}
  }
- window.openParkyscoutStageForPlayer=async function(playerId){
-  // Laad de actuele kandidaten en trajecten voordat de speler vanuit een andere pagina wordt opgezocht.
+ window.openParkyscoutStageForPlayer=async function(playerId,playerContext={}){
+  // Laad de stageadministratie; de speler hoeft niet al in de aparte selectie Naar stage te staan.
   await load();
   if(!isHeadScout()){msg('Alleen de hoofdscout kan een stage aanmaken of verlengen.',true);return false;}
-  const player=players.find(item=>String(item.id)===String(playerId));if(!player){msg('Deze speler staat niet meer in de actuele kandidatenlijst. Vernieuw het overzicht en probeer opnieuw.',true);return false;}
+  let player=players.find(item=>String(item.id)===String(playerId));
+  if(!player&&playerId){
+   const lookup=await sb().from('players').select('id,full_name,position,team_id,current_team_id,season').eq('id',playerId).maybeSingle();
+   if(lookup.error)console.warn('Speler voor stageformulier kon niet rechtstreeks worden opgehaald:',lookup.error);
+   if(lookup.data){player=lookup.data;players=[...players.filter(item=>String(item.id)!==String(player.id)),player];}
+  }
+  if(!player&&playerId&&playerContext.name){
+   const matchedTeam=teams.find(item=>String(item.name||'').trim().toLocaleLowerCase('nl-NL')===String(playerContext.team||'').trim().toLocaleLowerCase('nl-NL'));
+   player={id:String(playerId),full_name:String(playerContext.name),position:'',team_id:matchedTeam?.id||null,current_team_id:matchedTeam?.id||null,season:String(playerContext.season||season())};
+   players=[...players.filter(item=>String(item.id)!==String(player.id)),player];
+  }
+  if(!player){msg('De speler kon niet worden gekoppeld aan de centrale spelersadministratie. Controleer het spelersdossier; er is niets opgeslagen.',true);return false;}
   const activeStage=records.find(r=>String(r.player_id)===String(player.id)&&r.season===season()&&isStageRecord(r)&&!r.closed_at);
   if(activeStage){openEditModal(activeStage.id);return true;}
   // Controleer op het instappunt vanuit Stagekandidaten: hier wordt het stageformulier geopend.
