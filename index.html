@@ -4426,7 +4426,7 @@ function renderCompactPlayerInfo(p){
     const choice=event.target.closest('[data-player-choice]');if(!choice)return;
     const action=choice.dataset.playerChoice;modal.remove();closeModal();
     if(action==='dossier'){
-     window.parkyscoutNewDossierReturn={page:'home',scrollY:window.scrollY,playerId:player.id};
+     window.parkyscoutNewDossierReturn={page:'home',scrollY:window.scrollY,playerId:player.id,returnToStageRequestChoice:true};
      if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('newoverview');
      history.replaceState(null,'','#newoverview');
      let attempts=0;
@@ -4461,6 +4461,11 @@ function renderCompactPlayerInfo(p){
  }
  function closeModal(){const modal=$('homeDevelopmentPlayersModal');if(modal)modal.hidden=true;document.body.style.overflow='';}
  window.openParkyscoutHomeDevelopmentPlayersModal=openModal;
+ window.openParkyscoutHomeDevelopmentPlayerChoiceForId=function(playerId){
+  const row=[...document.querySelectorAll('#homeDevelopmentPlayersRows .home-development-player-row[data-player-id]')].find(item=>String(item.dataset.playerId)===String(playerId));
+  if(!row){console.warn('Spelerkeuze kon niet worden hersteld voor speler:',playerId);return false;}
+  openHomeDevelopmentPlayerChoices(row);return true;
+ };
  document.addEventListener('click',event=>{
   const ageButton=event.target.closest('#homeDevelopmentAgeFilters [data-home-age]');
   if(ageButton){
@@ -10674,6 +10679,7 @@ window.renderParkyscoutNewOverview=function(){
   showPage('home');history.replaceState(null,'','#start');
  });
  const returnToNewOverview=()=>{
+  const dossierReturnOrigin=window.parkyscoutNewDossierReturn;
   document.getElementById('newOverviewDossier').hidden=true;
   document.getElementById('newOverviewSelectFooter').hidden=false;
   document.getElementById('newOverviewFloatingBack').hidden=false;
@@ -10706,6 +10712,18 @@ window.renderParkyscoutNewOverview=function(){
    else item.el.style.removeProperty('display');
   });
   window.ntNewDossierLegacyVisibility=[];
+  if(dossierReturnOrigin?.returnToStageRequestChoice){
+   window.parkyscoutNewDossierReturn=null;
+   if(typeof window.showParkyscoutPage==='function')window.showParkyscoutPage('home');
+   history.replaceState(null,'','#start');
+   requestAnimationFrame(()=>requestAnimationFrame(async()=>{
+    if(typeof window.openParkyscoutHomeDevelopmentPlayersModal==='function'){
+     await window.openParkyscoutHomeDevelopmentPlayersModal();
+     window.openParkyscoutHomeDevelopmentPlayerChoiceForId?.(dossierReturnOrigin.playerId);
+    }
+   }));
+   return;
+  }
   // Bij terugkeer eerst de centrale beoordelingen opnieuw ophalen; daarna pas het overzicht tekenen.
   if(typeof window.refreshCentralPlayerAssessments==='function')window.refreshCentralPlayerAssessments().then(ok=>{if(ok&&document.body.dataset.activePage==='newoverview')window.renderParkyscoutNewOverview?.();});
   const legacyPlayerCard=document.getElementById('playerCard');
