@@ -17628,7 +17628,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
  const role=()=>document.body.dataset.authRole||'',head=()=>role()==='head_scout',tc=()=>['tc_breedte','tc_selection'].includes(role());
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const panel=$('tcStageAdvicePanel');if(!panel)return;
- let profiles=[],teams=[],players=[];
+ let profiles=[],teams=[],players=[],preconfirmedTcRequestKey='';
  const say=(m,bad=false)=>{$('tcAdviceStatus').textContent=m;$('tcAdviceStatus').style.color=bad?'#b42335':'#526987';};
  function currentTeam(p){return p?.current_team_id||p?.team_id||'';}
  function teamName(id){return teams.find(t=>t.id===id)?.name||'Team onbekend';}
@@ -17819,6 +17819,18 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   $('tcAdvicePlayer').dispatchEvent(new Event('change',{bubbles:true}));
   $('tcAdviceType').value=stageType;
   $('tcAdviceType').dispatchEvent(new Event('change',{bubbles:true}));
+  // Controleer vóór het openen of voor deze speler en stagevorm al een TC-verzoek bestaat.
+  // De hoofdscout beslist expliciet of een tweede aanvraag mag worden voorbereid.
+  const requestKey=String(playerId)+'|'+String(candidate.season||'2026-2027')+'|'+stageType;
+  const previousRequestQuery=await db().from('stage_advice_requests').select('id,status,created_at').eq('player_id',playerId).eq('season',candidate.season||'2026-2027').eq('stage_type',stageType).in('status',['pending','approved']).order('created_at',{ascending:false}).limit(1);
+  if(previousRequestQuery.error){say('Eerdere TC-aanvraag kon niet worden gecontroleerd: '+previousRequestQuery.error.message,true);return false;}
+  const previousRequest=previousRequestQuery.data?.[0];
+  if(previousRequest){
+   const statusText=String(previousRequest.status).toLowerCase()==='approved'?'goedgekeurd':'nog openstaand';
+   const proceed=confirm('Voor '+candidate.full_name+' is al een TC-aanvraag verstuurd. De aanvraag is '+statusText+'.\\n\\nWil je toch een nieuwe aanvraag openen?');
+   if(!proceed){preconfirmedTcRequestKey='';return false;}
+   preconfirmedTcRequestKey=requestKey;
+  }else preconfirmedTcRequestKey='';
   let approvedLookup=db().from('stage_advice_requests').select('id,target_team_id,stage_type,target_role,status,season,desired_start_date,duration_weeks,created_at').eq('player_id',playerId).eq('team_id',currentTeam(candidate)).eq('season',candidate.season||'2026-2027').eq('stage_type',stageType).eq('status','approved');
   // Het goedgekeurde doelteam is leidend. Filter niet op een mogelijk vooraf ingevulde
   // doelteamkeuze in het formulier; die kan afwijken van de door TC geaccepteerde aanvraag.
@@ -17905,8 +17917,13 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
    if(previousRequest){
     const statusLabels={pending:'in afwachting van beoordeling',approved:'goedgekeurd',rejected:'afgewezen',declined:'afgewezen'};
     const statusText=statusLabels[String(previousRequest.status||'').toLowerCase()]||'eerder verstuurd';
-    const sendAgain=confirm('Voor '+p.full_name+' is al een TC-advies voor “'+stage+'” verstuurd ('+statusText+').\\n\\nWil je toch een nieuwe stageaanvraag versturen?');
-    if(!sendAgain){say('Er is geen nieuwe aanvraag verstuurd. De bestaande aanvraag blijft behouden.');return;}
+    const requestKey=String(p.id)+'|'+String(p.season||'2026-2027')+'|'+stage;
+    const alreadyConfirmed=preconfirmedTcRequestKey===requestKey;
+    preconfirmedTcRequestKey='';
+    if(!alreadyConfirmed){
+     const sendAgain=confirm('Voor '+p.full_name+' is al een TC-advies voor “'+stage+'” verstuurd ('+statusText+').\\n\\nWil je toch een nieuwe stageaanvraag versturen?');
+     if(!sendAgain){say('Er is geen nieuwe aanvraag verstuurd. De bestaande aanvraag blijft behouden.');return;}
+    }
    }
   }catch(error){say('Eerdere TC-aanvragen konden niet worden gecontroleerd. Er is niets verstuurd: '+(error?.message||String(error)),true);return;}
   const button=$('tcAdviceCreate');button.disabled=true;say('Aanvraag wordt opgeslagen…');
