@@ -17845,7 +17845,7 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
    if(approval.desired_start_date)$('tdmStartDate').value=approval.desired_start_date;
    if(approval.duration_weeks)$('tdmDuration').value=String(approval.duration_weeks);
    setEditorOpen(true);$('tdmEditor').scrollIntoView({behavior:'smooth',block:'start'});
-   msg('TC-akkoord ontvangen en gecontroleerd. Het goedgekeurde stageteam, de startdatum en de duur zijn overgenomen. Controleer de gegevens en sla de stage op.');return true;
+   msg('TC-akkoord ontvangen en gecontroleerd. Het goedgekeurde stageteam, de startdatum en de duur zijn overgenomen. Controleer de gegevens en sla de stage op.');preconfirmedTcRequestKey='';return true;
   }
   panel.hidden=false;document.body.style.overflow='hidden';panel.scrollIntoView({behavior:'smooth',block:'start'});return true;
  };
