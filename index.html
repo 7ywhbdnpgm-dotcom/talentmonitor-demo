@@ -27021,3 +27021,32 @@ document.addEventListener('click',function(event){
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-active-page','hidden']});
 })();
 </script>
+
+<script id="parkyscout-history-editor-open-delegation-v1">
+(function(){
+ document.addEventListener('click',function(event){
+  const trigger=event.target.closest('#openPlayerHistoryEditor');
+  if(!trigger)return;
+  const editor=document.getElementById('playerHistoryEditor');
+  const status=document.getElementById('playerHistoryRatingStatus');
+  const context=window.currentPlayerHistoryContext;
+  if(!editor)return;
+  if(document.body.dataset.authRole!=='head_scout'){
+   if(status)status.textContent='Alleen de hoofdscout kan deze ontwikkeling vastleggen.';
+   return;
+  }
+  if(!context||!context.playerId){
+   if(status)status.textContent='Selecteer eerst een speler en open het spelersdossier opnieuw.';
+   return;
+  }
+  editor.hidden=false;
+  editor.style.setProperty('display','flex','important');
+  const season=document.getElementById('playerHistorySeason');
+  if(season&&context.season)season.value=String(context.season);
+  requestAnimationFrame(function(){
+   const first=editor.querySelector('select');
+   if(first)first.focus({preventScroll:true});
+  });
+ },true);
+})();
+</script>
