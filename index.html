@@ -9797,7 +9797,7 @@ window.renderParkyscoutNewOverview=function(){
         let target=null;
         if(action==='talent')target=document.getElementById('ntDossierTrajectoryMount');
         if(action==='history')target=document.getElementById('playerHistory');
-        if(target){if(action==='history')target.hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});}
+        if(target){if(action==='history'){target.hidden=false;target.classList.remove('history-collapsed');}target.scrollIntoView({behavior:'smooth',block:'start'});}
        };
        requestAnimationFrame(()=>requestAnimationFrame(reveal));
       }
@@ -9890,6 +9890,18 @@ window.renderParkyscoutNewOverview=function(){
    const syncCopiedTiles=()=>{
     copyRenderedTile('pcTrajectoryStatus','ntDossierTrajectoryMount','ntDossierTrajectory');
     copyRenderedTile('assessmentOverview','ntDossierAssessmentMount','ntDossierAssessmentOverview');
+    // Plaats de echte historie-sectie in het centrale dossier; behoud dezelfde DOM en databasekoppeling.
+    const historySection=document.getElementById('playerHistory');
+    const historyMount=document.getElementById('ntDossierAssessmentMount');
+    if(historySection&&historyMount&&historySection.parentElement!==historyMount){
+     if(!window.__ntPlayerHistoryOriginalParent){
+      window.__ntPlayerHistoryOriginalParent=historySection.parentElement;
+      window.__ntPlayerHistoryPlaceholder=document.createComment('playerHistory original position');
+      historySection.parentElement.insertBefore(window.__ntPlayerHistoryPlaceholder,historySection);
+     }
+     historySection.hidden=true;
+     historyMount.appendChild(historySection);
+    }
     // cloneNode neemt geen eventlisteners mee. Koppel daarom de twee knoppen pas NA het kopiëren.
     const copiedOverview=document.getElementById('ntDossierAssessmentOverview');
     if(!copiedOverview)return;
@@ -10674,6 +10686,16 @@ window.renderParkyscoutNewOverview=function(){
  });
  const returnToNewOverview=()=>{
   const dossierReturnOrigin=window.parkyscoutNewDossierReturn;
+  // Zet de historie-sectie terug op haar oorspronkelijke plek bij het sluiten van het centrale dossier.
+  const historySection=document.getElementById('playerHistory');
+  const historyPlaceholder=window.__ntPlayerHistoryPlaceholder;
+  if(historySection&&historyPlaceholder?.parentNode){
+   historyPlaceholder.parentNode.insertBefore(historySection,historyPlaceholder);
+   historyPlaceholder.remove();
+   window.__ntPlayerHistoryPlaceholder=null;
+   window.__ntPlayerHistoryOriginalParent=null;
+   historySection.hidden=true;
+  }
   document.getElementById('newOverviewDossier').hidden=true;
   document.getElementById('newOverviewSelectFooter').hidden=false;
   document.getElementById('newOverviewFloatingBack').hidden=false;
@@ -27048,5 +27070,26 @@ document.addEventListener('click',function(event){
    if(first)first.focus({preventScroll:true});
   });
  },true);
+})();
+</script>
+
+<script id="parkyscout-mount-history-in-central-dossier-v1">
+(function(){
+ const root=document.getElementById('newTotalOverviewPage');
+ if(!root)return;
+ const mountHistory=()=>{
+  const section=document.getElementById('playerHistory');
+  const mount=document.getElementById('ntDossierAssessmentMount');
+  if(!section||!mount||root.querySelector('#newOverviewDossier[hidden]'))return;
+  if(section.parentElement===mount)return;
+  if(!window.__ntPlayerHistoryPlaceholder){
+   window.__ntPlayerHistoryPlaceholder=document.createComment('playerHistory original position');
+   section.parentNode?.insertBefore(window.__ntPlayerHistoryPlaceholder,section);
+  }
+  section.hidden=true;
+  mount.appendChild(section);
+ };
+ const observer=new MutationObserver(()=>{if(!document.getElementById('newOverviewDossier')?.hidden)mountHistory();});
+ observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 })();
 </script>
