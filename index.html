@@ -17656,23 +17656,22 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
  }
  function fillRecipients(){
   const p=players.find(x=>x.id===$('tcAdvicePlayer').value),team=currentTeam(p),stage=$('tcAdviceType').value,sel=$('tcAdviceRecipient'),previous=sel.value;
-  // Stage hoger team vereist altijd akkoord van de aan het huidige team gekoppelde TC Breedte.
-  const mandatoryTcBreedte=stage==='Stage hoger team';
-  const r=mandatoryTcBreedte?'tc_breedte':$('tcAdviceRole').value;
-  $('tcAdviceRole').value=r;
-  $('tcAdviceRole').disabled=mandatoryTcBreedte;
-  const selfReview=!mandatoryTcBreedte&&r==='head_scout',needsApproval=['Stage hoger team','BVO-traject'].includes(stage);
+  // De hoofdscout behoudt altijd de bevoegdheid om zelf een stage aan te maken.
+  // Bij keuze voor TC Breedte wordt de actieve TC gekoppeld aan het huidige team aangeboden.
+  const r=$('tcAdviceRole').value;
+  $('tcAdviceRole').disabled=false;
+  const selfReview=r==='head_scout',needsApproval=['Stage hoger team','BVO-traject'].includes(stage);
   $('tcAdviceRecipientWrap').hidden=!needsApproval;
   sel.required=needsApproval&&!selfReview;
-  $('tcAdviceCreate').textContent=needsApproval?(selfReview?'Stage direct aanmaken':mandatoryTcBreedte?'TC Breedte uitnodigen':'Advies aanvragen'):'Traject aanmaken';
+  $('tcAdviceCreate').textContent=needsApproval?(selfReview?'Stage direct aanmaken':r==='tc_breedte'?'TC Breedte uitnodigen':'Advies aanvragen'):'Traject aanmaken';
   if(selfReview){
-   sel.innerHTML='<option value="__head_scout__">Ingevuld door hoofdscout</option>';
+   sel.innerHTML='<option value="__head_scout__">Hoofdscout voert zelf uit</option>';
    sel.value='__head_scout__';
    syncTargetTeamField();return;
   }
   const list=profiles.filter(x=>x.role===r&&x.active&&(x.assigned_team_ids||[]).includes(team));
-  sel.innerHTML='<option value="">'+(list.length?(mandatoryTcBreedte?'Selecteer TC Breedte':'Selecteer TC'):(mandatoryTcBreedte?'Geen actieve TC Breedte aan dit team toegewezen':'Geen actieve TC aan dit team toegewezen'))+'</option>'+list.map(x=>'<option value="'+x.id+'">'+esc(x.display_name||'TC')+'</option>').join('')+(mandatoryTcBreedte?'':'<option value="__head_scout__">Ingevuld door hoofdscout</option>');
-  if(list.some(x=>x.id===previous)||(!mandatoryTcBreedte&&previous==='__head_scout__'))sel.value=previous;
+  sel.innerHTML='<option value="">'+(list.length?(r==='tc_breedte'?'Selecteer TC Breedte':'Selecteer TC Selectie'):(r==='tc_breedte'?'Geen actieve TC Breedte aan dit team toegewezen':'Geen actieve TC Selectie aan dit team toegewezen'))+'</option>'+list.map(x=>'<option value="'+x.id+'">'+esc(x.display_name||'TC')+'</option>').join('');
+  if(list.some(x=>x.id===previous))sel.value=previous;
   syncTargetTeamField();
  }
 
@@ -17863,8 +17862,8 @@ body[data-active-page="reviews"] #playerCard .pscard-emblem img{max-width:100%;h
   if(!desiredStartDate||desiredStartDate<new Date().toISOString().slice(0,10)||!['1','2','3','4','5','6','7','8'].includes($('tcAdviceDuration').value)){say('Vul een geldige gewenste startdatum (vandaag of later) en een stageduur van 1 tot en met 8 weken in.',true);return;}
   const selectedRecipient=$('tcAdviceRecipient').value,target=selectedRecipient==='__head_scout__'?'':selectedRecipient,roleValue=selectedRecipient==='__head_scout__'?'head_scout':$('tcAdviceRole').value,targetTeam=$('tcAdviceTargetTeam').value;
   if(stage==='Stage hoger team'&&(!targetTeam||targetTeam===team)){say('Selecteer het team waarin de speler stage gaat lopen. Dit moet een ander team zijn dan het huidige team.',true);return;}
-  if(stage==='Stage hoger team'&&(roleValue!=='tc_breedte'||!profiles.some(x=>x.id===target&&x.role==='tc_breedte'&&x.active&&(x.assigned_team_ids||[]).includes(team)))){
-   say('Stage hoger team kan alleen na uitnodiging van de actieve TC Breedte die aan het huidige team is gekoppeld.',true);return;
+  if(stage==='Stage hoger team'&&roleValue!=='head_scout'&&(roleValue!=='tc_breedte'||!profiles.some(x=>x.id===target&&x.role==='tc_breedte'&&x.active&&(x.assigned_team_ids||[]).includes(team)))){
+   say('Kies de TC Breedte die aan het huidige team is gekoppeld, of kies Hoofdscout om de stage zelf aan te maken.',true);return;
   }
   if(roleValue==='head_scout'){
    const button=$('tcAdviceCreate');button.disabled=true;say('Stage wordt direct toegewezen…');
