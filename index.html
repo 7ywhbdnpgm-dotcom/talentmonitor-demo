@@ -8121,7 +8121,7 @@ function enforceTalentDevelopmentFilter(){
    const playerCard=document.getElementById('playerCard'),dossier=document.getElementById('developmentDossier');
    const metrics=document.getElementById('selectedPlayerMetrics');
    if(playerCard)playerCard.hidden=true;
-   if(dossier){dossier.hidden=true;dossier.style.display='none';}
+   if(dossier){dossier.hidden=true;dossier.removeAttribute('aria-hidden');dossier.style.removeProperty('display');}
    if(metrics)metrics.hidden=true;
    const title=document.getElementById('selectedPlayerTitle');if(title)title.textContent='Selecteer een speler';
    const devName=document.getElementById('devPlayerName');if(devName)devName.textContent='';
