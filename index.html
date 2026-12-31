@@ -9973,7 +9973,7 @@ window.renderParkyscoutNewOverview=function(){
       ?[['Open stafbeoordeling','Bekijk de volledige bestaande stafbeoordeling','dossier']]
       :[
        ['Open spelersdossier','Bekijk de volledige beoordeling en vaste spelersgegevens','dossier'],
-       ['Talentontwikkeling','Bekijk het ontwikkeltraject en de bijbehorende gegevens','talent'],
+       ['Persoonlijke ontwikkeling','Bekijk de persoonlijke ontwikkelpunten en voortgang van deze speler','talent'],
        ['Samenvatting spelersdossier','Bekijk de beknopte samenvatting van de beoordeling','summary'],
        ['Ontwikkeling door de jaren heen','Bekijk de ontwikkeling per seizoen','history']
       ];
@@ -11826,6 +11826,7 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
    (choices[category]||[]).forEach(label=>{
     const row=document.createElement('label');row.className='dev-choice-option';
     const input=document.createElement('input');input.type='checkbox';input.value=label;input.checked=(saved[category]||[]).includes(label);
+    input.addEventListener('change',()=>{if(!input.checked)return;const selectedCount=[...grid.querySelectorAll('.dev-choice-options input[type="checkbox"]:checked')].length;if(selectedCount>3){input.checked=false;status.textContent='Je kunt maximaal drie actieve ontwikkelpunten per speler selecteren.';}});
     const span=document.createElement('span');span.textContent=label;row.append(input,span);options.appendChild(row);
    });
    const hasSaved=Object.prototype.hasOwnProperty.call(saved,category);
@@ -11898,6 +11899,8 @@ document.querySelectorAll('#newPlayerForm .scores-entry select').forEach(select=
    const checked=[...card.querySelectorAll('.dev-choice-options input:checked')].map(x=>x.value);
    data[category]=[...new Set([...existing,...checked])];
   });
+  const totalSelected=Object.values(data).reduce((sum,items)=>sum+(Array.isArray(items)?items.length:0),0);
+  if(totalSelected>3){status.textContent='Opslaan niet mogelijk: maximaal drie actieve ontwikkelpunten per speler.';return;}
   try{
    localStorage.setItem(choiceKey(),JSON.stringify(data));
    const retained={};
