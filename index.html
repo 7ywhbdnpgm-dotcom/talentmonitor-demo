@@ -23671,10 +23671,10 @@ body[data-active-page="performance"]::before{
  };
  const normalizeRole=value=>{
   const v=String(value||'').toLowerCase();
-  if(/keeper|doelverdedig/.test(v))return 'Keeper';
-  if(/verdedig|back|centre.?back|centrale verded/.test(v))return 'Verdediger';
-  if(/midden|midfield|nummer.?6|nummer.?8|nummer.?10/.test(v))return 'Middenvelder';
-  if(/aanval|spits|vleugel|wing|forward/.test(v))return 'Aanvaller';
+  if(/keeper|doelverdedig|doelman/.test(v))return 'Keeper';
+  if(/verdedig|back|centre.?back|centrale verded|^cv$|^rb$|^lb$/.test(v))return 'Verdediger';
+  if(/midden|midfield|nummer.?6|nummer.?8|nummer.?10|^lm$|^cm$|^rm$|^vm$|^am$/.test(v))return 'Middenvelder';
+  if(/aanval|spits|vleugel|wing|forward|^lv$|^rv$/.test(v))return 'Aanvaller';
   return '';
  };
  function close(){document.getElementById('ntPersonalDevelopmentPopup')?.remove();document.body.style.overflow='';}
