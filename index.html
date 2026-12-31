@@ -9941,6 +9941,9 @@ window.renderParkyscoutNewOverview=function(){
      popup.addEventListener('click',event=>{if(event.target===popup)popup.style.display='none';});
      panel.append(heading,sub,actions,close);popup.appendChild(panel);document.body.appendChild(popup);
     }
+    // Dezelfde spelerkeuze-popup kan na Persoonlijke ontwikkeling al bestaan maar verborgen zijn.
+    // Maak hem bij iedere nieuwe rijselectie expliciet weer zichtbaar.
+    popup.hidden=false;popup.removeAttribute('hidden');popup.style.display='flex';popup.style.visibility='visible';
     const actions=popup.querySelector('#nt-main-player-choice-actions');actions.replaceChildren();
     const selectedType=String(d.type||'Speler');
     const options=selectedType==='Team'
