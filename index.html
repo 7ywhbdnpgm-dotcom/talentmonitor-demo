@@ -23744,7 +23744,7 @@ body[data-active-page="performance"]::before{
      try{
       const auth=await client.auth.getUser();if(auth.error)throw auth.error;const userId=auth.data.user?.id;if(!userId)throw new Error('Geen geldige gebruikerssessie.');
       const created=await client.from('development_plans').insert({player_id:playerId,created_by:userId,season,status:'active'}).select('id').single();if(created.error)throw created.error;
-      const inserted=await client.from('development_points').insert(rows.map(x=>({plan_id:created.data.id,category:x.category,point_text:x.point_text}))).select('id');if(inserted.error)throw inserted.error;
+      const inserted=await client.from('development_points').insert(rows.map(x=>({plan_id:created.data.id,category:({'Techniek':'Technisch','Tactiek':'Tactisch'}[x.category]||x.category),point_text:x.point_text}))).select('id');if(inserted.error)throw inserted.error;
       const initial=await client.from('development_progress').insert(inserted.data.map(x=>({development_point_id:x.id,progress_percent:0,updated_by:userId})));if(initial.error)throw initial.error;
       status.textContent='Persoonlijk ontwikkelplan aangemaakt.';await open(context);
      }catch(error){console.error('Ontwikkelplan opslaan mislukt:',error);status.textContent='Opslaan niet gelukt: '+(error.message||'controleer de rechten en verbinding');save.disabled=false;save.textContent='Opnieuw proberen';}
