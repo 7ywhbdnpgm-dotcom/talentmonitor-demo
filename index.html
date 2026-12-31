@@ -5990,7 +5990,7 @@ function closeAssessmentDossier(){
 }
 document.addEventListener('click',event=>{if(event.target.closest('[data-close-dossier]'))closeAssessmentDossier();});
 
-let headAdviceOptions=['Speler met potentie','Keeper met potentie','Talent','Speler speelt op niveau','Selectie kandidaat','BVO kandidaat','NPP','Young potential'];
+let headAdviceOptions=['Speler met potentie','Keeper met potentie','Talent','Speler speelt op niveau','Selectie kandidaat','BVO kandidaat','NPP','Young potential','High Potential'];
 let headAdviceOptionsLoadPromise=null;
 function refreshHeadAdviceFilter(){
  const filter=document.getElementById('headAdviceFilter');if(!filter)return;
@@ -6008,6 +6008,8 @@ async function loadHeadAdviceOptions(){
   if(Array.isArray(data?.setting_value)&&data.setting_value.length)headAdviceOptions=data.setting_value.map(x=>String(x).trim()).filter(Boolean);
   // Deze vaste keuze moet ook zichtbaar blijven bij accounts met een oudere centrale instellingenlijst.
   if(!headAdviceOptions.some(x=>x.toLocaleLowerCase('nl-NL')==='speler speelt op niveau'))headAdviceOptions.push('Speler speelt op niveau');
+  // High Potential blijft beschikbaar als afzonderlijk advies, ook bij oudere centrale instellingenlijsten.
+  if(!headAdviceOptions.some(x=>x.toLocaleLowerCase('nl-NL')==='high potential'))headAdviceOptions.push('High Potential');
   refreshHeadAdviceFilter();
   const row=document.querySelector('#rows tr.selected');
   if(row)renderHeadAdviceChoices(row.dataset.headAdvice||'');
