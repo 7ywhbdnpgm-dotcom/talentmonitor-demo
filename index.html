@@ -10015,25 +10015,15 @@ window.renderParkyscoutNewOverview=function(){
           popup.style.visibility='visible';
          };
          window.__ntReturnToChoiceAfterHistory=returnToChoice;
-         if(!window.__ntHistoryReturnHandlerBound){
-          window.__ntHistoryReturnHandlerBound=true;
-          document.addEventListener('click',event=>{
-           if(typeof window.__ntReturnToChoiceAfterHistory!=='function')return;
-           const close=event.target.closest('[data-nt-history-close],[data-close-player-history]');
-           const standalone=document.getElementById('ntStandalonePlayerHistoryEditor');
-           if(close||(standalone&&event.target===standalone)){
-            const restore=window.__ntReturnToChoiceAfterHistory;
-            window.__ntReturnToChoiceAfterHistory=null;
-            setTimeout(restore,0);
-           }
-          },true);
-          document.addEventListener('keydown',event=>{
-           if(event.key!=='Escape'||typeof window.__ntReturnToChoiceAfterHistory!=='function')return;
-           const restore=window.__ntReturnToChoiceAfterHistory;
-           window.__ntReturnToChoiceAfterHistory=null;
-           setTimeout(restore,0);
-          },true);
-         }
+         // Sluiten van de historie wordt lokaal afgehandeld. Een documentbrede
+         // capture-listener kon op iOS Safari vóór de knop-handler afgaan en de
+         // keuze-popup/dossierstatus in een onvoorspelbare volgorde herstellen.
+         const closeHistoryAndReturn=()=>{
+          const activeEditor=document.getElementById('ntStandalonePlayerHistoryEditor');
+          if(activeEditor)activeEditor.remove();
+          window.__ntReturnToChoiceAfterHistory=null;
+          requestAnimationFrame(()=>requestAnimationFrame(returnToChoice));
+         };
          // Open de historie als zelfstandig venster. Dit staat los van de verborgen
          // oorspronkelijke dossierkaarten onder Vervolgstappen.
          const historySection=document.getElementById('playerHistory');
@@ -10052,8 +10042,9 @@ window.renderParkyscoutNewOverview=function(){
            editor.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,40,.76);box-sizing:border-box';
            editor.innerHTML='<div style="width:min(520px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 18px 55px rgba(0,0,0,.3);color:#12365f;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><small style="font-weight:800;letter-spacing:1px;color:#52708e">SV PARKHOUT · SPELERSONTWIKKELING</small><h2 style="margin:5px 0 16px;font-size:23px">Ontwikkeling door de jaren heen</h2></div><button type="button" data-nt-history-close style="border:0;border-radius:10px;background:#c9233a;color:white;font-size:24px;width:42px;height:42px">×</button></div><p id="ntHistoryPlayerName" style="margin:0 0 14px;font-weight:800"></p><h3 style="margin:12px 0 8px">Eerdere registraties</h3><div id="ntHistoryRows" style="font-size:14px;color:#52677e">Registraties laden…</div><button type="button" id="ntHistoryAdd" style="width:100%;margin-top:18px;padding:13px;border:0;border-radius:12px;background:#c9233a;color:#fff;font-size:16px;font-weight:900">+ Nieuwe ontwikkeling toevoegen</button><div id="ntHistoryForm" hidden style="margin-top:16px;padding-top:14px;border-top:1px solid #dce5ef"><label style="display:block;margin:12px 0;font-weight:800">Seizoen<select id="ntHistorySeason" style="display:block;width:100%;margin-top:6px;padding:13px;border:1px solid #cbd8e8;border-radius:10px;background:#fff;font-size:16px"><option>2026-2027</option><option>2027-2028</option><option>2028-2029</option><option>2029-2030</option><option>2030-2031</option></select></label><label style="display:block;margin:12px 0;font-weight:800">Periode<select id="ntHistoryPeriod" style="display:block;width:100%;margin-top:6px;padding:13px;border:1px solid #cbd8e8;border-radius:10px;background:#fff;font-size:16px"><option value="">Kies periode</option><option>Periode 2</option><option>Periode 4</option></select></label><label style="display:block;margin:12px 0;font-weight:800">Niveau<select id="ntHistoryRating" style="display:block;width:100%;margin-top:6px;padding:13px;border:1px solid #cbd8e8;border-radius:10px;background:#fff;font-size:16px"><option value="">Maak een keuze</option><option>Onder niveau</option><option>Op niveau</option><option>Boven niveau</option></select></label><small id="ntHistoryStatus" style="display:block;min-height:22px;color:#52677e"></small><button type="button" id="ntHistorySave" style="width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:#c9233a;color:#fff;font-size:16px;font-weight:900">Registratie opslaan</button></div></div>';
            document.body.appendChild(editor);
-           editor.querySelector('[data-nt-history-close]').onclick=()=>editor.remove();
-           editor.addEventListener('click',ev=>{if(ev.target===editor)editor.remove();});
+           editor.querySelector('[data-nt-history-close]').onclick=closeHistoryAndReturn;
+           editor.addEventListener('click',ev=>{if(ev.target===editor)closeHistoryAndReturn();});
+           editor.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();closeHistoryAndReturn();}});
           }
           const ctx=window.currentPlayerHistoryContext||{};
           editor.querySelector('#ntHistoryPlayerName').textContent=d.name||d.playerName||'Geselecteerde speler';
@@ -10068,6 +10059,7 @@ window.renderParkyscoutNewOverview=function(){
          }
          if(editor){
           if(editor.parentElement!==document.body)document.body.appendChild(editor);
+          editor.querySelector('[data-nt-history-close]').onclick=closeHistoryAndReturn;
           editor.hidden=false;
           editor.removeAttribute('hidden');
           editor.style.cssText+=';display:flex!important;position:fixed!important;inset:0!important;z-index:2147483647!important;align-items:center!important;justify-content:center!important;padding:16px!important;background:rgba(4,18,40,.72)!important';
