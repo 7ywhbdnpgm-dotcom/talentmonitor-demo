@@ -9921,7 +9921,7 @@ window.renderParkyscoutNewOverview=function(){
    row.addEventListener('click',event=>{
     if(row.hidden)return;
     event.preventDefault();event.stopPropagation();
-    host.querySelectorAll('tbody tr.nt-selected').forEach(item=>item.classList.remove('nt-selected'));
+    /* Herstel eventuele achtergebleven modale lagen vóór een nieuwe spelerselectie. */document.getElementById('ntStandalonePlayerHistoryEditor')?.remove();document.getElementById('ntPersonalDevelopmentPopup')?.remove();document.body.style.removeProperty('overflow');document.body.style.removeProperty('position');document.body.style.removeProperty('touch-action');const staleDossier=document.getElementById('newOverviewDossier');if(staleDossier){staleDossier.removeAttribute('aria-hidden');staleDossier.style.removeProperty('visibility');}const staleChoice=document.getElementById('nt-main-player-choice');if(staleChoice){staleChoice.style.display='none';staleChoice.style.visibility='hidden';staleChoice.style.pointerEvents='none';}host.querySelectorAll('tbody tr.nt-selected').forEach(item=>item.classList.remove('nt-selected'));
     row.classList.add('nt-selected');selectedOriginal=row.__ntSourceRow||sourceRows[index]||null;window.__ntActiveAssessmentRow=selectedOriginal;
     const d=selectedOriginal?.dataset||row.dataset;
     label.textContent=(d.name||'Beoordeling')+' · '+(d.team||'')+' · '+(d.type||'Speler');
