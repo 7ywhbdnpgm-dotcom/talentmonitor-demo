@@ -8139,8 +8139,8 @@ function uniquePlayerRows(rows){
 }
 function adviceValues(row){return String(row.dataset.headAdvice||'').split(' | ').map(x=>x.trim().toLowerCase()).filter(Boolean);}
 function classifyAdvice(row,kind){
- const raw=String(row.dataset.headAdvice||row.dataset.advice||'').toLocaleLowerCase('nl-NL');
- const a=raw.split(' | ').map(x=>x.trim()).filter(Boolean);
+ const raw=[row.dataset.headAdvice,row.dataset.advice].filter(Boolean).join(' | ').toLocaleLowerCase('nl-NL');
+ const a=raw.split(/[|·,;]/).map(x=>x.trim()).filter(Boolean);
  if(kind==='talent')return a.includes('talent')||a.includes('young potential')||a.includes('young potentials')||a.includes('high potential')||a.includes('high potentials');
  if(kind==='potential')return a.includes('speler met potentie')||a.includes('keeper met potentie')||a.includes('young potential')||a.includes('young potentials')||a.includes('high potential')||a.includes('high potentials')||String(row.dataset.status||'').toLowerCase()==='potentie';
  if(kind==='internalStage')return a.includes('interne stage')||a.includes('stage hoger team')||raw.includes('kenmerk: interne stage');
