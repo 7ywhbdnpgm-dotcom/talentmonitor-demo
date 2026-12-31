@@ -9984,7 +9984,29 @@ window.renderParkyscoutNewOverview=function(){
       // Onthoud dat Terug vanuit dit dossier naar de spelerkeuze-popup moet gaan.
       window.__ntRestorePlayerChoicePopupOnDossierBack=(action==='dossier');
       popup.style.display='none';
-      button.click();
+      // De lijst kan na het openen/sluiten van de ontwikkelingshistorie opnieuw
+      // zijn gerenderd. Gebruik daarom nooit de oude button/selectedOriginal-closure.
+      // Selecteer eerst de actuele tabelrij en gebruik daarna de actuele dossierknop.
+      const identity={
+       databaseId:String(selectedOriginal?.dataset?.databaseId||''),
+       playerId:String(selectedOriginal?.dataset?.playerId||''),
+       name:String(d.name||''),
+       team:String(d.team||''),
+       season:String(d.season||'')
+      };
+      const currentRows=[...document.querySelectorAll('#newOverviewTableHost tbody tr')];
+      let currentRow=identity.databaseId?currentRows.find(item=>String(item.dataset.databaseId||'')===identity.databaseId):null;
+      if(!currentRow&&identity.playerId)currentRow=currentRows.find(item=>String(item.dataset.playerId||'')===identity.playerId&&(!identity.team||String(item.dataset.team||'')===identity.team)&&(!identity.season||String(item.dataset.season||'')===identity.season));
+      if(!currentRow)currentRow=currentRows.find(item=>String(item.dataset.name||'')===identity.name&&(!identity.team||String(item.dataset.team||'')===identity.team)&&(!identity.season||String(item.dataset.season||'')===identity.season));
+      if(currentRow)currentRow.click();
+      const currentPopup=document.getElementById('nt-main-player-choice');
+      if(currentPopup)currentPopup.style.display='none';
+      const currentDossierButton=document.getElementById('newOverviewOpenDossier');
+      if(currentDossierButton&&!currentDossierButton.disabled)currentDossierButton.click();
+      else{
+       if(currentPopup)currentPopup.style.display='flex';
+       return;
+      }
       if(action!=='dossier'){
        let attempts=0;
        const reveal=()=>{
