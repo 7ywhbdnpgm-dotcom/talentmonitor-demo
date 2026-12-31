@@ -6709,7 +6709,7 @@ function showDetail(row){
      if(!dossierPlayerId)throw new Error('Het spelers-ID ontbreekt; ontwikkelgegevens kunnen niet veilig aan deze speler worden gekoppeld.');
      const [trajectoryResult,planResult,performanceResult]=await Promise.all([
       window.parkyscoutSupabase.from('talent_development_trajectories').select('id,season,trajectory_type,status,current_team_id,target_team_id,bvo_name,start_date,duration_weeks,closed_at').eq('player_id',dossierPlayerId).order('start_date',{ascending:false}),
-      window.parkyscoutSupabase.from('development_plans').select('id,season,status,created_at,archived_at').eq('player_id',dossierPlayerId).order('created_at',{ascending:false}),
+      window.parkyscoutSupabase.from('development_plans').select('id,season,status,created_at,archived_at').eq('player_id',dossierPlayerId).is('archived_at',null).order('created_at',{ascending:false}),
       window.parkyscoutSupabase.from('trainer_performance_assessments').select('season,development_points,updated_at,created_at').eq('player_id',dossierPlayerId).order('updated_at',{ascending:false}).limit(8)
      ]);
      if(trajectoryResult.error)throw trajectoryResult.error;if(planResult.error)throw planResult.error;if(performanceResult.error)throw performanceResult.error;
