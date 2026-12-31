@@ -23657,7 +23657,7 @@ body[data-active-page="performance"]::before{
    if(!found.data){
     status.textContent='Voor deze speler is nog geen persoonlijk ontwikkelplan aangemaakt.';
     renderSteps(0);
-    const canCreate=typeof window.isHeadScout==='function'?window.isHeadScout():document.body.dataset.userRole==='head_scout'||document.body.dataset.role==='head_scout';
+    const canCreate=document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';
     if(!canCreate){goalHost.textContent='De hoofdscout kan hier het persoonlijke ontwikkelplan aanmaken.';return;}
     const intro=document.createElement('div');intro.style.cssText='padding:14px;border:1px solid #d5e0ed;border-radius:14px;background:#fff';
     intro.innerHTML='<strong style="display:block;color:#173f70;font-size:16px">Nieuw persoonlijk ontwikkelplan</strong><p style="margin:6px 0 12px;color:#64748b;font-size:13px">Leg maximaal drie concrete ontwikkelpunten vast. De voortgang kan daarna met de sliders worden bijgewerkt.</p>';
