@@ -10011,8 +10011,16 @@ window.renderParkyscoutNewOverview=function(){
          const returnToChoice=()=>{
           const dossier=document.getElementById('newOverviewDossier');
           if(dossier){dossier.hidden=true;dossier.style.display='none';}
-          popup.style.display='flex';
-          popup.style.visibility='visible';
+          // Herstel de keuze-popup via het actuele DOM-element (niet alleen de
+          // oude lokale referentie). iOS kan de popup tijdens dossiernavigatie
+          // opnieuw aan de DOM koppelen of zijn inline display-status wijzigen.
+          const choicePopup=document.getElementById('nt-main-player-choice')||popup;
+          if(choicePopup){
+           if(choicePopup.parentElement!==document.body)document.body.appendChild(choicePopup);
+           choicePopup.hidden=false;
+           choicePopup.removeAttribute('hidden');
+           choicePopup.style.cssText='position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;visibility:visible!important;align-items:center!important;justify-content:center!important;padding:16px!important;background:rgba(8,24,44,.68)!important;box-sizing:border-box!important;isolation:isolate!important';
+          }
          };
          window.__ntReturnToChoiceAfterHistory=returnToChoice;
          // Sluiten van de historie wordt lokaal afgehandeld. Een documentbrede
