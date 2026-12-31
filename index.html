@@ -4587,10 +4587,15 @@ function renderCompactPlayerInfo(p){
   try{
    const client=window.parkyscoutSupabase;if(!client)throw new Error('Databaseverbinding niet beschikbaar');
    const ids=[...new Set(players.map(p=>p.playerId).filter(Boolean))];
-   const result=ids.length?await client.from('talent_development_trajectories').select('player_id,season,trajectory_type,status,closed_at').in('player_id',ids).eq('season',season).is('closed_at',null):{data:[],error:null};
+   const [result,tcApprovalResult]=await Promise.all([
+    ids.length?client.from('talent_development_trajectories').select('player_id,season,trajectory_type,status,closed_at').in('player_id',ids).eq('season',season).is('closed_at',null):Promise.resolve({data:[],error:null}),
+    ids.length?client.from('stage_advice_requests').select('player_id,status,stage_type,target_role,season,created_at').in('player_id',ids).eq('season',season).eq('stage_type','Stage hoger team').eq('target_role','tc_breedte').eq('status','approved').order('created_at',{ascending:false}):Promise.resolve({data:[],error:null})
+   ]);
    if(result.error)throw result.error;
-   // Toon alle toegewezen, nog niet afgesloten trajecten: intern, BVO, eigen team,
-   // meer uitdaging, NPP en Young Potential. Toon de opgeslagen status letterlijk.
+   if(tcApprovalResult.error)throw tcApprovalResult.error;
+   // Toon alle toegewezen, nog niet afgesloten trajecten en eventuele TC-goedkeuring.
+   const tcApprovedPlayers=new Set();
+   (tcApprovalResult.data||[]).forEach(request=>{if(request.player_id)tcApprovedPlayers.add(String(request.player_id));});
    const trajectoriesByPlayer=new Map();
    (result.data||[]).forEach(record=>{
     const key=String(record.player_id||'');
@@ -4599,11 +4604,13 @@ function renderCompactPlayerInfo(p){
    });
    list.querySelectorAll('.home-development-player-row').forEach(row=>{
     const host=row.querySelector('.home-stage-status-list'),assigned=trajectoriesByPlayer.get(String(row.dataset.playerId||''))||[];
+    const tcApproved=tcApprovedPlayers.has(String(row.dataset.playerId||''));
+    const approvalBadge=tcApproved?'<span class="home-stage-status is-tc-approved" style="display:inline-flex;align-items:center;gap:5px;background:#e5f5e9;border:1px solid #9bd5ad;color:#176b3a;font-weight:800">✓ TC akkoord</span>':'';
     if(!assigned.length){
-     host.innerHTML='<span class="home-stage-status is-none">Geen toegewezen traject</span>';
+     host.innerHTML=approvalBadge||'<span class="home-stage-status is-none">Geen toegewezen traject</span>';
      return;
     }
-    host.innerHTML=assigned.map(record=>{
+    host.innerHTML=approvalBadge+assigned.map(record=>{
      const type=escapeHtml(record.trajectory_type||'Traject');
      const status=escapeHtml(String(record.status||'Status niet ingevuld').trim());
      return '<span class="home-stage-status is-assigned">'+type+' · '+status+'</span>';
@@ -27663,7 +27670,12 @@ document.addEventListener('click',function(event){
     const item=document.createElement('article');item.className='tc-hero-row';
     const title=document.createElement('strong');title.textContent=(r.players?.full_name||'Onbekende speler')+' · '+(r.team?.name||'Team onbekend');
     const meta=document.createElement('small');meta.textContent=(r.stage_type||'Stage')+' · '+(r.target_role==='tc_breedte'?'TC Breedte Teams':r.target_role==='tc_selection'?'TC Selectie':'TC')+' · '+(r.season||'')+' · '+(r.created_at?new Date(r.created_at).toLocaleDateString('nl-NL'):'Datum onbekend');
-    item.append(title,meta);list.append(item);
+    item.append(title,meta);
+    if(status==='approved'){
+     const approved=document.createElement('span');approved.textContent='✓ TC akkoord';approved.style.cssText='display:inline-flex;align-self:flex-start;margin-top:8px;padding:5px 9px;border-radius:999px;background:#e5f5e9;border:1px solid #9bd5ad;color:#176b3a;font-size:12px;font-weight:850';
+     item.append(approved);
+    }
+    list.append(item);
    });
   }
  }
