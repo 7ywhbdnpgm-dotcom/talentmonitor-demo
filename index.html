@@ -10843,13 +10843,25 @@ window.renderParkyscoutNewOverview=function(){
    document.getElementById('newOverviewSelectFooter').hidden=true;
    document.getElementById('newOverviewFloatingBack').hidden=false;
   };
-  function openNtTalentMonitorTransfer(d){
+  async function openNtTalentMonitorTransfer(d){
    if(document.body.dataset.authRole!=='head_scout')return;
    const playerId=String(d?.playerId||'');
    const assessmentId=String(d?.databaseId||'');
    const name=String(d?.name||'deze speler');
    if(!assessmentId){
     alert('Deze speler heeft geen gekoppelde beoordeling. Overzetten naar de Talentmonitor is daardoor niet mogelijk.');
+    return;
+   }
+   const rows=playerId?[...document.querySelectorAll('#rows tr[data-player-id]')].filter(row=>String(row.dataset.playerId||'')===playerId&&row.dataset.databaseId):[];
+   const assessmentIds=[...new Set([assessmentId,...rows.map(row=>String(row.dataset.databaseId||''))].filter(Boolean))];
+   let included=String(d.talentMonitorIncluded||'false')==='true'||rows.some(row=>String(row.dataset.talentMonitorIncluded||'false')==='true');
+   try{
+    const current=await window.parkyscoutSupabase.from('talent_development_assessment_selection').select('included').in('assessment_id',assessmentIds);
+    if(current.error)throw current.error;
+    included=(current.data||[]).some(item=>item.included===true);
+   }catch(error){
+    console.error('Huidige Talentmonitor-status ophalen mislukt:',error);
+    alert('De huidige Talentmonitor-status kon niet worden opgehaald. Er is niets gewijzigd. Probeer het opnieuw.');
     return;
    }
    let modal=document.getElementById('ntTalentMonitorTransferModal');
@@ -10861,39 +10873,39 @@ window.renderParkyscoutNewOverview=function(){
     modal.setAttribute('aria-modal','true');
     modal.setAttribute('aria-labelledby','ntTalentMonitorTransferTitle');
     modal.style.cssText='position:fixed;inset:0;z-index:100900;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,20,42,.68);box-sizing:border-box';
-    modal.innerHTML='<section style="width:min(100%,440px);padding:24px;border-radius:20px;background:#fff;box-shadow:0 20px 60px #061a3580;color:#173b68;font-family:inherit"><div style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:#60758f">SV PARKHOUT · TALENTMONITOR</div><h3 id="ntTalentMonitorTransferTitle" style="margin:10px 0 8px;font-size:21px">Speler overzetten naar talentenmonitor</h3><p id="ntTalentMonitorTransferQuestion" style="margin:0 0 10px;font-size:15px;line-height:1.5"></p><p style="margin:0 0 20px;color:#60758f;font-size:13px;line-height:1.45">Het bestaande spelersdossier en de beoordelingen blijven behouden. Alleen de opname in de talentmonitor wordt aangepast.</p><div id="ntTalentMonitorTransferStatus" aria-live="polite" style="min-height:20px;margin-bottom:12px;font-size:13px;font-weight:700"></div><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" data-nt-transfer-no style="padding:12px 18px;border:1px solid #c8d5e5;border-radius:12px;background:#fff;color:#173b68;font-weight:800">Nee</button><button type="button" data-nt-transfer-yes style="padding:12px 18px;border:0;border-radius:12px;background:#174477;color:#fff;font-weight:800">Ja, overzetten</button></div></section>';
+    modal.innerHTML='<section style="width:min(100%,440px);padding:24px;border-radius:20px;background:#fff;box-shadow:0 20px 60px #061a3580;color:#173b68;font-family:inherit"><div style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:#60758f">SV PARKHOUT · TALENTMONITOR</div><h3 id="ntTalentMonitorTransferTitle" style="margin:10px 0 8px;font-size:21px">Talentmonitor wijzigen</h3><p id="ntTalentMonitorTransferQuestion" style="margin:0 0 10px;font-size:15px;line-height:1.5"></p><p style="margin:0 0 20px;color:#60758f;font-size:13px;line-height:1.45">Het bestaande spelersdossier en de beoordelingen blijven behouden. Alleen de opname in de talentmonitor wordt aangepast.</p><div id="ntTalentMonitorTransferStatus" aria-live="polite" style="min-height:20px;margin-bottom:12px;font-size:13px;font-weight:700"></div><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" data-nt-transfer-no style="padding:12px 18px;border:1px solid #c8d5e5;border-radius:12px;background:#fff;color:#173b68;font-weight:800"></button><button type="button" data-nt-transfer-yes style="padding:12px 18px;border:0;border-radius:12px;background:#174477;color:#fff;font-weight:800"></button></div></section>';
     document.body.appendChild(modal);
    }
    const question=modal.querySelector('#ntTalentMonitorTransferQuestion');
    const status=modal.querySelector('#ntTalentMonitorTransferStatus');
    const yes=modal.querySelector('[data-nt-transfer-yes]');
    const no=modal.querySelector('[data-nt-transfer-no]');
-   question.textContent='Wil je '+name+' toevoegen aan de talentenmonitor?';
+   question.textContent=included?'Wil je '+name+' uit de talentenmonitor verwijderen?':'Wil je '+name+' toevoegen aan de talentenmonitor?';
+   no.textContent=included?'Nee, behouden':'Nee';
+   yes.textContent=included?'Ja, verwijderen':'Ja, overzetten';
    status.textContent='';
    yes.disabled=no.disabled=false;
-   yes.textContent='Ja, overzetten';
    modal.hidden=false;modal.style.display='flex';document.body.style.overflow='hidden';
-   const close=()=>{modal.hidden=true;modal.style.display='none';document.body.style.overflow='';};
+   const close=()=>{modal.hidden=true;modal.style.display='none';document.body.style.removeProperty('overflow');};
    no.onclick=close;
    modal.onclick=event=>{if(event.target===modal)close();};
    const save=async()=>{
+    const next=!included;
     yes.disabled=no.disabled=true;status.textContent='Keuze wordt opgeslagen…';
     try{
-     const rows=playerId?[...document.querySelectorAll('#rows tr[data-player-id]')].filter(row=>String(row.dataset.playerId||'')===playerId&&row.dataset.databaseId):[];
-     const assessmentIds=[...new Set([assessmentId,...rows.map(row=>String(row.dataset.databaseId||''))].filter(Boolean))];
-     const payloads=assessmentIds.map(id=>({assessment_id:id,included:true,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()}));
+     const payloads=assessmentIds.map(id=>({assessment_id:id,included:next,updated_by:document.body.dataset.authUserId||null,updated_at:new Date().toISOString()}));
      const {error}=await window.parkyscoutSupabase.from('talent_development_assessment_selection').upsert(payloads,{onConflict:'assessment_id'});
      if(error)throw error;
-     rows.forEach(row=>row.dataset.talentMonitorIncluded='true');
+     rows.forEach(row=>row.dataset.talentMonitorIncluded=String(next));
      const selected=document.querySelector('#rows tr[data-database-id="'+CSS.escape(assessmentId)+'"]');
-     if(selected)selected.dataset.talentMonitorIncluded='true';
-     d.talentMonitorIncluded='true';
-     status.textContent='✓ '+name+' is toegevoegd aan de talentenmonitor.';
+     if(selected)selected.dataset.talentMonitorIncluded=String(next);
+     d.talentMonitorIncluded=String(next);
+     status.textContent=next?'✓ '+name+' is toegevoegd aan de talentenmonitor.':name+' is verwijderd uit de talentenmonitor.';
      if(typeof applyAllFilters==='function')applyAllFilters();
-     window.dispatchEvent(new CustomEvent('parkyscout:talent-monitor-selection-changed',{detail:{playerId,assessmentIds,included:true}}));
+     window.dispatchEvent(new CustomEvent('parkyscout:talent-monitor-selection-changed',{detail:{playerId,assessmentIds,included:next}}));
      window.setTimeout(close,900);
     }catch(error){
-     console.error('Speler overzetten naar talentenmonitor mislukt:',error);
+     console.error('Talentmonitor-keuze opslaan mislukt:',error);
      status.textContent='Niet opgeslagen: '+(error.message||'Controleer de verbinding en rechten.');
      yes.disabled=no.disabled=false;
     }
