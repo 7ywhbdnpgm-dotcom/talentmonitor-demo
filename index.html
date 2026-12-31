@@ -23654,7 +23654,37 @@ body[data-active-page="performance"]::before{
   try{
    const found=await client.from('development_plans').select('id').eq('player_id',playerId).eq('season',season).eq('status','active').maybeSingle();
    if(found.error)throw found.error;
-   if(!found.data){status.textContent='Voor deze speler is nog geen persoonlijk ontwikkelplan aangemaakt.';goalHost.textContent='Nog geen ontwikkelpunten vastgelegd.';renderSteps(0);return;}
+   if(!found.data){
+    status.textContent='Voor deze speler is nog geen persoonlijk ontwikkelplan aangemaakt.';
+    renderSteps(0);
+    const canCreate=typeof window.isHeadScout==='function'?window.isHeadScout():document.body.dataset.userRole==='head_scout'||document.body.dataset.role==='head_scout';
+    if(!canCreate){goalHost.textContent='De hoofdscout kan hier het persoonlijke ontwikkelplan aanmaken.';return;}
+    const intro=document.createElement('div');intro.style.cssText='padding:14px;border:1px solid #d5e0ed;border-radius:14px;background:#fff';
+    intro.innerHTML='<strong style="display:block;color:#173f70;font-size:16px">Nieuw persoonlijk ontwikkelplan</strong><p style="margin:6px 0 12px;color:#64748b;font-size:13px">Leg maximaal drie concrete ontwikkelpunten vast. De voortgang kan daarna met de sliders worden bijgewerkt.</p>';
+    const fields=document.createElement('div');fields.style.cssText='display:grid;gap:10px';
+    for(let n=1;n<=3;n++){
+     const row=document.createElement('div');row.style.cssText='padding:11px;border:1px solid #dce5ef;border-radius:12px;background:#f8fbff';
+     const label=document.createElement('label');label.textContent='Ontwikkelpunt '+n;label.style.cssText='display:block;margin-bottom:6px;font-weight:800;color:#173f70;font-size:13px';
+     const category=document.createElement('select');category.style.cssText='width:100%;padding:11px;margin-bottom:7px;border:1px solid #cbd8e8;border-radius:9px;background:#fff;color:#173f70;font-size:14px';category.innerHTML='<option value="">Kies ontwikkelgebied</option><option>Techniek</option><option>Tactiek</option><option>Snelheid</option><option>Fysiek</option><option>Mentaliteit</option>';
+     const input=document.createElement('input');input.type='text';input.maxLength=180;input.placeholder='Beschrijf het concrete ontwikkelpunt';input.style.cssText='width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd8e8;border-radius:9px;background:#fff;color:#173f70;font-size:14px';
+     row.append(label,category,input);fields.append(row);
+    }
+    const save=document.createElement('button');save.type='button';save.textContent='Ontwikkelplan opslaan';save.style.cssText='width:100%;margin-top:12px;padding:15px;border:0;border-radius:12px;background:#123f73;color:#fff;font-size:15px;font-weight:850;box-shadow:0 4px 10px #123f7330';
+    save.addEventListener('click',async()=>{
+     const rows=[...fields.children].map(row=>({category:row.querySelector('select').value,point_text:row.querySelector('input').value.trim()})).filter(x=>x.point_text);
+     if(!rows.length){status.textContent='Vul minimaal één ontwikkelpunt in.';return;}
+     if(rows.some(x=>!x.category)){status.textContent='Kies voor ieder ingevuld ontwikkelpunt een ontwikkelgebied.';return;}
+     save.disabled=true;save.textContent='Opslaan…';
+     try{
+      const auth=await client.auth.getUser();if(auth.error)throw auth.error;const userId=auth.data.user?.id;if(!userId)throw new Error('Geen geldige gebruikerssessie.');
+      const created=await client.from('development_plans').insert({player_id:playerId,created_by:userId,season,status:'active'}).select('id').single();if(created.error)throw created.error;
+      const inserted=await client.from('development_points').insert(rows.map(x=>({plan_id:created.data.id,category:x.category,point_text:x.point_text}))).select('id');if(inserted.error)throw inserted.error;
+      const initial=await client.from('development_progress').insert(inserted.data.map(x=>({development_point_id:x.id,progress_percent:0,updated_by:userId})));if(initial.error)throw initial.error;
+      status.textContent='Persoonlijk ontwikkelplan aangemaakt.';await open(context);
+     }catch(error){console.error('Ontwikkelplan opslaan mislukt:',error);status.textContent='Opslaan niet gelukt: '+(error.message||'controleer de rechten en verbinding');save.disabled=false;save.textContent='Opnieuw proberen';}
+    });
+    intro.append(fields,save);goalHost.append(intro);return;
+   }
    const points=await client.from('development_points').select('id,category,point_text').eq('plan_id',found.data.id);
    if(points.error)throw points.error;
    const list=points.data||[];
@@ -23671,7 +23701,7 @@ body[data-active-page="performance"]::before{
    list.forEach(point=>{
     const value=byId.get(point.id)||0,card=document.createElement('div');card.style.cssText='padding:14px;border:1px solid #d6e1ee;border-left:5px solid '+(value>=75?'#159653':value>=40?'#d4a22b':'#d34a4a')+';border-radius:13px;background:#fff';
     const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;gap:10px;align-items:flex-start';const label=document.createElement('div');const cat=document.createElement('small');cat.textContent=point.category;cat.style.cssText='display:block;color:#718096;font-size:11px;font-weight:800;text-transform:uppercase';const title=document.createElement('strong');title.textContent=point.point_text;title.style.cssText='display:block;margin-top:4px;color:#173f70;font-size:15px';label.append(cat,title);const pct=document.createElement('strong');pct.textContent=value+'%';pct.style.cssText='font-size:20px;color:#13834b;white-space:nowrap';top.append(label,pct);
-    const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='100';slider.step='5';slider.value=String(value);slider.setAttribute('aria-label','Voortgang '+point.point_text);slider.style.cssText='width:100%;margin:13px 0 4px;accent-color:#159653;min-height:30px';
+    const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='100';slider.step='5';slider.value=String(value);slider.setAttribute('aria-label','Voortgang '+point.point_text);slider.style.cssText='width:100%;height:18px;margin:17px 0 9px;appearance:none;-webkit-appearance:none;border-radius:99px;border:1px solid #cbd5e1;background:linear-gradient(90deg,#d95353 0%,#e5ad42 32%,#a7d18d 68%,#27804f 100%);box-shadow:inset 0 1px 3px #0002;accent-color:#173f70;touch-action:pan-y;cursor:pointer';
     const foot=document.createElement('div');foot.style.cssText='display:flex;justify-content:space-between;color:#718096;font-size:11px';foot.innerHTML='<span>Start</span><span>Op weg</span><span>Behaald</span>';
     let saving=false;slider.addEventListener('change',async()=>{if(saving)return;saving=true;slider.disabled=true;pct.textContent=slider.value+'%';try{const result=await client.from('development_progress').upsert({development_point_id:point.id,progress_percent:Number(slider.value),updated_by:document.body.dataset.authUserId},{onConflict:'development_point_id'});if(result.error)throw result.error;byId.set(point.id,Number(slider.value));const fresh=list.reduce((sum,p)=>sum+(byId.get(p.id)||0),0);const next=Math.round(fresh/list.length);panel.querySelector('[data-total]').textContent=next+'%';panel.querySelector('[data-total-bar]').style.width=next+'%';panel.querySelector('[data-total-caption]').textContent=list.length+' ontwikkelpunt(en) · gemiddelde voortgang';renderSteps(next);status.textContent='Voortgang opgeslagen.';}catch(error){pct.textContent=value+'%';slider.value=String(value);status.textContent='Niet opgeslagen: '+(error.message||'controleer de verbinding en rechten');}finally{saving=false;slider.disabled=false;}});
     card.append(top,slider,foot);goalHost.append(card);
@@ -23681,6 +23711,14 @@ body[data-active-page="performance"]::before{
  window.openParkyscoutPersonalDevelopmentPopup=open;
 })();
 </script>
+
+<style id="parkyscout-personal-development-slider-v2">
+#ntPersonalDevelopmentPopup input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:29px;height:29px;border-radius:50%;background:#173f70;border:4px solid #fff;box-shadow:0 2px 8px #0004}
+#ntPersonalDevelopmentPopup input[type="range"]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:#173f70;border:4px solid #fff;box-shadow:0 2px 8px #0004}
+#ntPersonalDevelopmentPopup input[type="range"]:disabled{opacity:.55}
+@media(max-width:520px){#ntPersonalDevelopmentPopup [data-steps]{grid-template-columns:1fr!important}#ntPersonalDevelopmentPopup section{border-radius:18px!important}}
+</style>
+
 </body></html>
 
 <style id="parkyscout-visible-six-primary-filters-v1">
