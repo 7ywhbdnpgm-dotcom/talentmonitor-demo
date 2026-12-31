@@ -10974,7 +10974,34 @@ window.renderParkyscoutNewOverview=function(){
   window.parkyscoutOverviewSearch='';window.parkyscoutOverviewSelectedTeam='';
   showPage('home');history.replaceState(null,'','#start');
  });
+ // Centrale opruiming voor terugnavigatie: sluit tijdelijke detailvensters en herstel
+ // de documentstatus vóórdat de onderliggende keuze-pop-up opnieuw zichtbaar wordt.
+ window.parkyscoutResetDossierLayers=()=>{
+  ['fullPlayerAssessmentModal','ntPersonalDevelopmentPopup','ntStandalonePlayerHistoryEditor'].forEach(id=>{
+   document.getElementById(id)?.remove();
+  });
+  document.body.style.removeProperty('overflow');
+  document.body.style.removeProperty('position');
+  document.body.style.removeProperty('touch-action');
+  document.body.style.removeProperty('filter');
+  document.body.style.removeProperty('backdrop-filter');
+  const dossier=document.getElementById('newOverviewDossier');
+  if(dossier){
+   dossier.hidden=true;
+   dossier.removeAttribute('aria-hidden');
+   ['display','visibility','opacity','filter','pointer-events'].forEach(prop=>dossier.style.removeProperty(prop));
+  }
+  const overview=document.getElementById('newTotalOverviewPage');
+  if(overview){
+   overview.removeAttribute('aria-hidden');
+   overview.style.removeProperty('filter');
+   overview.style.removeProperty('backdrop-filter');
+  }
+  // Verwijder alleen bekende tijdelijke overlays; de app-pagina zelf blijft staan.
+  document.querySelectorAll('body > [data-parkyscout-transient-layer="true"]').forEach(node=>node.remove());
+ };
  const returnToNewOverview=()=>{
+  window.parkyscoutResetDossierLayers?.();
   const dossierReturnOrigin=window.parkyscoutNewDossierReturn;
   // Zet de historie-sectie terug op haar oorspronkelijke plek bij het sluiten van het centrale dossier.
   const historySection=document.getElementById('playerHistory');
