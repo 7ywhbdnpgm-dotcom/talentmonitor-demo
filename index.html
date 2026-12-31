@@ -3927,6 +3927,7 @@ body[data-active-page="dashboard"] #dashboardTeamStatusModal .dashboard-team-mod
      paint();
      status.textContent=next?'✓ Opgenomen in Ontwikkeling en Talentmonitor':'Niet opgenomen in Ontwikkeling en Talentmonitor';
      if(typeof applyAllFilters==='function')applyAllFilters();
+     window.dispatchEvent(new CustomEvent('parkyscout:talent-monitor-selection-changed',{detail:{playerId:String(p.playerId||''),included:next}}));
     }catch(error){paint();status.textContent='Niet opgeslagen: '+(error.message||'controleer de verbinding.');}
     finally{yes.disabled=no.disabled=!canEdit;}
    };
@@ -4547,7 +4548,7 @@ function renderCompactPlayerInfo(p){
  const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  function getIncluded(){
   const rows=[...document.querySelectorAll('#rows tr[data-name]')].filter(row=>
-   String(row.dataset.developmentIncluded||'false')==='true'&&['Speler','Keeper'].includes(String(row.dataset.type||'')));
+   String(row.dataset.talentMonitorIncluded||'false')==='true'&&['Speler','Keeper'].includes(String(row.dataset.type||'')));
   const seen=new Set();
   return rows.map(row=>({playerId:String(row.dataset.playerId||''),name:String(row.dataset.name||'').trim(),team:String(row.dataset.team||'').trim(),type:String(row.dataset.type||'Speler')}))
    .filter(player=>{const key=(player.name+'|'+player.team+'|'+player.type).toLocaleLowerCase('nl-NL');if(!player.name||seen.has(key))return false;seen.add(key);return true;})
@@ -4712,6 +4713,14 @@ function renderCompactPlayerInfo(p){
   const playerId=String(event.detail?.playerId||''),included=event.detail?.included===true;
   document.querySelectorAll('#rows tr[data-player-id]').forEach(row=>{
    if(String(row.dataset.playerId||'')===playerId)row.dataset.developmentIncluded=String(included);
+  });
+  refreshCount();
+  if(!$('homeDevelopmentPlayersModal')?.hidden)openModal();
+ });
+ window.addEventListener('parkyscout:talent-monitor-selection-changed',event=>{
+  const playerId=String(event.detail?.playerId||''),included=event.detail?.included===true;
+  document.querySelectorAll('#rows tr[data-player-id]').forEach(row=>{
+   if(String(row.dataset.playerId||'')===playerId)row.dataset.talentMonitorIncluded=String(included);
   });
   refreshCount();
   if(!$('homeDevelopmentPlayersModal')?.hidden)openModal();
