@@ -23670,7 +23670,7 @@ body[data-active-page="performance"]::before{
   if(/aanval|spits|vleugel|wing|forward|^lv$|^rv$/.test(v))return 'Aanvaller';
   return '';
  };
- function close(){const overlay=document.getElementById('ntPersonalDevelopmentPopup');if(overlay)overlay.remove();document.body.style.removeProperty('overflow');document.body.style.removeProperty('position');document.body.style.removeProperty('touch-action');const dossier=document.getElementById('newOverviewDossier');if(dossier){dossier.removeAttribute('aria-hidden');dossier.style.removeProperty('display');dossier.style.removeProperty('visibility');}const choice=document.getElementById('nt-main-player-choice');if(choice&&choice.hidden===false){choice.style.removeProperty('display');choice.style.removeProperty('visibility');}}
+ function close(){const overlay=document.getElementById('ntPersonalDevelopmentPopup');if(!overlay)return;overlay.remove();/* Laat het onderliggende dossier en de spelerkeuze-popup exact in hun bestaande toestand. De ontwikkelpop-up is als zelfstandige laag geopend; het sluiten ervan mag geen andere schermlaag opnieuw zichtbaar maken. */document.body.style.removeProperty('overflow');}
  async function open(context){
   close();
   const client=window.parkyscoutSupabase,playerId=String(context.playerId||''),season=String(context.season||'');
