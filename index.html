@@ -6716,34 +6716,8 @@ function showDetail(row){
      const trajectories=trajectoryResult.data||[],plans=planResult.data||[];
      let developmentPoints=[];
      if(plans.length){const pointResult=await window.parkyscoutSupabase.from('development_points').select('id,plan_id,category,point_text,created_at').in('plan_id',plans.map(p=>p.id)).order('created_at',{ascending:true});if(pointResult.error)throw pointResult.error;developmentPoints=pointResult.data||[];}
-     // Neem ook de ontwikkelpunten mee die rechtstreeks bij de trainerbeoordeling
-     // in het spelersdossier zijn opgeslagen (de bron voor de Talentmonitor-kaarten).
-     const performanceRows=performanceResult.data||[];
-     const performanceForSeason=performanceRows.find(row=>!record.season||String(row.season||'')===String(record.season))||performanceRows[0];
-     const performancePoints=performanceForSeason?.development_points;
-     if(performancePoints&&typeof performancePoints==='object'){
-      Object.entries(performancePoints).forEach(([category,labels])=>{
-       const values=Array.isArray(labels)?labels:(labels?[labels]:[]);
-       values.forEach(label=>{
-        const pointText=String(label||'').trim();
-        if(pointText)developmentPoints.push({id:'performance-'+category+'-'+pointText,plan_id:null,category,point_text:pointText,created_at:performanceForSeason.updated_at||performanceForSeason.created_at||''});
-       });
-      });
-     }
-     // Neem ook de geselecteerde ontwikkeladviezen uit het oorspronkelijke scoutformulier mee.
-     // Dit is dezelfde bron die de dossierkolom ONTWIKKELADVIES voedt: assessments.scores.development_goals.
-     const normalizeGoalList=value=>{
-      if(Array.isArray(value))return value;
-      if(value&&typeof value==='object')return Object.values(value).flatMap(v=>Array.isArray(v)?v:(v?[v]:[]));
-      if(typeof value==='string')return value.split(/\s*[·•\n]\s*/).map(x=>x.trim()).filter(Boolean);
-      return [];
-     };
-     const assessmentGoals=normalizeGoalList(scores.development_goals);
-     const dossierGoals=assessmentGoals.length?assessmentGoals:normalizeGoalList(d.developmentGoals);
-     dossierGoals.forEach((goal,index)=>{
-      const pointText=String(goal||'').trim();
-      if(pointText)developmentPoints.push({id:'assessment-goal-'+index,plan_id:null,category:'Ontwikkeladvies',point_text:pointText,created_at:record.updated_at||record.created_at||''});
-     });
+     // Persoonlijke ontwikkelpunten komen uitsluitend uit development_plans/development_points.
+     // Performance-scores en scoutformulieradviezen blijven aparte gegevensbronnen.
      const uniqueDevelopmentPoints=new Map();
      developmentPoints.forEach(point=>{const key=String(point.category||'')+'|'+String(point.point_text||'').trim().toLocaleLowerCase('nl-NL');if(point.point_text&&!uniqueDevelopmentPoints.has(key))uniqueDevelopmentPoints.set(key,point);});
      developmentPoints=[...uniqueDevelopmentPoints.values()];
@@ -23629,48 +23603,34 @@ body[data-active-page="performance"]::before{
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const roleGoals={
   Keeper:[
-   ['Tactiek','Startpositie kiezen op basis van bal en tegenstander'],
-   ['Techniek','Hoge en lage ballen gecontroleerd vangen'],
-   ['Techniek','Duiken en snel herstellen na een redding'],
-   ['Tactiek','Het juiste moment kiezen om uit te komen'],
-   ['Tactiek','Eén-tegen-één situaties goed verkleinen en oplossen'],
-   ['Techniek','Nauwkeurig opbouwen met beide voeten'],
-   ['Tactiek','Verdediging coachen en organiseren'],
-   ['Fysiek','Explosief afzetten en snel verplaatsen in het doel']
+   ['Techniek','Vangen van hoge ballen'],['Techniek','Vangen van lage ballen'],['Techniek','Bal klemvast vangen'],['Techniek','Op het juiste moment stompen'],['Techniek','Harde schoten verwerken'],['Techniek','De tweede bal controleren'],['Techniek','Voetbaltechniek en eerste aanname'],['Techniek','Passing over korte afstand'],['Techniek','Lange pass en spelverplaatsing'],['Techniek','Uittrap en dropkick'],['Techniek','Opbouwen onder druk'],
+   ['Tactiek','Uitgangspositie bij schoten'],['Tactiek','Positionering in het doel'],['Tactiek','Positie kiezen bij voorzetten'],['Tactiek','Spelhervattingen organiseren'],['Tactiek','Verdediging coachen en neerzetten'],['Tactiek','Keuzes maken bij hoge ballen'],['Tactiek','Het juiste moment van uitkomen bepalen'],['Tactiek','Diepte achter de verdediging bewaken'],['Tactiek','Anticiperen op steekpasses'],['Tactiek','Omschakeling na balwinst'],
+   ['Fysiek','Explosieve afzetkracht'],['Fysiek','Sprongkracht'],['Fysiek','Rompstabiliteit'],['Fysiek','Kracht in duels'],['Fysiek','Wendbaarheid in het doel'],['Fysiek','Landingstechniek en lichaamscontrole'],['Fysiek','Herhaald explosief handelen'],['Fysiek','Lenigheid en mobiliteit'],
+   ['Snelheid','Reactiesnelheid op schoten'],['Snelheid','Snel voetenwerk'],['Snelheid','Snel verplaatsen in het doel'],['Snelheid','Explosief uitkomen'],['Snelheid','Snel herstellen na een redding'],['Snelheid','Startsnelheid bij diepteballen']
   ],
   Verdediger:[
-   ['Tactiek','Meer rust in de opbouw'],
-   ['Tactiek','Positionering in de omschakeling'],
-   ['Tactiek','Juiste positie kiezen en rugdekking geven'],
-   ['Tactiek','Tegenstander naar de zijkant dwingen'],
-   ['Tactiek','Moment van instappen en onderscheppen verbeteren'],
-   ['Techniek','Duel één-tegen-één verdedigend oplossen'],
-   ['Techniek','Vooruit verdedigen en kopduels winnen'],
-   ['Techniek','Zuiver inspelen door de eerste linie'],
-   ['Tactiek','Op het juiste moment inschuiven in de opbouw'],
-   ['Snelheid','Snel omschakelen na balverlies']
+   ['Tactiek','Positionering in verdedigende situaties verbeteren'],
+   ['Techniek','Eén-tegen-één verdedigen verbeteren'],
+   ['Techniek','Nauwkeurigheid in de passing'],
+   ['Tactiek','Meer rust aan de bal'],
+   ['Tactiek','Timen van doordekken en rugdekking geven'],
+   ['Tactiek','Goede keuzes maken om het spel te versnellen en diepgang te vinden in de opbouw']
   ],
   Middenvelder:[
-   ['Techniek','Sneller handelen in de kleine ruimte'],
-   ['Tactiek','Scannen en anticiperen'],
-   ['Tactiek','Voor het ontvangen van de bal om zich heen kijken'],
-   ['Techniek','Open draaien en de bal onder druk controleren'],
-   ['Techniek','Vooruit inspelen en linies doorbreken'],
-   ['Tactiek','Vrijlopen tussen de linies en aanspeelbaar worden'],
-   ['Tactiek','Speltempo herkennen en bepalen'],
-   ['Techniek','Combineren in kleine ruimtes en balbezit houden'],
-   ['Tactiek','Na balverlies direct druk zetten of positie kiezen'],
-   ['Fysiek','Herhaaldelijk aansluiten en diepgaande loopacties maken']
+   ['Tactiek','Spelinzicht en slimmere keuzes maken verbeteren'],
+   ['Tactiek','Positiespel en vrijlopen verbeteren'],
+   ['Tactiek','Intensiteit en omschakeling verbeteren'],
+   ['Techniek','Nauwkeurige passing'],
+   ['Tactiek','Meer om je heen kijken (scannen) vóór de aanname'],
+   ['Techniek','Balverlies beperken en sneller handelen onder druk']
   ],
   Aanvaller:[
-   ['Tactiek','Vrijlopen tussen of achter de verdediging'],
-   ['Tactiek','Loopacties en timing in de diepte verbeteren'],
-   ['Techniek','Eerste aanname richting het doel verzorgen'],
-   ['Techniek','Afwerken met beide voeten en vanuit verschillende situaties'],
-   ['Techniek','Eén-tegen-één acties effectief uitvoeren'],
-   ['Tactiek','Combineren, kaatsen en direct doorbewegen'],
-   ['Tactiek','Pressing op de opbouw van de tegenstander afstemmen'],
-   ['Fysiek','Explosief wegdraaien en snelheid in de eerste meters verbeteren']
+   ['Techniek','Eén-tegen-één aanvallen verbeteren'],
+   ['Snelheid','Snelheid en explosiviteit ontwikkelen'],
+   ['Mentaliteit','Zelfvertrouwen en mentale weerbaarheid ontwikkelen'],
+   ['Tactiek','Positionering en aanspeelbaarheid verbeteren'],
+   ['Techniek','Koelbloedigheid en variatie in de afronding'],
+   ['Tactiek','Meedoen in de verdedigende omschakeling / drukzetten']
   ]
  };
  const normalizeRole=value=>{
