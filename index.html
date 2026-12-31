@@ -10029,7 +10029,7 @@ window.renderParkyscoutNewOverview=function(){
          return;
         }
         let target=null;
-        if(action==='talent'){window.openParkyscoutPersonalDevelopmentPopup?.({playerId:selectedOriginal?.dataset?.playerId||'',name:selectedOriginal?.dataset?.name||d.name||'',team:selectedOriginal?.dataset?.team||d.team||'',season:selectedOriginal?.dataset?.season||d.season||'',type:selectedOriginal?.dataset?.type||d.type||'Speler'});return;}
+        if(action==='talent'){window.openParkyscoutPersonalDevelopmentPopup?.({playerId:selectedOriginal?.dataset?.playerId||'',name:selectedOriginal?.dataset?.name||d.name||'',team:selectedOriginal?.dataset?.team||d.team||'',season:selectedOriginal?.dataset?.season||d.season||'',type:selectedOriginal?.dataset?.type||d.type||'Speler',position:selectedOriginal?.dataset?.position||d.position||''});return;}
         if(action==='history'){
          // Sluiten van de historie brengt de gebruiker terug naar dezelfde spelerkeuze-popup.
          const returnToChoice=()=>{
@@ -23627,6 +23627,56 @@ body[data-active-page="performance"]::before{
   ['Vervolg bepalen','Doelen worden afgerond, aangescherpt of vernieuwd.']
  ];
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const roleGoals={
+  Keeper:[
+   ['Tactiek','Startpositie kiezen op basis van bal en tegenstander'],
+   ['Techniek','Hoge en lage ballen gecontroleerd vangen'],
+   ['Techniek','Duiken en snel herstellen na een redding'],
+   ['Tactiek','Het juiste moment kiezen om uit te komen'],
+   ['Tactiek','Eén-tegen-één situaties goed verkleinen en oplossen'],
+   ['Techniek','Nauwkeurig opbouwen met beide voeten'],
+   ['Tactiek','Verdediging coachen en organiseren'],
+   ['Fysiek','Explosief afzetten en snel verplaatsen in het doel']
+  ],
+  Verdediger:[
+   ['Tactiek','Juiste positie kiezen en rugdekking geven'],
+   ['Tactiek','Tegenstander naar de zijkant dwingen'],
+   ['Tactiek','Moment van instappen en onderscheppen verbeteren'],
+   ['Techniek','Duel één-tegen-één verdedigend oplossen'],
+   ['Techniek','Vooruit verdedigen en kopduels winnen'],
+   ['Techniek','Zuiver inspelen door de eerste linie'],
+   ['Tactiek','Op het juiste moment inschuiven in de opbouw'],
+   ['Snelheid','Snel omschakelen na balverlies']
+  ],
+  Middenvelder:[
+   ['Tactiek','Voor het ontvangen van de bal om zich heen kijken'],
+   ['Techniek','Open draaien en de bal onder druk controleren'],
+   ['Techniek','Vooruit inspelen en linies doorbreken'],
+   ['Tactiek','Vrijlopen tussen de linies en aanspeelbaar worden'],
+   ['Tactiek','Speltempo herkennen en bepalen'],
+   ['Techniek','Combineren in kleine ruimtes en balbezit houden'],
+   ['Tactiek','Na balverlies direct druk zetten of positie kiezen'],
+   ['Fysiek','Herhaaldelijk aansluiten en diepgaande loopacties maken']
+  ],
+  Aanvaller:[
+   ['Tactiek','Vrijlopen tussen of achter de verdediging'],
+   ['Tactiek','Loopacties en timing in de diepte verbeteren'],
+   ['Techniek','Eerste aanname richting het doel verzorgen'],
+   ['Techniek','Afwerken met beide voeten en vanuit verschillende situaties'],
+   ['Techniek','Eén-tegen-één acties effectief uitvoeren'],
+   ['Tactiek','Combineren, kaatsen en direct doorbewegen'],
+   ['Tactiek','Pressing op de opbouw van de tegenstander afstemmen'],
+   ['Fysiek','Explosief wegdraaien en snelheid in de eerste meters verbeteren']
+  ]
+ };
+ const normalizeRole=value=>{
+  const v=String(value||'').toLowerCase();
+  if(/keeper|doelverdedig/.test(v))return 'Keeper';
+  if(/verdedig|back|centre.?back|centrale verded/.test(v))return 'Verdediger';
+  if(/midden|midfield|nummer.?6|nummer.?8|nummer.?10/.test(v))return 'Middenvelder';
+  if(/aanval|spits|vleugel|wing|forward/.test(v))return 'Aanvaller';
+  return '';
+ };
  function close(){document.getElementById('ntPersonalDevelopmentPopup')?.remove();document.body.style.overflow='';}
  async function open(context){
   close();
@@ -23661,18 +23711,30 @@ body[data-active-page="performance"]::before{
     if(!canCreate){goalHost.textContent='De hoofdscout kan hier het persoonlijke ontwikkelplan aanmaken.';return;}
     const intro=document.createElement('div');intro.style.cssText='padding:14px;border:1px solid #d5e0ed;border-radius:14px;background:#fff';
     intro.innerHTML='<strong style="display:block;color:#173f70;font-size:16px">Nieuw persoonlijk ontwikkelplan</strong><p style="margin:6px 0 12px;color:#64748b;font-size:13px">Leg maximaal drie concrete ontwikkelpunten vast. De voortgang kan daarna met de sliders worden bijgewerkt.</p>';
+    const roleWrap=document.createElement('div');roleWrap.style.cssText='margin:12px 0;padding:11px;border:1px solid #dce5ef;border-radius:12px;background:#f8fbff';
+    const roleLabel=document.createElement('label');roleLabel.textContent='Positie speler';roleLabel.style.cssText='display:block;margin-bottom:6px;font-weight:800;color:#173f70;font-size:13px';
+    const roleSelect=document.createElement('select');roleSelect.style.cssText='width:100%;padding:11px;border:1px solid #cbd8e8;border-radius:9px;background:#fff;color:#173f70;font-size:14px';
+    roleSelect.innerHTML='<option value="">Kies positie</option><option value="Keeper">Keeper</option><option value="Verdediger">Verdediger</option><option value="Middenvelder">Middenvelder</option><option value="Aanvaller">Aanvaller</option>';
+    roleSelect.value=normalizeRole(context.position)||normalizeRole(context.type);
+    roleLabel.htmlFor='ntDevelopmentPosition';roleSelect.id='ntDevelopmentPosition';roleWrap.append(roleLabel,roleSelect);
     const fields=document.createElement('div');fields.style.cssText='display:grid;gap:10px';
+    const goalOptions=role=>roleGoals[role]||[];
     for(let n=1;n<=3;n++){
      const row=document.createElement('div');row.style.cssText='padding:11px;border:1px solid #dce5ef;border-radius:12px;background:#f8fbff';
      const label=document.createElement('label');label.textContent='Ontwikkelpunt '+n;label.style.cssText='display:block;margin-bottom:6px;font-weight:800;color:#173f70;font-size:13px';
      const category=document.createElement('select');category.style.cssText='width:100%;padding:11px;margin-bottom:7px;border:1px solid #cbd8e8;border-radius:9px;background:#fff;color:#173f70;font-size:14px';category.innerHTML='<option value="">Kies ontwikkelgebied</option><option>Techniek</option><option>Tactiek</option><option>Snelheid</option><option>Fysiek</option><option>Mentaliteit</option>';
-     const input=document.createElement('input');input.type='text';input.maxLength=180;input.placeholder='Beschrijf het concrete ontwikkelpunt';input.style.cssText='width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd8e8;border-radius:9px;background:#fff;color:#173f70;font-size:14px';
-     row.append(label,category,input);fields.append(row);
+     const goal=document.createElement('select');goal.style.cssText='width:100%;padding:11px;margin-bottom:7px;border:1px solid #cbd8e8;border-radius:9px;background:#fff;color:#173f70;font-size:14px';
+     const refreshGoals=()=>{const role=roleSelect.value;goal.replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=role?'Kies een '+role.toLowerCase()+'-ontwikkeldoel':'Kies eerst de positie van de speler';goal.append(placeholder);goal.disabled=!role;goalOptions(role).forEach(([area,description])=>{const option=document.createElement('option');option.value=description;option.textContent=description;option.dataset.category=area;goal.append(option);});};
+     const input=document.createElement('input');input.type='text';input.maxLength=180;input.placeholder='Of beschrijf zelf een concreet ontwikkelpunt';input.style.cssText='width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd8e8;border-radius:9px;background:#fff;color:#173f70;font-size:14px';
+     goal.addEventListener('change',()=>{const selected=goal.selectedOptions[0];if(!selected?.value)return;input.value=selected.value;category.value=selected.dataset.category||'';});
+     roleSelect.addEventListener('change',refreshGoals);refreshGoals();
+     row.append(label,category,goal,input);fields.append(row);
     }
     const save=document.createElement('button');save.type='button';save.textContent='Ontwikkelplan opslaan';save.style.cssText='width:100%;margin-top:12px;padding:15px;border:0;border-radius:12px;background:#123f73;color:#fff;font-size:15px;font-weight:850;box-shadow:0 4px 10px #123f7330';
     save.addEventListener('click',async()=>{
      const rows=[...fields.children].map(row=>({category:row.querySelector('select').value,point_text:row.querySelector('input').value.trim()})).filter(x=>x.point_text);
      if(!rows.length){status.textContent='Vul minimaal één ontwikkelpunt in.';return;}
+     if(!roleSelect.value){status.textContent='Kies eerst de positie van de speler.';return;}
      if(rows.some(x=>!x.category)){status.textContent='Kies voor ieder ingevuld ontwikkelpunt een ontwikkelgebied.';return;}
      save.disabled=true;save.textContent='Opslaan…';
      try{
@@ -23683,7 +23745,7 @@ body[data-active-page="performance"]::before{
       status.textContent='Persoonlijk ontwikkelplan aangemaakt.';await open(context);
      }catch(error){console.error('Ontwikkelplan opslaan mislukt:',error);status.textContent='Opslaan niet gelukt: '+(error.message||'controleer de rechten en verbinding');save.disabled=false;save.textContent='Opnieuw proberen';}
     });
-    intro.append(fields,save);goalHost.append(intro);return;
+    intro.append(roleWrap,fields,save);goalHost.append(intro);return;
    }
    const points=await client.from('development_points').select('id,category,point_text').eq('plan_id',found.data.id);
    if(points.error)throw points.error;
