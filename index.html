@@ -10032,7 +10032,7 @@ window.renderParkyscoutNewOverview=function(){
          // Sluiten van de historie brengt de gebruiker terug naar dezelfde spelerkeuze-popup.
          const returnToChoice=()=>{
           const dossier=document.getElementById('newOverviewDossier');
-          if(dossier){dossier.hidden=true;dossier.style.display='none';}
+          if(dossier){dossier.hidden=true;dossier.removeAttribute('aria-hidden');dossier.style.removeProperty('display');dossier.style.removeProperty('visibility');}
           // Herstel de keuze-popup via het actuele DOM-element (niet alleen de
           // oude lokale referentie). iOS kan de popup tijdens dossiernavigatie
           // opnieuw aan de DOM koppelen of zijn inline display-status wijzigen.
@@ -10041,6 +10041,8 @@ window.renderParkyscoutNewOverview=function(){
            if(choicePopup.parentElement!==document.body)document.body.appendChild(choicePopup);
            choicePopup.hidden=false;
            choicePopup.removeAttribute('hidden');
+           choicePopup.style.removeProperty('display');
+           choicePopup.style.removeProperty('visibility');
            choicePopup.style.cssText='position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;visibility:visible!important;align-items:center!important;justify-content:center!important;padding:16px!important;background:rgba(8,24,44,.68)!important;box-sizing:border-box!important;isolation:isolate!important';
           }
          };
