@@ -9124,7 +9124,8 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
     const ageGroup=age>=8&&age<=12?'onderbouw':age>=13&&age<=15?'middenbouw':age>=16&&age<=19?'bovenbouw':'overig';
     const raw=assessmentByPlayer.get(String(player.id))?.head_scout_advice;
     const adviceValues=(Array.isArray(raw)?raw:[raw]).flatMap(value=>String(value??'').split('|')).map(value=>value.trim().toLocaleLowerCase('nl-NL')).filter(Boolean);
-    const statusMatches=(value)=>value==='potentie'?adviceValues.some(v=>v.includes('potentie')):value==='talent'?adviceValues.some(v=>v.includes('talent')&&!v.includes('potentie')):value==='bvo'?adviceValues.some(v=>v.includes('bvo')):false;
+    const isPotentialAdvice=v=>v.includes('potentie')||v.includes('young potential')||v.includes('high potential');
+    const statusMatches=(value)=>value==='potentie'?adviceValues.some(isPotentialAdvice):value==='talent'?adviceValues.some(v=>v.includes('talent')&&!v.includes('potentie')||v.includes('young potential')||v.includes('high potential')):value==='bvo'?adviceValues.some(v=>v.includes('bvo')):false;
     return (!ageFilters.size||ageFilters.has(ageGroup))&&(teamChoice==='all'||team===teamChoice)&&(!statusFilters.size||[...statusFilters].some(statusMatches));
    });
    if(!teamChoice&&!ageFilters.size&&!statusFilters.size){count.textContent='Selecteer een filter';host.replaceChildren();host.innerHTML='<div style="grid-column:1/-1;padding:13px;text-align:center;color:#64748b;background:#f6f8fc;border:1px dashed #cbd7e6;border-radius:12px">Selecteer een leeftijdscategorie, talentstatus of team om spelers te bekijken.</div>';return;}
