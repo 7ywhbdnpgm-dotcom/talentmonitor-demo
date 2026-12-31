@@ -8149,9 +8149,9 @@ function classifyAdvice(row,kind){
  return false;
 }
 function hasExactStandoutAdvice(row){
- // Young Potential en High Potential vallen zowel onder Potentieel als onder Talent.
- const values=String(row?.dataset?.headAdvice||'').split(' | ').map(value=>value.trim().toLocaleLowerCase('nl-NL'));
- return values.includes('speler met potentie')||values.includes('young potential')||values.includes('young potentials')||values.includes('high potential')||values.includes('high potentials');
+ // Potentieel/Young Potential/High Potential kunnen uit scoutadvies of hoofdscoutadvies komen.
+ const values=[row?.dataset?.headAdvice,row?.dataset?.advice].filter(Boolean).flatMap(value=>String(value).split(/[|·,;]/).map(item=>item.trim().toLocaleLowerCase('nl-NL')));
+ return values.includes('speler met potentie')||values.includes('keeper met potentie')||values.includes('young potential')||values.includes('young potentials')||values.includes('high potential')||values.includes('high potentials');
 }
 async function loadDashboardRunningStages(openDetails=false){
  const client=window.parkyscoutSupabase,seasonValue=document.getElementById('period')?.value||'2026-2027';
