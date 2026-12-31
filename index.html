@@ -23661,35 +23661,62 @@ body[data-active-page="performance"]::before{
    if(!client||!playerId){detailBody.textContent='Geen gekoppelde speler of databaseverbinding.';return;}
    const esc=v=>String(v??'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
    const date=v=>v?new Date(v).toLocaleDateString('nl-NL'):'—';
-   const render=(heading,rows)=>'<section style="margin:0 0 14px;padding:13px;border:1px solid #d5e5f5;border-radius:13px;background:#fff;color:#17365f"><b style="display:block;margin-bottom:8px;color:#123b70">'+esc(heading)+'</b>'+rows.map(r=>'<div style="padding:8px 0;border-top:1px solid #e8eef5;font-size:13px;line-height:1.45">'+r+'</div>').join('')+'</section>';
+   const val=v=>(v===null||v===undefined||v==='')?'Niet ingevuld':esc(v);
+   const card=(label,value,sub='')=>'<div style="padding:12px;border:1px solid #d6e4f3;border-radius:13px;background:linear-gradient(145deg,#fff,#f2f7fd);min-width:0"><div style="font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#647b98">'+esc(label)+'</div><div style="font-size:21px;font-weight:900;color:#123d70;margin-top:5px;overflow-wrap:anywhere">'+val(value)+'</div>'+(sub?'<div style="font-size:11px;color:#718096;margin-top:3px">'+esc(sub)+'</div>':'')+'</div>';
+   const section=(heading,content,accent='#1d70bd')=>'<section style="margin:0 0 15px;padding:14px;border:1px solid #d6e4f3;border-left:4px solid '+accent+';border-radius:15px;background:#fff;box-shadow:0 5px 16px #0b31500c;color:#17365f"><h3 style="margin:0 0 11px;font-size:16px;color:#123d70">'+esc(heading)+'</h3>'+content+'</section>';
+   const grid=items=>'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px">'+items.join('')+'</div>';
+   const empty=msg=>'<div style="padding:16px;border:1px dashed #b9cde2;border-radius:13px;background:#f6f9fd;color:#526b88;text-align:center;font-size:13px">'+esc(msg)+'</div>';
+   const scoreEntries=obj=>{
+    if(!obj||typeof obj!=='object')return [];
+    return Object.entries(obj).filter(([k,v])=>v!==null&&v!==''&&typeof v!=='object').map(([k,v])=>[String(k).replace(/[_-]/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),v]);
+   };
+   const adviceText=v=>Array.isArray(v)?v.filter(Boolean).join(' · '):typeof v==='string'?v:(v&&typeof v==='object'?Object.values(v).flat().filter(Boolean).join(' · '):'');
    try{
     let html='';
     if(key==='profile'){
-      html=render('Spelersgegevens',['Naam: '+esc(context.name),'Team: '+esc(context.team),'Positie: '+esc(context.position),'Seizoen: '+esc(season)]);
+      html=section('Spelersprofiel',grid([card('Speler',context.name),card('Team',context.team),card('Positie',context.position),card('Seizoen',season)]));
       const rating=await client.from('player_season_development_rating').select('season,rating,period,development_level,updated_at').eq('player_id',playerId).order('updated_at',{ascending:false});
       if(rating.error)throw rating.error;
-      html+=render('Seizoensbeoordeling',rating.data?.length?rating.data.map(x=>esc(x.season)+' · '+esc(x.rating)+' · '+esc(x.development_level)+' · '+date(x.updated_at)):['Geen seizoensbeoordeling opgeslagen.']);
+      html+=section('Seizoensbeoordelingen',rating.data?.length?rating.data.map(x=>'<div style="padding:11px 0;border-top:1px solid #e8eef5"><b>'+esc(x.season||season)+'</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:7px">'+card('Beoordeling',x.rating)+card('Niveau',x.development_level)+card('Periode',x.period)+'</div><small style="display:block;margin-top:7px;color:#718096">'+date(x.updated_at)+'</small></div>').join(''):empty('Er zijn nog geen seizoensbeoordelingen opgeslagen.'));
     }else if(key==='scouting'||key==='pscard'){
       const q=await client.from('assessments').select('assessment_type,scout_id,visit_date,season,scores,scout_advice,head_scout_advice,talent_status,notes,created_at').eq('player_id',playerId).is('archived_at',null).order('visit_date',{ascending:false});
       if(q.error)throw q.error;const rows=q.data||[];
-      if(key==='scouting')html=render('Scoutingsbeoordelingen ('+rows.length+')',rows.length?rows.map(x=>'<b>'+date(x.visit_date||x.created_at)+'</b> · Scout-ID '+esc(x.scout_id)+'<br>Type: '+esc(x.assessment_type)+' · Status: '+esc(x.talent_status)+'<br>Advies: '+esc((x.scout_advice||[]).join(', ')||'—')+'<br>Hoofdscout: '+esc((x.head_scout_advice||[]).join(', ')||'—')+'<br>Scores: '+esc(JSON.stringify(x.scores||{}))+'<br>Notities: '+esc(x.notes||'—')):['Geen scoutingsbeoordelingen opgeslagen.']);
-      else html=render('PS Card en meetmomenten',rows.length?rows.map(x=>'<b>'+date(x.visit_date||x.created_at)+'</b> · '+esc(x.talent_status)+'<br>'+esc(JSON.stringify(x.scores||{}))):['Geen PS Card-meetmomenten in de gekoppelde scoutingsregistraties gevonden.']);
+      if(key==='scouting'){
+       html=section('Scouting in cijfers',grid([card('Beoordelingen',rows.length),card('Betrokken scouts',new Set(rows.map(x=>x.scout_id).filter(Boolean)).size),card('Laatste beoordeling',date(rows[0]?.visit_date||rows[0]?.created_at))]));
+       html+=rows.length?rows.map((x,i)=>{
+        const scores=scoreEntries(x.scores);
+        const metrics=scores.length?grid(scores.map(([k,v])=>card(k,v))):empty('Geen afzonderlijke scores bij deze beoordeling.');
+        const scoutLabel=x.scout_id?'Scoutbeoordeling '+(i+1):'Scout niet geregistreerd';
+        const adv=adviceText(x.scout_advice),head=adviceText(x.head_scout_advice);
+        return section(date(x.visit_date||x.created_at)+' · '+(x.season||season),'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px"><span style="padding:5px 9px;border-radius:20px;background:#e8f2ff;color:#185b9b;font-size:11px;font-weight:800">'+esc(scoutLabel)+'</span><span style="padding:5px 9px;border-radius:20px;background:#edf7ef;color:#237748;font-size:11px;font-weight:800">'+esc(x.talent_status||'Beoordeling')+'</span></div>'+metrics+(adv?'<p style="margin:12px 0 0"><b>Advies scout</b><br>'+esc(adv)+'</p>':'')+(head?'<p style="margin:9px 0 0"><b>Advies hoofdscout</b><br>'+esc(head)+'</p>':'')+(x.notes?'<p style="margin:9px 0 0"><b>Observatie</b><br>'+esc(x.notes)+'</p>':''),'#2878c7');
+       }).join(''):empty('Er zijn nog geen scoutingsbeoordelingen opgeslagen.');
+      }else{
+       html=section('PS Card · meetmomenten',grid([card('Meetmomenten',rows.length),card('Laatste meting',date(rows[0]?.visit_date||rows[0]?.created_at)),card('Huidige status',rows[0]?.talent_status||'Niet vastgesteld')]));
+       html+=rows.length?rows.map(x=>{const scores=scoreEntries(x.scores);return section(date(x.visit_date||x.created_at)+' · '+(x.season||season),scores.length?grid(scores.map(([k,v])=>card(k,v))):empty('Deze registratie bevat geen afzonderlijke PS Card-scores.'),'#d7a52a');}).join(''):empty('Geen PS Card-meetmomenten gevonden in de opgeslagen scoutingsregistraties.');
+      }
     }else if(key==='trainer'){
       const q=await client.from('trainer_performance_assessments').select('season,trainer_id,tactical,technical,physical,speed,mentality,total_score,development_points,developable,biological_growth,playing_line,specific_position,talent_status,notes,created_at').eq('player_id',playerId).is('archived_at',null).order('created_at',{ascending:false});
       if(q.error)throw q.error;const rows=q.data||[];
-      html=render('Trainerbeoordelingen ('+rows.length+')',rows.length?rows.map(x=>'<b>'+date(x.created_at)+'</b> · '+esc(x.season)+' · Trainer-ID '+esc(x.trainer_id)+'<br>Totaal: '+esc(x.total_score)+' · Techniek '+esc(x.technical)+' · Tactiek '+esc(x.tactical)+' · Snelheid '+esc(x.speed)+' · Fysiek '+esc(x.physical)+' · Mentaliteit '+esc(x.mentality)+'<br>Ontwikkelpunten: '+esc(JSON.stringify(x.development_points||[]))+'<br>Advies: '+esc(x.developable||'—')+'<br>Notities: '+esc(x.notes||'—')):['Geen trainersbeoordelingen opgeslagen.']);
+      html=section('Trainerbeoordelingen',grid([card('Aantal beoordelingen',rows.length),card('Laatste beoordeling',date(rows[0]?.created_at)),card('Huidige status',rows[0]?.talent_status||'Niet vastgesteld')]));
+      html+=rows.length?rows.map(x=>{
+       const metrics=[['Techniek',x.technical],['Tactiek',x.tactical],['Snelheid',x.speed],['Fysiek',x.physical],['Mentaliteit',x.mentality]].filter(([,v])=>v!==null&&v!==undefined&&v!=='');
+       const points=adviceText(x.development_points);
+       return section(date(x.created_at)+' · '+(x.season||season),grid([card('Totaalscore',x.total_score),card('Speellijn',x.playing_line),card('Positie',x.specific_position)])+(metrics.length?'<h4 style="margin:13px 0 7px;color:#345779;font-size:12px">PRESTATIEGEBIEDEN</h4>'+grid(metrics.map(([k,v])=>card(k,v))):'')+(points?'<p style="margin:12px 0 0"><b>Ontwikkelpunten trainer</b><br>'+esc(points)+'</p>':'')+(x.developable?'<p style="margin:9px 0 0"><b>Ontwikkeladvies</b><br>'+esc(x.developable)+'</p>':'')+(x.notes?'<p style="margin:9px 0 0"><b>Notities</b><br>'+esc(x.notes)+'</p>':''),'#22965d');
+      }).join(''):empty('Er zijn nog geen trainersbeoordelingen opgeslagen.');
     }else if(key==='stages'){
       const q=await client.from('talent_development_trajectories').select('season,trajectory_type,status,bvo_name,start_date,duration_weeks,evaluation,closed_at,stage_result').eq('player_id',playerId).order('start_date',{ascending:false});
       if(q.error)throw q.error;const rows=q.data||[];
-      html=render('Stagetrajecten ('+rows.length+')',rows.length?rows.map(x=>'<b>'+esc(x.trajectory_type)+'</b> · '+esc(x.status)+'<br>'+esc(x.season)+' · Start '+date(x.start_date)+' · '+esc(x.duration_weeks)+' weken<br>Organisatie: '+esc(x.bvo_name||'—')+'<br>Evaluatie: '+esc(x.evaluation||'—')+'<br>Resultaat: '+esc(x.stage_result||'—')+' · '+(x.closed_at?'Afgerond '+date(x.closed_at):'Niet afgesloten')):['Geen stagetrajecten opgeslagen.']);
+      html=section('Stagehistorie',grid([card('Trajecten',rows.length),card('Lopend',rows.filter(x=>!['Afgerond','Gesloten'].includes(String(x.status||''))).length),card('Afgerond',rows.filter(x=>x.closed_at||String(x.status||'').toLowerCase()==='afgerond').length)]));
+      html+=rows.length?rows.map(x=>section(esc(x.trajectory_type||'Stagetraject'),'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><span style="padding:5px 9px;border-radius:20px;background:#e8f2ff;color:#185b9b;font-size:11px;font-weight:800">'+esc(x.status||'Status onbekend')+'</span><span style="padding:5px 9px;border-radius:20px;background:#f0f4f8;color:#52677e;font-size:11px">'+date(x.start_date)+'</span></div>'+grid([card('Seizoen',x.season),card('Duur',x.duration_weeks?x.duration_weeks+' weken':'—'),card('Organisatie',x.bvo_name)])+(x.evaluation?'<p style="margin:12px 0 0"><b>Evaluatie</b><br>'+esc(x.evaluation)+'</p>':'')+(x.stage_result?'<p style="margin:9px 0 0"><b>Resultaat</b><br>'+esc(x.stage_result)+'</p>':'')+(x.closed_at?'<small style="display:block;margin-top:9px;color:#718096">Afgerond op '+date(x.closed_at)+'</small>':''),'#22965d')).join(''):empty('Er zijn nog geen stagetrajecten voor deze speler opgeslagen.');
     }else if(key==='goals'){
       const q=await client.from('development_plans').select('id,season,status,created_at').eq('player_id',playerId).is('archived_at',null).order('created_at',{ascending:false});
       if(q.error)throw q.error;const plans=q.data||[];let points=[];
       if(plans.length){const p=await client.from('development_points').select('plan_id,category,point_text,created_at').in('plan_id',plans.map(x=>x.id)).order('created_at',{ascending:false});if(p.error)throw p.error;points=p.data||[];}
-      html=render('Hoofdscout · ontwikkelplannen',plans.length?plans.map(x=>'<b>'+esc(x.season)+' · '+esc(x.status)+'</b><br>Aangemaakt '+date(x.created_at)+'<br>'+points.filter(p=>p.plan_id===x.id).map(p=>esc(p.category)+': '+esc(p.point_text)).join('<br>')):['Geen actief of niet-gearchiveerd ontwikkelplan opgeslagen.']);
+      html=section('Ontwikkelplannen hoofdscout',grid([card('Plannen',plans.length),card('Ontwikkelpunten',points.length),card('Seizoen',plans[0]?.season||season)]));
+      html+=plans.length?plans.map(x=>section((x.season||season)+' · '+(x.status||'Plan'),'<small style="color:#718096">Vastgelegd op '+date(x.created_at)+'</small>'+(points.filter(p=>p.plan_id===x.id).length?points.filter(p=>p.plan_id===x.id).map(p=>'<div style="margin-top:9px;padding:11px;border-radius:11px;background:#f1f6fc;border-left:3px solid #d6a52a"><b style="font-size:11px;color:#54708d">'+esc(p.category||'Ontwikkelpunt')+'</b><div style="margin-top:4px;color:#173f70;font-weight:700">'+esc(p.point_text)+'</div></div>').join(''):empty('Geen ontwikkelpunten aan dit plan gekoppeld.')),'#d7a52a')).join(''):empty('Er is nog geen persoonlijk ontwikkelplan opgeslagen.');
       html+='<p style="color:#d7eaff;font-size:12px">De bestaande beheer- en voortgangsbediening blijft hieronder in het ontwikkelprogramma beschikbaar.</p>';
     }
-    detailBody.innerHTML=html||'Geen gegevens beschikbaar.';
+    detailBody.innerHTML=html||empty('Geen gegevens beschikbaar.');
    }catch(e){console.error('Ontwikkelingsgegevens laden mislukt',e);detailBody.textContent='De gegevens konden niet worden geladen. '+(e.message||'Controleer de verbinding en toegangsrechten.');}
   }
   panel.querySelectorAll('[data-dev-tab]').forEach(tab=>tab.addEventListener('click',()=>{panel.querySelectorAll('[data-dev-tab]').forEach(x=>x.classList.toggle('is-active',x===tab));loadDevelopmentSection(tab.dataset.devTab);}));
