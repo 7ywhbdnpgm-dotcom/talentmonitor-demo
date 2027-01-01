@@ -59,15 +59,15 @@ Deno.serve(async(req)=>{
    if(!round)return out(400,{error:"Review round not found."});
    if(inv.player_check_locked_until&&new Date(inv.player_check_locked_until).getTime()>Date.now())return out(429,{error:"De teamcontrole is tijdelijk geblokkeerd. Vraag de hoofdscout om hulp."});
    if(action==="start_player_check"){
-    if(inv.player_check_verified_at)return out(200,{started:true,verified:true});
+    if(inv.player_check_verified_at)return out(200,{started:true,verified:true,team_name:round.teams?.name});
     const now=Date.now(),started=inv.player_check_started_at?new Date(inv.player_check_started_at).getTime():0;
-    if(started&&now-started<=120000)return out(200,{started:true,expires_at:new Date(started+120000).toISOString()});
+    if(started&&now-started<=120000)return out(200,{started:true,expires_at:new Date(started+120000).toISOString(),team_name:round.teams?.name});
     let attempts=Number(inv.player_check_attempts||0);
     if(started&&now-started>120000)attempts++;
     if(attempts>=3){await admin.from("team_player_review_invitations").update({player_check_attempts:3,player_check_locked_until:new Date(now+15*60000).toISOString()}).eq("id",id);return out(429,{error:"De tijd is verstreken. De teamcontrole is 15 minuten geblokkeerd."});}
     const expires=new Date(now+120000).toISOString();
     await admin.from("team_player_review_invitations").update({player_check_started_at:new Date(now).toISOString(),player_check_attempts:attempts}).eq("id",id);
-    return out(200,{started:true,expires_at:expires,attempts_remaining:3-attempts});
+    return out(200,{started:true,expires_at:expires,attempts_remaining:3-attempts,team_name:round.teams?.name});
    }
    if(action==="verify_player_check"){
     if(inv.player_check_verified_at)return out(200,{verified:true});
