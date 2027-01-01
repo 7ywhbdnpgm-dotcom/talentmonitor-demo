@@ -13082,25 +13082,8 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     stageRows=stageResult.data||[];
    }
    const stageSelectionByPlayer=Object.fromEntries(stageRows.map(x=>[x.player_id,x.included===true]));
-   // Trainerscores uit Performance ophalen voor de lijstweergave.
-   // Dit leest alleen bestaande gegevens; het dossier en beoordelingen worden niet aangepast.
-   let trainerScoresByPlayerSeason={};
-   if(playerIds.length){
-    const trainerResult=await client.from('trainer_performance_assessments')
-     .select('player_id,season,total_score,tactical,technical,physical,speed,mentality,updated_at')
-     .in('player_id',playerIds).is('archived_at',null)
-     .order('updated_at',{ascending:false});
-    if(trainerResult.error)throw trainerResult.error;
-    (trainerResult.data||[]).forEach(item=>{
-     const key=String(item.player_id)+'|'+String(item.season||'');
-     if(trainerScoresByPlayerSeason[key]!==undefined)return;
-     const stored=item.total_score!==null&&item.total_score!==undefined&&item.total_score!==''?Number(item.total_score):NaN;
-     const rawParts=['tactical','technical','physical','speed','mentality'].map(k=>item[k]);
-     const parts=rawParts.map(value=>value!==null&&value!==undefined&&value!==''?Number(value):NaN);
-     const average=Number.isFinite(stored)?stored:(parts.every(Number.isFinite)?parts.reduce((a,b)=>a+b,0)/parts.length:NaN);
-     if(Number.isFinite(average))trainerScoresByPlayerSeason[key]=average;
-    });
-   }
+   // Trainerscore wordt voortaan uitsluitend gevuld vanuit Teamselectie & Spelersbeoordeling.
+   const trainerScoresByPlayerSeason={};
 
    const talentSelectionResult=await client.from('talent_development_assessment_selection').select('assessment_id,included').in('assessment_id',(records||[]).map(x=>x.id));
    if(talentSelectionResult.error)throw talentSelectionResult.error;
@@ -13133,7 +13116,7 @@ window.scoreMeterMarkup = window.scoreMeterMarkup || function(value,compact=fals
     const headScores=scores.head_scout_scores&&typeof scores.head_scout_scores==='object'&&['tactisch','techniek','snelheid','fysiek','mentaliteit'].some(k=>scores.head_scout_scores[k]!==undefined&&scores.head_scout_scores[k]!==null)?scores.head_scout_scores:null;
     const vals=headScores?['tactisch','techniek','snelheid','fysiek','mentaliteit'].map(k=>Number(headScores[k])||0):scoutVals;
     const headAverage=headScores&&Number.isFinite(Number(scores.head_scout_average))?Number(scores.head_scout_average):NaN;
-    const trainerScore=trainerScoresByPlayerSeason[String(record.player_id||'')+'|'+String(record.season||'')];
+    const trainerScore=null; // Oude bron Spelersmonitor Performance niet meer gebruiken.
     const availableAverages=[scoutAverage,trainerScore,headAverage].filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number);
     const avg=availableAverages.length?availableAverages.reduce((a,b)=>a+b,0)/availableAverages.length:NaN;
     const final=scoutAverage;
