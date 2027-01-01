@@ -52,7 +52,7 @@ Deno.serve(async(req)=>{
     if(a.length<2||b.length<2||a===b)return out(400,{error:"Vul twee verschillende voornamen in."});
     const {data:players,error}=await admin.from("players").select("full_name").eq("active",true).is("archived_at",null).or("current_team_id.eq."+inv.team_id+",team_id.eq."+inv.team_id);
     if(error)return out(500,{error:"Spelers konden niet worden gecontroleerd."});
-    const firstNames=new Set((players||[]).map(p=>String(p.full_name||"").trim().split(/\\s+/)[0].toLocaleLowerCase("nl-NL")));
+    const firstNames=new Set((players||[]).map(p=>String(p.full_name||"").trim().split(/\s+/)[0].toLocaleLowerCase("nl-NL")));
     if(!firstNames.has(a)||!firstNames.has(b)){
      const attempts=Number(inv.player_check_attempts||0)+1,locked=attempts>=3?new Date(Date.now()+15*60000).toISOString():null;
      await admin.from("team_player_review_invitations").update({player_check_attempts:Math.min(attempts,3),player_check_locked_until:locked}).eq("id",id);
