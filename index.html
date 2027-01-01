@@ -4605,6 +4605,8 @@ function renderCompactPlayerInfo(p){
    });
    list.querySelectorAll('.home-development-player-row').forEach(row=>{
     const host=row.querySelector('.home-stage-status-list'),assigned=trajectoriesByPlayer.get(String(row.dataset.playerId||''))||[];
+    const hasStage=assigned.some(record=>['Stage hoger team','BVO-traject','Eigen team'].includes(String(record.trajectory_type||'')));
+    const invite=row.querySelector('.home-development-invite');if(invite)invite.hidden=hasStage;
     const tcApproved=tcApprovedPlayers.has(String(row.dataset.playerId||''));
     const approvalBadge=tcApproved?'<span class="home-stage-status is-tc-approved" style="display:inline-flex;align-items:center;gap:5px;background:#e5f5e9;border:1px solid #9bd5ad;color:#176b3a;font-weight:800">✓ TC akkoord</span>':'';
     if(!assigned.length){
