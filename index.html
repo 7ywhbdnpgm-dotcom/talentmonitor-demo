@@ -23954,6 +23954,27 @@ body[data-active-page="performance"]::before{
      criteria.forEach(([key,label])=>{const rawA=before[key],rawB=after[key],a=rawA===null||rawA===undefined?null:Number(rawA),b=rawB===null||rawB===undefined?null:Number(rawB);const cell=document.createElement('div');cell.style.cssText='padding:8px;border:1px solid #e4ebf3;border-radius:9px;background:#f8fbff';const name=document.createElement('small');name.className='tpr-muted';name.textContent=label;const value=document.createElement('strong');value.style.display='block';value.textContent=(a!==null&&Number.isFinite(a)?a:'—')+' → '+(b!==null&&Number.isFinite(b)?b:'—')+' ('+(a!==null&&b!==null&&Number.isFinite(a)&&Number.isFinite(b)?((b-a)>0?'+':'')+(b-a).toFixed(1):'—')+')';cell.append(name,value);grid.append(cell);});
      card.append(grid);details.append(card);
     });
+    const ranking=document.createElement('section');ranking.className='tpr-round';ranking.style.marginTop='12px';
+    const rankingTitle=document.createElement('h4');rankingTitle.textContent='Rangschikking ontwikkeling';rankingTitle.style.margin='0 0 8px';
+    const rankingIntro=document.createElement('p');rankingIntro.className='tpr-muted';rankingIntro.textContent='Bekijk welke spelers de grootste vooruitgang boeken of juist aandacht nodig hebben. Alleen spelers met een score in beide periodes worden meegenomen.';
+    const rankingLabel=document.createElement('label');rankingLabel.textContent='Rangschikken op';const rankingSelect=document.createElement('select');
+    const rankingOptions=[['average_score','Gemiddelde totaalscore'],...criteria];
+    rankingOptions.forEach(([key,label])=>{const option=document.createElement('option');option.value=key;option.textContent=label;rankingSelect.append(option);});
+    rankingLabel.append(rankingSelect);
+    const rankingList=document.createElement('div');rankingList.style.marginTop='8px';
+    function renderRanking(){
+     rankingList.replaceChildren();
+     const key=rankingSelect.value;
+     const ranked=paired.map(pair=>{const a=key==='average_score'?pair.before.average_score:pair.before[key],b=key==='average_score'?pair.after.average_score:pair.after[key];const valid=a!==null&&a!==undefined&&b!==null&&b!==undefined&&Number.isFinite(Number(a))&&Number.isFinite(Number(b));return {...pair,delta:valid?Number(b)-Number(a):null,beforeValue:valid?Number(a):null,afterValue:valid?Number(b):null};}).filter(pair=>pair.delta!==null).sort((a,b)=>b.delta-a.delta||String(a.after.players?.full_name||'').localeCompare(String(b.after.players?.full_name||''),'nl'));
+     if(!ranked.length){const empty=document.createElement('p');empty.className='tpr-muted';empty.textContent='Voor dit onderdeel zijn nog geen volledige vergelijkingen beschikbaar.';rankingList.append(empty);return;}
+     const up=document.createElement('strong');up.textContent='Grootste vooruitgang';rankingList.append(up);
+     ranked.slice(0,5).forEach((pair,index)=>{const line=document.createElement('div');line.className='tpr-row';line.style.cssText='padding:7px 0;border-bottom:1px solid #e8eef5';const name=document.createElement('span');name.textContent=(index+1)+'. '+(pair.after.players?.full_name||pair.before.players?.full_name||'Speler');const score=document.createElement('b');score.textContent=(pair.delta>0?'+':'')+pair.delta.toFixed(2)+' · '+pair.beforeValue.toFixed(1)+' → '+pair.afterValue.toFixed(1);score.style.color=pair.delta>0?'#16834b':'#17365d';line.append(name,score);rankingList.append(line);});
+     const down=document.createElement('strong');down.textContent='Grootste terugval';down.style.display='block';down.style.marginTop='12px';rankingList.append(down);
+     const declining=ranked.filter(pair=>pair.delta<0).slice(-5).reverse();
+     if(!declining.length){const none=document.createElement('p');none.className='tpr-muted';none.textContent='Geen negatieve ontwikkeling op dit onderdeel.';rankingList.append(none);}
+     declining.forEach((pair,index)=>{const line=document.createElement('div');line.className='tpr-row';line.style.cssText='padding:7px 0;border-bottom:1px solid #e8eef5';const name=document.createElement('span');name.textContent=(index+1)+'. '+(pair.after.players?.full_name||pair.before.players?.full_name||'Speler');const score=document.createElement('b');score.textContent=pair.delta.toFixed(2)+' · '+pair.beforeValue.toFixed(1)+' → '+pair.afterValue.toFixed(1);score.style.color='#c0392b';line.append(name,score);rankingList.append(line);});
+    }
+    rankingSelect.addEventListener('change',renderRanking);renderRanking();ranking.append(rankingTitle,rankingIntro,rankingLabel,rankingList);result.append(ranking);
     result.append(details);
    }
    if(seasons.length){seasonSelect.value=seasons[0];seasonSelect.addEventListener('change',renderComparison);renderComparison();}
