@@ -24,7 +24,7 @@ if(!id||!token){
   if(!/^\d{6}$/.test(code)){directStatus.textContent='Vul de zescijferige teamcode in.';return;}
   directButton.disabled=true;directStatus.textContent='Teamcode controleren…';
   try{
-   const login=await call({action:'central_login_code',access_code:code});
+   const login=await call({action:'central_login',access_code:code});
    centralSession=login.access_session;centralInvitation=login.invitation_id;centralTeamName=login.team_name||'Jouw team';
    activeInvitationId=centralInvitation;session=centralSession;
    const data=await call({action:'form_data',invitation_id:centralInvitation,access_session:centralSession});
