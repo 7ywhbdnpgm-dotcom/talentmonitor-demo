@@ -6640,9 +6640,9 @@ function showDetail(row){
    // scoutformulieren, niet het gemiddelde van de al gecombineerde scores.
    const scoutMetricKey=key=>'scout'+key.charAt(0).toUpperCase()+key.slice(1);
    const aggregateScoutAverage=meanOf(relatedAssessments.map(x=>x.dataset.scoutAverage||x.dataset.scoutScore));
-   const latestTrainerScore=assessmentNumber(latestAssessment.dataset.trainerScore);
+   const latestTrainerScore=null; // Geen trainerscore meer uit Spelersmonitor Performance of oude scoutingsgegevens.
    const latestHeadScoutScore=assessmentNumber(latestAssessment.dataset.headScoutScore||latestAssessment.dataset.headScoutAverage);
-   const aggregateAverage=meanOf([aggregateScoutAverage,latestTrainerScore,latestHeadScoutScore]);
+   const aggregateAverage=meanOf([aggregateScoutAverage,latestHeadScoutScore]);
    const metricDefinitions=d.type==='Keeper'
     ?[['Positiespel','positioning'],['Vangen','handling'],['Reflexen','reflexes'],['1-op-1','oneOnOne'],['Distributie','distribution']]
     :[['Tactisch','tactisch'],['Techniek','techniek'],['Snelheid','snelheid'],['Fysiek','fysiek'],['Mentaliteit','mentaliteit']];
