@@ -72,3 +72,11 @@ Alvast bedankt voor je tijd en waardevolle bijdrage!
 
 ## Important implementation caution
 The current Edge Function v17 has an existing player-check flow tied to an invitation session. Do not simply expose the team code in a public team-list action. The code must only be returned after the selected team's two-player check succeeds, and code recovery in Beheer must remain head-scout-only.
+
+
+## 2027-01-01 — Beheerknop teamcodebeheer
+- In Beheer & Instellingen is de lege laadplek voor Traineruitnodigingen beheren vervangen door de werkende knop **Open teamcodebeheer**.
+- De knop controleert dat de gebruiker is ingelogd als `head_scout` en opent daarna via de bestaande home-tegel de pagina Team- en Spelersbeoordeling.
+- Centrale trainerlink en teamcodebeheer blijven op die bestaande pagina; geen databasegegevens of toegangscodes zijn aangepast.
+- Commit: `d81d6ca2479df1145a6b94f712c6cd9d570cd2ad`.
+- Nog te testen op de liveversie, met name iPhone-navigatie en of de bestaande beheerknoppen laden.
