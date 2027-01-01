@@ -8944,6 +8944,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    document.body.style.overflow='';
   }
   if(document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='selection_trainer'&&!['home','performance','talentdevelopmentoverview'].includes(page)){alert('Als selectietrainer heb je alleen toegang tot Spelersmonitor Performance.');page='performance';}
+  if(document.body.dataset.authenticated==='true'&&['hjo_ob','hjo_mbb'].includes(document.body.dataset.authRole)&&page!=='home'){alert('Als HJO heb je op dit moment alleen toegang tot het startscherm. De leeftijdsgebonden inzagepagina wordt eerst veilig ingericht.');page='home';}
    if(document.body.dataset.authenticated==='true'&&['tc_breedte','tc_selection'].includes(document.body.dataset.authRole)&&!['home','talentdevelopmentmonitor','talentdevelopmentoverview',...(document.body.dataset.authRole==='tc_breedte'?['newoverview']:[])].includes(page)){alert('Als TC heb je alleen toegang tot het TC-adviesoverzicht.');page='home';}
   if(page==='admin'&&(document.body.dataset.authenticated!=='true'||document.body.dataset.authRole!=='head_scout')){alert('Beheer & Instellingen is uitsluitend toegankelijk voor de hoofdscout.');return;}
   if(page==='performance'&&!['head_scout','tc_selection','selection_trainer'].includes(document.body.dataset.authRole)){
