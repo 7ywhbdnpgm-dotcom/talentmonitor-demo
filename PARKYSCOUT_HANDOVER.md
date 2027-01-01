@@ -1,0 +1,74 @@
+# Parkyscout — project handover
+
+Last updated: 2027-01-01
+Repository: https://github.com/7ywhbdnpgm-dotcom/talentmonitor-demo
+Branch: main
+Live app: https://7ywhbdnpgm-dotcom.github.io/talentmonitor-demo/
+Supabase project ref: ssvkcsuvgipiwuttfavl
+
+## Working agreement
+- Always inspect the current `main` branch before editing. Do not rely on an old local copy or earlier chat summary.
+- Make small, focused changes. Review the diff and verify the resulting code.
+- Protect existing login, Supabase access, player records, assessments, and historical data. Never delete or overwrite existing player assessments as part of unrelated changes.
+- Report exact files changed, commit SHA, Edge Function version, migrations, tests run, and what still needs manual iPhone testing.
+- If a change is not deployed or verified, say so plainly.
+- Treat this file as the cross-chat handover. Update it after meaningful project changes.
+
+## Team- en Spelersbeoordeling — agreed trainer access flow
+Goal: one central invitation URL for all trainers, not separate personal invitation links per team.
+
+1. Head scout sees one central URL in Beheer, with a copy button.
+2. Trainer opens the page and first sees the approved introductory text below.
+3. Trainer selects their own team.
+4. Confirmation popup: “Heb je het juiste team geselecteerd?” Yes continues; No returns to team selection.
+5. Trainer enters the first names of two different players from the selected team. Both must match the selected team's active player records.
+6. Only after successful player verification, show the small button/tile “Vraag inlogcode aan”.
+7. Clicking it reveals that team's existing fixed access code directly to the trainer.
+8. Trainer enters the code, completes the access check, and enters their own name in the review form.
+9. Trainer can only see and assess players belonging to the selected team.
+10. Head scout alone can view/re-send/recover or reset fixed team codes in Beheer. Store codes encrypted and rate-limit checks.
+11. Do not require head scout to enter trainer names in advance. No personal per-team invitation URLs.
+12. Keep old invitation records and all existing assessment/player data intact.
+
+### Approved introduction copy
+**Team- en Spelersbeoordeling sv Parkhout**
+
+Beste trainer,
+
+Voor de verdere ontwikkeling van onze spelers vragen we je om een beoordeling in te vullen van de spelers binnen jouw team.
+
+Via deze pagina krijg je toegang tot de beoordeling van jouw eigen team. Om te controleren of je het juiste team hebt geselecteerd, vragen we je eerst twee voornamen te noemen van spelers uit jouw team.
+
+Na deze controle kun je de vaste toegangscode van jouw team opvragen. Vervolgens kun je de spelers beoordelen aan de hand van de verschillende voetbalonderdelen.
+
+**Waarom deze beoordeling?**
+
+Met jouw kennis en ervaring als trainer help je ons een compleet beeld te krijgen van de ontwikkeling, kwaliteiten en aandachtspunten van iedere speler. De beoordelingen ondersteunen ons bij het bepalen van passende ontwikkelkansen en begeleiding.
+
+Alvast bedankt voor je tijd en waardevolle bijdrage!
+
+**Samen werken we aan de ontwikkeling én het voetbalplezier van onze spelers.**
+
+— *Scouting sv Parkhout*
+
+## Current technical state (verified 2027-01-01)
+- `team-review.html` still implements the old personal-link route and requires URL parameters `i` and `t`.
+- Supabase Edge Function `team-review-invitations` is active at version 17. Existing actions include personal invitation create/list/recover/revoke, verify, player check, form data, drafts, and submit.
+- `index.html` Beheer card id: `adminTeamReviewInvitesCard`; mount: `adminTeamReviewInvitesMount`; status: `adminTeamReviewInvitesStatus`.
+- Admin UI script id: `team-player-review-admin-v1`; it currently creates personal links per round/team and asks for trainer name. This must be replaced for the new central flow while preserving review analytics and existing review form.
+- Current central review round previously observed: season 2026-2027, period P2, id `a2a46c34-c3bc-49cf-8309-d0f3daab4467`, status planned, team_id null. Re-query before relying on it.
+- Active teams count previously verified: 64 (active and age_category not null). Re-query before provisioning.
+- A migration named `team_review_fixed_team_codes` was applied. It created `public.team_player_review_team_codes` with team_id PK, season, code_hash, encrypted ciphertext/nonce, key_version, failed_attempts, locked_until, timestamps, updated_by. RLS enabled; anon/authenticated access revoked. At the last check, this table had not yet been provisioned with codes (verify current count).
+- Do not assume existing invitation-specific codes are the agreed fixed team codes. No evidence of an existing fixed-code table was found in the initial inspection.
+
+## Next implementation steps
+1. Inspect latest `team-review.html`, `index.html`, and deployed Edge Function source again.
+2. Implement public central team listing and selected-team workflow in `team-review.html`, retaining a backward-compatible path for existing personal invitation links if possible.
+3. Extend the Edge Function with secure central start, first-name verification, fixed-code release, and code verification actions. Generate one fixed code per active team only once; never rotate existing codes during normal provisioning.
+4. Update head scout Beheer UI to show one central URL and a team-code management/recovery overview. Remove personal-link creation from the default flow, but do not delete historical invitation records.
+5. Ensure server-side checks bind invitation/session/team and that form_data, drafts, and submit remain restricted to the selected team.
+6. Test central flow, wrong team/player names, rate limits, wrong code, team scoping, and existing legacy links. Verify database rows and run Supabase advisors where appropriate.
+7. Update this handover with actual commit SHA, Edge Function version, and test results.
+
+## Important implementation caution
+The current Edge Function v17 has an existing player-check flow tied to an invitation session. Do not simply expose the team code in a public team-list action. The code must only be returned after the selected team's two-player check succeeds, and code recovery in Beheer must remain head-scout-only.
