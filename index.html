@@ -4502,6 +4502,7 @@ function renderCompactPlayerInfo(p){
 .home-development-player-row .home-stage-status.is-unknown{background:#fff4d6;color:#805b00}
 .home-development-player-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 0 auto}
 .home-development-invite{border:0;border-radius:9px;padding:8px 12px;background:#c9233a;color:#fff;font-size:12px;font-weight:850;cursor:pointer}
+.home-development-invite.is-planned{background:#16834a;color:#fff;cursor:default;opacity:1}
 .home-development-player-row{align-items:flex-start}
 .home-development-modal-list .empty{padding:18px;border-radius:12px;background:#fff;color:#64748b;text-align:center}
 .home-development-modal-card>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:#fff;border-top:1px solid #dce5f0;color:#64748b;font-size:12px}
@@ -4606,7 +4607,7 @@ function renderCompactPlayerInfo(p){
    list.querySelectorAll('.home-development-player-row').forEach(row=>{
     const host=row.querySelector('.home-stage-status-list'),assigned=trajectoriesByPlayer.get(String(row.dataset.playerId||''))||[];
     const hasStage=assigned.some(record=>['Stage hoger team','BVO-traject','Eigen team'].includes(String(record.trajectory_type||'')));
-    const invite=row.querySelector('.home-development-invite');if(invite)invite.hidden=hasStage;
+    const invite=row.querySelector('.home-development-invite');if(invite){invite.hidden=false;invite.textContent=hasStage?'Gepland':'Uitnodigen';invite.disabled=hasStage;invite.classList.toggle('is-planned',hasStage);}
     const tcApproved=tcApprovedPlayers.has(String(row.dataset.playerId||''));
     const approvalBadge=tcApproved?'<span class="home-stage-status is-tc-approved" style="display:inline-flex;align-items:center;gap:5px;background:#e5f5e9;border:1px solid #9bd5ad;color:#176b3a;font-weight:800">✓ TC akkoord</span>':'';
     if(!assigned.length){
