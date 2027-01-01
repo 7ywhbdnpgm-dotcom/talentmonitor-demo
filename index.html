@@ -23998,7 +23998,7 @@ body[data-active-page="performance"]::before{
 <script id="team-review-fixed-code-admin-v1">
 (()=> {
  const host=document.getElementById('tprInviteList'); if(!host)return;
- const centralUrl=location.origin+'/team-review.html';
+ const centralUrl=new URL('team-review.html',location.href).href;
  let rendered=false;
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function init(){
