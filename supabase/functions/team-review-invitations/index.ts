@@ -91,7 +91,7 @@ Deno.serve(async(req)=>{
     await admin.from("team_player_review_invitations").update({player_check_verified_at:new Date().toISOString()}).eq("id",id);
     return out(200,{verified:true});
    }
-   if(action==="form_data"&&!inv.player_check_verified_at)return out(403,{error:"Voltooi eerst de teamcontrole met twee spelersnamen."});
+   if(!inv.player_check_verified_at)return out(403,{error:"Voltooi eerst de teamcontrole met twee spelersnamen."});
 
    const id=String(body.invitation_id||""),session=String(body.access_session||"");if(!id||!session)return out(401,{error:"Verified trainer session required"});
    const {data:inv}=await admin.from("team_player_review_invitations").select("id,round_id,status,expires_at,session_token_hash,session_expires_at,trainer_name").eq("id",id).maybeSingle();
