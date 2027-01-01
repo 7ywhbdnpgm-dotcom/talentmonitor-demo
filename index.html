@@ -9037,7 +9037,7 @@ body.mobile-layout .submissions-collapse>summary{padding:16px;font-size:15px}
    const devAdvice=document.getElementById('devScoutAdvice');if(devAdvice)devAdvice.textContent='Nog geen advies';
    const lower=document.querySelector('.lower');if(lower)lower.classList.remove('mobile-selected');
   }
-  document.body.dataset.activePage=page;if(page==='newoverview'){window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()};const panel=document.getElementById('ntCompactFilter');if(panel)panel.hidden=true;const launch=document.getElementById('ntFilterLaunch');if(launch){launch.setAttribute('aria-expanded','false');const mark=launch.querySelector('b');if(mark)mark.textContent='＋';}document.querySelectorAll('#newTotalOverviewPage button[data-filter-group]').forEach(button=>{button.classList.remove('is-active');button.setAttribute('aria-pressed','false');});}if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='newoverview')requestAnimationFrame(async()=>{
+  document.body.dataset.activePage=page;if(page==='teamreview')window.activateParkyscoutTeamReview?.();if(page==='newoverview'){window.parkyscoutCompactFilters={status:new Set(),age:new Set(),type:new Set()};const panel=document.getElementById('ntCompactFilter');if(panel)panel.hidden=true;const launch=document.getElementById('ntFilterLaunch');if(launch){launch.setAttribute('aria-expanded','false');const mark=launch.querySelector('b');if(mark)mark.textContent='＋';}document.querySelectorAll('#newTotalOverviewPage button[data-filter-group]').forEach(button=>{button.classList.remove('is-active');button.setAttribute('aria-pressed','false');});}if(page==='allplayers')setTimeout(()=>{if(typeof window.loadAllPlayersOverview==='function')window.loadAllPlayersOverview();},80);const selectedRow=document.querySelector('#rows tr.selected');if(selectedRow)renderHeadAdviceChoices(String(selectedRow.dataset.headAdvice||'').split(' | ').filter(Boolean));if(typeof window.applyAllFilters==='function')window.applyAllFilters();if(page==='newoverview')requestAnimationFrame(async()=>{
    window.__ntOverviewRefreshInProgress=true;
    try{
     if(document.body.dataset.authRole==='tc_breedte'&&typeof window.loadParkyscoutTcAssignedTeams==='function')await window.loadParkyscoutTcAssignedTeams();
@@ -23901,7 +23901,7 @@ body[data-active-page="performance"]::before{
   if(!admin)page.querySelectorAll('[data-tpr-create-invite],[data-tpr-invites]').forEach(x=>x.hidden=true);
   if(admin){$('tprInviteList').textContent='Vaste teamcodes worden beheerd via de centrale Beheerkaart.';}\n  
   ready=true;await loadAnalytics(c,rounds||[]);
- }catch(e){$('tprRoundList').textContent=e.message||'Laden is niet gelukt.';}}
+ }catch(e){ready=false;$('tprRoundList').textContent='Fout bij laden beoordelingsrondes: '+(e.message||'Onbekende fout');console.error('Teambeoordelingen laden mislukt',e);}}
  async function loadAnalytics(c,rounds){
   const host=$('tprAnalytics');host.textContent='Beoordelingen analyseren…';
   try{
@@ -23995,6 +23995,7 @@ body[data-active-page="performance"]::before{
  const activateTeamReview=()=>{if(document.body.dataset.activePage==='teamreview'&&!ready){ready=true;load().catch(error=>{ready=false;$('tprRoundList').textContent=error?.message||'Laden is niet gelukt.';});}};
  // showPage wisselt de pagina via data-active-page en niet via het hidden-attribuut.
  // Observeer daarom de echte navigatiestatus; anders blijft de HTML-placeholdere tekst permanent staan.
+ window.activateParkyscoutTeamReview=activateTeamReview;
  const observer=new MutationObserver(activateTeamReview);observer.observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
  activateTeamReview();
 })();
