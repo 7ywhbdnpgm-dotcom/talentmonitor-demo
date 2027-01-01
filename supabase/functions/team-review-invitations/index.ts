@@ -48,7 +48,7 @@ Deno.serve(async(req)=>{
    if(!inv||inv.status!=="pending"||new Date(inv.expires_at).getTime()<Date.now()||await hash("session:"+session)!==inv.session_token_hash||new Date(inv.session_expires_at||0).getTime()<Date.now())return out(401,{error:"De sessie is verlopen. Begin opnieuw."});
    if(inv.player_check_locked_until&&new Date(inv.player_check_locked_until).getTime()>Date.now())return out(429,{error:"De teamcontrole is tijdelijk geblokkeerd. Probeer het later opnieuw."});
    if(action==="central_verify_players"){
-    const a=String(body.player_one||"").trim().toLocaleLowerCase("nl-NL").replace(/\\s+/g," "),b=String(body.player_two||"").trim().toLocaleLowerCase("nl-NL").replace(/\\s+/g," ");
+    const a=String(body.player_one||"").trim().toLocaleLowerCase("nl-NL").replace(/\s+/g," "),b=String(body.player_two||"").trim().toLocaleLowerCase("nl-NL").replace(/\s+/g," ");
     if(a.length<2||b.length<2||a===b)return out(400,{error:"Vul twee verschillende voornamen in."});
     const {data:players,error}=await admin.from("players").select("full_name").eq("active",true).is("archived_at",null).or("current_team_id.eq."+inv.team_id+",team_id.eq."+inv.team_id);
     if(error)return out(500,{error:"Spelers konden niet worden gecontroleerd."});
@@ -71,7 +71,7 @@ Deno.serve(async(req)=>{
    }
    if(fixed.locked_until&&new Date(fixed.locked_until).getTime()>Date.now())return out(429,{error:"De toegangscode is tijdelijk geblokkeerd. Neem contact op met de hoofdscout."});
    const code=String(body.access_code||"");
-   if(!/^\\d{6}$/.test(code)||await hash("team-code:"+inv.team_id+":"+fixed.season+":"+code)!==fixed.code_hash){
+   if(!/^\d{6}$/.test(code)||await hash("team-code:"+inv.team_id+":"+fixed.season+":"+code)!==fixed.code_hash){
     const attempts=Number(fixed.failed_attempts||0)+1,locked=attempts>=5?new Date(Date.now()+15*60000).toISOString():null;
     await admin.from("team_player_review_team_codes").update({failed_attempts:Math.min(attempts,5),locked_until:locked}).eq("team_id",inv.team_id);
     return out(attempts>=5?429:401,{error:"De toegangscode klopt niet."});
@@ -175,7 +175,7 @@ Deno.serve(async(req)=>{
      await admin.from("team_player_review_invitations").update({player_check_attempts:Math.min(attempts,3),player_check_started_at:null,player_check_locked_until:locked}).eq("id",id);
      return out(attempts>=3?429:408,{error:attempts>=3?"Drie pogingen gebruikt. De teamcontrole is 15 minuten geblokkeerd.":"De twee minuten zijn verstreken. Start de teamcontrole opnieuw.",attempts_remaining:Math.max(0,3-attempts)});
     }
-    const a=String(body.player_one||"").trim().toLocaleLowerCase("nl-NL").replace(/\\s+/g," "),b=String(body.player_two||"").trim().toLocaleLowerCase("nl-NL").replace(/\\s+/g," ");
+    const a=String(body.player_one||"").trim().toLocaleLowerCase("nl-NL").replace(/\s+/g," "),b=String(body.player_two||"").trim().toLocaleLowerCase("nl-NL").replace(/\s+/g," ");
     if(a.length<2||b.length<2||a===b)return out(400,{error:"Vul twee verschillende spelersnamen in."});
     const {data:players,error:playerError}=await admin.from("players").select("full_name").eq("active",true).is("archived_at",null).or("current_team_id.eq."+inv.team_id+",team_id.eq."+inv.team_id);
     if(playerError)return out(500,{error:"Spelers konden niet worden gecontroleerd."});
