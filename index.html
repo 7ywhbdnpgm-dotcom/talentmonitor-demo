@@ -4426,7 +4426,7 @@ function renderCompactPlayerInfo(p){
   <div class="access-editor-heading"><strong id="adminAccessUserName">Gebruiker</strong><span id="adminAccessUserEmail"></span></div>
   <label for="adminAccessRole">Gebruikersrol</label>
   <select id="adminAccessRole">
-   <option value="head_scout">Hoofdscout</option><option value="scout">Scout</option><option value="tc_breedte">TC Breedte Teams</option><option value="tc_selection">TC Selectie</option><option value="selection_trainer">Selectietrainer</option><option value="coach">Kadercoach</option>
+   <option value="head_scout">Hoofdscout</option><option value="scout">Scout</option><option value="tc_breedte">TC Breedte Teams</option><option value="tc_selection">TC Selectie</option><option value="hjo_ob">HJO Onderbouw (O8–O12)</option><option value="hjo_mbb">HJO Midden-/Bovenbouw (O13–O19)</option><option value="selection_trainer">Selectietrainer</option><option value="coach">Kadercoach</option>
   </select>
   <label class="access-active"><input type="checkbox" id="adminAccessActive"> Account actief</label>
   <div class="access-permission-grid">
@@ -16457,7 +16457,7 @@ body[data-active-page="development"] #playerCard{display:none!important}
  const isHead=()=>document.body.dataset.authenticated==='true'&&document.body.dataset.authRole==='head_scout';
  const status=$('adminAccessStatus'),usersBox=$('adminAccessUsers'),editor=$('adminAccessEditor');
  let profiles=[],selected=null;
- const roles={head_scout:'Hoofdscout',scout:'Scout',tc_breedte:'TC Breedte Teams',tc_selection:'TC Selectie',selection_trainer:'Selectietrainer',coach:'Kadercoach'};
+ const roles={head_scout:'Hoofdscout',scout:'Scout',tc_breedte:'TC Breedte Teams',tc_selection:'TC Selectie',hjo_ob:'HJO Onderbouw (O8–O12)',hjo_mbb:'HJO Midden-/Bovenbouw (O13–O19)',selection_trainer:'Selectietrainer',coach:'Kadercoach'};
  function say(t,bad){status.textContent=t;status.style.color=bad?'#a51e32':'';}
  function render(){
   usersBox.replaceChildren();
@@ -16476,16 +16476,27 @@ body[data-active-page="development"] #playerCard{display:none!important}
   $('adminAccessUserEmail').textContent='Account-ID: '+p.id;
   $('adminAccessRole').value=p.role;$('adminAccessActive').checked=!!p.active;
   const perms=p.permissions||{};
-  root.querySelectorAll('[data-permission]').forEach(c=>c.checked=perms[c.dataset.permission]===true);
+  root.querySelectorAll('[data-permission]').forEach(c=>c.checked=perms[c.dataset.permission]===true);applyRolePreset();
   $('adminAssignedTeams').value=(p.assigned_team_ids||[]).join(', ');
   $('adminAssignedPlayers').value=(p.assigned_player_ids||[]).join(', ');
   editor.hidden=false;editor.scrollIntoView({behavior:'smooth',block:'nearest'});
  }
+ function applyRolePreset(){
+  const role=$('adminAccessRole').value,isHjo=['hjo_ob','hjo_mbb'].includes(role);
+  root.querySelectorAll('[data-permission]').forEach(c=>{
+   if(isHjo){c.checked=c.dataset.permission==='view_dashboard';c.disabled=c.dataset.permission!=='view_dashboard';}
+   else c.disabled=false;
+  });
+  $('adminAssignedTeams').disabled=isHjo;
+  $('adminAssignedPlayers').disabled=isHjo;
+  if(isHjo){$('adminAssignedTeams').value='';$('adminAssignedPlayers').value='';}
+ }
+ $('adminAccessRole').addEventListener('change',applyRolePreset);
  function parseIds(v){return v.split(',').map(x=>x.trim()).filter(Boolean);}
  $('adminAccessCancel').addEventListener('click',()=>{selected=null;editor.hidden=true;});
  $('adminAccessSave').addEventListener('click',async()=>{
   if(!isHead()||!selected){say('Alleen de hoofdscout kan gebruikersrechten wijzigen.',true);return;}
-  const permissions={};root.querySelectorAll('[data-permission]').forEach(c=>permissions[c.dataset.permission]=c.checked);
+  const permissions={};root.querySelectorAll('[data-permission]').forEach(c=>permissions[c.dataset.permission]=c.disabled?false:c.checked);if(['hjo_ob','hjo_mbb'].includes($('adminAccessRole').value))permissions.view_dashboard=true;
   const assigned_team_ids=parseIds($('adminAssignedTeams').value),assigned_player_ids=parseIds($('adminAssignedPlayers').value);
   const invalid=[...assigned_team_ids,...assigned_player_ids].some(x=>!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x));
   if(invalid){say('Controleer de team- en speler-ID’s. Gebruik geldige UUID’s, gescheiden door komma’s.',true);return;}
