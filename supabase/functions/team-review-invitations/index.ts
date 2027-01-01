@@ -51,7 +51,48 @@ Deno.serve(async(req)=>{
    if(row?.result!=="verified")return out(401,{error:"Link or access code incorrect"});
    return out(200,{verified:true,access_session:session,session_expires_at:expiry,trainer_name:row.trainer_name});
   }
-  if(["form_data","get_drafts","save_drafts","submit"].includes(action)){
+  if(["start_player_check","verify_player_check","form_data","get_drafts","save_drafts","submit"].includes(action)){
+   const id=String(body.invitation_id||""),session=String(body.access_session||"");if(!id||!session)return out(401,{error:"Verified trainer session required"});
+   const {data:inv}=await admin.from("team_player_review_invitations").select("id,round_id,status,expires_at,session_token_hash,session_expires_at,trainer_name,player_check_started_at,player_check_attempts,player_check_locked_until,player_check_verified_at").eq("id",id).maybeSingle();
+   if(!inv||inv.status!=="pending"||new Date(inv.expires_at).getTime()<Date.now()||!inv.session_token_hash||new Date(inv.session_expires_at||0).getTime()<Date.now()||await hash("session:"+session)!==inv.session_token_hash)return out(401,{error:"Trainer session expired. Verify the invitation again."});
+   const {data:round}=await admin.from("team_player_review_rounds").select("id,season,period,team_id,team_type,trainer_id,teams(name)").eq("id",inv.round_id).maybeSingle();
+   if(!round)return out(400,{error:"Review round not found."});
+   if(inv.player_check_locked_until&&new Date(inv.player_check_locked_until).getTime()>Date.now())return out(429,{error:"De teamcontrole is tijdelijk geblokkeerd. Vraag de hoofdscout om hulp."});
+   if(action==="start_player_check"){
+    if(inv.player_check_verified_at)return out(200,{started:true,verified:true});
+    const now=Date.now(),started=inv.player_check_started_at?new Date(inv.player_check_started_at).getTime():0;
+    if(started&&now-started<=120000)return out(200,{started:true,expires_at:new Date(started+120000).toISOString()});
+    let attempts=Number(inv.player_check_attempts||0);
+    if(started&&now-started>120000)attempts++;
+    if(attempts>=3){await admin.from("team_player_review_invitations").update({player_check_attempts:3,player_check_locked_until:new Date(now+15*60000).toISOString()}).eq("id",id);return out(429,{error:"De tijd is verstreken. De teamcontrole is 15 minuten geblokkeerd."});}
+    const expires=new Date(now+120000).toISOString();
+    await admin.from("team_player_review_invitations").update({player_check_started_at:new Date(now).toISOString(),player_check_attempts:attempts}).eq("id",id);
+    return out(200,{started:true,expires_at:expires,attempts_remaining:3-attempts});
+   }
+   if(action==="verify_player_check"){
+    if(inv.player_check_verified_at)return out(200,{verified:true});
+    const started=inv.player_check_started_at?new Date(inv.player_check_started_at).getTime():0;
+    if(!started||Date.now()-started>120000){
+     const attempts=Number(inv.player_check_attempts||0)+1,locked=attempts>=3?new Date(Date.now()+15*60000).toISOString():null;
+     await admin.from("team_player_review_invitations").update({player_check_attempts:Math.min(attempts,3),player_check_started_at:null,player_check_locked_until:locked}).eq("id",id);
+     return out(attempts>=3?429:408,{error:attempts>=3?"Drie pogingen gebruikt. De teamcontrole is 15 minuten geblokkeerd.":"De twee minuten zijn verstreken. Start de teamcontrole opnieuw.",attempts_remaining:Math.max(0,3-attempts)});
+    }
+    const a=String(body.player_one||"").trim().toLocaleLowerCase("nl-NL").replace(/\\s+/g," "),b=String(body.player_two||"").trim().toLocaleLowerCase("nl-NL").replace(/\\s+/g," ");
+    if(a.length<2||b.length<2||a===b)return out(400,{error:"Vul twee verschillende spelersnamen in."});
+    const {data:players,error:playerError}=await admin.from("players").select("full_name").eq("active",true).is("archived_at",null).or("current_team_id.eq."+round.team_id+",team_id.eq."+round.team_id);
+    if(playerError)return out(500,{error:"Spelers konden niet worden gecontroleerd."});
+    const names=new Set((players||[]).map(p=>String(p.full_name||"").trim().toLocaleLowerCase("nl-NL").replace(/\\s+/g," ")));
+    const passed=names.has(a)&&names.has(b);
+    if(!passed){
+     const attempts=Number(inv.player_check_attempts||0)+1,locked=attempts>=3?new Date(Date.now()+15*60000).toISOString():null;
+     await admin.from("team_player_review_invitations").update({player_check_attempts:Math.min(attempts,3),player_check_started_at:null,player_check_locked_until:locked}).eq("id",id);
+     return out(attempts>=3?429:401,{error:"De teamcontrole is niet gelukt. Controleer de namen en probeer opnieuw.",attempts_remaining:Math.max(0,3-attempts)});
+    }
+    await admin.from("team_player_review_invitations").update({player_check_verified_at:new Date().toISOString()}).eq("id",id);
+    return out(200,{verified:true});
+   }
+   if(action==="form_data"&&!inv.player_check_verified_at)return out(403,{error:"Voltooi eerst de teamcontrole met twee spelersnamen."});
+
    const id=String(body.invitation_id||""),session=String(body.access_session||"");if(!id||!session)return out(401,{error:"Verified trainer session required"});
    const {data:inv}=await admin.from("team_player_review_invitations").select("id,round_id,status,expires_at,session_token_hash,session_expires_at,trainer_name").eq("id",id).maybeSingle();
    if(!inv||inv.status!=="pending"||new Date(inv.expires_at).getTime()<Date.now()||!inv.session_token_hash||new Date(inv.session_expires_at||0).getTime()<Date.now()||await hash("session:"+session)!==inv.session_token_hash)return out(401,{error:"Trainer session expired. Verify the invitation again."});
