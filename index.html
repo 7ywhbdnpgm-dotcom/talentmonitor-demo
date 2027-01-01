@@ -23897,7 +23897,7 @@ body[data-active-page="performance"]::before{
    if(!$('tprTeam').dataset.bound){$('tprTeam').addEventListener('change',refreshTrainerOptions);$('tprSeason').addEventListener('change',()=>load());$('tprTeam').dataset.bound='1';}
    refreshTrainerOptions();
   }
-  const {data:rounds,error:re}=await c.from('team_player_review_rounds').select('id,season,period,team_id,team_type,status,teams(name,age_category),profiles(display_name)').order('created_at',{ascending:false});if(re)throw re;
+  const {data:rounds,error:re}=await c.from('team_player_review_rounds').select('id,season,period,team_id,team_type,status,created_at,teams(name,age_category),profiles(display_name)').order('created_at',{ascending:false});if(re)throw re;
   $('tprRoundList').innerHTML=(rounds||[]).length?(rounds||[]).map(r=>'<div class="tpr-round"><div class="tpr-row"><strong>'+String(r.teams?.name||'Team')+' · '+r.season+' · '+r.period+'</strong><span>'+r.status+'</span></div><small class="tpr-muted">'+(r.team_type==='selection'?'Selectieteam':'Breedte-team')+' · Trainer: '+String(r.profiles?.display_name||'Nog niet gekoppeld')+'</small><div class="tpr-row"><button type="button" data-tpr-create-invite="'+r.id+'">Trainer uitnodigen</button><button type="button" data-tpr-invites="'+r.id+'" style="background:#27845a">Uitnodigingen bekijken</button></div><div class="tpr-invites" id="tpr-inv-'+r.id+'"></div></div>').join(''):'Nog geen beoordelingsrondes aangemaakt.';
   if(!admin)page.querySelectorAll('[data-tpr-create-invite],[data-tpr-invites]').forEach(x=>x.hidden=true);
   if(admin){page.querySelectorAll('[data-tpr-invites]').forEach(x=>x.addEventListener('click',()=>loadInvites(x.dataset.tprInvites)));page.querySelectorAll('[data-tpr-create-invite]').forEach(x=>x.addEventListener('click',()=>createInvite(x.dataset.tprCreateInvite)));}
@@ -23930,8 +23930,9 @@ body[data-active-page="performance"]::before{
     const season=seasonSelect.value;
     const p2Rounds=rounds.filter(r=>r.season===season&&r.period==='P2'),p4Rounds=rounds.filter(r=>r.season===season&&r.period==='P4');
     const p2Ids=new Set(p2Rounds.map(r=>r.id)),p4Ids=new Set(p4Rounds.map(r=>r.id));
-    const p2=new Map(),p4=new Map();
-    rows.forEach(row=>{if(!row.player_id)return;if(p2Ids.has(row.round_id))p2.set(row.player_id,row);if(p4Ids.has(row.round_id))p4.set(row.player_id,row);});
+    const p2=new Map(),p4=new Map(),roundRank=new Map(rounds.map((round,index)=>[round.id,index]));
+    // Als een speler in één periode in meerdere teams is beoordeeld, gebruik de meest recent aangemaakte ronde.
+    rows.forEach(row=>{if(!row.player_id)return;const target=p2Ids.has(row.round_id)?p2:p4Ids.has(row.round_id)?p4:null;if(!target)return;const previous=target.get(row.player_id);if(!previous||(roundRank.get(row.round_id)??Infinity)<(roundRank.get(previous.round_id)??Infinity))target.set(row.player_id,row);});
     const paired=[...p2.keys()].filter(id=>p4.has(id)).map(id=>({id,before:p2.get(id),after:p4.get(id)})).sort((a,b)=>String(a.after.players?.full_name||'').localeCompare(String(b.after.players?.full_name||''),'nl'));
     const p2Count=p2.size,p4Count=p4.size;
     const info=document.createElement('p');info.className='tpr-muted';info.textContent='Periode 2: '+p2Count+' spelers · Periode 4: '+p4Count+' spelers · Vergelijkbaar: '+paired.length+' spelers';result.append(info);
