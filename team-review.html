@@ -35,22 +35,6 @@ if(!id||!token){
   finally{directButton.disabled=false;}
  };
 
- $('returningLogin').onclick=async()=>{
-  const code=$('returningTeamCode').value.trim();
-  if(!/^\d{6}$/.test(code)){$('returningMsg').textContent='Vul de zescijferige teamcode in.';return;}
-  $('returningLogin').disabled=true;$('returningMsg').textContent='Teamcode controleren…';
-  try{
-   const access=await call({action:'central_login',access_code:code});
-   session=access.access_session;activeInvitationId=access.invitation_id;
-   const data=await call({action:'form_data',invitation_id:activeInvitationId,access_session:session});
-   $('centralReturning').classList.add('hidden');$('centralIntro').classList.add('hidden');$('centralSelect').classList.add('hidden');$('centralCode').classList.add('hidden');
-   $('trainerName').value='';
-   await showReviewForm(data);
-   $('returningMsg').textContent='';
-  }catch(e){$('returningMsg').textContent=e.message||'Inloggen is niet gelukt.';}
-  finally{$('returningLogin').disabled=false;}
- };
-
  const loadCentralTeams=async()=>{
   const select=$('centralTeam'),reload=$('centralReloadTeams'),next=$('centralContinue');
   select.innerHTML='<option value="">Teams worden geladen…</option>';select.disabled=true;next.disabled=true;reload.disabled=true;status.textContent='Teams ophalen…';
