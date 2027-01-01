@@ -4411,7 +4411,7 @@ function renderCompactPlayerInfo(p){
 <style id="parkyscout-admin-inbox-badges">.home-admin-unread-badge,.admin-inbox-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#c5223b;color:#fff;font-size:11px;font-weight:850;line-height:1;vertical-align:middle}.home-admin-unread-badge{margin-left:5px}.admin-inbox-unread-badge{margin-left:7px}.admin-inbox-card{border:2px solid #dce5f0!important}.admin-inbox-card .admin-card-icon{background:#edf3fa;color:#173b67}</style>
  <div class="admin-page-heading"><div><span>ALLEEN HOOFDSCOUT</span><h2>Beheer &amp; Instellingen</h2><p>Centraal beheer van Parkyscout en voorbereiding van een nieuw voetbalseizoen.</p></div><div class="admin-season-chip">Huidig seizoen <b>2026–2027</b></div></div>
  <div class="admin-safety-note"><strong>Veilig beheer</strong><span>Deze omgeving voert geen verwijderingen of seizoenwissels automatisch uit. Eerst controleren en voorbereiden; definitieve wijzigingen vragen later om jouw expliciete bevestiging.</span></div>
- <article class="admin-settings-card" id="adminTeamReviewInvitesCard"><div class="admin-card-icon">✉</div><div class="admin-card-kicker">05 · TEAM- EN SPELERSBEOORDELING</div><h3>Traineruitnodigingen beheren</h3><p>Maak per beoordelingsronde een persoonlijke uitnodigingslink en deel de toegangscode afzonderlijk met de trainer.</p><div id="adminTeamReviewInvitesMount"></div><div class="admin-inline-status" id="adminTeamReviewInvitesStatus">Uitnodigingsbeheer wordt geladen.</div></article>
+ <article class="admin-settings-card" id="adminTeamReviewInvitesCard"><div class="admin-card-icon">✉</div><div class="admin-card-kicker">05 · TEAM- EN SPELERSBEOORDELING</div><h3>Traineruitnodigingen beheren</h3><p>Eén centrale uitnodigingslink voor alle trainers. Beheer hier de vaste, versleuteld opgeslagen toegangscodes per team.</p><div id="adminTeamReviewInvitesMount"></div><div class="admin-inline-status" id="adminTeamReviewInvitesStatus">Uitnodigingsbeheer wordt geladen.</div></article>
  <article class="admin-settings-card admin-inbox-card" id="adminInboxCard"><div class="admin-card-icon">✉</div><div class="admin-card-kicker">00 · MELDINGEN</div><h3>Postvak IN <span id="adminInboxUnreadBadge" class="admin-inbox-unread-badge" hidden>0 ongelezen</span></h3><p>Bekijk binnengekomen meldingen en evaluaties. Alleen toegankelijk voor de Hoofdscout.</p><button type="button" class="admin-primary-button" id="adminOpenInbox">Open Postvak IN</button><div class="admin-inline-status" id="adminInboxStatus" aria-live="polite">Meldingen worden automatisch bijgewerkt.</div></article>
  <div class="admin-settings-grid">
   <article class="admin-settings-card admin-season-card"><div class="admin-card-icon">▣</div><div class="admin-card-kicker">01 · SEIZOENSBEHEER</div><h3>Nieuw seizoen voorbereiden</h3><p>Maak de voorbereiding voor 2027–2028 klaar. Het huidige seizoen blijft actief totdat jij de definitieve start bevestigt.</p><label for="adminTargetSeason">Nieuw seizoen</label><select id="adminTargetSeason"><option value="2027-2028" selected>2027–2028</option><option value="2028-2029">2028–2029</option></select><button type="button" class="admin-primary-button" id="adminPrepareSeason">Voorbereiding starten</button><div class="admin-inline-status" id="adminSeasonStatus" aria-live="polite">Nog niet gestart.</div><ul class="admin-checklist"><li>Nieuw seizoen aanmaken</li><li>Teamindeling importeren en controleren</li><li>Spelers controleren en koppelen</li><li>Gegevensreset beoordelen</li><li>Seizoen pas na akkoord activeren</li></ul></article>
@@ -23873,7 +23873,7 @@ body[data-active-page="performance"]::before{
   <div style="margin-top:12px"><button type="button" id="tprCreateRound">Beoordelingsronde aanmaken</button><span id="tprCreateMessage" class="tpr-muted" style="margin-left:10px"></span></div>
  </div>
  <div class="tpr-panel"><div class="tpr-row"><div><h3 style="margin:0">Bestaande beoordelingsrondes</h3><p class="tpr-muted">Rondes en uitnodigingen beheren.</p></div><button type="button" id="tprRefresh">Vernieuwen</button></div><div id="tprRoundList" class="tpr-muted">Overzicht wordt geladen…</div></div>
- <div class="tpr-panel" id="tprAnalyticsPanel"><div class="tpr-row"><div><h3 style="margin:0">Beoordelingsoverzicht</h3><p class="tpr-muted">Scores, traineradvies en ontwikkelingssignalen per team.</p></div><button type="button" id="tprAnalyticsRefresh">Vernieuwen</button></div><div id="tprAnalytics" class="tpr-muted">Overzicht wordt geladen…</div></div><div class="tpr-panel" id="tprInviteAdminPanel"><strong>Uitnodigingsbeheer</strong><p class="tpr-muted">Persoonlijke uitnodigingscodes beheren.</p><div id="tprInviteList" class="tpr-muted">Uitnodigingen worden per ronde getoond.</div></div>
+ <div class="tpr-panel" id="tprAnalyticsPanel"><div class="tpr-row"><div><h3 style="margin:0">Beoordelingsoverzicht</h3><p class="tpr-muted">Scores, traineradvies en ontwikkelingssignalen per team.</p></div><button type="button" id="tprAnalyticsRefresh">Vernieuwen</button></div><div id="tprAnalytics" class="tpr-muted">Overzicht wordt geladen…</div></div><div class="tpr-panel" id="tprInviteAdminPanel"><strong>Vaste teamcodes beheren</strong><p class="tpr-muted">Eén vaste code per team. Codes worden versleuteld opgeslagen en zijn alleen zichtbaar voor de hoofdscout.</p><div id="tprInviteList" class="tpr-muted">Teamcodes worden geladen.</div></div>
  <p class="tpr-muted" style="text-align:center;margin:16px">Samen werken we aan de ontwikkeling én het voetbalplezier van onze spelers!</p>
 </section>
 
@@ -23992,6 +23992,33 @@ body[data-active-page="performance"]::before{
  $('tprCreateRound').addEventListener('click',async()=>{msg('Ronde wordt aangemaakt…');try{const c=await db();const {data:userData}=await c.auth.getUser();const {error}=await c.from('team_player_review_rounds').insert({season:$('tprSeason').value.trim(),period:$('tprPeriod').value,team_id:null,team_type:null,trainer_id:null,status:'planned',created_by:userData.user.id});if(error)throw error;msg('Beoordelingsronde aangemaakt.',true);await load();}catch(e){msg(e.message||'Aanmaken is niet gelukt.');}});
  $('tprRefresh').addEventListener('click',load);$('tprAnalyticsRefresh').addEventListener('click',load);$('tprBack').addEventListener('click',()=>document.getElementById('backToHomeButton')?.click());
  const observer=new MutationObserver(()=>{if(!page.hidden&&document.body.dataset.activePage==='teamreview'&&!ready)load();});observer.observe(page,{attributes:true,attributeFilter:['hidden']});
+})();
+</script>
+<script id="team-review-fixed-code-admin-v1">
+(()=> {
+ const host=document.getElementById('tprInviteList'); if(!host)return;
+ const centralUrl=location.origin+'/team-review.html';
+ let rendered=false;
+ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function init(){
+  if(rendered)return;
+  const c=window.parkyscoutSupabase;
+  if(!c||document.body.dataset.authRole!=='head_scout')return;
+  const {data:{session}}=await c.auth.getSession();if(!session)return;
+  rendered=true;
+  host.innerHTML='<div style="display:grid;gap:12px;padding:12px 0">'+
+   '<div><b style="display:block;margin-bottom:5px">Centrale trainerlink</b><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="tprCentralUrl" readonly style="flex:1;min-width:220px;padding:10px;border:1px solid #ccd7e5;border-radius:9px" value="'+esc(centralUrl)+'"><button type="button" id="tprCopyCentral">Link kopiëren</button></div></div>'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="tprProvisionCodes">Ontbrekende teamcodes aanmaken</button><button type="button" id="tprRecoverCodes">Teamcodes bekijken / opnieuw tonen</button></div>'+
+   '<small style="color:#64748b">Aanmaken vult alleen ontbrekende codes aan. Bestaande teamcodes worden niet gewijzigd. Codes zijn alleen zichtbaar in dit hoofdscoutbeheer.</small>'+
+   '<div id="tprFixedCodeStatus" role="status" style="font-size:13px;color:#526987"></div><div id="tprFixedCodeRows"></div></div>';
+  const status=document.getElementById('tprFixedCodeStatus'),rows=document.getElementById('tprFixedCodeRows');
+  const run=async(action)=>{const {data,error}=await c.functions.invoke('team-review-invitations',{body:{action}});if(error)throw error;if(data?.error)throw new Error(data.error);return data;};
+  document.getElementById('tprCopyCentral').onclick=async()=>{try{await navigator.clipboard.writeText(centralUrl);status.textContent='Centrale link gekopieerd.';}catch(_){const el=document.getElementById('tprCentralUrl');el.select();status.textContent='Selecteer en kopieer de link handmatig.';}};
+  document.getElementById('tprProvisionCodes').onclick=async e=>{const b=e.currentTarget;b.disabled=true;status.textContent='Ontbrekende codes veilig aanmaken…';try{const d=await run('provision_team_codes');status.textContent=d.created+' nieuwe teamcodes aangemaakt voor seizoen '+d.season+'. Bestaande codes zijn behouden.';await showCodes();}catch(err){status.textContent=err.message||'Aanmaken is niet gelukt.';}finally{b.disabled=false;}};
+  async function showCodes(){status.textContent='Teamcodes ophalen…';rows.textContent='';try{const d=await run('recover_team_codes'),names=new Map((window.tprTeams||[]).map(t=>[t.id,t.name]));const list=d.codes||[];rows.innerHTML=list.length?'<div style="display:grid;gap:6px">'+list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;border:1px solid #dce5ef;border-radius:10px;background:#f8fbff"><b>'+esc(names.get(x.team_id)||'Onbekend team')+'</b><code style="font-size:17px;font-weight:800;letter-spacing:2px">'+esc(x.access_code)+'</code></div>').join('')+'</div>':'Geen teamcodes gevonden.';status.textContent=list.length+' teamcodes beschikbaar voor seizoen '+(list[0]?.season||'');}catch(err){status.textContent=err.message||'Teamcodes ophalen is niet gelukt.';}}
+  document.getElementById('tprRecoverCodes').onclick=showCodes;
+ }
+ const timer=setInterval(()=>{if(document.body.dataset.authRole==='head_scout'&&window.parkyscoutSupabase){clearInterval(timer);init();}},500);
 })();
 </script>
 </body></html>
