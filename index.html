@@ -23893,13 +23893,13 @@ body[data-active-page="performance"]::before{
  </style>
  <div class="tpr-head"><button type="button" id="tprBack" style="background:#fff;color:#12345b;margin-bottom:12px">← Terug</button><h2 style="margin:0">Team- en Spelersontwikkeling</h2><p style="margin:6px 0 0;color:#dce8f6">Team- en Spelersbeoordeling sv parkhout</p></div>
  <div class="tpr-action-grid">
-  <button type="button" data-tpr-open="tprPeriodPanel"><strong>Periode beheren</strong><small>Periode 2 starten en uitnodigingen beheren</small></button>
+  <button type="button" data-tpr-open="tprPeriodPanel"><strong>Periode 2 beheren</strong><small>De huidige beoordelingsronde en teamuitnodigingen</small></button>
   <button type="button" data-tpr-open="trainerTeamProgressModal"><strong>Teamvoortgang</strong><small>Alle teams en spelers in één tabel</small></button>
   <button type="button" data-tpr-open="tprAnalyticsPanel"><strong>Beoordelingsresultaten</strong><small>Gemiddelden en ontwikkelingssignalen</small></button>
   <button type="button" data-tpr-open="tprInviteAdminPanel"><strong>Vaste teamcodes</strong><small>Codes per team beheren</small></button>
  </div>
  <div id="tprPopupBackdrop" class="tpr-popup-backdrop" hidden></div>
- <section id="trainerTeamProgressPanel" class="trainer-progress-launch">
+ <section id="trainerTeamProgressPanel" class="trainer-progress-launch" style="display:none">
   <button type="button" id="trainerTeamProgressOpen" class="trainer-progress-tile" aria-haspopup="dialog" aria-controls="trainerTeamProgressModal">
    <span class="trainer-progress-tile-icon" aria-hidden="true">⚽</span>
    <span class="trainer-progress-tile-copy"><strong>Team- en spelersbeoordeling trainers</strong><small id="trainerTeamProgressSummary">Voortgang per team laden…</small></span>
@@ -23917,8 +23917,8 @@ body[data-active-page="performance"]::before{
  
 
  <div class="tpr-panel tpr-popup-panel" id="tprPeriodPanel" hidden><div class="tpr-row"><div><h3 style="margin:0">Periode beheren</h3><p class="tpr-muted">Maak één centrale ronde aan voor alle teams en een beoordelingsperiode.</p></div></div>
-  <div class="tpr-grid"><label>Seizoen<input id="tprSeason" value="2026-2027"></label><label>Periode<select id="tprPeriod"><option value="P2" selected>Einde periode 2 – december</option><option value="P3">Periode 3 – februari (alleen indien nodig)</option><option value="P4" disabled>Periode 4 – maart (later beschikbaar)</option></select></label></div><div class="tpr-round" style="margin-top:14px"><strong>Deze beoordelingsronde geldt voor alle actieve teams O8 t/m O19.</strong><p class="tpr-muted">Je maakt één centrale ronde aan. Daarna maak je per team een persoonlijke uitnodigingslink met een eigen toegangscode voor de trainer.</p></div>
-  <div style="margin-top:12px"><button type="button" id="tprCreateRound">Beoordelingsronde aanmaken</button><span id="tprCreateMessage" class="tpr-muted" style="margin-left:10px"></span></div>
+  <div class="tpr-grid"><label>Seizoen<input id="tprSeason" value="2026-2027"></label><label>Periode<select id="tprPeriod"><option value="P2" selected>Einde periode 2 – december</option><option value="P3">Periode 3 – februari (alleen indien nodig)</option><option value="P4" disabled>Periode 4 – maart (later beschikbaar)</option></select></label></div><div class="tpr-round" style="margin-top:14px"><strong>Periode 2 (seizoen 2026-2027) staat klaar om te starten.</strong><p class="tpr-muted">De ronde geldt voor alle actieve teams O8 t/m O19. Maak hierna per team de traineruitnodiging aan. Periode 4 blijft gesloten tot het moment dat we die samen starten.</p></div>
+  <div style="margin-top:12px"><button type="button" id="tprCreateRound">Controleren / aanmaken</button><span id="tprCreateMessage" class="tpr-muted" style="margin-left:10px"></span></div>
  </div>
  <div class="tpr-panel tpr-popup-panel" id="tprAnalyticsPanel" hidden><div class="tpr-row"><div><h3 style="margin:0">Beoordelingsoverzicht</h3><p class="tpr-muted">Scores, traineradvies en ontwikkelingssignalen per team.</p></div><button type="button" id="tprAnalyticsRefresh">Vernieuwen</button></div><div id="tprAnalytics" class="tpr-muted">Overzicht wordt geladen…</div></div><div class="tpr-panel tpr-popup-panel" id="tprInviteAdminPanel" hidden><strong>Vaste teamcodes beheren</strong><p class="tpr-muted">Eén vaste code per team. Codes worden versleuteld opgeslagen en zijn alleen zichtbaar voor de hoofdscout.</p><div id="tprInviteList" class="tpr-muted">Teamcodes worden geladen.</div></div>
  <div class="tpr-panel"><div class="tpr-row"><div><h3 style="margin:0">Bestaande beoordelingsrondes</h3><p class="tpr-muted">Rondes en uitnodigingen beheren.</p></div><button type="button" id="tprRefresh">Vernieuwen</button></div><div id="tprRoundList" class="tpr-muted">Overzicht wordt geladen…</div></div>
@@ -23939,7 +23939,7 @@ body[data-active-page="performance"]::before{
  }
  page.querySelectorAll('[data-tpr-open]').forEach(button=>button.addEventListener('click',()=>{
   closeTprPopups();const target=$(button.dataset.tprOpen);if(!target)return;
-  if(target.id==='trainerTeamProgressModal'){target.hidden=false;return;}
+  if(target.id==='trainerTeamProgressModal'){$('trainerTeamProgressOpen')?.click();return;}
   target.hidden=false;$('tprPopupBackdrop').hidden=false;
  }));
  $('tprPopupBackdrop').addEventListener('click',closeTprPopups);
