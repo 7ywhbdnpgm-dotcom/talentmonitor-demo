@@ -24121,7 +24121,7 @@ body[data-active-page="performance"]::before{
    // De vaste spelerslijst uit Scout Formulieren is leidend voor aantallen en teamindeling.
    // De database-spelersrecords worden uitsluitend gebruikt om bestaande beoordelings-ID's aan namen te koppelen.
    const roster=typeof parkhoutPlayerRoster!=='undefined'&&parkhoutPlayerRoster?parkhoutPlayerRoster:{};
-   const normalizeName=value=>String(value||'').trim().toLocaleLowerCase('nl').replace(/\\s+/g,' ');
+   const normalizeName=value=>String(value||'').trim().toLocaleLowerCase('nl').replace(/\s+/g,' ');
    const rosterByTeam=new Map(Object.entries(roster).map(([teamName,names])=>[teamName,new Set((names||[]).map(normalizeName))]));
    const rosterTeamByPlayerId=new Map();
    (playerRes.data||[]).forEach(p=>{
