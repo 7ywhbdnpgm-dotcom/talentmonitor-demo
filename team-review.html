@@ -35,24 +35,31 @@ if(!id||!token){
  const status=$('centralMsg'),codeStatus=$('centralCodeMsg');
  const directStatus=$('returningMsg'),directButton=$('returningLogin'),directInput=$('returningTeamCode');
  directInput.addEventListener('input',()=>{directInput.value=directInput.value.replace(/\D/g,'').slice(0,6);});
-  directButton.addEventListener('click',()=>{directStatus.textContent='Klik ontvangen. De inlogactie wordt gestart…';console.info('[Parkyscout] Teamcode-login: klik ontvangen.');},true);
- directButton.onclick=async()=>{
+  directButton.addEventListener('click',async(event)=>{
+  event.preventDefault();
+  if(directButton.disabled)return;
   const code=directInput.value.trim();
   if(!/^\d{6}$/.test(code)){directStatus.textContent='Vul de zescijferige teamcode in.';return;}
-  directButton.disabled=true;directStatus.textContent='Teamcode controleren…';
-  console.info('[Parkyscout] central_login_code start; ingevoerde code heeft lengte '+code.length+'.');
+  directButton.disabled=true;
+  directStatus.textContent='Stap 1/3: teamcode wordt bij de server gecontroleerd…';
+  console.info('[Parkyscout] Teamcode-login: klik ontvangen; start central_login_code.');
   try{
    const login=await call({action:'central_login_code',access_code:code});
-   console.info('[Parkyscout] central_login_code antwoord ontvangen.');
+   if(!login?.access_session||!login?.invitation_id)throw Error('De server gaf geen geldige inlogsessie terug.');
+   console.info('[Parkyscout] Teamcode geaccepteerd; sessie ontvangen.');
    centralSession=login.access_session;centralInvitation=login.invitation_id;centralTeamName=login.team_name||'Jouw team';
    activeInvitationId=centralInvitation;session=centralSession;
+   directStatus.textContent='Stap 2/3: beoordelingen van '+centralTeamName+' worden opgehaald…';
    const data=await call({action:'form_data',invitation_id:centralInvitation,access_session:centralSession});
+   directStatus.textContent='Stap 3/3: beoordelingsformulier wordt geopend…';
    $('trainerName').value=data.round?.trainer_name||'';
    $('centralIntro').classList.add('hidden');$('centralReturning').classList.add('hidden');$('centralSelect').classList.add('hidden');$('centralCode').classList.add('hidden');
    await showReviewForm(data);directStatus.textContent='';
-  }catch(e){console.error('[Parkyscout] central_login_code mislukt:',e);directStatus.textContent=e.message||'Inloggen is niet gelukt.';}
-  finally{directButton.disabled=false;}
- };
+  }catch(e){
+   console.error('[Parkyscout] Teamcode-login mislukt:',e);
+   directStatus.textContent='Inloggen mislukt: '+(e?.message||'Onbekende fout. Probeer het opnieuw of stuur een screenshot.');
+  }finally{directButton.disabled=false;}
+ });
 
  const loadCentralTeams=async()=>{
   const select=$('centralTeam'),reload=$('centralReloadTeams'),next=$('centralContinue');
