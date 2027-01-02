@@ -24114,10 +24114,21 @@ body[data-active-page="performance"]::before{
    const teams=teamRes.data||[],teamIds=teams.map(t=>t.id);
    if(!teamIds.length){if(version!==requestVersion)return;summary.textContent='Geen actieve teams gevonden voor '+season+'.';host.textContent='Geen actieve teams gevonden.';return;}
    const [playerRes,roundRes]=await Promise.all([
-    db.from('players').select('id,team_id').eq('season',season).eq('active',true).in('team_id',teamIds),
+    db.from('players').select('id,full_name,team_id').eq('season',season).eq('active',true).in('team_id',teamIds),
     db.from('team_player_review_rounds').select('id,season,period').eq('season',season)
    ]);
    if(playerRes.error)throw playerRes.error;if(roundRes.error)throw roundRes.error;
+   // De vaste spelerslijst uit Scout Formulieren is leidend voor aantallen en teamindeling.
+   // De database-spelersrecords worden uitsluitend gebruikt om bestaande beoordelings-ID's aan namen te koppelen.
+   const roster=typeof parkhoutPlayerRoster!=='undefined'&&parkhoutPlayerRoster?parkhoutPlayerRoster:{};
+   const normalizeName=value=>String(value||'').trim().toLocaleLowerCase('nl').replace(/\\s+/g,' ');
+   const rosterByTeam=new Map(Object.entries(roster).map(([teamName,names])=>[teamName,new Set((names||[]).map(normalizeName))]));
+   const rosterTeamByPlayerId=new Map();
+   (playerRes.data||[]).forEach(p=>{
+    const team=teams.find(t=>String(t.id)===String(p.team_id));
+    const names=team&&rosterByTeam.get(String(team.name||'').trim());
+    if(names&&names.has(normalizeName(p.full_name)))rosterTeamByPlayerId.set(String(p.id),String(p.team_id));
+   });
    const rounds=roundRes.data||[],roundIds=rounds.map(r=>r.id);
    let invites=[],drafts=[],reviews=[];
    if(roundIds.length){
@@ -24132,8 +24143,7 @@ body[data-active-page="performance"]::before{
     drafts=draftRes.data||[];reviews=(reviewRes.data||[]).filter(r=>r.status==='submitted');
    }
    if(version!==requestVersion)return;
-   const stats=new Map(teams.map(t=>[String(t.id),{team:t,total:0,assessed:new Set(),submitted:new Set(),started:false,invited:false,trainerNames:new Set()}]));
-   (playerRes.data||[]).forEach(p=>{const s=stats.get(String(p.team_id));if(s)s.total++;});
+   const stats=new Map(teams.map(t=>[String(t.id),{team:t,total:(roster[String(t.name||'').trim()]||[]).length,assessed:new Set(),submitted:new Set(),started:false,invited:false,trainerNames:new Set()}]));
    const invitationTeam=new Map();
    invites.forEach(i=>{const teamId=String(i.team_id||''),s=stats.get(teamId);if(!s)return;invitationTeam.set(String(i.id),teamId);s.invited=true;if(i.player_check_verified_at||i.trainer_name||i.submitted_at)s.started=true;if(i.trainer_name)s.trainerNames.add(i.trainer_name);});
    function hasCompleteDraftScores(d){
@@ -24144,8 +24154,8 @@ body[data-active-page="performance"]::before{
      const value=payload[key];return value!==null&&value!==undefined&&String(value).trim()!==''&&Number.isFinite(Number(value))&&Number(value)>=1&&Number(value)<=5;
     });
    }
-   drafts.forEach(d=>{const teamId=invitationTeam.get(String(d.invitation_id)),s=stats.get(teamId);if(s&&d.player_id&&hasCompleteDraftScores(d)){s.assessed.add(String(d.player_id));s.started=true;}});
-   reviews.forEach(r=>{const s=stats.get(String(r.team_id));if(s&&r.player_id){s.assessed.add(String(r.player_id));s.submitted.add(String(r.player_id));s.started=true;}});
+   drafts.forEach(d=>{const teamId=invitationTeam.get(String(d.invitation_id)),s=stats.get(teamId),playerTeam=rosterTeamByPlayerId.get(String(d.player_id||''));if(s&&d.player_id&&playerTeam===teamId&&hasCompleteDraftScores(d)){s.assessed.add(String(d.player_id));s.started=true;}});
+   reviews.forEach(r=>{const teamId=String(r.team_id||''),s=stats.get(teamId),playerTeam=rosterTeamByPlayerId.get(String(r.player_id||''));if(s&&r.player_id&&playerTeam===teamId){s.assessed.add(String(r.player_id));s.submitted.add(String(r.player_id));s.started=true;}});
    const rows=[...stats.values()].sort((a,b)=>a.team.name.localeCompare(b.team.name,'nl',{numeric:true}));
    const started=rows.filter(s=>s.started).length,done=rows.filter(s=>s.total>0&&s.submitted.size>=s.total).length;
    const assessedPlayers=rows.reduce((n,s)=>n+s.assessed.size,0);
