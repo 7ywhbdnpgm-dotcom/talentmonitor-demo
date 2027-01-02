@@ -80,3 +80,13 @@ The current Edge Function v17 has an existing player-check flow tied to an invit
 - Centrale trainerlink en teamcodebeheer blijven op die bestaande pagina; geen databasegegevens of toegangscodes zijn aangepast.
 - Commit: `d81d6ca2479df1145a6b94f712c6cd9d570cd2ad`.
 - Nog te testen op de liveversie, met name iPhone-navigatie en of de bestaande beheerknoppen laden.
+
+
+## 2027-01-02 — Herstel voortgang dashboard teambeoordelingen
+- Oorzaak foutmelding `permission denied for table team_player_review_invitations`: Data API SELECT-grant ontbrak voor `authenticated`, ondanks bestaande RLS-policy. Ook `team_player_review_drafts` miste SELECT-grant en had geen SELECT-policy; zonder herstel zou de dashboardquery direct daarna opnieuw falen.
+- Direct in Supabase hersteld: SELECT-grant op beide tabellen uitsluitend voor `authenticated`; op conceptregels is een extra SELECT-policy aangemaakt die uitsluitend actieve `head_scout`-profielen toestaat. RLS bleef op beide tabellen ingeschakeld; `anon` heeft geen SELECT-rechten.
+- Getest door een actieve head-scoutsessie via PostgreSQL-rol/RLS te simuleren: 10 uitnodigingsregels en 17 conceptregels zijn leesbaar. Privilegecontrole bevestigt authenticated SELECT=true en anon SELECT=false voor beide tabellen.
+- Seizoen 2026-2027 bevat momenteel 75 actieve teams en 201 actieve spelers. Er zijn 10 uitnodigingen en 17 conceptregels in de huidige beoordelingsronde(s).
+- Reproduceerbare migratie toegevoegd: `supabase/migrations/20270102_team_review_progress_dashboard_read_access.sql`.
+- Migratiecommit: `f7002bac91722a0e2317c2e340b85797bb6fb13d`.
+- Frontendbestand `index.html` is voor deze reparatie niet gewijzigd. Nog live te controleren op iPhone: dashboard verversen en controleren of alle teams met status en spelersaantallen verschijnen.
