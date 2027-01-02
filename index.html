@@ -23951,9 +23951,8 @@ body[data-active-page="performance"]::before{
 
  async function load(){try{
   const c=await db(),admin=document.body.dataset.authRole==='head_scout';
-  $('tprCreateRound').closest('.tpr-panel').hidden=!admin;
-  $('tprInviteAdminPanel').hidden=!admin;
-  $('tprAnalyticsPanel').hidden=false;
+  // Pop-ups blijven gesloten tot de hoofdscout ze bewust opent.
+  if(!admin)$('tprInviteAdminPanel').hidden=true;
   // Teamcodes blijven binnen de Team- en Spelersontwikkeling-module en openen via de eigen pop-up.
   if(admin){
    const {data:teams,error:te}=await c.from('teams').select('id,name,age_category,active').eq('active',true).not('age_category','is',null).order('name');if(te)throw te;
