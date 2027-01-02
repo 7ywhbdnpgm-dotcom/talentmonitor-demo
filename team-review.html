@@ -10,11 +10,11 @@ if(!id||!token){
  $('centralIntro').classList.add('hidden');
  $('centralSelect').classList.add('hidden');
  $('centralCode').classList.add('hidden');
- directInput.addEventListener('input',()=>{directInput.value=directInput.value.replace(/\\D/g,'').slice(0,6);});
+ directInput.addEventListener('input',()=>{directInput.value=directInput.value.replace(/\D/g,'').slice(0,6);});
  window.parkyscoutTeamCodeLogin=async()=>{
   if(directButton.disabled)return;
   const code=directInput.value.trim();
-  if(!/^\\d{6}$/.test(code)){directStatus.textContent='Vul de zescijferige teamcode in.';return;}
+  if(!/^\d{6}$/.test(code)){directStatus.textContent='Vul de zescijferige teamcode in.';return;}
   directButton.disabled=true;
   directStatus.style.color='#1764a8';
   directStatus.textContent='Stap 1/3: teamcode wordt bij de server gecontroleerd…';
