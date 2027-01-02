@@ -38,7 +38,7 @@ if(!id||!token){
   window.parkyscoutTeamCodeLogin=async()=>{
   if(directButton.disabled)return;
   const code=directInput.value.trim();
-  if(!/^\\d{6}$/.test(code)){directStatus.textContent='Vul de zescijferige teamcode in.';return;}
+  if(!/^\d{6}$/.test(code)){directStatus.textContent='Vul de zescijferige teamcode in.';return;}
   directButton.disabled=true;
   directStatus.textContent='Stap 1/3: teamcode wordt bij de server gecontroleerd…';
   console.info('[Parkyscout] Teamcode-login: inline knopactie gestart.');
