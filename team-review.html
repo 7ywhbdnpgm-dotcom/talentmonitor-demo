@@ -87,7 +87,25 @@ $('saveDraft').onclick=async()=>{const drafts=[...document.querySelectorAll('.pl
 $('players').addEventListener('click',e=>{const mode=e.target.closest('[data-mode]');if(mode){const card=mode.closest('.player'),guided=mode.dataset.mode==='guided';card.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===mode)));card.querySelectorAll('.guide').forEach(g=>{g.classList.toggle('hidden',!guided);if(!guided)g.open=false;});card.querySelector('[data-mode-note]').textContent=guided?'Je krijgt per onderdeel extra uitleg, praktijkvoorbeelden en houvast bij de vijf scores.':'Kies per onderdeel direct één score. Je kunt de beoordelingshulp altijd weer openen.';return;}const pick=e.target.closest('[data-pick]');if(pick){const card=pick.closest('.player'),section=pick.closest('[data-criterion]'),key=section.dataset.criterion,select=section.querySelector('[data-score]');select.value=pick.dataset.pick;syncScoreButtons(card,key,select.value);}});
 $('players').addEventListener('change',e=>{if(e.target.matches('[data-score]')){syncScoreButtons(e.target.closest('.player'),e.target.dataset.score,e.target.value);return;}if(!e.target.matches('[data-advice]'))return;let c=e.target.closest('.player'),v=e.target.value,b=c.querySelector('[data-reasons]'),l=c.querySelector('[data-list]');if(v==='higher_team'||v==='lower_team'){b.classList.remove('hidden');l.innerHTML=(v==='higher_team'?high:low).map(x=>'<label class="reason"><input type="checkbox" value="'+esc(x)+'">'+esc(x)+'</label>').join('')}else{b.classList.add('hidden');l.replaceChildren()}});
 $('submit').onclick=async()=>{let reviews=[];for(let c of document.querySelectorAll('.player')){let get=s=>c.querySelector(s)?.value||'',advice=get('[data-advice]'),reasons=[...c.querySelectorAll('[data-list] input:checked')].map(x=>x.value),explanation=get('[data-explain]'),scores=criteria.map(([k])=>get('[data-score="'+k+'"]'));if(!get('[data-main]')||!get('[data-specific]')){$('smsg').textContent='Kies voor iedere speler de hoofdpositie en specifieke positie.';return}if(!advice){$('smsg').textContent='Kies voor iedere speler een traineradvies.';return}if(advice!=='no_opinion'&&scores.some(x=>!x)){$('smsg').textContent='Vul alle zes scores in voor iedere speler.';return}if(advice==='no_opinion'&&scores.some(Boolean)&&scores.some(x=>!x)){$('smsg').textContent='Bij Nog geen mening laat je alle zes scores leeg of vul je ze alle zes in.';return}if(['higher_team','lower_team'].includes(advice)&&(!reasons.length||!explanation.trim())){$('smsg').textContent='Bij hoger of lager team zijn reden en toelichting verplicht.';return}reviews.push({player_id:c.dataset.id,...Object.fromEntries(criteria.map(([k],i)=>[k,scores[i]?Number(scores[i]):null])),advice,advice_reasons:reasons,advice_explanation:explanation,development_signal:get('[data-signal]'),main_position:get('[data-main]'),specific_position:get('[data-specific]')})} $('submit').disabled=true;$('smsg').textContent='Beoordelingen veilig inleveren…';try{const trainerName=$('trainerName').value.trim();if(!trainerName){$('smsg').textContent='Vul eerst je naam in.';return}let r=await call({action:'submit',invitation_id:activeInvitationId,access_session:session,trainer_name:trainerName,reviews});$('smsg').style.color='#187344';$('smsg').textContent='Bedankt! '+r.players_assessed+' spelersbeoordelingen zijn ingeleverd.';$('players').classList.add('hidden');$('submit').classList.add('hidden');$('saveDraft').classList.add('hidden')}catch(e){$('smsg').textContent=e.message;$('submit').disabled=false}};
-if(id&&token){$('centralReturning').classList.add('hidden');$('centralIntro').classList.add('hidden');$('centralSelect').classList.add('hidden');$('centralCode').classList.add('hidden');$('gate').classList.remove('hidden');}
+if(id&&token){
+ $('centralReturning').classList.add('hidden');$('centralIntro').classList.add('hidden');$('centralSelect').classList.add('hidden');$('centralCode').classList.add('hidden');$('gate').classList.add('hidden');
+ session=token;activeInvitationId=id;
+ (async()=>{
+  const status=$('returningMsg');
+  try{
+   status.style.color='#1764a8';status.textContent='Team herkend. Beoordelingen worden opgehaald…';
+   const data=await call({action:'form_data',invitation_id:id,access_session:token});
+   $('trainerName').value=data.round?.trainer_name||'';
+   await showReviewForm(data);
+   status.textContent='';
+  }catch(error){
+   console.error('[Parkyscout] Automatisch openen beoordeling mislukt:',error);
+   $('centralReturning').classList.remove('hidden');
+   status.style.color='#a52828';
+   status.textContent='De teamcode is herkend, maar het formulier kon niet worden geopend: '+(error?.message||'Onbekende fout');
+  }
+ })();
+}
 if(!id||!token){
  $('gate').classList.add('hidden');
  const status=$('centralMsg'),codeStatus=$('centralCodeMsg');
