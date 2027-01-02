@@ -8,7 +8,7 @@ window.parkyscoutTeamCodeLogin=async function(){
  const button=document.getElementById('returningLogin');
  const status=document.getElementById('returningMsg');
  const code=(input?.value||'').trim();
- if(!/^\\d{6}$/.test(code)){status.textContent='Vul de zescijferige teamcode in.';return;}
+ if(!/^\d{6}$/.test(code)){status.textContent='Vul de zescijferige teamcode in.';return;}
  button.disabled=true;status.style.color='#1764a8';status.textContent='Teamcode wordt gecontroleerd bij Parkyscout…';
  try{
   const response=await fetch('https://ssvkcsuvgipiwuttfavl.supabase.co/functions/v1/team-review-invitations',{
