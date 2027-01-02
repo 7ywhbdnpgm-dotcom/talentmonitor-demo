@@ -4,6 +4,41 @@
 <script>
 (()=>{const db=window.supabase.createClient('https://ssvkcsuvgipiwuttfavl.supabase.co','sb_publishable_RLuE8soe6tOXO1O97nO5Fw_8ACwmIuf',{auth:{persistSession:false}}),q=new URLSearchParams(location.search),id=q.get('i')||'',token=q.get('t')||'',$=x=>document.getElementById(x);let session='',activeInvitationId=id,pendingFormData=null,checkTimer=null,criteria=[['technical','Techniek','Kijk naar balcontrole, aannemen, passen, dribbelen en handelen onder weerstand. Beoordeel wat de speler laat zien in wedstrijden en trainingen.'],['tactical','Tactisch inzicht','Kijk of de speler vrijloopt, ruimtes herkent, positie kiest, meebeweegt met het team en begrijpt wanneer hij moet aanvallen of verdedigen.'],['speed_of_action','Snelheid van handelen','Kijk hoe snel de speler situaties ziet, een keuze maakt en die uitvoert. Het gaat dus niet alleen om hard kunnen rennen.'],['physical','Fysieke kwaliteiten','Kijk naar bewegen, coördinatie, balans, kracht, uithoudingsvermogen en wendbaarheid. Houd rekening met biologische ontwikkeling: een vroeg- of laatrijpe speler kan fysiek verschillen zonder meer of minder talent te hebben.'],['mentality','Mentaliteit','Kijk naar inzet, concentratie, omgaan met tegenslag, coachbaarheid, samenwerken en de bereidheid om te leren.'],['match_influence','Invloed op de wedstrijd','Kijk hoeveel positieve invloed de speler heeft op het spel: helpt hij het team vooruit, creëert of voorkomt hij kansen en neemt hij verantwoordelijkheid?']],high=['Speler speelt momenteel onder zijn niveau','Heeft meer uitdaging nodig','Is toe aan een hoger niveau','Speler is bepalend binnen het team','Is verder dan de andere medespelers'],low=['Speler speelt momenteel boven zijn niveau','Het huidige niveau is voor de speler te hoog','Heeft meer zelfvertrouwen of begeleiding nodig','Heeft moeite om constant te presteren','Speler heeft zelf aangegeven op een lager niveau te willen voetballen'];
 const call=async body=>{const {data,error}=await db.functions.invoke('team-review-invitations',{body});if(error){let message=error.message||'Verzoek mislukt';const response=error.context;if(response&&typeof response.clone==='function'){try{const payload=await response.clone().json();if(payload?.error)message=payload.error;}catch{}if(response.status)message+=' (HTTP '+response.status+')';}throw Error(message);}if(data?.error)throw Error(data.error);return data},esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!id||!token){
+ let centralSession='',centralInvitation='',centralTeamName='';
+ const directStatus=$('returningMsg'),directButton=$('returningLogin'),directInput=$('returningTeamCode');
+ $('centralIntro').classList.add('hidden');
+ $('centralSelect').classList.add('hidden');
+ $('centralCode').classList.add('hidden');
+ directInput.addEventListener('input',()=>{directInput.value=directInput.value.replace(/\\D/g,'').slice(0,6);});
+ window.parkyscoutTeamCodeLogin=async()=>{
+  if(directButton.disabled)return;
+  const code=directInput.value.trim();
+  if(!/^\\d{6}$/.test(code)){directStatus.textContent='Vul de zescijferige teamcode in.';return;}
+  directButton.disabled=true;
+  directStatus.style.color='#1764a8';
+  directStatus.textContent='Stap 1/3: teamcode wordt bij de server gecontroleerd…';
+  try{
+   const login=await call({action:'central_login_code',access_code:code});
+   if(!login?.access_session||!login?.invitation_id)throw Error('De server gaf geen geldige inlogsessie terug.');
+   centralSession=login.access_session;centralInvitation=login.invitation_id;centralTeamName=login.team_name||'Jouw team';
+   activeInvitationId=centralInvitation;session=centralSession;
+   directStatus.textContent='Stap 2/3: beoordelingen van '+centralTeamName+' worden opgehaald…';
+   const data=await call({action:'form_data',invitation_id:centralInvitation,access_session:centralSession});
+   directStatus.textContent='Stap 3/3: beoordelingsformulier wordt geopend…';
+   $('trainerName').value=data.round?.trainer_name||'';
+   $('centralReturning').classList.add('hidden');
+   await showReviewForm(data);
+   directStatus.textContent='';
+  }catch(e){
+   console.error('[Parkyscout] Teamcode-login mislukt:',e);
+   directStatus.style.color='#a52828';
+   directStatus.textContent='Inloggen mislukt: '+(e?.message||'Onbekende fout.');
+  }finally{directButton.disabled=false;}
+ };
+ directStatus.style.color='#1764a8';
+ directStatus.textContent='Teamcode-login gereed. Vul je code in en tik op Inloggen.';
+}
 const startCheckClock=expiresAt=>{if(checkTimer)clearInterval(checkTimer);const end=new Date(expiresAt).getTime();const tick=()=>{const left=Math.max(0,end-Date.now()),seconds=Math.ceil(left/1000);$('playerCheckTimer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');if(left<=0){clearInterval(checkTimer);checkTimer=null;$('playerCheckMsg').textContent='De tijd is verstreken. Je kunt opnieuw starten als je nog pogingen hebt.';$('checkPlayersBtn').disabled=false;}};tick();checkTimer=setInterval(tick,250);};
 $('checkPlayersBtn').onclick=async()=>{const trainer=$('checkTrainerName').value.trim(),one=$('playerOne').value.trim(),two=$('playerTwo').value.trim();if(!trainer||!one||!two){$('playerCheckMsg').textContent='Vul je naam en twee spelersnamen in.';return;}if(one.toLocaleLowerCase('nl-NL')===two.toLocaleLowerCase('nl-NL')){$('playerCheckMsg').textContent='Vul twee verschillende spelersnamen in.';return;}$('checkPlayersBtn').disabled=true;$('playerCheckMsg').textContent='Spelersnamen controleren…';try{await call({action:'verify_player_check',invitation_id:id,access_session:session,player_one:one,player_two:two});pendingFormData=await call({action:'form_data',invitation_id:id,access_session:session});if(checkTimer)clearInterval(checkTimer);checkTimer=null;$('playerCheck').classList.remove('open');$('trainerName').value=trainer;$('playerCheckMsg').textContent='';await showReviewForm(pendingFormData);pendingFormData=null;}catch(e){$('playerCheckMsg').textContent=e.message;$('checkPlayersBtn').disabled=false;if(/opnieuw|verstreken/i.test(e.message)){try{const r=await call({action:'start_player_check',invitation_id:id,access_session:session});startCheckClock(r.expires_at);}catch(err){$('playerCheckMsg').textContent=err.message;}}}finally{if(!$('playerCheck').classList.contains('open'))$('checkPlayersBtn').disabled=false;}};
 const scoreNames=['Ver onder niveau','Onder niveau','Op niveau','Iets boven niveau','Boven niveau'];
@@ -31,35 +66,7 @@ $('submit').onclick=async()=>{let reviews=[];for(let c of document.querySelector
 if(id&&token){$('centralReturning').classList.add('hidden');$('centralIntro').classList.add('hidden');$('centralSelect').classList.add('hidden');$('centralCode').classList.add('hidden');$('gate').classList.remove('hidden');}
 if(!id||!token){
  $('gate').classList.add('hidden');
- let centralSession='',centralInvitation='',centralTeamName='';
  const status=$('centralMsg'),codeStatus=$('centralCodeMsg');
- const directStatus=$('returningMsg'),directButton=$('returningLogin'),directInput=$('returningTeamCode');
- directInput.addEventListener('input',()=>{directInput.value=directInput.value.replace(/\D/g,'').slice(0,6);});
-  window.parkyscoutTeamCodeLogin=async()=>{
-  if(directButton.disabled)return;
-  const code=directInput.value.trim();
-  if(!/^\d{6}$/.test(code)){directStatus.textContent='Vul de zescijferige teamcode in.';return;}
-  directButton.disabled=true;
-  directStatus.textContent='Stap 1/3: teamcode wordt bij de server gecontroleerd…';
-  console.info('[Parkyscout] Teamcode-login: inline knopactie gestart.');
-  try{
-   const login=await call({action:'central_login_code',access_code:code});
-   if(!login?.access_session||!login?.invitation_id)throw Error('De server gaf geen geldige inlogsessie terug.');
-   centralSession=login.access_session;centralInvitation=login.invitation_id;centralTeamName=login.team_name||'Jouw team';
-   activeInvitationId=centralInvitation;session=centralSession;
-   directStatus.textContent='Stap 2/3: beoordelingen van '+centralTeamName+' worden opgehaald…';
-   const data=await call({action:'form_data',invitation_id:centralInvitation,access_session:centralSession});
-   directStatus.textContent='Stap 3/3: beoordelingsformulier wordt geopend…';
-   $('trainerName').value=data.round?.trainer_name||'';
-   $('centralIntro').classList.add('hidden');$('centralReturning').classList.add('hidden');$('centralSelect').classList.add('hidden');$('centralCode').classList.add('hidden');
-   await showReviewForm(data);directStatus.textContent='';
-  }catch(e){
-   console.error('[Parkyscout] Teamcode-login mislukt:',e);
-   directStatus.textContent='Inloggen mislukt: '+(e?.message||'Onbekende fout. Probeer het opnieuw of stuur een screenshot.');
-  }finally{directButton.disabled=false;}
- };
- directStatus.textContent='Teamcode-login gereed. Vul je code in en tik op Inloggen.';
-
  const loadCentralTeams=async()=>{
   const select=$('centralTeam'),reload=$('centralReloadTeams'),next=$('centralContinue');
   select.innerHTML='<option value="">Teams worden geladen…</option>';select.disabled=true;next.disabled=true;reload.disabled=true;status.textContent='Teams ophalen…';
